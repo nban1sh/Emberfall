@@ -8,7 +8,18 @@
     2
    ],
    "model": "wolf",
-   "color": "#6f7379"
+   "color": "#6f7379",
+   "moves": [
+    {
+     "kind": "rend",
+     "windup": 0.3,
+     "mult": 1.0,
+     "bleed": 0.1,
+     "dur": 6.0,
+     "cooldown": 14.0,
+     "first": 4.0
+    }
+   ]
   },
   "boar": {
    "name": "Bristleback Boar",
@@ -18,7 +29,20 @@
    ],
    "model": "boar",
    "color": "#7a5236",
-   "neutral": true
+   "neutral": true,
+   "moves": [
+    {
+     "kind": "gore",
+     "say": "lowers its head!",
+     "min_range": 5.0,
+     "max_range": 16.0,
+     "windup": 0.6,
+     "speed": 3.2,
+     "mult": 1.15,
+     "cooldown": 12.0,
+     "first": 0.0
+    }
+   ]
   },
   "alpha": {
    "name": "Thornwatch Alpha",
@@ -31,7 +55,37 @@
    "scale": 1.35,
    "rare": true,
    "slain_text": "The pack has lost its leader.",
-   "art_kind": "direwolf"
+   "art_kind": "direwolf",
+   "moves": [
+    {
+     "kind": "slam",
+     "say": "rears up!",
+     "radius": 4.0,
+     "windup": 1.3,
+     "mult": 2.2,
+     "cooldown": 10.0,
+     "first": 5.0
+    },
+    {
+     "kind": "rend",
+     "windup": 0.3,
+     "mult": 1.0,
+     "bleed": 0.15,
+     "dur": 6.0,
+     "cooldown": 9.0,
+     "first": 3.0
+    },
+    {
+     "kind": "howl",
+     "say": "howls for the pack!",
+     "at": 0.5,
+     "radius": 20.0,
+     "mult": 1.25,
+     "calls": [
+      "wolf"
+     ]
+    }
+   ]
   },
   "skeleton": {
    "name": "Barrow Skeleton",
@@ -402,5 +456,6 @@
     117
    ]
   ]
- }
+ },
+ "_moves_note": "Creature special moves (combat.gd _mob_moves, build thread): gore = rush from range and hit hard (boar); rend = bite that bleeds (wolves); slam = red circle on the ground, step out before it lands (Thornwatch Alpha); howl = once at low health, nearby pack joins and hits harder."
 }

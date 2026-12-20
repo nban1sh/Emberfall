@@ -998,10 +998,14 @@ func _shield_fix(skel: Skeleton3D, fb: int, along: float, out: float) -> Array:
 
 
 ## The first knuckle bones under a hand: its direct children first, then their children.
+## Every bone below b (children, grandchildren and so on), nearest first.
 func _all_children(skel: Skeleton3D, b: int) -> Array:
 	var out: Array = []
-	for c in skel.get_bone_children(b):
+	var todo: Array = Array(skel.get_bone_children(b))
+	while not todo.is_empty():
+		var c: int = todo.pop_front()
 		out.append(c)
+		todo.append_array(Array(skel.get_bone_children(c)))
 	return out
 
 
@@ -1283,7 +1287,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	if bool(mx.get("own_weapon", false)):
 		hb = -1
 	else:
-		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)))
+		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)), bool(o.get("weapon_flip", false)))
 	if hb != -1 and wmi != null:
 		var watt := BoneAttachment3D.new()
 		watt.bone_name = skel.get_bone_name(hb)
@@ -1291,6 +1295,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var wr := Node3D.new()
 		watt.add_child(wr)
 		wr.add_child(wmi)
+		root.set_meta("weapon_node", wmi)   # for the swing trail (main.gd _update_trail)
 		var wc: Dictionary = cfg.get("weapons", {})
 		var wkd: Dictionary = wc.get("kinds", {}).get(str(o.get("weapon", "")), {})
 		var wrd: Array = wkd.get("rot_deg", wc.get("grip_rot_deg", [0, 0, 0]))
@@ -1303,13 +1308,17 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		wr.transform = Transform3D(fix * Basis.from_euler(Vector3(deg_to_rad(wrd[0]), deg_to_rad(wrd[1]), deg_to_rad(wrd[2]))).scaled(Vector3.ONE / gk), fix * Vector3(woff[0], woff[1], woff[2]) / gk)
 		# Better: a grip measured from this rig's own hand, so the handle runs through the closed fist
 		# whatever way the rig's bones point (see _grip_frame).
-		var gf = _grip_frame(skel, hb, wkd, wc, gk)
+		var gf = _grip_frame(skel, hb, wkd, wc, gk) if bool(wkd.get("grip_frame", true)) else null
 		if gf != null:
 			wr.transform = gf
 			# Close the hand round the handle.
 			var fist = load("res://scripts/fist_modifier.gd").new()
 			var fc: Array = wc.get("fist_curl_deg", [70, 85, 60])
-			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35))):
+			var aim = null
+			if wc.has("fist_thumb_over_m"):
+				var gt: Transform3D = gf
+				aim = gt.origin + gt.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + gt.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
+			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim):
 				skel.add_child(fist)
 			else:
 				fist.free()
@@ -1365,7 +1374,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 ## Returns null when assets/weapons has nothing that matches.
 ## file (under assets/) picks one model, for items that name their own (look "weapon_model");
 ## length overrides the kind's length in metres.
-func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex: String = "", axis: int = -1) -> Node3D:
+func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex: String = "", axis: int = -1, flip_end: bool = false) -> Node3D:
 	var wc: Dictionary = cfg.get("weapons", {})
 	var spec: Dictionary = wc.get("kinds", {}).get(kind, {})
 	if spec.is_empty():
@@ -1395,6 +1404,10 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	var r := static_mesh(path)
 	if r.is_empty():
 		return null
+	# Models built leaning (data/art.json weapons "align_long_axis") are first stood along their own length.
+	for al in wc.get("align_long_axis", []):
+		if path.ends_with(str(al)):
+			r = _aligned_mesh(path, r)
 	var bb: AABB = r["aabb"]
 	var mi := MeshInstance3D.new()
 	mi.mesh = r["mesh"]
@@ -1420,13 +1433,27 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	var head_low := _widest_slice_low(r["mesh"], b, rb)
 	var near_wide := bool(spec.get("grip_near_wide", kind in ["sword", "dagger"]))
 	var handle_low: bool = head_low if near_wide else not head_low
+	# look "weapon_flip" swaps the ends for a model the widest-slice guess gets wrong (a knife with no guard).
+	if flip_end:
+		handle_low = not handle_low
 	if not handle_low:
 		b = Basis(Vector3(1, 0, 0), PI) * b
 		rb = Transform3D(b, Vector3.ZERO) * bb
 	# The grip sits a set fraction from the handle end (0 = very end, 0.5 = middle, for a bow).
 	var grip := float(spec.get("grip_at", 0.12))
-	var rc := rb.get_center()
-	var pivot := Vector3(rc.x, rb.position.y + grip * rb.size.y, rc.z)
+	# Axes and the like: turn the head so it points the way the kind's "head_x" says (+1 or -1 along X,
+	# the way the knuckles face), so the cutting edge leads instead of facing the wrist.
+	if spec.has("head_x"):
+		var hc := _slice_center(r["mesh"], b, rb.position.y + rb.size.y * 0.7, rb.end.y)
+		var gc := _slice_center(r["mesh"], b, rb.position.y, rb.position.y + rb.size.y * 0.4)
+		if signf(hc.x - gc.x) != signf(float(spec["head_x"])) and absf(hc.x - gc.x) > rb.size.y * 0.02:
+			b = Basis(Vector3(0, 1, 0), PI) * b
+			rb = Transform3D(b, Vector3.ZERO) * bb
+	# Hold the handle itself: the middle of the slice at the grip, not the middle of the whole model,
+	# which an axe or mace head pulls off to one side (the hand then floats beside the handle).
+	var gy := rb.position.y + grip * rb.size.y
+	var sc := _slice_center(r["mesh"], b, gy - rb.size.y * 0.04, gy + rb.size.y * 0.04)
+	var pivot := Vector3(sc.x, gy, sc.y)
 	# Models made with the grip at their own origin (data/art.json weapons "grip_at_origin") are held there.
 	for go in wc.get("grip_at_origin", []):
 		if path.ends_with(str(go)):
@@ -1464,6 +1491,59 @@ func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex:
 
 
 var _tex_mats := {}
+var _aligned_cache := {}
+
+
+## The mesh turned so the line between its two farthest points runs along +Y (for a staff modelled leaning).
+func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
+	if _aligned_cache.has(key):
+		return _aligned_cache[key]
+	var src: Mesh = r["mesh"]
+	var pts := PackedVector3Array()
+	for si in src.get_surface_count():
+		pts.append_array(src.surface_get_arrays(si)[Mesh.ARRAY_VERTEX])
+	if pts.size() < 2:
+		return r
+	var step := maxi(1, pts.size() / 400)
+	var best := Vector3.UP
+	var bl := 0.0
+	for i in range(0, pts.size(), step):
+		for j in range(i + step, pts.size(), step):
+			var d := pts[i] - pts[j]
+			if d.length_squared() > bl:
+				bl = d.length_squared()
+				best = d
+	var dir := best.normalized()
+	if dir.y < 0.0:
+		dir = -dir
+	var rot := Basis(Quaternion(dir, Vector3.UP))
+	var out := ArrayMesh.new()
+	var aabb := AABB()
+	var first := true
+	for si in src.get_surface_count():
+		var arr: Array = src.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i in vs.size():
+			vs[i] = rot * vs[i]
+			if first:
+				aabb = AABB(vs[i], Vector3.ZERO)
+				first = false
+			else:
+				aabb = aabb.expand(vs[i])
+		arr[Mesh.ARRAY_VERTEX] = vs
+		if arr[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			for i in ns.size():
+				ns[i] = rot * ns[i]
+			arr[Mesh.ARRAY_NORMAL] = ns
+		arr[Mesh.ARRAY_TANGENT] = null
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.surface_set_material(si, src.surface_get_material(si))
+	var res := r.duplicate()
+	res["mesh"] = out
+	res["aabb"] = aabb
+	_aligned_cache[key] = res
+	return res
 
 
 ## Paints a model with one colour sheet (a pack that ships the same model in several colours).
@@ -1472,13 +1552,59 @@ func _tex_override(mi: MeshInstance3D, tex: String) -> void:
 		return
 	if not _tex_mats.has(tex):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load(ROOT + tex)
+		var t: Texture2D = load(ROOT + tex)
+		m.albedo_texture = t
 		m.roughness = 0.8
+		# A tiny colour sheet (one flat colour per cell, as in the low-poly medieval weapons) paints its
+		# blades near-white. Turn the pale grey cells into darker, shiny steel so blades read as metal.
+		var img := t.get_image() if t != null else null
+		if img != null and img.get_width() <= 16 and img.get_height() <= 16:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			var met := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+			var steel := false
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.s < 0.12 and c.v > 0.7:
+						img.set_pixel(x, y, Color(c.r * 0.74, c.g * 0.77, c.b * 0.82, c.a))
+						met.set_pixel(x, y, Color(0.55, 0.42, 0.0))   # R metallic, G roughness
+						steel = true
+					else:
+						met.set_pixel(x, y, Color(0.0, 0.8, 0.0))
+			if steel:
+				m.albedo_texture = ImageTexture.create_from_image(img)
+				var mt := ImageTexture.create_from_image(met)
+				m.metallic = 1.0
+				m.metallic_texture = mt
+				m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+				m.roughness = 1.0
+				m.roughness_texture = mt
+				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+				m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		_tex_mats[tex] = m
 	mi.material_override = _tex_mats[tex]
 
 
 ## True when the widest cross-section of the mesh (turned by b) is in its lower half.
+## Middle (x, z) of the vertices whose height (after turning by b) lies between y0 and y1.
+func _slice_center(mesh: Mesh, b: Basis, y0: float, y1: float) -> Vector2:
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for si in mesh.get_surface_count():
+		var vs: PackedVector3Array = mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+		for v0 in vs:
+			var v: Vector3 = b * v0
+			if v.y >= y0 and v.y <= y1:
+				lo = Vector2(minf(lo.x, v.x), minf(lo.y, v.z))
+				hi = Vector2(maxf(hi.x, v.x), maxf(hi.y, v.z))
+	if lo.x > hi.x:
+		return Vector2.ZERO
+	return (lo + hi) * 0.5
+
+
 func _widest_slice_low(mesh: Mesh, b: Basis, rb: AABB) -> bool:
 	if mesh == null or rb.size.y <= 0.0:
 		return false

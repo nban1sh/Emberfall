@@ -36,6 +36,7 @@ var ui_btn: Button
 var menu_gfx: Button
 var menu_ui: Button
 var menu_music: Button
+var menu_loot: Button
 var banner_label: Label
 var banner_tween: Tween
 var panels := {}
@@ -826,7 +827,7 @@ func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
 
 ## The Esc menu: save, options and quitting. The game saves itself every 10 seconds too.
 func _build_game_menu() -> void:
-	var v := _panel("menu", "Game Menu", 300, 470)
+	var v := _panel("menu", "Game Menu", 300, 515)
 	v.add_theme_constant_override("separation", 6)
 	var list: Array = [
 		["Resume", func(): close_panel("menu")],
@@ -834,6 +835,7 @@ func _build_game_menu() -> void:
 		["Graphics", func(): main.cycle_gfx(); refresh_menu()],
 		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
 		["Music", func(): main.toggle_music_setting()],
+		["Auto Loot", func(): main.toggle_auto_loot()],
 		["Controls", func(): close_panel("menu"); toggle_panel("help")],
 		["Save and Quit to Title", func(): main.quit_to_title()],
 		["Save and Quit Game", func(): main.quit_game()],
@@ -847,6 +849,7 @@ func _build_game_menu() -> void:
 			"Graphics": menu_gfx = b
 			"Interface Size": menu_ui = b
 			"Music": menu_music = b
+			"Auto Loot": menu_loot = b
 	var note := _label("Your game also saves itself every 10 seconds.", 12, DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(260, 0)
@@ -861,6 +864,8 @@ func refresh_menu() -> void:
 	menu_ui.text = "Interface Size: %d%%" % roundi(float(main.ui_scale) * 100.0)
 	var on: bool = main.audio == null or main.audio.music_on
 	menu_music.text = "Music: " + ("On" if on else "Off")
+	if menu_loot != null:
+		menu_loot.text = "Auto Loot: " + ("On" if main.auto_loot else "Off")
 
 
 func _build_help() -> void:
@@ -872,12 +877,12 @@ func _build_help() -> void:
 	txt.text = "[b]W[/b] runs forward, [b]S[/b] backs up, [b]A[/b] and [b]D[/b] strafe. [b]Q[/b] and [b]E[/b] turn the camera.\n" + \
 		"Drag with the mouse to look around. Scroll to zoom.\n" + \
 		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
-		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking.\n" + \
+		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking. [b]R[/b] or [b]Num Lock[/b] runs forward on its own until you press W or S.\n" + \
 		"[b]F[/b], or click someone, to talk to them.\n" + \
 		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]L[/b] opens your quest log. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
-		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
+		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell the merchant sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]M[/b] opens the map. There are ten landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
@@ -1080,9 +1085,27 @@ func _draw_minimap() -> void:
 		if lp.x < 4 or lp.y < 4 or lp.x > sz.x - 4 or lp.y > sz.y - 4:
 			continue
 		_diamond(mini, lp, 5.0, Color.WHITE)
+	_draw_quest_areas(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, sc / C, true)
 	_arrow(mini, ctr, main.P.face, 8.0, Color.WHITE)
 	mini.draw_string(ThemeDB.fallback_font, Vector2(sz.x / 2.0 - 5, 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 2.0)
+
+
+## Gold circles where open quest objectives are, and a "?" over whoever takes a finished quest.
+func _draw_quest_areas(c: Control, to_px: Callable, px_per_m: float, small: bool) -> void:
+	if qref == null:
+		return
+	var font := ThemeDB.fallback_font
+	for a in qref.areas:
+		var p: Vector2 = to_px.call(a["p"])
+		if bool(a["ready"]):
+			var fs := 16 if small else 20
+			c.draw_string_outline(font, p + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color.BLACK)
+			c.draw_string(font, p + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#ffd23f"))
+			continue
+		var r: float = maxf(float(a["r"]) * px_per_m, 5.0)
+		c.draw_circle(p, r, Color(1.0, 0.82, 0.25, 0.16))
+		c.draw_arc(p, r, 0.0, TAU, 40, Color(1.0, 0.82, 0.25, 0.7), 1.5 if small else 2.0)
 
 
 func _draw_big_map() -> void:
@@ -1102,6 +1125,7 @@ func _draw_big_map() -> void:
 		big_map.draw_string_outline(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
 		big_map.draw_string(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe9a8") if on else Color("#bbbbbb"))
 	var C: float = wd.C
+	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), sx / C, false)
 	_arrow(big_map, Vector2(main.P.x / C * sx, main.P.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
 
 

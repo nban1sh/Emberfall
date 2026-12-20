@@ -6,7 +6,10 @@ extends SkeletonModifier3D
 var bones: Array = []
 
 
-func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float) -> bool:
+## thumb_aim: when set (a point in the hand bone's rest frame, normally just past the far side of
+## the handle), the thumb's root turns so the thumb reaches round the handle toward it, and its two
+## outer joints bend by thumb_curl, so the thumb closes over the curled fingers as in a real fist.
+func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float, thumb_base: float = 0.0, thumb_wrap: bool = false, thumb_aim = null) -> bool:
 	var inv := skel.get_bone_global_rest(hb).affine_inverse()
 	var ib := -1
 	var pb := -1
@@ -29,17 +32,49 @@ func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float) -> bool:
 	var pn := (t - f * t.dot(f) - g * t.dot(g)).normalized()
 	# Axis (in the hand's frame) that turns the finger direction toward the palm.
 	var ax_hand := f.cross(pn).normalized()
+	# Thumb aim, worked out in the hand's frame from the rest pose.
+	var aim_q := Quaternion.IDENTITY
+	var aim_axis := Vector3.ZERO
+	var aim_on := thumb_aim is Vector3
+	if aim_on:
+		var chain: Array = [tb]
+		while chain.size() < 3 and skel.get_bone_children(chain[-1]).size() > 0:
+			chain.append(skel.get_bone_children(chain[-1])[0])
+		var p1 := inv * skel.get_bone_global_rest(tb).origin
+		var pl := inv * skel.get_bone_global_rest(chain[-1]).origin
+		var pp := inv * skel.get_bone_global_rest(chain[-2] if chain.size() > 1 else tb).origin
+		var tip := pl + (pl - pp)
+		var d0 := (tip - p1).normalized()
+		var d1 := ((thumb_aim as Vector3) - p1).normalized()
+		aim_q = Quaternion(d0, d1)
+		aim_axis = d1.cross(g).normalized()
 	for c in skel.get_bone_children(hb):
 		var thumb := skel.get_bone_name(c).to_lower().contains("thumb")
 		var b := c
 		var seg := 0
 		while b != -1 and seg < 3:
-			var ang := thumb_curl * (0.0 if seg == 0 else 1.0) if thumb else float(curl[mini(seg, curl.size() - 1)])
+			if thumb and aim_on:
+				var bbt := skel.get_bone_global_rest(b).basis
+				var rq := skel.get_bone_rest(b).basis.get_rotation_quaternion()
+				if seg == 0:
+					var ah := aim_q.get_axis()
+					var aa := aim_q.get_angle()
+					if aa > 0.0001:
+						var axb := (bbt.inverse() * (hrest * ah)).normalized()
+						bones.append([b, rq * Quaternion(axb, aa)])
+				elif thumb_curl != 0.0:
+					var axc := (bbt.inverse() * (hrest * aim_axis)).normalized()
+					bones.append([b, rq * Quaternion(axc, deg_to_rad(thumb_curl))])
+				var kt := skel.get_bone_children(b)
+				b = kt[0] if kt.size() > 0 else -1
+				seg += 1
+				continue
+			var ang := (thumb_base if seg == 0 else thumb_curl) if thumb else float(curl[mini(seg, curl.size() - 1)])
 			if ang != 0.0:
 				# The axis in this bone's own frame.
 				var bb := skel.get_bone_global_rest(b).basis
 				var ax := (bb.inverse() * (hrest * ax_hand)).normalized()
-				if thumb:
+				if thumb and not thumb_wrap:
 					ax = (bb.inverse() * (hrest * f)).normalized() * -1.0
 				var q := skel.get_bone_rest(b).basis.get_rotation_quaternion() * Quaternion(ax, deg_to_rad(ang))
 				bones.append([b, q])
