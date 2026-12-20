@@ -533,6 +533,13 @@ func corpse_pick(mp: Vector2, cam: Camera3D) -> Array:
 
 
 func open_loot(c) -> void:
+	# Auto loot (game menu setting, on by default): take everything at once. Holding Ctrl does the
+	# opposite of the setting, and the window still opens for whatever doesn't fit in the bags.
+	var auto: bool = bool(main.auto_loot) != Input.is_key_pressed(KEY_CTRL)
+	if auto:
+		take_all(c)
+		if not corpses.has(c):
+			return
 	open_corpse = c
 	ui.show_loot(c)
 

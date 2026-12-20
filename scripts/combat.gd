@@ -707,6 +707,8 @@ func heal(t, amt: float, src = null) -> void:
 
 func kill(t) -> void:
 	var P = main.P
+	if t.kind == "mob" and t.ex.has("mv_cur"):
+		_move_end(t)
 	if t == P:
 		main.sfx("you_die")
 	elif _near_player(t):
@@ -1390,6 +1392,8 @@ func _mob_ai(m, dt: float) -> void:
 	var P = main.P
 	m.moving = false
 	if m.evading:
+		if m.ex.has("mv_cur"):
+			_move_end(m)
 		main._move_toward(m, m.hx, m.hz, 10.0, dt)
 		m.hp = minf(m.max_hp, m.hp + m.max_hp * dt * 0.6)
 		if Vector2(m.x - m.hx, m.z - m.hz).length() < 0.9:
@@ -1469,9 +1473,13 @@ func _mob_ai(m, dt: float) -> void:
 		return
 	_boss_tick(m, tgt)
 	if stunned(m):
+		if m.ex.has("mv_cur"):
+			_move_end(m)
 		return
 	var reach: float = 1.4 + m.r + 0.5
 	var d := dist(m, tgt)
+	if _mob_moves(m, tgt, d, reach, dt):
+		return
 	if d > reach:
 		if not rooted(m):
 			var ox: float = m.x
@@ -1490,6 +1498,147 @@ func _mob_ai(m, dt: float) -> void:
 		m.swing = m.swing_time
 		m.atk_t = SWING_ANIM
 		deal(m, tgt, m.dmg * rng.randf_range(0.85, 1.1))
+
+
+# ---------------- creature special moves ----------------
+## enemies.json types[...]["moves"]: gore (rush from range and hit hard), rend (a bite that bleeds),
+## slam (a marked circle on the ground that hurts whoever is still in it when it lands) and
+## howl (once, at low health: nearby pack members join in and hit harder). Returns true while a
+## move is under way, so the creature does nothing else.
+func _mob_moves(m, tgt, d: float, reach: float, dt: float) -> bool:
+	var td: Dictionary = ed["types"].get(m.mob_type, {})
+	var moves: Array = td.get("moves", [])
+	if moves.is_empty():
+		return false
+	var cds: Dictionary = m.ex.get("mv_cd", {})
+	m.ex["mv_cd"] = cds
+	for k in cds.keys():
+		cds[k] = float(cds[k]) - dt
+	if m.ex.has("mv_cur"):
+		return _move_step(m, tgt, dt)
+	for mv in moves:
+		var kind := str(mv.get("kind", ""))
+		if float(cds.get(kind, float(mv.get("first", 2.0)))) > 0.0:
+			if not cds.has(kind):
+				cds[kind] = float(mv.get("first", 2.0))
+			continue
+		var start := false
+		match kind:
+			"gore":
+				start = d > float(mv.get("min_range", 5.0)) and d < float(mv.get("max_range", 16.0))
+			"rend", "slam":
+				start = d <= reach + 0.3
+			"howl":
+				start = not m.ex.get("howled", false) and m.hp / maxf(m.max_hp, 1.0) <= float(mv.get("at", 0.5))
+		if not start:
+			continue
+		cds[kind] = float(mv.get("cooldown", 10.0))
+		m.ex["mv_cur"] = {"kind": kind, "t": 0.0, "mv": mv, "x": tgt.x, "z": tgt.z}
+		_move_begin(m, tgt, mv)
+		return true
+	return false
+
+
+func _move_begin(m, tgt, mv: Dictionary) -> void:
+	var kind := str(mv["kind"])
+	if mv.has("say") and _near_player(m):
+		float_text(m, str(mv["say"]), Color("#ffb35a"))
+	match kind:
+		"slam":
+			# The warning circle on the ground; it fills in until the blow lands.
+			var r := float(mv.get("radius", 4.0))
+			var ring := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = r
+			cm.bottom_radius = r
+			cm.height = 0.05
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(1.0, 0.25, 0.15, 0.18)
+			mat.no_depth_test = false
+			cm.material = mat
+			ring.mesh = cm
+			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ring.position = Vector3(m.x, wd.ground_y(m.x, m.z) + 0.06, m.z)
+			main.world_root.add_child(ring)
+			var tw: Tween = main.create_tween()
+			tw.tween_property(mat, "albedo_color:a", 0.5, float(mv.get("windup", 1.2)))
+			m.ex["mv_cur"]["ring"] = ring
+		"howl":
+			m.ex["howled"] = true
+			voice(m, "aggro")
+			fx(m, Color("#ffb35a"), 6.0)
+			for o in mobs:
+				if o != m and alive(o) and o.mob_type in (mv.get("calls", [m.mob_type]) as Array) and dist(o, m) < float(mv.get("radius", 18.0)):
+					add_threat(o, tgt, 1.0)
+					o.dmg = float(o.ex.get("base_dmg", o.dmg)) * float(mv.get("mult", 1.25))
+			m.dmg = float(m.ex.get("base_dmg", m.dmg)) * float(mv.get("mult", 1.25))
+
+
+func _move_step(m, tgt, dt: float) -> bool:
+	var cur: Dictionary = m.ex["mv_cur"]
+	var mv: Dictionary = cur["mv"]
+	cur["t"] = float(cur["t"]) + dt
+	var t: float = cur["t"]
+	match str(cur["kind"]):
+		"gore":
+			var wind := float(mv.get("windup", 0.6))
+			m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), minf(1.0, dt * 10.0))
+			if t < wind:
+				return true
+			var reach: float = 1.4 + m.r + 0.5
+			if dist(m, tgt) <= reach + 0.2:
+				deal(m, tgt, m.dmg * float(mv.get("mult", 1.6)))
+				if tgt == main.P:
+					main.shake(0.12)
+				_move_end(m)
+				return true
+			if t > wind + 1.6:
+				_move_end(m)
+				return false
+			m.moving = true
+			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt)
+			_dust_burst(m, 1.0, 2)
+			return true
+		"rend":
+			if t < float(mv.get("windup", 0.3)):
+				return true
+			m.atk_t = SWING_ANIM
+			var hit := deal(m, tgt, m.dmg * float(mv.get("mult", 1.2)))
+			if hit > 0 and alive(tgt):
+				var dur := float(mv.get("dur", 6.0))
+				buff(tgt, {"id": "bleed_" + str(m.mob_type), "dur": dur, "dot": m.dmg * float(mv.get("bleed", 0.25)), "tick": 2.0, "acc": 0.0, "src": m, "thr": 0.0})
+				if tgt == main.P:
+					hud.chat("sys", m.name + "'s bite leaves you bleeding.")
+			m.swing = m.swing_time
+			_move_end(m)
+			return true
+		"slam":
+			var wind2 := float(mv.get("windup", 1.2))
+			if t < wind2:
+				return true
+			m.atk_t = SWING_ANIM
+			var r := float(mv.get("radius", 4.0))
+			fx(m, Color("#ff6a3a"), r)
+			_dust_burst(m, r, 24)
+			for e in [main.P] + main.party.members() if main.party != null and main.party.has_method("members") else [main.P]:
+				if alive(e) and Vector2(e.x - m.x, e.z - m.z).length() <= r:
+					deal(m, e, m.dmg * float(mv.get("mult", 2.2)))
+					if e == main.P:
+						main.shake(0.15)
+			m.swing = m.swing_time
+			_move_end(m)
+			return true
+	_move_end(m)
+	return false
+
+
+func _move_end(m) -> void:
+	var cur: Dictionary = m.ex.get("mv_cur", {})
+	if cur.has("ring") and is_instance_valid(cur["ring"]):
+		(cur["ring"] as Node3D).queue_free()
+	m.ex.erase("mv_cur")
 
 
 # ---------------- bosses ----------------

@@ -15,6 +15,8 @@ var nodes: Array = []
 var gather = null          # {"n": node, "t": seconds} while gathering
 var t_marks := 0.0
 var t_visit := 0.0
+var areas: Array = []      # where the open quest objectives are: {"p": Vector2 (world x, z), "r": metres, "ready": bool}
+var t_areas := 0.0
 
 
 func load_data(world) -> void:
@@ -319,11 +321,94 @@ func tick(dt: float) -> void:
 	if t_marks > 0.5:
 		t_marks = 0.0
 		refresh_marks()
+	t_areas -= dt
+	if t_areas <= 0.0:
+		t_areas = 1.0
+		areas = objective_areas()
 	t_visit += dt
 	if t_visit > 0.25:
 		t_visit = 0.0
 		_check_visit()
 		hud.check_dialog_range()
+
+
+## Map circles for every open objective (WoW-style quest areas): where its monsters roam, where
+## its plants grow, the place to reach or the person to see. A finished quest marks the person to hand it to.
+func objective_areas() -> Array:
+	var out: Array = []
+	var C: float = wd.C
+	for q in active():
+		var qid := str(q["id"])
+		if is_ready(q):
+			var e = _npc_ent(turn_in_of(q))
+			if e != null:
+				out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+			continue
+		var objs: Array = q["objectives"]
+		for i in objs.size():
+			var o: Dictionary = objs[i]
+			if prog_of(qid, i) >= int(o["count"]):
+				continue
+			var pts: Array = []
+			match str(o["kind"]):
+				"kill", "loot":
+					var types: Array = [str(o["target"])]
+					types.append_array(o.get("also", []))
+					for m in main.combat.mobs:
+						if types.has(str(m.mob_type)):
+							var sp: Array = m.spawn[1] if m.spawn is Array and m.spawn.size() > 1 and m.spawn[1] is Array else []
+							if sp.size() >= 2:
+								var w: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
+								pts.append(Vector2(w.x, w.z))
+							else:
+								pts.append(Vector2(m.x, m.z))
+				"gather":
+					for n in nodes:
+						if str(n["type"]) == str(o["target"]):
+							pts.append(Vector2(float(n["x"]), float(n["z"])))
+				"visit":
+					for l in wd.landmarks:
+						if str(l["id"]) == str(o["target"]):
+							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": maxf(float(l["r"]) * C, 6.0), "ready": false})
+				"talk":
+					var e = _npc_ent(str(o["target"]))
+					if e != null:
+						out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
+			for c in _clusters(pts, 45.0):
+				out.append(c)
+	return out
+
+
+func _npc_ent(npc_id: String):
+	for e in main.ents:
+		if e.kind == "npc" and str(e.npc_id) == npc_id:
+			return e
+	return null
+
+
+## Groups points that lie within reach metres of each other into circles round each group.
+func _clusters(pts: Array, reach: float) -> Array:
+	var groups: Array = []
+	for p in pts:
+		var placed := false
+		for g in groups:
+			if (g["c"] as Vector2).distance_to(p) < reach:
+				g["pts"].append(p)
+				var sum := Vector2.ZERO
+				for q in g["pts"]:
+					sum += q
+				g["c"] = sum / float(g["pts"].size())
+				placed = true
+				break
+		if not placed:
+			groups.append({"c": p, "pts": [p]})
+	var out: Array = []
+	for g in groups:
+		var r := 8.0
+		for q in g["pts"]:
+			r = maxf(r, (g["c"] as Vector2).distance_to(q) + 6.0)
+		out.append({"p": g["c"], "r": r, "ready": false})
+	return out
 
 
 func refresh_marks() -> void:

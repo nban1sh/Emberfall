@@ -7,12 +7,60 @@ const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
-const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "smallrock"]
+const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "smallrock", "petal", "twig", "litter"]
 const OFFS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const TCOL := [
 	Color(0.33, 0.55, 0.19), Color(0.58, 0.46, 0.3), Color(0.3, 0.36, 0.3), Color(0.25, 0.43, 0.15),
 	Color(0.45, 0.43, 0.4), Color(0.5, 0.47, 0.41), Color(0.5, 0.38, 0.25), Color(0.5, 0.45, 0.38),
 	Color(0.66, 0.6, 0.42), Color(0.34, 0.45, 0.24), Color(0.56, 0.5, 0.42)]
+
+## The nature kit's grass clumps (Dec 19, update 10): soft colour from a darker root that matches
+## the ground to a light, sunlit tip, a few drier yellow patches, wind, light through the blades, and
+## normals turned up so a clump shades like the ground it grows from. Clumps shrink into the ground
+## near the grass draw distance (fade_far, set from the graphics preset) instead of popping out.
+const KIT_GRASS_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+uniform vec3 root_col : source_color = vec3(0.26, 0.42, 0.13);
+uniform vec3 tip_col : source_color = vec3(0.60, 0.74, 0.30);
+uniform vec3 dry_col : source_color = vec3(0.80, 0.72, 0.38);
+uniform float sway = 0.07;
+uniform float fade_far = 80.0;
+varying float h;
+varying float patch;
+varying float bright;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() {
+	h = clamp((0.95 - UV.y) / 0.85, 0.0, 1.0);
+	bright = INSTANCE_CUSTOM.r;
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	patch = vnoise(wp.xz * 0.09) * 0.7 + vnoise(wp.xz * 0.35) * 0.3;
+	float s = sway * h * h;
+	VERTEX.x += sin(TIME * 1.7 + wp.x * 0.35 + wp.z * 0.21) * s;
+	VERTEX.z += cos(TIME * 1.3 + wp.x * 0.18 + wp.z * 0.33) * s * 0.6;
+	vec3 base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	float d = distance(base, CAMERA_POSITION_WORLD);
+	float k = 1.0 - smoothstep(fade_far * 0.7, fade_far, d);
+	VERTEX.y *= k;
+}
+void fragment() {
+	float t = smoothstep(0.0, 1.0, h);
+	vec3 c = mix(root_col, tip_col, t);
+	float dry = smoothstep(0.55, 0.85, patch);
+	c = mix(c, dry_col, dry * t * 0.7);
+	c *= mix(0.86, 1.0, smoothstep(0.0, 0.25, h));
+	c *= bright;
+	ALBEDO = c;
+	ROUGHNESS = 0.9;
+	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	NORMAL = normalize(mix(NORMAL, up, 0.8));
+	BACKLIGHT = c * 0.2 * t;
+}
+"""
 
 const FOLIAGE_SHADER := """
 shader_type spatial;
@@ -34,20 +82,26 @@ void fragment() {
 const WATER_SHADER := """
 shader_type spatial;
 render_mode blend_mix, cull_disabled;
+// Deep blue-green water: darker looking straight down, lighter and more reflective at a glance,
+// with soft moving ripples. Kept fairly rough so the bright sky can't turn the pond white
+// (build thread, update 10 look pass).
 uniform vec4 water_color : source_color = vec4(0.22, 0.5, 0.64, 0.8);
+uniform vec4 deep_color : source_color = vec4(0.05, 0.2, 0.26, 0.93);
+uniform vec4 shallow_color : source_color = vec4(0.16, 0.42, 0.48, 0.8);
 void fragment() {
 	vec3 wpos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 p = wpos.xz;
 	float t = TIME;
 	vec3 n = normalize(vec3(
-		sin(p.x * 0.9 + t * 1.3) * 0.08 + sin(p.y * 1.3 - t) * 0.05,
+		sin(p.x * 0.9 + t * 1.3) * 0.05 + sin(p.y * 1.7 - t * 1.1) * 0.03 + sin((p.x + p.y) * 3.1 + t * 2.0) * 0.015,
 		1.0,
-		cos(p.y * 0.8 + t * 1.1) * 0.08 + cos(p.x * 1.1 + t * 0.7) * 0.05));
+		cos(p.y * 0.8 + t * 1.1) * 0.05 + cos(p.x * 1.4 + t * 0.7) * 0.03 + cos((p.x - p.y) * 2.7 - t * 1.7) * 0.015));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = water_color.rgb;
-	ALPHA = water_color.a;
-	ROUGHNESS = 0.06;
-	SPECULAR = 0.7;
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	ALBEDO = mix(deep_color.rgb, shallow_color.rgb, fres * 0.6);
+	ALPHA = mix(deep_color.a, 0.97, fres);
+	ROUGHNESS = 0.32;
+	SPECULAR = 0.16;
 }
 """
 
@@ -68,6 +122,7 @@ var _meshes := {}
 var art
 var foliage_mat: ShaderMaterial
 var grass_mat: ShaderMaterial
+var kit_grass_mat: ShaderMaterial
 var plain_vc: StandardMaterial3D
 var stone: Material
 var stone_d: Material
@@ -285,7 +340,7 @@ func _use_real_art() -> void:
 		veg_real[kind] = {"scale": sc, "lift": -bb.position.y * sc}
 	# Extra kinds from the nature kit that have no code-made stand-in: kept at the model's own size
 	# (times "size" in art.json), several variants each (fern0, fern1 ...).
-	for grp in ["tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "deadtree", "oak", "pine", "birch"]:
+	for grp in ["tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "petal", "deadtree", "oak", "pine", "birch"]:
 		if not sets.has(grp):
 			continue
 		var arr2: Array = sets[grp]
@@ -303,6 +358,19 @@ func _use_real_art() -> void:
 			veg_meshes[key] = r2["mesh"]
 			veg_real[key] = {"scale": sc2, "lift": -bb2.position.y * sc2}
 	_use_made_rocks()
+	if veg_real.has("grass") or veg_real.has("tallgrass0"):
+		kit_grass_mat = ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = KIT_GRASS_SHADER
+		kit_grass_mat.shader = sh
+		var gcol: Dictionary = assets.cfg.get("nature", {}).get("grass_colors", {})
+		for k in ["root_col", "tip_col", "dry_col"]:
+			if gcol.has(k):
+				kit_grass_mat.set_shader_parameter(k, Color(str(gcol[k])))
+	veg_meshes["twig0"] = _twig_mesh(5)
+	veg_meshes["twig1"] = _twig_mesh(23)
+	veg_meshes["litter0"] = _litter_mesh(7, false)
+	veg_meshes["litter1"] = _litter_mesh(19, true)
 
 
 const MADE_ROCKS := "res://assets/nature-extra/rocks-made/"
@@ -462,6 +530,8 @@ func _add(b: Dictionary, kind: String, pos: Vector3, bas: Basis, col: Color, cus
 func _vegetation() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
+	var gr := RandomNumberGenerator.new()
+	gr.seed = 1977
 	var bk := {}
 	var skip := {}
 	for s in wd.stones:
@@ -491,6 +561,16 @@ func _vegetation() -> void:
 					var pick := r.randf()
 					var uk := ("fern%d" % (r.randi() % 5)) if pick < 0.5 else (("mushroom%d" % (r.randi() % 2)) if pick < 0.56 else (("smallrock%d" % (r.randi() % 3)) if pick < 0.65 else ("tallgrass%d" % (r.randi() % 4))))
 					_addk(bk, uk, Vector3(ux, wd.ground_y(ux, uz) - 0.03, uz), _bs(0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, r.randf() * TAU))
+				# fallen twigs and leaves under the tree (own random numbers, so the trees stay as they were)
+				for u2 in 2:
+					if gr.randf() < 0.55:
+						var la := gr.randf() * TAU
+						var ld := 0.6 + gr.randf() * 2.2
+						var lx := wx + cos(la) * ld
+						var lz := wz + sin(la) * ld
+						var lk := ("litter%d" % (gr.randi() % 2)) if gr.randf() < 0.6 else ("twig%d" % (gr.randi() % 2))
+						var ls := 0.8 + gr.randf() * 0.6
+						_addk(bk, lk, Vector3(lx, wd.ground_y(lx, lz) + 0.01, lz), _bs(ls, ls, ls, gr.randf() * TAU))
 			if t == WD.TR:
 				r.randf()   # (was the size; sizes now come from wd.tree_size so collision matches)
 				var k := r.randf()
@@ -543,42 +623,139 @@ func _vegetation() -> void:
 					var a2 := 0.7 + r.randf() * 0.6
 					var v3 := r.randf()
 					_add(bk, "bush%d" % (1 if r.randf() < 0.25 else 0), Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
-				for kk in 4:
-					if r.randf() < 0.7:
-						var gx := x * C + r.randf() * C
-						var gz := y * C + r.randf() * C
-						var a3 := 0.7 + r.randf() * 0.6
-						var v4 := r.randf()
-						var gc: Color = TCOL[0].lerp(Color(0.5, 0.62, 0.2), v4 * 0.5) * (0.85 + wd.vn(x * 0.1, y * 0.1) * 0.3)
-						_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), _bs(a3, a3 * (0.8 + v4 * 0.5), a3, v4 * TAU), Color.WHITE, gc.srgb_to_linear())
-				# layered ground cover from the nature kit: tall grass, clover, ferns, pebbles
-				for kk2 in 3:
-					var q := r.randf()
-					var gx2 := x * C + r.randf() * C
-					var gz2 := y * C + r.randf() * C
-					var a4 := 0.75 + r.randf() * 0.5
-					var gk := ""
-					if q < 0.35:
-						gk = "tallgrass%d" % (r.randi() % 4)
-					elif q < 0.47:
-						gk = "clover%d" % (r.randi() % 2)
-					elif q < 0.53:
-						gk = "fern%d" % (r.randi() % 5)
-					elif q < 0.58:
-						gk = "pebble%d" % (r.randi() % 5)
-					if gk != "":
-						_addk(bk, gk, Vector3(gx2, wd.ground_y(gx2, gz2) - 0.03, gz2), _bs(a4, a4, a4, r.randf() * TAU))
-				if r.randf() < 0.1:
-					var v5 := r.randf()
-					var fcol: Color = flower_cols[int(v5 * 5.0) % 5]
-					_add(bk, "flower", Vector3(wx, wd.ground_y(wx, wz) - 0.02, wz), _bs(1, 1, 1, v5 * TAU), Color.WHITE, fcol.srgb_to_linear())
+				_skip_old_meadow(r)
+				_meadow_tile(bk, gr, x, y, flower_cols)
 	_flush(bk)
 
 
+## Draws the same random numbers the old meadow code did, so the trees after this tile keep the
+## kinds and tints they had before update 10 (the new ground cover uses its own random numbers).
+func _skip_old_meadow(r: RandomNumberGenerator) -> void:
+	for kk in 4:
+		if r.randf() < 0.7:
+			for i in 4: r.randf()
+	for kk2 in 3:
+		var q := r.randf()
+		for i in 3: r.randf()
+		if q < 0.58:
+			r.randi()
+			r.randf()
+	if r.randf() < 0.1:
+		r.randf()
+
+
+## One grass tile's ground cover (Dec 19, update 10). Grass grows in tufts: a patch noise makes
+## thick meadow in some places and short, thin cover with clover and pebbles in others, so the floor
+## reads as patches instead of evenly planted spikes. Flowers come in same-colour drifts.
+func _meadow_tile(bk: Dictionary, gr: RandomNumberGenerator, x: int, y: int, flower_cols: Array) -> void:
+	var n: float = wd.vn(x * 0.17 + 3.1, y * 0.17 + 7.7)
+	var m: float = wd.vn(x * 0.6 + 1.3, y * 0.6 - 2.9)
+	var dens := clampf(n * 1.5 - 0.25 + (m - 0.5) * 0.35, 0.0, 1.0)
+	var tufts := 1 if dens < 0.5 else 2
+	for tf in tufts:
+		var cx := x * C + 0.3 + gr.randf() * (C - 0.6)
+		var cz := y * C + 0.3 + gr.randf() * (C - 0.6)
+		var cnt := int(round(0.6 + dens * 3.2 + gr.randf())) if tufts == 1 else int(round(1.0 + dens * 2.0 + gr.randf()))
+		for j in cnt:
+			var ga := gr.randf() * TAU
+			var gd := sqrt(gr.randf()) * (0.25 + dens * 0.3)
+			var gx := cx + cos(ga) * gd
+			var gz := cz + sin(ga) * gd
+			var s := 0.5 + gr.randf() * 0.45 + dens * 0.4
+			var lean := gr.randf() * 0.18
+			var lb := Basis(Vector3(cos(ga), 0, sin(ga)).cross(Vector3.UP).normalized(), lean) * _bs(s, s * (0.75 + gr.randf() * 0.5), s, gr.randf() * TAU)
+			var br := 0.88 + gr.randf() * 0.2
+			if dens > 0.62 and gr.randf() < 0.22:
+				_addk(bk, "tallgrass%d" % (gr.randi() % 4), Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color(br, br, br, 1))
+			else:
+				_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color.WHITE, Color(br, br, br, 1))
+	var px := x * C + gr.randf() * C
+	var pz := y * C + gr.randf() * C
+	var q := gr.randf()
+	if dens < 0.35:
+		if q < 0.4:
+			var cs := 0.7 + gr.randf() * 0.5
+			_addk(bk, "clover%d" % (gr.randi() % 2), Vector3(px, wd.ground_y(px, pz) - 0.02, pz), _bs(cs, cs, cs, gr.randf() * TAU))
+		elif q < 0.5:
+			_addk(bk, "pebble%d" % (gr.randi() % 5), Vector3(px, wd.ground_y(px, pz) - 0.02, pz), _bs(0.7, 0.7, 0.7, gr.randf() * TAU))
+	elif q < 0.05:
+		_addk(bk, "fern%d" % (gr.randi() % 5), Vector3(px, wd.ground_y(px, pz) - 0.03, pz), _bs(0.8, 0.8, 0.8, gr.randf() * TAU))
+	# flowers: drifts of one colour where a second noise is high, the odd stray elsewhere
+	var fnz: float = wd.vn(x * 0.21 + 11.0, y * 0.21 - 5.0)
+	var fcount := (1 + gr.randi() % 3) if fnz > 0.7 else (1 if gr.randf() < 0.03 else 0)
+	var fcol: Color = flower_cols[int(wd.vn(x * 0.05 + 40.0, y * 0.05) * 9.0) % flower_cols.size()]
+	for fi in fcount:
+		var fx := x * C + gr.randf() * C
+		var fz := y * C + gr.randf() * C
+		_add(bk, "flower", Vector3(fx, wd.ground_y(fx, fz) - 0.02, fz), _bs(0.8 + gr.randf() * 0.4, 0.8 + gr.randf() * 0.4, 0.8 + gr.randf() * 0.4, gr.randf() * TAU), Color.WHITE, fcol.srgb_to_linear())
+	if fcount > 0 and gr.randf() < 0.35 and veg_meshes.has("petal0"):
+		_addk(bk, "petal%d" % (gr.randi() % 5), Vector3(px, wd.ground_y(px, pz) + 0.005, pz), _bs(1, 1, 1, gr.randf() * TAU))
+
+
+## A few thin fallen sticks lying on the ground, made in code (vertex coloured bark).
+func _twig_mesh(seed_v: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 3:
+		var a := rng.randf() * TAU
+		var p0 := Vector3(rng.randf_range(-0.2, 0.2), 0.02, rng.randf_range(-0.2, 0.2))
+		var dir := Vector3(cos(a), 0.0, sin(a))
+		var ln := rng.randf_range(0.35, 0.7)
+		var rad := rng.randf_range(0.012, 0.022)
+		var col := Color(0.36, 0.26, 0.17).lerp(Color(0.52, 0.42, 0.3), rng.randf())
+		_stick(st, p0, p0 + dir * ln + Vector3(0, 0.01, 0), rad, col)
+		# one side shoot
+		var bp := p0 + dir * ln * rng.randf_range(0.3, 0.6)
+		var bd := dir.rotated(Vector3.UP, rng.randf_range(0.5, 0.9) * (1.0 if rng.randf() < 0.5 else -1.0))
+		_stick(st, bp, bp + bd * ln * 0.35, rad * 0.6, col)
+	st.generate_normals()
+	return st.commit()
+
+
+func _stick(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	var d := (b - a).normalized()
+	var u := d.cross(Vector3.UP).normalized()
+	var v := u.cross(d).normalized()
+	var ring := 5
+	for k in ring:
+		var t0 := TAU * float(k) / ring
+		var t1 := TAU * float(k + 1) / ring
+		var o0 := (u * cos(t0) + v * sin(t0)) * r
+		var o1 := (u * cos(t1) + v * sin(t1)) * r
+		st.set_color(col)
+		for q in [a + o0, b + o0 * 0.6, b + o1 * 0.6, a + o0, b + o1 * 0.6, a + o1]:
+			st.add_vertex(q)
+
+
+## A small scatter of fallen leaves lying flat, browns and dull greens (autumn = reds and golds).
+func _litter_mesh(seed_v: int, autumn: bool) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := [Color(0.45, 0.33, 0.18), Color(0.55, 0.42, 0.22), Color(0.4, 0.42, 0.2), Color(0.6, 0.5, 0.28)]
+	if autumn:
+		cols = [Color(0.72, 0.36, 0.14), Color(0.8, 0.55, 0.18), Color(0.6, 0.25, 0.12), Color(0.55, 0.42, 0.2)]
+	for i in 9:
+		var c := Vector3(rng.randf_range(-0.45, 0.45), 0.012 + i * 0.002, rng.randf_range(-0.45, 0.45))
+		var a := rng.randf() * TAU
+		var f := Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.06, 0.1)
+		var sd := Vector3(-sin(a), 0, cos(a)) * rng.randf_range(0.03, 0.05)
+		var tilt := Vector3(0, rng.randf_range(-0.01, 0.015), 0)
+		var col: Color = cols[rng.randi() % cols.size()]
+		st.set_color(col)
+		for q in [c - f, c + sd, c + f + tilt, c - f, c + f + tilt, c - sd]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q)
+	return st.commit()
+
+
 ## Adds a nature-kit piece only when that kind was loaded (the kit is optional).
-func _addk(bk: Dictionary, kind: String, pos: Vector3, bas: Basis) -> void:
+func _addk(bk: Dictionary, kind: String, pos: Vector3, bas: Basis, custom: Color = Color(1, 1, 1, 1)) -> void:
 	if veg_meshes.has(kind):
-		_add(bk, kind, pos, bas, Color.WHITE)
+		_add(bk, kind, pos, bas, Color.WHITE, custom)
 
 
 ## A tree kind with variant n when it was loaded, else one of the first few.
@@ -594,7 +771,7 @@ func _flush(bk: Dictionary) -> void:
 		var xf: Array = e[1]
 		var cs: Array = e[2]
 		var cu: Array = e[3]
-		var custom := not (kind.begins_with("rock") or kind.begins_with("smallrock") or kind == "reed" or kind == "lily" or kind == "crenel")
+		var custom := not (kind.begins_with("rock") or kind.begins_with("smallrock") or kind == "reed" or kind == "lily" or kind == "crenel" or kind.begins_with("twig") or kind.begins_with("litter"))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
@@ -624,6 +801,8 @@ func _flush(bk: Dictionary) -> void:
 		var small: bool = SMALL_KINDS.has(kind.rstrip("0123456789"))
 		if kind.begins_with("rock") and rock_mat != null and not made_rocks.has(kind):
 			mmi.material_override = rock_mat
+		elif kit_grass_mat != null and not real.is_empty() and (kind == "grass" or kind.begins_with("tallgrass")):
+			mmi.material_override = kit_grass_mat
 		elif not real.is_empty():
 			pass  # real meshes keep their own materials
 		elif kind == "grass":
