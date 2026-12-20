@@ -185,7 +185,8 @@ func _make_map_texture() -> void:
 # ---------------- title screen ----------------
 func _build_title() -> void:
 	title_box = PanelContainer.new()
-	_place(title_box, 0, 0.5, 0, 0.5, 24, -352, 624, 352)
+	# Tall enough for the appearance buttons and Enter without scrolling on a 1080-high screen.
+	_place(title_box, 0, 0.5, 0, 0.5, 24, -420, 624, 420)
 	ui_root.add_child(title_box)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

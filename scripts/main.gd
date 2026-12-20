@@ -538,6 +538,11 @@ func _player_look() -> Dictionary:
 				lk = lk.duplicate()
 				lk["parts"] = pa
 			look.merge(lk, true)
+	# Gear that brings its own colours replaces the colour list, so put the chosen eye colour back.
+	if p_eye_color != "":
+		var ec: Dictionary = look.get("colors", {}).duplicate()
+		ec["eyes"] = p_eye_color
+		look["colors"] = ec
 	if not items.equip.has("offhand"):
 		look["shield"] = false
 	if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
