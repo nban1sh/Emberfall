@@ -14,11 +14,21 @@ var serif: SystemFont
 var ui_root: Control
 var title_box: PanelContainer
 var name_edit: LineEdit
-var skin_row: HBoxContainer
-var hair_row: HBoxContainer
+var skin_row: GridContainer
+var hair_row: GridContainer
+var eye_row: HBoxContainer
 var cont_btn: Button
 var sel_skin := ""
 var sel_hair := ""
+var sel_eyes := ""
+var sel_female := false
+var sel_face := 0
+var sel_hair_style := 1
+var sel_beard := 1
+var gender_btn: Button
+var face_btn: Button
+var hair_style_btn: Button
+var beard_btn: Button
 var sel_class := "warrior"
 var class_row: HBoxContainer
 var class_desc: Label
@@ -176,8 +186,13 @@ func _build_title() -> void:
 	title_box = PanelContainer.new()
 	_place(title_box, 0, 0.5, 0, 0.5, 24, -352, 624, 352)
 	ui_root.add_child(title_box)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	title_box.add_child(scroll)
 	var v := VBoxContainer.new()
-	title_box.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
 	v.add_child(_label(str(game.get("title", "Emberfall")), 52, GOLD, true))
 	var tag := _label(str(game.get("tagline", "")), 16, DIM)
 	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -226,18 +241,40 @@ func _build_title() -> void:
 	var sv := VBoxContainer.new()
 	nrow.add_child(sv)
 	sv.add_child(_label("Skin", 13, DIM))
-	skin_row = HBoxContainer.new()
+	skin_row = GridContainer.new()
+	skin_row.columns = 4
 	sv.add_child(skin_row)
 	var hv := VBoxContainer.new()
 	nrow.add_child(hv)
 	hv.add_child(_label("Hair", 13, DIM))
-	hair_row = HBoxContainer.new()
+	hair_row = GridContainer.new()
+	hair_row.columns = 4
 	hv.add_child(hair_row)
 	var skins: Array = game.get("skins", ["#d5a074"])
 	var hairs: Array = game.get("hairs", ["#6b3e1e"])
 	sel_skin = str(skins[min(1, skins.size() - 1)])
 	sel_hair = str(hairs[min(1, hairs.size() - 1)])
 	_render_swatches()
+	var eyes_box := VBoxContainer.new()
+	v.add_child(eyes_box)
+	eyes_box.add_child(_label("Eyes", 13, DIM))
+	eye_row = HBoxContainer.new()
+	eyes_box.add_child(eye_row)
+	var eyes: Array = game.get("eye_colors", ["#526f9d"])
+	sel_eyes = str(eyes[0])
+	_render_eye_swatches()
+	var appearance_row := HBoxContainer.new()
+	appearance_row.add_theme_constant_override("separation", 6)
+	v.add_child(appearance_row)
+	gender_btn = _button("", _cycle_gender)
+	face_btn = _button("", _cycle_face)
+	hair_style_btn = _button("", _cycle_hair_style)
+	beard_btn = _button("", _cycle_beard)
+	for button in [gender_btn, face_btn, hair_style_btn, beard_btn]:
+		button.custom_minimum_size = Vector2(130, 36)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		appearance_row.add_child(button)
+	_refresh_appearance()
 	var go := HBoxContainer.new()
 	go.add_theme_constant_override("separation", 10)
 	v.add_child(go)
@@ -278,7 +315,8 @@ func set_title_class(id: String) -> void:
 
 func _pick_class(id: String) -> void:
 	set_title_class(id)
-	main.preview_look(sel_skin, sel_hair)
+	main.p_class = id
+	_preview_character()
 
 
 func _render_swatches() -> void:
@@ -287,29 +325,90 @@ func _render_swatches() -> void:
 	for c in hair_row.get_children():
 		c.queue_free()
 	for s in game.get("skins", []):
-		skin_row.add_child(_swatch(str(s), str(s) == sel_skin, true))
+		skin_row.add_child(_swatch(str(s), str(s) == sel_skin, "skin"))
 	for h in game.get("hairs", []):
-		hair_row.add_child(_swatch(str(h), str(h) == sel_hair, false))
+		hair_row.add_child(_swatch(str(h), str(h) == sel_hair, "hair"))
 
 
-func _swatch(col: String, on: bool, is_skin: bool) -> Button:
+func _render_eye_swatches() -> void:
+	for c in eye_row.get_children():
+		c.queue_free()
+	for eye in game.get("eye_colors", []):
+		eye_row.add_child(_swatch(str(eye), str(eye) == sel_eyes, "eyes"))
+
+
+func _swatch(col: String, on: bool, category: String) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(34, 34)
 	b.focus_mode = Control.FOCUS_NONE
 	var sb := _sb(Color(col), GOLD if on else Color.BLACK, 17, 3 if on else 2, 0.0)
 	for st in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, sb)
-	b.pressed.connect(func(): _pick_swatch(col, is_skin))
+	b.pressed.connect(func(): _pick_swatch(col, category))
 	return b
 
 
-func _pick_swatch(col: String, is_skin: bool) -> void:
-	if is_skin:
+func _pick_swatch(col: String, category: String) -> void:
+	if category == "skin":
 		sel_skin = col
-	else:
+	elif category == "hair":
 		sel_hair = col
+	else:
+		sel_eyes = col
 	_render_swatches()
-	main.preview_look(sel_skin, sel_hair)
+	_render_eye_swatches()
+	_preview_character()
+
+
+func set_title_appearance(skin: String, hair: String, eyes: String, female: bool, face: int, hair_style: int, beard: int) -> void:
+	sel_skin = skin
+	sel_hair = hair
+	sel_eyes = eyes
+	sel_female = female
+	sel_face = clampi(face, 0, 1)
+	sel_hair_style = clampi(hair_style, 0, 2)
+	sel_beard = clampi(beard, 0, 2)
+	_render_swatches()
+	_render_eye_swatches()
+	_refresh_appearance()
+
+
+func _refresh_appearance() -> void:
+	gender_btn.text = "Model: " + ("Female" if sel_female else "Male")
+	face_btn.text = "Face: " + str(sel_face + 1)
+	hair_style_btn.text = "Hair: " + ["Bald", "Style 1", "Style 2"][sel_hair_style]
+	beard_btn.text = "Beard: " + ("N/A" if sel_female else ["Clean", "Style 1", "Style 2"][sel_beard])
+	beard_btn.disabled = sel_female
+
+
+func _preview_character() -> void:
+	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
+
+
+func _cycle_gender() -> void:
+	sel_female = not sel_female
+	_refresh_appearance()
+	_preview_character()
+
+
+func _cycle_face() -> void:
+	sel_face = (sel_face + 1) % 2
+	_refresh_appearance()
+	_preview_character()
+
+
+func _cycle_hair_style() -> void:
+	sel_hair_style = (sel_hair_style + 1) % 3
+	_refresh_appearance()
+	_preview_character()
+
+
+func _cycle_beard() -> void:
+	if sel_female:
+		return
+	sel_beard = (sel_beard + 1) % 3
+	_refresh_appearance()
+	_preview_character()
 
 
 func _on_start() -> void:
@@ -320,7 +419,7 @@ func _on_start() -> void:
 			clean += ch
 	if clean.strip_edges() == "":
 		clean = str(game.get("default_name", "Aldric"))
-	main.start_new(clean.substr(0, 14), sel_skin, sel_hair)
+	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
 
 
 func show_title(has_save: bool, save_name: String) -> void:

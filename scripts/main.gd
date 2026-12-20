@@ -139,6 +139,11 @@ var started := false
 var preview: Dictionary = {}
 var p_skin := ""
 var p_hair := ""
+var p_eye_color := ""
+var p_female := false
+var p_face := 0
+var p_hair_style := 1
+var p_beard := 1
 
 var time_of_day := 0.35
 var day_len := 1200.0
@@ -257,7 +262,16 @@ func _ready() -> void:
 	hud.set_title_class(p_class)
 	var skins: Array = game.get("skins", ["#f1c9a5"])
 	var hairs: Array = game.get("hairs", ["#2a1d14"])
-	preview_look(str(sv.get("skin", skins[0])), str(sv.get("hair", hairs[0])))
+	var eyes: Array = game.get("eye_colors", ["#76502f"])
+	p_skin = str(sv.get("skin", skins[0]))
+	p_hair = str(sv.get("hair", hairs[0]))
+	p_eye_color = str(sv.get("eye_color", eyes[0]))
+	p_female = bool(sv.get("female", false))
+	p_face = int(sv.get("face_variant", 0))
+	p_hair_style = int(sv.get("hair_style", 1))
+	p_beard = int(sv.get("beard", 1))
+	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard)
+	preview_look(p_skin, p_hair, p_female, p_face, p_hair_style, p_beard, p_eye_color)
 	hud.show_title(not sv.is_empty(), str(sv.get("name", "")))
 
 
@@ -304,6 +318,35 @@ func _add_ent(e: Ent) -> void:
 	ents.append(e)
 
 
+func _vary_npc_look(look: Dictionary, variant: int) -> Dictionary:
+	var lk := look.duplicate()
+	lk["variant"] = variant
+	var skins: Array = game.get("skins", [])
+	var hairs: Array = game.get("hairs", [])
+	var eyes: Array = game.get("eye_colors", [])
+	if not lk.has("skin") and not skins.is_empty():
+		lk["skin"] = skins[variant % skins.size()]
+	if not lk.has("hair") and not hairs.is_empty():
+		lk["hair"] = hairs[posmod(variant + 1, hairs.size())]
+	var colors: Dictionary = {}
+	var existing_colors = lk.get("colors", {})
+	if existing_colors is Dictionary:
+		colors = existing_colors.duplicate()
+	var cloth_colors: Array = game.get("npc_cloth_colors", [])
+	var metal_colors: Array = game.get("npc_metal_colors", [])
+	if not colors.has("cloth1") and not cloth_colors.is_empty():
+		colors["cloth1"] = cloth_colors[variant % cloth_colors.size()]
+	if not colors.has("metal1") and not metal_colors.is_empty():
+		colors["metal1"] = metal_colors[posmod(variant + 1, metal_colors.size())]
+	if not colors.has("eyes") and not eyes.is_empty():
+		colors["eyes"] = eyes[posmod(variant + 2, eyes.size())]
+	lk["colors"] = colors
+	var scales: Array = game.get("npc_scales", [])
+	if not lk.has("scale") and not scales.is_empty():
+		lk["scale"] = scales[variant % scales.size()]
+	return lk
+
+
 func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: float, z: float) -> Ent:
 	var e := Ent.new()
 	e.kind = "npc"
@@ -315,8 +358,8 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	e.hx = x
 	e.hz = z
 	e.li = rng.randi_range(0, 9)
-	var lk := look.duplicate()
-	lk["variant"] = absi(hash(nm))
+	var variant: int = absi(hash(nm))
+	var lk := _vary_npc_look(look, variant)
 	lk["name"] = nm
 	if not lk.has("role"):
 		lk["role"] = "guard" if (lk.get("helm", false) or str(lk.get("weapon", "")) in ["spear", "sword"]) else "villager"
@@ -426,9 +469,15 @@ func _spawn_life() -> void:
 
 
 # ---------------- title screen and character ----------------
-func preview_look(skin: String, hair: String) -> void:
+func preview_look(skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "") -> void:
 	p_skin = skin
 	p_hair = hair
+	p_female = female
+	p_face = face
+	p_hair_style = hair_style
+	p_beard = beard
+	if eye_color != "":
+		p_eye_color = eye_color
 	if not started:
 		items.reset_new(hud.sel_class)
 	if not preview.is_empty():
@@ -448,6 +497,21 @@ func _player_look() -> Dictionary:
 	look["skin"] = p_skin
 	look["hair"] = p_hair
 	look["role"] = p_class
+	look["female"] = p_female
+	var parts: Dictionary = look.get("parts", {}).duplicate()
+	parts["head"] = "head_10" if p_face == 1 else "head_01"
+	if p_hair_style == 0:
+		parts["hair"] = ""
+	elif p_hair_style == 2:
+		parts["hair"] = "hair_20" if not p_female else "hair_30"
+	else:
+		parts["hair"] = "hair_01"
+	parts["beard"] = "" if p_female or p_beard == 0 else ("beard_20" if p_beard == 2 else "beard_01")
+	look["parts"] = parts
+	var colors: Dictionary = look.get("colors", {}).duplicate()
+	if p_eye_color != "":
+		colors["eyes"] = p_eye_color
+	look["colors"] = colors
 	# What the character wears shows on the model.
 	if items.equip.is_empty() and P == null:
 		return look
@@ -523,9 +587,8 @@ func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
 	_add_ent(P)
 
 
-func start_new(nm: String, skin: String, hair: String) -> void:
-	p_skin = skin
-	p_hair = hair
+func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "") -> void:
+	preview_look(skin, hair, female, face, hair_style, beard, eye_color)
 	var clean := nm.strip_edges()
 	if clean == "":
 		clean = str(game.get("default_name", "Aldric"))
@@ -551,6 +614,11 @@ func continue_game() -> void:
 		return
 	p_skin = str(sv.get("skin", p_skin))
 	p_hair = str(sv.get("hair", p_hair))
+	p_eye_color = str(sv.get("eye_color", p_eye_color))
+	p_female = bool(sv.get("female", p_female))
+	p_face = int(sv.get("face_variant", p_face))
+	p_hair_style = int(sv.get("hair_style", p_hair_style))
+	p_beard = int(sv.get("beard", p_beard))
 	p_class = str(sv.get("class", "warrior"))
 	combat.set_class(p_class)
 	items.from_save(sv.get("items", null))
@@ -1925,6 +1993,8 @@ func _save() -> void:
 		return
 	var data := {
 		"name": P.name, "skin": p_skin, "hair": p_hair,
+		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
+		"hair_style": p_hair_style, "beard": p_beard,
 		"x": P.x, "z": P.z, "face": P.face,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),

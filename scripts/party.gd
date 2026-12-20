@@ -74,9 +74,8 @@ func _spawn(r: Dictionary) -> void:
 	e.hz = p.z
 	e.face = rng.randf() * TAU
 	e.say_cd = rng.randf_range(30.0, 120.0)
-	var lk: Dictionary = r.get("look", {}).duplicate()
+	var lk: Dictionary = main._vary_npc_look(r.get("look", {}), absi(hash(str(r.get("id", "")))))
 	lk["role"] = str(r.get("class", "warrior"))
-	lk["variant"] = absi(hash(str(r.get("id", ""))))
 	if not lk.has("female"):
 		lk["female"] = bool(lk.get("long", false))
 	e.m = main.models.make_human(lk)

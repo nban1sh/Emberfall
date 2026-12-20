@@ -831,6 +831,27 @@
    "prefix": "PT_Male_Armor_",
    "height_m": 1.85,
    "set": "sword",
+   "variation": {
+    "heads": [
+     "head_01",
+     "head_10"
+    ],
+    "male_hair": [
+     "",
+     "hair_01",
+     "hair_20"
+    ],
+    "female_hair": [
+     "",
+     "hair_01",
+     "hair_30"
+    ],
+    "male_beards": [
+     "",
+     "beard_01",
+     "beard_20"
+    ]
+   },
    "base": {
     "head": "head_01",
     "hair": "hair_01",
@@ -847,7 +868,12 @@
     "roles": [
      "farmer",
      "villager",
-     "guard"
+     "guard",
+     "warrior",
+     "arcanist",
+     "ranger",
+     "stalker",
+     "cleric"
     ],
     "file": "characters/polytope/PT_Lowpoly_Armors_Female_Moduar_Free.fbx",
     "prefix": "PT_Female_Armor_",

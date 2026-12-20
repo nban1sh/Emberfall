@@ -782,11 +782,11 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 		push_warning("[art] The modular armour body " + str(md.get("file", "")) + " did not load, so classes and townsfolk fall back to the Mixamo models. Reimport that file in Godot's FileSystem panel.")
 	if not md.is_empty() and str(o.get("role", "")) in md.get("roles", []) and ResourceLoader.exists(ROOT + str(md.get("file", ""))):
 		var parts: Dictionary = (md.get("base", {}) as Dictionary).duplicate()
-		var worn = o.get("parts", {})
-		if worn is Dictionary:
+		var worn: Dictionary = {}
+		var worn_value = o.get("parts", {})
+		if worn_value is Dictionary:
+			worn = worn_value
 			parts.merge(worn, true)
-		if str(parts.get("helmet", "")) != "":
-			parts["hair"] = ""
 		var ms := {"file": md["file"], "set": md.get("set", "sword"), "parts": parts, "prefix": md.get("prefix", ""), "texture": md.get("texture", ""), "height_m": md.get("height_m", 1.85)}
 		# Women in the roles listed under female_roles use Polytope's female body and parts.
 		var fem: Dictionary = md.get("female", {})
@@ -794,9 +794,24 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 			ms["file"] = fem["file"]
 			ms["prefix"] = fem.get("prefix", "")
 			ms["height_m"] = fem.get("height_m", 1.72)
-			var fp: Dictionary = parts.duplicate()
-			fp.merge(fem.get("base", {}), true)
-			ms["parts"] = fp
+			var female_parts: Dictionary = (fem.get("base", {}) as Dictionary).duplicate()
+			female_parts.merge(worn, true)
+			parts = female_parts
+		if o.has("variant"):
+			var variants: Dictionary = md.get("variation", {})
+			var variant: int = int(o["variant"])
+			var heads: Array = variants.get("heads", [])
+			if not worn.has("head") and not heads.is_empty():
+				parts["head"] = heads[posmod(variant, heads.size())]
+			var hair_options: Array = variants.get("female_hair" if bool(o.get("female", false)) else "male_hair", [])
+			if not worn.has("hair") and not hair_options.is_empty():
+				parts["hair"] = hair_options[posmod(variant + 1, hair_options.size())]
+			var beard_options: Array = variants.get("male_beards", [])
+			if not bool(o.get("female", false)) and not worn.has("beard") and not beard_options.is_empty():
+				parts["beard"] = beard_options[posmod(variant + 2, beard_options.size())]
+		if str(parts.get("helmet", "")) != "":
+			parts["hair"] = ""
+		ms["parts"] = parts
 		var mc0: Dictionary = cfg.get("characters", {}).get("mixamo", {})
 		var r0 := str(mc0.get("by_role", {}).get(str(o.get("role", "")), ""))
 		if r0 != "" and mc0.get("models", {}).has(r0) and mc0["models"][r0].has("set"):
