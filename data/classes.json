@@ -1,0 +1,845 @@
+{
+ "about": "Player classes: resource, stats per level ([at level 1, per level]) and a five-ability kit. Ability fields: cost, cooldown, cast (seconds, broken by moving), range ('melee', 'self' or yards), target 'ally' (heals your friendly target or yourself), damage/heal [base, power coef], dot/hot [total base, power coef, seconds, tick], absorb [base, coef], stun, root, slow, radius (around you), target_radius (around the target), blink (yards, negative is backwards), dr (damage reduction), dur.",
+ "max_level": 10,
+ "xp_to_level": {
+  "base": 100,
+  "per_level": 95
+ },
+ "release_point": [
+  70.5,
+  82.5
+ ],
+ "_release_point_note": "Where the chapel brings you back after you release your spirit: the courtyard just outside the chapel door (the old spot was inside the chapel). If that spot is ever blocked, the nearest open ground is used.",
+ "release_health": 0.5,
+ "crit_chance": 0.1,
+ "crit_mult": 1.6,
+ "regen_out_of_combat": 0.04,
+ "combat_timeout": 5,
+ "classes": {
+  "warrior": {
+   "name": "Warrior",
+   "resource": "rage",
+   "resource_max": 100,
+   "rage_per_swing": 8,
+   "rage_from_damage_taken": 0.6,
+   "rage_decay": 2,
+   "stats": {
+    "health": [
+     130,
+     26
+    ],
+    "power": [
+     6,
+     2
+    ],
+    "armor": [
+     16,
+     6
+    ],
+    "weapon_damage": [
+     8.2,
+     2.2
+    ],
+    "swing_time": 2.4
+   },
+   "kit": [
+    "strike",
+    "charge",
+    "bash",
+    "sweep",
+    "wind",
+    "thunder",
+    "wall"
+   ],
+   "abilities": {
+    "strike": {
+     "name": "Sundering Strike",
+     "cost": 12,
+     "range": "melee",
+     "damage": [
+      10,
+      1.1
+     ],
+     "threat": 2,
+     "icon": [
+      "sword",
+      15
+     ],
+     "desc": "A heavy blow."
+    },
+    "charge": {
+     "name": "Charge",
+     "cost": 0,
+     "cooldown": 12,
+     "range": 22,
+     "min_range": 5,
+     "gcd": false,
+     "charge": true,
+     "stun": 1,
+     "rage_gain": 15,
+     "threat": 5,
+     "icon": [
+      "dash",
+      35
+     ],
+     "desc": "Rush an enemy 5 to 22 yards away and stun it for 1 second. Builds 15 Rage."
+    },
+    "bash": {
+     "name": "Shield Bash",
+     "cost": 10,
+     "cooldown": 10,
+     "range": "melee",
+     "damage": [
+      5,
+      0.6
+     ],
+     "threat": 3,
+     "stun": 1.5,
+     "icon": [
+      "shield",
+      210
+     ],
+     "desc": "Bash the target and stun it for 1.5 seconds.",
+     "vfx": "bash"
+    },
+    "sweep": {
+     "name": "Sweeping Blow",
+     "cost": 20,
+     "cooldown": 6,
+     "range": "self",
+     "radius": 3.6,
+     "damage": [
+      8,
+      0.8
+     ],
+     "icon": [
+      "whirl",
+      40
+     ],
+     "desc": "Hit every enemy around you.",
+     "vfx": "arc"
+    },
+    "wind": {
+     "name": "Second Wind",
+     "cost": 0,
+     "cooldown": 45,
+     "range": "self",
+     "gcd": false,
+     "heal_pct": 0.3,
+     "icon": [
+      "heart",
+      0
+     ],
+     "desc": "Recover 30% of your health."
+    },
+    "thunder": {
+     "name": "Thunder Clap",
+     "level": 4,
+     "cost": 15,
+     "cooldown": 8,
+     "range": "self",
+     "radius": 6,
+     "damage": [
+      6,
+      0.6
+     ],
+     "slow": 0.5,
+     "dur": 6,
+     "threat": 2,
+     "fx": "#ffe08a",
+     "icon": [
+      "nova",
+      45
+     ],
+     "desc": "Strike the ground: damage every enemy within 6 yards and slow them by half for 6 seconds.",
+     "vfx": "shockwave"
+    },
+    "wall": {
+     "name": "Shield Wall",
+     "level": 7,
+     "cost": 0,
+     "cooldown": 120,
+     "range": "self",
+     "gcd": false,
+     "dr": 0.5,
+     "dur": 10,
+     "icon": [
+      "shield",
+      35
+     ],
+     "desc": "Take half damage for 10 seconds."
+    }
+   },
+   "desc": "A shield-bearing fighter. Builds Rage by fighting and holds enemies' attention.",
+   "role": "tank",
+   "resource_color": "#b3261e",
+   "look": {
+    "weapon": "sword",
+    "shield": true
+   },
+   "main_stat": "str"
+  },
+  "arcanist": {
+   "name": "Arcanist",
+   "desc": "A scholar of fire and frost. Casts powerful spells from range but wears only cloth.",
+   "role": "damage",
+   "resource": "mana",
+   "resource_max": [
+    120,
+    18
+   ],
+   "resource_color": "#2f6fd6",
+   "regen_combat": 0.012,
+   "regen_rest": 0.06,
+   "auto_range": 24,
+   "auto_fx": "#ff9a3a",
+   "stats": {
+    "health": [
+     95,
+     19
+    ],
+    "power": [
+     9,
+     3
+    ],
+    "armor": [
+     5,
+     3
+    ],
+    "weapon_damage": [
+     4.5,
+     1.3
+    ],
+    "swing_time": 2.0
+   },
+   "kit": [
+    "bolt",
+    "lance",
+    "nova",
+    "blink",
+    "ward",
+    "blast",
+    "flamestrike"
+   ],
+   "abilities": {
+    "bolt": {
+     "name": "Ember Bolt",
+     "cost": 14,
+     "cast": 2.0,
+     "range": 30,
+     "damage": [
+      16,
+      1.6
+     ],
+     "fx": "#ff8a2a",
+     "icon": [
+      "bolt",
+      22
+     ],
+     "desc": "Hurl a bolt of fire."
+    },
+    "lance": {
+     "name": "Frost Lance",
+     "cost": 12,
+     "cast": 1.5,
+     "range": 30,
+     "damage": [
+      9,
+      1.0
+     ],
+     "slow": 0.5,
+     "dur": 6,
+     "fx": "#9fe0ff",
+     "icon": [
+      "frost",
+      200
+     ],
+     "desc": "Chilling damage that slows the target by half for 6 seconds."
+    },
+    "nova": {
+     "name": "Frost Nova",
+     "cost": 18,
+     "cooldown": 20,
+     "range": "self",
+     "radius": 7,
+     "damage": [
+      5,
+      0.5
+     ],
+     "root": 5,
+     "fx": "#bfefff",
+     "icon": [
+      "nova",
+      190
+     ],
+     "desc": "Freeze every enemy within 7 yards in place for 5 seconds."
+    },
+    "blink": {
+     "name": "Blink",
+     "cost": 10,
+     "cooldown": 15,
+     "range": "self",
+     "gcd": false,
+     "blink": 10,
+     "icon": [
+      "blink",
+      270
+     ],
+     "desc": "Teleport 10 yards forward."
+    },
+    "ward": {
+     "name": "Arcane Ward",
+     "cost": 20,
+     "cooldown": 30,
+     "range": "self",
+     "absorb": [
+      30,
+      3
+     ],
+     "dur": 30,
+     "icon": [
+      "ward",
+      260
+     ],
+     "desc": "A shield that absorbs damage for 30 seconds."
+    },
+    "blast": {
+     "name": "Fire Blast",
+     "level": 4,
+     "cost": 16,
+     "cooldown": 8,
+     "range": 25,
+     "damage": [
+      12,
+      1.2
+     ],
+     "fx": "#ff6a1a",
+     "icon": [
+      "sun",
+      15
+     ],
+     "desc": "An instant burst of flame."
+    },
+    "flamestrike": {
+     "name": "Flamestrike",
+     "level": 7,
+     "cost": 28,
+     "cooldown": 12,
+     "cast": 2.0,
+     "range": 30,
+     "target_radius": 6,
+     "damage": [
+      13,
+      1.1
+     ],
+     "fx": "#ff7a2a",
+     "icon": [
+      "fan",
+      10
+     ],
+     "desc": "Fire falls on the target and everything within 6 yards of it."
+    }
+   },
+   "look": {
+    "weapon": "staff"
+   },
+   "main_stat": "int"
+  },
+  "ranger": {
+   "name": "Ranger",
+   "desc": "A woodland archer who wears down enemies with arrows from afar.",
+   "role": "damage",
+   "resource": "mana",
+   "resource_max": [
+    100,
+    15
+   ],
+   "resource_color": "#2f6fd6",
+   "regen_combat": 0.015,
+   "regen_rest": 0.06,
+   "auto_range": 28,
+   "auto_fx": "#e8d8a8",
+   "stats": {
+    "health": [
+     110,
+     22
+    ],
+    "power": [
+     8,
+     2.5
+    ],
+    "armor": [
+     9,
+     4
+    ],
+    "weapon_damage": [
+     7,
+     2.0
+    ],
+    "swing_time": 2.2
+   },
+   "kit": [
+    "aimed",
+    "barbed",
+    "conc",
+    "volley",
+    "disengage",
+    "quick",
+    "binding"
+   ],
+   "abilities": {
+    "aimed": {
+     "name": "Aimed Shot",
+     "cost": 15,
+     "cooldown": 6,
+     "cast": 2.0,
+     "range": 30,
+     "damage": [
+      18,
+      1.6
+     ],
+     "fx": "#e8d8a8",
+     "icon": [
+      "arrow",
+      45
+     ],
+     "desc": "A careful, heavy shot."
+    },
+    "barbed": {
+     "name": "Barbed Shot",
+     "cost": 10,
+     "range": 30,
+     "dot": [
+      21,
+      1.5,
+      12,
+      3
+     ],
+     "fx": "#e8d8a8",
+     "icon": [
+      "drops",
+      0
+     ],
+     "desc": "The target bleeds for 12 seconds."
+    },
+    "conc": {
+     "name": "Concussive Shot",
+     "cost": 8,
+     "cooldown": 12,
+     "range": 30,
+     "damage": [
+      4,
+      0.4
+     ],
+     "slow": 0.5,
+     "dur": 6,
+     "fx": "#e8d8a8",
+     "icon": [
+      "frost",
+      60
+     ],
+     "desc": "Slows the target by half for 6 seconds."
+    },
+    "volley": {
+     "name": "Volley",
+     "cost": 22,
+     "cooldown": 10,
+     "range": 30,
+     "target_radius": 5,
+     "damage": [
+      9,
+      0.8
+     ],
+     "icon": [
+      "fan",
+      30
+     ],
+     "desc": "Arrows rain on the target and everything within 5 yards of it."
+    },
+    "disengage": {
+     "name": "Disengage",
+     "cost": 5,
+     "cooldown": 20,
+     "range": "self",
+     "gcd": false,
+     "blink": -10,
+     "icon": [
+      "blink",
+      100
+     ],
+     "desc": "Leap 10 yards backward."
+    },
+    "quick": {
+     "name": "Quick Shot",
+     "level": 4,
+     "cost": 12,
+     "cooldown": 6,
+     "range": 30,
+     "damage": [
+      11,
+      1.0
+     ],
+     "fx": "#e8d8a8",
+     "icon": [
+      "arrow",
+      90
+     ],
+     "desc": "A fast, instant shot."
+    },
+    "binding": {
+     "name": "Binding Shot",
+     "level": 7,
+     "cost": 10,
+     "cooldown": 25,
+     "range": 30,
+     "damage": [
+      3,
+      0.3
+     ],
+     "stun": 3,
+     "fx": "#c9a7ff",
+     "icon": [
+      "eye",
+      270
+     ],
+     "desc": "Pins the target in place, stunned, for 3 seconds."
+    }
+   },
+   "look": {
+    "weapon": "bow"
+   },
+   "main_stat": "agi",
+   "auto_sfx": "bow",
+   "hit_sfx": "arrow_hit",
+   "projectile": "weapons/kaykit/arrow.gltf"
+  },
+  "stalker": {
+   "name": "Stalker",
+   "desc": "A quick fighter with twin daggers. Spends Energy, which refills fast, on bleeds and stuns.",
+   "role": "damage",
+   "resource": "energy",
+   "resource_max": 100,
+   "resource_color": "#d8c53a",
+   "energy_regen": 10,
+   "stats": {
+    "health": [
+     115,
+     23
+    ],
+    "power": [
+     8,
+     2.5
+    ],
+    "armor": [
+     10,
+     4
+    ],
+    "weapon_damage": [
+     6,
+     1.6
+    ],
+    "swing_time": 1.6
+   },
+   "look": {
+    "weapon": "dagger",
+    "hood": true
+   },
+   "kit": [
+    "cut",
+    "garrote",
+    "jab",
+    "fan",
+    "evasion",
+    "evis",
+    "gouge"
+   ],
+   "abilities": {
+    "cut": {
+     "name": "Sinister Cut",
+     "cost": 40,
+     "range": "melee",
+     "damage": [
+      10,
+      1.1
+     ],
+     "icon": [
+      "dagger",
+      350
+     ],
+     "desc": "A vicious slash."
+    },
+    "garrote": {
+     "name": "Garrote",
+     "cost": 30,
+     "range": "melee",
+     "dot": [
+      18,
+      1.2,
+      12,
+      3
+     ],
+     "icon": [
+      "drops",
+      340
+     ],
+     "desc": "The target bleeds for 12 seconds."
+    },
+    "jab": {
+     "name": "Kidney Jab",
+     "cost": 25,
+     "cooldown": 20,
+     "range": "melee",
+     "damage": [
+      4,
+      0.4
+     ],
+     "stun": 3,
+     "icon": [
+      "fist",
+      30
+     ],
+     "desc": "Stun the target for 3 seconds."
+    },
+    "fan": {
+     "name": "Fan of Knives",
+     "cost": 45,
+     "cooldown": 6,
+     "range": "self",
+     "radius": 4.5,
+     "damage": [
+      8,
+      0.7
+     ],
+     "icon": [
+      "fan",
+      300
+     ],
+     "desc": "Hit every enemy around you."
+    },
+    "evasion": {
+     "name": "Evasion",
+     "cost": 0,
+     "cooldown": 60,
+     "range": "self",
+     "gcd": false,
+     "dr": 0.5,
+     "dur": 10,
+     "icon": [
+      "eye",
+      160
+     ],
+     "desc": "Take half damage for 10 seconds."
+    },
+    "evis": {
+     "name": "Eviscerate",
+     "level": 4,
+     "cost": 35,
+     "cooldown": 10,
+     "range": "melee",
+     "damage": [
+      16,
+      1.5
+     ],
+     "icon": [
+      "dagger",
+      0
+     ],
+     "desc": "A brutal finishing strike."
+    },
+    "gouge": {
+     "name": "Gouge",
+     "level": 7,
+     "cost": 20,
+     "cooldown": 30,
+     "range": "melee",
+     "damage": [
+      2,
+      0.2
+     ],
+     "stun": 4,
+     "icon": [
+      "eye",
+      300
+     ],
+     "desc": "Stun the target for 4 seconds."
+    }
+   },
+   "main_stat": "agi"
+  },
+  "cleric": {
+   "name": "Cleric",
+   "desc": "A healer of the Light who mends wounds, shields friends and smites foes.",
+   "role": "healer",
+   "resource": "mana",
+   "resource_max": [
+    120,
+    18
+   ],
+   "resource_color": "#2f6fd6",
+   "regen_combat": 0.014,
+   "regen_rest": 0.06,
+   "stats": {
+    "health": [
+     105,
+     21
+    ],
+    "power": [
+     8,
+     2.6
+    ],
+    "armor": [
+     12,
+     5
+    ],
+    "weapon_damage": [
+     6,
+     1.6
+    ],
+    "swing_time": 2.6
+   },
+   "kit": [
+    "smite",
+    "sear",
+    "mend",
+    "renew",
+    "bulwark",
+    "holynova",
+    "sanctuary"
+   ],
+   "abilities": {
+    "smite": {
+     "name": "Smite",
+     "cost": 12,
+     "cast": 2.0,
+     "range": 30,
+     "damage": [
+      14,
+      1.4
+     ],
+     "fx": "#fff0a0",
+     "icon": [
+      "sun",
+      50
+     ],
+     "desc": "Holy light burns the target."
+    },
+    "sear": {
+     "name": "Searing Word",
+     "cost": 10,
+     "range": 30,
+     "dot": [
+      20,
+      1.3,
+      15,
+      3
+     ],
+     "icon": [
+      "drops",
+      45
+     ],
+     "desc": "Burns the target for 15 seconds."
+    },
+    "mend": {
+     "name": "Mending Light",
+     "cost": 16,
+     "cast": 2.0,
+     "range": 40,
+     "target": "ally",
+     "heal": [
+      28,
+      2.2
+     ],
+     "icon": [
+      "plus",
+      120
+     ],
+     "desc": "Heal your friendly target, or yourself."
+    },
+    "renew": {
+     "name": "Renewal",
+     "cost": 12,
+     "range": 40,
+     "target": "ally",
+     "hot": [
+      30,
+      1.5,
+      12,
+      3
+     ],
+     "icon": [
+      "leaf",
+      100
+     ],
+     "desc": "Heals your friendly target, or you, over 12 seconds."
+    },
+    "bulwark": {
+     "name": "Bulwark of Light",
+     "cost": 18,
+     "cooldown": 12,
+     "range": 40,
+     "target": "ally",
+     "absorb": [
+      26,
+      2.5
+     ],
+     "dur": 30,
+     "icon": [
+      "ward",
+      50
+     ],
+     "desc": "Shield your friendly target, or yourself, against damage."
+    },
+    "holynova": {
+     "name": "Holy Nova",
+     "level": 4,
+     "cost": 20,
+     "cooldown": 10,
+     "range": "self",
+     "radius": 8,
+     "damage": [
+      6,
+      0.6
+     ],
+     "heal": [
+      10,
+      0.8
+     ],
+     "fx": "#fff0a0",
+     "icon": [
+      "nova",
+      55
+     ],
+     "desc": "Burn every enemy within 8 yards and heal yourself."
+    },
+    "sanctuary": {
+     "name": "Sanctuary",
+     "level": 7,
+     "cost": 0,
+     "cooldown": 90,
+     "range": "self",
+     "gcd": false,
+     "heal_pct": 0.5,
+     "icon": [
+      "heart",
+      50
+     ],
+     "desc": "Recover half of your health."
+    }
+   },
+   "look": {
+    "weapon": "mace"
+   },
+   "main_stat": "int"
+  }
+ },
+ "default_class": "warrior",
+ "order": [
+  "warrior",
+  "arcanist",
+  "ranger",
+  "stalker",
+  "cleric"
+ ],
+ "_main_stat_note": "main_stat: the gear stat that feeds this class. int adds 0.7 power a point; str and agi add 0.5 power and 0.25 weapon damage a point. Stamina on gear gives every class 10 health a point.",
+ "_ability_level_note": "An ability with a 'level' is learned at that level; its slot shows locked until then. Slots 1-5 use keys 1-5, key 6 is the potion, slots 6 and 7 use keys 7 and 8."
+}

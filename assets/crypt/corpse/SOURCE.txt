@@ -1,0 +1,5 @@
+bloodied_woman.glb = woman-3 from the Psychological Horror NPC Pack Vol.1 (Nick's upload, Dec 18 2026).
+Licence: open licence per Nick; source not recorded. Rigged by the art thread on Dec 19 with the
+Quaternius UAL skeleton (source-art/psych-horror-npcs/rigged/woman-3-rigged.glb, decimated to ~40k tris).
+Used by scripts/crypt_builder.gd as set dressing: posed by code, chained to a wall in the Flayed Cells
+and laid out on a slab in the Embalming Room.

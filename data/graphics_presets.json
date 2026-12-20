@@ -1,0 +1,53 @@
+{
+  "order": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "default": "Medium",
+  "presets": {
+    "Low": {
+      "render_scale": 1.0,
+      "msaa": 0,
+      "fxaa": true,
+      "shadows": true,
+      "shadow_size": 1024,
+      "shadow_distance": 35,
+      "view_distance": 95,
+      "grass": false,
+      "grass_distance": 0,
+      "ssao": false,
+      "glow": false,
+      "fog_density": 0.007
+    },
+    "Medium": {
+      "render_scale": 1.0,
+      "msaa": 0,
+      "fxaa": true,
+      "shadows": true,
+      "shadow_size": 2048,
+      "shadow_distance": 60,
+      "view_distance": 160,
+      "grass": true,
+      "grass_distance": 45,
+      "ssao": false,
+      "glow": true,
+      "fog_density": 0.006
+    },
+    "High": {
+      "render_scale": 1.0,
+      "msaa": 2,
+      "fxaa": false,
+      "shadows": true,
+      "shadow_size": 4096,
+      "shadow_distance": 100,
+      "view_distance": 280,
+      "grass": true,
+      "grass_distance": 80,
+      "ssao": true,
+      "glow": true,
+      "fog_density": 0.004
+    }
+  },
+  "_note": "Low keeps small sun shadows and full render scale: without them some models rendered black on Nick's PC (Dec 18). Glow is capped in day_night.gd so bright pixels can't bloom into white flares."
+}

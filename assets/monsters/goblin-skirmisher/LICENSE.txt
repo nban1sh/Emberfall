@@ -1,0 +1,7 @@
+Goblin Skirmisher 1.0.0 (Godot package) by G4G Assets
+Source: sent by Nick on 2026-12-18 (free "pay what you want" engine tier; publisher pages named in README.md: g4g-assets.itch.io, g4gassets.com)
+Licence: G4G Assets Game Asset License 1.0 (full text in LICENSE-original.txt)
+- OK: use and modify in personal and commercial games, and ship it inside the finished game.
+- Not OK: give away or resell the model on its own or as an asset pack. Keep it inside the game build, not in any public art bundle.
+- No credit required. THIRD_PARTY.md says the model, textures and rig were AI-generated and the 110 motions are retargeted stock actions.
+Notes: ~1.35 m tall, 8.3k tris, separate dagger on RightHand; set the WeaponGrip blend shape to 1 when the dagger is equipped. Clips are named A###_Name inside Character/GoblinSkirmisher.scn (list in animation-index.json); dagger clips are marked loadout "dagger". Built for Godot 4.7.2. viewer.gd/main.tscn/project.godot are only the publisher's preview app.

@@ -1,0 +1,20 @@
+Item icons from game-icons.net (https://game-icons.net, https://github.com/game-icons/icons), licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Authors: Lorc, Delapouite and Skoll. The black background square was removed; the drawing is otherwise unchanged and is tinted in game.
+
+sword.svg = lorc/broadsword.svg
+axe.svg = lorc/battle-axe.svg
+hammer.svg = delapouite/warhammer.svg
+spear.svg = lorc/barbed-spear.svg
+dagger.svg = lorc/plain-dagger.svg
+mace.svg = delapouite/flanged-mace.svg
+staff.svg = lorc/wizard-staff.svg
+bow.svg = lorc/pocket-bow.svg
+shield.svg = lorc/checked-shield.svg
+chest.svg = lorc/breastplate.svg
+legs.svg = lorc/trousers.svg
+boots.svg = lorc/boots.svg
+hands.svg = delapouite/gauntlet.svg
+head.svg = lorc/visored-helm.svg
+fang.svg = skoll/fangs.svg
+fur.svg = delapouite/animal-hide.svg
+potion.svg = lorc/standing-potion.svg

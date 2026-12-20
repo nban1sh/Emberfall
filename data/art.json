@@ -1,0 +1,1400 @@
+{
+ "about": "Settings for the real art you drop into res://assets/. Anything missing keeps the code-made art. Change numbers here to tune the look without touching code.",
+ "textures": {
+  "ground": {
+   "folder": "textures/ground",
+   "size_m": 3.0,
+   "tint_strength": 0.85
+  },
+  "path": {
+   "folder": "textures/path",
+   "size_m": 3.2,
+   "mix": 0.7
+  },
+  "rock": {
+   "folder": "textures/rock",
+   "size_m": 2.7,
+   "normal_depth": 1.0
+  },
+  "wall": {
+   "folder": "textures/wall",
+   "size_m": 2.0
+  },
+  "crypt_wall": {
+   "folder": "textures/crypt_wall",
+   "size_m": 2.5
+  },
+  "crypt_floor": {
+   "folder": "textures/crypt_floor",
+   "size_m": 6.0,
+   "_note": "Nick's modular dungeon floor, tinted gray (Dec 17)."
+  }
+ },
+ "nature": {
+  "folder": "nature",
+  "max_per_kind": 5,
+  "max_triangles_small": 1500,
+  "kinds": {
+   "pine": {
+    "words": [
+     "pine",
+     "conifer",
+     "fir",
+     "spruce"
+    ],
+    "skip": [
+     "dead",
+     "stump",
+     "log"
+    ],
+    "size": 2.0
+   },
+   "birch": {
+    "words": [
+     "twistedtree"
+    ],
+    "skip": [
+     "dead"
+    ],
+    "size": 1.8
+   },
+   "oak": {
+    "words": [
+     "commontree",
+     "common_tree",
+     "oak",
+     "tree"
+    ],
+    "skip": [
+     "dead",
+     "stump",
+     "log",
+     "pine",
+     "birch",
+     "palm",
+     "twisted"
+    ],
+    "size": 2.0
+   },
+   "rock": {
+    "words": [
+     "rock_medium",
+     "rock_big",
+     "rock_large",
+     "rock",
+     "boulder"
+    ],
+    "skip": [
+     "path",
+     "pebble",
+     "flat",
+     "small"
+    ]
+   },
+   "bush": {
+    "words": [
+     "bush_common"
+    ],
+    "skip": [
+     "flower"
+    ],
+    "swap_textures": {
+     "Leaves_TwistedTree": "Leaves_NormalTree_C.png"
+    }
+   },
+   "flowerbush": {
+    "words": [
+     "bush_common_flowers",
+     "bush_flower",
+     "bush"
+    ],
+    "skip": [
+     "dead"
+    ],
+    "swap_textures": {
+     "Leaves_TwistedTree": "Leaves_NormalTree_C.png"
+    }
+   },
+   "grass": {
+    "words": [
+     "grass_common_short",
+     "grass_wispy_short"
+    ],
+    "skip": [
+     "tall"
+    ],
+    "tint": [
+     0.72,
+     0.78,
+     0.6
+    ],
+    "size": 0.9
+   },
+   "flower": {
+    "words": [
+     "flower_3_group",
+     "flower_4_group",
+     "flower_3_single",
+     "flower_4_single"
+    ],
+    "skip": []
+   },
+   "tallgrass": {
+    "words": [
+     "grass_common_tall",
+     "grass_wispy_tall"
+    ],
+    "skip": [],
+    "size": 0.55
+   },
+   "fern": {
+    "words": [
+     "fern",
+     "plant_1",
+     "plant_7"
+    ],
+    "skip": [
+     "big"
+    ],
+    "size": 0.65
+   },
+   "mushroom": {
+    "words": [
+     "mushroom"
+    ],
+    "skip": [],
+    "size": 0.8
+   },
+   "pebble": {
+    "words": [
+     "pebble_round",
+     "pebble_square"
+    ],
+    "skip": []
+   },
+   "pathrock": {
+    "words": [
+     "rockpath_round",
+     "rockpath_square"
+    ],
+    "skip": [],
+    "size": 1.0
+   },
+   "clover": {
+    "words": [
+     "clover"
+    ],
+    "skip": [],
+    "size": 0.45
+   },
+   "deadtree": {
+    "words": [
+     "deadtree"
+    ],
+    "skip": [],
+    "size": 1.6
+   }
+  },
+  "_note": "Nick's Stylized Nature Mega Kit (glTF, Dec 17). Trees are scaled up (size) so canopies sit well above the player's head."
+ },
+ "characters": {
+  "folder": "characters",
+  "anim_folder": "animations",
+  "outfit_folder": "outfits",
+  "height_m": 1.85,
+  "prefer_male": [
+   "regular_male",
+   "regular-male",
+   "male_regular",
+   "regular",
+   "male"
+  ],
+  "prefer_female": [
+   "regular_female",
+   "regular-female",
+   "female_regular",
+   "female"
+  ],
+  "skip_files": [
+   "pt_",
+   "hair",
+   "outfit",
+   "anim",
+   "weapon",
+   "eye"
+  ],
+  "use_outfits": true,
+  "outfit_words": {
+   "warrior": [
+    "knight",
+    "warrior",
+    "plate",
+    "armor",
+    "soldier",
+    "guard"
+   ],
+   "arcanist": [
+    "wizard",
+    "mage",
+    "sorcer",
+    "robe",
+    "witch"
+   ],
+   "ranger": [
+    "ranger",
+    "hunter",
+    "archer",
+    "elf"
+   ],
+   "stalker": [
+    "rogue",
+    "thief",
+    "assassin",
+    "bandit"
+   ],
+   "cleric": [
+    "cleric",
+    "priest",
+    "monk",
+    "paladin"
+   ],
+   "guard": [
+    "knight",
+    "guard",
+    "soldier",
+    "armor"
+   ],
+   "villager": [
+    "peasant",
+    "villager",
+    "farmer",
+    "worker",
+    "noble",
+    "merchant"
+   ]
+  },
+  "keep_body_words": [
+   "head",
+   "eye",
+   "hair",
+   "brow",
+   "lash",
+   "teeth",
+   "tongue",
+   "beard",
+   "mouth"
+  ],
+  "anims": {
+   "idle": {
+    "words": [
+     "idle_loop",
+     "standing idle",
+     "idle"
+    ],
+    "skip": [
+     "crouch",
+     "sit",
+     "gun",
+     "pistol",
+     "rifle",
+     "swim",
+     "lying",
+     "talk",
+     "zombie",
+     "ninja",
+     "farm",
+     "lantern",
+     "shield",
+     "rail",
+     "foldarms",
+     "phone",
+     "slide"
+    ]
+   },
+   "walk": {
+    "words": [
+     "walk_fwd",
+     "walk_forward",
+     "walk_loop",
+     "walking",
+     "walk"
+    ],
+    "skip": [
+     "back",
+     "left",
+     "right",
+     "_bwd",
+     "crouch",
+     "gun",
+     "pistol",
+     "rifle",
+     "carry",
+     "zombie",
+     "ninja",
+     "farm",
+     "lantern",
+     "shield",
+     "rail",
+     "foldarms",
+     "phone",
+     "slide"
+    ]
+   },
+   "run": {
+    "words": [
+     "jog_fwd",
+     "jog_forward",
+     "jog",
+     "run_fwd",
+     "run_forward",
+     "running",
+     "run",
+     "sprint"
+    ],
+    "skip": [
+     "back",
+     "left",
+     "right",
+     "_bwd",
+     "crouch",
+     "gun",
+     "pistol",
+     "rifle",
+     "carry",
+     "zombie",
+     "ninja",
+     "farm",
+     "lantern",
+     "shield",
+     "rail",
+     "foldarms",
+     "phone",
+     "slide"
+    ]
+   },
+   "attack": {
+    "words": [
+     "sword_attack",
+     "sword_slash",
+     "slash",
+     "sword",
+     "melee",
+     "attack",
+     "punch"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle",
+     "kick"
+    ]
+   },
+   "cast": {
+    "words": [
+     "spell_simple_shoot",
+     "spell",
+     "cast",
+     "magic"
+    ],
+    "skip": []
+   },
+   "death": {
+    "words": [
+     "death01",
+     "death",
+     "die",
+     "dead"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle"
+    ]
+   },
+   "walk_back": {
+    "words": [
+     "walk_bwd",
+     "walk_back",
+     "walking_backward",
+     "backward_walk",
+     "walk backwards",
+     "backpedal",
+     "walking backward",
+     "walk backward",
+     "running backward"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle",
+     "crouch",
+     "carry"
+    ]
+   },
+   "strafe_left": {
+    "words": [
+     "strafe_left",
+     "left_strafe",
+     "jog_left",
+     "run_left",
+     "walk_left",
+     "strafe left",
+     "left strafe",
+     "left strafe walking",
+     "strafe left",
+     "left strafe"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle",
+     "crouch",
+     "carry",
+     "turn"
+    ]
+   },
+   "strafe_right": {
+    "words": [
+     "strafe_right",
+     "right_strafe",
+     "jog_right",
+     "run_right",
+     "walk_right",
+     "strafe right",
+     "right strafe",
+     "right strafe walking",
+     "strafe right",
+     "right strafe"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle",
+     "crouch",
+     "carry",
+     "turn"
+    ]
+   },
+   "hit": {
+    "words": [
+     "hit_chest",
+     "hit_reaction",
+     "hit_head",
+     "hit",
+     "impact",
+     "reaction"
+    ],
+    "skip": [
+     "gun",
+     "pistol",
+     "rifle",
+     "crouch",
+     "carry"
+    ]
+   }
+  },
+  "walk_speed": 2.2,
+  "run_speed": 4.5,
+  "weapon_rot_deg": [
+   0,
+   0,
+   180
+  ],
+  "weapon_offset": [
+   0,
+   0,
+   0
+  ],
+  "mixamo_bone_map": {
+   "Hips": "pelvis",
+   "Spine": "spine_01",
+   "Spine1": "spine_02",
+   "Spine2": "spine_03",
+   "Neck": "neck_01",
+   "Head": "Head",
+   "LeftShoulder": "clavicle_l",
+   "LeftArm": "upperarm_l",
+   "LeftForeArm": "lowerarm_l",
+   "LeftHand": "hand_l",
+   "LeftUpLeg": "thigh_l",
+   "LeftLeg": "calf_l",
+   "LeftFoot": "foot_l",
+   "LeftToeBase": "ball_l",
+   "LeftHandThumb1": "thumb_01_l",
+   "LeftHandThumb2": "thumb_02_l",
+   "LeftHandThumb3": "thumb_03_l",
+   "LeftHandIndex1": "index_01_l",
+   "LeftHandIndex2": "index_02_l",
+   "LeftHandIndex3": "index_03_l",
+   "LeftHandMiddle1": "middle_01_l",
+   "LeftHandMiddle2": "middle_02_l",
+   "LeftHandMiddle3": "middle_03_l",
+   "LeftHandRing1": "ring_01_l",
+   "LeftHandRing2": "ring_02_l",
+   "LeftHandRing3": "ring_03_l",
+   "LeftHandPinky1": "pinky_01_l",
+   "LeftHandPinky2": "pinky_02_l",
+   "LeftHandPinky3": "pinky_03_l",
+   "RightShoulder": "clavicle_r",
+   "RightArm": "upperarm_r",
+   "RightForeArm": "lowerarm_r",
+   "RightHand": "hand_r",
+   "RightUpLeg": "thigh_r",
+   "RightLeg": "calf_r",
+   "RightFoot": "foot_r",
+   "RightToeBase": "ball_r",
+   "RightHandThumb1": "thumb_01_r",
+   "RightHandThumb2": "thumb_02_r",
+   "RightHandThumb3": "thumb_03_r",
+   "RightHandIndex1": "index_01_r",
+   "RightHandIndex2": "index_02_r",
+   "RightHandIndex3": "index_03_r",
+   "RightHandMiddle1": "middle_01_r",
+   "RightHandMiddle2": "middle_02_r",
+   "RightHandMiddle3": "middle_03_r",
+   "RightHandRing1": "ring_01_r",
+   "RightHandRing2": "ring_02_r",
+   "RightHandRing3": "ring_03_r",
+   "RightHandPinky1": "pinky_01_r",
+   "RightHandPinky2": "pinky_02_r",
+   "RightHandPinky3": "pinky_03_r"
+  },
+  "_mixamo_note": "Mixamo FBX clips (with or without skin) dropped into assets/animations are picked up by file name, and their mixamorig bones are mapped onto the Quaternius rig with this table and retargeted by rest pose. Name roles by file: Walking Backward, Left Strafe, Right Strafe, Standing Idle and so on match the words lists.",
+  "_anim_sets_note": "Each set names one clip per role (file name without .fbx, from assets/animations/mixamo). A set can borrow clips from another pack, since all Mixamo clips share one skeleton. Roles: idle, walk, run, walk_back, run_back, strafe_left, strafe_right, run_left, run_right, attack, cast, hit, death.",
+  "anim_sets": {
+   "holy": {
+    "idle": "ss_idle",
+    "walk": "ss_walk",
+    "run": "ss_run",
+    "walk_back": "ss_walk_2",
+    "run_back": "ss_run_2",
+    "strafe_left": "ss_strafe_2",
+    "strafe_right": "ss_strafe",
+    "run_left": "ss_strafe_3",
+    "run_right": "ss_strafe_4",
+    "attack": "ss_slash_3",
+    "cast": "mag_standing_2h_cast_spell_01",
+    "hit": "ss_impact",
+    "death": "ss_death"
+   },
+   "sword": {
+    "idle": "ss_idle",
+    "walk": "ss_walk",
+    "run": "ss_run",
+    "walk_back": "ss_walk_2",
+    "run_back": "ss_run_2",
+    "strafe_left": "ss_strafe_2",
+    "strafe_right": "ss_strafe",
+    "run_left": "ss_strafe_3",
+    "run_right": "ss_strafe_4",
+    "attack": "ss_slash",
+    "cast": "ss_casting_2",
+    "hit": "ss_impact",
+    "death": "ss_death"
+   },
+   "bow": {
+    "idle": "bow_standing_idle_01",
+    "walk": "bow_standing_walk_forward",
+    "run": "bow_standing_run_forward",
+    "walk_back": "bow_standing_walk_back",
+    "run_back": "bow_standing_run_back",
+    "strafe_left": "bow_standing_walk_left",
+    "strafe_right": "bow_standing_walk_right",
+    "run_left": "bow_standing_run_left",
+    "run_right": "bow_standing_run_right",
+    "attack": "bow_standing_draw_arrow",
+    "cast": "mag_standing_1h_cast_spell_01",
+    "hit": "bow_standing_react_small_from_front",
+    "death": "bow_standing_death_backward_01"
+   },
+   "magic": {
+    "idle": "mag_standing_idle",
+    "walk": "mag_standing_walk_forward",
+    "run": "mag_standing_run_forward",
+    "walk_back": "mag_standing_walk_back",
+    "run_back": "mag_standing_run_back",
+    "strafe_left": "mag_standing_walk_left",
+    "strafe_right": "mag_standing_walk_right",
+    "run_left": "mag_standing_run_left",
+    "run_right": "mag_standing_run_right",
+    "attack": "mag_standing_1h_magic_attack_01",
+    "cast": "mag_standing_2h_cast_spell_01",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "mag_standing_react_death_backward"
+   },
+   "unarmed": {
+    "idle": "bow_unarmed_idle_01",
+    "walk": "mag_standing_walk_forward",
+    "run": "mag_standing_run_forward",
+    "walk_back": "mag_standing_walk_back",
+    "run_back": "mag_standing_run_back",
+    "strafe_left": "mag_standing_walk_left",
+    "strafe_right": "mag_standing_walk_right",
+    "run_left": "mag_standing_run_left",
+    "run_right": "mag_standing_run_right",
+    "attack": "mag_standing_1h_magic_attack_02",
+    "cast": "mag_standing_1h_cast_spell_01",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "mag_standing_react_death_forward"
+   },
+   "zombie": {
+    "idle": "zom_idle",
+    "walk": "zom_walk",
+    "run": "zom_run",
+    "attack": "zom_attack",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "zom_death"
+   },
+   "farm_harvest": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Farm_Harvest"
+   },
+   "farm_water": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Farm_Watering"
+   },
+   "farm_plant": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Farm_PlantSeed"
+   },
+   "woodcutter": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "TreeChopping_Loop"
+   },
+   "arms_folded": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_FoldArms_Loop"
+   },
+   "lantern": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_Lantern_Loop"
+   },
+   "sit": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Sitting_Idle_Loop"
+   },
+   "sit_talk": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Sitting_Talking_Loop"
+   },
+   "talk": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_Talking_Loop"
+   },
+   "kneel_fix": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Fixing_Kneeling"
+   },
+   "torch": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_Torch_Loop"
+   },
+   "rail": {
+    "walk": "Walk_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_Rail_Loop"
+   },
+   "carry": {
+    "walk": "Walk_Carry_Loop",
+    "run": "Jog_Fwd_Loop",
+    "hit": "Hit_Chest",
+    "death": "Death01",
+    "idle": "Idle_Loop"
+   }
+  },
+  "_mixamo_models_note": "Which Mixamo model each character uses. by_name (NPC name) wins over by_role (class id, guard, villager). A model entry: file under assets/, set (anim_sets), hide (words of mesh names to hide), own_weapon (keep the model's own weapon), weapon (override). No file keeps the base body but uses the set's moves.",
+  "mixamo": {
+   "models": {
+    "knight": {
+     "file": "characters/mixamo/knight_pelligrini.fbx",
+     "set": "sword"
+    },
+    "paladin": {
+     "file": "characters/mixamo/paladin.fbx",
+     "set": "holy"
+    },
+    "archer": {
+     "file": "characters/mixamo/erika_archer.fbx",
+     "set": "bow",
+     "own_weapon": true
+    },
+    "captain": {
+     "file": "characters/mixamo/erika_archer.fbx",
+     "set": "sword",
+     "hide": [
+      "bow",
+      "arrow"
+     ],
+     "weapon": "sword"
+    },
+    "guard": {
+     "file": "characters/mixamo/castle_guard_01.fbx",
+     "set": "sword",
+     "weapon": "sword"
+    },
+    "brigand": {
+     "file": "characters/mixamo/brute.fbx",
+     "set": "sword",
+     "hide": [
+      "battleaxe",
+      "earring"
+     ]
+    },
+    "caster": {
+     "set": "magic"
+    }
+   },
+   "by_role": {
+    "warrior": "knight",
+    "cleric": "paladin",
+    "ranger": "archer",
+    "guard": "guard",
+    "arcanist": "caster"
+   },
+   "by_name": {},
+   "_brigand_note": "brigand (the Brute) isn't used yet; it's kept for a brigand enemy later.",
+   "_by_name_note": "Emptied in update 7: villagers and guards now wear the modular body, which renders the same on every PC. The Mixamo models stay for later use."
+  },
+  "shield_rot_deg": [
+   90,
+   0,
+   0
+  ],
+  "shield_offset": [
+   0.0,
+   0.14,
+   -0.07
+  ],
+  "modular": {
+   "_note": "Polytope's free modular armour (low poly). Classes listed in roles use this body instead of a Mixamo one; each worn item's look.parts in items.json picks the pieces it shows. Empty roles = off. Add warrior, cleric, ranger or arcanist to try them on it. Every player class uses it (Nick, Dec 17). The class's moves come from its mixamo by_role model's set. 'farmer' is the farm NPCs, who wear the plain cloth_00 clothes.",
+   "roles": [
+    "warrior",
+    "arcanist",
+    "ranger",
+    "stalker",
+    "cleric",
+    "farmer",
+    "villager",
+    "guard"
+   ],
+   "file": "characters/polytope/PT_Lowpoly_Armors_Male_Moduar_Free.fbx",
+   "texture": "characters/polytope/textures/PT_Armors_Base_Texture.png",
+   "shader": "characters/polytope/pt_armor.gdshader",
+   "masks": {
+    "skin_eye_hair_mask": "characters/polytope/textures/PT_Armors_Skin_Eye_Hair_Mask_01.png",
+    "lips_scars_mask": "characters/polytope/textures/PT_Armors_Lips_Scars_Mask_01.png",
+    "leather_mask": "characters/polytope/textures/PT_Armors_Leather_Mask_01.png",
+    "feathers_mask": "characters/polytope/textures/PT_Armors_Feathers_Mask_02.png",
+    "cloth_mask": "characters/polytope/textures/PT_Armors_Cloth_Mask_01.png",
+    "metal_mask": "characters/polytope/textures/PT_Armors_Metal_Mask_01.png",
+    "gems_mask": "characters/polytope/textures/PT_Armors_Gems_Mask_01.png",
+    "custom_mask": "characters/polytope/textures/PT_Armors_Custom_Mask_01.png"
+   },
+   "colors": {
+    "metal1": "#b8924e"
+   },
+   "prefix": "PT_Male_Armor_",
+   "height_m": 1.85,
+   "set": "sword",
+   "base": {
+    "head": "head_01",
+    "hair": "hair_01",
+    "beard": "beard_01",
+    "body": "cloth_00_body",
+    "legs": "cloth_00_legs",
+    "feet": "cloth_00_boots",
+    "hands": "naked_gauntlets_S_01",
+    "helmet": "",
+    "cape": ""
+   },
+   "female": {
+    "_note": "Polytope's female body, for women in the roles listed. Its base parts replace the male ones; no beard.",
+    "roles": [
+     "farmer",
+     "villager",
+     "guard"
+    ],
+    "file": "characters/polytope/PT_Lowpoly_Armors_Female_Moduar_Free.fbx",
+    "prefix": "PT_Female_Armor_",
+    "height_m": 1.72,
+    "base": {
+     "head": "head_01",
+     "hair": "hair_30",
+     "beard": "",
+     "body": "cloth_00_body",
+     "legs": "cloth_00_legs",
+     "feet": "cloth_00_boots",
+     "hands": "naked_gauntlets_S_01"
+    }
+   }
+  },
+  "shield_scale": 0.85,
+  "shield_along": 0.5,
+  "shield_out": 0.07,
+  "_shield_note": "The shield sits on the outside of the left forearm, measured from the arm and hand bones: shield_along is how far down the forearm its centre sits (0 elbow, 1 wrist), shield_out is metres off the arm. shield_rot_deg and shield_offset are only used for a model whose hand has no thumb bone.",
+  "shield_model_size": 0.8,
+  "_ual2_note": "assets/animations/extra holds the Quaternius Universal Animation Library 2 (CC0). Its clips stay out of the hero's base set and are used by name in anim_sets, for example the farmers' work loops. NPCs pick a set with \"_set\" in their look."
+ },
+ "weapons": {
+  "folder": "weapons",
+  "grip_rot_deg": [
+   50,
+   0,
+   0
+  ],
+  "grip_offset": [
+   0,
+   0.085,
+   0.0
+  ],
+  "kinds": {
+   "sword": {
+    "words": [
+     "sword",
+     "blade"
+    ],
+    "skip": [
+     "great",
+     "two"
+    ],
+    "length_m": 0.95,
+    "grip_at": 0.08
+   },
+   "axe": {
+    "words": [
+     "axe"
+    ],
+    "skip": [
+     "pick"
+    ],
+    "length_m": 0.8,
+    "grip_at": 0.1
+   },
+   "hammer": {
+    "words": [
+     "hammer",
+     "maul"
+    ],
+    "skip": [],
+    "length_m": 0.9,
+    "grip_at": 0.1
+   },
+   "mace": {
+    "words": [
+     "mace",
+     "club"
+    ],
+    "skip": [],
+    "length_m": 0.75,
+    "grip_at": 0.1
+   },
+   "dagger": {
+    "words": [
+     "dagger",
+     "knife"
+    ],
+    "skip": [],
+    "length_m": 0.4,
+    "grip_at": 0.12
+   },
+   "spear": {
+    "words": [
+     "spear",
+     "lance",
+     "halberd"
+    ],
+    "skip": [],
+    "length_m": 1.75,
+    "grip_at": 0.3,
+    "rot_deg": [
+     147,
+     0,
+     0
+    ]
+   },
+   "staff": {
+    "words": [
+     "staff",
+     "wand"
+    ],
+    "skip": [],
+    "length_m": 1.7,
+    "grip_at": 0.4,
+    "rot_deg": [
+     147,
+     0,
+     0
+    ]
+   },
+   "bow": {
+    "words": [
+     "bow"
+    ],
+    "skip": [
+     "cross",
+     "elbow"
+    ],
+    "length_m": 1.3,
+    "grip_at": 0.5,
+    "rot_deg": [
+     147,
+     0,
+     0
+    ]
+   }
+  },
+  "_note": "grip_rot_deg turns the weapon so it runs through the fist (hand bone Z). grip_offset is metres from the hand bone, Y toward the fingers. grip_at is the fraction from the handle end. The handle end is found from the mesh: swords and daggers are held next to their widest slice (crossguard), others at the end away from it (head). Set grip_near_wide on a kind to override. rot_deg on a kind overrides grip_rot_deg: 50 holds a blade forward and a little down at rest, 147 stands a spear or staff upright.",
+  "grip_rot_deg_mixamo": [
+   50,
+   0,
+   0
+  ],
+  "grip_offset_mixamo": [
+   0,
+   0.085,
+   0.0
+  ],
+  "grip_at_origin": [
+   "longbow/longbow.glb"
+  ]
+ },
+ "monsters": {
+  "folder": "monsters",
+  "note": "Rigged monsters (skeletons, lycan). They use the animations in assets/animations.",
+  "kinds": {
+   "skeleton": {
+    "words": [
+     "skeleton"
+    ],
+    "height_m": 1.8
+   },
+   "lycan": {
+    "words": [
+     "lycan",
+     "werewolf",
+     "wolf"
+    ],
+    "height_m": 2.1
+   },
+   "ghoul": {
+    "file": "characters/mixamo/maw_j_leygo.fbx",
+    "set": "zombie",
+    "height_m": 1.95
+   },
+   "warrok": {
+    "file": "characters/mixamo/warrok.fbx",
+    "set": "zombie",
+    "height_m": 2.1
+   },
+   "vampire": {
+    "file": "characters/mixamo/vampire.fbx",
+    "set": "sword",
+    "height_m": 1.85,
+    "weapon": "sword"
+   },
+   "zombie": {
+    "file": "monsters/zombie/Zombie.fbx",
+    "set": "zombie",
+    "height_m": 1.8,
+    "material": {
+     "albedo": "monsters/zombie/Zombie_BaseMap_2k.png",
+     "normal": "monsters/zombie/Zombie_Normal_2k.png",
+     "orm": "monsters/zombie/Zombie_ORM_2k.png"
+    },
+    "_note": "Zombie 1 (Low Poly) by ArtStore3D, from the Unity Asset Store. Its 4K maps are cut to 2K; the originals are in source-art/zombie."
+   }
+  }
+ },
+ "dungeon": {
+  "folder": "dungeon",
+  "note": "Crypt props by file name words. .obj files are read with the T_*_BaseColor / T_*_Normal textures beside them. Godot scenes (.tscn) from the modular dungeon pack under dungeon/modular/scenes are read too.",
+  "kinds": {
+   "coffin": [
+    "coffin",
+    "sarcophag",
+    "tomb"
+   ],
+   "pillar": [
+    "pillar",
+    "column"
+   ],
+   "torch": [
+    "brazier"
+   ],
+   "chest": [
+    "chest"
+   ],
+   "bones": [
+    "bone",
+    "skull"
+   ],
+   "wall_torch": [
+    "torch_metal",
+    "torch"
+   ],
+   "lantern": [
+    "lantern"
+   ],
+   "vase": [
+    "vase_2"
+   ],
+   "vase_small": [
+    "vase_4"
+   ],
+   "pot": [
+    "pot_1"
+   ],
+   "rubble": [
+    "rubble"
+   ],
+   "weapon_stand": [
+    "weaponstand"
+   ],
+   "shield": [
+    "shield"
+   ],
+   "shelf": [
+    "shelf_arch",
+    "shelf"
+   ],
+   "table": [
+    "table_large",
+    "table"
+   ],
+   "scroll": [
+    "scroll"
+   ],
+   "potion": [
+    "potion"
+   ],
+   "barrel": [
+    "prop_set_1_barrel"
+   ],
+   "crate": [
+    "prop_set_1_box"
+   ],
+   "jar": [
+    "prop_set_1_jar"
+   ],
+   "big_bone": [
+    "prop_set_1_large_bone"
+   ],
+   "candles": [
+    "prop_set_2_candle_holder_1",
+    "prop_set_2_candle_holder_2"
+   ],
+   "wall_chain": [
+    "prop_set_5_wall_chain_1",
+    "prop_set_5_wall_chain_2"
+   ],
+   "head_clamp": [
+    "prop_set_5_head_clamp"
+   ],
+   "bench": [
+    "prop_set_3_bench"
+   ]
+  },
+  "corner_clutter": {
+   "kinds": [
+    "barrel",
+    "crate",
+    "jar",
+    "big_bone",
+    "barrel",
+    "crate"
+   ],
+   "chance": 0.55,
+   "heights": {
+    "barrel": 0.95,
+    "crate": 0.7,
+    "jar": 0.6,
+    "big_bone": 0.35
+   },
+   "_note": "Random props tucked into room corners (Nick's modular dungeon pack). chance 0 turns it off."
+  },
+  "wall_chains": {
+   "chance": 0.25,
+   "height": 1.6
+  }
+ },
+ "portal": {
+  "scene": "vfx/portal/effects/simple/simple_portal_vfx.tscn",
+  "light_energy": 2.0,
+  "light_range": 6.0,
+  "note": "BinbunVFX portal, used at the barrow door and the crypt exit. The stencil part is turned off because it needs Godot 4.5."
+ },
+ "animals": {
+  "note": "Four-legged animals with their own clips. file is under assets/, height_m is the full height (ears included), yaw_deg turns the model to face +Z, clips map game roles to clip names (the part after the last '|'). A missing death clip makes the body roll onto its side.",
+  "kinds": {
+   "wolf": {
+    "file": "monsters/dire-wolf/Dire_Wolf_Lite.glb",
+    "height_m": 1.05,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "idle",
+     "walk": "walk",
+     "run": "run",
+     "attack": "bite"
+    },
+    "_note": "Dire Wolf Lite at grey-wolf size. Its missing hit and death clips are made from its skeleton (synth, art_assets.gd _synth_clips). Set this back to wolf_low's entry for the Quaternius wolf, which has death and hit clips.",
+    "synth": {
+     "spine": "spine_0",
+     "head": "head",
+     "tail": "tail_01",
+     "root": "root",
+     "front_legs": [
+      "upperarm_L",
+      "forearm_L",
+      "upperarm_R",
+      "forearm_R"
+     ],
+     "back_legs": [
+      "thigh_L",
+      "calf_L",
+      "thigh_R",
+      "calf_R"
+     ],
+     "death_lift": 0.17
+    }
+   },
+   "direwolf": {
+    "file": "monsters/dire-wolf/Dire_Wolf_Lite.glb",
+    "height_m": 1.45,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "idle",
+     "walk": "walk",
+     "run": "run",
+     "attack": "bite"
+    },
+    "_note": "Dire Wolf Lite by Literock Studios, free licence in monsters/dire-wolf/LICENSE.txt: use in games OK, no standalone redistribution. Hit and death clips are made from its skeleton (synth). Godot drops the _loop ending from clip names on import.",
+    "synth": {
+     "spine": "spine_0",
+     "head": "head",
+     "tail": "tail_01",
+     "root": "root",
+     "front_legs": [
+      "upperarm_L",
+      "forearm_L",
+      "upperarm_R",
+      "forearm_R"
+     ],
+     "back_legs": [
+      "thigh_L",
+      "calf_L",
+      "thigh_R",
+      "calf_R"
+     ],
+     "death_lift": 0.17
+    }
+   },
+   "deer": {
+    "file": "animals/quaternius/Deer.fbx",
+    "height_m": 1.45,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Gallop",
+     "death": "Death",
+     "hit": "Idle_HitReact_Left"
+    }
+   },
+   "stag": {
+    "file": "animals/quaternius/Stag.fbx",
+    "height_m": 2.0,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Gallop",
+     "death": "Death",
+     "hit": "Idle_HitReact_Left"
+    }
+   },
+   "fox": {
+    "file": "animals/quaternius/Fox.fbx",
+    "height_m": 0.6,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Gallop",
+     "attack": "Attack",
+     "death": "Death"
+    }
+   },
+   "alpha_note": "Thornwatch Alpha uses direwolf (enemies.json art_kind).",
+   "boar": {
+    "file": "animals/war-boar/war-boar.glb",
+    "height_m": 1.2,
+    "yaw_deg": 0,
+    "clips": {
+     "walk": "walk"
+    },
+    "synth": {
+     "spine": "spine_",
+     "head": "head_0",
+     "tail": "tail_0",
+     "front": "0_",
+     "back": "1_",
+     "root": "root",
+     "run_speed": 2.2,
+     "death_lift": 0.33
+    },
+    "_note": "War Boar by Almighty, CC0 (animals/war-boar/LICENSE). Only a walk clip comes with it; idle, run, attack, hit and death are made from its skeleton in art_assets.gd _synth_clips."
+   },
+   "wolf_low": {
+    "file": "animals/quaternius/Wolf.fbx",
+    "height_m": 1.0,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Gallop",
+     "attack": "Attack",
+     "death": "Death",
+     "hit": "Idle_HitReact_Left"
+    },
+    "_note": "Quaternius Animated Animal Pack, CC0."
+   },
+   "cow": {
+    "file": "animals/forge-farm/dairy_cow.glb",
+    "height_m": 1.75,
+    "clips": {
+     "idle": "idle",
+     "walk": "walk",
+     "run": "trot",
+     "eat": "eat"
+    },
+    "_note": "Forge Studios models, licence in animals/forge-farm/LICENSE.txt: use and change OK, no redistributing as a pack."
+   },
+   "horse": {
+    "file": "animals/forge-farm/draft_horse.glb",
+    "height_m": 2.1,
+    "clips": {
+     "idle": "idle",
+     "walk": "walk",
+     "run": "trot",
+     "eat": "eat"
+    }
+   },
+   "dog": {
+    "file": "animals/forge-farm/farm_dog.glb",
+    "height_m": 0.75,
+    "clips": {
+     "idle": "idle",
+     "walk": "walk",
+     "run": "trot",
+     "eat": "eat"
+    },
+    "yaw_deg": 180,
+    "_note_yaw": "The farm dog model faces -Z (head bone at z<0), the other way to the cow, horse and wolves, so it slid backwards when it walked."
+   },
+   "rooster": {
+    "file": "animals/forge-farm/rooster.glb",
+    "height_m": 0.5,
+    "yaw_deg": 90,
+    "_note": "Not rigged: stands still."
+   },
+   "goat": {
+    "file": "animals/forge-farm/goat.glb",
+    "height_m": 1.05,
+    "yaw_deg": 90,
+    "_note": "Not rigged: stands still."
+   },
+   "goblin": {
+    "file": "monsters/goblin-skirmisher/GoblinSkirmisher.scn",
+    "height_m": 1.35,
+    "yaw_deg": 0,
+    "clips": {
+     "idle": "A000_Idle",
+     "walk": "A-02_Walking",
+     "run": "A-01_Running",
+     "attack": "A219_Right_hand_Sword_Slash",
+     "hit": "A178_Hit_Reaction",
+     "death": "A189_Dying_Backwards"
+    },
+    "blend_shapes": {
+     "WeaponGrip": 1.0
+    },
+    "show_nodes": [
+     "Dagger"
+    ],
+    "_note": "Goblin Skirmisher by G4G Assets (sent by Nick Dec 18). Ships inside the game only, never as a standalone art bundle; no credit needed. WeaponGrip closes the hand round the dagger (green-area thread).",
+    "retexture": {
+     "char1": "monsters/goblin-skirmisher/goblin_albedo_tuned.png"
+    },
+    "roughness": 0.9,
+    "_note_style": "goblin_albedo_tuned.png = the pack's own colour map with skin nudged greener and saturation +15% (source-art/STYLE-FIT.md). In-game use only, like the model."
+   }
+  }
+ },
+ "char_style": {
+  "_note": "One shared look for characters, animals and monsters from different packs (scripts/char_style.gd). band_strength 0 = smooth light, 1 = clear toon bands. Set enabled false to turn it off.",
+  "enabled": true,
+  "band_count": 3,
+  "band_strength": 0.35,
+  "wrap": 0.35,
+  "rim_strength": 0.18,
+  "rim_power": 3.0,
+  "spec_strength": 0.08,
+  "saturation": 1.08,
+  "tint": [
+   1.03,
+   1.0,
+   0.96
+  ],
+  "rough_min": 0.7,
+  "normal_depth": 0.6,
+  "per_kind": {
+   "monster": {
+    "saturation": 0.95,
+    "tint": [
+     0.98,
+     1.0,
+     1.0
+    ],
+    "rim_strength": 0.12
+   },
+   "animal": {
+    "saturation": 1.04
+   }
+  }
+ }
+}

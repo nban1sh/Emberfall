@@ -1,0 +1,406 @@
+{
+ "about": "Creature types, their spawn points (tile coordinates) and the shared combat rules for creatures. Engine-neutral: any engine can read this file. Crypt creatures spawn from data/barrow.json. Optional per type: respawn (seconds), label_y, hp_mult, swing_time, boss abilities (summon, enrage).",
+ "types": {
+  "wolf": {
+   "name": "Grey Wolf",
+   "level": [
+    1,
+    2
+   ],
+   "model": "wolf",
+   "color": "#6f7379"
+  },
+  "boar": {
+   "name": "Bristleback Boar",
+   "level": [
+    1,
+    3
+   ],
+   "model": "boar",
+   "color": "#7a5236",
+   "neutral": true
+  },
+  "alpha": {
+   "name": "Thornwatch Alpha",
+   "level": [
+    4,
+    4
+   ],
+   "model": "wolf",
+   "color": "#46494e",
+   "scale": 1.35,
+   "rare": true,
+   "slain_text": "The pack has lost its leader.",
+   "art_kind": "direwolf"
+  },
+  "skeleton": {
+   "name": "Barrow Skeleton",
+   "level": [
+    5,
+    6
+   ],
+   "model": "skeleton",
+   "art_kind": "ghoul",
+   "color": "#d9d2bc",
+   "weapon": "sword",
+   "label_y": 2.2,
+   "respawn": 300,
+   "_note": "Crypt spawns set their own levels in barrow.json; this level is for skeletons a boss summons. Wears the bone model from scripts/skeleton_model.gd (crypt thread)."
+  },
+  "warden": {
+   "name": "Barrow Warden",
+   "level": [
+    5,
+    6
+   ],
+   "model": "skeleton",
+   "art_kind": "warrok",
+   "color": "#c9c1aa",
+   "weapon": "axe",
+   "helm": true,
+   "shield": true,
+   "scale": 1.12,
+   "label_y": 2.2,
+   "respawn": 300
+  },
+  "hollow_king": {
+   "name": "Morcant the Hollow King",
+   "level": [
+    7,
+    7
+   ],
+   "model": "skeleton",
+   "art_kind": "vampire",
+   "color": "#bdb49a",
+   "weapon": "greatsword",
+   "crown": true,
+   "cloak": true,
+   "eyes": "#ff5a3a",
+   "scale": 1.45,
+   "label_y": 2.25,
+   "boss": true,
+   "rare": true,
+   "hp_mult": 2.2,
+   "swing_time": 2.4,
+   "respawn": 600,
+   "aggro_yell": "Who disturbs the Thane of the Stones?",
+   "summon": {
+    "at": 0.6,
+    "type": "skeleton",
+    "count": 2,
+    "yell": "Rise, my sworn! Defend your thane!"
+   },
+   "enrage": {
+    "at": 0.25,
+    "mult": 1.4,
+    "yell": "You will not leave this barrow!"
+   },
+   "slain_text": "The Hollow King returns to his rest."
+  },
+  "zombie": {
+   "name": "Rotting Thrall",
+   "level": [
+    4,
+    5
+   ],
+   "model": "skeleton",
+   "art_kind": "zombie",
+   "color": "#d9d2bc",
+   "weapon": "sword",
+   "label_y": 2.2,
+   "respawn": 300,
+   "speed": 0.72,
+   "hp_mult": 1.25,
+   "swing_time": 2.4
+  },
+  "ghoul": {
+   "name": "Barrow Ghoul",
+   "level": [
+    5,
+    6
+   ],
+   "model": "skeleton",
+   "art_kind": "ghoul",
+   "color": "#9aa08a",
+   "weapon": "none",
+   "label_y": 2.2,
+   "respawn": 300,
+   "speed": 1.15,
+   "hp_mult": 0.8,
+   "swing_time": 1.4,
+   "_note": "Quick and frail, hits often (crypt thread)."
+  },
+  "bonecaller": {
+   "name": "Vurn the Bonecaller",
+   "level": [
+    5,
+    5
+   ],
+   "model": "skeleton",
+   "art_kind": "ghoul",
+   "color": "#d9d2bc",
+   "weapon": "staff",
+   "scale": 1.15,
+   "label_y": 2.4,
+   "boss": true,
+   "rare": true,
+   "hp_mult": 1.4,
+   "respawn": 900,
+   "aggro_yell": "More bones for the pit!",
+   "summon": {
+    "at": 0.7,
+    "type": "skeleton",
+    "count": 3,
+    "yell": "Up, up! Your master calls!"
+   },
+   "slain_text": "Vurn's bones fall silent.",
+   "_note": "Level 1 champion of the Barrow (crypt thread)."
+  },
+  "gravewife": {
+   "name": "The Gravewife",
+   "level": [
+    6,
+    6
+   ],
+   "model": "skeleton",
+   "art_kind": "vampire",
+   "color": "#b8b0c8",
+   "weapon": "sword",
+   "scale": 1.05,
+   "label_y": 2.3,
+   "rare": true,
+   "hp_mult": 1.3,
+   "speed": 1.1,
+   "swing_time": 1.6,
+   "respawn": 900,
+   "_note": "Level 2 champion: fast, with two ghouls (crypt thread)."
+  },
+  "gutmaw": {
+   "name": "Gutmaw",
+   "level": [
+    6,
+    6
+   ],
+   "model": "skeleton",
+   "art_kind": "zombie",
+   "color": "#8a7a6a",
+   "weapon": "axe",
+   "scale": 1.45,
+   "label_y": 2.9,
+   "boss": true,
+   "rare": true,
+   "hp_mult": 2.0,
+   "speed": 0.8,
+   "swing_time": 2.6,
+   "respawn": 900,
+   "aggro_yell": "Fresh meat... fresh meat!",
+   "enrage": {
+    "at": 0.35,
+    "mult": 1.5,
+    "yell": "Gutmaw HUNGRY!"
+   },
+   "slain_text": "Gutmaw's feast is over.",
+   "_note": "Level 2 champion: a hulking thrall with three more behind him (crypt thread)."
+  },
+  "goblin": {
+   "name": "Goblin Skirmisher",
+   "level": [
+    3,
+    4
+   ],
+   "model": "goblin",
+   "color": "#7f9a4c",
+   "label_y": 1.9,
+   "swing_time": 1.7,
+   "_note": "Goblin Skirmisher model sent by Nick (Dec 18), with dagger slash, hit and death moves. Camp in the southeast woods (green-area thread)."
+  },
+  "grave_robber": {
+   "name": "Barrow Grave-Robber",
+   "level": [
+    4,
+    5
+   ],
+   "model": "goblin",
+   "color": "#6f8a48",
+   "label_y": 1.9,
+   "respawn": 300,
+   "speed": 1.2,
+   "hp_mult": 0.75,
+   "swing_time": 1.3,
+   "_note": "Goblin Skirmisher model (green-area thread's 'goblin' art) as crypt grave robbers: quick, frail, in bands of three on level 1 (crypt thread).",
+   "scale": 0.85
+  }
+ },
+ "rules": {
+  "hp_base": 45,
+  "hp_per_level": 30,
+  "rare_hp_mult": 1.8,
+  "damage_base": 3,
+  "damage_per_level": 2.4,
+  "rare_damage_mult": 1.25,
+  "armor_per_level": 8,
+  "swing_time": 2.0,
+  "run_speed": 6.4,
+  "walk_speed": 1.6,
+  "respawn_min": 60,
+  "respawn_max": 90,
+  "rare_respawn": 120,
+  "leash_distance": 45,
+  "aggro_base": 8,
+  "aggro_per_level": 1.3,
+  "aggro_min": 3.5,
+  "aggro_max": 13,
+  "link_range": 6,
+  "regen_out_of_combat": 0.1,
+  "xp_base": 14,
+  "xp_per_level": 7,
+  "rare_xp_mult": 3,
+  "grey_level_gap": 4
+ },
+ "spawns": {
+  "wolf": [
+   [
+    42,
+    58
+   ],
+   [
+    45,
+    61
+   ],
+   [
+    30,
+    50
+   ],
+   [
+    33,
+    47
+   ],
+   [
+    56,
+    38
+   ],
+   [
+    59,
+    41
+   ],
+   [
+    98,
+    58
+   ],
+   [
+    101,
+    55
+   ],
+   [
+    96,
+    108
+   ],
+   [
+    93,
+    111
+   ],
+   [
+    62,
+    108
+   ],
+   [
+    30,
+    86
+   ],
+   [
+    33,
+    89
+   ],
+   [
+    126,
+    70
+   ],
+   [
+    123,
+    73
+   ],
+   [
+    46,
+    26
+   ],
+   [
+    49,
+    23
+   ],
+   [
+    84,
+    118
+   ],
+   [
+    134,
+    40
+   ]
+  ],
+  "boar": [
+   [
+    52,
+    100
+   ],
+   [
+    48,
+    104
+   ],
+   [
+    90,
+    100
+   ],
+   [
+    95,
+    96
+   ],
+   [
+    24,
+    96
+   ],
+   [
+    106,
+    40
+   ],
+   [
+    66,
+    46
+   ],
+   [
+    20,
+    60
+   ],
+   [
+    128,
+    90
+   ]
+  ],
+  "alpha": [
+   [
+    20,
+    20
+   ]
+  ],
+  "goblin": [
+   [
+    154,
+    113
+   ],
+   [
+    164,
+    119
+   ],
+   [
+    156,
+    123
+   ],
+   [
+    161,
+    121
+   ],
+   [
+    158,
+    117
+   ]
+  ]
+ }
+}

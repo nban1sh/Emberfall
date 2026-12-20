@@ -1,0 +1,6312 @@
+{
+ "about": "Items, loot tables and vendors. Money is in copper: 100 copper = 1 silver, 100 silver = 1 gold. Gear stats: armor, power (adds to every hit), health, damage (added to weapon damage). 'level' is the level needed to equip. Sell price is a quarter of 'price' unless 'sell' is given.",
+ "bag_slots": 20,
+ "sell_fraction": 0.25,
+ "rarity": {
+  "poor": {
+   "name": "Poor",
+   "color": "#9d9d9d"
+  },
+  "common": {
+   "name": "Common",
+   "color": "#f3eee4"
+  },
+  "uncommon": {
+   "name": "Uncommon",
+   "color": "#3fe04f"
+  },
+  "rare": {
+   "name": "Rare",
+   "color": "#5a9bff"
+  },
+  "epic": {
+   "name": "Epic",
+   "color": "#b46cff"
+  }
+ },
+ "slots": {
+  "head": "Head",
+  "chest": "Chest",
+  "hands": "Hands",
+  "legs": "Legs",
+  "feet": "Feet",
+  "mainhand": "Main hand",
+  "offhand": "Off hand"
+ },
+ "slot_order": [
+  "head",
+  "chest",
+  "hands",
+  "legs",
+  "feet",
+  "mainhand",
+  "offhand"
+ ],
+ "starting_gear": {
+  "warrior": [
+   "worn_sword",
+   "battered_buckler",
+   "recruit_tunic",
+   "recruit_trousers",
+   "scuffed_boots"
+  ],
+  "arcanist": [
+   "apprentice_staff",
+   "novice_robe",
+   "recruit_trousers",
+   "scuffed_boots"
+  ],
+  "ranger": [
+   "hunting_bow",
+   "trapper_vest",
+   "recruit_trousers",
+   "scuffed_boots"
+  ],
+  "stalker": [
+   "rusty_dirks",
+   "shadow_jerkin",
+   "recruit_trousers",
+   "scuffed_boots"
+  ],
+  "cleric": [
+   "acolyte_mace",
+   "acolyte_robe",
+   "recruit_trousers",
+   "scuffed_boots"
+  ]
+ },
+ "starting_bags": [
+  [
+   "healing_draught",
+   3
+  ]
+ ],
+ "starting_money": 30000,
+ "potion": {
+  "item": "healing_draught",
+  "heal_pct": 0.35,
+  "cooldown": 30
+ },
+ "items": {
+  "worn_sword": {
+   "name": "Worn Shortsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#b8b8c0"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Sword.003.fbx",
+    "weapon_length": 0.85
+   },
+   "tier": 1,
+   "dmg": [
+    5,
+    7
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "battered_buckler": {
+   "name": "Battered Buckler",
+   "slot": "offhand",
+   "rarity": "common",
+   "armor": 4,
+   "price": 7,
+   "icon": [
+    "shield",
+    "#7a5a3a"
+   ],
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.009.fbx",
+    "shield_size": 0.6
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "recruit_tunic": {
+   "name": "Recruit's Tunic",
+   "slot": "chest",
+   "rarity": "common",
+   "armor": 3,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#8a7a5a"
+   ],
+   "look": {
+    "parts": {
+     "body": "cloth_00_body"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "sta": 1
+   }
+  },
+  "recruit_trousers": {
+   "name": "Recruit's Trousers",
+   "slot": "legs",
+   "rarity": "common",
+   "armor": 2,
+   "price": 6,
+   "icon": [
+    "legs",
+    "#5a4a36"
+   ],
+   "look": {
+    "parts": {
+     "legs": "cloth_00_legs"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "sta": 1
+   }
+  },
+  "scuffed_boots": {
+   "name": "Scuffed Boots",
+   "slot": "feet",
+   "rarity": "common",
+   "armor": 1,
+   "price": 4,
+   "icon": [
+    "boots",
+    "#4a3424"
+   ],
+   "look": {
+    "parts": {
+     "feet": "cloth_00_boots"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "sta": 1
+   }
+  },
+  "wolfhide_jerkin": {
+   "name": "Wolfhide Jerkin",
+   "slot": "chest",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 8,
+   "price": 24,
+   "icon": [
+    "chest",
+    "#7f8389"
+   ],
+   "look": {
+    "parts": {
+     "body": "05_C_body"
+    },
+    "colors": {
+     "cloth2": "#5c4a36"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "agi": 4,
+    "sta": 5
+   }
+  },
+  "boarhide_gloves": {
+   "name": "Boarhide Gloves",
+   "slot": "hands",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 4,
+   "power": 1,
+   "price": 12,
+   "icon": [
+    "hands",
+    "#8a5a36"
+   ],
+   "look": {
+    "parts": {
+     "hands": "05_C_gauntlets"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "agi": 2,
+    "sta": 2
+   }
+  },
+  "pathfinder_boots": {
+   "name": "Pathfinder Boots",
+   "slot": "feet",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 4,
+   "price": 12,
+   "icon": [
+    "boots",
+    "#5a6a3a"
+   ],
+   "look": {
+    "parts": {
+     "feet": "05_C_boots"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "agi": 2,
+    "sta": 3
+   }
+  },
+  "thornwood_cap": {
+   "name": "Thornwood Cap",
+   "slot": "head",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 5,
+   "price": 15,
+   "icon": [
+    "head",
+    "#4f6a36"
+   ],
+   "look": {
+    "hood": true,
+    "parts": {
+     "helmet": "05_C_helmet"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "agi": 3,
+    "sta": 4
+   }
+  },
+  "ranger_leggings": {
+   "name": "Ranger-Stitched Leggings",
+   "slot": "legs",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 6,
+   "power": 1,
+   "price": 18,
+   "icon": [
+    "legs",
+    "#3f5a3a"
+   ],
+   "look": {
+    "parts": {
+     "legs": "05_C_legs"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "agi": 4,
+    "sta": 3
+   }
+  },
+  "notched_hatchet": {
+   "name": "Notched Hatchet",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 1,
+   "price": 24,
+   "icon": [
+    "axe",
+    "#a0a0a8"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/BT_Axe_002.fbx",
+    "weapon_length": 0.7
+   },
+   "tier": 2,
+   "dmg": [
+    9,
+    14
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "oaken_kite": {
+   "name": "Oaken Kite Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 10,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#6a4a2a"
+   ],
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.004.fbx",
+    "shield_size": 0.85
+   },
+   "tier": 2,
+   "stats": {
+    "str": 3,
+    "sta": 3
+   }
+  },
+  "warden_blade": {
+   "name": "Warden's Blade",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 2,
+   "price": 24,
+   "icon": [
+    "sword",
+    "#d0d6e0"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Sword.002.fbx",
+    "weapon_length": 0.95
+   },
+   "tier": 2,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "fang_of_the_alpha": {
+   "name": "Fang of the Alpha",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 3,
+   "price": 64,
+   "icon": [
+    "sword",
+    "#e8e2d0"
+   ],
+   "flavor": "Still warm from the hunt.",
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFCL_Scimitar_001.fbx",
+    "weapon_length": 0.9
+   },
+   "tier": 3,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "alphahide_hauberk": {
+   "name": "Alphahide Hauberk",
+   "slot": "chest",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "power": 1,
+   "price": 64,
+   "icon": [
+    "chest",
+    "#46494e"
+   ],
+   "flavor": "Grey fur over riveted leather.",
+   "look": {
+    "parts": {
+     "body": "05_C_body",
+     "cape": "05_C_cape"
+    },
+    "colors": {
+     "cloth2": "#4a5a3a"
+    }
+   },
+   "tier": 3,
+   "stats": {
+    "agi": 6,
+    "sta": 8
+   }
+  },
+  "militia_longsword": {
+   "name": "Militia Longsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "level": 2,
+   "price": 8,
+   "icon": [
+    "sword",
+    "#c0c0c8"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Sword.001.fbx",
+    "weapon_length": 0.95
+   },
+   "tier": 1,
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 2
+   }
+  },
+  "ironbound_shield": {
+   "name": "Ironbound Shield",
+   "slot": "offhand",
+   "rarity": "common",
+   "level": 2,
+   "armor": 9,
+   "price": 7,
+   "icon": [
+    "shield",
+    "#5a5a62"
+   ],
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.002.fbx",
+    "shield_size": 0.8
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "chain_coif": {
+   "name": "Chain Coif",
+   "slot": "head",
+   "rarity": "common",
+   "level": 2,
+   "armor": 5,
+   "price": 5,
+   "icon": [
+    "head",
+    "#9a9aa2"
+   ],
+   "look": {
+    "helm": true,
+    "parts": {
+     "helmet": "01_A_helmet"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "riveted_gauntlets": {
+   "name": "Riveted Gauntlets",
+   "slot": "hands",
+   "rarity": "common",
+   "level": 2,
+   "armor": 4,
+   "price": 4,
+   "icon": [
+    "hands",
+    "#8a8a92"
+   ],
+   "look": {
+    "parts": {
+     "hands": "01_A_gauntlets"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "footman_greaves": {
+   "name": "Footman's Greaves",
+   "slot": "legs",
+   "rarity": "common",
+   "level": 3,
+   "armor": 7,
+   "price": 6,
+   "icon": [
+    "legs",
+    "#8a8a92"
+   ],
+   "look": {
+    "parts": {
+     "legs": "01_A_legs"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "squire_hauberk": {
+   "name": "Squire's Hauberk",
+   "slot": "chest",
+   "rarity": "common",
+   "level": 3,
+   "armor": 10,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#9a9aa2"
+   ],
+   "look": {
+    "armor_model": "paladin",
+    "parts": {
+     "body": "01_A_body"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "ironshod_boots": {
+   "name": "Iron-Shod Boots",
+   "slot": "feet",
+   "rarity": "common",
+   "level": 2,
+   "armor": 4,
+   "price": 4,
+   "icon": [
+    "boots",
+    "#6a6a72"
+   ],
+   "look": {
+    "parts": {
+     "feet": "01_A_boots"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "healing_draught": {
+   "name": "Healing Draught",
+   "use": "potion",
+   "rarity": "common",
+   "stack": 10,
+   "price": 2,
+   "icon": [
+    "potion",
+    "#d02a2a"
+   ],
+   "desc": "Restores 35% of your health. Key 6."
+  },
+  "wolf_fang": {
+   "name": "Wolf Fang",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 7,
+   "icon": [
+    "fang",
+    "#e8e0c8"
+   ]
+  },
+  "matted_fur": {
+   "name": "Matted Fur",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 5,
+   "icon": [
+    "fur",
+    "#7f8389"
+   ]
+  },
+  "notched_shiv": {
+   "name": "Notched Goblin Shiv",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 9,
+   "icon": [
+    "dagger",
+    "#8a8478"
+   ],
+   "_note": "Goblin junk (green-area thread)."
+  },
+  "goblin_ear": {
+   "name": "Shrivelled Goblin Ear",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 6,
+   "icon": [
+    "fur",
+    "#8fa45a"
+   ]
+  },
+  "boar_hide": {
+   "name": "Torn Boar Hide",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 8,
+   "icon": [
+    "fur",
+    "#7a5236"
+   ]
+  },
+  "chipped_tusk": {
+   "name": "Chipped Tusk",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 6,
+   "icon": [
+    "fang",
+    "#d8cca8"
+   ]
+  },
+  "alpha_pelt": {
+   "name": "Thick Alpha Pelt",
+   "rarity": "poor",
+   "stack": 5,
+   "price": 60,
+   "icon": [
+    "fur",
+    "#46494e"
+   ]
+  },
+  "apprentice_staff": {
+   "name": "Apprentice's Staff",
+   "slot": "mainhand",
+   "rarity": "common",
+   "power": 1,
+   "price": 12,
+   "icon": [
+    "staff",
+    "#7a5a3a"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Staff.fbx",
+    "weapon_length": 1.7
+   },
+   "tier": 1,
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 1
+   }
+  },
+  "hunting_bow": {
+   "name": "Hunting Bow",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 10,
+   "icon": [
+    "bow",
+    "#8a6a3a"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Bow.fbx",
+    "weapon_length": 1.25
+   },
+   "tier": 1,
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "rusty_dirks": {
+   "name": "Pair of Rusty Dirks",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 6,
+   "icon": [
+    "dagger",
+    "#a8a8b0"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Knife.002.fbx",
+    "weapon_length": 0.4
+   },
+   "tier": 1,
+   "dmg": [
+    3,
+    5
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "acolyte_mace": {
+   "name": "Acolyte's Mace",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "mace",
+    "#b8b0a0"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Mallet.001.fbx",
+    "weapon_length": 0.75
+   },
+   "tier": 1,
+   "dmg": [
+    6,
+    8
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "novice_robe": {
+   "name": "Novice's Robe",
+   "slot": "chest",
+   "rarity": "common",
+   "armor": 2,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#4a4a8a"
+   ],
+   "look": {
+    "robe": true,
+    "parts": {
+     "body": "cloth_00_body"
+    },
+    "colors": {
+     "cloth3": "#56627e",
+     "cloth1": "#d8d0bc"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "int": 1,
+    "sta": 1
+   }
+  },
+  "acolyte_robe": {
+   "name": "Acolyte's Robe",
+   "slot": "chest",
+   "rarity": "common",
+   "armor": 3,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#d8cfb0"
+   ],
+   "look": {
+    "robe": true,
+    "trim": "#b08a3a",
+    "parts": {
+     "body": "cloth_00_body"
+    },
+    "colors": {
+     "cloth3": "#d9d3c2",
+     "cloth1": "#b08a3a"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "int": 1,
+    "sta": 1
+   }
+  },
+  "trapper_vest": {
+   "name": "Trapper's Vest",
+   "slot": "chest",
+   "rarity": "common",
+   "armor": 3,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#55663a"
+   ],
+   "look": {
+    "parts": {
+     "body": "cloth_00_body"
+    },
+    "colors": {
+     "cloth3": "#6b5a3e"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "agi": 1,
+    "sta": 1
+   }
+  },
+  "shadow_jerkin": {
+   "name": "Shadowed Jerkin",
+   "slot": "chest",
+   "rarity": "common",
+   "armor": 3,
+   "price": 8,
+   "icon": [
+    "chest",
+    "#34303a"
+   ],
+   "look": {
+    "hood": true,
+    "parts": {
+     "body": "05_C_body",
+     "helmet": "05_C_helmet"
+    },
+    "colors": {
+     "cloth2": "#2c2c34",
+     "leather1": "#3a3030",
+     "leather2": "#2e2626"
+    }
+   },
+   "tier": 1,
+   "stats": {
+    "agi": 1,
+    "sta": 1
+   }
+  },
+  "sparkwood_staff": {
+   "name": "Sparkwood Staff",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 4,
+   "price": 36,
+   "icon": [
+    "staff",
+    "#c25a2a"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFNP_Longsword_001.fbx",
+    "weapon_length": 1.7
+   },
+   "tier": 2,
+   "dmg": [
+    11,
+    16
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 4,
+    "sta": 2
+   }
+  },
+  "yew_longbow": {
+   "name": "Yew Longbow",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 2,
+   "price": 30,
+   "icon": [
+    "bow",
+    "#6a4a2a"
+   ],
+   "look": {
+    "weapon_model": "weapons/longbow/longbow.glb",
+    "weapon_length": 1.7
+   },
+   "tier": 2,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "whisper_blades": {
+   "name": "Whisper Blades",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 2,
+   "price": 18,
+   "icon": [
+    "dagger",
+    "#7a8aa0"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Knife.fbx",
+    "weapon_length": 0.42
+   },
+   "tier": 2,
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "dawn_mace": {
+   "name": "Dawnforged Mace",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "power": 3,
+   "price": 24,
+   "icon": [
+    "mace",
+    "#e0c060"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Mallet.003.fbx",
+    "weapon_length": 0.8
+   },
+   "tier": 2,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "bone_fragments": {
+   "name": "Bone Fragments",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 9,
+   "icon": [
+    "fang",
+    "#d9d2bc"
+   ]
+  },
+  "grave_dust": {
+   "name": "Grave Dust",
+   "rarity": "poor",
+   "stack": 20,
+   "price": 12,
+   "icon": [
+    "fur",
+    "#8a8478"
+   ]
+  },
+  "rusted_crest": {
+   "name": "Rusted Barrow Crest",
+   "rarity": "poor",
+   "stack": 10,
+   "price": 27,
+   "icon": [
+    "shield",
+    "#7a5a3a"
+   ]
+  },
+  "hollow_crown_shard": {
+   "name": "Hollow Crown Shard",
+   "rarity": "poor",
+   "stack": 5,
+   "price": 180,
+   "icon": [
+    "fang",
+    "#d4ad52"
+   ],
+   "flavor": "Cold gold that never warms."
+  },
+  "barrowguard_helm": {
+   "name": "Barrowguard Helm",
+   "slot": "head",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 7,
+   "price": 15,
+   "icon": [
+    "head",
+    "#8a8272"
+   ],
+   "look": {
+    "helm": true,
+    "parts": {
+     "helmet": "01_A_helmet"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "str": 3,
+    "sta": 4
+   }
+  },
+  "cryptstone_greaves": {
+   "name": "Cryptstone Greaves",
+   "slot": "legs",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 18,
+   "icon": [
+    "legs",
+    "#6a665e"
+   ],
+   "look": {
+    "parts": {
+     "legs": "01_A_legs"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "str": 4,
+    "sta": 4
+   }
+  },
+  "gravewarden_grips": {
+   "name": "Gravewarden Grips",
+   "slot": "hands",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 6,
+   "power": 2,
+   "price": 12,
+   "icon": [
+    "hands",
+    "#5a5a52"
+   ],
+   "look": {
+    "parts": {
+     "hands": "01_A_gauntlets"
+    }
+   },
+   "tier": 2,
+   "stats": {
+    "str": 2,
+    "sta": 2
+   }
+  },
+  "oathblade_of_morcant": {
+   "name": "Oathblade of Morcant",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 4,
+   "price": 64,
+   "icon": [
+    "sword",
+    "#a8c8ff"
+   ],
+   "flavor": "Sworn to a king who forgot how to die.",
+   "look": {
+    "weapon_model": "weapons/stylized-armory/BT_Longsword.fbx",
+    "weapon_length": 1.0
+   },
+   "tier": 3,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "hollow_kings_mantle": {
+   "name": "Hollow King's Mantle",
+   "slot": "chest",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 18,
+   "power": 2,
+   "price": 64,
+   "icon": [
+    "chest",
+    "#4a3a5a"
+   ],
+   "look": {
+    "armor_model": "knight",
+    "parts": {
+     "body": "01_A_body",
+     "cape": "01_A_cape"
+    },
+    "colors": {
+     "cloth2": "#3a2a5a",
+     "metal2": "#6a6a78"
+    }
+   },
+   "tier": 3,
+   "stats": {
+    "str": 6,
+    "sta": 9
+   }
+  },
+  "barrowbone_staff": {
+   "name": "Barrowbone Staff",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 8,
+   "price": 96,
+   "icon": [
+    "staff",
+    "#d9d2bc"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
+    "weapon_length": 1.75
+   },
+   "tier": 3,
+   "dmg": [
+    16,
+    23
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 7,
+    "sta": 3
+   }
+  },
+  "stonewatch_longbow": {
+   "name": "Stonewatch Longbow",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 4,
+   "price": 80,
+   "icon": [
+    "bow",
+    "#7a7a8a"
+   ],
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Bow.fbx",
+    "weapon_length": 1.45
+   },
+   "tier": 3,
+   "dmg": [
+    15,
+    22
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 7,
+    "sta": 3
+   }
+  },
+  "gravelight_mace": {
+   "name": "Gravelight Mace",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 6,
+   "price": 64,
+   "icon": [
+    "mace",
+    "#e0e8ff"
+   ],
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
+    "weapon_length": 0.85
+   },
+   "tier": 3,
+   "dmg": [
+    14,
+    21
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "shadowmarrow_knives": {
+   "name": "Shadowmarrow Knives",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "power": 4,
+   "price": 48,
+   "icon": [
+    "dagger",
+    "#5a5a7a"
+   ],
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx",
+    "weapon_length": 0.45
+   },
+   "tier": 3,
+   "dmg": [
+    8,
+    12
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 7,
+    "sta": 3
+   }
+  },
+  "thanes_aegis": {
+   "name": "Thane's Aegis",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 16,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#6a6a8a"
+   ],
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.001.fbx",
+    "shield_size": 0.85
+   },
+   "tier": 3,
+   "stats": {
+    "str": 5,
+    "sta": 6
+   }
+  },
+  "soldiers_arming_sword": {
+   "name": "Soldier's Arming Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Sword.004.fbx",
+    "weapon_length": 0.95
+   },
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "nightsteel_longsword": {
+   "name": "Nightsteel Longsword",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 64,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFML_Katana.fbx",
+    "weapon_length": 1.0
+   },
+   "power": 2,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "moonsilver_sabre": {
+   "name": "Moonsilver Sabre",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 160,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_11_Sword_One-Handed_003.fbx",
+    "weapon_length": 0.95
+   },
+   "power": 4,
+   "dmg": [
+    18,
+    26
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "plain_greatsword": {
+   "name": "Plain Greatsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Broadsword.001.fbx",
+    "weapon_length": 1.3
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    16
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 2
+   }
+  },
+  "broad_cleaving_blade": {
+   "name": "Broad Cleaving Blade",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Broadsword.002.fbx",
+    "weapon_length": 1.3
+   },
+   "two_hand": true,
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "heavy_executioner": {
+   "name": "Heavy Executioner",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Broadsword.003.fbx",
+    "weapon_length": 1.35
+   },
+   "two_hand": true,
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "runed_greatsword": {
+   "name": "Runed Greatsword",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Broadsword.004.fbx",
+    "weapon_length": 1.35
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    23,
+    35
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "starlit_greatblade": {
+   "name": "Starlit Greatblade",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 240,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_06_Sword_Two-Handed_001.fbx",
+    "weapon_length": 1.4
+   },
+   "power": 4,
+   "two_hand": true,
+   "dmg": [
+    33,
+    49
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 15,
+    "sta": 8
+   }
+  },
+  "glass_throwing_knife": {
+   "name": "Glass Throwing Knife",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 48,
+   "icon": [
+    "dagger",
+    "#b0b0b8"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_09_Throwing_Knife_003.fbx",
+    "weapon_length": 0.38
+   },
+   "power": 2,
+   "dmg": [
+    8,
+    12
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 7,
+    "sta": 3
+   }
+  },
+  "woodcutters_hatchet": {
+   "name": "Woodcutter's Hatchet",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/BT_Axe.fbx",
+    "weapon_length": 0.7
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 1
+   }
+  },
+  "stonehead_axe": {
+   "name": "Stonehead Axe",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFNP_Axe_001 1.fbx",
+    "weapon_length": 0.7
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 1
+   }
+  },
+  "bound_hand_axe": {
+   "name": "Bound Hand Axe",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFNP_Axe_002.fbx",
+    "weapon_length": 0.7
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 1
+   }
+  },
+  "moonsilver_axe": {
+   "name": "Moonsilver Axe",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 160,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_11_Axe_One_Handed_002.fbx",
+    "weapon_length": 0.8
+   },
+   "power": 4,
+   "dmg": [
+    19,
+    28
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "footmans_poleaxe": {
+   "name": "Footman's Poleaxe",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.002.fbx",
+    "weapon_length": 1.6,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "narrow_poleaxe": {
+   "name": "Narrow Poleaxe",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.004.fbx",
+    "weapon_length": 1.6,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "bearded_poleaxe": {
+   "name": "Bearded Poleaxe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.001.fbx",
+    "weapon_length": 1.6,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "twinblade_poleaxe": {
+   "name": "Twinblade Poleaxe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.006.fbx",
+    "weapon_length": 1.65,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "guardsmans_poleaxe": {
+   "name": "Guardsman's Poleaxe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.008.fbx",
+    "weapon_length": 1.65,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "great_double_axe": {
+   "name": "Great Double Axe",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.003.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    37
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "wardens_double_axe": {
+   "name": "Warden's Double Axe",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.005.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    37
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "kingsguard_double_axe": {
+   "name": "Kingsguard Double Axe",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe.007.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    37
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "crescent_halberd": {
+   "name": "Crescent Halberd",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.002.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "hooked_halberd": {
+   "name": "Hooked Halberd",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.003.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "moon_halberd": {
+   "name": "Moon Halberd",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.001.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "broad_moon_halberd": {
+   "name": "Broad Moon Halberd",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.004.fbx",
+    "weapon_length": 1.7,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "twin_moon_halberd": {
+   "name": "Twin Moon Halberd",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.005.fbx",
+    "weapon_length": 1.75,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    24,
+    36
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "great_moon_halberd": {
+   "name": "Great Moon Halberd",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.006.fbx",
+    "weapon_length": 1.75,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    24,
+    36
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "royal_moon_halberd": {
+   "name": "Royal Moon Halberd",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Axe2.007.fbx",
+    "weapon_length": 1.75,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    24,
+    36
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "crystal_greataxe": {
+   "name": "Crystal Greataxe",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_01_Axe_Two_Handed_002.fbx",
+    "weapon_length": 1.5,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    37
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "miners_pick": {
+   "name": "Miner's Pick",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "axe",
+    "#a8a8b0"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFML_Pickaxe.fbx",
+    "weapon_length": 1.0
+   },
+   "dmg": [
+    9,
+    14
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "flanged_mace": {
+   "name": "Flanged Mace",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "mace",
+    "#b0a898"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Mallet.002.fbx",
+    "weapon_length": 0.8
+   },
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "gilded_flanged_mace": {
+   "name": "Gilded Flanged Mace",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 64,
+   "icon": [
+    "mace",
+    "#b0a898"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Mallet.004.fbx",
+    "weapon_length": 0.85
+   },
+   "power": 2,
+   "dmg": [
+    14,
+    21
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "smiths_hammer": {
+   "name": "Smith's Hammer",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerSmall.001.fbx",
+    "weapon_length": 0.7
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "wrapped_hammer": {
+   "name": "Wrapped Hammer",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerSmall.002.fbx",
+    "weapon_length": 0.7
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "iron_war_hammer": {
+   "name": "Iron War Hammer",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerSmall.003.fbx",
+    "weapon_length": 0.75
+   },
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "banded_war_hammer": {
+   "name": "Banded War Hammer",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerSmall.004.fbx",
+    "weapon_length": 0.75
+   },
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "wooden_mallet": {
+   "name": "Wooden Mallet",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerShort.004.fbx",
+    "weapon_length": 0.8
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "iron_maul": {
+   "name": "Iron Maul",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerShort.002.fbx",
+    "weapon_length": 0.85
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "rockhead_maul": {
+   "name": "Rockhead Maul",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 24,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerShort.001.fbx",
+    "weapon_length": 0.85
+   },
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "goldbound_maul": {
+   "name": "Goldbound Maul",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 64,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerShort.003.fbx",
+    "weapon_length": 0.85
+   },
+   "power": 2,
+   "dmg": [
+    14,
+    21
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "rootwood_hammer": {
+   "name": "Rootwood Hammer",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 64,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_03_Hammer_001.fbx",
+    "weapon_length": 0.8
+   },
+   "power": 2,
+   "dmg": [
+    14,
+    21
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "log_splitter": {
+   "name": "Log Splitter",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerLong.004.fbx",
+    "weapon_length": 1.4,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    12,
+    17
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 2
+   }
+  },
+  "iron_great_hammer": {
+   "name": "Iron Great Hammer",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerLong.002.fbx",
+    "weapon_length": 1.4,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    12,
+    17
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 2
+   }
+  },
+  "boulder_great_hammer": {
+   "name": "Boulder Great Hammer",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerLong.001.fbx",
+    "weapon_length": 1.45,
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "dmg": [
+    18,
+    27
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "goldbound_great_hammer": {
+   "name": "Goldbound Great Hammer",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/HammerLong.003.fbx",
+    "weapon_length": 1.45,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    38
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "twistwood_great_hammer": {
+   "name": "Twistwood Great Hammer",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Stylized_Hammer_001.fbx",
+    "weapon_length": 1.4,
+    "weapon": "spear"
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    25,
+    38
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "doomforge_hammer": {
+   "name": "Doomforge Hammer",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 240,
+   "icon": [
+    "hammer",
+    "#9a9aa2"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFML_Hammer.fbx",
+    "weapon_length": 1.45,
+    "weapon": "spear"
+   },
+   "power": 4,
+   "two_hand": true,
+   "dmg": [
+    35,
+    53
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 15,
+    "sta": 8
+   }
+  },
+  "ash_spear": {
+   "name": "Ash Spear",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
+    "weapon_length": 1.8
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "hunting_lance": {
+   "name": "Hunting Lance",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Lance.002.fbx",
+    "weapon_length": 1.8
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "barbed_spear": {
+   "name": "Barbed Spear",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Lance.003.fbx",
+    "weapon_length": 1.8
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "winged_spear": {
+   "name": "Winged Spear",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "price": 36,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/Lance.004.fbx",
+    "weapon_length": 1.8
+   },
+   "two_hand": true,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "needle_lance": {
+   "name": "Needle Lance",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/stylized-armory/SFML_Lance.fbx",
+    "weapon_length": 1.9
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    24,
+    36
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "glass_spear": {
+   "name": "Glass Spear",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 96,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_07_Spear_002.fbx",
+    "weapon_length": 1.8
+   },
+   "power": 2,
+   "two_hand": true,
+   "dmg": [
+    24,
+    36
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "tidecaller_trident": {
+   "name": "Tidecaller Trident",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 240,
+   "icon": [
+    "spear",
+    "#a0a0a8"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_09_Spear_005.fbx",
+    "weapon_length": 1.85
+   },
+   "power": 4,
+   "two_hand": true,
+   "dmg": [
+    33,
+    50
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 15,
+    "sta": 8
+   }
+  },
+  "moonreap_scythe": {
+   "name": "Moonreap Scythe",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "level": 1,
+   "price": 240,
+   "icon": [
+    "staff",
+    "#7a5a3a"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_04_Scythe_001.fbx",
+    "weapon_length": 1.75
+   },
+   "power": 10,
+   "two_hand": true,
+   "dmg": [
+    30,
+    44
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 15,
+    "sta": 8
+   }
+  },
+  "willow_wand": {
+   "name": "Willow Wand",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "level": 1,
+   "price": 64,
+   "icon": [
+    "staff",
+    "#7a5a3a"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/rpg-free/PP_Theme_08_Wand_001.fbx",
+    "weapon_length": 0.5
+   },
+   "power": 6,
+   "dmg": [
+    16,
+    23
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 7,
+    "sta": 3
+   }
+  },
+  "plank_kite_shield": {
+   "name": "Plank Kite Shield",
+   "slot": "offhand",
+   "rarity": "common",
+   "armor": 4,
+   "price": 7,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 1,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.002.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "iron_rim_round_shield": {
+   "name": "Iron-Rim Round Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.003.fbx",
+    "shield_size": 0.7
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "studded_kite_shield": {
+   "name": "Studded Kite Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.005.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "crossed_round_shield": {
+   "name": "Crossed Round Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.006.fbx",
+    "shield_size": 0.7
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "crossed_kite_shield": {
+   "name": "Crossed Kite Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.007.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "chapel_kite_shield": {
+   "name": "Chapel Kite Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/WoodenShield.008.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "pale_stone_buckler": {
+   "name": "Pale Stone Buckler",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.001.fbx",
+    "shield_size": 0.65
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "pale_stone_heater": {
+   "name": "Pale Stone Heater",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.002.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "chalk_kite": {
+   "name": "Chalk Kite",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.003.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "chalk_roundel": {
+   "name": "Chalk Roundel",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.004.fbx",
+    "shield_size": 0.7
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "chalk_heater": {
+   "name": "Chalk Heater",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.005.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "bossed_stone_heater": {
+   "name": "Bossed Stone Heater",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/StoneShield.006.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "steel_heater": {
+   "name": "Steel Heater",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.005.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "steel_roundel": {
+   "name": "Steel Roundel",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.006.fbx",
+    "shield_size": 0.7
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "steel_kite": {
+   "name": "Steel Kite",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.007.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "bossed_steel_roundel": {
+   "name": "Bossed Steel Roundel",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.008.fbx",
+    "shield_size": 0.7
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "bossed_steel_heater": {
+   "name": "Bossed Steel Heater",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.009.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "bossed_steel_kite": {
+   "name": "Bossed Steel Kite",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "level": 1,
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.010.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "templar_heater": {
+   "name": "Templar Heater",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.002.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "templar_roundel": {
+   "name": "Templar Roundel",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.003.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "gilded_steel_kite": {
+   "name": "Gilded Steel Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.004.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "gilded_templar_kite": {
+   "name": "Gilded Templar Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShield.011.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "ravenwatch_shield": {
+   "name": "Ravenwatch Shield",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldBlack.001.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "ravenwatch_roundel": {
+   "name": "Ravenwatch Roundel",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldBlack.002.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "ravenwatch_heater": {
+   "name": "Ravenwatch Heater",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldBlack.003.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "ravenwatch_kite": {
+   "name": "Ravenwatch Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldBlack.004.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "sunlily_shield": {
+   "name": "Sunlily Shield",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldPurple.001.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "sunlily_roundel": {
+   "name": "Sunlily Roundel",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldPurple.002.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "sunlily_heater": {
+   "name": "Sunlily Heater",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldPurple.003.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "sunlily_kite": {
+   "name": "Sunlily Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldPurple.004.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "bloodmarch_shield": {
+   "name": "Bloodmarch Shield",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldRed.001.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "bloodmarch_roundel": {
+   "name": "Bloodmarch Roundel",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldRed.002.fbx",
+    "shield_size": 0.75
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "bloodmarch_heater": {
+   "name": "Bloodmarch Heater",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldRed.003.fbx",
+    "shield_size": 0.8
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "bloodmarch_kite": {
+   "name": "Bloodmarch Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a8a92"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/stylized-armory/IronShieldRed.004.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "verdant_kite": {
+   "name": "Verdant Kite",
+   "slot": "offhand",
+   "rarity": "rare",
+   "level": 1,
+   "armor": 15,
+   "price": 56,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 3,
+   "look": {
+    "shield_model": "weapons/rpg-free/PP_Theme_01_Shield_005.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 5,
+    "sta": 4
+   }
+  },
+  "dawnward_aegis": {
+   "name": "Dawnward Aegis",
+   "slot": "offhand",
+   "rarity": "epic",
+   "level": 1,
+   "armor": 22,
+   "price": 140,
+   "icon": [
+    "shield",
+    "#8a6a4a"
+   ],
+   "tier": 4,
+   "look": {
+    "shield_model": "weapons/rpg-free/PP_Theme_06_Shield_002.fbx",
+    "shield_size": 0.85
+   },
+   "stats": {
+    "str": 7,
+    "sta": 5
+   }
+  },
+  "chipped_shortsword": {
+   "name": "Chipped Shortsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_01_grey.fbx",
+    "weapon_length": 0.85
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "redguard_shortsword": {
+   "name": "Redguard Shortsword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_01_red.fbx",
+    "weapon_length": 0.85
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "nicked_sword": {
+   "name": "Nicked Sword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_02_grey.fbx",
+    "weapon_length": 0.9
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "tapered_sword": {
+   "name": "Tapered Sword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_03_grey.fbx",
+    "weapon_length": 0.9
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "copperguard_sword": {
+   "name": "Copperguard Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_03_orange.fbx",
+    "weapon_length": 0.9
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "wide_bladed_sword": {
+   "name": "Wide-Bladed Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_04_grey.fbx",
+    "weapon_length": 0.95
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "squires_sword": {
+   "name": "Squire's Sword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_05_grey.fbx",
+    "weapon_length": 0.9
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "brassguard_sword": {
+   "name": "Brassguard Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_05_yellow.fbx",
+    "weapon_length": 0.9
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "blackhilt_sword": {
+   "name": "Blackhilt Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_06_black.fbx",
+    "weapon_length": 0.95
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "goldhilt_sword": {
+   "name": "Goldhilt Sword",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "price": 64,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_06_yellow.fbx",
+    "weapon_length": 0.95
+   },
+   "level": 1,
+   "power": 2,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "fullered_longsword": {
+   "name": "Fullered Longsword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_07_grey.fbx",
+    "weapon_length": 1.0
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "bloodgroove_longsword": {
+   "name": "Bloodgroove Longsword",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "price": 64,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_07_red.fbx",
+    "weapon_length": 1.0
+   },
+   "level": 1,
+   "power": 2,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "ebon_crossblade": {
+   "name": "Ebon Crossblade",
+   "slot": "mainhand",
+   "rarity": "rare",
+   "price": 64,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 3,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_08_black.fbx",
+    "weapon_length": 1.0
+   },
+   "level": 1,
+   "power": 2,
+   "dmg": [
+    12,
+    19
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 7,
+    "sta": 3
+   }
+  },
+  "gilded_crossblade": {
+   "name": "Gilded Crossblade",
+   "slot": "mainhand",
+   "rarity": "epic",
+   "price": 160,
+   "icon": [
+    "sword",
+    "#c0c4cc"
+   ],
+   "tier": 4,
+   "look": {
+    "weapon_model": "weapons/halfpucked/sword_08_yellow.fbx",
+    "weapon_length": 1.0
+   },
+   "level": 1,
+   "power": 4,
+   "dmg": [
+    18,
+    26
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 10,
+    "sta": 5
+   }
+  },
+  "broken_sword": {
+   "name": "Broken Sword",
+   "rarity": "poor",
+   "price": 2,
+   "icon": [
+    "sword",
+    "#8a8a8a"
+   ],
+   "flavor": "Snapped a hand above the guard. A smith might pay for the steel."
+  },
+  "bent_haft_axe": {
+   "name": "Bent-Haft Axe",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "axe",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_1",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 1
+   }
+  },
+  "broad_hatchet": {
+   "name": "Broad Hatchet",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "axe",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_2",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 1
+   }
+  },
+  "bearded_axe": {
+   "name": "Bearded Axe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "axe",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_3",
+    "weapon_length": 0.85,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    14
+   ],
+   "speed": 2.6,
+   "wkind": "axe",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "long_double_axe": {
+   "name": "Long Double Axe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "axe",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_4",
+    "weapon_length": 1.5,
+    "weapon_texture": "weapons/medieval/tex_blue.png",
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    17,
+    26
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "twin_headed_greataxe": {
+   "name": "Twin-Headed Greataxe",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "axe",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_5",
+    "weapon_length": 1.5,
+    "weapon_texture": "weapons/medieval/tex_red.png",
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    17,
+    26
+   ],
+   "speed": 3.5,
+   "wkind": "axe",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "painted_shortbow": {
+   "name": "Painted Shortbow",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 10,
+   "icon": [
+    "bow",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_1_1",
+    "weapon_length": 1.2,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    7,
+    10
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "painted_recurve": {
+   "name": "Painted Recurve",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 30,
+   "icon": [
+    "bow",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_2_1",
+    "weapon_length": 1.3,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "militia_crossbow": {
+   "name": "Militia Crossbow",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 30,
+   "icon": [
+    "bow",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_cross",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_blue.png",
+    "weapon": "mace",
+    "weapon_axis": 1
+   },
+   "level": 1,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.8,
+   "wkind": "bow",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "leaf_dagger": {
+   "name": "Leaf Dagger",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 6,
+   "icon": [
+    "dagger",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_1",
+    "weapon_length": 0.4,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "dmg": [
+    4,
+    6
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "broad_dirk": {
+   "name": "Broad Dirk",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 6,
+   "icon": [
+    "dagger",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_2",
+    "weapon_length": 0.4,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "dmg": [
+    4,
+    6
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "needle_stiletto": {
+   "name": "Needle Stiletto",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 18,
+   "icon": [
+    "dagger",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_3",
+    "weapon_length": 0.42,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "level": 1,
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "spiked_dagger": {
+   "name": "Spiked Dagger",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 18,
+   "icon": [
+    "dagger",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_4",
+    "weapon_length": 0.42,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "level": 1,
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 4,
+    "sta": 2
+   }
+  },
+  "curved_skinner": {
+   "name": "Curved Skinner",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 6,
+   "icon": [
+    "dagger",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_5",
+    "weapon_length": 0.4,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    4,
+    6
+   ],
+   "speed": 1.6,
+   "wkind": "dagger",
+   "stats": {
+    "agi": 1
+   }
+  },
+  "masons_hammer": {
+   "name": "Mason's Hammer",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "hammer",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_1",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "blocky_war_hammer": {
+   "name": "Blocky War Hammer",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "hammer",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_2",
+    "weapon_length": 0.8,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "beaked_hammer": {
+   "name": "Beaked Hammer",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "hammer",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_3",
+    "weapon_length": 0.85,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "level": 1,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "long_maul": {
+   "name": "Long Maul",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "hammer",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_4",
+    "weapon_length": 1.4,
+    "weapon_texture": "weapons/medieval/tex_green.png",
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    18,
+    27
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "twin_faced_maul": {
+   "name": "Twin-Faced Maul",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "hammer",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_5",
+    "weapon_length": 1.45,
+    "weapon_texture": "weapons/medieval/tex_red.png",
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    18,
+    27
+   ],
+   "speed": 3.6,
+   "wkind": "mace",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "falchion_greatsword": {
+   "name": "Falchion Greatsword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "sword",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_1",
+    "weapon_length": 1.3,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "broad_greatsword": {
+   "name": "Broad Greatsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "sword",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_2",
+    "weapon_length": 1.3,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    16
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 2
+   }
+  },
+  "bastard_sword": {
+   "name": "Bastard Sword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "sword",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_3",
+    "weapon_length": 1.25,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "footmans_greatsword": {
+   "name": "Footman's Greatsword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "sword",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_4",
+    "weapon_length": 1.3,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    16
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 2
+   }
+  },
+  "slim_greatsword": {
+   "name": "Slim Greatsword",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "sword",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_5",
+    "weapon_length": 1.3,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.3,
+   "wkind": "sword",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "knobbed_club": {
+   "name": "Knobbed Club",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "mace",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_1",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "flanged_cudgel": {
+   "name": "Flanged Cudgel",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "mace",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_2",
+    "weapon_length": 0.75,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 1
+   }
+  },
+  "spiked_mace": {
+   "name": "Spiked Mace",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "mace",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_3",
+    "weapon_length": 0.8,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "dmg": [
+    10,
+    15
+   ],
+   "speed": 2.7,
+   "wkind": "mace",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "morning_pole": {
+   "name": "Morning Pole",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "mace",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_4",
+    "weapon_length": 1.5,
+    "weapon_texture": "weapons/medieval/tex_blue.png",
+    "weapon": "spear"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "plain_spear": {
+   "name": "Plain Spear",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "spear",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_1",
+    "weapon_length": 1.8,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "lugged_spear": {
+   "name": "Lugged Spear",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "spear",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_2",
+    "weapon_length": 1.8,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "leaf_spear": {
+   "name": "Leaf Spear",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "spear",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_3",
+    "weapon_length": 1.8,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "bodkin_spear": {
+   "name": "Bodkin Spear",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "spear",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_4",
+    "weapon_length": 1.8,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "two_hand": true,
+   "dmg": [
+    11,
+    17
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 2
+   }
+  },
+  "awl_pike": {
+   "name": "Awl Pike",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 36,
+   "icon": [
+    "spear",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_5",
+    "weapon_length": 1.9,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "two_hand": true,
+   "level": 1,
+   "dmg": [
+    17,
+    25
+   ],
+   "speed": 3.4,
+   "wkind": "polearm",
+   "stats": {
+    "str": 6,
+    "sta": 3
+   }
+  },
+  "shepherds_staff": {
+   "name": "Shepherd's Staff",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "staff",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#staff_1",
+    "weapon_length": 1.7,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "power": 1,
+   "dmg": [
+    7,
+    11
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 1
+   }
+  },
+  "crooked_staff": {
+   "name": "Crooked Staff",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 12,
+   "icon": [
+    "staff",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#staff_2",
+    "weapon_length": 1.7,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "power": 1,
+   "dmg": [
+    7,
+    11
+   ],
+   "speed": 3.0,
+   "wkind": "staff",
+   "stats": {
+    "int": 1
+   }
+  },
+  "curved_cutlass": {
+   "name": "Curved Cutlass",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_1",
+    "weapon_length": 0.85,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "arming_blade": {
+   "name": "Arming Blade",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_2",
+    "weapon_length": 0.9,
+    "weapon_texture": "weapons/medieval/tex_blue.png"
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "hook_guard_sabre": {
+   "name": "Hook-Guard Sabre",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_3",
+    "weapon_length": 0.9,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "leaf_blade": {
+   "name": "Leaf Blade",
+   "slot": "mainhand",
+   "rarity": "uncommon",
+   "price": 24,
+   "icon": [
+    "sword",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_4",
+    "weapon_length": 0.9,
+    "weapon_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "dmg": [
+    9,
+    13
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 4,
+    "sta": 2
+   }
+  },
+  "cleaver_sword": {
+   "name": "Cleaver Sword",
+   "slot": "mainhand",
+   "rarity": "common",
+   "price": 8,
+   "icon": [
+    "sword",
+    "#6a8a3a"
+   ],
+   "tier": 1,
+   "look": {
+    "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_5",
+    "weapon_length": 0.85,
+    "weapon_texture": "weapons/medieval/tex_green.png"
+   },
+   "dmg": [
+    6,
+    9
+   ],
+   "speed": 2.4,
+   "wkind": "sword",
+   "stats": {
+    "str": 1
+   }
+  },
+  "starboss_roundshield": {
+   "name": "Starboss Roundshield",
+   "slot": "offhand",
+   "rarity": "common",
+   "armor": 4,
+   "price": 7,
+   "icon": [
+    "shield",
+    "#a8483a"
+   ],
+   "tier": 1,
+   "look": {
+    "shield_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#shield_1",
+    "shield_size": 0.65,
+    "shield_texture": "weapons/medieval/tex_red.png"
+   },
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "painted_heater": {
+   "name": "Painted Heater",
+   "slot": "offhand",
+   "rarity": "common",
+   "armor": 4,
+   "price": 7,
+   "icon": [
+    "shield",
+    "#4a6a9a"
+   ],
+   "tier": 1,
+   "look": {
+    "shield_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#shield_2",
+    "shield_size": 0.75,
+    "shield_texture": "weapons/medieval/tex_blue.png"
+   },
+   "stats": {
+    "str": 1,
+    "sta": 1
+   }
+  },
+  "tall_pavise": {
+   "name": "Tall Pavise",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#6a8a3a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#shield_3",
+    "shield_size": 0.95,
+    "shield_texture": "weapons/medieval/tex_green.png"
+   },
+   "level": 1,
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "waisted_shield": {
+   "name": "Waisted Shield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#a8483a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#shield_4",
+    "shield_size": 0.9,
+    "shield_texture": "weapons/medieval/tex_red.png"
+   },
+   "level": 1,
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  },
+  "ringed_roundshield": {
+   "name": "Ringed Roundshield",
+   "slot": "offhand",
+   "rarity": "uncommon",
+   "armor": 9,
+   "price": 21,
+   "icon": [
+    "shield",
+    "#4a6a9a"
+   ],
+   "tier": 2,
+   "look": {
+    "shield_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#shield_5",
+    "shield_size": 0.75,
+    "shield_texture": "weapons/medieval/tex_blue.png"
+   },
+   "level": 1,
+   "stats": {
+    "str": 3,
+    "sta": 2
+   }
+  }
+ },
+ "loot": {
+  "goblin": {
+   "money": [
+    4,
+    2
+   ],
+   "junk": [
+    [
+     "notched_shiv",
+     0.5
+    ],
+    [
+     "goblin_ear",
+     0.5
+    ]
+   ],
+   "gear_chance": 0.15,
+   "gear": [
+    "leaf_dagger",
+    "spiked_dagger",
+    "whisper_blades",
+    "thornwood_cap",
+    "pathfinder_boots",
+    "wolfhide_jerkin"
+   ],
+   "_note": "Goblin Skirmishers at the goblin camp (green-area thread)."
+  },
+  "wolf": {
+   "money": [
+    2,
+    1
+   ],
+   "junk": [
+    [
+     "wolf_fang",
+     0.55
+    ],
+    [
+     "matted_fur",
+     0.45
+    ]
+   ],
+   "gear_chance": 0.1,
+   "gear": [
+    "wolfhide_jerkin",
+    "pathfinder_boots",
+    "thornwood_cap",
+    "ranger_leggings",
+    "notched_hatchet",
+    "sparkwood_staff",
+    "whisper_blades"
+   ]
+  },
+  "boar": {
+   "money": [
+    2,
+    1
+   ],
+   "junk": [
+    [
+     "boar_hide",
+     0.6
+    ],
+    [
+     "chipped_tusk",
+     0.35
+    ]
+   ],
+   "gear_chance": 0.1,
+   "gear": [
+    "boarhide_gloves",
+    "oaken_kite",
+    "ranger_leggings",
+    "pathfinder_boots",
+    "notched_hatchet",
+    "yew_longbow",
+    "dawn_mace"
+   ]
+  },
+  "alpha": {
+   "money": [
+    18,
+    3
+   ],
+   "junk": [
+    [
+     "alpha_pelt",
+     1.0
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "fang_of_the_alpha",
+    "alphahide_hauberk"
+   ],
+   "extra_gear": [
+    "wolfhide_jerkin",
+    "thornwood_cap",
+    "warden_blade",
+    "sparkwood_staff",
+    "yew_longbow",
+    "whisper_blades",
+    "dawn_mace"
+   ]
+  },
+  "skeleton": {
+   "money": [
+    2,
+    1
+   ],
+   "junk": [
+    [
+     "bone_fragments",
+     0.6
+    ],
+    [
+     "grave_dust",
+     0.35
+    ],
+    [
+     "broken_sword",
+     0.2
+    ]
+   ],
+   "gear_chance": 0.12,
+   "gear": [
+    "barrowguard_helm",
+    "cryptstone_greaves",
+    "chain_coif",
+    "riveted_gauntlets",
+    "footman_greaves",
+    "warden_blade"
+   ]
+  },
+  "warden": {
+   "money": [
+    4,
+    2
+   ],
+   "junk": [
+    [
+     "rusted_crest",
+     0.5
+    ],
+    [
+     "bone_fragments",
+     0.5
+    ],
+    [
+     "broken_sword",
+     0.2
+    ]
+   ],
+   "gear_chance": 0.35,
+   "gear": [
+    "barrowguard_helm",
+    "cryptstone_greaves",
+    "gravewarden_grips",
+    "ironbound_shield",
+    "squire_hauberk"
+   ]
+  },
+  "hollow_king": {
+   "money": [
+    45,
+    8
+   ],
+   "junk": [
+    [
+     "hollow_crown_shard",
+     1.0
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "oathblade_of_morcant",
+    "hollow_kings_mantle"
+   ],
+   "extra_gear": [
+    "barrowbone_staff",
+    "stonewatch_longbow",
+    "gravelight_mace",
+    "shadowmarrow_knives",
+    "thanes_aegis"
+   ]
+  },
+  "zombie": {
+   "money": [
+    2,
+    1
+   ],
+   "junk": [
+    [
+     "bone_fragments",
+     0.6
+    ],
+    [
+     "grave_dust",
+     0.35
+    ],
+    [
+     "broken_sword",
+     0.2
+    ]
+   ],
+   "gear_chance": 0.12,
+   "gear": [
+    "barrowguard_helm",
+    "cryptstone_greaves",
+    "chain_coif",
+    "riveted_gauntlets",
+    "footman_greaves",
+    "warden_blade"
+   ]
+  },
+  "ghoul": {
+   "money": [
+    2,
+    1
+   ],
+   "junk": [
+    [
+     "bone_fragments",
+     0.5
+    ],
+    [
+     "grave_dust",
+     0.35
+    ],
+    [
+     "broken_sword",
+     0.15
+    ]
+   ],
+   "gear_chance": 0.12,
+   "gear": [
+    "barrowguard_helm",
+    "cryptstone_greaves",
+    "chain_coif",
+    "riveted_gauntlets",
+    "footman_greaves",
+    "warden_blade"
+   ]
+  },
+  "bonecaller": {
+   "money": [
+    18,
+    4
+   ],
+   "junk": [
+    [
+     "bone_fragments",
+     1.0
+    ],
+    [
+     "healing_draught",
+     0.6
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ],
+   "_note": "crypt thread: champion"
+  },
+  "gravewife": {
+   "money": [
+    20,
+    4
+   ],
+   "junk": [
+    [
+     "grave_dust",
+     1.0
+    ],
+    [
+     "healing_draught",
+     0.6
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ]
+  },
+  "gutmaw": {
+   "money": [
+    24,
+    5
+   ],
+   "junk": [
+    [
+     "bone_fragments",
+     1.0
+    ],
+    [
+     "healing_draught",
+     0.8
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ],
+   "extra_gear": [
+    "awl_pike",
+    "banded_war_hammer",
+    "barbed_spear",
+    "barrowguard_helm",
+    "bastard_sword",
+    "beaked_hammer",
+    "bearded_axe",
+    "bearded_poleaxe",
+    "blackhilt_sword",
+    "blocky_war_hammer",
+    "boarhide_gloves",
+    "bossed_steel_heater",
+    "bossed_steel_kite",
+    "bossed_steel_roundel",
+    "bossed_stone_heater",
+    "boulder_great_hammer",
+    "brassguard_sword",
+    "broad_cleaving_blade",
+    "broad_moon_halberd",
+    "chalk_heater",
+    "chalk_kite",
+    "chalk_roundel",
+    "chapel_kite_shield",
+    "copperguard_sword",
+    "crossed_kite_shield",
+    "crossed_round_shield",
+    "cryptstone_greaves",
+    "dawn_mace",
+    "falchion_greatsword",
+    "flanged_mace",
+    "fullered_longsword",
+    "gravewarden_grips",
+    "guardsmans_poleaxe",
+    "heavy_executioner",
+    "hook_guard_sabre",
+    "iron_rim_round_shield",
+    "iron_war_hammer",
+    "leaf_blade",
+    "long_double_axe",
+    "long_maul",
+    "lugged_spear",
+    "militia_crossbow",
+    "miners_pick",
+    "moon_halberd",
+    "morning_pole",
+    "needle_stiletto",
+    "notched_hatchet",
+    "oaken_kite",
+    "painted_recurve",
+    "pale_stone_buckler",
+    "pale_stone_heater",
+    "pathfinder_boots",
+    "ranger_leggings",
+    "redguard_shortsword",
+    "ringed_roundshield",
+    "rockhead_maul",
+    "slim_greatsword",
+    "soldiers_arming_sword",
+    "sparkwood_staff",
+    "spiked_dagger",
+    "spiked_mace",
+    "steel_heater",
+    "steel_kite",
+    "steel_roundel",
+    "studded_kite_shield",
+    "tall_pavise",
+    "thornwood_cap",
+    "twin_faced_maul",
+    "twin_headed_greataxe",
+    "twinblade_poleaxe",
+    "waisted_shield",
+    "warden_blade",
+    "whisper_blades",
+    "wide_bladed_sword",
+    "winged_spear",
+    "wolfhide_jerkin",
+    "yew_longbow"
+   ]
+  },
+  "chest_1": {
+   "money": [
+    8,
+    2
+   ],
+   "junk": [
+    [
+     "healing_draught",
+     0.5
+    ],
+    [
+     "grave_dust",
+     0.3
+    ]
+   ],
+   "gear_chance": 0.85,
+   "gear": [
+    "awl_pike",
+    "banded_war_hammer",
+    "barbed_spear",
+    "barrowguard_helm",
+    "bastard_sword",
+    "beaked_hammer",
+    "bearded_axe",
+    "bearded_poleaxe",
+    "blackhilt_sword",
+    "blocky_war_hammer",
+    "boarhide_gloves",
+    "bossed_steel_heater",
+    "bossed_steel_kite",
+    "bossed_steel_roundel",
+    "bossed_stone_heater",
+    "boulder_great_hammer",
+    "brassguard_sword",
+    "broad_cleaving_blade",
+    "broad_moon_halberd",
+    "chalk_heater",
+    "chalk_kite",
+    "chalk_roundel",
+    "chapel_kite_shield",
+    "copperguard_sword",
+    "crossed_kite_shield",
+    "crossed_round_shield",
+    "cryptstone_greaves",
+    "dawn_mace",
+    "falchion_greatsword",
+    "flanged_mace",
+    "fullered_longsword",
+    "gravewarden_grips",
+    "guardsmans_poleaxe",
+    "heavy_executioner",
+    "hook_guard_sabre",
+    "iron_rim_round_shield",
+    "iron_war_hammer",
+    "leaf_blade",
+    "long_double_axe",
+    "long_maul",
+    "lugged_spear",
+    "militia_crossbow",
+    "miners_pick",
+    "moon_halberd",
+    "morning_pole",
+    "needle_stiletto",
+    "notched_hatchet",
+    "oaken_kite",
+    "painted_recurve",
+    "pale_stone_buckler",
+    "pale_stone_heater",
+    "pathfinder_boots",
+    "ranger_leggings",
+    "redguard_shortsword",
+    "ringed_roundshield",
+    "rockhead_maul",
+    "slim_greatsword",
+    "soldiers_arming_sword",
+    "sparkwood_staff",
+    "spiked_dagger",
+    "spiked_mace",
+    "steel_heater",
+    "steel_kite",
+    "steel_roundel",
+    "studded_kite_shield",
+    "tall_pavise",
+    "thornwood_cap",
+    "twin_faced_maul",
+    "twin_headed_greataxe",
+    "twinblade_poleaxe",
+    "waisted_shield",
+    "warden_blade",
+    "whisper_blades",
+    "wide_bladed_sword",
+    "winged_spear",
+    "wolfhide_jerkin",
+    "yew_longbow"
+   ],
+   "_note": "crypt thread: Barrow chests. chest_1 level 1 (uncommon), chest_2 level 2 (uncommon plus a rare), chest_3 level 3 (rare), chest_king by the throne (rare plus an epic)."
+  },
+  "chest_2": {
+   "money": [
+    12,
+    3
+   ],
+   "junk": [
+    [
+     "healing_draught",
+     0.6
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "awl_pike",
+    "banded_war_hammer",
+    "barbed_spear",
+    "barrowguard_helm",
+    "bastard_sword",
+    "beaked_hammer",
+    "bearded_axe",
+    "bearded_poleaxe",
+    "blackhilt_sword",
+    "blocky_war_hammer",
+    "boarhide_gloves",
+    "bossed_steel_heater",
+    "bossed_steel_kite",
+    "bossed_steel_roundel",
+    "bossed_stone_heater",
+    "boulder_great_hammer",
+    "brassguard_sword",
+    "broad_cleaving_blade",
+    "broad_moon_halberd",
+    "chalk_heater",
+    "chalk_kite",
+    "chalk_roundel",
+    "chapel_kite_shield",
+    "copperguard_sword",
+    "crossed_kite_shield",
+    "crossed_round_shield",
+    "cryptstone_greaves",
+    "dawn_mace",
+    "falchion_greatsword",
+    "flanged_mace",
+    "fullered_longsword",
+    "gravewarden_grips",
+    "guardsmans_poleaxe",
+    "heavy_executioner",
+    "hook_guard_sabre",
+    "iron_rim_round_shield",
+    "iron_war_hammer",
+    "leaf_blade",
+    "long_double_axe",
+    "long_maul",
+    "lugged_spear",
+    "militia_crossbow",
+    "miners_pick",
+    "moon_halberd",
+    "morning_pole",
+    "needle_stiletto",
+    "notched_hatchet",
+    "oaken_kite",
+    "painted_recurve",
+    "pale_stone_buckler",
+    "pale_stone_heater",
+    "pathfinder_boots",
+    "ranger_leggings",
+    "redguard_shortsword",
+    "ringed_roundshield",
+    "rockhead_maul",
+    "slim_greatsword",
+    "soldiers_arming_sword",
+    "sparkwood_staff",
+    "spiked_dagger",
+    "spiked_mace",
+    "steel_heater",
+    "steel_kite",
+    "steel_roundel",
+    "studded_kite_shield",
+    "tall_pavise",
+    "thornwood_cap",
+    "twin_faced_maul",
+    "twin_headed_greataxe",
+    "twinblade_poleaxe",
+    "waisted_shield",
+    "warden_blade",
+    "whisper_blades",
+    "wide_bladed_sword",
+    "winged_spear",
+    "wolfhide_jerkin",
+    "yew_longbow"
+   ],
+   "extra_gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ]
+  },
+  "chest_3": {
+   "money": [
+    16,
+    3
+   ],
+   "junk": [
+    [
+     "healing_draught",
+     0.7
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ]
+  },
+  "chest_king": {
+   "money": [
+    60,
+    10
+   ],
+   "junk": [
+    [
+     "healing_draught",
+     1.0
+    ],
+    [
+     "hollow_crown_shard",
+     0.3
+    ]
+   ],
+   "gear_chance": 1.0,
+   "gear": [
+    "alphahide_hauberk",
+    "barrowbone_staff",
+    "bloodgroove_longsword",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "crystal_greataxe",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "glass_spear",
+    "glass_throwing_knife",
+    "goldbound_great_hammer",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "great_double_axe",
+    "great_moon_halberd",
+    "hollow_kings_mantle",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "rootwood_hammer",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "shadowmarrow_knives",
+    "stonewatch_longbow",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "verdant_kite",
+    "wardens_double_axe",
+    "willow_wand"
+   ],
+   "extra_gear": [
+    "dawnward_aegis",
+    "doomforge_hammer",
+    "gilded_crossblade",
+    "moonreap_scythe",
+    "moonsilver_axe",
+    "moonsilver_sabre",
+    "starlit_greatblade",
+    "tidecaller_trident"
+   ]
+  },
+  "urn": {
+   "money": [
+    1,
+    1
+   ],
+   "junk": [
+    [
+     "healing_draught",
+     0.12
+    ],
+    [
+     "grave_dust",
+     0.25
+    ]
+   ],
+   "gear_chance": 0.03,
+   "gear": [
+    "awl_pike",
+    "banded_war_hammer",
+    "barbed_spear",
+    "barrowguard_helm",
+    "bastard_sword",
+    "beaked_hammer",
+    "bearded_axe",
+    "bearded_poleaxe",
+    "blackhilt_sword",
+    "blocky_war_hammer",
+    "boarhide_gloves",
+    "bossed_steel_heater",
+    "bossed_steel_kite",
+    "bossed_steel_roundel",
+    "bossed_stone_heater",
+    "boulder_great_hammer",
+    "brassguard_sword",
+    "broad_cleaving_blade",
+    "broad_moon_halberd",
+    "chalk_heater",
+    "chalk_kite",
+    "chalk_roundel",
+    "chapel_kite_shield",
+    "copperguard_sword",
+    "crossed_kite_shield",
+    "crossed_round_shield",
+    "cryptstone_greaves",
+    "dawn_mace",
+    "falchion_greatsword",
+    "flanged_mace",
+    "fullered_longsword",
+    "gravewarden_grips",
+    "guardsmans_poleaxe",
+    "heavy_executioner",
+    "hook_guard_sabre",
+    "iron_rim_round_shield",
+    "iron_war_hammer",
+    "leaf_blade",
+    "long_double_axe",
+    "long_maul",
+    "lugged_spear",
+    "militia_crossbow",
+    "miners_pick",
+    "moon_halberd",
+    "morning_pole",
+    "needle_stiletto",
+    "notched_hatchet",
+    "oaken_kite",
+    "painted_recurve",
+    "pale_stone_buckler",
+    "pale_stone_heater",
+    "pathfinder_boots",
+    "ranger_leggings",
+    "redguard_shortsword",
+    "ringed_roundshield",
+    "rockhead_maul",
+    "slim_greatsword",
+    "soldiers_arming_sword",
+    "sparkwood_staff",
+    "spiked_dagger",
+    "spiked_mace",
+    "steel_heater",
+    "steel_kite",
+    "steel_roundel",
+    "studded_kite_shield",
+    "tall_pavise",
+    "thornwood_cap",
+    "twin_faced_maul",
+    "twin_headed_greataxe",
+    "twinblade_poleaxe",
+    "waisted_shield",
+    "warden_blade",
+    "whisper_blades",
+    "wide_bladed_sword",
+    "winged_spear",
+    "wolfhide_jerkin",
+    "yew_longbow"
+   ]
+  },
+  "grave_robber": {
+   "money": [
+    7,
+    2
+   ],
+   "junk": [
+    [
+     "notched_shiv",
+     0.4
+    ],
+    [
+     "grave_dust",
+     0.3
+    ],
+    [
+     "healing_draught",
+     0.1
+    ]
+   ],
+   "gear_chance": 0.2,
+   "gear": [
+    "leaf_dagger",
+    "spiked_dagger",
+    "barrowguard_helm",
+    "chain_coif",
+    "riveted_gauntlets"
+   ],
+   "_note": "Barrow grave robbers carry coin and what they've pried off the dead (crypt thread)."
+  }
+ },
+ "vendors": {
+  "hilde": {
+   "greeting": "Steel and leather, mended or new. Have a look.",
+   "goods": [
+    "militia_longsword",
+    "ironbound_shield",
+    "chain_coif",
+    "riveted_gauntlets",
+    "footman_greaves",
+    "squire_hauberk",
+    "ironshod_boots"
+   ]
+  },
+  "pell": {
+   "greeting": "Draughts, bread, a bit of everything. And I'll buy what you can't use.",
+   "goods": [
+    "healing_draught"
+   ]
+  },
+  "marta": {
+   "greeting": "Every blade, shield and stitch the fort has, and I'll buy back what you don't want.",
+   "goods": [
+    "broad_dirk",
+    "curved_skinner",
+    "leaf_dagger",
+    "rusty_dirks",
+    "acolyte_mace",
+    "arming_blade",
+    "bent_haft_axe",
+    "bound_hand_axe",
+    "broad_hatchet",
+    "chipped_shortsword",
+    "cleaver_sword",
+    "curved_cutlass",
+    "flanged_cudgel",
+    "iron_maul",
+    "knobbed_club",
+    "masons_hammer",
+    "militia_longsword",
+    "nicked_sword",
+    "smiths_hammer",
+    "squires_sword",
+    "stonehead_axe",
+    "tapered_sword",
+    "woodcutters_hatchet",
+    "wooden_mallet",
+    "worn_sword",
+    "wrapped_hammer",
+    "hunting_bow",
+    "painted_shortbow",
+    "apprentice_staff",
+    "ash_spear",
+    "bodkin_spear",
+    "broad_greatsword",
+    "crescent_halberd",
+    "crooked_staff",
+    "footmans_greatsword",
+    "footmans_poleaxe",
+    "hooked_halberd",
+    "hunting_lance",
+    "iron_great_hammer",
+    "leaf_spear",
+    "log_splitter",
+    "narrow_poleaxe",
+    "plain_greatsword",
+    "plain_spear",
+    "shepherds_staff",
+    "needle_stiletto",
+    "spiked_dagger",
+    "whisper_blades",
+    "banded_war_hammer",
+    "beaked_hammer",
+    "bearded_axe",
+    "blackhilt_sword",
+    "blocky_war_hammer",
+    "brassguard_sword",
+    "copperguard_sword",
+    "dawn_mace",
+    "flanged_mace",
+    "fullered_longsword",
+    "hook_guard_sabre",
+    "iron_war_hammer",
+    "leaf_blade",
+    "miners_pick",
+    "notched_hatchet",
+    "redguard_shortsword",
+    "rockhead_maul",
+    "soldiers_arming_sword",
+    "spiked_mace",
+    "warden_blade",
+    "wide_bladed_sword",
+    "militia_crossbow",
+    "painted_recurve",
+    "yew_longbow",
+    "awl_pike",
+    "barbed_spear",
+    "bastard_sword",
+    "bearded_poleaxe",
+    "boulder_great_hammer",
+    "broad_cleaving_blade",
+    "broad_moon_halberd",
+    "falchion_greatsword",
+    "guardsmans_poleaxe",
+    "heavy_executioner",
+    "long_double_axe",
+    "long_maul",
+    "lugged_spear",
+    "moon_halberd",
+    "morning_pole",
+    "slim_greatsword",
+    "sparkwood_staff",
+    "twin_faced_maul",
+    "twin_headed_greataxe",
+    "twinblade_poleaxe",
+    "winged_spear",
+    "glass_throwing_knife",
+    "shadowmarrow_knives",
+    "bloodgroove_longsword",
+    "ebon_crossblade",
+    "fang_of_the_alpha",
+    "gilded_flanged_mace",
+    "goldbound_maul",
+    "goldhilt_sword",
+    "gravelight_mace",
+    "nightsteel_longsword",
+    "oathblade_of_morcant",
+    "rootwood_hammer",
+    "willow_wand",
+    "stonewatch_longbow",
+    "barrowbone_staff",
+    "crystal_greataxe",
+    "glass_spear",
+    "goldbound_great_hammer",
+    "great_double_axe",
+    "great_moon_halberd",
+    "kingsguard_double_axe",
+    "needle_lance",
+    "royal_moon_halberd",
+    "runed_greatsword",
+    "twin_moon_halberd",
+    "twistwood_great_hammer",
+    "wardens_double_axe",
+    "gilded_crossblade",
+    "moonsilver_axe",
+    "moonsilver_sabre",
+    "doomforge_hammer",
+    "moonreap_scythe",
+    "starlit_greatblade",
+    "tidecaller_trident",
+    "battered_buckler",
+    "ironbound_shield",
+    "painted_heater",
+    "plank_kite_shield",
+    "starboss_roundshield",
+    "bossed_steel_heater",
+    "bossed_steel_kite",
+    "bossed_steel_roundel",
+    "bossed_stone_heater",
+    "chalk_heater",
+    "chalk_kite",
+    "chalk_roundel",
+    "chapel_kite_shield",
+    "crossed_kite_shield",
+    "crossed_round_shield",
+    "iron_rim_round_shield",
+    "oaken_kite",
+    "pale_stone_buckler",
+    "pale_stone_heater",
+    "ringed_roundshield",
+    "steel_heater",
+    "steel_kite",
+    "steel_roundel",
+    "studded_kite_shield",
+    "tall_pavise",
+    "waisted_shield",
+    "bloodmarch_heater",
+    "bloodmarch_kite",
+    "bloodmarch_roundel",
+    "bloodmarch_shield",
+    "gilded_steel_kite",
+    "gilded_templar_kite",
+    "ravenwatch_heater",
+    "ravenwatch_kite",
+    "ravenwatch_roundel",
+    "ravenwatch_shield",
+    "sunlily_heater",
+    "sunlily_kite",
+    "sunlily_roundel",
+    "sunlily_shield",
+    "templar_heater",
+    "templar_roundel",
+    "thanes_aegis",
+    "verdant_kite",
+    "dawnward_aegis",
+    "chain_coif",
+    "barrowguard_helm",
+    "thornwood_cap",
+    "acolyte_robe",
+    "novice_robe",
+    "recruit_tunic",
+    "shadow_jerkin",
+    "squire_hauberk",
+    "trapper_vest",
+    "wolfhide_jerkin",
+    "alphahide_hauberk",
+    "hollow_kings_mantle",
+    "riveted_gauntlets",
+    "boarhide_gloves",
+    "gravewarden_grips",
+    "footman_greaves",
+    "recruit_trousers",
+    "cryptstone_greaves",
+    "ranger_leggings",
+    "ironshod_boots",
+    "scuffed_boots",
+    "pathfinder_boots"
+   ]
+  }
+ },
+ "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
+ "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
+ "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one."
+}

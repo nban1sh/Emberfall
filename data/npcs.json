@@ -1,0 +1,933 @@
+{
+ "npcs": [
+  {
+   "id": "vane",
+   "name": "Captain Elsbeth Vane",
+   "title": "Commander of Fort Aldmere",
+   "x": 75.5,
+   "y": 69.6,
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#2a1d14",
+    "long": true,
+    "cloth": "#5a6470",
+    "tabard": true,
+    "shield": true,
+    "sword": true,
+    "role": "guard",
+    "female": true,
+    "parts": {
+     "body": "05_C_body",
+     "legs": "05_C_legs",
+     "feet": "05_C_boots",
+     "hands": "05_C_gauntlets",
+     "cape": "05_C_cape",
+     "hair": "hair_01"
+    },
+    "_set": "sword",
+    "weapon": "sword"
+   },
+   "lines": [
+    "Welcome to Fort Aldmere. Keep your eyes open beyond the walls.",
+    "The Allied Powers hold these woods, but the Wild Tribes test our borders every season.",
+    "When the roads reopen, you'll have work enough. For now, learn the land."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Tell me about Fort Aldmere.",
+     "reply": "Aldmere guards the Thornwatch road for the Allied Powers. The keep, the barracks, the chapel, the smithy and the stables are all inside these walls. Walk through, meet the people, and you'll know where to come when you need something."
+    }
+   ]
+  },
+  {
+   "id": "brom",
+   "name": "Sergeant Brom",
+   "title": "Gate Watch",
+   "x": 73,
+   "y": 87.6,
+   "look": {
+    "skin": "#a8724a",
+    "cloth": "#5a6470",
+    "helm": true,
+    "tabard": true,
+    "weapon": "spear",
+    "shield": true,
+    "role": "guard",
+    "parts": {
+     "body": "05_C_body",
+     "legs": "05_C_legs",
+     "feet": "05_C_boots",
+     "hands": "05_C_gauntlets",
+     "helmet": "05_C_helmet"
+    }
+   },
+   "lines": [
+    "Halt. Ah, a fellow Human. On you go.",
+    "The south road's closed past the waystone. Orders from the capital.",
+    "Mind the deer on the east road. They bolt straight under your boots."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Where can I find work?",
+     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+    },
+    {
+     "kind": "ask",
+     "label": "Where can I buy gear?",
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+    }
+   ]
+  },
+  {
+   "id": "corin",
+   "name": "Watchman Corin",
+   "title": "Gate Watch",
+   "x": 77,
+   "y": 87.6,
+   "look": {
+    "skin": "#f1c9a5",
+    "cloth": "#5a6470",
+    "helm": true,
+    "tabard": true,
+    "weapon": "spear",
+    "shield": true,
+    "role": "guard",
+    "parts": {
+     "body": "01_A_body",
+     "legs": "01_A_legs",
+     "feet": "01_A_boots",
+     "hands": "01_A_gauntlets",
+     "helmet": "01_A_helmet"
+    }
+   },
+   "lines": [
+    "Quiet day. I like quiet days.",
+    "Did you hear the stones on the north hill hum last night? No? Just me, then."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Where can I find work?",
+     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+    },
+    {
+     "kind": "ask",
+     "label": "Where can I buy gear?",
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+    }
+   ]
+  },
+  {
+   "id": "hilde",
+   "name": "Hilde Tanner",
+   "title": "Blacksmith",
+   "x": 81,
+   "y": 81,
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#8c2f1c",
+    "cloth": "#5a4636",
+    "weapon": "hammer",
+    "role": "villager",
+    "female": true,
+    "parts": {
+     "hands": "01_A_gauntlets",
+     "hair": "hair_01"
+    },
+    "_set": "sword"
+   },
+   "lines": [
+    "Forge is hot, steel is cold. Come back when I have something to sell you.",
+    "Every blade in this fort passed through my hands."
+   ]
+  },
+  {
+   "id": "aldous",
+   "name": "Brother Aldous",
+   "title": "Chapel Keeper",
+   "x": 64.0,
+   "y": 80.1,
+   "look": {
+    "skin": "#f1c9a5",
+    "hair": "#d9d2c4",
+    "cloth": "#e8e0c8",
+    "trim": "#c9a34a",
+    "hood": true,
+    "role": "villager",
+    "parts": {
+     "cape": "05_C_cape",
+     "hair": "hair_20",
+     "beard": "beard_20",
+     "head": "head_10"
+    },
+    "_set": "holy"
+   },
+   "lines": [
+    "May the dawn find you safe, traveler.",
+    "There is an old shrine in the southeast woods. No one remembers who it was built for."
+   ],
+   "face": 90,
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What happened to the chapel bells?",
+     "reply": "They rang on their own three nights past, with no hand on the rope. I have kept this chapel thirty years and never heard the like. Something stirs under the Standing Stones."
+    }
+   ]
+  },
+  {
+   "id": "tess",
+   "name": "Tess",
+   "title": "Stablehand",
+   "x": 81.4,
+   "y": 72,
+   "look": {
+    "skin": "#f1c9a5",
+    "hair": "#c79a4b",
+    "cloth": "#6a7a3a",
+    "long": true,
+    "role": "villager",
+    "female": true,
+    "_set": "unarmed"
+   },
+   "lines": [
+    "The horses are restless. Maybe they smell wolves.",
+    "One day I'll ride all the way to the Kingsvale."
+   ]
+  },
+  {
+   "id": "maeve",
+   "name": "Ranger Maeve",
+   "title": "Scout",
+   "x": 31,
+   "y": 42.6,
+   "look": {
+    "skin": "#a8724a",
+    "hair": "#2a1d14",
+    "long": true,
+    "cloth": "#3f6b3a",
+    "hood": true,
+    "pack": true,
+    "role": "villager",
+    "female": true,
+    "parts": {
+     "cape": "01_A_cape",
+     "feet": "01_A_boots",
+     "hands": "01_A_gauntlets",
+     "hair": "hair_01"
+    },
+    "_set": "bow"
+   },
+   "lines": [
+    "You found the lodge. Not many come out this far.",
+    "From the watchtower in the south you can see half the woods."
+   ]
+  },
+  {
+   "id": "garrick",
+   "name": "Old Garrick",
+   "title": "Miller",
+   "x": 120,
+   "y": 49.6,
+   "look": {
+    "skin": "#f1c9a5",
+    "hair": "#d9d2c4",
+    "cloth": "#8a7a5a",
+    "beard": true,
+    "role": "villager",
+    "parts": {
+     "hair": "hair_20",
+     "beard": "beard_20",
+     "head": "head_10"
+    },
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "Wheel's been turning for forty years. So have I.",
+    "Tell Pell he'll get his flour when the river runs uphill."
+   ]
+  },
+  {
+   "id": "marta",
+   "name": "Marta Vell",
+   "title": "Quartermaster",
+   "x": 78.5,
+   "y": 76.0,
+   "look": {
+    "skin": "#e0b48c",
+    "hair": "#4a2e1a",
+    "long": true,
+    "cloth": "#4f5a3a",
+    "trim": "#c9a34a",
+    "role": "villager",
+    "female": true,
+    "_set": "unarmed"
+   },
+   "lines": [
+    "Need gear? I stock the lot, from plank shields to the good steel.",
+    "Sell me what you don't use. Coin's coin."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Who else trades in the fort?",
+     "reply": "Hilde sells armour and good steel at the smithy. Pell Ashby, out at the woodcutter's camp, has draughts and bread. And Bess in the keep kitchen will feed anyone who sits still long enough."
+    }
+   ]
+  },
+  {
+   "id": "wendel",
+   "name": "Wendel Aldmere",
+   "title": "Farmer",
+   "x": 140.5,
+   "y": 76.5,
+   "face": 90,
+   "look": {
+    "skin": "#c98e62",
+    "hair": "#6a3a1c",
+    "cloth": "#7a6a48",
+    "_set": "farm_harvest",
+    "role": "farmer"
+   },
+   "lines": [
+    "Fort keeps us safe, and we keep the fort fed. Fair trade.",
+    "The wolves took two of our goats last moon. Leave the gate shut behind you.",
+    "Turnips this year, and barley if the rain holds."
+   ]
+  },
+  {
+   "id": "tam",
+   "name": "Tam Aldmere",
+   "title": "Farmhand",
+   "x": 137.5,
+   "y": 79.5,
+   "face": 200,
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#3a2a1a",
+    "cloth": "#6a5a3a",
+    "_set": "farm_water",
+    "role": "farmer"
+   },
+   "lines": [
+    "Da says I water, so I water.",
+    "Ever tried to milk a cow that doesn't want milking? Don't.",
+    "The dog's called Biscuit. He's useless, but we love him."
+   ]
+  },
+  {
+   "id": "pell",
+   "name": "Old Pell",
+   "title": "Woodcutter",
+   "x": 162.5,
+   "y": 65.0,
+   "face": 0,
+   "look": {
+    "skin": "#b07850",
+    "hair": "#9a9a9a",
+    "cloth": "#4a4a3a",
+    "_set": "woodcutter",
+    "role": "farmer",
+    "weapon": "axe",
+    "weapon_model": "props/farm/mdvl_props_axe_01.glb"
+   },
+   "lines": [
+    "Firewood doesn't split itself, friend.",
+    "I cut in the Thornwatch when I was young. Wouldn't now, not with what walks there."
+   ]
+  },
+  {
+   "id": "harl",
+   "name": "Harl Aldmere",
+   "title": "Farmstead Elder",
+   "x": 139.5,
+   "y": 63.8,
+   "face": 0,
+   "look": {
+    "skin": "#c98e62",
+    "hair": "#8a8070",
+    "cloth": "#5a4a5a",
+    "_set": "arms_folded",
+    "role": "farmer"
+   },
+   "lines": [
+    "Wipe your boots before you come near my door.",
+    "I built that barn with my own hands. Took me three summers.",
+    "If you're heading back to the fort, tell the quartermaster our grain is ready."
+   ]
+  },
+  {
+   "id": "mara",
+   "name": "Mara Aldmere",
+   "title": "Farmer",
+   "x": 143.5,
+   "y": 75.5,
+   "face": -90,
+   "look": {
+    "skin": "#c98e62",
+    "hair": "#6a3a1c",
+    "long": true,
+    "female": true,
+    "role": "farmer",
+    "_set": "farm_plant"
+   },
+   "lines": [
+    "Seed in, dirt over, pray for rain. That's farming.",
+    "Wendel's my brother. He talks less than the cows.",
+    "Bring me a wolf pelt and I'll stop worrying about the goats."
+   ]
+  },
+  {
+   "id": "elsie",
+   "name": "Elsie",
+   "title": "Farmhand",
+   "x": 134.5,
+   "y": 73.0,
+   "face": 120,
+   "look": {
+    "skin": "#e0b08a",
+    "hair": "#c9a060",
+    "long": true,
+    "female": true,
+    "role": "farmer",
+    "_set": "farm_water"
+   },
+   "lines": [
+    "Morning! Or is it afternoon? Out here every hour looks the same.",
+    "Don't step on the rows, please. Took all week to dig them."
+   ]
+  },
+  {
+   "id": "orrin",
+   "name": "Steward Orrin",
+   "title": "Steward of the Keep",
+   "x": 79.9,
+   "y": 64.05,
+   "face": 180,
+   "look": {
+    "skin": "#e8bf98",
+    "hair": "#6a5a4a",
+    "cloth": "#3e4a6a",
+    "trim": "#c9a34a",
+    "role": "villager",
+    "parts": {
+     "hair": "hair_01",
+     "beard": "beard_20"
+    },
+    "_set": "talk"
+   },
+   "lines": [
+    "The keep's ledgers don't balance themselves. Neither do its larders.",
+    "Every sack of grain that comes through that gate, I count twice.",
+    "If the captain sent you, you'll want to know who's who. Ask."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What does a steward do?",
+     "reply": "I keep the keep. Stores, coin, letters, rooms, quarrels. The captain fights the wolves; I make sure there's bread when she comes back."
+    },
+    {
+     "kind": "ask",
+     "label": "Where is everyone in the fort?",
+     "reply": "Captain Vane at the keep door. Bess in the kitchen, back left of this hall. Sergeant Kell in the barracks, west side. Aldous in the chapel, south-west corner. Hilde at the smithy, east wall. Tess with the horses, by the stables. Marta at the stalls."
+    }
+   ]
+  },
+  {
+   "id": "bess",
+   "name": "Bess Hollin",
+   "title": "Cook",
+   "x": 70.35,
+   "y": 66.6,
+   "face": -95,
+   "look": {
+    "skin": "#d9a47c",
+    "hair": "#7a3a22",
+    "long": true,
+    "cloth": "#7a5a3a",
+    "trim": "#e8e0c8",
+    "role": "villager",
+    "female": true,
+    "parts": {
+     "hair": "hair_30"
+    },
+    "_set": "talk"
+   },
+   "lines": [
+    "Mind the pot, it bites. Sit, sit, you look half starved.",
+    "Stew's on. It's always on. That's the trick of a keep kitchen.",
+    "If you bring me meat, I'll make it worth your while."
+   ],
+   "services": [
+    {
+     "kind": "rest",
+     "label": "Sit by the hearth and eat. (Restores health and mana)",
+     "reply": "Bess ladles out a bowl of stew and a heel of bread. You eat by the fire and feel the cold go out of you."
+    }
+   ]
+  },
+  {
+   "id": "hall_guard_w",
+   "name": "Guardsman Edric",
+   "title": "Keep Watch",
+   "x": 73.85,
+   "y": 66.7,
+   "face": 180,
+   "look": {
+    "cloth": "#5a6470",
+    "helm": true,
+    "tabard": true,
+    "weapon": "spear",
+    "shield": true,
+    "role": "guard",
+    "parts": {
+     "body": "05_C_body",
+     "legs": "05_C_legs",
+     "feet": "05_C_boots",
+     "hands": "05_C_gauntlets",
+     "helmet": "05_C_helmet"
+    },
+    "skin": "#c98e62"
+   },
+   "lines": [
+    "The captain's hall. Wipe your boots.",
+    "Quiet in here, mostly. Until supper."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Where can I find work?",
+     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+    },
+    {
+     "kind": "ask",
+     "label": "Where can I buy gear?",
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+    }
+   ]
+  },
+  {
+   "id": "hall_guard_e",
+   "name": "Guardswoman Lyra",
+   "title": "Keep Watch",
+   "x": 76.15,
+   "y": 66.7,
+   "face": 180,
+   "look": {
+    "cloth": "#5a6470",
+    "helm": true,
+    "tabard": true,
+    "weapon": "spear",
+    "shield": true,
+    "role": "guard",
+    "parts": {
+     "body": "05_C_body",
+     "legs": "05_C_legs",
+     "feet": "05_C_boots",
+     "hands": "05_C_gauntlets",
+     "helmet": "05_C_helmet"
+    },
+    "skin": "#f1c9a5",
+    "female": true,
+    "long": true
+   },
+   "lines": [
+    "Steward's at the war table if you've business with the keep.",
+    "Stand easy. You're among friends here."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Where can I find work?",
+     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+    },
+    {
+     "kind": "ask",
+     "label": "Where can I buy gear?",
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+    }
+   ]
+  },
+  {
+   "id": "kell",
+   "name": "Sergeant Kell",
+   "title": "Master-at-Arms",
+   "x": 66.65,
+   "y": 73.8,
+   "face": 90,
+   "look": {
+    "skin": "#a8724a",
+    "hair": "#2a1d14",
+    "cloth": "#5a6470",
+    "tabard": true,
+    "role": "guard",
+    "weapon": "sword",
+    "shield": true,
+    "parts": {
+     "head": "head_10",
+     "beard": "beard_20",
+     "body": "05_C_body",
+     "legs": "05_C_legs",
+     "feet": "05_C_boots",
+     "hands": "05_C_gauntlets"
+    },
+    "_set": "sword"
+   },
+   "lines": [
+    "Keep your guard up and your boots laced. Most fights are lost to a loose boot.",
+    "The straw men out by the keep don't hit back. Wolves do.",
+    "New blood? Good. We're short of it."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Any advice for a new fighter?",
+     "reply": "Pick fights you can finish. Rest between them; eat, drink, let your wounds close. Pull one wolf at a time, never the pack. And if it goes wrong, run for the gate. The guards will help."
+    }
+   ]
+  },
+  {
+   "id": "aldo",
+   "name": "Private Aldo",
+   "title": "Off Duty",
+   "x": 65.125,
+   "y": 69.4,
+   "face": 90,
+   "look": {
+    "skin": "#e0b48c",
+    "hair": "#4a2e1a",
+    "cloth": "#5a6470",
+    "role": "villager",
+    "_set": "sit_talk"
+   },
+   "lines": [
+    "Your deal. No, wait, it's mine. Rusk, it's mine.",
+    "Three nights of watch and I've lost every copper to this lout."
+   ]
+  },
+  {
+   "id": "rusk",
+   "name": "Private Rusk",
+   "title": "Off Duty",
+   "x": 65.6,
+   "y": 68.8,
+   "face": 0,
+   "look": {
+    "skin": "#8a5a3a",
+    "hair": "#1a1410",
+    "cloth": "#5a6470",
+    "role": "villager",
+    "parts": {
+     "head": "head_10",
+     "beard": "beard_01"
+    },
+    "_set": "sit"
+   },
+   "lines": [
+    "Pull up a stool if you've coin to lose.",
+    "Don't tell the sergeant. He thinks we're polishing boots."
+   ]
+  },
+  {
+   "id": "wren",
+   "name": "Sister Wren",
+   "title": "Acolyte",
+   "x": 63.9,
+   "y": 81.05,
+   "face": -90,
+   "look": {
+    "skin": "#f1c9a5",
+    "hair": "#c79a4b",
+    "long": true,
+    "cloth": "#e8e0c8",
+    "trim": "#c9a34a",
+    "hood": true,
+    "role": "villager",
+    "female": true,
+    "_set": "torch"
+   },
+   "lines": [
+    "Every candle is a prayer for someone beyond the walls.",
+    "Brother Aldous says the dead under the hill are restless. I light extra candles now."
+   ],
+   "services": [
+    {
+     "kind": "rest",
+     "label": "Ask for a blessing. (Restores health and mana)",
+     "reply": "Sister Wren touches your brow and murmurs a prayer. A warmth settles over you, and your wounds ease."
+    }
+   ]
+  },
+  {
+   "id": "jory",
+   "name": "Jory",
+   "title": "Smith's Apprentice",
+   "x": 83.5,
+   "y": 79.5,
+   "face": 180,
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#3a2a1a",
+    "cloth": "#5a4636",
+    "role": "villager",
+    "parts": {
+     "hair": "hair_20"
+    },
+    "_set": "kneel_fix"
+   },
+   "lines": [
+    "Hilde's out at the forge. I'm sorting the stock. Again.",
+    "One day she'll let me make a sword. Today it's nails."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What does Hilde sell?",
+     "reply": "Swords, shields, mail and boots. The good stuff costs silver, but it's worth it. Talk to her out by the forge, through the door."
+    }
+   ]
+  },
+  {
+   "id": "wat",
+   "name": "Wat Fenner",
+   "title": "Carter",
+   "x": 66.6,
+   "y": 77.0,
+   "face": 90,
+   "look": {
+    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
+    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_brown.png",
+    "_height": 1.74,
+    "role": "villager",
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "Axle's cracked again. Third time since harvest.",
+    "Don't lean on the wagon. It leans back."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What's the road like?",
+     "reply": "The east road runs over the Mossbrook bridge and out to the farms. Boars root along the verges, and wolves come out of the pines at dusk. Keep to the road and keep your blade loose."
+    }
+   ]
+  },
+  {
+   "id": "piers",
+   "name": "Piers",
+   "title": "Grain Merchant",
+   "x": 71.0,
+   "y": 76.9,
+   "face": 180,
+   "look": {
+    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
+    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_blue.png",
+    "_height": 1.74,
+    "role": "villager",
+    "_set": "sit_talk",
+    "_hide": [
+     "hat"
+    ]
+   },
+   "lines": [
+    "Prices are up. Blame the boars, they eat more barley than the horses.",
+    "Sit a while. My legs gave up an hour ago."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Any news?",
+     "reply": "Folk say there are lights in the old crypt at night. Brother Aldous won't talk about it, which tells you something. If you're brave, the Captain will want to hear what you find."
+    }
+   ]
+  },
+  {
+   "id": "dunn",
+   "name": "Dunn",
+   "title": "Groom",
+   "x": 84.5,
+   "y": 76.3,
+   "face": 0,
+   "look": {
+    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
+    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_green.png",
+    "_height": 1.74,
+    "role": "villager",
+    "_set": "kneel_fix",
+    "_hide": [
+     "hat"
+    ]
+   },
+   "lines": [
+    "Trough's leaking. Everything in this fort leaks.",
+    "Tess says the bay mare bites. Tess is right."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Can I take a horse?",
+     "reply": "Not these. They're the garrison's, and Tess counts every oat. Bring the Captain good news and maybe she'll lend you one when the roads are safe."
+    }
+   ]
+  }
+ ],
+ "patrols": [
+  {
+   "name": "Fort Guard",
+   "title": "Allied Powers",
+   "route": [
+    [
+     68.5,
+     70
+    ],
+    [
+     81.5,
+     70
+    ],
+    [
+     81.5,
+     84.5
+    ],
+    [
+     68.5,
+     84.5
+    ]
+   ]
+  },
+  {
+   "name": "Fort Guard",
+   "title": "Allied Powers",
+   "route": [
+    [
+     68,
+     90
+    ],
+    [
+     82,
+     90
+    ],
+    [
+     82,
+     98
+    ],
+    [
+     68,
+     98
+    ]
+   ]
+  },
+  {
+   "id": "pip",
+   "name": "Pip",
+   "title": "Kitchen Boy",
+   "speed": 1.8,
+   "look": {
+    "skin": "#e8bf98",
+    "hair": "#8c5a2a",
+    "cloth": "#6a5a3a",
+    "role": "villager",
+    "_set": "carry"
+   },
+   "lines": [
+    "Hot plates! Mind your elbows!",
+    "Bess says the high table eats first. Always."
+   ],
+   "route": [
+    [
+     70.5,
+     65.3
+    ],
+    [
+     72.0,
+     66.2
+    ],
+    [
+     75.0,
+     66.3
+    ],
+    [
+     75.0,
+     61.8
+    ],
+    [
+     72.25,
+     61.7
+    ],
+    [
+     71.85,
+     63.0
+    ],
+    [
+     70.25,
+     63.0
+    ]
+   ]
+  },
+  {
+   "id": "hob",
+   "name": "Hob",
+   "title": "Porter",
+   "speed": 1.6,
+   "look": {
+    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
+    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_yellow.png",
+    "_height": 1.74,
+    "role": "villager",
+    "_set": "carry"
+   },
+   "lines": [
+    "Mind your feet! Sack coming through!",
+    "Marta wants these yesterday. Marta always wants things yesterday."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Need a hand?",
+     "reply": "Not from you, friend. These are for Marta's stall. If you want work, Captain Vane always has a job for a sword arm."
+    }
+   ],
+   "route": [
+    [
+     78.8,
+     81.9
+    ],
+    [
+     72.6,
+     81.9
+    ]
+   ]
+  }
+ ],
+ "guard_look": {
+  "cloth": "#5a6470",
+  "helm": true,
+  "tabard": true,
+  "weapon": "spear",
+  "shield": true,
+  "role": "guard",
+  "parts": {
+   "body": "01_A_body",
+   "legs": "01_A_legs",
+   "feet": "01_A_boots",
+   "hands": "01_A_gauntlets",
+   "helmet": "01_A_helmet"
+  }
+ },
+ "guard_skins": [
+  "#f1c9a5",
+  "#d5a074",
+  "#a8724a"
+ ],
+ "guard_lines": [
+  "Move along, citizen.",
+  "All quiet.",
+  "Long live the Allied Powers."
+ ],
+ "_look_note": "Every villager and guard wears Polytope's modular body (data/art.json characters.modular). look.parts picks pieces by name after the prefix (01_A_* and 05_C_* armour, cloth_00_*, hair/beard/head variants); look._set picks the moves.",
+ "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
+ "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service)."
+}

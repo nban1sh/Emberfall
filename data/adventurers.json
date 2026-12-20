@@ -1,0 +1,277 @@
+{
+ "about": "Simulated adventurers who roam Thornwatch Woods hunting creatures, and who join your party through the Group Finder (G). home is a tile they hunt around. Their combat numbers are simpler than the player's: [at level 1, per level].",
+ "party_size": 2,
+ "hunt_radius": 16,
+ "respawn_seconds": 30,
+ "class_stats": {
+  "warrior": {
+   "role": "tank",
+   "health": [
+    110,
+    24
+   ],
+   "damage": [
+    7,
+    2.2
+   ],
+   "armor": [
+    16,
+    6
+   ],
+   "reach": 0,
+   "swing": 2.2,
+   "threat": 2.5
+  },
+  "arcanist": {
+   "role": "damage",
+   "health": [
+    80,
+    17
+   ],
+   "damage": [
+    11,
+    2.8
+   ],
+   "armor": [
+    5,
+    3
+   ],
+   "reach": 22,
+   "swing": 2.4,
+   "fx": "#ff8a2a",
+   "threat": 1.0
+  },
+  "ranger": {
+   "role": "damage",
+   "health": [
+    95,
+    20
+   ],
+   "damage": [
+    10,
+    2.6
+   ],
+   "armor": [
+    9,
+    4
+   ],
+   "reach": 24,
+   "swing": 2.2,
+   "fx": "#e8d8a8",
+   "threat": 1.0
+  },
+  "stalker": {
+   "role": "damage",
+   "health": [
+    100,
+    21
+   ],
+   "damage": [
+    8,
+    2.2
+   ],
+   "armor": [
+    10,
+    4
+   ],
+   "reach": 0,
+   "swing": 1.6,
+   "threat": 1.0
+  },
+  "cleric": {
+   "role": "healer",
+   "health": [
+    90,
+    19
+   ],
+   "damage": [
+    7,
+    1.8
+   ],
+   "armor": [
+    12,
+    5
+   ],
+   "reach": 22,
+   "swing": 2.6,
+   "fx": "#fff0a0",
+   "threat": 1.0,
+   "heal": [
+    18,
+    7
+   ],
+   "heal_cast": 1.8
+  }
+ },
+ "roster": [
+  {
+   "id": "brannoc",
+   "name": "Brannoc",
+   "class": "warrior",
+   "level": 2,
+   "home": [
+    44,
+    56
+   ],
+   "look": {
+    "skin": "#c98e62",
+    "hair": "#3a2414",
+    "beard": true,
+    "cloth": "#5a4632",
+    "weapon": "sword",
+    "shield": true,
+    "shield_color": "#7a2a1e"
+   }
+  },
+  {
+   "id": "sela",
+   "name": "Sela",
+   "class": "cleric",
+   "level": 2,
+   "home": [
+    64,
+    48
+   ],
+   "look": {
+    "skin": "#f0c8a0",
+    "hair": "#d8b060",
+    "long": true,
+    "cloth": "#e0d8c0",
+    "trim": "#b08a3a",
+    "robe": true,
+    "weapon": "mace"
+   }
+  },
+  {
+   "id": "wynn",
+   "name": "Wynn",
+   "class": "ranger",
+   "level": 3,
+   "home": [
+    97,
+    57
+   ],
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#8a4a20",
+    "cloth": "#55663a",
+    "hood": true,
+    "weapon": "bow"
+   }
+  },
+  {
+   "id": "corvin",
+   "name": "Corvin",
+   "class": "arcanist",
+   "level": 2,
+   "home": [
+    31,
+    49
+   ],
+   "look": {
+    "skin": "#e8b890",
+    "hair": "#1e1a18",
+    "cloth": "#3a3a7a",
+    "trim": "#c9a34a",
+    "robe": true,
+    "weapon": "staff"
+   }
+  },
+  {
+   "id": "tamsin",
+   "name": "Tamsin",
+   "class": "stalker",
+   "level": 3,
+   "home": [
+    92,
+    99
+   ],
+   "look": {
+    "skin": "#a87050",
+    "hair": "#1a1210",
+    "long": true,
+    "cloth": "#34303a",
+    "hood": true,
+    "weapon": "dagger"
+   }
+  },
+  {
+   "id": "hale",
+   "name": "Hale",
+   "class": "cleric",
+   "level": 3,
+   "home": [
+    52,
+    101
+   ],
+   "look": {
+    "skin": "#8a5a3a",
+    "hair": "#141010",
+    "beard": true,
+    "cloth": "#d8cfb0",
+    "trim": "#b08a3a",
+    "robe": true,
+    "weapon": "mace"
+   }
+  },
+  {
+   "id": "isolde",
+   "name": "Isolde",
+   "class": "arcanist",
+   "level": 4,
+   "home": [
+    125,
+    71
+   ],
+   "look": {
+    "skin": "#f2d0b0",
+    "hair": "#b02a1a",
+    "long": true,
+    "cloth": "#6a2a4a",
+    "trim": "#d4ad52",
+    "robe": true,
+    "weapon": "staff"
+   }
+  },
+  {
+   "id": "garrick",
+   "name": "Garrick",
+   "class": "warrior",
+   "level": 4,
+   "home": [
+    104,
+    41
+   ],
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#6b6b6b",
+    "beard": true,
+    "cloth": "#4a4a52",
+    "weapon": "axe",
+    "helm": true,
+    "shield": true,
+    "shield_color": "#24427e"
+   }
+  }
+ ],
+ "chatter": [
+  "Anyone else after the Thornwatch Alpha? Watch yourself in the northwest.",
+  "These wolves never run out, do they.",
+  "Hilde's blades are worth every coin.",
+  "Mendroot by the stream again. Smells like wet socks.",
+  "Fort's quiet today. Good.",
+  "If you need a hand, the Group Finder knows where to find me.",
+  "Careful near the old watchtower, the boars there are mean."
+ ],
+ "join": [
+  "Glad to help. Lead the way.",
+  "Right behind you.",
+  "Let's go. I'll keep up.",
+  "Count me in."
+ ],
+ "leave": [
+  "Good hunting!",
+  "Call me if you need me.",
+  "Safe travels."
+ ]
+}

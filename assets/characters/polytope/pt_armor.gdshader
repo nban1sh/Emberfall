@@ -1,0 +1,91 @@
+// Polytope's armour colouring, rebuilt for Godot from their Unity shader.
+// Each mask marks parts of the colour sheet in its red, green and blue channels (black = this part);
+// Colours are linear (Polytope's own defaults; values over 1 brighten the grey sheet). Every part gets its own colour, so one set of meshes can be repainted per item.
+shader_type spatial;
+
+// The shared character lighting (scripts/char_style.gd sets its values from data/art.json).
+#include "res://assets/shaders/char_look.gdshaderinc"
+
+uniform sampler2D base_tex : source_color, filter_linear_mipmap;
+uniform sampler2D skin_eye_hair_mask : filter_nearest;
+uniform sampler2D lips_scars_mask : filter_nearest;
+uniform sampler2D leather_mask : filter_nearest;
+uniform sampler2D feathers_mask : filter_nearest;
+uniform sampler2D cloth_mask : filter_nearest;
+uniform sampler2D metal_mask : filter_nearest;
+uniform sampler2D gems_mask : filter_nearest;
+uniform sampler2D custom_mask : filter_nearest;
+
+uniform vec3 skin = vec3(2.0219, 1.0081, 0.6199);
+uniform vec3 eyes = vec3(0.0735, 0.1321, 0.0505);
+uniform vec3 hair = vec3(0.5943, 0.3518, 0.1093);
+uniform vec3 sclera = vec3(0.9057, 0.8159, 0.8159);
+uniform vec3 lips = vec3(0.8302, 0.3186, 0.2780);
+uniform vec3 scars = vec3(0.8491, 0.5037, 0.3885);
+uniform vec3 metal1 = vec3(2.0000, 0.6824, 0.1961);
+uniform vec3 metal2 = vec3(0.4675, 0.4678, 0.5189);
+uniform vec3 metal3 = vec3(0.4383, 0.4383, 0.4717);
+uniform vec3 leather1 = vec3(0.4811, 0.2041, 0.0885);
+uniform vec3 leather2 = vec3(0.4245, 0.1904, 0.0901);
+uniform vec3 leather3 = vec3(0.1698, 0.0464, 0.0296);
+uniform vec3 cloth1 = vec3(0.1465, 0.2821, 0.3491);
+uniform vec3 cloth2 = vec3(1.0000, 0.0000, 0.0000);
+uniform vec3 cloth3 = vec3(0.8774, 0.6337, 0.3435);
+uniform vec3 gems1 = vec3(0.3774, 0.0000, 0.0665);
+uniform vec3 gems2 = vec3(0.2023, 0.0000, 0.4340);
+uniform vec3 gems3 = vec3(0.0000, 0.1132, 0.0121);
+uniform vec3 feathers1 = vec3(0.7736, 0.4926, 0.4926);
+uniform vec3 feathers2 = vec3(0.6792, 0.0000, 0.0000);
+uniform vec3 feathers3 = vec3(0.0000, 0.1793, 0.7264);
+uniform vec3 custom1 = vec3(0.0735, 0.1321, 0.0505);
+uniform vec3 custom2 = vec3(0.5943, 0.3518, 0.1093);
+uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
+uniform float metallic_amount = 0.65;
+
+float pick(float ch) {
+	return 1.0 - step(0.1, ch);
+}
+
+void fragment() {
+	vec3 b = texture(base_tex, UV).rgb;
+	vec3 c = vec3(0.0);
+	float rough = 1.0;
+	float met = 0.0;
+	vec4 m;
+	m = texture(gems_mask, UV);
+	c = mix(c, b * gems3, pick(m.b)); rough = mix(rough, 1.0, pick(m.b));
+	c = mix(c, b * gems2, pick(m.g)); rough = mix(rough, 1.0, pick(m.g));
+	c = mix(c, b * gems1, pick(m.r)); rough = mix(rough, 0.05, pick(m.r));
+	m = texture(feathers_mask, UV);
+	c = mix(c, b * feathers3, pick(m.b));
+	c = mix(c, b * feathers2, pick(m.g));
+	c = mix(c, b * feathers1, pick(m.r));
+	m = texture(cloth_mask, UV);
+	c = mix(c, b * cloth3, pick(m.b)); rough = mix(rough, 0.95, pick(m.b));
+	c = mix(c, b * cloth2, pick(m.g)); rough = mix(rough, 0.95, pick(m.g));
+	c = mix(c, b * cloth1, pick(m.r)); rough = mix(rough, 0.95, pick(m.r));
+	m = texture(leather_mask, UV);
+	c = mix(c, b * leather3, pick(m.b)); rough = mix(rough, 0.7, pick(m.b));
+	c = mix(c, b * leather2, pick(m.g)); rough = mix(rough, 0.7, pick(m.g));
+	c = mix(c, b * leather1, pick(m.r)); rough = mix(rough, 0.7, pick(m.r));
+	m = texture(metal_mask, UV);
+	c = mix(c, b * metal3, pick(m.b)); rough = mix(rough, 0.3, pick(m.b)); met = mix(met, metallic_amount, pick(m.b));
+	c = mix(c, b * metal2, pick(m.g)); rough = mix(rough, 0.3, pick(m.g)); met = mix(met, metallic_amount, pick(m.g));
+	c = mix(c, b * metal1, pick(m.r)); rough = mix(rough, 0.3, pick(m.r)); met = mix(met, metallic_amount, pick(m.r));
+	m = texture(lips_scars_mask, UV);
+	c = mix(c, b * scars, pick(m.b));
+	c = mix(c, b * lips, pick(m.g)); rough = mix(rough, 0.6, pick(m.g));
+	c = mix(c, b * sclera, pick(m.r)); rough = mix(rough, 0.5, pick(m.r));
+	m = texture(skin_eye_hair_mask, UV);
+	c = mix(c, b * eyes, pick(m.b)); rough = mix(rough, 0.3, pick(m.b));
+	c = mix(c, b * hair, pick(m.g)); rough = mix(rough, 0.9, pick(m.g));
+	c = mix(c, b * skin, pick(m.r)); rough = mix(rough, 0.7, pick(m.r));
+	m = texture(custom_mask, UV);
+	c = mix(c, b * custom1, pick(m.b));
+	c = mix(c, b * custom2, pick(m.g));
+	c = mix(c, b * custom3, pick(m.r));
+	ALBEDO = c;
+	// Matte like the other packs: no mirror-smooth parts, metal only half as shiny.
+	ROUGHNESS = max(rough, 0.55);
+	METALLIC = met * 0.5;
+}

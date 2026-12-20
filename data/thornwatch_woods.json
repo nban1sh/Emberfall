@@ -1,0 +1,1132 @@
+{
+ "zone": "Thornwatch Woods",
+ "grid": {
+  "width": 180,
+  "height": 150,
+  "tile_size": 2,
+  "seed": 4242
+ },
+ "fort": {
+  "name": "Fort Aldmere",
+  "center": [
+   75,
+   72
+  ],
+  "x0": 61,
+  "x1": 89,
+  "y0": 58,
+  "y1": 86,
+  "gate": [
+   74,
+   76
+  ],
+  "towers": [
+   [
+    61,
+    58
+   ],
+   [
+    89,
+    58
+   ],
+   [
+    61,
+    86
+   ],
+   [
+    89,
+    86
+   ],
+   [
+    71,
+    86
+   ],
+   [
+    79,
+    86
+   ]
+  ],
+  "small_towers": [
+   [
+    71,
+    86
+   ],
+   [
+    79,
+    86
+   ]
+  ]
+ },
+ "spawn": [
+  75,
+  78
+ ],
+ "hill": {
+  "x": 96,
+  "y": 18,
+  "r": 14,
+  "h": 7
+ },
+ "landmarks": [
+  {
+   "id": "fort",
+   "name": "Fort Aldmere",
+   "x": 75,
+   "y": 72,
+   "r": 13,
+   "desc": "An Allied Powers outpost guarding the woods."
+  },
+  {
+   "id": "bridge",
+   "name": "Mossbrook Bridge",
+   "x": 111,
+   "y": 91,
+   "r": 6,
+   "desc": "An old stone bridge over the Mossbrook."
+  },
+  {
+   "id": "pond",
+   "name": "Stillwater Pond",
+   "x": 38,
+   "y": 112,
+   "r": 11,
+   "desc": "A quiet pond where deer come to drink."
+  },
+  {
+   "id": "mill",
+   "name": "The Old Mill",
+   "x": 119,
+   "y": 45,
+   "r": 8,
+   "desc": "A creaking watermill on the Mossbrook."
+  },
+  {
+   "id": "lodge",
+   "name": "Hunter's Lodge",
+   "x": 30,
+   "y": 38,
+   "r": 8,
+   "desc": "A log cabin hung with antlers."
+  },
+  {
+   "id": "stones",
+   "name": "The Standing Stones",
+   "x": 96,
+   "y": 18,
+   "r": 8,
+   "clear_r": 14,
+   "desc": "A ring of ancient stones on a windy hill."
+  },
+  {
+   "id": "tower",
+   "name": "Ranger's Watchtower",
+   "x": 18,
+   "y": 132,
+   "r": 7,
+   "desc": "A tall timber lookout over the southern woods."
+  },
+  {
+   "id": "camp",
+   "name": "Woodcutters' Camp",
+   "x": 60,
+   "y": 126,
+   "r": 8,
+   "desc": "Stacked logs, axes and a cold campfire."
+  },
+  {
+   "id": "shrine",
+   "name": "Forgotten Shrine",
+   "x": 132,
+   "y": 124,
+   "r": 7,
+   "desc": "Mossy arches of a shrine no one remembers."
+  },
+  {
+   "id": "way",
+   "name": "Kingsroad Waystone",
+   "x": 75,
+   "y": 144,
+   "r": 6,
+   "desc": "The road south to the Kingsvale. It's closed for now."
+  },
+  {
+   "id": "farm",
+   "name": "Aldmere Farmstead",
+   "x": 150,
+   "y": 70,
+   "r": 10,
+   "desc": "A farm east of the Mossbrook that feeds the fort."
+  }
+ ],
+ "stream_name": "The Mossbrook",
+ "stream": [
+  [
+   121,
+   0
+  ],
+  [
+   118,
+   18
+  ],
+  [
+   121,
+   34
+  ],
+  [
+   117,
+   50
+  ],
+  [
+   121,
+   66
+  ],
+  [
+   112,
+   80
+  ],
+  [
+   111,
+   91
+  ],
+  [
+   115,
+   104
+  ],
+  [
+   108,
+   120
+  ],
+  [
+   112,
+   136
+  ],
+  [
+   106,
+   150
+  ]
+ ],
+ "ponds": [
+  {
+   "x": 38,
+   "y": 112,
+   "rx": 11,
+   "ry": 8.5,
+   "wrx": 9,
+   "wry": 6.6
+  }
+ ],
+ "roads": [
+  {
+   "w": 1.1,
+   "pts": [
+    [
+     75,
+     90
+    ],
+    [
+     75,
+     96
+    ],
+    [
+     75,
+     120
+    ],
+    [
+     74,
+     144
+    ],
+    [
+     75,
+     149
+    ]
+   ]
+  },
+  {
+   "w": 1.1,
+   "pts": [
+    [
+     75,
+     96
+    ],
+    [
+     92,
+     94
+    ],
+    [
+     104,
+     92
+    ],
+    [
+     118,
+     91
+    ],
+    [
+     135,
+     88
+    ],
+    [
+     149,
+     86
+    ],
+    [
+     179,
+     85
+    ]
+   ]
+  },
+  {
+   "w": 1.1,
+   "pts": [
+    [
+     75,
+     96
+    ],
+    [
+     58,
+     97
+    ],
+    [
+     45,
+     100
+    ],
+    [
+     30,
+     104
+    ],
+    [
+     12,
+     104
+    ],
+    [
+     0,
+     106
+    ]
+   ]
+  },
+  {
+   "w": 1.0,
+   "pts": [
+    [
+     58,
+     97
+    ],
+    [
+     52,
+     80
+    ],
+    [
+     54,
+     60
+    ],
+    [
+     62,
+     40
+    ],
+    [
+     70,
+     24
+    ],
+    [
+     90,
+     20
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     54,
+     60
+    ],
+    [
+     40,
+     46
+    ],
+    [
+     30,
+     40
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     104,
+     92
+    ],
+    [
+     112,
+     70
+    ],
+    [
+     119,
+     48
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     30,
+     104
+    ],
+    [
+     24,
+     118
+    ],
+    [
+     19,
+     130
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     75,
+     120
+    ],
+    [
+     62,
+     125
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     118,
+     91
+    ],
+    [
+     128,
+     110
+    ],
+    [
+     132,
+     122
+    ]
+   ]
+  },
+  {
+   "w": 0.9,
+   "pts": [
+    [
+     150,
+     86
+    ],
+    [
+     150,
+     82
+    ]
+   ]
+  },
+  {
+   "w": 0.8,
+   "pts": [
+    [
+     150,
+     82
+    ],
+    [
+     150,
+     65
+    ],
+    [
+     158.5,
+     64
+    ]
+   ]
+  },
+  {
+   "w": 0.7,
+   "pts": [
+    [
+     150,
+     65
+    ],
+    [
+     139.5,
+     64
+    ]
+   ]
+  }
+ ],
+ "approach_road": {
+  "w": 1.1,
+  "pts": [
+   [
+    75,
+    86
+   ],
+   [
+    75,
+    90
+   ]
+  ]
+ },
+ "bridge": {
+  "x0": 104,
+  "x1": 120,
+  "y0": 86,
+  "y1": 96,
+  "y_at_x0": 92,
+  "slope": -0.07,
+  "deck_center": [
+   111,
+   91.2
+  ]
+ },
+ "buildings": [
+  {
+   "kind": "keep",
+   "x": 69,
+   "y": 60,
+   "w": 13,
+   "h": 8,
+   "interior": true,
+   "door_w": 1.8,
+   "wall_h": 9.6,
+   "ceil": 9.36
+  },
+  {
+   "kind": "barracks",
+   "x": 63,
+   "y": 68,
+   "w": 5,
+   "h": 9,
+   "interior": true,
+   "wall_h": 6.4,
+   "ceil": 6.24
+  },
+  {
+   "kind": "stable",
+   "x": 83,
+   "y": 68,
+   "w": 5,
+   "h": 8
+  },
+  {
+   "kind": "smithy",
+   "x": 83,
+   "y": 79,
+   "w": 5,
+   "h": 4,
+   "interior": true,
+   "wall_h": 6.4,
+   "ceil": 6.24
+  },
+  {
+   "kind": "chapel",
+   "x": 63,
+   "y": 79,
+   "w": 5,
+   "h": 4,
+   "interior": true,
+   "wall_h": 6.4,
+   "ceil": 6.24
+  },
+  {
+   "kind": "cabin",
+   "x": 27,
+   "y": 35,
+   "w": 5,
+   "h": 4
+  },
+  {
+   "kind": "mill",
+   "x": 122,
+   "y": 43,
+   "w": 5,
+   "h": 5
+  },
+  {
+   "kind": "farmhouse",
+   "x": 138,
+   "y": 59,
+   "w": 3,
+   "h": 4
+  },
+  {
+   "kind": "barn",
+   "x": 157,
+   "y": 57,
+   "w": 4,
+   "h": 6
+  }
+ ],
+ "stone_ring": {
+  "x": 96,
+  "y": 18,
+  "r": 5,
+  "count": 9
+ },
+ "watchtower": {
+  "x": 18,
+  "y": 132
+ },
+ "shrine": {
+  "x": 132,
+  "y": 124,
+  "arches": [
+   [
+    129,
+    121
+   ],
+   [
+    135,
+    121
+   ],
+   [
+    129,
+    127
+   ],
+   [
+    135,
+    127
+   ]
+  ]
+ },
+ "camp": {
+  "x": 60,
+  "y": 126,
+  "logs": [
+   [
+    57,
+    123
+   ],
+   [
+    58,
+    123
+   ],
+   [
+    63,
+    129
+   ],
+   [
+    64,
+    129
+   ]
+  ]
+ },
+ "waystone": {
+  "x": 77,
+  "y": 144,
+  "fence_y": 147,
+  "fence_x0": 72,
+  "fence_x1": 78
+ },
+ "boulders": 70,
+ "courtyard": {
+  "well": [
+   75,
+   74
+  ],
+  "stalls": [
+   {
+    "x": 70,
+    "y": 80,
+    "color": "#2f4f8e"
+   },
+   {
+    "x": 80,
+    "y": 80,
+    "color": "#a8382a"
+   }
+  ],
+  "dummies": [
+   [
+    66,
+    63
+   ],
+   [
+    66,
+    65
+   ]
+  ],
+  "crates": [
+   [
+    86,
+    64
+   ],
+   [
+    87,
+    65
+   ],
+   [
+    86,
+    84
+   ],
+   [
+    64,
+    84
+   ],
+   [
+    65,
+    84
+   ]
+  ],
+  "flagpoles": [
+   [
+    72,
+    76
+   ],
+   [
+    78,
+    76
+   ]
+  ],
+  "torches": [
+   [
+    70,
+    72
+   ]
+  ],
+  "extras": [
+   [
+    "props/stylized-armory/Target.fbx",
+    63,
+    62,
+    90,
+    1.8,
+    1
+   ],
+   [
+    "props/stylized-armory/WeaponRack.004.fbx",
+    63,
+    66,
+    90,
+    1.7,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_public_bench_01.glb",
+    72,
+    74,
+    90,
+    0.9,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_public_bench_01.glb",
+    78,
+    74,
+    -90,
+    0.9,
+    1
+   ],
+   [
+    "buildings/village/Prop_Wagon.gltf",
+    65,
+    78,
+    90,
+    2.2,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_sack_01.glb",
+    66.6,
+    77.4,
+    40,
+    0.7,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_rope_coil_01.glb",
+    63.6,
+    77.6,
+    0,
+    0.35,
+    0
+   ],
+   [
+    "props/stylized-armory/WoodenLog.001.fbx",
+    62,
+    82,
+    0,
+    0.6,
+    1
+   ],
+   [
+    "props/stylized-armory/WoodenLog.002.fbx",
+    62,
+    83,
+    90,
+    0.6,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_feed_trough_01.glb",
+    84,
+    77,
+    0,
+    0.7,
+    1
+   ],
+   [
+    "props/stylized-armory/Bucket.001.fbx",
+    85.4,
+    77.3,
+    0,
+    0.45,
+    0
+   ],
+   [
+    "props/stylized-armory/WagonProp.fbx",
+    71,
+    83,
+    20,
+    1.7,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_cart_wheel_01.glb",
+    72.6,
+    82.2,
+    80,
+    1.0,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_barrel_01.glb",
+    79,
+    83,
+    10,
+    1.0,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_crate_01.glb",
+    80,
+    83,
+    30,
+    0.8,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_sack_01.glb",
+    79.6,
+    82.2,
+    0,
+    0.7,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_basket_01.glb",
+    80.6,
+    82.3,
+    0,
+    0.5,
+    0
+   ],
+   [
+    "props/stylized-armory/Table.fbx",
+    71,
+    78,
+    0,
+    0.85,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_public_bench_01.glb",
+    71,
+    79.1,
+    0,
+    0.9,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_public_bench_01.glb",
+    71,
+    76.9,
+    180,
+    0.9,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_pot_01.glb",
+    79,
+    78,
+    0,
+    0.55,
+    1
+   ],
+   [
+    "props/farm/mdvl_props_basket_01.glb",
+    79.8,
+    78.4,
+    30,
+    0.5,
+    0
+   ],
+   [
+    "props/farm/mdvl_props_crate_01.glb",
+    79.6,
+    77.4,
+    15,
+    0.7,
+    0
+   ],
+   [
+    "",
+    64,
+    78,
+    0,
+    0,
+    1
+   ],
+   [
+    "",
+    66,
+    78,
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "deer_herds": [
+  [
+   40,
+   104
+  ],
+  [
+   52,
+   40
+  ],
+  [
+   100,
+   60
+  ],
+  [
+   128,
+   100
+  ],
+  [
+   95,
+   125
+  ],
+  [
+   20,
+   70
+  ],
+  [
+   105,
+   30
+  ]
+ ],
+ "birds": 5,
+ "farm": {
+  "_note": "Farm east of the Mossbrook (Nick, Dec 17: expand the area, maybe a farm). Tile coordinates. The pen and coop fences block movement; gate gaps are open.",
+  "x0": 132,
+  "x1": 168,
+  "y0": 54,
+  "y1": 84,
+  "pen": {
+   "x0": 151,
+   "x1": 166,
+   "y0": 66,
+   "y1": 80,
+   "gate": [
+    155,
+    80
+   ]
+  },
+  "coop": {
+   "x0": 144,
+   "x1": 148,
+   "y0": 66,
+   "y1": 70,
+   "gate": [
+    146,
+    70
+   ]
+  },
+  "field": {
+   "x0": 134,
+   "x1": 146,
+   "y0": 73,
+   "y1": 82
+  },
+  "hay": [
+   [
+    154,
+    64
+   ]
+  ],
+  "trough": [
+   159,
+   72
+  ],
+  "animals": [
+   {
+    "kind": "cow",
+    "name": "Dairy Cow",
+    "n": 3,
+    "area": "pen",
+    "speed": 0.7
+   },
+   {
+    "kind": "horse",
+    "name": "Draft Horse",
+    "n": 2,
+    "area": "pen",
+    "speed": 0.9
+   },
+   {
+    "kind": "goat",
+    "name": "Goat",
+    "n": 3,
+    "area": "pen"
+   },
+   {
+    "kind": "rooster",
+    "name": "Rooster",
+    "n": 3,
+    "area": "coop"
+   },
+   {
+    "kind": "dog",
+    "name": "Farm Dog",
+    "n": 1,
+    "area": "yard",
+    "speed": 1.4
+   }
+  ],
+  "props": [
+   [
+    "water_trough",
+    159,
+    72,
+    90
+   ],
+   [
+    "feed_trough",
+    162,
+    75,
+    0
+   ],
+   [
+    "feed_trough",
+    153,
+    70,
+    90
+   ],
+   [
+    "barrel",
+    155,
+    62,
+    0
+   ],
+   [
+    "barrel",
+    155,
+    61,
+    30
+   ],
+   [
+    "crate",
+    164,
+    63,
+    10
+   ],
+   [
+    "crate",
+    165,
+    63,
+    -20
+   ],
+   [
+    "sack",
+    163,
+    64,
+    40
+   ],
+   [
+    "sack",
+    164,
+    64,
+    0
+   ],
+   [
+    "wheelbarrow",
+    147,
+    74,
+    60
+   ],
+   [
+    "shovel",
+    147,
+    76,
+    80
+   ],
+   [
+    "basket",
+    147,
+    78,
+    0
+   ],
+   [
+    "cart_wheel",
+    143,
+    63,
+    20
+   ],
+   [
+    "public_bench",
+    140,
+    66,
+    0
+   ],
+   [
+    "pot",
+    143,
+    66,
+    0
+   ],
+   [
+    "rope_coil",
+    162,
+    63,
+    0
+   ],
+   [
+    "axe",
+    142,
+    62,
+    30
+   ],
+   [
+    "signpost",
+    151,
+    85,
+    180
+   ]
+  ],
+  "windmill": [
+   165,
+   56
+  ],
+  "well": [
+   147,
+   62
+  ],
+  "_note2": "Dec 17: matched to Nick's farm picture: red gambrel barn (procedural), stone windmill, roofed well, dirt paths."
+ },
+ "goblin_camp": {
+  "_note": "Green-area thread, Dec 18: Goblin Skirmishers camp in the southeast woods, well away from the keep. Not a landmark. Tents face the fire.",
+  "x": 158,
+  "y": 118,
+  "r": 7,
+  "tents": [
+   [153, 115],
+   [163, 115],
+   [158, 124]
+  ]
+ }
+}

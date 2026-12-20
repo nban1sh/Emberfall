@@ -1,0 +1,390 @@
+{
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id). turn_in defaults to the giver. Rewards: xp, money (copper) and an optional item [id, count] from items.json.",
+ "quests": [
+  {
+   "id": "welcome",
+   "giver": "vane",
+   "turn_in": "orrin",
+   "level": 1,
+   "title": "Find Your Feet",
+   "text": "New blood, good. Before I send you after wolves, learn the fort. Meet Marta at the stalls, Hilde at the smithy, Brother Aldous in the chapel and Tess at the stables. Then report to Steward Orrin inside the keep. He'll find you a bunk and a plate.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "marta",
+     "count": 1,
+     "label": "Meet Marta the quartermaster"
+    },
+    {
+     "kind": "talk",
+     "target": "hilde",
+     "count": 1,
+     "label": "Meet Hilde at the smithy"
+    },
+    {
+     "kind": "talk",
+     "target": "aldous",
+     "count": 1,
+     "label": "Meet Brother Aldous in the chapel"
+    },
+    {
+     "kind": "talk",
+     "target": "tess",
+     "count": 1,
+     "label": "Meet Tess at the stables"
+    }
+   ],
+   "xp": 120,
+   "end": "Vane sent you round the walls, did she? Good. You'll know where everything is now. Here's a little coin to start you off.",
+   "money": 15,
+   "item": [
+    "healing_draught",
+    2
+   ]
+  },
+  {
+   "id": "inspection",
+   "giver": "kell",
+   "level": 1,
+   "title": "Kit Inspection",
+   "text": "Every soldier in this fort answers to me for their kit. Go and check on Brom and Corin at the gate. Ask them if they're short of anything, then come back and tell me.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "brom",
+     "count": 1,
+     "label": "Check on Guard Brom"
+    },
+    {
+     "kind": "talk",
+     "target": "corin",
+     "count": 1,
+     "label": "Check on Guard Corin"
+    }
+   ],
+   "xp": 140,
+   "end": "Short of whetstones again. Of course they are. Thanks. Take this for your trouble.",
+   "money": 15,
+   "item": [
+    "healing_draught",
+    1
+   ]
+  },
+  {
+   "id": "haunch",
+   "giver": "bess",
+   "level": 1,
+   "title": "Meat for the Pot",
+   "text": "Forty mouths in this fort and the stew pot's half empty. The bristleback boars in the clearings are fat this time of year. Bring me four good haunches and nobody goes to bed hungry.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "boar",
+     "item": "Bristleback Haunch",
+     "chance": 0.6,
+     "count": 4,
+     "label": "Bristleback Haunches"
+    }
+   ],
+   "xp": 220,
+   "end": "Now that's a haunch! Sit down, sit down, the first bowl is yours.",
+   "money": 30,
+   "item": [
+    "healing_draught",
+    2
+   ]
+  },
+  {
+   "id": "letter",
+   "giver": "orrin",
+   "requires": "welcome",
+   "turn_in": "harl",
+   "level": 1,
+   "title": "The Steward's Letter",
+   "text": "The farmstead east of the fort owes the keep its winter grain, and I owe Elder Harl a letter about the price. Take it to him, would you? Follow the east road out of the gate. You'll see the fields.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "harl",
+     "count": 1,
+     "label": "Deliver the letter to Elder Harl"
+    }
+   ],
+   "xp": 180,
+   "end": "Orrin and his letters. Tell him the grain will come when the rain stops. And thank you for the walk.",
+   "money": 20
+  },
+  {
+   "id": "wolves",
+   "giver": "vane",
+   "level": 1,
+   "title": "Teeth in the Woods",
+   "text": "Wolves have grown bold enough to stalk the road to the gate. Thin the packs in the woods around the fort. Six should teach them caution.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "wolf",
+     "count": 6,
+     "label": "Grey Wolves slain"
+    }
+   ],
+   "xp": 220,
+   "end": "Well fought. The road is safer for it.",
+   "money": 30,
+   "item": [
+    "pathfinder_boots",
+    1
+   ]
+  },
+  {
+   "id": "mendroot",
+   "giver": "aldous",
+   "level": 1,
+   "title": "Mendroot for the Chapel",
+   "text": "The chapel's salves need mendroot. It grows in the shade of the woods and glows a faint blue. Bring me five roots, and watch for wolves.",
+   "objectives": [
+    {
+     "kind": "gather",
+     "target": "mendroot",
+     "count": 5,
+     "label": "Mendroot gathered"
+    }
+   ],
+   "xp": 200,
+   "end": "Fresh and fragrant. These will ease many wounds.",
+   "money": 30,
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "tusks",
+   "giver": "hilde",
+   "level": 2,
+   "title": "Tusks for the Forge",
+   "text": "Boar tusk makes the best handles for chisels. The bristlebacks in the clearings won't start a fight, but they'll finish one. Bring me five tusks.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "boar",
+     "item": "Bristleback Tusk",
+     "chance": 0.75,
+     "count": 5,
+     "label": "Bristleback Tusks"
+    }
+   ],
+   "xp": 260,
+   "end": "Good, sound tusk. My chisels thank you.",
+   "money": 36,
+   "item": [
+    "boarhide_gloves",
+    1
+   ]
+  },
+  {
+   "id": "flour",
+   "giver": "pell",
+   "turn_in": "garrick",
+   "level": 1,
+   "title": "Flour Overdue",
+   "text": "Old Garrick at the mill up the Mossbrook owes me three sacks of flour. Go remind him, politely. Follow the east road to the bridge, then the path north along the stream.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "garrick",
+     "count": 1,
+     "label": "Speak with Old Garrick"
+    }
+   ],
+   "xp": 160,
+   "end": "Flour, flour, flour. Pell never changes. Fine, fine.",
+   "money": 24
+  },
+  {
+   "id": "sacks",
+   "giver": "garrick",
+   "requires": "flour",
+   "turn_in": "pell",
+   "level": 1,
+   "title": "Three Sacks for Pell",
+   "text": "Here, take the flour back to Pell yourself, since you're walking that way. And tell him the river still runs downhill.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "pell",
+     "count": 1,
+     "label": "Deliver the flour to Pell Ashby"
+    }
+   ],
+   "xp": 160,
+   "end": "At last! The old goat came through. Thank you, friend.",
+   "money": 24,
+   "item": [
+    "healing_draught",
+    2
+   ]
+  },
+  {
+   "id": "tower",
+   "giver": "tess",
+   "level": 1,
+   "title": "The View from the Watchtower",
+   "text": "They say from the Ranger's Watchtower you can see half the woods. It's far to the southwest. Would you go look and tell me what it's like?",
+   "objectives": [
+    {
+     "kind": "visit",
+     "target": "tower",
+     "count": 1,
+     "label": "Reach the Ranger's Watchtower"
+    }
+   ],
+   "xp": 200,
+   "end": "Treetops all the way to the hills? I knew it. One day I'll ride there myself.",
+   "money": 42,
+   "item": [
+    "thornwood_cap",
+    1
+   ]
+  },
+  {
+   "id": "report",
+   "giver": "vane",
+   "requires": "wolves",
+   "turn_in": "maeve",
+   "level": 2,
+   "title": "Word from the Lodge",
+   "text": "Ranger Maeve keeps the Hunter's Lodge in the northwest woods. Her scouts have gone quiet. Find her and see what she knows about these wolves.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "maeve",
+     "count": 1,
+     "label": "Find Ranger Maeve at the Hunter's Lodge"
+    }
+   ],
+   "xp": 180,
+   "end": "Vane sent you? Good. I need a blade.",
+   "money": 36
+  },
+  {
+   "id": "alpha",
+   "giver": "maeve",
+   "requires": "report",
+   "level": 3,
+   "title": "The Thornwatch Alpha",
+   "text": "The packs follow a great grey alpha that dens in the far northwest corner of the woods. Kill it, and the packs will scatter. It's stronger than any wolf you've met, so go rested.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "alpha",
+     "count": 1,
+     "label": "Thornwatch Alpha slain"
+    }
+   ],
+   "xp": 450,
+   "end": "The alpha is dead? Then the woods will be quiet for a season. Vane will want to hear this.",
+   "money": 90,
+   "item": [
+    "warden_blade",
+    1
+   ]
+  },
+  {
+   "id": "barrow_dead",
+   "giver": "aldous",
+   "level": 4,
+   "title": "The Restless Dead",
+   "text": "The chapel bells rang on their own last night, and the stones on the hill hum after dark. Something has woken in the barrow beyond the Standing Stones. Go down and lay the dead back to rest: eight of the skeletons and rotting thralls that walk its halls, and three of the wardens who guard them.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "skeleton",
+     "count": 8,
+     "label": "Barrow dead laid to rest",
+     "also": [
+      "zombie"
+     ]
+    },
+    {
+     "kind": "kill",
+     "target": "warden",
+     "count": 3,
+     "label": "Barrow Wardens laid to rest"
+    }
+   ],
+   "xp": 900,
+   "end": "The bells are quiet. Thank you. The Light keeps those who keep it.",
+   "money": 120,
+   "item": [
+    "gravewarden_grips",
+    1
+   ]
+  },
+  {
+   "id": "hollow_king",
+   "giver": "vane",
+   "level": 5,
+   "title": "The Hollow King",
+   "text": "Old songs say a thane named Morcant was buried under those stones with his sworn guard, and that he swore never to yield his hill. If he has risen, the woods will not be safe until he falls again. Find his throne at the bottom of the barrow and end him. Take friends if you can find them.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "hollow_king",
+     "count": 1,
+     "label": "Morcant the Hollow King slain"
+    }
+   ],
+   "xp": 1400,
+   "end": "So the old songs were true. Aldmere owes you, and I don't forget debts.",
+   "money": 240,
+   "item": [
+    "barrowguard_helm",
+    1
+   ]
+  }
+ ],
+ "nodes": {
+  "mendroot": {
+   "name": "Mendroot",
+   "gather_time": 1.5,
+   "respawn": 40,
+   "leaf": "#5fb0d8",
+   "glow": "#c8f4ff",
+   "points": [
+    [
+     38,
+     52
+    ],
+    [
+     44,
+     40
+    ],
+    [
+     28,
+     62
+    ],
+    [
+     52,
+     30
+    ],
+    [
+     34,
+     74
+    ],
+    [
+     100,
+     62
+    ],
+    [
+     24,
+     44
+    ],
+    [
+     60,
+     104
+    ]
+   ]
+  }
+ }
+}

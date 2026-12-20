@@ -1,0 +1,616 @@
+extends RefCounted
+## Items: bags, worn gear, money, loot from creatures, potions and vendors.
+## All item content lives in data/items.json; the panels are drawn by inventory_ui.gd.
+
+var main
+var hud
+var ui
+var data: Dictionary = {}
+var defs: Dictionary = {}
+var bags: Array = []
+var equip: Dictionary = {}
+var money := 0
+var potion_cd := 0.0
+var vendor_id := ""
+var vendor_ent = null
+var corpses: Array = []
+var open_corpse = null
+var spark_mesh: Mesh
+var spark_mat: StandardMaterial3D
+var clock := 0.0
+var dirty := false
+var rng := RandomNumberGenerator.new()
+
+
+func load_data() -> void:
+	var f := FileAccess.open("res://data/items.json", FileAccess.READ)
+	if f == null:
+		push_error("items.json missing")
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		data = parsed
+	defs = data.get("items", {})
+	rng.randomize()
+	_empty_bags()
+
+
+func setup(main_ref) -> void:
+	main = main_ref
+	hud = main.hud
+	var sm := SphereMesh.new()
+	sm.radius = 0.13
+	sm.height = 0.34
+	sm.radial_segments = 4
+	sm.rings = 2
+	spark_mesh = sm
+	spark_mat = StandardMaterial3D.new()
+	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_mat.albedo_color = Color("#ffe27a")
+	spark_mat.emission_enabled = true
+	spark_mat.emission = Color("#ffcc40")
+	spark_mat.emission_energy_multiplier = 2.0
+
+
+func _empty_bags() -> void:
+	bags = []
+	bags.resize(bag_size())
+
+
+func bag_size() -> int:
+	return int(data.get("bag_slots", 20))
+
+
+# ---------------- state ----------------
+func reset_new(cls_id: String = "warrior") -> void:
+	_empty_bags()
+	equip = {}
+	var sg = data.get("starting_gear", [])
+	if sg is Dictionary:
+		sg = sg.get(cls_id, sg.get("warrior", []))
+	for id in sg:
+		var d := item(str(id))
+		if not d.is_empty():
+			equip[str(d["slot"])] = str(id)
+	for e in data.get("starting_bags", []):
+		add(str(e[0]), int(e[1]))
+	money = int(data.get("starting_money", 0))
+	_clear_world()
+
+
+func to_save() -> Dictionary:
+	var b: Array = []
+	for s in bags:
+		b.append(null if s == null else [s["id"], s["n"]])
+	return {"bags": b, "equip": equip, "money": money}
+
+
+func from_save(sv) -> void:
+	if not (sv is Dictionary):
+		reset_new(main.p_class)
+		return
+	_empty_bags()
+	var b = sv.get("bags", [])
+	if b is Array:
+		for i in mini(b.size(), bag_size()):
+			var s = b[i]
+			if s is Array and s.size() == 2 and defs.has(str(s[0])):
+				bags[i] = {"id": str(s[0]), "n": maxi(1, int(s[1]))}
+	equip = {}
+	var eq = sv.get("equip", {})
+	if eq is Dictionary:
+		for slot in eq:
+			var id := str(eq[slot])
+			if defs.has(id) and str(defs[id].get("slot", "")) == str(slot):
+				equip[str(slot)] = id
+	money = maxi(0, int(sv.get("money", 0)))
+	_clear_world()
+
+
+func _clear_world() -> void:
+	for c in corpses:
+		if is_instance_valid(c["fx"]):
+			c["fx"].queue_free()
+	corpses = []
+	open_corpse = null
+	vendor_id = ""
+	vendor_ent = null
+	potion_cd = 0.0
+
+
+# ---------------- lookups ----------------
+func item(id: String) -> Dictionary:
+	return defs.get(id, {})
+
+
+func rarity_color(id: String) -> Color:
+	var r := str(item(id).get("rarity", "common"))
+	return Color(str(data["rarity"].get(r, {}).get("color", "#ffffff")))
+
+
+func stack_max(id: String) -> int:
+	return int(item(id).get("stack", 1))
+
+
+func count(id: String) -> int:
+	var n := 0
+	for s in bags:
+		if s != null and s["id"] == id:
+			n += int(s["n"])
+	return n
+
+
+func free_slots() -> int:
+	var n := 0
+	for s in bags:
+		if s == null:
+			n += 1
+	return n
+
+
+func price(id: String) -> int:
+	return int(item(id).get("price", 0))
+
+
+func sell_price(id: String) -> int:
+	var d := item(id)
+	if d.has("sell"):
+		return int(d["sell"])
+	return maxi(1, roundi(float(d.get("price", 0)) * float(data.get("sell_fraction", 0.25))))
+
+
+## Money is counted in silver; 100 silver make a gold. There is no copper.
+func money_text(c: int) -> String:
+	var g := c / 100
+	var s := c % 100
+	var parts: Array = []
+	if g > 0:
+		parts.append(str(g) + "g")
+	if s > 0 or parts.is_empty():
+		parts.append(str(s) + "s")
+	return " ".join(parts)
+
+
+func bonus(key: String) -> float:
+	var t := 0.0
+	for slot in equip:
+		t += float(item(str(equip[slot])).get(key, 0))
+	return t
+
+
+## The total of one gear stat (str, agi, int or sta) over everything worn.
+func gear_stat(key: String) -> float:
+	var t := 0.0
+	for slot in equip:
+		t += float(item(str(equip[slot])).get("stats", {}).get(key, 0))
+	return t
+
+
+func apply_stats(p) -> void:
+	p.max_hp += bonus("health") + gear_stat("sta") * 10.0
+	p.power += bonus("power")
+	p.armor += bonus("armor")
+	p.wdmg += bonus("damage")
+	var ms: String = str(main.combat.cls.get("main_stat", "str"))
+	var prim := gear_stat(ms)
+	var extra := 0.0
+	if ms == "int":
+		p.power += prim * 0.7
+	else:
+		p.power += prim * 0.5
+		extra = prim * 0.25
+	# A weapon with its own damage range and speed sets the auto attack: its average hit, plus a
+	# little of the class's bare-handed damage and the main stat's share.
+	var w := item(str(equip.get("mainhand", "")))
+	if w.has("dmg"):
+		var lo := float(w["dmg"][0])
+		var hi := float(w["dmg"][1])
+		var avg := (lo + hi) / 2.0
+		p.wdmg = p.wdmg * 0.3 + avg + extra
+		p.swing_time = float(w.get("speed", p.swing_time))
+		p.set_meta("wspread", Vector2(lo / avg, hi / avg))
+	else:
+		p.wdmg += extra
+		if p.has_meta("wspread"):
+			p.remove_meta("wspread")
+
+
+func _refresh_stats() -> void:
+	var P = main.P
+	if P == null:
+		return
+	main.combat._player_stats(P)
+	P.hp = minf(P.hp, P.max_hp)
+
+
+## Marks the bags as changed; the panels redraw and the game saves once, on the next frame.
+func _changed() -> void:
+	dirty = true
+
+
+# ---------------- bags ----------------
+## Adds items to the bags. Returns how many did not fit.
+func add(id: String, n: int) -> int:
+	if not defs.has(id):
+		return n
+	var mx := stack_max(id)
+	for s in bags:
+		if n <= 0:
+			break
+		if s != null and s["id"] == id and int(s["n"]) < mx:
+			var k := mini(n, mx - int(s["n"]))
+			s["n"] = int(s["n"]) + k
+			n -= k
+	for i in bags.size():
+		if n <= 0:
+			break
+		if bags[i] == null:
+			var k := mini(n, mx)
+			bags[i] = {"id": id, "n": k}
+			n -= k
+	return n
+
+
+func remove(id: String, n: int) -> void:
+	for i in range(bags.size() - 1, -1, -1):
+		if n <= 0:
+			return
+		var s = bags[i]
+		if s != null and s["id"] == id:
+			var k := mini(n, int(s["n"]))
+			s["n"] = int(s["n"]) - k
+			n -= k
+			if int(s["n"]) <= 0:
+				bags[i] = null
+
+
+func can_equip(id: String) -> String:
+	var d := item(id)
+	if not d.has("slot"):
+		return "You can't equip that."
+	if main.P.lv < int(d.get("level", 1)):
+		return "You must be level %d to equip that." % int(d.get("level", 1))
+	return ""
+
+
+## Clicking a bag slot: sell at a vendor, otherwise equip gear or drink a potion.
+func use_bag(i: int) -> void:
+	var s = bags[i]
+	if s == null:
+		return
+	var id: String = s["id"]
+	if vendor_open():
+		sell(i)
+		return
+	var d := item(id)
+	if str(d.get("use", "")) == "potion":
+		drink_potion()
+	elif d.has("slot"):
+		equip_from_bag(i)
+	else:
+		hud.error("You can't use that. A merchant will buy it.")
+
+
+func equip_from_bag(i: int) -> void:
+	var s = bags[i]
+	var id: String = s["id"]
+	var err := can_equip(id)
+	if err != "":
+		hud.error(err)
+		return
+	var slot := str(item(id)["slot"])
+	var old := str(equip.get(slot, ""))
+	# A two-handed weapon and an off-hand item can't be worn together: the other one goes to the bags.
+	var clash := ""
+	if slot == "mainhand" and bool(item(id).get("two_hand", false)) and equip.has("offhand"):
+		clash = "offhand"
+	elif slot == "offhand" and equip.has("mainhand") and bool(item(str(equip["mainhand"])).get("two_hand", false)):
+		clash = "mainhand"
+	if clash != "" and old != "" and free_slots() == 0:
+		hud.error("Your bags are full.")
+		return
+	equip[slot] = id
+	bags[i] = null if old == "" else {"id": old, "n": 1}
+	if clash != "":
+		var cid := str(equip[clash])
+		equip.erase(clash)
+		if bags[i] == null:
+			bags[i] = {"id": cid, "n": 1}
+		else:
+			add(cid, 1)
+	_refresh_stats()
+	main.refresh_gear_look()
+	hud.chat("loot", "You equip " + str(item(id)["name"]) + ".")
+	_changed()
+
+
+func unequip(slot: String) -> void:
+	if not equip.has(slot):
+		return
+	if free_slots() == 0:
+		hud.error("Your bags are full.")
+		return
+	var id := str(equip[slot])
+	equip.erase(slot)
+	add(id, 1)
+	_refresh_stats()
+	main.refresh_gear_look()
+	_changed()
+
+
+func potion_id() -> String:
+	return str(data.get("potion", {}).get("item", "healing_draught"))
+
+
+func potion_cd_max() -> float:
+	return float(data.get("potion", {}).get("cooldown", 30))
+
+
+func drink_potion() -> void:
+	var P = main.P
+	if P == null or P.dead:
+		return
+	var pid := potion_id()
+	if count(pid) <= 0:
+		hud.error("You have no Healing Draughts. Pell sells them.")
+		return
+	if potion_cd > 0.0:
+		hud.error("Not ready yet.")
+		return
+	if P.hp >= P.max_hp:
+		hud.error("You're already at full health.")
+		return
+	remove(pid, 1)
+	potion_cd = potion_cd_max()
+	main.combat.heal(P, P.max_hp * float(data.get("potion", {}).get("heal_pct", 0.35)))
+	main.combat.fx(P, Color("#ff6a6a"), 1.2)
+	_changed()
+
+
+# ---------------- vendors ----------------
+func is_vendor(npc_id: String) -> bool:
+	return data.get("vendors", {}).has(npc_id)
+
+
+func vendor() -> Dictionary:
+	return data.get("vendors", {}).get(vendor_id, {})
+
+
+func vendor_open() -> bool:
+	return vendor_id != "" and ui != null and ui.vendor_visible()
+
+
+func open_vendor(npc) -> void:
+	vendor_id = str(npc.npc_id)
+	vendor_ent = npc
+	ui.show_vendor(npc)
+
+
+func close_vendor() -> void:
+	vendor_id = ""
+	vendor_ent = null
+
+
+func buy(id: String) -> void:
+	var p := price(id)
+	if money < p:
+		hud.error("You don't have enough money.")
+		return
+	if add(id, 1) > 0:
+		hud.error("Your bags are full.")
+		return
+	money -= p
+	hud.chat("loot", "You buy " + str(item(id)["name"]) + " for " + money_text(p) + ".")
+	_changed()
+
+
+func sell(i: int) -> void:
+	var s = bags[i]
+	if s == null:
+		return
+	var id: String = s["id"]
+	var got := sell_price(id) * int(s["n"])
+	money += got
+	bags[i] = null
+	hud.chat("loot", "You sell " + str(item(id)["name"]) + (" x%d" % int(s["n"]) if int(s["n"]) > 1 else "") + " for " + money_text(got) + ".")
+	_changed()
+
+
+func sell_junk() -> void:
+	var got := 0
+	for i in bags.size():
+		var s = bags[i]
+		if s != null and str(item(s["id"]).get("rarity", "")) == "poor":
+			got += sell_price(s["id"]) * int(s["n"])
+			bags[i] = null
+	if got == 0:
+		hud.error("You have no junk to sell.")
+		return
+	money += got
+	hud.chat("loot", "You sell your junk for " + money_text(got) + ".")
+	_changed()
+
+
+# ---------------- quest rewards ----------------
+func reward_text(q: Dictionary) -> String:
+	var parts: Array = []
+	if int(q.get("xp", 0)) > 0:
+		parts.append("%d experience" % int(q["xp"]))
+	if int(q.get("money", 0)) > 0:
+		parts.append(money_text(int(q["money"])))
+	var it = q.get("item", null)
+	if it is Array and defs.has(str(it[0])):
+		parts.append(str(item(str(it[0]))["name"]) + (" x%d" % int(it[1]) if int(it[1]) > 1 else ""))
+	return ", ".join(parts)
+
+
+func grant_reward(q: Dictionary) -> void:
+	var m := int(q.get("money", 0))
+	if m > 0:
+		money += m
+		hud.chat("loot", "You receive " + money_text(m) + ".")
+	var it = q.get("item", null)
+	if it is Array and defs.has(str(it[0])):
+		var id := str(it[0])
+		var n := int(it[1])
+		var left := add(id, n)
+		if left < n:
+			hud.chat("loot", "You receive: " + str(item(id)["name"]) + (" x%d" % (n - left) if n - left > 1 else "") + ".")
+		if left > 0:
+			hud.error("Your bags are full. Some of the reward was lost.")
+	_changed()
+
+
+# ---------------- loot ----------------
+func on_kill(t) -> void:
+	var tb: Dictionary = data.get("loot", {}).get(str(t.mob_type), {})
+	if tb.is_empty():
+		return
+	var mr: Array = tb.get("money", [0, 0])
+	var m := roundi((float(mr[0]) + float(mr[1]) * t.lv) * rng.randf_range(0.6, 1.4))
+	var got: Array = []
+	for j in tb.get("junk", []):
+		if rng.randf() < float(j[1]):
+			got.append([str(j[0]), 1])
+	var gear: Array = tb.get("gear", [])
+	if not gear.is_empty() and rng.randf() < float(tb.get("gear_chance", 0.0)):
+		got.append([str(gear[rng.randi() % gear.size()]), 1])
+	var extra: Array = tb.get("extra_gear", [])
+	if not extra.is_empty():
+		got.append([str(extra[rng.randi() % extra.size()]), 1])
+	if m <= 0 and got.is_empty():
+		return
+	var fx := MeshInstance3D.new()
+	fx.mesh = spark_mesh
+	fx.material_override = spark_mat
+	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	main.world_root.add_child(fx)
+	fx.position = Vector3(t.x, t.y + 1.0, t.z)
+	corpses.append({"e": t, "money": m, "items": got, "fx": fx})
+
+
+func corpse_near(maxd: float):
+	var P = main.P
+	var best = null
+	var bd := maxd
+	for c in corpses:
+		var e = c["e"]
+		var d := Vector2(e.x - P.x, e.z - P.z).length()
+		if d < bd:
+			bd = d
+			best = c
+	return best
+
+
+func corpse_under(mp: Vector2, cam: Camera3D):
+	var r: Array = corpse_pick(mp, cam)
+	return r[0]
+
+
+## The lootable body nearest the cursor and its distance in pixels, or [null, INF].
+## A body lying on the ground is long, so several points along it count, and the
+## click area grows as the body gets closer to the camera.
+func corpse_pick(mp: Vector2, cam: Camera3D) -> Array:
+	var best = null
+	var bd := INF
+	for c in corpses:
+		var e = c["e"]
+		var base := Vector3(e.x, e.y + 0.3, e.z)
+		var cd := base.distance_to(cam.position)
+		if cam.is_position_behind(base) or cd > 60.0:
+			continue
+		var along := Vector3(sin(e.face), 0.0, cos(e.face))
+		var lim := clampf(900.0 / maxf(cd, 1.0), 55.0, 160.0)
+		for k in [-0.9, -0.45, 0.0, 0.45, 0.9]:
+			var w: Vector3 = base + along * float(k)
+			if cam.is_position_behind(w):
+				continue
+			var d := cam.unproject_position(w).distance_to(mp)
+			if d < lim and d < bd:
+				bd = d
+				best = c
+	return [best, bd]
+
+
+func open_loot(c) -> void:
+	open_corpse = c
+	ui.show_loot(c)
+
+
+func take_money(c) -> void:
+	if int(c["money"]) > 0:
+		money += int(c["money"])
+		main.sfx("coin")
+		hud.chat("loot", "You loot " + money_text(int(c["money"])) + ".")
+		c["money"] = 0
+	_after_take(c)
+
+
+func take_item(c, idx: int) -> void:
+	var it: Array = c["items"][idx]
+	var id := str(it[0])
+	var left := add(id, int(it[1]))
+	if left == int(it[1]):
+		hud.error("Your bags are full.")
+		return
+	hud.chat("loot", "You receive loot: " + str(item(id)["name"]) + ".")
+	if left > 0:
+		it[1] = left
+	else:
+		c["items"].remove_at(idx)
+	_after_take(c)
+
+
+func take_all(c) -> void:
+	take_money(c)
+	var i := 0
+	while corpses.has(c) and i < c["items"].size():
+		var before: int = c["items"].size()
+		take_item(c, i)
+		if corpses.has(c) and c["items"].size() == before:
+			i += 1
+
+
+func _after_take(c) -> void:
+	if int(c["money"]) <= 0 and c["items"].is_empty():
+		_drop_corpse(c)
+	_changed()
+
+
+func _drop_corpse(c) -> void:
+	if is_instance_valid(c["fx"]):
+		c["fx"].queue_free()
+	corpses.erase(c)
+	if open_corpse == c:
+		open_corpse = null
+		ui.close_loot()
+
+
+func tick(dt: float) -> void:
+	clock += dt
+	if dirty:
+		dirty = false
+		if ui != null:
+			ui.refresh()
+		main._save()
+	if potion_cd > 0.0:
+		potion_cd = maxf(0.0, potion_cd - dt)
+	var mobs: Array = main.combat.mobs
+	for c in corpses.duplicate():
+		var e = c["e"]
+		# A chest or urn in the crypt is a container, not a body, and stays (crypt thread).
+		if not c.get("container", false) and (not e.dead or not mobs.has(e)):
+			_drop_corpse(c)
+			continue
+		var fx: MeshInstance3D = c["fx"]
+		fx.position = Vector3(e.x, e.y + 0.95 + sin(clock * 3.0 + e.x) * 0.12, e.z)
+		fx.rotation.y = clock * 2.2
+	var P = main.P
+	if open_corpse != null and P != null:
+		var e2 = open_corpse["e"]
+		if P.dead or Vector2(e2.x - P.x, e2.z - P.z).length() > 6.0:
+			open_corpse = null
+			ui.close_loot()
+	if vendor_ent != null and P != null:
+		if P.dead or Vector2(vendor_ent.x - P.x, vendor_ent.z - P.z).length() > 7.0:
+			ui.close_vendor()

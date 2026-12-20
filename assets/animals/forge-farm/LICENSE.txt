@@ -1,0 +1,5 @@
+Forge Studios asset licence
+
+You may use these models in personal and commercial projects and modify them. Credit is appreciated, not required.
+You may not resell or redistribute the models themselves (modified or not) as an asset pack, and you may not use them to train AI models.
+These models were created with AI tools, then cleaned, rigged and optimised by us.

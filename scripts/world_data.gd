@@ -1,0 +1,886 @@
+extends RefCounted
+## Zone layout: reads a zone JSON file, builds the tile grid and the height field,
+## and answers questions about the ground (height, walkability, zone name).
+## Engine-neutral logic: everything here is plain data and math.
+
+const G := 0      # grass
+const PA := 1     # path
+const WA := 2     # water
+const TR := 3     # tree
+const WL := 4     # wall / building
+const ST := 5     # stone floor (unused for now)
+const DI := 6     # dirt
+const BR := 7     # bridge
+const SA := 8     # sand / bank
+const RO := 9     # rock
+const CY := 10    # courtyard
+const BLOCK := [false, false, false, true, true, false, false, false, false, true, false]
+const WATER_Y := -0.35
+const BRIDGE_Y := 1.15
+
+var d: Dictionary = {}
+var W := 150
+var H := 150
+var C := 2.0
+var VW := 151
+var map := PackedByteArray()
+var cell_h := PackedFloat32Array()
+var vh := PackedFloat32Array()
+var rng := RandomNumberGenerator.new()
+var landmarks: Array = []
+var stream: Array = []
+var stones: Array = []
+var fort_y := 0.0
+var FX := 75
+var FY := 72
+var F0 := 61
+var F1 := 89
+var G0 := 58
+var G1 := 86
+# Barrow of the Stones: a separate tile grid placed east of the woods and deep below them.
+var cr: Dictionary = {}
+var CT0 := 100000
+var CZ0 := 0
+var CW := 0
+var CH := 0
+var CRY_Y := -40.0
+var cmap := PackedByteArray()
+var crypt_rooms: Array = []
+# Walk-in buildings (starting-zone thread): thin wall and furniture boxes, kept per tile.
+# tile index -> Array of [Rect2 (world x,z), height m]. interiors: one Dictionary per building.
+var tile_solids := {}
+var interiors: Array = []
+
+
+static func load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Missing data file: " + path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary:
+		return parsed
+	push_error("Could not read data file: " + path)
+	return {}
+
+
+func load_zone(path: String) -> void:
+	d = load_json(path)
+	generate()
+
+
+# ---------------- noise ----------------
+func hash2(x: int, y: int) -> float:
+	var h: int = (x * 374761393 + y * 668265263) & 0xFFFFFFFF
+	h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+	h = h ^ (h >> 16)
+	return float(h & 0xFFFFFFFF) / 4294967296.0
+
+
+func vn(x: float, y: float) -> float:
+	var xi := int(floor(x))
+	var yi := int(floor(y))
+	var u0: float = x - xi
+	var v0: float = y - yi
+	var u: float = u0 * u0 * (3.0 - 2.0 * u0)
+	var v: float = v0 * v0 * (3.0 - 2.0 * v0)
+	var a := hash2(xi, yi)
+	var b := hash2(xi + 1, yi)
+	var c := hash2(xi, yi + 1)
+	var dd := hash2(xi + 1, yi + 1)
+	return a + (b - a) * u + (c - a) * v + (a - b - c + dd) * u * v
+
+
+# ---------------- grid helpers ----------------
+func in_b(x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < W and y < H
+
+
+func st(x: float, y: float, t: int) -> void:
+	var xi := int(round(x))
+	var yi := int(round(y))
+	if in_b(xi, yi):
+		map[yi * W + xi] = t
+
+
+func gt(x: int, y: int) -> int:
+	if x >= CT0:
+		var lx := x - CT0
+		var ly := y - CZ0
+		if lx < CW and ly >= 0 and ly < CH:
+			return cmap[ly * CW + lx]
+		return WL
+	if in_b(x, y):
+		return map[y * W + x]
+	return TR
+
+
+func ell(cx: float, cy: float, rx: float, ry: float, t: int, only: Array = []) -> void:
+	for y in range(int(floor(cy - ry)), int(ceil(cy + ry)) + 1):
+		for x in range(int(floor(cx - rx)), int(ceil(cx + rx)) + 1):
+			var dx: float = (x - cx) / rx
+			var dy: float = (y - cy) / ry
+			if dx * dx + dy * dy <= 1.0 and (only.is_empty() or only.has(gt(x, y))):
+				st(x, y, t)
+
+
+func line(pts: Array, w: float, t: int, only: Array = []) -> void:
+	for i in range(pts.size() - 1):
+		var a: Array = pts[i]
+		var b: Array = pts[i + 1]
+		var ax: float = a[0]
+		var ay: float = a[1]
+		var bx: float = b[0]
+		var by: float = b[1]
+		var n := maxi(1, int(ceil(Vector2(bx - ax, by - ay).length() * 2.0)))
+		for k in range(n + 1):
+			var f: float = float(k) / float(n)
+			ell(ax + (bx - ax) * f, ay + (by - ay) * f, w, w, t, only)
+
+
+func fill_rect(x: int, y: int, w: int, h: int, t: int) -> void:
+	for yy in range(y, y + h):
+		for xx in range(x, x + w):
+			st(xx, yy, t)
+
+
+func tower_at(cx: int, cy: int) -> void:
+	fill_rect(cx - 1, cy - 1, 3, 3, WL)
+
+
+func clear_at(x: int, y: int, r: int = 1) -> void:
+	for j in range(-r, r + 1):
+		for i in range(-r, r + 1):
+			var t := gt(x + i, y + j)
+			if t == TR or t == RO:
+				st(x + i, y + j, G)
+
+
+# ---------------- generation ----------------
+func generate() -> void:
+	var g: Dictionary = d["grid"]
+	W = int(g["width"])
+	H = int(g["height"])
+	C = float(g["tile_size"])
+	VW = W + 1
+	rng.seed = int(g["seed"])
+	map.resize(W * H)
+
+	# base forest
+	for y in H:
+		for x in W:
+			var e := mini(mini(x, y), mini(W - 1 - x, H - 1 - y))
+			# Nick, Dec 18: the woods were too dense. About 60% of the old count now.
+			var dens: float = 0.035 + pow(vn(x * 0.06, y * 0.06), 1.6) * 0.46
+			var tree: bool = e < 3 or (e < 7 and rng.randf() < 0.6 - e * 0.07) or rng.randf() < dens
+			map[y * W + x] = TR if tree else G
+	# Thin the woods inside the border so no two trees stand on touching tiles: there is always
+	# a tile-wide gap to walk through (Nick, Dec 17: he got stuck between trunks).
+	for y in H:
+		for x in W:
+			if map[y * W + x] != TR or tree_wall(x, y):
+				continue
+			var near := false
+			for j in [-1, 0]:
+				for i in [-1, 0, 1]:
+					if (j < 0 or i < 0) and gt(x + i, y + j) == TR and not tree_wall(x + i, y + j):
+						near = true
+			if near:
+				map[y * W + x] = G
+
+	var fo: Dictionary = d["fort"]
+	FX = int(fo["center"][0])
+	FY = int(fo["center"][1])
+	F0 = int(fo["x0"])
+	F1 = int(fo["x1"])
+	G0 = int(fo["y0"])
+	G1 = int(fo["y1"])
+	ell(FX, FY + 2, 22, 22, G)
+
+	landmarks = d["landmarks"]
+	for l in landmarks:
+		if l["id"] != "fort" and l["id"] != "way":
+			var r: float = float(l.get("clear_r", l["r"]))   # clear_r: a wider meadow than the discover radius
+			ell(l["x"], l["y"], r * 0.9, r * 0.9, G, [TR])
+	if d.has("goblin_camp"):   # green-area thread: a clearing for the goblin camp
+		var gc: Dictionary = d["goblin_camp"]
+		ell(gc["x"], gc["y"], float(gc["r"]), float(gc["r"]), G, [TR])
+
+	stream = d["stream"]
+	line(stream, 1.5, WA)
+	line(stream, 2.6, SA, [G, TR])
+	for p in d["ponds"]:
+		ell(p["x"], p["y"], p["rx"], p["ry"], SA, [G, TR])
+		ell(p["x"], p["y"], p["wrx"], p["wry"], WA)
+	for r in d["roads"]:
+		line(r["pts"], r["w"], PA, [G, TR, SA, DI])
+
+	# bridge where the east road crosses the stream
+	var br: Dictionary = d["bridge"]
+	var bx0 := int(br["x0"])
+	var by_at: float = br["y_at_x0"]
+	var slope: float = br["slope"]
+	for y in range(int(br["y0"]), int(br["y1"]) + 1):
+		for x in range(bx0, int(br["x1"]) + 1):
+			if gt(x, y) == WA and absf(y - (by_at + (x - bx0) * slope)) < 1.6:
+				st(x, y, BR)
+
+	# fort walls, courtyard and towers
+	ell(FX, FY, 13, 13, CY, [G, TR, PA, SA, DI])
+	for y in range(G0 + 1, G1):
+		for x in range(F0 + 1, F1):
+			st(x, y, CY)
+	var gate: Array = fo["gate"]
+	for x in range(F0, F1 + 1):
+		st(x, G0, WL)
+		if x < int(gate[0]) or x > int(gate[1]):
+			st(x, G1, WL)
+	for y in range(G0, G1 + 1):
+		st(F0, y, WL)
+		st(F1, y, WL)
+	for t in fo["towers"]:
+		tower_at(int(t[0]), int(t[1]))
+	for b in d["buildings"]:
+		if bool(b.get("interior", false)):
+			_interior(b)
+		else:
+			fill_rect(int(b["x"]), int(b["y"]), int(b["w"]), int(b["h"]), WL)
+	var ar: Dictionary = d["approach_road"]
+	line(ar["pts"], ar["w"], PA)
+
+	# standing stones
+	var sr: Dictionary = d["stone_ring"]
+	var n := int(sr["count"])
+	for i in n:
+		var a := float(i) / n * TAU
+		var sx := int(round(float(sr["x"]) + cos(a) * float(sr["r"])))
+		var sy := int(round(float(sr["y"]) + sin(a) * float(sr["r"])))
+		stones.append(Vector2i(sx, sy))
+		st(sx, sy, RO)
+	var wt: Dictionary = d["watchtower"]
+	fill_rect(int(wt["x"]) - 1, int(wt["y"]) - 1, 3, 3, WL)
+	for p in d["shrine"]["arches"]:
+		st(p[0], p[1], RO)
+	for p in d["camp"]["logs"]:
+		st(p[0], p[1], RO)
+	for k in int(d["boulders"]):
+		var x := int(rng.randf() * W)
+		var y := int(rng.randf() * H)
+		if gt(x, y) == G and Vector2(x - FX, y - FY).length() > 24.0:
+			st(x, y, RO)
+	var ws: Dictionary = d["waystone"]
+	st(ws["x"], ws["y"], RO)
+	for x in range(int(ws["fence_x0"]), int(ws["fence_x1"]) + 1):
+		st(x, ws["fence_y"], WL)
+
+	# courtyard props block movement
+	var cy: Dictionary = d["courtyard"]
+	var wl: Array = cy["well"]
+	for y in range(int(wl[1]) - 1, int(wl[1]) + 2):
+		for x in range(int(wl[0]) - 1, int(wl[0]) + 2):
+			if Vector2(x - float(wl[0]), y - float(wl[1])).length() < 1.1:
+				st(x, y, WL)
+	for s in cy["stalls"]:
+		st(s["x"], s["y"], WL)
+	for p in cy["crates"]:
+		st(p[0], p[1], WL)
+	for p in cy.get("extras", []):
+		if p.size() > 5 and int(p[5]) == 1:
+			st(int(round(float(p[1]))), int(round(float(p[2]))), WL)
+
+	_farm()
+	_barrow_surface()
+	_build_heights()
+
+
+## The farm east of the Mossbrook: cleared ground, a ploughed field, and fenced pen and coop whose
+## fences block movement except at their gates.
+func _farm() -> void:
+	var fm: Dictionary = d.get("farm", {})
+	if fm.is_empty():
+		return
+	for y in range(int(fm["y0"]), int(fm["y1"]) + 1):
+		for x in range(int(fm["x0"]), int(fm["x1"]) + 1):
+			if gt(x, y) == TR or gt(x, y) == RO:
+				st(x, y, G)
+	var fd: Dictionary = fm["field"]
+	for y in range(int(fd["y0"]), int(fd["y1"]) + 1):
+		for x in range(int(fd["x0"]), int(fd["x1"]) + 1):
+			if gt(x, y) == G:
+				st(x, y, DI)
+	for key in ["pen", "coop"]:
+		var r: Dictionary = fm[key]
+		for x in range(int(r["x0"]), int(r["x1"]) + 1):
+			for y in [int(r["y0"]), int(r["y1"])]:
+				if not (x == int(r["gate"][0]) and y == int(r["gate"][1])):
+					st(x, y, WL)
+		for y in range(int(r["y0"]), int(r["y1"]) + 1):
+			for x in [int(r["x0"]), int(r["x1"])]:
+				st(x, y, WL)
+	for h in fm.get("hay", []):
+		st(h[0], h[1], WL)
+	if fm.has("windmill"):
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				st(int(fm["windmill"][0]) + dx, int(fm["windmill"][1]) + dy, WL)
+	if fm.has("well"):
+		st(int(fm["well"][0]), int(fm["well"][1]), WL)
+
+
+func _build_heights() -> void:
+	var hill: Dictionary = d["hill"]
+	var hx: float = hill["x"]
+	var hy: float = hill["y"]
+	var hr: float = hill["r"]
+	var hh: float = hill["h"]
+	cell_h.resize(W * H)
+	for y in H:
+		for x in W:
+			var t := gt(x, y)
+			var e := mini(mini(x, y), mini(W - 1 - x, H - 1 - y))
+			var h: float = vn(x * 0.045, y * 0.045) * 6.0 + vn(x * 0.15, y * 0.15) * 1.1
+			var ff: float = clampf(2.2 - Vector2((x - FX) / 20.0, (y - FY) / 20.0).length(), 0.0, 1.0)
+			h = h * (1.0 - ff) + 3.0 * ff
+			if d.has("farm"):
+				var fmd: Dictionary = d["farm"]
+				var fcx := (float(fmd["x0"]) + float(fmd["x1"])) / 2.0
+				var fcy := (float(fmd["y0"]) + float(fmd["y1"])) / 2.0
+				var fl: float = clampf(1.6 - Vector2((x - fcx) / 22.0, (y - fcy) / 18.0).length(), 0.0, 1.0)
+				h = h * (1.0 - fl) + 2.6 * fl
+			var hs: float = clampf(1.0 - Vector2(x - hx, y - hy).length() / hr, 0.0, 1.0)
+			h += hs * hs * hh
+			if t == WA:
+				h = -1.6
+			elif t == SA:
+				h = minf(h, 1.0) * 0.3 + 0.1
+			elif t == BR:
+				h = 0.2
+			if t == PA:
+				h *= 0.95
+			if e < 6:
+				h += (6 - e) * 1.8
+			cell_h[y * W + x] = h
+
+	# vertex heights = average of the four cells around each corner, then smoothed
+	vh.resize(VW * (H + 1))
+	for j in range(H + 1):
+		for i in range(W + 1):
+			var s := 0.0
+			for o in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+				var x := clampi(i + o.x, 0, W - 1)
+				var y := clampi(j + o.y, 0, H - 1)
+				s += cell_h[y * W + x]
+			vh[j * VW + i] = s / 4.0
+	var tmp := PackedFloat32Array()
+	tmp.resize(vh.size())
+	for it in 2:
+		for j in range(H + 1):
+			for i in range(W + 1):
+				var s := 0.0
+				var cnt := 0.0
+				for dj in range(-1, 2):
+					for di in range(-1, 2):
+						var ii := clampi(i + di, 0, W)
+						var jj := clampi(j + dj, 0, H)
+						var wgt := 1.0 if (di != 0 or dj != 0) else 2.0
+						s += vh[jj * VW + ii] * wgt
+						cnt += wgt
+				tmp[j * VW + i] = s / cnt
+		vh = tmp.duplicate()
+	for j in range(1, H):
+		for i in range(1, W):
+			if gt(i - 1, j - 1) == WA and gt(i, j - 1) == WA and gt(i - 1, j) == WA and gt(i, j) == WA:
+				vh[j * VW + i] = minf(vh[j * VW + i], -1.1)
+
+	fort_y = 1e9
+	for y in range(G0, G1 + 1):
+		for x in range(F0, F1 + 1):
+			fort_y = minf(fort_y, cell_h[y * W + x])
+
+
+# ---------------- queries ----------------
+func ground_y(x: float, z: float) -> float:
+	if x >= CT0 * C:
+		return CRY_Y
+	var fx := clampf(x / C, 0.0, W - 0.001)
+	var fz := clampf(z / C, 0.0, H - 0.001)
+	var i := int(fx)
+	var j := int(fz)
+	var u := fx - i
+	var v := fz - j
+	var a := vh[j * VW + i]
+	var b := vh[j * VW + i + 1]
+	var c := vh[(j + 1) * VW + i]
+	var dd := vh[(j + 1) * VW + i + 1]
+	return a + (b - a) * u + (c - a) * v + (a - b - c + dd) * u * v
+
+
+func tile_at(x: float, z: float) -> int:
+	return gt(int(floor(x / C)), int(floor(z / C)))
+
+
+func floor_y(x: float, z: float) -> float:
+	if tile_at(x, z) == BR:
+		return maxf(ground_y(x, z), BRIDGE_Y)
+	return ground_y(x, z)
+
+
+## Tile coordinates (can be fractional) to a world position on the ground.
+func tw(x: float, y: float) -> Vector3:
+	var wx := x * C + C / 2.0
+	var wz := y * C + C / 2.0
+	return Vector3(wx, ground_y(wx, wz), wz)
+
+
+## The thick band of trees round the map's edge, which stays a solid wall.
+func tree_wall(x: int, y: int) -> bool:
+	return mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) < 3
+
+
+## Where the trunk of the tree on tile (x, y) stands: near the tile's centre, nudged a little.
+func tree_pos(x: int, y: int) -> Vector2:
+	var h := (x * 73856093) ^ (y * 19349663)
+	var a := float(h & 1023) / 1023.0
+	var b := float((h >> 10) & 1023) / 1023.0
+	return Vector2((x + 0.5 + (a - 0.5) * 0.4) * C, (y + 0.5 + (b - 0.5) * 0.4) * C)
+
+
+const TRUNK_R := 0.45
+const GIANT_CHANCE := 0.25
+
+
+## How big the tree on tile (x, y) is drawn: Vector3(width, height, giant 0/1). Fixed per tile, so the
+## drawing and the trunk collision always agree. Most trees vary from small to large; a few with open
+## ground round them are giant redwood-style pines (Nick, Dec 18).
+func tree_size(x: int, y: int) -> Vector3:
+	var h := absi((x * 83492791) ^ (y * 2971215073) ^ 0x5bd1e995)
+	var a := float(h & 1023) / 1023.0
+	var b := float((h >> 10) & 1023) / 1023.0
+	var c := float((h >> 20) & 1023) / 1023.0
+	if c < GIANT_CHANCE and giant_room(x, y):
+		var gw := 2.2 + a * 0.6
+		return Vector3(gw, gw * (1.6 + b * 0.4), 1.0)
+	var s: float
+	if a < 0.2:
+		s = 0.6 + b * 0.2      # young trees
+	elif a < 0.88:
+		s = 0.85 + b * 0.45
+	else:
+		s = 1.3 + b * 0.35     # old, big trees
+	return Vector3(s, s * (0.9 + c * 0.25), 0.0)
+
+
+## A giant needs open ground round it: no other tree within two tiles, and only grass next to it,
+## so its wide trunk never blocks a path, stream or doorway.
+func giant_room(x: int, y: int) -> bool:
+	if tree_wall(x, y) or mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) < 6:
+		return false
+	for j in range(-2, 3):
+		for i in range(-2, 3):
+			if i == 0 and j == 0:
+				continue
+			var t := gt(x + i, y + j)
+			if t == TR:
+				return false
+			if absi(i) <= 1 and absi(j) <= 1 and t != G:
+				return false
+	return true
+
+
+## The trunk's radius for collision on tile (x, y): wider for bigger trees.
+func trunk_r(x: int, y: int) -> float:
+	var ts := tree_size(x, y)
+	return TRUNK_R * clampf(ts.x * (0.9 if ts.z > 0.5 else 1.0), 0.75, 2.6)
+
+
+## The nearest open ground to (x, z): the spot itself when it's clear, else the first clear spot
+## on rings 0.5 m apart, out to 12 m. Used so nobody is placed inside a wall or a building.
+func free_spot(x: float, z: float, r: float = 0.4) -> Vector2:
+	if walkable(x, z, r):
+		return Vector2(x, z)
+	for ring in range(1, 25):
+		var rad := ring * 0.5
+		var n := 8 + ring * 2
+		for i in n:
+			var a := TAU * float(i) / n
+			var px := x + cos(a) * rad
+			var pz := z + sin(a) * rad
+			if walkable(px, pz, r):
+				return Vector2(px, pz)
+	return Vector2(x, z)
+
+
+func walkable(x: float, z: float, r: float) -> bool:
+	if not tile_solids.is_empty() and hits_solid(x, z, r):
+		return false
+	var outdoor := x < CT0 * C
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var t := tile_at(x + o.x, z + o.y)
+		if outdoor and BLOCK[t] and not soft.is_empty():
+			var si := int(floor((z + o.y) / C)) * W + int(floor((x + o.x) / C))
+			if si >= 0 and si < soft.size() and soft[si] == 1:
+				# This tile's blocking comes from the shapes of what is drawn on it.
+				continue
+		if t == TR and x < CT0 * C:
+			var tx := int(floor((x + o.x) / C))
+			var tz := int(floor((z + o.y) / C))
+			if not tree_wall(tx, tz):
+				# Only the trunk blocks, not the whole tile.
+				if Vector2(x, z).distance_to(tree_pos(tx, tz)) < r + trunk_r(tx, tz):
+					return false
+				continue
+		if BLOCK[t]:
+			return false
+	if x >= CT0 * C:
+		return true
+	if not obs.is_empty() and hit_obstacle(x, z, r):
+		return false
+	return x > 2.0 and z > 2.0 and x < W * C - 2.0 and z < H * C - 2.0
+
+
+## One step of movement that slides round what is in the way instead of stopping dead: the whole
+## step if it's clear, else the step turned a little to the side (round a trunk or a boulder, or
+## along a fence), else along one axis. side (+1 or -1) is the way it turned last time, tried
+## first so it doesn't wobble. Returns Vector3(new x, new z, side); new x/z equal x/z if stuck.
+func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0) -> Vector3:
+	if dx == 0.0 and dz == 0.0:
+		return Vector3(x, z, side)
+	if walkable(x + dx, z + dz, r):
+		return Vector3(x + dx, z + dz, side)
+	var sd := 1.0 if side >= 0.0 else -1.0
+	for deg in [20.0, 40.0, 60.0, 75.0]:
+		var a := deg_to_rad(deg)
+		var k := maxf(cos(a), 0.45)
+		for sg in [sd, -sd]:
+			var ang: float = a * sg
+			var c := cos(ang)
+			var s := sin(ang)
+			var nx := (dx * c - dz * s) * k
+			var nz := (dx * s + dz * c) * k
+			if walkable(x + nx, z + nz, r):
+				return Vector3(x + nx, z + nz, sg)
+	var ox := x
+	var oz := z
+	if walkable(ox + dx, oz, r):
+		ox += dx
+	if walkable(ox, oz + dz, r):
+		oz += dz
+	return Vector3(ox, oz, side)
+
+
+# ---------------- outdoor obstacles ----------------
+# Rocks, fences, props and the like block exactly where they are drawn, not by whole 2 m tiles.
+# The world builder fits a shape to each piece it draws (at body height) and adds it here; tiles
+# it marks soft stop blocking on their own, so there are no invisible walls round them.
+# Shape: [kind, cx, cz, a, b, cos, sin]; kind 0 circle (radius a), 1 box (half sizes a, b turned
+# by yaw), 2 ellipse (radii a, b turned by yaw).
+var soft := PackedByteArray()
+var obs: Array = []
+var obs_grid := {}
+const OB_PAD := 1.0
+
+
+func soften(x: int, y: int) -> void:
+	if not in_b(x, y):
+		return
+	if soft.is_empty():
+		soft.resize(W * H)
+	soft[y * W + x] = 1
+
+
+func is_soft(x: int, y: int) -> bool:
+	return in_b(x, y) and not soft.is_empty() and soft[y * W + x] == 1
+
+
+func add_shape(kind: int, cx: float, cz: float, a: float, b: float, yaw: float = 0.0) -> void:
+	if a <= 0.02 or (kind != 0 and b <= 0.02):
+		return
+	var i := obs.size()
+	obs.append([kind, cx, cz, a, b, cos(yaw), sin(yaw)])
+	var ext := (a if kind == 0 else maxf(a, b) * 1.42) + OB_PAD
+	for ty in range(int(floor((cz - ext) / C)), int(floor((cz + ext) / C)) + 1):
+		for tx in range(int(floor((cx - ext) / C)), int(floor((cx + ext) / C)) + 1):
+			if not in_b(tx, ty):
+				continue
+			var k := ty * W + tx
+			if not obs_grid.has(k):
+				obs_grid[k] = PackedInt32Array()
+			var arr: PackedInt32Array = obs_grid[k]
+			arr.append(i)
+			obs_grid[k] = arr
+
+
+func hit_obstacle(x: float, z: float, r: float) -> bool:
+	var tx := int(floor(x / C))
+	var tz := int(floor(z / C))
+	var k := tz * W + tx
+	if not obs_grid.has(k):
+		return false
+	for i in obs_grid[k]:
+		var o: Array = obs[i]
+		var dx: float = x - float(o[1])
+		var dz: float = z - float(o[2])
+		var kind: int = o[0]
+		if kind == 0:
+			var rr: float = float(o[3]) + r
+			if dx * dx + dz * dz < rr * rr:
+				return true
+			continue
+		# into the shape's own frame (same turn convention as Node3D.rotation.y)
+		var c: float = o[5]
+		var s: float = o[6]
+		var lx: float = dx * c - dz * s
+		var lz: float = dx * s + dz * c
+		if kind == 1:
+			var qx := maxf(absf(lx) - float(o[3]), 0.0)
+			var qz := maxf(absf(lz) - float(o[4]), 0.0)
+			if qx * qx + qz * qz < r * r:
+				return true
+		else:
+			var ex: float = lx / (float(o[3]) + r)
+			var ez: float = lz / (float(o[4]) + r)
+			if ex * ex + ez * ez < 1.0:
+				return true
+	return false
+
+
+func zone_at(x: float, y: float) -> String:
+	if x >= CT0:
+		for r in crypt_rooms:
+			if x >= CT0 + float(r["x"]) and x < CT0 + float(r["x"]) + float(r["w"]) and y >= CZ0 + float(r["y"]) and y < CZ0 + float(r["y"]) + float(r["h"]):
+				return str(r["name"])
+		return str(cr.get("name", "Barrow"))
+	if x >= F0 - 1 and x <= F1 + 1 and y >= G0 - 1 and y <= G1 + 1:
+		return str(d["fort"]["name"])
+	for l in landmarks:
+		if l["id"] != "fort" and Vector2(x - float(l["x"]), y - float(l["y"])).length() <= float(l["r"]) + 2.0:
+			return str(l["name"])
+	var sd := 1e9
+	for p in stream:
+		sd = minf(sd, Vector2(x - float(p[0]), y - float(p[1])).length())
+	if sd < 6.0:
+		return str(d["stream_name"])
+	return str(d["zone"])
+
+
+# ---------------- Barrow of the Stones ----------------
+## Reads data/barrow.json. Call before load_zone so the mound and door are cut into the woods.
+func load_crypt(path: String) -> void:
+	cr = load_json(path)
+	if cr.is_empty():
+		return
+	var o: Array = cr["origin_tile"]
+	CT0 = int(o[0])
+	CZ0 = int(o[1])
+	CW = int(cr["size"][0])
+	CH = int(cr["size"][1])
+	CRY_Y = float(cr.get("floor_y", -40.0))
+	crypt_rooms = cr.get("rooms", [])
+	cmap.resize(CW * CH)
+	cmap.fill(WL)
+	for r in crypt_rooms:
+		for y in range(int(r["y"]), int(r["y"]) + int(r["h"])):
+			for x in range(int(r["x"]), int(r["x"]) + int(r["w"])):
+				_cset(x, y, ST)
+	# Halls [x1, y1, x2, y2, width]; an even width leans to the +x / +y side (crypt thread).
+	for h in cr.get("halls", []):
+		var w := int(h[4])
+		var lo := -((w - 1) / 2)
+		var hi := w / 2
+		for y in range(mini(int(h[1]), int(h[3])) + (lo if h[1] == h[3] else 0), maxi(int(h[1]), int(h[3])) + 1 + (hi if h[1] == h[3] else 0)):
+			for x in range(mini(int(h[0]), int(h[2])) + (lo if h[0] == h[2] else 0), maxi(int(h[0]), int(h[2])) + 1 + (hi if h[0] == h[2] else 0)):
+				_cset(x, y, ST)
+	for p in cr.get("pillars", []):
+		_cset(int(p[0]), int(p[1]), WL)
+	for p in cr.get("coffins", []):
+		_cset(int(p[0]), int(p[1]), RO)
+
+
+func _cset(x: int, y: int, t: int) -> void:
+	if x >= 0 and y >= 0 and x < CW and y < CH:
+		cmap[y * CW + x] = t
+
+
+func has_crypt() -> bool:
+	return not cr.is_empty()
+
+
+## Crypt tile (local) to world position on the crypt floor.
+func ct(x: float, y: float) -> Vector3:
+	return Vector3((CT0 + x) * C + C / 2.0, CRY_Y, (CZ0 + y) * C + C / 2.0)
+
+
+func in_crypt(x: float, z: float) -> bool:
+	return x >= CT0 * C
+
+
+## Which crypt level (1, 2, 3...) a crypt-local tile column is on, from barrow.json "level_info"; 0 if none.
+func crypt_level(lx: float) -> int:
+	for li in cr.get("level_info", []):
+		if lx >= float(li["x"]) and lx < float(li["x"]) + float(li["w"]):
+			return int(li["n"])
+	return 0
+
+
+func crypt_floor(x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < CW and y < CH and cmap[y * CW + x] != WL
+
+
+func _barrow_surface() -> void:
+	if cr.is_empty():
+		return
+	var e: Dictionary = cr["entrance"]
+	var mnd: Array = e["mound"]
+	ell(float(mnd[0]), float(mnd[1]), float(mnd[2]), float(mnd[3]), WL)
+	var dt: Array = e["door_tile"]
+	var ot: Array = e["outside_tile"]
+	for y in range(int(dt[1]), int(ceil(float(ot[1]))) + 1):
+		for x in range(int(dt[0]) - 2, int(dt[0]) + 3):
+			if y == int(dt[1]) or gt(x, y) == TR or gt(x, y) == WL:
+				if not stones.has(Vector2i(x, y)):
+					st(x, y, PA if absi(x - int(dt[0])) <= 1 else G)
+	var lm: Dictionary = cr.get("landmark", {})
+	if not lm.is_empty():
+		var found := false
+		for l in landmarks:
+			if str(l["id"]) == str(lm["id"]):
+				found = true
+		if not found:
+			landmarks.append(lm)
+
+
+# ---------------- walk-in buildings (starting-zone thread) ----------------
+## Which way a building's door faces, as the village-kit builder places it: "s", "e" or "w".
+static func door_side(b: Dictionary) -> String:
+	if b.has("door_side"):
+		return str(b["door_side"])
+	var kind := str(b.get("kind", ""))
+	if kind in ["barracks", "chapel"]:
+		return "e"
+	if kind in ["smithy", "stable"]:
+		return "w"
+	return "s"
+
+
+## The door's centre on the building's edge (world x, z) and its width in metres. The kit puts a
+## door at wall piece int(n / 2) of the door side, so this follows the same count.
+func door_of(b: Dictionary) -> Dictionary:
+	var x0 := float(b["x"]) * C
+	var z0 := float(b["y"]) * C
+	var w := float(b["w"]) * C
+	var dd := float(b["h"]) * C
+	var side := door_side(b)
+	var along := dd if side in ["e", "w"] else w
+	var n := int(round(along / C))
+	var t := -float(n) * C / 2.0 + C * (float(int(n / 2.0)) + 0.5)
+	if b.has("door_at"):
+		t = float(b["door_at"]) * C
+	var dw := float(b.get("door_w", 1.4))
+	var cx := x0 + w / 2.0
+	var cz := z0 + dd / 2.0
+	match side:
+		"e":
+			return {"x": x0 + w, "z": cz - t, "w": dw, "side": side}
+		"w":
+			return {"x": x0, "z": cz + t, "w": dw, "side": side}
+		"n":
+			return {"x": cx - t, "z": z0, "w": dw, "side": side}
+	return {"x": cx + t, "z": z0 + dd, "w": dw, "side": side}
+
+
+## A building you can walk into: open floor inside, thin walls on its outline with a gap at the door.
+func _interior(b: Dictionary) -> void:
+	var bx := int(b["x"])
+	var by := int(b["y"])
+	var bw := int(b["w"])
+	var bh := int(b["h"])
+	fill_rect(bx, by, bw, bh, CY)
+	var x0 := bx * C
+	var z0 := by * C
+	var x1 := (bx + bw) * C
+	var z1 := (by + bh) * C
+	var th := 0.33
+	var hgt := float(b.get("wall_h", 6.3))
+	var dr := door_of(b)
+	var half := float(dr["w"]) / 2.0
+	var sides := {
+		"n": [Vector2(x0, z0), Vector2(x1, z0)], "s": [Vector2(x0, z1), Vector2(x1, z1)],
+		"w": [Vector2(x0, z0), Vector2(x0, z1)], "e": [Vector2(x1, z0), Vector2(x1, z1)]}
+	var open_sides: Array = b.get("open", [])
+	for sd in sides:
+		if sd in open_sides:
+			continue
+		var a: Vector2 = sides[sd][0]
+		var e: Vector2 = sides[sd][1]
+		var horiz: bool = a.y == e.y
+		var segs: Array = [[a, e]]
+		if sd == dr["side"]:
+			var dc := Vector2(float(dr["x"]), float(dr["z"]))
+			# Each piece grows by th at both ends below, so stop th short of the opening.
+			if horiz:
+				segs = [[a, Vector2(dc.x - half - th, a.y)], [Vector2(dc.x + half + th, a.y), e]]
+			else:
+				segs = [[a, Vector2(a.x, dc.y - half - th)], [Vector2(a.x, dc.y + half + th), e]]
+		for sg in segs:
+			var p: Vector2 = sg[0]
+			var q: Vector2 = sg[1]
+			if horiz:
+				add_solid(Rect2(minf(p.x, q.x) - th, p.y - th, absf(q.x - p.x) + 2.0 * th, 2.0 * th), hgt)
+			else:
+				add_solid(Rect2(p.x - th, minf(p.y, q.y) - th, 2.0 * th, absf(q.y - p.y) + 2.0 * th), hgt)
+	for s in b.get("solids", []):
+		# [x, y, w, h] in tiles, fractions allowed, for posts, a stair tower and the like.
+		add_solid(Rect2(float(s[0]) * C, float(s[1]) * C, float(s[2]) * C, float(s[3]) * C), float(s[4]) if s.size() > 4 else 3.0)
+	interiors.append({"kind": str(b.get("kind", "")), "rect": Rect2(x0, z0, x1 - x0, z1 - z0), "door": dr, "ceil": float(b.get("ceil", hgt)), "b": b})
+
+
+## Blocks movement inside rect (world x, z) up to hgt metres; the camera stops at it too.
+func add_solid(rect: Rect2, hgt: float = 3.0) -> void:
+	var tx0 := int(floor(rect.position.x / C))
+	var tz0 := int(floor(rect.position.y / C))
+	var tx1 := int(floor(rect.end.x / C))
+	var tz1 := int(floor(rect.end.y / C))
+	for tz in range(tz0, tz1 + 1):
+		for tx in range(tx0, tx1 + 1):
+			if not in_b(tx, tz):
+				continue
+			var k := tz * W + tx
+			if not tile_solids.has(k):
+				tile_solids[k] = []
+			tile_solids[k].append([rect, hgt])
+
+
+## True when a body of half-width r at (x, z) overlaps a wall or furniture box.
+func hits_solid(x: float, z: float, r: float) -> bool:
+	var me := Rect2(x - r, z - r, 2.0 * r, 2.0 * r)
+	var seen := {}
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var k := int(floor((z + o.y) / C)) * W + int(floor((x + o.x) / C))
+		if seen.has(k) or not tile_solids.has(k):
+			continue
+		seen[k] = true
+		for s in tile_solids[k]:
+			if (s[0] as Rect2).intersects(me):
+				return true
+	return false
+
+
+## Height of the wall or furniture at (x, z) for the camera, or 0 when there is none.
+func solid_h(x: float, z: float) -> float:
+	var k := int(floor(z / C)) * W + int(floor(x / C))
+	if not tile_solids.has(k):
+		return 0.0
+	var p := Vector2(x, z)
+	var best := 0.0
+	for s in tile_solids[k]:
+		if (s[0] as Rect2).grow(0.2).has_point(p):
+			best = maxf(best, float(s[1]))
+	return best
+
+
+## The walk-in building that (x, z) is inside, or an empty Dictionary.
+func interior_at(x: float, z: float) -> Dictionary:
+	for it in interiors:
+		if (it["rect"] as Rect2).has_point(Vector2(x, z)):
+			return it
+	return {}

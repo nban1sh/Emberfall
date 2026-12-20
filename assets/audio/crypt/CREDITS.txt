@@ -1,0 +1,18 @@
+Crypt sounds (Barrow of the Stones)
+
+"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Files renamed for the game; sound unchanged. The authors do not endorse this game.
+
+urn_break_01/02     = GOREBone_BonesBreaking_OS_01/03
+ambush_01..03       = CREAMnstr_CreatureCreepyReverb_OS_01..03
+spikes_01..03       = METLImpt_MetalHitSurface_OS_01..03
+ambient_whispers    = VOXWhsp_WhispersCreepyReverb_OS_01
+ambient_chains_01/02= CHAINMvmt_ChainsCreepy_OS_01/02
+ambient_creak       = WOODFric_CreaksCreepyReverb_OS_01
+ambient_groan_01/02 = VOXMale_GroanCreepy_OS_01, VOXFem_GroanCreepy_OS_01
+bone_crack          = GOREBone_SkullCracking_OS_01
+
+Sound effects by ala, Checkmaty, Ringwaul and K-Pone of the OpenClonk project (https://github.com/openclonk/openclonk), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Renamed; sound unchanged.
+chest_open          = props/ChestOpen.ogg
+ambient_bats_01/02  = creatures/bat/Flutter1.wav, Flutter2.wav
+ambient_bat_chirp   = creatures/bat/Chirp.wav

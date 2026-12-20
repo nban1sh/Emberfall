@@ -1,0 +1,600 @@
+extends RefCounted
+## Bags (B), character sheet (C), vendor window, loot window and the potion button on the action bar.
+
+const STAT_KEYS := [["damage", "weapon damage"], ["armor", "armor"], ["power", "power"], ["health", "health"]]
+const STATS := [["str", "Strength"], ["agi", "Agility"], ["int", "Intellect"], ["sta", "Stamina"]]
+
+var hud
+var it
+var bag_box: VBoxContainer
+var bag_grid: GridContainer
+var money_label: Label
+var junk_btn: Button
+var chr_box: VBoxContainer
+var vend_box: VBoxContainer
+var loot_box: VBoxContainer
+var potion_btn: Button
+var tip_panel: PanelContainer
+var tip_text: RichTextLabel
+var tip2_panel: PanelContainer
+var tip2_text: RichTextLabel
+
+
+func setup(hud_ref, items_ref) -> void:
+	hud = hud_ref
+	it = items_ref
+	it.ui = self
+	bag_box = hud._panel("bags", "Bags (B)", 300, 380)
+	hud._place(hud.panels["bags"], 1, 1, 1, 1, -312, -540, -12, -150)
+	bag_grid = GridContainer.new()
+	bag_grid.columns = 5
+	bag_grid.add_theme_constant_override("h_separation", 4)
+	bag_grid.add_theme_constant_override("v_separation", 4)
+	bag_box.add_child(bag_grid)
+	var row := HBoxContainer.new()
+	bag_box.add_child(row)
+	money_label = hud._label("", 16, Color("#ffd24a"))
+	money_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(money_label)
+	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
+	row.add_child(junk_btn)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. At a merchant, click to sell.", 12, hud.DIM)
+	hint.custom_minimum_size = Vector2(270, 0)
+	bag_box.add_child(hint)
+
+	chr_box = hud._panel("character", "Character (C)", 400, 470)
+	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -250, 420, 220)
+	vend_box = hud._panel("vendor", "", 380, 470)
+	hud._place(hud.panels["vendor"], 0.5, 0.5, 0.5, 0.5, -420, -260, -40, 210)
+	loot_box = hud._panel("loot", "Loot", 280, 200)
+	hud._place(hud.panels["loot"], 0.5, 0.5, 0.5, 0.5, -460, -80, -180, 120)
+
+	potion_btn = Button.new()
+	potion_btn.custom_minimum_size = Vector2(56, 56)
+	potion_btn.focus_mode = Control.FOCUS_NONE
+	potion_btn.flat = true
+	potion_btn.pressed.connect(func(): it.drink_potion())
+	potion_btn.draw.connect(_draw_potion)
+	hud.bar_row.add_child(potion_btn)
+	# One tooltip panel for every item slot: name in its rarity colour, damage, stats, price and
+	# a comparison with what is worn in the same slot.
+	tip_panel = PanelContainer.new()
+	tip_panel.add_theme_stylebox_override("panel", hud._sb(Color(0.05, 0.04, 0.07, 0.96), Color("#8a6d3b"), 6, 1, 10.0))
+	tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_panel.visible = false
+	tip_text = RichTextLabel.new()
+	tip_text.bbcode_enabled = true
+	tip_text.fit_content = true
+	tip_text.scroll_active = false
+	tip_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_text.add_theme_font_size_override("normal_font_size", 14)
+	tip_panel.add_child(tip_text)
+	hud.add_child(tip_panel)
+	# The second tooltip beside the first, WoW style: the item you wear in that slot now.
+	tip2_panel = PanelContainer.new()
+	tip2_panel.add_theme_stylebox_override("panel", hud._sb(Color(0.05, 0.04, 0.07, 0.96), Color("#5a5a5a"), 6, 1, 10.0))
+	tip2_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip2_panel.visible = false
+	tip2_text = RichTextLabel.new()
+	tip2_text.bbcode_enabled = true
+	tip2_text.fit_content = true
+	tip2_text.scroll_active = false
+	tip2_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tip2_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip2_text.add_theme_font_size_override("normal_font_size", 14)
+	tip2_panel.add_child(tip2_text)
+	hud.add_child(tip2_panel)
+	refresh()
+
+
+func vendor_visible() -> bool:
+	return hud.panels["vendor"].visible
+
+
+# ---------------- refresh ----------------
+func refresh() -> void:
+	hide_tip()
+	_fill_bags()
+	if hud.panels["character"].visible:
+		_fill_character()
+	if hud.panels["vendor"].visible and it.vendor_ent != null:
+		_fill_vendor(it.vendor_ent)
+	if hud.panels["loot"].visible and it.open_corpse != null:
+		_fill_loot(it.open_corpse)
+	potion_btn.tooltip_text = tip(it.potion_id(), false)
+	potion_btn.queue_redraw()
+
+
+func toggle_bags() -> void:
+	hud.toggle_panel("bags")
+	refresh()
+
+
+func toggle_character() -> void:
+	hud.toggle_panel("character")
+	refresh()
+
+
+func _slot_button(id: String, cb: Callable, n: int = 1, mode: String = "") -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(52, 52)
+	b.focus_mode = Control.FOCUS_NONE
+	b.flat = true
+	b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
+	b.pressed.connect(cb)
+	b.draw.connect(_draw_slot.bind(b, id, n))
+	if id != "":
+		hook_tip(b, id, mode)
+	return b
+
+
+## Shows the item tooltip while the mouse is over c. mode: "buy" (a merchant's goods), "worn"
+## (an equipped slot, no comparison), "" (bags and loot).
+func hook_tip(c: Control, id: String, mode: String = "") -> void:
+	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.mouse_entered.connect(func(): _show_tip(id, mode))
+	c.mouse_exited.connect(func(): hide_tip())
+	c.gui_input.connect(func(ev): if ev is InputEventMouseMotion and tip_panel.visible: _move_tip())
+	c.tree_exiting.connect(func(): hide_tip())
+
+
+func hide_tip() -> void:
+	if tip_panel != null:
+		tip_panel.visible = false
+	if tip2_panel != null:
+		tip2_panel.visible = false
+
+
+func _show_tip(id: String, mode: String) -> void:
+	var bb := tip_bb(id, mode)
+	if bb == "":
+		return
+	tip_text.text = bb
+	tip_panel.reset_size()
+	tip_panel.visible = true
+	tip2_panel.visible = false
+	var worn := _worn_for(id) if mode != "worn" else ""
+	if worn != "":
+		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn")
+		tip2_panel.reset_size()
+		tip2_panel.visible = true
+	_move_tip()
+
+
+## The item worn in the slot that id would go in, or "" when none (or id is that item).
+func _worn_for(id: String) -> String:
+	var d: Dictionary = it.item(id)
+	var slot := str(d.get("slot", ""))
+	if slot == "":
+		return ""
+	var cur := str(it.equip.get(slot, ""))
+	return "" if cur == id else cur
+
+
+func _move_tip() -> void:
+	var vp := tip_panel.get_viewport()
+	var mp := vp.get_mouse_position()
+	var vs := vp.get_visible_rect().size
+	tip_panel.reset_size()
+	var sz := tip_panel.get_combined_minimum_size()
+	var pos := mp + Vector2(18, 18)
+	if pos.x + sz.x > vs.x - 4:
+		pos.x = mp.x - sz.x - 12
+	if pos.y + sz.y > vs.y - 4:
+		pos.y = vs.y - sz.y - 4
+	tip_panel.position = pos.max(Vector2(4, 4))
+	if tip2_panel != null and tip2_panel.visible:
+		tip2_panel.reset_size()
+		var s2 := tip2_panel.get_combined_minimum_size()
+		var p2 := Vector2(tip_panel.position.x + sz.x + 6, tip_panel.position.y)
+		if p2.x + s2.x > vs.x - 4:
+			p2.x = tip_panel.position.x - s2.x - 6
+		if p2.y + s2.y > vs.y - 4:
+			p2.y = vs.y - s2.y - 4
+		tip2_panel.position = p2.max(Vector2(4, 4))
+
+
+func _c(col: Color, txt: String) -> String:
+	return "[color=#%s]%s[/color]" % [col.to_html(false), txt]
+
+
+const T_GREEN := Color("#3fe04f")
+const T_RED := Color("#ff4a3a")
+const T_WHITE := Color("#f3eee4")
+const T_DIM := Color("#b7a98f")
+const T_GOLD := Color("#ffd24a")
+
+
+## The numbers an item adds, for its tooltip and the comparison: dps, armor, power, health, stats.
+func _tip_numbers(d: Dictionary) -> Dictionary:
+	var n := {}
+	if d.has("dmg"):
+		n["dps"] = (float(d["dmg"][0]) + float(d["dmg"][1])) / 2.0 / maxf(float(d.get("speed", 2.0)), 0.1)
+	for k in ["armor", "power", "health"]:
+		if float(d.get(k, 0)) != 0.0:
+			n[k] = float(d[k])
+	var st: Dictionary = d.get("stats", {})
+	for k in st:
+		n[str(k)] = float(st[k])
+	return n
+
+
+const TIP_NAMES := {"dps": "damage per second", "armor": "Armor", "power": "Power", "health": "Health",
+	"str": "Strength", "agi": "Agility", "int": "Intellect", "sta": "Stamina"}
+const KIND_NAMES := {"sword": "Sword", "axe": "Axe", "mace": "Mace", "dagger": "Dagger", "staff": "Staff", "bow": "Bow", "polearm": "Polearm"}
+
+
+func tip_bb(id: String, mode: String = "") -> String:
+	var d: Dictionary = it.item(id)
+	if d.is_empty():
+		return ""
+	var L: Array = []
+	L.append("[font_size=17]" + _c(it.rarity_color(id), str(d["name"])) + "[/font_size]")
+	var slot := str(d.get("slot", ""))
+	if slot != "":
+		var sl := str(it.data["slots"].get(slot, slot))
+		if bool(d.get("two_hand", false)):
+			sl = "Two-Hand"
+		var kind := str(KIND_NAMES.get(str(d.get("wkind", "")), ""))
+		if kind == "" and slot == "offhand" and d.has("armor"):
+			kind = "Shield"
+		L.append(_c(T_WHITE, sl + ("        " + kind if kind != "" else "")))
+	if d.has("dmg"):
+		L.append(_c(T_WHITE, "%d - %d Damage        Speed %.1f" % [int(d["dmg"][0]), int(d["dmg"][1]), float(d.get("speed", 2.0))]))
+		L.append(_c(T_WHITE, "(%.1f damage per second)" % _tip_numbers(d)["dps"]))
+	if float(d.get("armor", 0)) > 0:
+		L.append(_c(T_WHITE, "%d Armor" % int(d["armor"])))
+	var st: Dictionary = d.get("stats", {})
+	for k in ["str", "agi", "int", "sta"]:
+		if st.has(k):
+			L.append(_c(T_WHITE, "+%d %s" % [int(st[k]), TIP_NAMES[k]]))
+	if float(d.get("power", 0)) != 0:
+		L.append(_c(T_GREEN, "Equip: +%d Power" % int(d["power"])))
+	if float(d.get("health", 0)) != 0:
+		L.append(_c(T_GREEN, "Equip: +%d Health" % int(d["health"])))
+	if d.has("desc"):
+		L.append(_c(T_GREEN, str(d["desc"])))
+	if d.has("flavor"):
+		L.append(_c(T_GOLD, "\"" + str(d["flavor"]) + "\""))
+	var lvl := int(d.get("level", 1))
+	if lvl > 1:
+		L.append(_c(T_RED if it.main.P != null and it.main.P.lv < lvl else T_WHITE, "Requires Level %d" % lvl))
+	if mode == "buy":
+		L.append(_c(T_GOLD if it.money >= it.price(id) else T_RED, "Price: " + it.money_text(it.price(id))))
+	elif it.sell_price(id) > 0:
+		L.append(_c(T_DIM, "Sells for " + it.money_text(it.sell_price(id))))
+	if mode != "worn" and slot != "" and d.get("slot", "") != "":
+		var cur := str(it.equip.get(slot, ""))
+		if cur == "":
+			L.append(_c(T_GREEN, "Nothing worn in this slot"))
+		elif cur != id:
+			var a := _tip_numbers(d)
+			var b := _tip_numbers(it.item(cur))
+			var diffs: Array = []
+			for k in ["dps", "armor", "str", "agi", "int", "sta", "power", "health"]:
+				var dv := float(a.get(k, 0.0)) - float(b.get(k, 0.0))
+				if absf(dv) < 0.05:
+					continue
+				var txt := ("%+.1f " if k == "dps" else "%+d ") % (dv if k == "dps" else int(round(dv))) + str(TIP_NAMES[k])
+				diffs.append(_c(T_GREEN if dv > 0 else T_RED, txt))
+			L.append(" ")
+			L.append(_c(T_DIM, "If you replace your " + str(it.item(cur)["name"]) + ":"))
+			if diffs.is_empty():
+				L.append(_c(T_DIM, "No change"))
+			else:
+				L.append_array(diffs)
+	return "\n".join(L)
+
+
+func _fill_bags() -> void:
+	hud._clear(bag_grid)
+	for i in it.bags.size():
+		var s = it.bags[i]
+		var id: String = "" if s == null else str(s["id"])
+		var n: int = 0 if s == null else int(s["n"])
+		bag_grid.add_child(_slot_button(id, it.use_bag.bind(i), n))
+	money_label.text = it.money_text(it.money) + "   (%d free)" % it.free_slots()
+	junk_btn.visible = vendor_visible()
+
+
+func _fill_character() -> void:
+	hud._clear(chr_box, 1)
+	var P = it.main.P
+	chr_box.add_child(hud._label("%s, level %d %s" % [P.name, P.lv, it.main.combat.class_name_text()], 16, hud.DIM))
+	for slot in it.data.get("slot_order", []):
+		var row := HBoxContainer.new()
+		chr_box.add_child(row)
+		var id := str(it.equip.get(slot, ""))
+		row.add_child(_slot_button(id, it.unequip.bind(str(slot)), 1, "worn"))
+		var col := VBoxContainer.new()
+		row.add_child(col)
+		col.add_child(hud._label(str(it.data["slots"].get(slot, slot)), 12, hud.DIM))
+		if id == "":
+			col.add_child(hud._label("Empty", 15, Color("#6f6656")))
+		else:
+			col.add_child(hud._label(str(it.item(id)["name"]), 15, it.rarity_color(id)))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	chr_box.add_child(g)
+	var sp: Vector2 = P.get_meta("wspread", Vector2(0.9, 1.1))
+	var pairs := [["Health", "%d" % int(P.max_hp)], ["Armor", "%d" % int(P.armor)], ["Power", "%d" % int(P.power)],
+			["Weapon damage", "%d - %d" % [int(P.wdmg * sp.x), int(round(P.wdmg * sp.y))]],
+			["Attack speed", "%.1f s" % P.swing_time], ["Damage per second", "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1))]]
+	for k in STATS:
+		pairs.append([str(k[1]), "%d" % int(it.gear_stat(str(k[0])))])
+	pairs.append(["Money", it.money_text(it.money)])
+	for pair in pairs:
+		g.add_child(hud._label(pair[0], 14, hud.DIM))
+		g.add_child(hud._label(pair[1], 14))
+	chr_box.add_child(hud._label("Click a piece of gear to take it off.", 12, hud.DIM))
+
+
+func show_vendor(npc) -> void:
+	hud.close_dialog()
+	hud.panels["vendor"].visible = true
+	hud.panels["bags"].visible = true
+	_fill_vendor(npc)
+	refresh()
+
+
+func close_vendor() -> void:
+	hud.panels["vendor"].visible = false
+	it.close_vendor()
+	refresh()
+
+
+var vend_tab := "mainhand"
+
+
+func _fill_vendor(npc) -> void:
+	hud._clear(vend_box)
+	var top := HBoxContainer.new()
+	vend_box.add_child(top)
+	var t: Label = hud._label(npc.name, 20, hud.GOLD, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(hud._button("Close", func(): close_vendor()))
+	var v: Dictionary = it.vendor()
+	var gl: Label = hud._wrap(str(v.get("greeting", "")), 14, hud.DIM)
+	gl.custom_minimum_size = Vector2(340, 0)
+	vend_box.add_child(gl)
+	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
+	var goods: Array = v.get("goods", [])
+	var list: VBoxContainer = vend_box
+	if goods.size() > 10:
+		var tabs := HBoxContainer.new()
+		vend_box.add_child(tabs)
+		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"]]:
+			var b: Button = hud._button(tb[1], func(): vend_tab = tb[0]; _fill_vendor(npc))
+			if vend_tab == tb[0]:
+				b.add_theme_color_override("font_color", hud.GOLD)
+			tabs.add_child(b)
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(360, 330)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		vend_box.add_child(sc)
+		list = VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(list)
+		var keep: Array = []
+		for gid in goods:
+			var sl := str(it.item(str(gid)).get("slot", ""))
+			var grp := sl if sl in ["mainhand", "offhand"] else "armour"
+			if grp == vend_tab:
+				keep.append(gid)
+		goods = keep
+	for gid in goods:
+		var id := str(gid)
+		var row := HBoxContainer.new()
+		list.add_child(row)
+		row.add_child(_slot_button(id, it.buy.bind(id), 1, "buy"))
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(col)
+		var nm: Label = hud._label(str(it.item(id)["name"]), 15, it.rarity_color(id))
+		col.add_child(nm)
+		hook_tip(nm, id, "buy")
+		var lvl := int(it.item(id).get("level", 1))
+		var dd: Dictionary = it.item(id)
+		var what := ""
+		if dd.has("dmg"):
+			what = "   %d-%d dmg, %.1f dps" % [int(dd["dmg"][0]), int(dd["dmg"][1]), _tip_numbers(dd)["dps"]]
+		elif float(dd.get("armor", 0)) > 0:
+			what = "   %d armor" % int(dd["armor"])
+		var sub: String = it.money_text(it.price(id)) + what + ("   needs level %d" % lvl if lvl > 1 else "")
+		col.add_child(hud._label(sub, 13, Color("#ffd24a") if it.money >= it.price(id) else Color("#ff6a5a")))
+		row.add_child(hud._button("Buy", it.buy.bind(id)))
+	vend_box.add_child(hud._label("Click items in your bags to sell them.", 12, hud.DIM))
+
+
+func show_loot(c) -> void:
+	hud.panels["loot"].visible = true
+	_fill_loot(c)
+
+
+func close_loot() -> void:
+	hud.panels["loot"].visible = false
+
+
+func _fill_loot(c) -> void:
+	hud._clear(loot_box, 1)
+	if int(c["money"]) > 0:
+		var row := HBoxContainer.new()
+		loot_box.add_child(row)
+		row.add_child(hud._button(it.money_text(int(c["money"])), it.take_money.bind(c)))
+	var items: Array = c["items"]
+	for i in items.size():
+		var id := str(items[i][0])
+		var row := HBoxContainer.new()
+		loot_box.add_child(row)
+		row.add_child(_slot_button(id, it.take_item.bind(c, i), int(items[i][1])))
+		var b: Button = hud._button(str(it.item(id)["name"]), it.take_item.bind(c, i))
+		hook_tip(b, id)
+		b.add_theme_color_override("font_color", it.rarity_color(id))
+		b.flat = true
+		row.add_child(b)
+	loot_box.add_child(hud._button("Take all", it.take_all.bind(c)))
+
+
+# ---------------- tooltips ----------------
+func tip(id: String, compare: bool = true) -> String:
+	var d: Dictionary = it.item(id)
+	if d.is_empty():
+		return ""
+	var lines: Array = [str(d["name"])]
+	var rar := str(it.data["rarity"].get(str(d.get("rarity", "common")), {}).get("name", ""))
+	var slot := str(d.get("slot", ""))
+	lines.append(rar + ("   " + str(it.data["slots"].get(slot, slot)) if slot != "" else ""))
+	for k in STAT_KEYS:
+		var v := int(d.get(k[0], 0))
+		if v != 0:
+			lines.append(("+%d " if k[0] != "armor" else "%d ") % v + str(k[1]))
+	if d.has("desc"):
+		lines.append(str(d["desc"]))
+	if d.has("flavor"):
+		lines.append("\"" + str(d["flavor"]) + "\"")
+	if int(d.get("level", 1)) > 1:
+		lines.append("Requires level %d" % int(d["level"]))
+	lines.append("Sells for " + it.money_text(it.sell_price(id)))
+	if compare and slot != "":
+		var cur := str(it.equip.get(slot, ""))
+		if cur != "" and cur != id:
+			var diffs: Array = []
+			for k in STAT_KEYS:
+				var dv := int(d.get(k[0], 0)) - int(it.item(cur).get(k[0], 0))
+				if dv != 0:
+					diffs.append(("+%d " if dv > 0 else "%d ") % dv + str(k[1]))
+			if not diffs.is_empty():
+				lines.append("Compared to your " + str(it.item(cur)["name"]) + ": " + ", ".join(diffs))
+	return "\n".join(lines)
+
+
+# ---------------- drawing ----------------
+func _draw_slot(b: Button, id: String, n: int) -> void:
+	var r := Rect2(Vector2.ZERO, b.size)
+	var border: Color = Color("#3d2f1c") if id == "" else it.rarity_color(id)
+	b.draw_style_box(hud._sb(Color("#17110b"), border, 6, 2, 0.0), r)
+	if id == "":
+		return
+	draw_icon(b, r.grow(-7.0), id)
+	if n > 1:
+		var f := ThemeDB.fallback_font
+		b.draw_string_outline(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, 3, Color.BLACK)
+		b.draw_string(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, Color.WHITE)
+
+
+func _draw_potion() -> void:
+	var b := potion_btn
+	var r := Rect2(Vector2.ZERO, b.size)
+	b.draw_style_box(hud._sb(Color(0, 0, 0, 0.5), hud.LINE, 6, 2, 0.0), r)
+	var pid: String = it.potion_id()
+	var n: int = it.count(pid)
+	draw_icon(b, r.grow(-9.0), pid)
+	var f := ThemeDB.fallback_font
+	if n <= 0:
+		b.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.55))
+	if it.potion_cd > 0.0:
+		var k: float = it.potion_cd / it.potion_cd_max()
+		b.draw_rect(Rect2(2, 2 + (r.size.y - 4) * (1.0 - k), r.size.x - 4, (r.size.y - 4) * k), Color(0, 0, 0, 0.6))
+		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
+		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
+	b.draw_string_outline(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
+	b.draw_string(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ffd24a"))
+	b.draw_string_outline(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, 3, Color.BLACK)
+	b.draw_string(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, Color.WHITE)
+
+
+## Draws a small picture of an item inside rect r: a shape by the icon kind in the icon colour.
+var _icon_tex: Dictionary = {}   # kind -> ImageTexture, or null when there is no picture
+
+
+## The game-icons.net picture for an icon kind (assets/icons/items/<kind>.svg), drawn white so
+## it can be tinted. Read straight from the .svg, so it works before the editor imports it.
+func _icon_texture(kind: String) -> Texture2D:
+	if _icon_tex.has(kind):
+		return _icon_tex[kind]
+	var tex: Texture2D = null
+	var path := "res://assets/icons/items/" + kind + ".svg"
+	if FileAccess.file_exists(path):
+		var img := Image.new()
+		if img.load_svg_from_string(FileAccess.get_file_as_string(path), 0.25) == OK:
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
+	_icon_tex[kind] = tex
+	return tex
+
+
+func draw_icon(ci: CanvasItem, r: Rect2, id: String) -> void:
+	var ic: Array = it.item(id).get("icon", ["fur", "#888888"])
+	var kind := str(ic[0])
+	var c := Color(str(ic[1]))
+	var tex := _icon_texture(kind)
+	if tex != null:
+		var sh := r
+		sh.position += Vector2(1.5, 2.0)
+		ci.draw_texture_rect(tex, sh, false, Color(0, 0, 0, 0.75))
+		ci.draw_texture_rect(tex, r, false, c.lerp(Color.WHITE, 0.15))
+		return
+	var dark := c.darkened(0.45)
+	var o := r.position
+	var w := r.size.x
+	var h := r.size.y
+	var P := func(x: float, y: float) -> Vector2: return o + Vector2(x * w, y * h)
+	match kind:
+		"sword":
+			ci.draw_line(P.call(0.2, 0.8), P.call(0.85, 0.15), c, w * 0.13)
+			ci.draw_line(P.call(0.18, 0.55), P.call(0.45, 0.82), Color("#d4ad52"), w * 0.1)
+			ci.draw_line(P.call(0.08, 0.92), P.call(0.25, 0.75), Color("#5e3e26"), w * 0.1)
+		"axe":
+			ci.draw_line(P.call(0.2, 0.9), P.call(0.7, 0.15), Color("#6a4a2a"), w * 0.1)
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.55, 0.12), P.call(0.95, 0.2), P.call(0.9, 0.55), P.call(0.6, 0.38)]), c)
+		"dagger":
+			ci.draw_line(P.call(0.3, 0.7), P.call(0.8, 0.2), c, w * 0.11)
+			ci.draw_line(P.call(0.22, 0.55), P.call(0.45, 0.78), Color("#d4ad52"), w * 0.08)
+			ci.draw_line(P.call(0.15, 0.85), P.call(0.32, 0.68), Color("#5e3e26"), w * 0.09)
+		"mace", "hammer":
+			ci.draw_line(P.call(0.2, 0.9), P.call(0.62, 0.35), Color("#6a4a2a"), w * 0.1)
+			if kind == "hammer":
+				ci.draw_colored_polygon(PackedVector2Array([P.call(0.45, 0.25), P.call(0.7, 0.05), P.call(0.95, 0.3), P.call(0.7, 0.5)]), c)
+			else:
+				ci.draw_circle(P.call(0.7, 0.27), w * 0.2, c)
+		"staff":
+			ci.draw_line(P.call(0.15, 0.95), P.call(0.78, 0.2), Color("#6a4a2a"), w * 0.09)
+			ci.draw_circle(P.call(0.8, 0.17), w * 0.13, c)
+		"spear":
+			ci.draw_line(P.call(0.1, 0.95), P.call(0.75, 0.25), Color("#6a4a2a"), w * 0.08)
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.68, 0.22), P.call(0.95, 0.05), P.call(0.8, 0.33)]), c)
+		"bow":
+			ci.draw_arc(P.call(0.35, 0.5), w * 0.42, -1.2, 1.2, 14, c, w * 0.08)
+			ci.draw_line(P.call(0.49, 0.1), P.call(0.49, 0.9), Color("#e8e0d0"), 1.5)
+		"shield":
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.15, 0.12), P.call(0.85, 0.12), P.call(0.85, 0.5), P.call(0.5, 0.92), P.call(0.15, 0.5)]), c)
+			ci.draw_polyline(PackedVector2Array([P.call(0.15, 0.12), P.call(0.85, 0.12), P.call(0.85, 0.5), P.call(0.5, 0.92), P.call(0.15, 0.5), P.call(0.15, 0.12)]), Color("#d4ad52"), 2.0)
+		"chest":
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.1, 0.2), P.call(0.35, 0.1), P.call(0.65, 0.1), P.call(0.9, 0.2), P.call(0.8, 0.45), P.call(0.72, 0.4), P.call(0.72, 0.9), P.call(0.28, 0.9), P.call(0.28, 0.4), P.call(0.2, 0.45)]), c)
+			ci.draw_line(P.call(0.28, 0.62), P.call(0.72, 0.62), dark, 3.0)
+		"legs":
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.25, 0.1), P.call(0.75, 0.1), P.call(0.8, 0.9), P.call(0.56, 0.9), P.call(0.5, 0.4), P.call(0.44, 0.9), P.call(0.2, 0.9)]), c)
+		"boots":
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.3, 0.1), P.call(0.6, 0.1), P.call(0.6, 0.6), P.call(0.92, 0.72), P.call(0.92, 0.9), P.call(0.3, 0.9)]), c)
+			ci.draw_line(P.call(0.3, 0.3), P.call(0.6, 0.3), dark, 3.0)
+		"hands":
+			ci.draw_circle(P.call(0.5, 0.42), w * 0.28, c)
+			ci.draw_rect(Rect2(P.call(0.32, 0.6), Vector2(w * 0.36, h * 0.3)), dark)
+		"head":
+			ci.draw_circle(P.call(0.5, 0.55), w * 0.36, c)
+			ci.draw_rect(Rect2(P.call(0.12, 0.55), Vector2(w * 0.76, h * 0.4)), Color("#17110b"))
+			ci.draw_rect(Rect2(P.call(0.12, 0.5), Vector2(w * 0.76, h * 0.1)), dark)
+		"potion":
+			ci.draw_circle(P.call(0.5, 0.62), w * 0.3, c)
+			ci.draw_rect(Rect2(P.call(0.4, 0.12), Vector2(w * 0.2, h * 0.24)), Color("#c8d8e0"))
+			ci.draw_rect(Rect2(P.call(0.36, 0.06), Vector2(w * 0.28, h * 0.08)), Color("#8a6a42"))
+			ci.draw_circle(P.call(0.4, 0.55), w * 0.07, Color(1, 1, 1, 0.5))
+		"fang":
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.3, 0.1), P.call(0.7, 0.1), P.call(0.55, 0.9)]), c)
+		_:
+			ci.draw_colored_polygon(PackedVector2Array([P.call(0.1, 0.3), P.call(0.3, 0.15), P.call(0.55, 0.22), P.call(0.85, 0.12), P.call(0.9, 0.6), P.call(0.7, 0.88), P.call(0.35, 0.8), P.call(0.12, 0.7)]), c)
+			ci.draw_line(P.call(0.3, 0.4), P.call(0.6, 0.55), dark, 2.0)

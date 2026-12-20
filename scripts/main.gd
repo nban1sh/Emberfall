@@ -1,0 +1,2054 @@
+extends Node3D
+## Emberfall: main game loop. Builds the zone from data files, runs the
+## player, villagers, guards, deer and birds, the camera and saving.
+
+const WorldData = preload("res://scripts/world_data.gd")
+const WorldBuilder = preload("res://scripts/world_builder.gd")
+const Models = preload("res://scripts/models.gd")
+const DayNight = preload("res://scripts/day_night.gd")
+const Graphics = preload("res://scripts/graphics.gd")
+const Hud = preload("res://scripts/hud.gd")
+const Combat = preload("res://scripts/combat.gd")
+const Quests = preload("res://scripts/quests.gd")
+const Items = preload("res://scripts/items.gd")
+const InvUI = preload("res://scripts/inventory_ui.gd")
+const Party = preload("res://scripts/party.gd")
+const ArtAssets = preload("res://scripts/art_assets.gd")
+const Audio = preload("res://scripts/audio.gd")
+
+const SAVE_PATH := "user://emberfall_save.json"
+const SETTINGS_PATH := "user://emberfall_settings.json"
+const TALK_RANGE := 4.5
+const PLAYER_R := 0.35
+
+
+class Ent:
+	var kind := ""
+	var name := ""
+	var title := ""
+	var x := 0.0
+	var z := 0.0
+	var y := 0.0
+	var face := 0.0
+	var phase := 0.0
+	var moving := false
+	var speed := 2.0
+	var vy := 0.0
+	var air := false
+	var m: Dictionary = {}
+	var lines: Array = []
+	var li := 0
+	var hx := 0.0
+	var hz := 0.0
+	var home_face := 0.0
+	var route: Array = []
+	var ri := 0
+	var patrol := false
+	var say_t := 0.0
+	var npc_id := ""
+	var mark: Label3D = null
+	var bubble: Label3D = null
+	var label: Label3D = null
+	var wander_t := 0.0
+	var tx := 0.0
+	var tz := 0.0
+	var has_target := false
+	var stuck := 0.0
+	var steer := 1.0
+	var best_d := INF
+	var goal := Vector2(INF, INF)
+	var fleeing := false
+	var cur_speed := 0.0
+	var graze := 0.0
+	# combat
+	var lv := 1
+	var xp := 0
+	var kills := 0
+	var hp := 1.0
+	var max_hp := 1.0
+	var rage := 0.0
+	var power := 0.0
+	var armor := 0.0
+	var wdmg := 0.0
+	var dmg := 0.0
+	var swing_time := 2.0
+	var swing := 0.0
+	var gcd := 0.0
+	var atk_t := 0.0
+	var cds: Dictionary = {}
+	var buffs: Array = []
+	var dead := false
+	var target = null
+	var auto = null
+	var charging = null
+	var combat_t := -99.0
+	var threat: Dictionary = {}
+	var mob_type := ""
+	var neutral := false
+	var rare := false
+	var r := 0.5
+	var evading := false
+	var respawn_at := 0.0
+	var scan := 0.0
+	var chase_stuck := 0.0
+	var spawn: Array = []
+	var cast = null
+	var tag := ""
+	# simulated adventurers
+	var adv_id := ""
+	var cls_id := ""
+	var role := ""
+	var in_party := false
+	var act_cd := 0.0
+	var say_cd := 0.0
+	var foe = null
+	var reach := 2.4
+	var ex: Dictionary = {}       # boss phases, summoned adds
+
+
+var game: Dictionary = {}
+var npcd: Dictionary = {}
+var wd
+var wb
+var crypt          # crypt.gd, the Barrow's runtime
+var models
+var sky
+var gfx
+var hud
+var combat
+var qs
+var quests: Dictionary = {}
+var items
+var inv_ui
+var party
+var art_assets
+var p_class := "warrior"
+var pending_loot = null
+var approach = null
+var cam_d := 11.0
+var world_root: Node3D
+var cam: Camera3D
+var marker: MeshInstance3D
+var marker_t := 0.0
+
+var P: Ent = null
+var ents: Array = []
+var birds: Array = []
+var disc: Dictionary = {}
+var started := false
+var preview: Dictionary = {}
+var p_skin := ""
+var p_hair := ""
+
+var time_of_day := 0.35
+var day_len := 1200.0
+var yaw := 0.0
+var pitch := 0.42
+var dist := 11.0
+var walking := false
+var ui_scale := 1.0
+
+var click_target := false
+var ctx := 0.0
+var ctz := 0.0
+var pending_talk: Ent = null
+
+var press_pos := Vector2.ZERO
+var press_btn := 0
+var dragging := false
+
+var t_disc := 0.0
+var t_zone := 0.0
+var t_fps := 0.0
+var t_mini := 0.0
+var t_save := 0.0
+var t_anim := 0.0
+var door_cd := 0.0
+var audio
+var step_t := 0.0
+var rng := RandomNumberGenerator.new()
+
+
+# ---------------- setup ----------------
+func _ready() -> void:
+	rng.seed = 7
+	get_tree().set_auto_accept_quit(false)
+	game = WorldData.load_json("res://data/game.json")
+	npcd = WorldData.load_json("res://data/npcs.json")
+	day_len = float(game.get("day_length_seconds", 1200.0))
+	time_of_day = float(game.get("start_time_of_day", 0.35))
+
+	wd = WorldData.new()
+	wd.load_crypt("res://data/barrow.json")
+	wd.load_zone("res://data/thornwatch_woods.json")
+	combat = Combat.new()
+	combat.load_data(wd)
+	qs = Quests.new()
+	qs.load_data(wd)
+	items = Items.new()
+	items.load_data()
+	party = Party.new()
+	party.load_data()
+	world_root = Node3D.new()
+	world_root.name = "World"
+	add_child(world_root)
+	art_assets = ArtAssets.new()
+	art_assets.load_all()
+	audio = Audio.new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.load_all()
+	art_assets.report.append("Sounds: %d files for %d events" % [audio.loaded, audio.events.size()])
+	wb = WorldBuilder.new()
+	wb.assets = art_assets
+	wb.build(wd, world_root)
+	_index_canopies()
+	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
+	if ff:
+		var fj = JSON.parse_string(ff.get_as_text())
+		if fj is Dictionary:
+			feel = fj
+	if FileAccess.file_exists("res://data/lighting.json"):
+		var lj = JSON.parse_string(FileAccess.get_file_as_string("res://data/lighting.json"))
+		if lj is Dictionary:
+			lighting = lj
+	models = Models.new()
+	models.art = art_assets
+	for line in art_assets.report:
+		print("[art] ", line)
+
+	sky = DayNight.new()
+	sky.setup(self)
+	cam = Camera3D.new()
+	cam.fov = 55.0
+	cam.near = 0.1
+	add_child(cam)
+	cam.current = true
+	_make_marker()
+
+	gfx = Graphics.new()
+	gfx.load_presets("res://data/graphics_presets.json")
+	_load_settings()
+
+	_spawn_life()
+
+	hud = Hud.new()
+	add_child(hud)
+	_apply_ui_scale()
+	hud.setup(self, wd, game)
+	combat.setup(self)
+	combat.spawn_all()
+	qs.setup(self)
+	hud.setup_quests(qs)
+	items.setup(self)
+	inv_ui = InvUI.new()
+	inv_ui.setup(hud, items)
+	party.setup(self)
+	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
+	crypt = preload("res://scripts/crypt.gd").new()
+	crypt.name = "Crypt"
+	add_child(crypt)
+	crypt.setup(self)
+	apply_gfx()
+	sky.update(time_of_day, 0.0, true)
+
+	var sv := _read_save()
+	p_class = str(sv.get("class", "warrior"))
+	hud.set_title_class(p_class)
+	var skins: Array = game.get("skins", ["#f1c9a5"])
+	var hairs: Array = game.get("hairs", ["#2a1d14"])
+	preview_look(str(sv.get("skin", skins[0])), str(sv.get("hair", hairs[0])))
+	hud.show_title(not sv.is_empty(), str(sv.get("name", "")))
+
+
+func _make_marker() -> void:
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.32
+	tm.outer_radius = 0.46
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("#ffe36b")
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.material = m
+	marker = MeshInstance3D.new()
+	marker.mesh = tm
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.visible = false
+	add_child(marker)
+
+
+func _tag(text: String, y: float, col: Color, size: int) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = size
+	l.outline_size = 8
+	l.modulate = col
+	l.outline_modulate = Color(0, 0, 0, 0.85)
+	l.pixel_size = 0.006
+	l.position = Vector3(0, y, 0)
+	l.fixed_size = false
+	return l
+
+
+func new_ent() -> Ent:
+	return Ent.new()
+
+
+func _add_ent(e: Ent) -> void:
+	var root: Node3D = e.m["root"]
+	world_root.add_child(root)
+	e.y = wd.floor_y(e.x, e.z)
+	root.position = Vector3(e.x, e.y, e.z)
+	root.rotation.y = e.face
+	ents.append(e)
+
+
+func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: float, z: float) -> Ent:
+	var e := Ent.new()
+	e.kind = "npc"
+	e.name = nm
+	e.title = title
+	e.lines = lines
+	e.x = x
+	e.z = z
+	e.hx = x
+	e.hz = z
+	e.li = rng.randi_range(0, 9)
+	var lk := look.duplicate()
+	lk["variant"] = absi(hash(nm))
+	lk["name"] = nm
+	if not lk.has("role"):
+		lk["role"] = "guard" if (lk.get("helm", false) or str(lk.get("weapon", "")) in ["spear", "sword"]) else "villager"
+	if not lk.has("female"):
+		lk["female"] = bool(lk.get("long", false))
+	e.m = models.make_human(lk)
+	var root: Node3D = e.m["root"]
+	e.label = _tag(nm + "\n<" + title + ">", 2.35, Color("#ffe36b"), 40)
+	root.add_child(e.label)
+	e.bubble = _tag("", 2.95, Color.WHITE, 36)
+	e.bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	e.bubble.width = 420.0
+	e.bubble.visible = false
+	root.add_child(e.bubble)
+	e.mark = _tag("!", 2.95, Color("#ffd23a"), 110)
+	e.mark.visible = false
+	root.add_child(e.mark)
+	return e
+
+
+func _spawn_life() -> void:
+	var well: Array = wd.d["courtyard"]["well"]
+	var wp: Vector3 = wd.tw(float(well[0]), float(well[1]))
+	var gate_y: float = float(wd.G1)
+	for n in npcd.get("npcs", []):
+		var p: Vector3 = wd.tw(float(n["x"]), float(n["y"]))
+		var e := _make_npc(str(n["name"]), str(n["title"]), n["look"], n["lines"], p.x, p.z)
+		e.npc_id = str(n.get("id", ""))
+		if n.has("services"):
+			e.set_meta("services", n["services"])
+		if n.has("face"):
+			e.home_face = deg_to_rad(float(n["face"]))
+		elif float(n["y"]) > gate_y:
+			e.home_face = 0.0          # gate guards look out, south
+		else:
+			e.home_face = atan2(wp.x - p.x, wp.z - p.z)
+		e.face = e.home_face
+		_add_ent(e)
+
+	var gskins: Array = npcd.get("guard_skins", ["#d5a074"])
+	var glook: Dictionary = npcd.get("guard_look", {})
+	var gi := 0
+	for pt in npcd.get("patrols", []):
+		var look: Dictionary
+		if pt.has("look"):
+			look = (pt["look"] as Dictionary).duplicate()
+		else:
+			look = glook.duplicate()
+			look["skin"] = gskins[gi % gskins.size()]
+			gi += 1
+		var route: Array = []
+		for r in pt["route"]:
+			route.append(wd.tw(float(r[0]), float(r[1])))
+		var start: Vector3 = route[0]
+		var e := _make_npc(str(pt["name"]), str(pt["title"]), look, pt.get("lines", npcd.get("guard_lines", [])), start.x, start.z)
+		e.npc_id = str(pt.get("id", ""))
+		if pt.has("services"):
+			e.set_meta("services", pt["services"])
+		e.patrol = true
+		e.route = route
+		e.ri = 1
+		e.speed = float(pt.get("speed", 2.6))
+		_add_ent(e)
+
+	var deer_cols := ["#9a6a42", "#8a5a36", "#a8784c"]
+	for h in wd.d.get("deer_herds", []):
+		var c: Vector3 = wd.tw(float(h[0]), float(h[1]))
+		var count := rng.randi_range(2, 4)
+		for i in count:
+			var e := Ent.new()
+			e.kind = "deer"
+			e.name = "Deer"
+			var placed := false
+			for _tries in 20:
+				var ox := rng.randf_range(-5.0, 5.0)
+				var oz := rng.randf_range(-5.0, 5.0)
+				if wd.walkable(c.x + ox, c.z + oz, 0.4):
+					e.x = c.x + ox
+					e.z = c.z + oz
+					placed = true
+					break
+			if not placed:
+				continue
+			e.hx = c.x
+			e.hz = c.z
+			e.face = rng.randf() * TAU
+			e.wander_t = rng.randf_range(1.0, 8.0)
+			var stag := i == 0
+			e.m = models.make_deer({"color": deer_cols[rng.randi() % 3], "stag": stag, "scale": 1.08 if stag else rng.randf_range(0.85, 0.98)})
+			_add_ent(e)
+
+	_spawn_farm_animals()
+
+	var nb := int(wd.d.get("birds", 5))
+	for i in nb:
+		var b: Dictionary = models.make_bird()
+		var root: Node3D = b["root"]
+		world_root.add_child(root)
+		var bc: Vector3 = wd.tw(rng.randf_range(20.0, 130.0), rng.randf_range(20.0, 130.0))
+		b["cx"] = bc.x
+		b["cz"] = bc.z
+		b["r"] = rng.randf_range(10.0, 22.0)
+		b["h"] = rng.randf_range(16.0, 24.0)
+		b["a"] = rng.randf() * TAU
+		b["sp"] = rng.randf_range(0.25, 0.4) * (1.0 if rng.randf() < 0.5 else -1.0)
+		birds.append(b)
+
+
+# ---------------- title screen and character ----------------
+func preview_look(skin: String, hair: String) -> void:
+	p_skin = skin
+	p_hair = hair
+	if not started:
+		items.reset_new(hud.sel_class)
+	if not preview.is_empty():
+		var old: Node3D = preview["root"]
+		old.queue_free()
+	preview = models.make_human(_player_look())
+	var root: Node3D = preview["root"]
+	world_root.add_child(root)
+	var sp: Array = wd.d["spawn"]
+	var p: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
+	root.position = p
+	root.rotation.y = 0.0
+
+
+func _player_look() -> Dictionary:
+	var look: Dictionary = game.get("player_look", {}).duplicate()
+	look["skin"] = p_skin
+	look["hair"] = p_hair
+	look["role"] = p_class
+	# What the character wears shows on the model.
+	if items.equip.is_empty() and P == null:
+		return look
+	for slot in items.equip:
+		var d: Dictionary = items.item(str(items.equip[slot]))
+		var ic: Array = d.get("icon", ["", "#888888"])
+		match str(slot):
+			"chest":
+				look["cloth"] = str(ic[1])
+			"legs":
+				look["legs"] = str(ic[1])
+			"offhand":
+				look["shield"] = true
+				look["shield_color"] = str(ic[1])
+			"mainhand":
+				var wk := str(ic[0])
+				look["weapon"] = wk if wk in ["axe", "sword", "staff", "bow", "dagger", "mace", "hammer", "spear"] else "sword"
+		var lk = d.get("look", {})
+		if lk is Dictionary:
+			# Armour pieces add up across slots: chest, legs, boots, gloves, helmet, cape.
+			if lk.has("parts"):
+				var pa: Dictionary = look.get("parts", {}).duplicate()
+				pa.merge(lk["parts"], true)
+				lk = lk.duplicate()
+				lk["parts"] = pa
+			look.merge(lk, true)
+	if not items.equip.has("offhand"):
+		look["shield"] = false
+	if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
+		look["pack"] = false
+	if not items.equip.has("mainhand"):
+		look["weapon"] = ""
+	# Moves that fit the weapon in hand: a ranger or arcanist holding a sword, axe or mace swings it
+	# with the sword-and-shield moves (their bow or spell moves let the blade hang loose), and anyone
+	# holding a bow or staff uses those moves.
+	var wk2 := str(look.get("weapon", ""))
+	if wk2 in ["sword", "axe", "mace", "hammer", "dagger", "spear"] and p_class in ["ranger", "arcanist"]:
+		look["_set"] = "sword"
+	elif wk2 == "bow" and p_class != "ranger":
+		look["_set"] = "bow"
+	elif wk2 == "staff" and p_class not in ["arcanist", "cleric"]:
+		look["_set"] = "magic"
+	return look
+
+
+func refresh_gear_look() -> void:
+	if P == null:
+		return
+	var old: Node3D = P.m["root"]
+	var xf := old.transform
+	P.m = models.make_human(_player_look())
+	var root: Node3D = P.m["root"]
+	world_root.add_child(root)
+	root.transform = xf
+	old.queue_free()
+
+
+func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
+	if not preview.is_empty():
+		var old: Node3D = preview["root"]
+		old.queue_free()
+		preview = {}
+	P = Ent.new()
+	P.kind = "player"
+	P.name = nm
+	P.m = models.make_human(_player_look())
+	var sp: Array = wd.d["spawn"]
+	var p: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
+	P.x = p.x
+	P.z = p.z
+	P.face = PI
+	combat.init_player(P, lv, xp)
+	_add_ent(P)
+
+
+func start_new(nm: String, skin: String, hair: String) -> void:
+	p_skin = skin
+	p_hair = hair
+	var clean := nm.strip_edges()
+	if clean == "":
+		clean = str(game.get("default_name", "Aldric"))
+	disc = {}
+	quests = {}
+	time_of_day = float(game.get("start_time_of_day", 0.35))
+	p_class = hud.sel_class
+	combat.set_class(p_class)
+	items.reset_new(p_class)
+	_create_player(clean)
+	party.from_save([])
+	yaw = 0.0
+	_begin()
+	hud.banner(str(game.get("title", "Emberfall")), "Fort Aldmere, Thornwatch Woods")
+	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
+	hud.chat("sys", "Press H for controls.")
+	_save()
+
+
+func continue_game() -> void:
+	var sv := _read_save()
+	if sv.is_empty():
+		return
+	p_skin = str(sv.get("skin", p_skin))
+	p_hair = str(sv.get("hair", p_hair))
+	p_class = str(sv.get("class", "warrior"))
+	combat.set_class(p_class)
+	items.from_save(sv.get("items", null))
+	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
+	var px := float(sv.get("x", P.x))
+	var pz := float(sv.get("z", P.z))
+	# A save made inside a wall or building is moved to the nearest open ground.
+	var fs: Vector2 = wd.free_spot(px, pz, PLAYER_R)
+	if wd.walkable(fs.x, fs.y, PLAYER_R):
+		P.x = fs.x
+		P.z = fs.y
+	P.face = float(sv.get("face", PI))
+	yaw = P.face - PI
+	time_of_day = float(sv.get("time", time_of_day))
+	walking = bool(sv.get("walking", false))
+	quests = {}
+	var sq = sv.get("quests", {})
+	if sq is Dictionary:
+		for qid in sq:
+			var st = sq[qid]
+			if st is Dictionary and qs.by_id.has(str(qid)):
+				var pr: Array = []
+				for v in st.get("p", []):
+					pr.append(int(v))
+				quests[str(qid)] = {"s": str(st.get("s", "a")), "p": pr}
+	disc = {}
+	for id in sv.get("disc", []):
+		disc[str(id)] = true
+	_begin()
+	party.from_save(sv.get("party", []))
+	hud.chat("sys", "Welcome back, " + P.name + ".")
+
+
+func _begin() -> void:
+	started = true
+	get_viewport().gui_release_focus()
+	hud.hide_title()
+	hud.show_game(P.name)
+	hud.set_level(P.lv, combat.class_name_text())
+	hud.set_walk_label(walking)
+	for l in wd.landmarks:
+		if l["id"] == "fort" and not disc.has("fort"):
+			_discover(l, true)
+	hud.set_found(disc.size(), wd.landmarks.size())
+	hud.refresh_map()
+	qs.refresh_marks()
+	hud.refresh_quests()
+	inv_ui.refresh()
+	sky.update(time_of_day, 0.0, true)
+
+
+func delete_character() -> void:
+	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	get_tree().reload_current_scene()
+
+
+func toggle_walk() -> void:
+	walking = not walking
+	hud.set_walk_label(walking)
+
+
+const UI_SCALES := [0.75, 0.85, 1.0, 1.15]
+
+
+## Interface size: the whole HUD scales with the window, and this setting scales it further.
+func cycle_ui_scale() -> void:
+	var i := UI_SCALES.find(ui_scale)
+	ui_scale = UI_SCALES[(i + 1) % UI_SCALES.size()]
+	_apply_ui_scale()
+	_save_settings()
+
+
+func _apply_ui_scale() -> void:
+	get_window().content_scale_factor = ui_scale
+	if hud != null and hud.ui_btn != null:
+		hud.ui_btn.text = "UI %d%%" % roundi(ui_scale * 100.0)
+
+
+func cycle_gfx() -> void:
+	gfx.cycle()
+	apply_gfx()
+	_save_settings()
+	hud.chat("sys", "Graphics: " + str(gfx.current))
+
+
+func apply_gfx() -> void:
+	gfx.apply(get_viewport(), sky.env, sky.sun, cam, wb.veg_nodes)
+	hud.set_gfx_label(str(gfx.current))
+
+
+# ---------------- main loop ----------------
+func _process(delta: float) -> void:
+	var dt := minf(delta, 0.1)
+	time_of_day = fmod(time_of_day + dt / day_len, 1.0)
+	sky.update(time_of_day, dt, false)
+	_animate_props(dt)
+	if started:
+		_declutter_labels()
+
+	if audio != null:
+		audio.set_music(_music_place())
+		audio.set_ambience(_music_place(), sky.night if sky != null else 0.0)
+	if not started:
+		_title_camera(dt)
+		return
+
+	_update_player(dt)
+	_crypt_doors(dt)
+	sky.under = move_toward(sky.under, 1.0 if wd.in_crypt(P.x, P.z) else 0.0, dt * 3.0)
+	combat.tick(dt)
+	party.tick(dt)
+	qs.tick(dt)
+	items.tick(dt)
+	for e in ents:
+		if e != P and e.kind != "adv":
+			_update_ent(e, dt)
+	_update_camera()
+	_update_marker(dt)
+
+	t_disc += dt
+	if t_disc > 0.2:
+		t_disc = 0.0
+		_check_discovery()
+	t_zone += dt
+	if t_zone > 0.25:
+		t_zone = 0.0
+		hud.set_zone(wd.zone_at(P.x / wd.C, P.z / wd.C))
+		var mins := int(time_of_day * 1440.0)
+		hud.set_clock("%02d:%02d" % [mins / 60, mins % 60])
+	t_fps += dt
+	if t_fps > 0.5:
+		t_fps = 0.0
+		hud.set_fps(int(Engine.get_frames_per_second()))
+	t_mini += dt
+	if t_mini > 0.1:
+		t_mini = 0.0
+		hud.refresh_minimap()
+	t_save += dt
+	if t_save > 10.0:
+		t_save = 0.0
+		_save()
+	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_end_drag()
+
+
+## Flame brightness near 1.0: two quick wobbles, a slow breath, and now and then a short dip as if
+## a draught caught it. Each light gets its own timing from where it stands.
+func _flame(p: Vector3, fk: float, gust: float) -> float:
+	var ph := p.x * 1.7 + p.z * 2.3
+	var w := sin(t_anim * 8.3 + ph) * 0.5 + sin(t_anim * 13.7 + ph * 1.9) * 0.3 + sin(t_anim * 2.1 + ph * 0.7) * 0.2
+	var g := maxf(0.0, sin(t_anim * 0.9 + ph * 3.1) * sin(t_anim * 1.7 + ph)) 
+	g = pow(g, 6.0) * gust
+	return 1.0 + w * fk - g
+
+
+var _tsh_t := 0.0
+var _tsh_on: Array = []
+
+## The few torches nearest the player cast shadows (data/lighting.json torch.shadows_nearest), so
+## walls, pillars and people throw shapes in torchlight without every torch costing a shadow.
+## Off on the Low preset.
+func _torch_shadows(dt: float) -> void:
+	_tsh_t -= dt
+	if _tsh_t > 0.0 or P == null:
+		return
+	_tsh_t = 0.5
+	var want := int(lighting.get("torch", {}).get("shadows_nearest", 4))
+	if gfx != null and str(gfx.current) == "Low":
+		want = 0
+	var pp := Vector3(P.x, P.y, P.z)
+	var all: Array = []
+	for l in wb.torch_lights + wb.crypt_lights:
+		if is_instance_valid(l) and (l as OmniLight3D).is_inside_tree() and (l as OmniLight3D).is_visible_in_tree():
+			var d := (l as OmniLight3D).global_position.distance_squared_to(pp)
+			if d < 900.0:
+				all.append([d, l])
+	all.sort_custom(func(a, b): return a[0] < b[0])
+	var keep: Array = []
+	for i in mini(want, all.size()):
+		keep.append(all[i][1])
+	for l in _tsh_on:
+		if is_instance_valid(l) and not keep.has(l):
+			(l as OmniLight3D).shadow_enabled = false
+	for l in keep:
+		var ol: OmniLight3D = l
+		ol.shadow_enabled = true
+		ol.shadow_bias = 0.08
+		ol.shadow_blur = 1.5
+	_tsh_on = keep
+
+
+var lighting: Dictionary = {}   # data/lighting.json (update 11)
+
+## The crypt mood for a floor (data/lighting.json crypt_moods): lamp_color, ambient, ambient_energy,
+## fog_density, fog_color. crypt.gd can call this to light each part of the crypt its own way.
+func crypt_mood(level: int) -> Dictionary:
+	var moods: Dictionary = lighting.get("crypt_moods", {})
+	for k in moods:
+		var m = moods[k]
+		if m is Dictionary and m.has("floors"):
+			var fl: Array = m["floors"]
+			if level >= int(fl[0]) and level <= int(fl[1]):
+				var out: Dictionary = (m as Dictionary).duplicate()
+				out["name"] = k
+				return out
+	return {}
+
+
+func _animate_props(dt: float) -> void:
+	t_anim += dt
+	var n: float = sky.night
+	var tcfg: Dictionary = lighting.get("torch", {})
+	var t_en := float(tcfg.get("energy", 3.6))
+	var day_share := float(tcfg.get("day_share", 0.2))
+	var fk := float(tcfg.get("flicker", 0.16))
+	var gust := float(tcfg.get("gust", 0.22))
+	for l in wb.torch_lights:
+		var ol: OmniLight3D = l
+		# Torches burn all day and carry the light at night, flickering like a real flame.
+		ol.light_energy = (day_share + (1.0 - day_share) * n) * t_en * _flame(ol.position, fk, gust)
+	for l in wb.crypt_lights:
+		var cl: OmniLight3D = l
+		if not cl.has_meta("base_energy"):
+			cl.set_meta("base_energy", 2.4)
+		cl.light_energy = float(cl.get_meta("base_energy")) * _flame(cl.position, fk, gust)
+	for i in wb.flames.size():
+		var f: Node3D = wb.flames[i]
+		if not is_instance_valid(f):
+			continue
+		var fp: Vector3 = f.position
+		var s := 0.85 + 0.3 * _flame(fp, fk * 1.5, gust)
+		f.scale = Vector3(1.0 + (s - 1.0) * 0.3, s, 1.0 + (s - 1.0) * 0.3)
+	_torch_shadows(dt)
+	for w in wb.mills:
+		var wheel: Node3D = w
+		wheel.rotation.x += dt * 0.6
+	for g in wb.glows:
+		var gm: Node3D = g
+		gm.rotation.y += dt * 0.8
+	for i in wb.flags.size():
+		var fl: Node3D = wb.flags[i]
+		fl.rotation.y = sin(t_anim * 1.3 + i) * 0.18
+	for b in birds:
+		var a: float = b["a"] + float(b["sp"]) * dt
+		b["a"] = a
+		var root: Node3D = b["root"]
+		var bx: float = float(b["cx"]) + cos(a) * float(b["r"])
+		var bz: float = float(b["cz"]) + sin(a) * float(b["r"])
+		root.position = Vector3(bx, wd.ground_y(bx, bz) + float(b["h"]), bz)
+		var dirx := -sin(a) * signf(float(b["sp"]))
+		var dirz := cos(a) * signf(float(b["sp"]))
+		root.rotation.y = atan2(dirx, dirz)
+		var flap := sin(t_anim * 10.0 + float(b["r"])) * 0.5
+		var wl: Node3D = b["wl"]
+		var wr: Node3D = b["wr"]
+		wl.rotation.z = flap
+		wr.rotation.z = -flap
+
+
+func _title_camera(dt: float) -> void:
+	yaw += dt * 0.08
+	if preview.is_empty():
+		return
+	var root: Node3D = preview["root"]
+	var target := root.position + Vector3(0, 1.2, 0)
+	var off := Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
+	cam.position = target + off
+	cam.look_at(target, Vector3.UP)
+	models.animate(preview, t_anim * 2.0, false, 1.0, dt)
+	# Townsfolk behind the title panel play their idle too, rather than standing in their bind pose.
+	for e in ents:
+		if e.kind == "npc" and absf(e.x - root.position.x) < 40.0 and absf(e.z - root.position.z) < 40.0:
+			_place(e, dt, 0.0)
+
+
+# ---------------- player ----------------
+func _update_player(dt: float) -> void:
+	var root: Node3D = P.m["root"]
+	if P.dead:
+		P.moving = false
+		P.y = wd.floor_y(P.x, P.z) + 0.25
+		_place(P, dt, 0.0)
+		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
+		return
+	root.rotation.x = 0.0
+	if P.charging != null or combat.stunned(P):
+		P.y = wd.floor_y(P.x, P.z)
+		_place(P, dt, 1.0 if P.moving else 0.0)
+		P.moving = false
+		return
+	var fwd := 0.0
+	var side := 0.0
+	var typing := get_viewport().gui_get_focus_owner() is LineEdit
+	if not typing:
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			fwd += 1.0
+			autorun = false
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			fwd -= 1.0
+			autorun = false
+		if autorun and fwd == 0.0:
+			fwd = 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			side -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			side += 1.0
+		if Input.is_key_pressed(KEY_Q):
+			yaw += 1.8 * dt
+		if Input.is_key_pressed(KEY_E):
+			yaw -= 1.8 * dt
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		fwd = 1.0
+
+	var dir := Vector2.ZERO
+	if fwd != 0.0 or side != 0.0:
+		var f := Vector2(-sin(yaw), -cos(yaw))
+		var r := Vector2(cos(yaw), -sin(yaw))
+		dir = (f * fwd + r * side).normalized()
+		click_target = false
+		pending_talk = null
+		pending_loot = null
+		approach = null
+	elif approach != null:
+		if approach.dead:
+			approach = null
+		else:
+			var adx: float = approach.x - P.x
+			var adz: float = approach.z - P.z
+			var ad := sqrt(adx * adx + adz * adz)
+			if ad <= combat.approach_stop(approach):
+				approach = null
+				P.face = atan2(adx, adz)
+			else:
+				dir = Vector2(adx / ad, adz / ad)
+	elif click_target:
+		var dx := ctx - P.x
+		var dz := ctz - P.z
+		var dd := sqrt(dx * dx + dz * dz)
+		if pending_talk != null and Vector2(pending_talk.x - P.x, pending_talk.z - P.z).length() < 3.2:
+			_talk(pending_talk)
+			pending_talk = null
+			click_target = false
+		elif pending_loot != null and items.corpses.has(pending_loot) and Vector2(pending_loot["e"].x - P.x, pending_loot["e"].z - P.z).length() < 3.0:
+			items.open_loot(pending_loot)
+			pending_loot = null
+			click_target = false
+		elif dd < 0.3:
+			click_target = false
+		else:
+			dir = Vector2(dx / dd, dz / dd)
+
+	var slow := walking != Input.is_key_pressed(KEY_SHIFT)
+	P.moving = false
+	# Keyboard moves keep the character facing ahead: S backpedals, A and D strafe.
+	var mv := "fwd"
+	var cam_face := atan2(-sin(yaw), -cos(yaw))
+	if dir != Vector2.ZERO and (fwd != 0.0 or side != 0.0):
+		if fwd < 0.0:
+			mv = "back"
+		elif fwd == 0.0:
+			mv = "right" if side > 0.0 else "left"
+	P.m["move"] = mv
+	if dir != Vector2.ZERO:
+		var spd: float = float(game.get("walk_speed", 3.0)) if slow else float(game.get("run_speed", 7.5))
+		if mv == "back":
+			spd = minf(spd, float(game.get("backpedal_speed", 4.0)))
+		if wd.tile_at(P.x, P.z) == WorldData.WA:
+			spd *= 0.55
+		var want := atan2(dir.x, dir.y)
+		if mv == "back":
+			want = cam_face - side * 0.5
+		elif mv != "fwd":
+			# With sideways clips the body stays square to the camera; without them it
+			# turns part of the way, like a sidestep, so the run clip reads naturally.
+			want = cam_face if models.has_strafe(P.m) else cam_face + (-0.75 if side > 0.0 else 0.75)
+		if not (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and dragging) or mv != "fwd":
+			P.face = lerp_angle(P.face, want, minf(1.0, dt * 12.0))
+		if _move_by(P, dir.x * spd * dt, dir.y * spd * dt, PLAYER_R):
+			P.moving = true
+			P.cur_speed = spd
+		elif click_target:
+			click_target = false
+			pending_talk = null
+
+	var gy: float = wd.floor_y(P.x, P.z)
+	if P.air:
+		P.vy -= float(game.get("gravity", 18.0)) * dt
+		P.y += P.vy * dt
+		if P.y <= gy:
+			P.y = gy
+			P.air = false
+			P.vy = 0.0
+	else:
+		P.y = gy
+	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
+	if P.moving and not P.air:
+		step_t -= dt * P.cur_speed
+		if step_t <= 0.0:
+			step_t = 2.6
+			sfx("step")
+	if P.cast != null:
+		models.cast_pose(P.m, 1.0)
+	elif P.atk_t > 0.0:
+		models.attack_pose(P.m, P.atk_t / combat.SWING_ANIM)
+	_update_trail(dt)
+
+
+## A fading ribbon behind the player's blade during fast swings (data/feel.json "swing_trail").
+func _update_trail(dt: float) -> void:
+	if not bool(feel.get("swing_trail", true)) or P.m.is_empty():
+		return
+	var root: Node3D = P.m["root"]
+	if not root.has_meta("weapon_node"):
+		return
+	var w = root.get_meta("weapon_node")
+	if not (w is Node3D) or not is_instance_valid(w):
+		return
+	var wn: Node3D = w
+	if trail_mi == null:
+		trail_mesh = ImmediateMesh.new()
+		trail_mi = MeshInstance3D.new()
+		trail_mi.mesh = trail_mesh
+		trail_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.vertex_color_use_as_albedo = true
+		trail_mi.material_override = m
+		world_root.add_child(trail_mi)
+	# The blade runs along the weapon's +Y from the grip; sample its middle and its tip.
+	var blade_len := 1.0
+	for c in wn.get_children():
+		if c is MeshInstance3D:
+			var ab: AABB = (c as MeshInstance3D).get_aabb()
+			blade_len = ((c as MeshInstance3D).transform * ab).end.y
+			break
+	var gx := wn.global_transform
+	var tip := gx * Vector3(0, blade_len, 0)
+	var base := gx * Vector3(0, blade_len * 0.45, 0)
+	trail_clock += dt
+	var now := trail_clock
+	trail_pts.append([now, base, tip])
+	var life := float(feel.get("trail_life", 0.16))
+	while not trail_pts.is_empty() and now - float(trail_pts[0][0]) > life:
+		trail_pts.pop_front()
+	trail_mesh.clear_surfaces()
+	if trail_pts.size() < 3:
+		return
+	# Only show it while the blade moves fast (a swing), not while walking.
+	var last: Vector3 = trail_pts[-1][2]
+	var prev: Vector3 = trail_pts[-2][2]
+	var dtp: float = maxf(float(trail_pts[-1][0]) - float(trail_pts[-2][0]), 0.001)
+	if last.distance_to(prev) / dtp < float(feel.get("trail_min_speed", 5.0)) and trail_mi.get_meta("on", false) == false:
+		return
+	trail_mi.set_meta("on", last.distance_to(prev) / dtp >= float(feel.get("trail_min_speed", 5.0)) * 0.5)
+	trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for p in trail_pts:
+		var a: float = clampf(1.0 - (now - float(p[0])) / life, 0.0, 1.0)
+		trail_mesh.surface_set_color(Color(1.0, 0.95, 0.85, 0.0))
+		trail_mesh.surface_add_vertex(p[1])
+		trail_mesh.surface_set_color(Color(1.0, 0.95, 0.85, 0.55 * a))
+		trail_mesh.surface_add_vertex(p[2])
+	trail_mesh.surface_end()
+
+
+func _place(e: Ent, dt: float, amount: float) -> void:
+	var root: Node3D = e.m["root"]
+	root.position = Vector3(e.x, e.y, e.z)
+	root.rotation.y = e.face
+	if e.moving:
+		e.phase += dt * (4.0 + e.cur_speed * 1.2)
+	else:
+		e.phase += dt * 2.0
+	models.animate(e.m, e.phase, e.moving, clampf(amount, 0.35, 1.0), dt)
+
+
+func _move_by(e: Ent, dx: float, dz: float, r: float) -> bool:
+	# Slides round trunks, boulders and fence ends instead of stopping dead against them.
+	var q: Vector3 = wd.slide(e.x, e.z, dx, dz, r, e.steer)
+	var moved := q.x != e.x or q.y != e.z
+	e.x = q.x
+	e.z = q.y
+	e.steer = q.z
+	return moved
+
+
+## Steps an entity toward a point, steering round walls, trees and rocks. Returns true
+## once it has arrived or given up (after about 2.5 seconds without getting closer).
+func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float) -> bool:
+	var dx := tx - e.x
+	var dz := tz - e.z
+	var dd := sqrt(dx * dx + dz * dz)
+	if dd < 0.3:
+		e.stuck = 0.0
+		return true
+	if Vector2(tx, tz).distance_to(e.goal) > 1.0:
+		e.goal = Vector2(tx, tz)
+		e.best_d = INF
+		e.stuck = 0.0
+	var step := minf(spd * dt, dd)
+	var want := atan2(dx, dz)
+	var r := 0.3
+	var moved_dir := 99.0
+	for off in [0.0, 0.6 * e.steer, -0.6 * e.steer, 1.2 * e.steer, -1.2 * e.steer, 1.75 * e.steer, -1.75 * e.steer]:
+		var a: float = want + float(off)
+		var sx := sin(a) * step
+		var sz := cos(a) * step
+		if wd.walkable(e.x + sx, e.z + sz, r):
+			e.x += sx
+			e.z += sz
+			moved_dir = a
+			if off != 0.0:
+				e.steer = signf(float(off))
+			break
+	if moved_dir == 99.0:
+		e.moving = false
+		e.steer = -e.steer
+		e.stuck += dt * 2.0
+	else:
+		e.moving = true
+		e.cur_speed = spd
+		e.face = lerp_angle(e.face, moved_dir, minf(1.0, dt * 8.0))
+		# Count time spent going round something without getting nearer.
+		var nd := Vector2(tx - e.x, tz - e.z).length()
+		if nd < e.best_d - 0.05:
+			e.best_d = nd
+			e.stuck = maxf(0.0, e.stuck - dt)
+		else:
+			e.stuck += dt
+	if e.stuck > 2.5:
+		e.stuck = 0.0
+		e.best_d = INF
+		return true
+	return false
+
+
+# ---------------- villagers, guards, deer ----------------
+func _update_ent(e: Ent, dt: float) -> void:
+	var pdx := P.x - e.x
+	var pdz := P.z - e.z
+	var pd := sqrt(pdx * pdx + pdz * pdz)
+	if e.kind == "mob":
+		_place_mob(e, dt, pd)
+		return
+	e.moving = false
+	if e.kind == "npc":
+		if e.say_t > 0.0:
+			e.say_t -= dt
+			if e.say_t <= 0.0:
+				e.bubble.visible = false
+		e.label.visible = pd < 30.0
+		if pd < 2.6 or e.say_t > 0.0:
+			if pd < 8.0:
+				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 5.0))
+		elif e.patrol:
+			var wp: Vector3 = e.route[e.ri]
+			if _move_toward(e, wp.x, wp.z, e.speed, dt):
+				e.ri = (e.ri + 1) % e.route.size()
+		elif pd < 6.0:
+			e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 4.0))
+		else:
+			e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+	elif e.kind == "deer":
+		_update_deer(e, dt, pdx, pdz, pd)
+	elif e.kind == "farm":
+		_update_farm(e, dt)
+	e.y = wd.floor_y(e.x, e.z)
+	if pd < gfx.view_distance + 20.0:
+		_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
+
+
+func _place_mob(e: Ent, dt: float, pd: float) -> void:
+	e.y = wd.floor_y(e.x, e.z) if wd.in_crypt(e.x, e.z) else maxf(wd.floor_y(e.x, e.z), WorldData.WATER_Y - 0.5)
+	if pd > gfx.view_distance + 20.0:
+		return
+	_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
+	var root: Node3D = e.m["root"]
+	if e.dead:
+		if not models.death_pose(e.m):
+			if e.m.has("fall_t"):
+				# Legs give out: speeds up as it tips, lands on its side, then settles with a small rock.
+				var ft: float = float(e.m["fall_t"]) + dt
+				e.m["fall_t"] = ft
+				var k := clampf(ft / 0.55, 0.0, 1.0)
+				var roll := 1.62 * k * k
+				if ft > 0.55:
+					var s2 := ft - 0.55
+					roll = 1.5 + 0.12 * exp(-s2 * 7.0) * cos(s2 * 22.0)
+				root.rotation.z = roll
+			else:
+				root.rotation.z = lerpf(root.rotation.z, 1.5, minf(1.0, dt * 6.0))
+	else:
+		root.rotation.z = 0.0
+		models.revive(e.m)
+		models.attack_pose(e.m, maxf(e.atk_t, 0.0) / combat.SWING_ANIM)
+		# Name only, with the level when targeted, and only close by, so packs don't stack labels.
+		var tgt: bool = P != null and P.target == e
+		e.label.visible = tgt or pd < 22.0
+		var want: String = str(e.label.get_meta("full", e.label.text)) if tgt else e.name
+		if e.label.text != want:
+			e.label.text = want
+
+
+# ---------------- the barrow door ----------------
+func _crypt_doors(dt: float) -> void:
+	if not wd.has_crypt() or P.dead:
+		return
+	door_cd -= dt
+	if door_cd > 0.0:
+		return
+	var e: Dictionary = wd.cr["entrance"]
+	if wd.in_crypt(P.x, P.z):
+		var ex: Array = e["exit_tile"]
+		var p: Vector3 = wd.ct(float(ex[0]), float(ex[1]))
+		if Vector2(P.x - p.x, P.z - p.z).length() < 1.5:
+			var o: Array = e["outside_tile"]
+			teleport(wd.tw(float(o[0]), float(o[1])), deg_to_rad(float(e.get("outside_face_deg", 0))))
+			hud.chat("sys", "You climb back up into the daylight.")
+	else:
+		var dtile: Array = e["door_tile"]
+		var p: Vector3 = wd.tw(float(dtile[0]), float(dtile[1]))
+		if Vector2(P.x - p.x, P.z - p.z).length() < 1.4:
+			var it: Array = e["inside_tile"]
+			teleport(wd.ct(float(it[0]), float(it[1])), deg_to_rad(float(e.get("inside_face_deg", 180))))
+			hud.banner(str(wd.cr.get("name", "")), "Crypt, levels " + str(wd.cr.get("levels", "")))
+
+
+## Moves the player (and companions) to a spot, facing a way, with the camera behind.
+func teleport(q: Vector3, face: float) -> void:
+	P.x = q.x
+	P.z = q.z
+	P.y = wd.floor_y(q.x, q.z)
+	P.face = face
+	yaw = face + PI
+	approach = null
+	click_target = false
+	pending_talk = null
+	P.auto = null
+	marker.visible = false
+	door_cd = 2.0
+	sfx("teleport")
+	var i := 0
+	for m in party.members():
+		i += 1
+		m.x = q.x + (1.2 if i == 1 else -1.2)
+		m.z = q.z - cos(face) * 1.2
+		m.y = wd.floor_y(m.x, m.z)
+
+
+## Plays a sound effect by event name (see data/audio.json).
+## Which music fits where the player is: the title screen, the fort, the woods or the crypt.
+func _music_place() -> String:
+	if not started or P == null:
+		return "menu"
+	if wd.in_crypt(P.x, P.z):
+		return "crypt"
+	var tx: float = P.x / wd.C
+	var ty: float = P.z / wd.C
+	if tx >= wd.F0 - 2 and tx <= wd.F1 + 2 and ty >= wd.G0 - 2 and ty <= wd.G1 + 2:
+		return "fort"
+	return "woods"
+
+
+func sfx(event: String, vol: float = 1.0) -> void:
+	if audio != null:
+		audio.play(event, vol)
+
+
+func use_ability(id: String) -> void:
+	if started:
+		combat.use_ability(id)
+
+
+func release_spirit() -> void:
+	combat.release()
+	_save()
+
+
+func _update_deer(e: Ent, dt: float, pdx: float, pdz: float, pd: float) -> void:
+	if pd < 7.0 and not e.fleeing:
+		e.fleeing = true
+		e.has_target = true
+		var away := Vector2(-pdx, -pdz).normalized() * 14.0
+		e.tx = e.x + away.x
+		e.tz = e.z + away.y
+	var spd := 1.3
+	if e.fleeing:
+		spd = 6.5
+		if pd > 15.0:
+			e.fleeing = false
+			e.has_target = false
+			e.wander_t = rng.randf_range(2.0, 5.0)
+	if e.has_target:
+		if _move_toward(e, e.tx, e.tz, spd, dt):
+			e.has_target = false
+			if e.fleeing:
+				var away := Vector2(-pdx, -pdz).normalized() * 10.0
+				e.tx = e.x + away.x + rng.randf_range(-3.0, 3.0)
+				e.tz = e.z + away.y + rng.randf_range(-3.0, 3.0)
+				e.has_target = true
+			else:
+				e.wander_t = rng.randf_range(4.0, 10.0)
+	else:
+		e.wander_t -= dt
+		if e.wander_t <= 0.0:
+			e.tx = e.hx + rng.randf_range(-7.0, 7.0)
+			e.tz = e.hz + rng.randf_range(-7.0, 7.0)
+			e.has_target = wd.walkable(e.tx, e.tz, 0.4)
+			e.wander_t = rng.randf_range(2.0, 5.0)
+	var neck: Node3D = e.m["head"]
+	var want := 0.9 if (not e.moving and not e.fleeing) else 0.0
+	neck.rotation.x = lerpf(neck.rotation.x, want, minf(1.0, dt * 2.0))
+
+
+## Cows, horses, goats, roosters and a dog on Aldmere Farmstead (zone "farm" > "animals").
+## They can't be attacked; the rigged ones wander inside their pen, the rest stand.
+func _farm_rect(fm: Dictionary, area: String) -> Rect2:
+	if area == "yard":
+		return Rect2(float(fm["x0"]) + 3.0, float(fm["y0"]) + 8.0, 10.0, 4.0)
+	var r: Dictionary = fm[area]
+	return Rect2(float(r["x0"]) + 1.2, float(r["y0"]) + 1.2, float(r["x1"]) - float(r["x0"]) - 2.4, float(r["y1"]) - float(r["y0"]) - 2.4)
+
+
+func _spawn_farm_animals() -> void:
+	var fm: Dictionary = wd.d.get("farm", {})
+	if fm.is_empty():
+		return
+	for a in fm.get("animals", []):
+		var rc := _farm_rect(fm, str(a.get("area", "pen")))
+		for i in int(a.get("n", 1)):
+			var e := Ent.new()
+			e.kind = "farm"
+			e.name = str(a.get("name", "Animal"))
+			var placed := false
+			for _t in 20:
+				var tx := rc.position.x + rng.randf() * rc.size.x
+				var ty := rc.position.y + rng.randf() * rc.size.y
+				var p: Vector3 = wd.tw(tx, ty)
+				if wd.walkable(p.x, p.z, 0.4):
+					e.x = p.x
+					e.z = p.z
+					placed = true
+					break
+			if not placed:
+				continue
+			e.hx = rc.position.x
+			e.hz = rc.position.y
+			e.face = rng.randf() * TAU
+			e.wander_t = rng.randf_range(1.0, 8.0)
+			e.speed = float(a.get("speed", 0.0))
+			e.m = models.make_farm_animal(str(a["kind"]), {"variant": i, "scale": rng.randf_range(0.92, 1.05)})
+			e.set_meta("farm_rect", rc)
+			e.set_meta("fkind", str(a["kind"]))
+			_add_ent(e)
+
+
+func _update_farm(e: Ent, dt: float) -> void:
+	if e.m.get("kind", "") == "prop":
+		_idle_prop(e, dt)
+		return
+	if e.speed <= 0.0 or e.m.get("kind", "") != "rigged":
+		return
+	if e.has_target:
+		if _move_toward(e, e.tx, e.tz, e.speed, dt):
+			e.has_target = false
+			e.wander_t = rng.randf_range(5.0, 14.0)
+	else:
+		e.wander_t -= dt
+		if e.wander_t <= 0.0:
+			var rc: Rect2 = e.get_meta("farm_rect")
+			var p: Vector3 = wd.tw(rc.position.x + rng.randf() * rc.size.x, rc.position.y + rng.randf() * rc.size.y)
+			e.tx = p.x
+			e.tz = p.z
+			e.has_target = wd.walkable(e.tx, e.tz, 0.4)
+			e.wander_t = rng.randf_range(2.0, 5.0)
+
+
+## Small made-up motions for farm animals that have no clips of their own (goats, chickens):
+## pecking or grazing, turning on the spot and the odd short step, with a slow breath between.
+func _idle_prop(e: Ent, dt: float) -> void:
+	var root: Node3D = e.m["root"]
+	var bird: bool = str(e.get_meta("fkind", "")) in ["rooster", "chicken", "hen"]
+	var act: String = str(e.get_meta("pact", ""))
+	var t: float = float(e.get_meta("pt", rng.randf_range(0.0, 2.0))) + dt
+	var dur: float = float(e.get_meta("pdur", 1.0))
+	var pitch := 0.0
+	if act == "":
+		pitch = sin(t * (5.0 if bird else 1.6)) * (0.015 if bird else 0.01)
+		if t > dur:
+			var r := rng.randf()
+			if r < (0.5 if bird else 0.4):
+				act = "peck"
+				dur = rng.randf_range(0.5, 1.1) if bird else rng.randf_range(2.0, 4.5)
+			elif r < 0.78:
+				act = "turn"
+				dur = rng.randf_range(0.4, 0.9)
+				e.set_meta("pto", e.face + rng.randf_range(0.5, 1.6) * (1.0 if rng.randf() < 0.5 else -1.0))
+			else:
+				act = "step"
+				dur = rng.randf_range(0.3, 0.6) if bird else rng.randf_range(0.8, 1.4)
+			t = 0.0
+	else:
+		var k := clampf(t / dur, 0.0, 1.0)
+		match act:
+			"peck":
+				# A chicken jabs at the ground two or three times; a goat lowers its head to graze.
+				pitch = absf(sin(k * PI * 3.0)) * 0.42 if bird else sin(k * PI) * 0.14
+			"turn":
+				e.face = lerp_angle(e.face, float(e.get_meta("pto", e.face)), minf(1.0, dt * 6.0))
+			"step":
+				var sp := (1.1 if bird else 0.45) * dt
+				var nx := e.x + sin(e.face) * sp
+				var nz := e.z + cos(e.face) * sp
+				var rc: Rect2 = e.get_meta("farm_rect")
+				var a: Vector3 = wd.tw(rc.position.x, rc.position.y)
+				var b: Vector3 = wd.tw(rc.position.x + rc.size.x, rc.position.y + rc.size.y)
+				if nx > minf(a.x, b.x) and nx < maxf(a.x, b.x) and nz > minf(a.z, b.z) and nz < maxf(a.z, b.z) and wd.walkable(nx, nz, 0.25):
+					e.x = nx
+					e.z = nz
+				else:
+					e.face += PI * 0.6
+				if bird:
+					pitch = -absf(sin(k * PI * 2.0)) * 0.05
+		if t > dur:
+			act = ""
+			t = 0.0
+			dur = rng.randf_range(0.6, 2.5) if bird else rng.randf_range(2.0, 6.0)
+	root.rotation.x = lerpf(root.rotation.x, pitch, minf(1.0, dt * 12.0))
+	e.set_meta("pact", act)
+	e.set_meta("pt", t)
+	e.set_meta("pdur", dur)
+
+
+func on_creature_killed(t) -> void:
+	qs.on_kill(t)
+	items.on_kill(t)
+
+
+func _talk(e: Ent) -> void:
+	e.face = atan2(P.x - e.x, P.z - e.z)
+	qs.on_talk(e.npc_id)
+	if qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
+		# A talk window with their greeting and a numbered list: quests, the shop, goodbye.
+		hud.open_dialog(e)
+		e.li += 1
+		return
+	if e.lines.is_empty():
+		return
+	var line := str(e.lines[e.li % e.lines.size()])
+	e.li += 1
+	e.bubble.text = line
+	e.bubble.visible = true
+	e.say_t = 5.5
+	hud.chat("say", e.name + " says: " + line)
+
+
+## What an NPC can do for the player besides quests and shopping (data/npcs.json "services").
+func npc_services(e) -> Array:
+	if e == null or not e.has_meta("services"):
+		return []
+	return e.get_meta("services")
+
+
+## Runs one service from the talk window: "ask" answers a question, "rest" heals out of combat.
+func use_service(e, sv: Dictionary) -> void:
+	var reply := str(sv.get("reply", ""))
+	match str(sv.get("kind", "ask")):
+		"rest":
+			if combat.in_combat():
+				hud.dialog_say(e.name, "Not while you're fighting. Come back when it's quiet.")
+				return
+			P.hp = P.max_hp
+			if combat.res_kind() != "rage":
+				P.rage = combat.rage_max()
+			sfx("magic", 0.5)
+			hud.chat("sys", reply)
+			hud.dialog_say(e.name, reply)
+		_:
+			hud.dialog_say(e.name, reply)
+
+
+func _talk_nearest() -> void:
+	var best: Ent = null
+	var bd := TALK_RANGE
+	for e in ents:
+		if e.kind != "npc":
+			continue
+		var d := Vector2(e.x - P.x, e.z - P.z).length()
+		if d < bd:
+			bd = d
+			best = e
+	if best != null:
+		_talk(best)
+	else:
+		hud.chat("sys", "There's nobody close enough to talk to.")
+
+
+# ---------------- discovery ----------------
+func _check_discovery() -> void:
+	var px: float = P.x / wd.C
+	var pz: float = P.z / wd.C
+	for l in wd.landmarks:
+		if disc.has(l["id"]):
+			continue
+		if Vector2(px - float(l["x"]) - 0.5, pz - float(l["y"]) - 0.5).length() <= float(l["r"]):
+			_discover(l, false)
+
+
+func _discover(l: Dictionary, silent: bool) -> void:
+	disc[str(l["id"])] = true
+	var total: int = wd.landmarks.size()
+	hud.set_found(disc.size(), total)
+	hud.refresh_map()
+	if silent:
+		return
+	hud.banner(str(l["name"]), str(l["desc"]))
+	hud.chat("disc", "Discovered: " + str(l["name"]) + " (" + str(disc.size()) + "/" + str(total) + ")")
+	if disc.size() == total:
+		hud.chat("sys", "You found every place in the woods. You are now an Explorer of Thornwatch.")
+	_save()
+
+
+# ---------------- camera ----------------
+## Tree tops, so the camera stops in front of the leaves instead of inside them.
+## Read from the drawn trees themselves, so any forest layout or tree size is covered.
+## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
+var canopy_grid := {}
+var trail_clock := 0.0
+var trail_pts: Array = []   # [time, base, tip] samples of the player's blade, for the swing trail
+var trail_mi: MeshInstance3D
+var trail_mesh: ImmediateMesh
+var auto_loot := true   # game menu setting: loot everything with one click
+var autorun := false    # R or Num Lock: keep running forward until you press back or forward
+var shake_amt := 0.0   # camera shake strength in metres, set by shake(), fades fast
+var feel: Dictionary = {}   # data/feel.json: sparks, shake strength (empty = defaults)
+
+
+## Shakes the camera a little (stronger calls win; it fades within a quarter second).
+func shake(amount: float) -> void:
+	if bool(feel.get("camera_shake", true)):
+		shake_amt = maxf(shake_amt, amount)
+const CANOPY_CELL := 4.0
+
+
+func _index_canopies() -> void:
+	canopy_grid.clear()
+	var leaf_info := {}   # mesh id -> [bottom, top, radius] of its leaf surfaces, or [] if none
+	for n in world_root.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi: MultiMeshInstance3D = n
+		var mm := mmi.multimesh
+		if mm == null or mm.mesh == null:
+			continue
+		var mesh := mm.mesh
+		var id := mesh.get_instance_id()
+		if not leaf_info.has(id):
+			var info: Array = []
+			var lo := 1e9
+			var hi := -1e9
+			var rr := 0.0
+			for si in mesh.get_surface_count():
+				var mat := mesh.surface_get_material(si)
+				if mat == null or not mat.resource_name.to_lower().contains("leaves"):
+					continue
+				var v: PackedVector3Array = mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+				for q in v:
+					lo = minf(lo, q.y)
+					hi = maxf(hi, q.y)
+					rr = maxf(rr, Vector2(q.x, q.z).length())
+			if hi > lo and hi > 3.0:
+				info = [lo, hi, rr]
+			leaf_info[id] = info
+		var li: Array = leaf_info[id]
+		if li.is_empty():
+			continue
+		var gx := mmi.global_transform
+		for i in mm.instance_count:
+			var xf := gx * mm.get_instance_transform(i)
+			var sc := xf.basis.get_scale()
+			# Leaf clusters thin out at the edge, so the solid part is a bit narrower than the widest leaf.
+			var r: float = float(li[2]) * 0.7 * maxf(sc.x, sc.z)
+			var e := [xf.origin.x, xf.origin.z, r * r, xf.origin.y + float(li[0]) * sc.y, xf.origin.y + float(li[1]) * sc.y]
+			var c0 := Vector2i(int(floor((xf.origin.x - r) / CANOPY_CELL)), int(floor((xf.origin.z - r) / CANOPY_CELL)))
+			var c1 := Vector2i(int(floor((xf.origin.x + r) / CANOPY_CELL)), int(floor((xf.origin.z + r) / CANOPY_CELL)))
+			for cx in range(c0.x, c1.x + 1):
+				for cz in range(c0.y, c1.y + 1):
+					var k := Vector2i(cx, cz)
+					if not canopy_grid.has(k):
+						canopy_grid[k] = []
+					canopy_grid[k].append(e)
+
+
+func _canopy_at(q: Vector3, skip: Array) -> bool:
+	var k := Vector2i(int(floor(q.x / CANOPY_CELL)), int(floor(q.z / CANOPY_CELL)))
+	for e in canopy_grid.get(k, []):
+		if q.y < e[3] or q.y > e[4] or skip.has(e):
+			continue
+		var dx: float = q.x - e[0]
+		var dz: float = q.z - e[1]
+		if dx * dx + dz * dz < e[2]:
+			return true
+	return false
+
+
+func _update_camera() -> void:
+	var target := Vector3(P.x, P.y + 1.6, P.z)
+	var dirv := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	# Pull the camera in when a tree trunk, wall or building is between it and the player.
+	var allowed := dist
+	# Inside a walk-in building the camera also stays under its ceiling (keep_builder.gd).
+	var room: Dictionary = wd.interior_at(P.x, P.z)
+	var ceil_y := 1e9
+	if not room.is_empty():
+		ceil_y = wd.ground_y(P.x, P.z) + float(room["ceil"]) - 0.45
+	# Tree tops the player is already standing under don't count, or the camera would sit on their head.
+	var under: Array = []
+	var tk := Vector2i(int(floor(target.x / CANOPY_CELL)), int(floor(target.z / CANOPY_CELL)))
+	for e in canopy_grid.get(tk, []):
+		var dx0: float = target.x - e[0]
+		var dz0: float = target.z - e[1]
+		if dx0 * dx0 + dz0 * dz0 < e[2] and target.y + 1.0 > e[3]:
+			under.append(e)
+	var t := 1.2
+	while t < dist:
+		var q := target + dirv * t
+		if _canopy_at(q, under):
+			allowed = maxf(1.5, t - 0.6)
+			break
+		var tile: int = wd.tile_at(q.x, q.z)
+		var hgt := 0.0
+		if tile == WorldData.TR:
+			hgt = 7.5
+		elif tile == WorldData.WL:
+			hgt = 7.0
+		elif tile == WorldData.RO:
+			hgt = 2.5
+		hgt = maxf(hgt, wd.solid_h(q.x, q.z))
+		if q.y > ceil_y:
+			allowed = maxf(1.5, t - 0.6)
+			break
+		if hgt > 0.0 and q.y < wd.ground_y(q.x, q.z) + hgt:
+			allowed = maxf(1.5, t - 0.6)
+			break
+		t += 0.4
+	var dtc := get_process_delta_time()
+	if allowed < cam_d:
+		cam_d = lerpf(cam_d, allowed, minf(1.0, dtc * 18.0))
+	else:
+		cam_d = lerpf(cam_d, allowed, minf(1.0, dtc * 3.0))
+	var pos := target + dirv * cam_d
+	var gy: float = wd.ground_y(pos.x, pos.z) + 0.6
+	if pos.y < gy:
+		pos.y = gy
+	if wd.in_crypt(P.x, P.z):
+		pos.y = minf(pos.y, wd.CRY_Y + float(wd.cr.get("ceiling_h", 6.0)) - 0.5)
+	pos.y = minf(pos.y, ceil_y)
+	cam.position = pos
+	cam.look_at(target, Vector3.UP)
+	if shake_amt > 0.001:
+		var k := shake_amt
+		cam.position += cam.basis.x * randf_range(-k, k) + cam.basis.y * randf_range(-k, k)
+		shake_amt = move_toward(shake_amt, 0.0, dtc * 0.6)
+
+
+func _update_marker(dt: float) -> void:
+	if not click_target:
+		marker.visible = false
+		return
+	marker_t += dt
+	marker.visible = true
+	marker.position = Vector3(ctx, wd.floor_y(ctx, ctz) + 0.06, ctz)
+	var s := 1.0 + 0.15 * sin(marker_t * 6.0)
+	marker.scale = Vector3(s, 1.0, s)
+
+
+# ---------------- input ----------------
+func _unhandled_input(event: InputEvent) -> void:
+	if not started:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			dist = clampf(dist - maxf(0.8, dist * 0.1), 3.5, 32.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			dist = clampf(dist + maxf(0.8, dist * 0.1), 3.5, 32.0)
+		elif mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed:
+				if press_btn == 0:
+					press_pos = mb.position
+					press_btn = mb.button_index
+			else:
+				if not dragging and mb.button_index == press_btn:
+					_click(mb.position, mb.button_index == MOUSE_BUTTON_RIGHT)
+				if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+					_end_drag()
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		var held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		if not held:
+			# A pointing hand over anyone you can talk to.
+			var over := _npc_under(mm.position) != null
+			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if over else Input.CURSOR_ARROW)
+		if held and press_btn != 0:
+			if not dragging and mm.position.distance_to(press_pos) > 6.0:
+				dragging = true
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			if dragging:
+				yaw -= mm.relative.x * 0.005
+				pitch = clampf(pitch + mm.relative.y * 0.004, 0.05, 1.35)
+				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+					P.face = yaw + PI
+	elif event is InputEventKey:
+		var k := event as InputEventKey
+		if not k.pressed or k.echo:
+			return
+		# With someone's talk window open, the number keys pick its lines.
+		if hud.dialog_open() and k.keycode >= KEY_1 and k.keycode <= KEY_9:
+			hud.dialog_pick(k.keycode - KEY_1)
+			return
+		if k.keycode == KEY_M and k.ctrl_pressed:
+			hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
+			_save_settings()
+			return
+		match k.keycode:
+			KEY_SPACE:
+				if not P.air:
+					P.air = true
+					P.vy = float(game.get("jump_speed", 6.4))
+			KEY_M:
+				hud.toggle_panel("map")
+				hud.refresh_map()
+			KEY_H:
+				hud.toggle_panel("help")
+			KEY_F:
+				if not qs.try_gather():
+					var c = items.corpse_near(3.5)
+					if c != null:
+						items.open_loot(c)
+					else:
+						_talk_nearest()
+			KEY_R, KEY_NUMLOCK:
+				autorun = not autorun
+			KEY_B:
+				inv_ui.toggle_bags()
+			KEY_G:
+				party.toggle()
+			KEY_C:
+				inv_ui.toggle_character()
+			KEY_6:
+				items.drink_potion()
+			KEY_L:
+				hud.toggle_panel("quests")
+			KEY_TAB:
+				combat.tab_target()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+				var i: int = k.keycode - KEY_1
+				if i < combat.kit.size():
+					use_ability(str(combat.kit[i]))
+			KEY_7, KEY_8:
+				var j: int = k.keycode - KEY_7 + 5
+				if j < combat.kit.size():
+					use_ability(str(combat.kit[j]))
+			KEY_ESCAPE:
+				# Like an MMO: Esc closes open windows first, then clears your target,
+				# then opens the game menu.
+				if hud.any_panel_open():
+					hud.close_panels()
+				elif P.target != null or P.auto != null:
+					combat.clear_target()
+				else:
+					hud.toggle_panel("menu")
+				click_target = false
+			KEY_F11:
+				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+				else:
+					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## How far the cursor is from an entity's on-screen box, from its feet up to its nameplate.
+## 0 or a little more inside the box (nearer the middle is less), pixels outside it.
+func _body_hit(e: Ent, mp: Vector2, h: float = 1.85) -> float:
+	var feet := Vector3(e.x, e.y, e.z)
+	var top := Vector3(e.x, e.y + h + 0.75, e.z)
+	if cam.is_position_behind(feet) or cam.is_position_behind(top) or feet.distance_to(cam.position) > 60.0:
+		return 1.0e9
+	var a := cam.unproject_position(feet)
+	var b := cam.unproject_position(top)
+	var hp := absf(a.y - b.y)
+	var w := maxf(30.0, hp * 0.45)
+	var r := Rect2(minf(a.x, b.x) - w / 2.0, minf(a.y, b.y), absf(a.x - b.x) + w, hp)
+	if r.has_point(mp):
+		return absf(mp.x - (a.x + b.x) / 2.0) * 0.01
+	var cx := clampf(mp.x, r.position.x, r.end.x)
+	var cy := clampf(mp.y, r.position.y, r.end.y)
+	return 1.0 + Vector2(cx, cy).distance_to(mp)
+
+
+## The villager whose body or nameplate is under the cursor, or null.
+func _npc_under(mp: Vector2) -> Ent:
+	var best: Ent = null
+	var bd := 8.0
+	for e in ents:
+		if e.kind != "npc":
+			continue
+		var d := _body_hit(e, mp)
+		if d < bd:
+			bd = d
+			best = e
+	return best
+
+
+func _node_under(mp: Vector2):
+	if not qs.gather_active():
+		return null
+	var best = null
+	var bd := 40.0
+	for n in qs.nodes:
+		if not n["up"]:
+			continue
+		var w := Vector3(float(n["x"]), wd.ground_y(float(n["x"]), float(n["z"])) + 0.4, float(n["z"]))
+		if cam.is_position_behind(w) or w.distance_to(cam.position) > 50.0:
+			continue
+		var d := cam.unproject_position(w).distance_to(mp)
+		if d < bd:
+			bd = d
+			best = n
+	return best
+
+
+func _end_drag() -> void:
+	if dragging:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Input.warp_mouse(press_pos)
+	dragging = false
+	press_btn = 0
+
+
+func _go_loot(corpse, walk: bool = true) -> void:
+	approach = null
+	var ce = corpse["e"]
+	if Vector2(ce.x - P.x, ce.z - P.z).length() < 3.5:
+		items.open_loot(corpse)
+	elif not walk:
+		hud.error("Too far away. Right-click to walk over and loot.")
+	else:
+		pending_loot = corpse
+		pending_talk = null
+		ctx = ce.x
+		ctz = ce.z
+		click_target = true
+
+
+func _click(mp: Vector2, right: bool = false) -> void:
+	if P.dead:
+		return
+	# Creature under the cursor?
+	# Anywhere on the body counts, feet to head (crypt thread, Dec 19: tall crypt monsters such as
+	# the Rotting Thrall could only be clicked near the knees before).
+	var mb_best: Ent = null
+	var mbd := 24.0
+	for e in combat.mobs:
+		if e.dead:
+			continue
+		var root: Node3D = e.m["root"]
+		var bh := 1.55 * root.scale.y
+		if e.label != null and e.label.is_inside_tree():
+			bh = clampf(e.label.global_position.y - e.y - 0.55, 0.6, 3.2)
+		var d := _body_hit(e, mp, bh)
+		if d < mbd:
+			mbd = d
+			mb_best = e
+	# A lootable body wins when the cursor is nearer to it than to a living creature.
+	var cp: Array = items.corpse_pick(mp, cam)
+	if cp[0] != null and (mb_best == null or float(cp[1]) < mbd):
+		_go_loot(cp[0], right)
+		return
+	# Another adventurer under the cursor?
+	var ad_best: Ent = null
+	var add := 34.0
+	for e in party.advs:
+		if e.dead:
+			continue
+		var ah := Vector3(e.x, e.y + 1.1, e.z)
+		if cam.is_position_behind(ah) or ah.distance_to(cam.position) > 60.0:
+			continue
+		var d2 := cam.unproject_position(ah).distance_to(mp)
+		if d2 < add:
+			add = d2
+			ad_best = e
+	if ad_best != null and (mb_best == null or add < mbd):
+		P.target = ad_best
+		click_target = false
+		return
+	# Villager under the cursor? Anywhere on the body or the nameplate counts.
+	var best: Ent = _npc_under(mp)
+	var bd := 0.0 if best != null else 1.0e9
+	if mb_best != null and (best == null or mbd < bd):
+		combat.click_mob(mb_best, right)
+		click_target = false
+		return
+	# A lootable body under the cursor?
+	var corpse = items.corpse_under(mp, cam)
+	if corpse != null and best == null:
+		_go_loot(corpse, right)
+		return
+	if best == null:
+		var nd = _node_under(mp)
+		if nd != null:
+			approach = null
+			if Vector2(float(nd["x"]) - P.x, float(nd["z"]) - P.z).length() < 3.0:
+				qs.try_gather()
+			elif not right:
+				hud.error("Too far away. Right-click to walk there.")
+			else:
+				ctx = float(nd["x"])
+				ctz = float(nd["z"])
+				click_target = true
+			return
+	if best != null:
+		approach = null
+		if Vector2(best.x - P.x, best.z - P.z).length() < TALK_RANGE:
+			_talk(best)
+		elif not right:
+			hud.error("Too far away. Right-click to walk over and talk.")
+		else:
+			pending_talk = best
+			ctx = best.x
+			ctz = best.z
+			click_target = true
+		return
+	# Otherwise walk to the ground point under the cursor, on a right-click only.
+	# A left-click only ever selects.
+	if not right:
+		return
+	var o := cam.project_ray_origin(mp)
+	var n := cam.project_ray_normal(mp)
+	var t := 0.5
+	while t < 300.0:
+		var p := o + n * t
+		if p.y <= wd.floor_y(p.x, p.z):
+			if wd.walkable(p.x, p.z, PLAYER_R):
+				ctx = p.x
+				ctz = p.z
+				approach = null
+				click_target = true
+				pending_talk = null
+				marker_t = 0.0
+			return
+		t += 0.5
+
+
+# ---------------- saving ----------------
+func _read_save() -> Dictionary:
+	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f == null:
+			continue
+		var parsed = JSON.parse_string(f.get_as_text())
+		if parsed is Dictionary and parsed.has("name"):
+			return parsed
+	return {}
+
+
+func _save() -> void:
+	if P == null:
+		return
+	var data := {
+		"name": P.name, "skin": p_skin, "hair": p_hair,
+		"x": P.x, "z": P.z, "face": P.face,
+		"disc": disc.keys(), "time": time_of_day, "walking": walking,
+		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
+		"quests": quests,
+		"items": items.to_save(),
+	}
+	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
+	# A save cut off half-way (the game killed mid-write) can then never wipe the old one.
+	var tmp := SAVE_PATH + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	var abs_save := ProjectSettings.globalize_path(SAVE_PATH)
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.copy_absolute(abs_save, abs_save + ".bak")
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs_save)
+
+
+func _load_settings() -> void:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	if f == null:
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary and parsed.has("graphics"):
+		gfx.current = str(parsed["graphics"])
+	if parsed is Dictionary and parsed.has("music") and audio != null:
+		audio.music_on = bool(parsed["music"])
+	if parsed is Dictionary and parsed.has("ui_scale"):
+		ui_scale = clampf(float(parsed["ui_scale"]), 0.6, 1.5)
+	if parsed is Dictionary and parsed.has("auto_loot"):
+		auto_loot = bool(parsed["auto_loot"])
+	_apply_ui_scale()
+
+
+func _save_settings() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot}))
+
+
+## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
+func save_now() -> void:
+	_save()
+	hud.chat("sys", "Game saved.")
+
+
+func toggle_auto_loot() -> void:
+	auto_loot = not auto_loot
+	_save_settings()
+	hud.chat("sys", "Auto loot on: one click takes everything. Hold Ctrl to pick items." if auto_loot else "Auto loot off: a loot window opens. Hold Ctrl to take everything.")
+	hud.refresh_menu()
+
+
+func quit_to_title() -> void:
+	_save()
+	get_tree().reload_current_scene()
+
+
+func quit_game() -> void:
+	_save()
+	get_tree().quit()
+
+
+func toggle_music_setting() -> void:
+	hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
+	_save_settings()
+	hud.refresh_menu()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save()
+		get_tree().quit()
+
+
+## Mob nameplates that would overlap on screen are stacked upward, nearest one lowest,
+## the way MMO nameplates are, so a pack of wolves doesn't print one smeared label.
+func _declutter_labels() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var shown: Array = []
+	for e in combat.mobs:
+		if e.dead or e.label == null or not e.label.visible:
+			continue
+		var l: Label3D = e.label
+		if not l.has_meta("base_y"):
+			l.set_meta("base_y", l.position.y)
+		var w := l.global_position
+		if cam.is_position_behind(w):
+			continue
+		shown.append([cam.global_position.distance_to(w), e])
+	shown.sort_custom(func(a, b): return a[0] < b[0])
+	var rects: Array = []
+	for it in shown:
+		var e = it[1]
+		var l: Label3D = e.label
+		var root: Node3D = e.m["root"]
+		var sc: float = maxf(root.global_transform.basis.get_scale().y, 0.01)
+		l.position.y = float(l.get_meta("base_y"))
+		var lines: int = l.text.count("\n") + 1
+		var longest := 0
+		for part in l.text.split("\n"):
+			longest = maxi(longest, part.length())
+		# Up close a world-sized name fills the screen, so shrink it near the camera.
+		var near_k := clampf(float(it[0]) / 7.0, 0.4, 1.0)
+		l.scale = Vector3.ONE * near_k
+		var hw: float = l.font_size * l.pixel_size * sc * near_k
+		var size_w := Vector2(longest * hw * 0.55, lines * hw * 1.15)
+		for _i in 6:
+			var c := cam.unproject_position(l.global_position)
+			var up := cam.unproject_position(l.global_position + Vector3(0, size_w.y, 0))
+			var px_per_m: float = maxf(absf(c.y - up.y) / maxf(size_w.y, 0.001), 0.001)
+			var r := Rect2(c - Vector2(size_w.x, size_w.y) * px_per_m * 0.5, size_w * px_per_m)
+			var hit := false
+			for r0 in rects:
+				if r.intersects(r0):
+					hit = true
+					break
+			if not hit:
+				rects.append(r)
+				break
+			l.position.y += size_w.y / sc

@@ -1,0 +1,1538 @@
+extends RefCounted
+## Combat: creatures, threat, the five classes' abilities, casting, damage over time,
+## experience and death. All the numbers live in data/enemies.json and data/classes.json.
+
+const SWING_ANIM := 0.35
+
+var main
+var wd
+var models
+var hud
+var ed: Dictionary = {}
+var cd: Dictionary = {}
+var cls_id := "warrior"
+var cls: Dictionary = {}
+var abil: Dictionary = {}
+var kit: Array = []
+var rules: Dictionary = {}
+var mobs: Array = []
+var now := 0.0
+var rng := RandomNumberGenerator.new()
+var ring: MeshInstance3D
+var ring_mat: StandardMaterial3D
+var bolt_mesh: SphereMesh
+
+
+func load_data(world) -> void:
+	wd = world
+	ed = _load("res://data/enemies.json")
+	cd = _load("res://data/classes.json")
+	rules = ed.get("rules", {})
+	rng.randomize()
+	# Spawn points must be clear of trees and rocks before the world is built.
+	var spawns: Dictionary = ed.get("spawns", {})
+	for t in spawns:
+		for pt in spawns[t]:
+			wd.clear_at(int(pt[0]), int(pt[1]), 1)
+
+
+func setup(main_ref) -> void:
+	main = main_ref
+	models = main.models
+	hud = main.hud
+	set_class(str(cd.get("default_class", "warrior")))
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.85
+	tm.outer_radius = 1.05
+	tm.rings = 24
+	tm.ring_segments = 6
+	ring_mat = StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(1.0, 0.23, 0.18, 0.85)
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.material = ring_mat
+	ring = MeshInstance3D.new()
+	ring.mesh = tm
+	ring.scale = Vector3(1, 0.15, 1)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visible = false
+	main.world_root.add_child(ring)
+	bolt_mesh = SphereMesh.new()
+	bolt_mesh.radius = 0.16
+	bolt_mesh.height = 0.32
+	bolt_mesh.radial_segments = 10
+	bolt_mesh.rings = 5
+
+
+func class_ids() -> Array:
+	return cd.get("order", cd.get("classes", {}).keys())
+
+
+func class_data(id: String) -> Dictionary:
+	return cd.get("classes", {}).get(id, {})
+
+
+## Switches the player's class: abilities, resource and action bar.
+func set_class(id: String) -> void:
+	var all: Dictionary = cd.get("classes", {})
+	if not all.has(id):
+		id = "warrior"
+	cls_id = id
+	cls = all[id]
+	abil = cls["abilities"]
+	kit = cls["kit"]
+	if hud != null and hud.has_method("setup_combat"):
+		hud.setup_combat(self)
+
+
+func _load(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Missing " + path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+func rf(key: String, def: float) -> float:
+	return float(rules.get(key, def))
+
+
+func cf(key: String, def: float) -> float:
+	return float(cd.get(key, def))
+
+
+# ---------------- player ----------------
+func stat(key: String, lv: int) -> float:
+	var s = cls["stats"][key]
+	if s is Array:
+		return float(s[0]) + float(lv - 1) * float(s[1])
+	return float(s)
+
+
+func xp_need(lv: int) -> int:
+	var x: Dictionary = cd.get("xp_to_level", {})
+	return int(float(x.get("base", 100)) + float(lv - 1) * float(x.get("per_level", 95)))
+
+
+func max_level() -> int:
+	return int(cd.get("max_level", 10))
+
+
+func class_name_text() -> String:
+	return str(cls.get("name", "Warrior"))
+
+
+func res_kind() -> String:
+	return str(cls.get("resource", "rage"))
+
+
+func res_name() -> String:
+	return res_kind().capitalize()
+
+
+func res_color() -> Color:
+	return Color(str(cls.get("resource_color", "#b3261e")))
+
+
+func init_player(p, lv: int, xp: int) -> void:
+	p.lv = clampi(lv, 1, max_level())
+	p.xp = maxi(xp, 0)
+	_player_stats(p)
+	p.hp = p.max_hp
+	p.rage = 0.0 if res_kind() == "rage" else rage_max()
+	p.swing = 0.5
+	p.cast = null
+
+
+func _player_stats(p) -> void:
+	p.max_hp = roundf(stat("health", p.lv))
+	p.power = stat("power", p.lv)
+	p.armor = stat("armor", p.lv)
+	p.wdmg = stat("weapon_damage", p.lv)
+	p.swing_time = stat("swing_time", p.lv)
+	if main != null and main.items != null:
+		main.items.apply_stats(p)
+
+
+## The size of the player's resource pool (Rage, Mana or Energy).
+func rage_max() -> float:
+	var m = cls.get("resource_max", 100)
+	if m is Array:
+		var lv: int = main.P.lv if main != null and main.P != null else 1
+		return float(m[0]) + float(lv - 1) * float(m[1])
+	return float(m)
+
+
+## How far the player's automatic attack reaches.
+func auto_range(t) -> float:
+	if cls.has("auto_range"):
+		return float(cls["auto_range"])
+	return 2.4 + (t.r if t != null else 0.5)
+
+
+# ---------------- creatures ----------------
+func spawn_all() -> void:
+	var spawns: Dictionary = ed.get("spawns", {})
+	for t in spawns:
+		for pt in spawns[t]:
+			spawn_mob(str(t), pt)
+	# the Barrow of the Stones: local crypt tiles to world tiles
+	if wd.has_crypt():
+		var cs: Dictionary = wd.cr.get("spawns", {})
+		for t in cs:
+			if not ed["types"].has(t):
+				continue
+			for pt in cs[t]:
+				# [x, y] or [x, y, lowest level, highest level] (crypt thread)
+				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
+				if pt.size() >= 4:
+					q.append_array([int(pt[2]), int(pt[3])])
+				spawn_mob(str(t), q)
+
+
+func spawn_mob(type: String, pt: Array):
+	var d: Dictionary = ed["types"][type]
+	var lvr: Array = [pt[2], pt[3]] if pt.size() >= 4 else d.get("level", [1, 1])
+	var lv := rng.randi_range(int(lvr[0]), int(lvr[1]))
+	var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))
+	var e = main.new_ent()
+	e.kind = "mob"
+	e.mob_type = type
+	e.name = str(d.get("name", type))
+	e.lv = lv
+	e.x = p.x + rng.randf_range(-0.5, 0.5)
+	e.z = p.z + rng.randf_range(-0.5, 0.5)
+	if not wd.walkable(e.x, e.z, 0.3):
+		e.x = p.x
+		e.z = p.z
+	e.hx = p.x
+	e.hz = p.z
+	e.neutral = bool(d.get("neutral", false))
+	e.rare = bool(d.get("rare", false))
+	# enemies.json "speed" scales the run speed per type: slow thralls, quick ghouls (crypt thread).
+	e.speed = rf("run_speed", 6.4) * float(d.get("speed", 1.0))
+	var sc := float(d.get("scale", 1.0))
+	e.r = 0.7 if sc > 1.0 else 0.5
+	e.face = rng.randf() * TAU
+	e.wander_t = rng.randf_range(2.0, 8.0)
+	e.swing = 1.0
+	e.spawn = [type, pt]
+	var hp := (rf("hp_base", 45) + lv * rf("hp_per_level", 30)) * (rf("rare_hp_mult", 1.8) if e.rare else 1.0) * float(d.get("hp_mult", 1.0))
+	e.max_hp = roundf(hp)
+	e.hp = e.max_hp
+	e.dmg = (rf("damage_base", 3) + lv * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0)
+	e.armor = lv * rf("armor_per_level", 8)
+	e.swing_time = float(d.get("swing_time", rf("swing_time", 2.0)))
+	e.ex = {"base_dmg": e.dmg}
+	if bool(d.get("boss", false)):
+		e.r = 0.9
+	var look := d.duplicate()
+	look["variant"] = rng.randi() % 7
+	e.m = models.make_beast(look)
+	var root: Node3D = e.m["root"]
+	var col := Color("#f2d84a") if e.neutral else Color("#ff6a5a")
+	var tag_txt := " Boss" if bool(d.get("boss", false)) else (" Rare" if e.rare else "")
+	e.label = main._tag(e.name + "\nLevel " + str(lv) + tag_txt, float(d.get("label_y", 1.55)), col, 36)
+	root.add_child(e.label)
+	e.label.set_meta("full", e.label.text)
+	main._add_ent(e)
+	mobs.append(e)
+	return e
+
+
+func _respawn(m) -> void:
+	var root: Node3D = m.m["root"]
+	# The old body sinks into the ground instead of vanishing on the spot.
+	if _near_player(m) and is_instance_valid(root):
+		for n in root.find_children("*", "Label3D", true, false):
+			(n as Node3D).visible = false
+		var tw: Tween = main.create_tween()
+		tw.tween_property(root, "position:y", root.position.y - 1.4 * root.scale.y, 1.6).set_ease(Tween.EASE_IN)
+		tw.tween_callback(root.queue_free)
+	else:
+		root.queue_free()
+	main.ents.erase(m)
+	mobs.erase(m)
+	var P = main.P
+	if P.target == m:
+		P.target = null
+	if m.ex.get("add", false):
+		return
+	var nm = spawn_mob(str(m.spawn[0]), m.spawn[1])
+	# A monster that appears where the player can see it grows in out of a puff of dust.
+	if nm != null and _near_player(nm):
+		var nr: Node3D = nm.m["root"]
+		var full := nr.scale
+		nr.scale = full * 0.2
+		var tw2: Tween = main.create_tween()
+		tw2.tween_property(nr, "scale", full, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_dust_burst(nm, 1.5, 14)
+
+
+# ---------------- helpers ----------------
+func alive(e) -> bool:
+	return e != null and not e.dead
+
+
+func friendly(e) -> bool:
+	return e != null and (e.kind == "player" or e.kind == "adv")
+
+
+## The player, or a companion in the player's party.
+func on_side(e) -> bool:
+	return e != null and (e.kind == "player" or (e.kind == "adv" and e.in_party))
+
+
+func dist(a, b) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func stunned(e) -> bool:
+	for b in e.buffs:
+		if b.get("stun", false):
+			return true
+	return false
+
+
+func rooted(e) -> bool:
+	for b in e.buffs:
+		if b.get("root", false) or b.get("stun", false):
+			return true
+	return false
+
+
+func speed_mult(e) -> float:
+	var k := 1.0
+	for b in e.buffs:
+		if b.has("slow"):
+			k = minf(k, 1.0 - float(b["slow"]))
+	return k
+
+
+func buff(e, b: Dictionary) -> void:
+	var keep: Array = []
+	for x in e.buffs:
+		if x["id"] != b["id"]:
+			keep.append(x)
+	b["t"] = float(b["dur"])
+	keep.append(b)
+	e.buffs = keep
+
+
+## A creature's own sound (audio.json "<art kind>_<what>", for example boar_death), if it has one.
+## Green-area thread hook: hurt, aggro and death call it; false when there is none.
+func voice(m, what: String) -> bool:
+	if main.audio == null or not (m.m is Dictionary):
+		return false
+	var ev := str(m.m.get("set", "")) + "_" + what
+	if ev == "_" + what or not main.audio.has(ev):
+		return false
+	main.sfx(ev)
+	return true
+
+
+func in_combat() -> bool:
+	return now - main.P.combat_t < cf("combat_timeout", 5.0)
+
+
+func add_threat(m, e, v: float) -> void:
+	if m.dead or m.evading:
+		return
+	m.threat[e] = float(m.threat.get(e, 0.0)) + v
+	m.combat_t = now
+	e.combat_t = now
+
+
+func range_of(a: Dictionary, t) -> float:
+	var r = a.get("range", "melee")
+	if str(r) == "melee":
+		return 2.4 + (t.r if t != null else 0.5)
+	if str(r) == "self":
+		return 0.0
+	return float(r)
+
+
+func near_fort(x: float, z: float) -> bool:
+	var tx: float = x / wd.C
+	var ty: float = z / wd.C
+	return tx > wd.F0 - 4 and tx < wd.F1 + 4 and ty > wd.G0 - 4 and ty < wd.G1 + 4
+
+
+func _near_player(e) -> bool:
+	var P = main.P
+	return P != null and Vector2(e.x - P.x, e.z - P.z).length() < 40.0
+
+
+func float_text(e, txt: String, col: Color, big: bool = false) -> void:
+	var l := Label3D.new()
+	l.text = txt
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = 72 if big else 52
+	l.outline_size = 10
+	l.modulate = col
+	l.outline_modulate = Color(0, 0, 0, 0.9)
+	l.pixel_size = 0.006
+	var h := 1.9 if e.kind == "mob" else 2.4
+	if e.kind == "mob":
+		var root: Node3D = e.m["root"]
+		h *= root.scale.y
+	l.position = Vector3(e.x + rng.randf_range(-0.4, 0.4), e.y + h, e.z)
+	main.world_root.add_child(l)
+	var tw: Tween = main.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y + 1.3, 1.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.5)
+	tw.chain().tween_callback(l.queue_free)
+
+
+func fx(e, col: Color, radius: float) -> void:
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.3
+	tm.outer_radius = 0.42
+	tm.rings = 24
+	tm.ring_segments = 4
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = col
+	tm.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = tm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(e.x, e.y + 0.15, e.z)
+	mi.scale = Vector3(0.3, 0.1, 0.3)
+	main.world_root.add_child(mi)
+	var s := radius / 0.36
+	var tw: Tween = main.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3(s, 0.1, s), 0.4)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.5)
+	tw.chain().tween_callback(mi.queue_free)
+
+
+## A glowing bolt or arrow flying from one creature to another. Purely visual.
+func bolt_fx(src, t, col: Color) -> void:
+	if not _near_player(src) and not _near_player(t):
+		return
+	# A class with a projectile model (the Ranger's arrow) flies that model, nose first.
+	if src == main.P and cls.has("projectile"):
+		var am: Dictionary = main.art_assets.static_mesh("res://assets/" + str(cls["projectile"]))
+		if am.has("mesh"):
+			var ai := MeshInstance3D.new()
+			ai.mesh = am["mesh"]
+			var ab: AABB = am["aabb"]
+			var longest := maxf(ab.size.x, maxf(ab.size.y, ab.size.z))
+			ai.scale = Vector3.ONE * (0.8 / maxf(longest, 0.001))
+			ai.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var holder := Node3D.new()
+			holder.add_child(ai)
+			var a0 := Vector3(src.x, src.y + 1.4, src.z)
+			var a1 := Vector3(t.x, t.y + 0.8, t.z)
+			main.world_root.add_child(holder)
+			holder.position = a0
+			# Point the arrow's long axis along -Z, then aim the holder at the target.
+			if ab.size.x >= ab.size.y and ab.size.x >= ab.size.z:
+				ai.rotation.y = PI / 2.0
+			elif ab.size.y >= ab.size.z:
+				ai.rotation.x = -PI / 2.0
+			ai.position = -(ai.basis * ab.get_center())
+			if a0.distance_to(a1) > 0.1:
+				holder.look_at_from_position(a0, a1, Vector3.UP)
+			var flight := clampf(a0.distance_to(a1) / 45.0, 0.08, 0.6)
+			var tw0: Tween = main.create_tween()
+			tw0.tween_property(holder, "position", a1, flight)
+			tw0.tween_callback(holder.queue_free)
+			return
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col
+	m.emission_enabled = true
+	m.emission = col
+	var mi := MeshInstance3D.new()
+	mi.mesh = bolt_mesh
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(src.x, src.y + 1.4, src.z)
+	main.world_root.add_child(mi)
+	var tw: Tween = main.create_tween()
+	tw.tween_property(mi, "position", Vector3(t.x, t.y + 0.8, t.z), 0.22)
+	tw.tween_callback(mi.queue_free)
+
+
+var _charge_dust_t := 0.0
+var _star_mat: StandardMaterial3D
+var _slow_mat: StandardMaterial3D
+
+
+## Circling stars over a stunned monster and a cold blue ring at the feet of a slowed one,
+## so you can see at a glance what Shield Bash, Charge and Thunder Clap did.
+func _status_marks(m, dt: float) -> void:
+	if m.m.is_empty():
+		return
+	var root: Node3D = m.m["root"]
+	var st: bool = alive(m) and stunned(m) and _near_player(m)
+	var sl := false
+	if alive(m) and _near_player(m):
+		for b in m.buffs:
+			if b.has("slow"):
+				sl = true
+	var stars: Node3D = root.get_node_or_null("StunStars")
+	if st and stars == null:
+		if _star_mat == null:
+			_star_mat = StandardMaterial3D.new()
+			_star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_star_mat.albedo_color = Color(1.0, 0.9, 0.35)
+		stars = Node3D.new()
+		stars.name = "StunStars"
+		stars.position = Vector3(0, 1.6, 0)
+		var sm := PrismMesh.new()
+		sm.size = Vector3(0.2, 0.2, 0.05)
+		sm.material = _star_mat
+		for i in 3:
+			var a := TAU * i / 3.0
+			var mi := MeshInstance3D.new()
+			mi.mesh = sm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.position = Vector3(cos(a) * 0.32, 0, sin(a) * 0.32)
+			stars.add_child(mi)
+		root.add_child(stars)
+	elif not st and stars != null:
+		stars.queue_free()
+	if st and stars != null:
+		stars.rotate_y(dt * 5.0)
+		for c in stars.get_children():
+			(c as Node3D).rotate_z(dt * 9.0)
+	var ring: MeshInstance3D = root.get_node_or_null("SlowRing")
+	if sl and ring == null:
+		if _slow_mat == null:
+			_slow_mat = StandardMaterial3D.new()
+			_slow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_slow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_slow_mat.albedo_color = Color(0.55, 0.8, 1.0, 0.55)
+		ring = MeshInstance3D.new()
+		ring.name = "SlowRing"
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.55
+		tm.outer_radius = 0.66
+		tm.rings = 24
+		tm.ring_segments = 4
+		tm.material = _slow_mat
+		ring.mesh = tm
+		ring.scale = Vector3(1, 0.1, 1)
+		ring.position = Vector3(0, 0.08, 0)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(ring)
+	elif not sl and ring != null:
+		ring.queue_free()
+	if sl and ring != null:
+		ring.rotate_y(dt * 1.5)
+
+
+var _spark_mat: StandardMaterial3D
+var _spark_mesh: QuadMesh
+
+
+## A short burst of sparks where a melee blow lands (bigger and gold on a critical hit).
+func impact_fx(t, crit: bool, col := Color(1.0, 0.82, 0.45)) -> void:
+	if not _near_player(t) or not bool(cfg_fx("impact_sparks", true)):
+		return
+	if _spark_mat == null:
+		_spark_mat = StandardMaterial3D.new()
+		_spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		_spark_mat.vertex_color_use_as_albedo = true
+		_spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_spark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_spark_mat.albedo_texture = _flash_tex()
+		_spark_mesh = QuadMesh.new()
+		_spark_mesh.size = Vector2(0.12, 0.12)
+		_spark_mesh.material = _spark_mat
+	var p := CPUParticles3D.new()
+	p.mesh = _spark_mesh
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = 22 if crit else 12
+	p.lifetime = 0.35
+	p.direction = Vector3(0, 0.6, 0)
+	p.spread = 70.0
+	p.initial_velocity_min = 1.6
+	p.initial_velocity_max = 4.5 if crit else 3.2
+	p.gravity = Vector3(0, -9.0, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.6 if crit else 1.1
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 1.0, 0.85, 1.0))
+	g.set_color(1, Color(col.r, col.g * 0.7, col.b * 0.35, 0.0))
+	g.add_point(0.55, Color(1.0, 0.85, 0.4, 1.0))
+	p.color_ramp = g
+	var h := 1.0
+	if t.kind == "mob":
+		h *= (t.m["root"] as Node3D).scale.y
+	# On the side of the target that faces the player, about chest high.
+	var P = main.P
+	var dir := Vector3(P.x - t.x, 0, P.z - t.z)
+	if dir.length() > 0.01:
+		dir = dir.normalized() * 0.35
+	p.position = Vector3(t.x, t.y + h, t.z) + dir
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw: Tween = main.create_tween()
+	tw.tween_interval(0.8)
+	tw.tween_callback(p.queue_free)
+	# A quick bright flash at the point of impact.
+	var fl := MeshInstance3D.new()
+	var fq := QuadMesh.new()
+	fq.size = Vector2(0.5, 0.5) * (1.5 if crit else 1.0)
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fm.no_depth_test = true
+	fm.albedo_texture = _flash_tex()
+	fm.albedo_color = Color(1.0, 0.9, 0.6, 0.9)
+	fq.material = fm
+	fl.mesh = fq
+	fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fl.position = p.position
+	main.world_root.add_child(fl)
+	var tf: Tween = main.create_tween()
+	tf.set_parallel(true)
+	tf.tween_property(fl, "scale", Vector3.ONE * 1.6, 0.12)
+	tf.tween_property(fm, "albedo_color:a", 0.0, 0.14)
+	tf.chain().tween_callback(fl.queue_free)
+
+
+var _flash_texture: Texture2D
+
+
+## A soft white dot, brightest in the middle, for impact flashes.
+func _flash_tex() -> Texture2D:
+	if _flash_texture == null:
+		var gt := GradientTexture2D.new()
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		gt.gradient = g
+		_flash_texture = gt
+	return _flash_texture
+
+
+func cfg_fx(key: String, def):
+	return main.feel.get(key, def) if "feel" in main else def
+
+
+# ---------------- damage ----------------
+func deal(src, t, amt: float, thr: float = 1.0) -> int:
+	if not alive(t) or t.evading:
+		return 0
+	var P = main.P
+	var crit := rng.randf() < (cf("crit_chance", 0.1) if src == P else 0.05)
+	if crit:
+		amt *= cf("crit_mult", 1.6)
+	amt *= 1.0 - t.armor / (t.armor + 60.0 + src.lv * 18.0)
+	var absorbed := 0.0
+	for b in t.buffs:
+		if b.has("dr"):
+			amt *= 1.0 - float(b["dr"])
+	for b in t.buffs:
+		if b.has("absorb") and amt > 0.0:
+			var take := minf(amt, float(b["absorb"]))
+			b["absorb"] = float(b["absorb"]) - take
+			amt -= take
+			absorbed += take
+			if float(b["absorb"]) <= 0.0:
+				b["t"] = 0.0
+	var a := roundi(amt)
+	if a < 1 and absorbed <= 0.0:
+		a = 1
+	t.hp -= a
+	if a > 0 and t.hp > 0.0 and rng.randf() < 0.6:
+		main.models.hit_react(t.m)
+	# Weight on the blow: sparks for the player's melee hits, a small camera shake for crits and big hits taken.
+	if a > 0 and src == P and dist(P, t) <= 3.5:
+		impact_fx(t, crit)
+		if crit:
+			main.shake(float(cfg_fx("crit_shake", 0.12)))
+	elif a > 0 and t == P and a >= P.max_hp * 0.08:
+		main.shake(float(cfg_fx("hurt_shake", 0.1)))
+	src.combat_t = now
+	if src == P or t == P:
+		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and dist(P, t) > 3.5 else "hit")
+		if t == P and a > 0:
+			main.sfx("hurt")
+	t.combat_t = now
+	if t.kind == "mob":
+		if a > 0 and t.hp > 0.0 and _near_player(t):
+			voice(t, "hurt")
+		if t.tag == "":
+			t.tag = "p" if on_side(src) else "o"
+			if t.tag == "o" and t.label != null:
+				t.label.modulate = Color(0.62, 0.62, 0.62)
+		add_threat(t, src, maxf(1.0, float(a) + absorbed) * thr)
+		t.neutral = false
+	elif src.kind == "mob":
+		add_threat(src, t, 1.0)
+	if t == P and res_kind() == "rage":
+		P.rage = minf(rage_max(), P.rage + a * float(cls.get("rage_from_damage_taken", 0.6)))
+	if _near_player(t):
+		var col := Color("#ff5a4a") if friendly(t) else (Color("#fff36b") if crit else Color.WHITE)
+		if a <= 0:
+			float_text(t, "Absorbed", Color("#9fd8ff"))
+		else:
+			float_text(t, str(a) + ("!" if crit else ""), col, crit)
+	if t.hp <= 0:
+		kill(t)
+	return a
+
+
+func heal(t, amt: float, src = null) -> void:
+	if not alive(t):
+		return
+	var a := roundi(amt)
+	t.hp = minf(t.max_hp, t.hp + a)
+	if _near_player(t):
+		float_text(t, "+" + str(a), Color("#6bff6b"))
+	# Healing a friend draws a little attention from what they are fighting.
+	if src != null:
+		for m in mobs:
+			if alive(m) and m.threat.has(t):
+				add_threat(m, src, a * 0.5)
+
+
+func kill(t) -> void:
+	var P = main.P
+	if t == P:
+		main.sfx("you_die")
+	elif _near_player(t):
+		if not voice(t, "death"):
+			main.sfx("death")
+	t.dead = true
+	t.hp = 0.0
+	t.buffs = []
+	t.moving = false
+	t.cast = null
+	if t == P:
+		P.target = null
+		P.auto = null
+		P.charging = null
+		main.approach = null
+		main.click_target = false
+		hud.set_cast(-1.0, "")
+		hud.show_death(true)
+		hud.chat("sys", "You have died.")
+		for m in mobs:
+			m.threat.erase(P)
+		return
+	if t.kind == "adv":
+		for m in mobs:
+			m.threat.erase(t)
+		if P.target == t:
+			P.target = null
+		main.party.on_death(t)
+		return
+	if P.auto == t:
+		P.auto = null
+	if t.label != null:
+		t.label.visible = false
+	t.respawn_at = now + (rf("rare_respawn", 120) if t.rare else rng.randf_range(rf("respawn_min", 30), rf("respawn_max", 45)))
+	var td: Dictionary = ed["types"].get(t.mob_type, {})
+	if t.ex.get("add", false):
+		t.respawn_at = now + 20.0
+	elif td.has("respawn"):
+		t.respawn_at = now + float(td["respawn"])
+	if t.tag != "p":
+		# Someone else's kill: no experience, loot or quest credit.
+		return
+	var diff: int = t.lv - P.lv
+	var xp := 0
+	if diff > -int(rules.get("grey_level_gap", 4)):
+		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else 1.0) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
+	if xp > 0 and P.lv < max_level():
+		P.xp += xp
+		float_text(P, "+" + str(xp) + " XP", Color("#c9a7ff"))
+		hud.chat("xp", t.name + " dies. You gain " + str(xp) + " experience.")
+		level_check()
+	else:
+		hud.chat("xp", t.name + " dies.")
+	P.kills += 1
+	var d: Dictionary = ed["types"][t.mob_type]
+	if d.has("slain_text"):
+		hud.banner(t.name + " slain", str(d["slain_text"]))
+	if main.has_method("on_creature_killed"):
+		main.on_creature_killed(t)
+
+
+func level_check() -> void:
+	var P = main.P
+	while P.lv < max_level() and P.xp >= xp_need(P.lv):
+		P.xp -= xp_need(P.lv)
+		P.lv += 1
+		_player_stats(P)
+		P.hp = P.max_hp
+		if res_kind() != "rage":
+			P.rage = rage_max()
+		hud.banner("Level " + str(P.lv), "You feel stronger.")
+		main.sfx("level_up")
+		hud.set_level(P.lv, class_name_text())
+		fx(P, Color("#ffd860"), 3.0)
+		_level_pillar(P)
+		hud.chat("sys", "You have reached level " + str(P.lv) + "!")
+		var learned := false
+		for kid in kit:
+			var ka: Dictionary = abil.get(str(kid), {})
+			if int(ka.get("level", 1)) == P.lv:
+				hud.chat("sys", "You have learned a new ability: " + str(ka.get("name", kid)) + ".")
+				learned = true
+		if learned and hud.has_method("setup_combat"):
+			hud.setup_combat(self)
+	if P.lv >= max_level():
+		P.xp = 0
+	main._save()
+
+
+## A column of golden light with rising motes when the player levels up.
+func _level_pillar(e) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.55
+	cm.bottom_radius = 0.7
+	cm.height = 8.0
+	cm.cap_top = false
+	cm.cap_bottom = false
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gt := GradientTexture2D.new()
+	gt.fill_from = Vector2(0, 1)
+	gt.fill_to = Vector2(0, 0)
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.85, 0.4, 0.5))
+	g.set_color(1, Color(1.0, 0.85, 0.4, 0.0))
+	gt.gradient = g
+	m.albedo_texture = gt
+	m.albedo_color = Color(1, 1, 1, 0.0)
+	cm.material = m
+	mi.mesh = cm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(e.x, e.y + 4.0, e.z)
+	main.world_root.add_child(mi)
+	var tw: Tween = main.create_tween()
+	tw.tween_property(m, "albedo_color:a", 1.0, 0.25)
+	tw.tween_interval(0.9)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.9)
+	tw.tween_callback(mi.queue_free)
+	# Rising golden motes.
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.12, 0.12)
+	var pm := StandardMaterial3D.new()
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pm.vertex_color_use_as_albedo = true
+	pm.albedo_texture = _flash_tex()
+	q.material = pm
+	p.mesh = q
+	p.one_shot = true
+	p.explosiveness = 0.3
+	p.amount = 40
+	p.lifetime = 1.6
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.8
+	p.emission_ring_inner_radius = 0.2
+	p.emission_ring_height = 0.1
+	p.direction = Vector3.UP
+	p.spread = 10.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 3.5
+	p.gravity = Vector3.ZERO
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1.0, 0.95, 0.6, 1.0))
+	g2.set_color(1, Color(1.0, 0.8, 0.3, 0.0))
+	p.color_ramp = g2
+	p.position = Vector3(e.x, e.y + 0.1, e.z)
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw2: Tween = main.create_tween()
+	tw2.tween_interval(2.2)
+	tw2.tween_callback(p.queue_free)
+
+
+func release() -> void:
+	var P = main.P
+	if not P.dead:
+		return
+	hud.show_death(false)
+	var rp: Array = cd.get("release_point", [70.5, 82.5])
+	var p: Vector3 = wd.tw(float(rp[0]), float(rp[1]))
+	var in_barrow: bool = wd.has_crypt() and wd.in_crypt(P.x, P.z)
+	if in_barrow:
+		var o: Array = wd.cr["entrance"]["outside_tile"]
+		p = wd.tw(float(o[0]), float(o[1]))
+	var fs: Vector2 = wd.free_spot(p.x, p.z)
+	P.x = fs.x
+	P.z = fs.y
+	P.dead = false
+	P.hp = roundf(P.max_hp * cf("release_health", 0.5))
+	P.rage = 0.0 if res_kind() == "rage" else rage_max() * 0.5
+	P.target = null
+	P.auto = null
+	P.buffs = []
+	var root: Node3D = P.m["root"]
+	root.rotation.x = 0.0
+	fx(P, Color("#fff0a0"), 2.0)
+	hud.chat("sys", "The Standing Stones return you to life by the barrow door." if in_barrow else "The chapel's prayers return you to life.")
+
+
+# ---------------- player actions ----------------
+func _power_amount(v: Array) -> float:
+	var P = main.P
+	return (float(v[0]) * (1.0 + (P.lv - 1) * 0.12) + P.power * float(v[1])) * rng.randf_range(0.92, 1.08)
+
+
+func use_ability(id: String) -> void:
+	var P = main.P
+	if P == null or P.dead or not abil.has(id):
+		return
+	var a: Dictionary = abil[id]
+	if int(P.lv) < int(a.get("level", 1)):
+		hud.error("You learn " + str(a.get("name", id)) + " at level " + str(int(a.get("level", 1))))
+		return
+	if stunned(P):
+		hud.error("You are stunned")
+		return
+	if float(P.cds.get(id, 0.0)) > 0.0:
+		hud.error("That ability isn't ready yet")
+		return
+	var uses_gcd := bool(a.get("gcd", true))
+	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
+		return
+	if float(a.get("cost", 0)) > P.rage:
+		hud.error("Not enough " + res_name().to_lower())
+		return
+	var cast_t := float(a.get("cast", 0.0))
+	if cast_t > 0.0 and (P.moving or P.air):
+		hud.error("You can't do that while moving")
+		return
+	var t = null
+	if str(a.get("target", "")) == "ally":
+		t = P.target if friendly(P.target) and alive(P.target) else P
+		if t != P and dist(P, t) > range_of(a, t):
+			hud.error("Out of range")
+			return
+	elif str(a.get("range", "melee")) != "self":
+		t = P.target
+		if not alive(t) or t.kind != "mob":
+			hud.error("You have no target")
+			return
+		var d := dist(P, t)
+		if d > range_of(a, t):
+			hud.error("Out of range")
+			return
+		if a.has("min_range") and d < float(a["min_range"]):
+			hud.error("Too close")
+			return
+		P.face = atan2(t.x - P.x, t.z - P.z)
+		P.auto = t
+	if uses_gcd:
+		P.gcd = 1.0
+	if cast_t > 0.0:
+		P.cast = {"id": id, "t": 0.0, "total": cast_t, "target": t}
+		hud.set_cast(0.0, str(a.get("name", id)))
+		return
+	_resolve(id, t)
+
+
+## Applies an ability once it has been used (or its cast has finished).
+func _resolve(id: String, t) -> void:
+	var P = main.P
+	var a: Dictionary = abil[id]
+	var cost := float(a.get("cost", 0))
+	if cost > P.rage:
+		hud.error("Not enough " + res_name().to_lower())
+		return
+	var hostile := str(a.get("range", "melee")) != "self" and str(a.get("target", "")) != "ally"
+	if hostile and (not alive(t) or t.evading):
+		return
+	P.rage -= cost
+	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
+	if a.has("cooldown"):
+		P.cds[id] = float(a["cooldown"])
+	P.atk_t = SWING_ANIM
+	var thr := float(a.get("threat", 1))
+	var fxc := Color(str(a.get("fx", "#ffd7a0")))
+	if hostile or a.has("radius"):
+		P.combat_t = now
+	if a.get("charge", false):
+		P.charging = t
+		P.rage = minf(rage_max(), P.rage + float(a.get("rage_gain", 0)))
+		add_threat(t, P, thr)
+		main.approach = null
+		main.click_target = false
+	elif a.has("radius"):
+		var r := float(a["radius"])
+		for m in mobs.duplicate():
+			if alive(m) and dist(P, m) < r:
+				if a.has("damage"):
+					_hit(a, m, thr)
+				_debuff(id, a, m, thr)
+		fx(P, fxc, r)
+	elif a.has("target_radius"):
+		var r2 := float(a["target_radius"])
+		var cx: float = t.x
+		var cz: float = t.z
+		for m in mobs.duplicate():
+			if alive(m) and Vector2(m.x - cx, m.z - cz).length() < r2:
+				_hit(a, m, thr)
+		fx(t, fxc, r2)
+	elif hostile:
+		if a.has("fx"):
+			bolt_fx(P, t, fxc)
+		if a.has("damage"):
+			_hit(a, t, thr)
+		_debuff(id, a, t, thr)
+	if a.has("heal_pct"):
+		heal(P, P.max_hp * float(a["heal_pct"]))
+		fx(P, Color("#8fff8f"), 1.6)
+	var ft = t if t != null and not hostile else P
+	if a.has("heal"):
+		heal(ft, _power_amount(a["heal"]), P)
+		fx(ft, Color("#8fff8f"), 1.6)
+	if a.has("hot"):
+		var h: Array = a["hot"]
+		var dur := float(h[2])
+		buff(ft, {"id": id, "dur": dur, "hot": _power_amount([h[0], h[1]]) / (dur / float(h[3])), "tick": float(h[3]), "acc": 0.0, "src": P})
+		fx(ft, Color("#8fff8f"), 1.2)
+	if a.has("absorb"):
+		buff(ft, {"id": "absorb", "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
+		fx(ft, Color("#9fd8ff"), 1.4)
+	if a.has("dr"):
+		buff(P, {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])})
+		fx(P, Color("#d0d0ff"), 1.4)
+	if a.has("blink"):
+		_blink(float(a["blink"]))
+	_ability_vfx(str(a.get("vfx", "")), a, t)
+	hud.flash_slot(id)
+
+
+## Extra look for an ability (classes.json ability "vfx"): arc, shockwave, bash.
+func _ability_vfx(kind: String, a: Dictionary, t) -> void:
+	var P = main.P
+	match kind:
+		"arc":
+			# A pale ring that sweeps round the player at waist height.
+			var mi := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.85
+			tm.outer_radius = 1.0
+			tm.rings = 32
+			tm.ring_segments = 3
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			m.albedo_color = Color(1.0, 0.95, 0.85, 0.7)
+			tm.material = m
+			mi.mesh = tm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.position = Vector3(P.x, P.y + 1.0, P.z)
+			mi.scale = Vector3(0.6, 0.06, 0.6)
+			main.world_root.add_child(mi)
+			var r := float(a.get("radius", 3.0)) / 1.0
+			var tw: Tween = main.create_tween()
+			tw.set_parallel(true)
+			tw.tween_property(mi, "scale", Vector3(r, 0.06, r), 0.22)
+			tw.tween_property(mi, "rotation:y", PI, 0.22)
+			tw.tween_property(m, "albedo_color:a", 0.0, 0.3)
+			tw.chain().tween_callback(mi.queue_free)
+		"shockwave":
+			# Dust thrown out along the ground, and a thump in the camera.
+			_dust_burst(P, float(a.get("radius", 5.0)), 30)
+			main.shake(float(cfg_fx("ability_shake", 0.1)))
+		"bash":
+			if t != null and alive(t):
+				impact_fx(t, true, Color(0.75, 0.85, 1.0))
+				main.shake(float(cfg_fx("ability_shake", 0.1)) * 0.7)
+
+
+## Dust puffs on the ground round e (speed sets how far they fly).
+func _dust_burst(e, speed: float, amount: int) -> void:
+	if not _near_player(e):
+		return
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.5, 0.5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _flash_tex()
+	q.material = m
+	p.mesh = q
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = amount
+	p.lifetime = 0.7
+	p.direction = Vector3(1, 0.15, 0)
+	p.spread = 180.0
+	p.flatness = 0.85
+	p.initial_velocity_min = speed * 0.8
+	p.initial_velocity_max = speed * 1.4
+	p.damping_min = speed * 1.2
+	p.damping_max = speed * 1.6
+	p.gravity = Vector3(0, -1.0, 0)
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.8
+	var g := Gradient.new()
+	g.set_color(0, Color(0.72, 0.64, 0.5, 0.55))
+	g.set_color(1, Color(0.72, 0.64, 0.5, 0.0))
+	p.color_ramp = g
+	p.position = Vector3(e.x, e.y + 0.2, e.z)
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw: Tween = main.create_tween()
+	tw.tween_interval(1.2)
+	tw.tween_callback(p.queue_free)
+
+
+func _debuff(id: String, a: Dictionary, m, thr: float) -> void:
+	var P = main.P
+	if not alive(m):
+		return
+	if a.has("stun") and not a.get("charge", false):
+		buff(m, {"id": "stun", "dur": float(a["stun"]), "stun": true})
+		float_text(m, "Stunned", Color("#ffd36b"))
+	if a.has("root"):
+		buff(m, {"id": "root", "dur": float(a["root"]), "root": true})
+		float_text(m, "Frozen", Color("#bfefff"))
+	if a.has("slow"):
+		buff(m, {"id": "slow", "dur": float(a.get("dur", 6)), "slow": float(a["slow"])})
+	if a.has("dot"):
+		var dv: Array = a["dot"]
+		var dur := float(dv[2])
+		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
+		add_threat(m, P, 2.0 * thr)
+
+
+func _hit(a: Dictionary, t, thr: float) -> void:
+	deal(main.P, t, _power_amount(a["damage"]), thr)
+
+
+## Moves the player instantly along the way they face (backwards when yards are negative).
+func _blink(yards: float) -> void:
+	var P = main.P
+	var dirv := Vector2(sin(P.face), cos(P.face)) * signf(yards)
+	fx(P, Color("#c9a7ff"), 1.4)
+	var left := absf(yards)
+	while left > 0.0:
+		var step := minf(0.5, left)
+		if not wd.walkable(P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R):
+			break
+		P.x += dirv.x * step
+		P.z += dirv.y * step
+		left -= step
+	main.approach = null
+	main.click_target = false
+	var keep: Array = []
+	for b in P.buffs:
+		if not b.has("slow") and not b.get("root", false):
+			keep.append(b)
+	P.buffs = keep
+	fx(P, Color("#c9a7ff"), 1.4)
+
+
+func tab_target() -> void:
+	var P = main.P
+	var c: Array = []
+	for m in mobs:
+		if alive(m) and dist(m, P) < 30.0 and not main.cam.is_position_behind(Vector3(m.x, m.y + 0.8, m.z)):
+			c.append(m)
+	if c.is_empty():
+		hud.error("No enemies nearby")
+		return
+	c.sort_custom(func(a, b): return dist(a, P) < dist(b, P))
+	var i := c.find(P.target)
+	P.target = c[(i + 1) % c.size()]
+
+
+## How close the player walks before attacking: to melee, or into bow or spell range.
+func approach_stop(t) -> float:
+	if cls.has("auto_range"):
+		return float(cls["auto_range"]) - 2.0
+	return 2.0 + t.r
+
+
+## Clicking a creature selects it; clicking it again (or right-clicking) attacks it.
+## Left-click only selects. Right-click selects and attacks, walking over if needed.
+func click_mob(m, right: bool) -> void:
+	var P = main.P
+	if right:
+		P.auto = m
+		if dist(P, m) > approach_stop(m) + 0.2:
+			main.approach = m
+	P.target = m
+
+
+func clear_target() -> void:
+	var P = main.P
+	P.target = null
+	P.auto = null
+	main.approach = null
+
+
+# ---------------- per frame ----------------
+func tick(dt: float) -> void:
+	now += dt
+	var P = main.P
+	if P.gcd > 0.0:
+		P.gcd -= dt
+	for k in P.cds:
+		if P.cds[k] > 0.0:
+			P.cds[k] = float(P.cds[k]) - dt
+	_tick_buffs(P, dt)
+	for m in mobs:
+		_tick_buffs(m, dt)
+		_status_marks(m, dt)
+
+	if not P.dead:
+		var fighting := in_combat()
+		if not fighting and P.hp < P.max_hp:
+			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * dt)
+		match res_kind():
+			"rage":
+				if not fighting:
+					P.rage = maxf(0.0, P.rage - float(cls.get("rage_decay", 2)) * dt)
+			"energy":
+				P.rage = minf(rage_max(), P.rage + float(cls.get("energy_regen", 10)) * dt)
+			_:
+				var rate := float(cls.get("regen_combat", 0.012)) if fighting else float(cls.get("regen_rest", 0.06))
+				P.rage = minf(rage_max(), P.rage + rage_max() * rate * dt)
+		_tick_cast(dt)
+		var t = P.auto
+		if alive(t):
+			P.swing -= dt
+			var ranged := cls.has("auto_range")
+			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
+				P.swing = P.swing_time
+				P.atk_t = SWING_ANIM
+				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
+				P.face = atan2(t.x - P.x, t.z - P.z)
+				if cls.has("auto_fx") and dist(P, t) > 3.5:
+					bolt_fx(P, t, Color(str(cls["auto_fx"])))
+				var spread: Vector2 = P.get_meta("wspread", Vector2(0.9, 1.1))
+				deal(P, t, P.wdmg * rng.randf_range(spread.x, spread.y))
+				if res_kind() == "rage":
+					P.rage = minf(rage_max(), P.rage + float(cls.get("rage_per_swing", 8)))
+		else:
+			P.auto = null
+			P.swing = minf(P.swing, 0.4)
+		if P.charging != null:
+			var c = P.charging
+			if not alive(c):
+				P.charging = null
+			else:
+				var d := dist(P, c)
+				# Dust kicked up along the charge, and a thump when it lands.
+				_charge_dust_t -= dt
+				if _charge_dust_t <= 0.0:
+					_charge_dust_t = 0.06
+					_dust_burst(P, 1.2, 4)
+				if d < 2.2:
+					P.charging = null
+					var stun := float(abil.get("charge", {}).get("stun", 1.0))
+					buff(c, {"id": "stun", "dur": stun, "stun": true})
+					impact_fx(c, true)
+					main.shake(float(cfg_fx("ability_shake", 0.1)))
+					float_text(c, "Stunned", Color("#ffd36b"))
+					fx(P, Color("#c8b090"), 1.6)
+				else:
+					var step := minf(32.0 * dt, d - 2.0)
+					var ux: float = (c.x - P.x) / d
+					var uz: float = (c.z - P.z) / d
+					P.face = atan2(ux, uz)
+					if main._move_by(P, ux * step, uz * step, main.PLAYER_R):
+						P.moving = true
+						P.cur_speed = 20.0
+					else:
+						P.charging = null
+
+	for m in mobs.duplicate():
+		if m.dead:
+			if now > m.respawn_at:
+				_respawn(m)
+			continue
+		_mob_ai(m, dt)
+
+	var tg = P.target
+	if alive(tg):
+		ring.visible = true
+		var root: Node3D = tg.m["root"]
+		var s: float = root.scale.x * (1.0 if tg.r < 0.6 else 1.1)
+		ring.position = Vector3(tg.x, tg.y + 0.06, tg.z)
+		ring.scale = Vector3(s, 0.15, s)
+		ring_mat.albedo_color = Color(0.3, 1.0, 0.35, 0.85) if friendly(tg) else Color(1.0, 0.23, 0.18, 0.85)
+	else:
+		ring.visible = false
+		if tg != null and tg.dead and now - tg.combat_t > 3.0:
+			P.target = null
+	hud.update_combat(P, P.target, self)
+
+
+func _tick_cast(dt: float) -> void:
+	var P = main.P
+	if P.cast == null:
+		return
+	var a: Dictionary = abil[P.cast["id"]]
+	var tgt = P.cast["target"]
+	if P.moving or P.air or stunned(P) or (tgt != null and not alive(tgt)):
+		P.cast = null
+		hud.set_cast(-1.0, "")
+		hud.error("Interrupted")
+		return
+	P.cast["t"] = float(P.cast["t"]) + dt
+	if tgt != null and tgt != P:
+		P.face = lerp_angle(P.face, atan2(tgt.x - P.x, tgt.z - P.z), minf(1.0, dt * 10.0))
+	var k := float(P.cast["t"]) / float(P.cast["total"])
+	if k >= 1.0:
+		var c: Dictionary = P.cast
+		P.cast = null
+		hud.set_cast(-1.0, "")
+		_resolve(str(c["id"]), c["target"])
+	else:
+		hud.set_cast(k, str(a.get("name", "")))
+
+
+func _tick_buffs(e, dt: float) -> void:
+	if e.atk_t > 0.0:
+		e.atk_t -= dt
+	if e.buffs.is_empty():
+		return
+	var keep: Array = []
+	for b in e.buffs:
+		b["t"] = float(b["t"]) - dt
+		if b.has("dot") or b.has("hot"):
+			b["acc"] = float(b["acc"]) + dt
+			if float(b["acc"]) >= float(b["tick"]):
+				b["acc"] = float(b["acc"]) - float(b["tick"])
+				var src = b["src"]
+				if b.has("dot"):
+					if src != null and not src.dead:
+						deal(src, e, float(b["dot"]), float(b.get("thr", 1.0)))
+				else:
+					heal(e, float(b["hot"]), src)
+		if b["t"] > 0.0:
+			keep.append(b)
+	if e.dead:
+		e.buffs = []
+	else:
+		e.buffs = keep
+
+
+## The mob this one follows while wandering: the first mob of the same type whose home is within
+## 9 m (wolf packs, boar sounders). null for a leader or a loner. Cached in m.ex (green-area thread).
+func _pack_leader(m):
+	if not m.ex.has("pack"):
+		m.ex["pack"] = null
+		for o in mobs:
+			if o == m:
+				break
+			if o.mob_type == m.mob_type and Vector2(o.hx - m.hx, o.hz - m.hz).length() < 9.0 and o.ex.get("pack") == null:
+				m.ex["pack"] = o
+				m.ex["pack_a"] = rng.randf() * TAU
+				break
+	var l = m.ex["pack"]
+	if l == null or l.dead or l.evading:
+		return null
+	return l
+
+
+## Mobs fighting side by side shuffle apart instead of standing inside each other (green-area thread).
+func _spread(m, dt: float) -> void:
+	var px := 0.0
+	var pz := 0.0
+	for o in mobs:
+		if o == m or o.dead or o.threat.is_empty():
+			continue
+		var dx: float = m.x - o.x
+		var dz: float = m.z - o.z
+		var dd := dx * dx + dz * dz
+		var want: float = (m.r + o.r) * 0.9
+		if dd < want * want:
+			var l := sqrt(dd)
+			if l < 0.01:
+				dx = sin(m.face + 1.57)
+				dz = cos(m.face + 1.57)
+				l = 1.0
+			px += dx / l * (want - l)
+			pz += dz / l * (want - l)
+	if px == 0.0 and pz == 0.0:
+		return
+	var k := minf(1.0, dt * 4.0)
+	var nx: float = m.x + px * k
+	var nz: float = m.z + pz * k
+	if wd.walkable(nx, nz, 0.3):
+		m.x = nx
+		m.z = nz
+
+
+func _mob_ai(m, dt: float) -> void:
+	var P = main.P
+	m.moving = false
+	if m.evading:
+		main._move_toward(m, m.hx, m.hz, 10.0, dt)
+		m.hp = minf(m.max_hp, m.hp + m.max_hp * dt * 0.6)
+		if Vector2(m.x - m.hx, m.z - m.hz).length() < 0.9:
+			m.evading = false
+			m.hp = m.max_hp
+			m.tag = ""
+			if m.label != null:
+				m.label.modulate = Color.WHITE
+			m.neutral = bool(ed["types"][m.mob_type].get("neutral", false))
+			m.dmg = float(m.ex.get("base_dmg", m.dmg))
+			if m.ex.get("add", false):
+				# a summoned guard crumbles once its fight is over
+				m.dead = true
+				m.respawn_at = now
+				if m.label != null:
+					m.label.visible = false
+			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false)}
+		return
+	for e in m.threat.keys():
+		if e.dead:
+			m.threat.erase(e)
+	if m.threat.is_empty():
+		if m.tag != "" and now - m.combat_t > 3.0:
+			m.tag = ""
+			if m.label != null:
+				m.label.modulate = Color.WHITE
+		if not m.neutral and not P.dead:
+			m.scan -= dt
+			if m.scan <= 0.0:
+				m.scan = 0.3
+				var r := clampf(rf("aggro_base", 8) + (m.lv - P.lv) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13))
+				if dist(m, P) < r and not near_fort(P.x, P.z):
+					add_threat(m, P, 1.0)
+					voice(m, "aggro")
+					for o in mobs:
+						if o != m and alive(o) and not o.neutral and o.threat.is_empty() and dist(o, m) < rf("link_range", 6):
+							add_threat(o, P, 1.0)
+					return
+		m.wander_t -= dt
+		var lead = _pack_leader(m)
+		if lead != null and lead.has_target and not lead.dead and lead.threat.is_empty():
+			# Pack animals trail their leader and spread round where it is heading (green-area thread).
+			var a: float = float(m.ex.get("pack_a", 0.0))
+			var px: float = lead.tx + sin(a) * 2.2
+			var pz: float = lead.tz + cos(a) * 2.2
+			if Vector2(px - m.tx, pz - m.tz).length() > 0.8 or not m.has_target:
+				m.tx = px
+				m.tz = pz
+				m.has_target = wd.walkable(px, pz, 0.4)
+			m.wander_t = maxf(m.wander_t, 1.0)
+		elif m.wander_t <= 0.0:
+			m.wander_t = rng.randf_range(4.0, 10.0)
+			var rr := 8.0 if lead == null else 10.0
+			m.tx = m.hx + rng.randf_range(-rr, rr)
+			m.tz = m.hz + rng.randf_range(-rr, rr)
+			m.has_target = wd.walkable(m.tx, m.tz, 0.4)
+		if m.has_target:
+			if main._move_toward(m, m.tx, m.tz, rf("walk_speed", 1.6), dt):
+				m.has_target = false
+		if m.hp < m.max_hp:
+			m.hp = minf(m.max_hp, m.hp + m.max_hp * rf("regen_out_of_combat", 0.1) * dt)
+		return
+	var tgt = null
+	var best := -1.0
+	for e in m.threat:
+		if float(m.threat[e]) > best:
+			best = float(m.threat[e])
+			tgt = e
+	if Vector2(m.x - m.hx, m.z - m.hz).length() > rf("leash_distance", 45) or near_fort(m.x, m.z) or m.chase_stuck > 3.0:
+		m.evading = true
+		m.threat.clear()
+		m.chase_stuck = 0.0
+		m.has_target = false
+		float_text(m, "Evade", Color.WHITE)
+		if P.auto == m:
+			P.auto = null
+		return
+	_boss_tick(m, tgt)
+	if stunned(m):
+		return
+	var reach: float = 1.4 + m.r + 0.5
+	var d := dist(m, tgt)
+	if d > reach:
+		if not rooted(m):
+			var ox: float = m.x
+			var oz: float = m.z
+			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt)
+			if Vector2(m.x - ox, m.z - oz).length() < m.speed * speed_mult(m) * dt * 0.3:
+				m.chase_stuck += dt
+			else:
+				m.chase_stuck = 0.0
+	else:
+		m.chase_stuck = 0.0
+		m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), minf(1.0, dt * 10.0))
+	_spread(m, dt)
+	m.swing -= dt
+	if d <= reach + 0.3 and m.swing <= 0.0:
+		m.swing = m.swing_time
+		m.atk_t = SWING_ANIM
+		deal(m, tgt, m.dmg * rng.randf_range(0.85, 1.1))
+
+
+# ---------------- bosses ----------------
+func yell(m, text: String) -> void:
+	hud.chat("yell", m.name + " yells: " + text)
+	if m.bubble != null:
+		m.bubble.text = text
+		m.bubble.visible = true
+
+
+## Boss phases from data/enemies.json: an opening yell, adds at a health mark, and an enrage.
+func _boss_tick(m, tgt) -> void:
+	var d: Dictionary = ed["types"].get(m.mob_type, {})
+	if not bool(d.get("boss", false)):
+		return
+	if not m.ex.get("pulled", false):
+		m.ex["pulled"] = true
+		if d.has("aggro_yell"):
+			yell(m, str(d["aggro_yell"]))
+	var frac: float = m.hp / maxf(m.max_hp, 1.0)
+	var sm: Dictionary = d.get("summon", {})
+	if not sm.is_empty() and not m.ex.get("summoned", false) and frac <= float(sm.get("at", 0.5)):
+		m.ex["summoned"] = true
+		yell(m, str(sm.get("yell", "")))
+		for i in int(sm.get("count", 2)):
+			var a := float(i) / float(maxi(1, int(sm.get("count", 2)))) * TAU + 0.6
+			var ax: float = m.x + cos(a) * 2.5
+			var az: float = m.z + sin(a) * 2.5
+			if not wd.walkable(ax, az, 0.3):
+				ax = m.x
+				az = m.z
+			var add = spawn_mob(str(sm.get("type", "skeleton")), [ax / wd.C - 0.5, az / wd.C - 0.5])
+			add.ex["add"] = true
+			add.x = ax
+			add.z = az
+			add.hx = m.hx
+			add.hz = m.hz
+			fx(add, Color("#8fe8ff"), 1.6)
+			add_threat(add, tgt, 1.0)
+	var en: Dictionary = d.get("enrage", {})
+	if not en.is_empty() and not m.ex.get("enraged", false) and frac <= float(en.get("at", 0.25)):
+		m.ex["enraged"] = true
+		m.dmg = float(m.ex.get("base_dmg", m.dmg)) * float(en.get("mult", 1.4))
+		yell(m, str(en.get("yell", "")))
+		float_text(m, "Enraged", Color("#ff4030"), true)
+		fx(m, Color("#ff4030"), 2.2)

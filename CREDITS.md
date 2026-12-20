@@ -1,0 +1,39 @@
+# Emberfall credits
+
+Emberfall is an original game. Third-party art, sound and music are used under the licences below.
+Each pack's own licence file is kept next to its files under assets/.
+
+## Music (CC BY 4.0, credit required)
+- Music: "Glorytales" by 0xabad1dea (Melissa Elliott), https://github.com/0xabad1dea/glorytales,
+  licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Tracks used (renamed, otherwise unchanged): StartMenuScreen, HistoricVillage, MagicalForest,
+  OminousOverworldDrone. See assets/audio/music/CREDITS.txt.
+
+## Sound effects (CC BY 4.0, credit required)
+- Boar squeals: "Oculus Audio Pack 01" by Oculus VR, LLC
+  (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
+  Files renamed, played at a lower pitch. See assets/audio/creatures/CREDITS.txt.
+- Forest, night and farm ambience loops and bird calls (assets/audio/ambience/): "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0.
+
+## Sound effects (CC BY 3.0, credit required)
+- Bow and arrow sounds by ala, Checkmaty, Ringwaul and K-Pone of the OpenClonk project
+  (https://github.com/openclonk/openclonk), CC BY 3.0. See assets/audio/README.md.
+
+## Item icons (CC BY 3.0, credit required)
+- Icons made by Lorc, Delapouite and Skoll, from game-icons.net (https://game-icons.net),
+  licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). See assets/icons/items/CREDITS.txt.
+
+## Not yet used, credit needed if added later (CC BY 4.0)
+- Music by Tanner Helland (https://github.com/tannerhelland/free-music), CC BY 4.0.
+
+## CC0 packs (no credit required, credited with thanks)
+- Quaternius: Stylized Nature MegaKit, Medieval Village MegaKit, animals, Universal Animation Library 2.
+- Avramania: props, tools and fencing.
+- Kay Lousberg (KayKit), www.kaylousberg.com: the Ranger's arrow (assets/weapons/kaykit).
+- War Boar by Almighty (almighty.you), CC0.
+- Longbow and arrow (assets/weapons/longbow): made for Emberfall, CC0.
+
+## Other licences
+- Polytope Studio modular armour and weapons, Mixamo characters and animations, Dire Wolf (Literock),
+  Forge farm animals and the other packs: used under their own licences, kept in each folder.
+  These packs may not be redistributed on their own.

@@ -1,0 +1,87 @@
+{
+  "_note": "Lighting for update 11 (build thread, Dec 19). Colours are sRGB. day_night.gd reads day/dusk/night, fog and grade; main.gd reads torch; crypt.gd can read crypt_moods through main.crypt_mood(level).",
+  "day": {
+    "sun_color": "#ffe0b4",
+    "sun_energy": 1.7,
+    "ambient_color": "#93a1b6",
+    "ambient_energy": 0.6,
+    "exposure": 1.0
+  },
+  "dusk": {
+    "sun_color": "#ff9a58"
+  },
+  "night": {
+    "ambient_color": "#6b80b8",
+    "ambient_energy": 1.05,
+    "exposure": 1.3
+  },
+  "fog": {
+    "day_scale": 0.5,
+    "night_scale": 1.0,
+    "aerial_perspective": 0.15
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.1
+  },
+  "sun_shadow": {
+    "opacity": 0.92,
+    "blur": 1.6,
+    "angular_distance": 0.5
+  },
+  "torch": {
+    "_note": "Flame flicker: base plus two wobbles and an occasional dip (gust). shadows_nearest: how many torches nearest the player cast shadows (0 = none); off on Low.",
+    "energy": 3.6,
+    "day_share": 0.2,
+    "flicker": 0.16,
+    "gust": 0.22,
+    "shadows_nearest": 4
+  },
+  "crypt_moods": {
+    "_note": "One mood per part of the crypt, picked by floor. lamp_color tints torches and the carried lamp; ambient/ambient_energy/fog_density/fog_color set the darkness between lights.",
+    "barrow": {
+      "floors": [
+        1,
+        3
+      ],
+      "lamp_color": "#ffb466",
+      "ambient": "#4a5068",
+      "ambient_energy": 0.45,
+      "fog_density": 0.05,
+      "fog_color": "#07080c"
+    },
+    "gaol": {
+      "floors": [
+        4,
+        6
+      ],
+      "lamp_color": "#ff9a4a",
+      "ambient": "#40423e",
+      "ambient_energy": 0.38,
+      "fog_density": 0.06,
+      "fog_color": "#0a0907"
+    },
+    "deep": {
+      "floors": [
+        7,
+        9
+      ],
+      "lamp_color": "#9ad0ff",
+      "ambient": "#2f4a52",
+      "ambient_energy": 0.34,
+      "fog_density": 0.07,
+      "fog_color": "#05090b"
+    },
+    "vault": {
+      "floors": [
+        10,
+        12
+      ],
+      "lamp_color": "#ff6a2a",
+      "ambient": "#5a2a1c",
+      "ambient_energy": 0.42,
+      "fog_density": 0.055,
+      "fog_color": "#120503"
+    }
+  }
+}

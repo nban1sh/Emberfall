@@ -1,0 +1,240 @@
+{
+ "about": "Which sound plays for each game event. Files are under assets/audio/. Several files per event: one is picked at random. volume 0-1, pitch_vary adds a little variety, min_gap stops one event stacking up. Creature voices are named <art kind>_aggro, _hurt and _death (for example boar_death); pitch sets a base pitch.",
+ "volume": 0.8,
+ "events": {
+  "swing": {
+   "files": [
+    "combat/swing_01.wav",
+    "combat/swing_02.wav",
+    "combat/swing_03.wav"
+   ],
+   "volume": 0.55,
+   "min_gap": 0.08
+  },
+  "hit": {
+   "files": [
+    "combat/hit_01.wav",
+    "combat/hit_02.wav",
+    "combat/hit_03.wav"
+   ],
+   "volume": 0.6,
+   "min_gap": 0.06
+  },
+  "hurt": {
+   "files": [
+    "sfx/hit_hurt_01.wav"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.25
+  },
+  "death": {
+   "files": [
+    "combat/death_01.wav",
+    "combat/death_02.wav",
+    "combat/death_03.wav"
+   ],
+   "volume": 0.7
+  },
+  "you_die": {
+   "files": [
+    "sfx/game_over_01.wav"
+   ],
+   "volume": 0.6
+  },
+  "magic": {
+   "files": [
+    "sfx/magic_01.wav",
+    "sfx/magic_11.wav"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "step": {
+   "files": [
+    "sfx/footstep_01.wav",
+    "sfx/footstep_11.wav"
+   ],
+   "volume": 0.22,
+   "pitch_vary": 0.12,
+   "min_gap": 0.2
+  },
+  "coin": {
+   "files": [
+    "sfx/pickup_coin_01.wav"
+   ],
+   "volume": 0.45
+  },
+  "level_up": {
+   "files": [
+    "sfx/powerup_01.wav"
+   ],
+   "volume": 0.6
+  },
+  "teleport": {
+   "files": [
+    "sfx/teleport_01.wav"
+   ],
+   "volume": 0.55
+  },
+  "whoosh": {
+   "files": [
+    "sfx/whoosh_01.wav"
+   ],
+   "volume": 0.5
+  },
+  "ui_open": {
+   "files": [
+    "ui/ui_blip_01.wav"
+   ],
+   "volume": 0.35
+  },
+  "ui_ok": {
+   "files": [
+    "ui/ui_confirm_01.wav"
+   ],
+   "volume": 0.45
+  },
+  "ui_error": {
+   "files": [
+    "ui/ui_cancel_01.wav"
+   ],
+   "volume": 0.3,
+   "min_gap": 0.6
+  },
+  "urn_break": {
+   "files": [
+    "crypt/urn_break_01.ogg",
+    "crypt/urn_break_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 0.2
+  },
+  "aggro": {
+   "files": [
+    "crypt/ambush_01.ogg",
+    "crypt/ambush_02.ogg",
+    "crypt/ambush_03.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 2.0
+  },
+  "spikes": {
+   "files": [
+    "crypt/spikes_01.ogg",
+    "crypt/spikes_02.ogg",
+    "crypt/spikes_03.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 0.4
+  },
+  "crypt_ambient": {
+   "files": [
+    "crypt/ambient_whispers.ogg",
+    "crypt/ambient_chains_01.ogg",
+    "crypt/ambient_chains_02.ogg",
+    "crypt/ambient_creak.ogg",
+    "crypt/ambient_groan_01.ogg",
+    "crypt/ambient_groan_02.ogg",
+    "crypt/bone_crack.ogg",
+    "crypt/ambient_bats_01.wav",
+    "crypt/ambient_bats_02.wav",
+    "crypt/ambient_bat_chirp.wav"
+   ],
+   "volume": 0.3,
+   "min_gap": 8.0,
+   "pitch_vary": 0.1
+  },
+  "boar_aggro": {
+   "files": [
+    "creatures/boar_squeal_01.ogg"
+   ],
+   "volume": 0.5,
+   "pitch": 0.72,
+   "pitch_vary": 0.08,
+   "min_gap": 1.5
+  },
+  "boar_hurt": {
+   "files": [
+    "creatures/boar_squeal_02.ogg"
+   ],
+   "volume": 0.35,
+   "pitch": 0.8,
+   "pitch_vary": 0.1,
+   "min_gap": 2.5
+  },
+  "boar_death": {
+   "files": [
+    "creatures/boar_squeal_01.ogg",
+    "creatures/boar_squeal_02.ogg"
+   ],
+   "volume": 0.55,
+   "pitch": 0.62,
+   "pitch_vary": 0.05
+  },
+  "chest_open": {
+   "files": [
+    "crypt/chest_open.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 0.5
+  },
+  "bow": {
+   "files": [
+    "combat/bow_shoot_01.ogg",
+    "combat/bow_shoot_02.ogg",
+    "combat/bow_shoot_03.ogg"
+   ],
+   "volume": 0.8,
+   "pitch_vary": 0.06,
+   "min_gap": 0.1
+  },
+  "arrow_hit": {
+   "files": [
+    "combat/arrow_hit_01.ogg",
+    "combat/arrow_hit_02.ogg"
+   ],
+   "volume": 0.7,
+   "pitch_vary": 0.08,
+   "min_gap": 0.08
+  },
+  "birds": {
+   "files": [
+    "ambience/birds_01.ogg",
+    "ambience/birds_02.ogg",
+    "ambience/birds_03.ogg"
+   ],
+   "volume": 0.35,
+   "pitch_vary": 0.08,
+   "min_gap": 4.0
+  }
+ },
+ "music": {
+  "about": "Background music per place. Files are under assets/audio/music/ (credits in CREDITS.txt there). Each track loops and fades into the next. Ctrl+M turns music on and off.",
+  "volume": 0.4,
+  "fade": 2.5,
+  "tracks": {
+   "menu": "music/menu_start.mp3",
+   "fort": "music/fort_village.mp3",
+   "woods": "music/woods_forest.mp3",
+   "crypt": "music/crypt_drone.mp3"
+  }
+ },
+ "ambience": {
+  "about": "Background sound beds that loop under the music: one per place by day, and a night bed that fades in after dark. Files are under assets/audio/ (credits in ambience/CREDITS.txt). birds plays now and then in the woods by day.",
+  "volume": 0.35,
+  "fade": 3.0,
+  "day": {
+   "fort": "ambience/farm_day.ogg",
+   "woods": "ambience/forest_day.ogg"
+  },
+  "night": "ambience/forest_night.ogg",
+  "night_places": [
+   "fort",
+   "woods"
+  ],
+  "birds_gap": [
+   9,
+   22
+  ]
+ }
+}

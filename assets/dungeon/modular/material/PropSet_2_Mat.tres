@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3 uid="uid://dkke3cme1q653"]
+
+[ext_resource type="Texture2D" path="res://assets/dungeon/modular/textures/PropSet_2/Base Color_PropSet_2.png" id="1_vaguv"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/modular/textures/PropSet_2/MR_PropSet_2.exr" id="2_r8g8c"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/modular/textures/PropSet_2/NORMAL_PropSet_2.png" id="3_hu62h"]
+
+[resource]
+albedo_texture = ExtResource("1_vaguv")
+metallic = 0.3
+metallic_texture = ExtResource("2_r8g8c")
+roughness_texture = ExtResource("2_r8g8c")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_hu62h")

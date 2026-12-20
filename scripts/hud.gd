@@ -1,0 +1,1339 @@
+extends CanvasLayer
+## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
+
+const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
+const GOLD := Color("#e6b85c")
+const INK := Color("#f3e8d2")
+const DIM := Color("#b7a98f")
+const LINE := Color("#6d5530")
+
+var main
+var wd
+var game: Dictionary
+var serif: SystemFont
+var ui_root: Control
+var title_box: PanelContainer
+var name_edit: LineEdit
+var skin_row: HBoxContainer
+var hair_row: HBoxContainer
+var cont_btn: Button
+var sel_skin := ""
+var sel_hair := ""
+var sel_class := "warrior"
+var class_row: HBoxContainer
+var class_desc: Label
+var game_box: Control
+var pf_name: Label
+var fps_label: Label
+var zone_label: Label
+var mini: Control
+var clock_label: Label
+var found_label: Label
+var chat_log: RichTextLabel
+var gfx_btn: Button
+var walk_btn: Button
+var ui_btn: Button
+var menu_gfx: Button
+var menu_ui: Button
+var menu_music: Button
+var banner_label: Label
+var banner_tween: Tween
+var panels := {}
+var big_map: Control
+var disc_grid: GridContainer
+var map_tex: ImageTexture
+var crypt_tex: ImageTexture
+var del_btn: Button
+var del_armed := false
+var pf_sub: Label
+var hp_bar: Control
+var rage_bar: Control
+var xp_bar: Control
+var tf_box: PanelContainer
+var tf_name: Label
+var tf_lvl: Label
+var tf_bar: Control
+var bar_row: HBoxContainer
+var slots := {}
+var slot_flash := {}
+var combat_ref
+var err_label: Label
+var err_tween: Tween
+var death_box: PanelContainer
+var death_tint: ColorRect
+var qref
+var dlg_box: VBoxContainer
+var dlg_npc = null
+var tracker: VBoxContainer
+var qlog_box: VBoxContainer
+var cast_bar: Control
+
+
+func setup(main_ref, world, game_data: Dictionary) -> void:
+	main = main_ref
+	wd = world
+	game = game_data
+	serif = SystemFont.new()
+	serif.font_names = PackedStringArray(["Cinzel", "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", "serif"])
+	serif.font_weight = 700
+	_make_map_texture()
+	ui_root = Control.new()
+	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.theme = _make_theme()
+	add_child(ui_root)
+	_build_title()
+	_build_game()
+
+
+# ---------------- helpers ----------------
+func _sb(bg: Color, border: Color, radius: int = 8, bw: int = 1, margin: float = 10.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
+func _make_theme() -> Theme:
+	var th := Theme.new()
+	th.set_stylebox("panel", "PanelContainer", _sb(Color(0.08, 0.06, 0.04, 0.88), LINE))
+	th.set_stylebox("normal", "Button", _sb(Color("#2b2116"), LINE, 6, 1, 8.0))
+	th.set_stylebox("hover", "Button", _sb(Color("#3a2c1c"), GOLD, 6, 1, 8.0))
+	th.set_stylebox("pressed", "Button", _sb(Color("#4a381f"), GOLD, 6, 1, 8.0))
+	th.set_stylebox("disabled", "Button", _sb(Color(0.12, 0.09, 0.06, 0.6), Color(0.3, 0.24, 0.15), 6, 1, 8.0))
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	th.set_stylebox("normal", "LineEdit", _sb(Color("#120d08"), LINE, 6, 1, 8.0))
+	th.set_stylebox("focus", "LineEdit", _sb(Color("#120d08"), GOLD, 6, 1, 8.0))
+	th.set_color("font_color", "Label", INK)
+	th.set_color("font_color", "Button", INK)
+	th.set_color("font_hover_color", "Button", Color.WHITE)
+	th.set_color("font_disabled_color", "Button", Color(0.55, 0.5, 0.42))
+	th.set_color("font_color", "LineEdit", INK)
+	th.set_color("default_color", "RichTextLabel", INK)
+	th.set_font_size("font_size", "Label", 16)
+	th.set_font_size("font_size", "Button", 16)
+	th.set_font_size("font_size", "LineEdit", 17)
+	th.set_font_size("normal_font_size", "RichTextLabel", 15)
+	th.set_constant("separation", "VBoxContainer", 6)
+	th.set_constant("separation", "HBoxContainer", 6)
+	th.set_constant("outline_size", "Label", 0)
+	return th
+
+
+func _label(text: String, size: int = 16, col: Color = INK, heading: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	if heading:
+		l.add_theme_font_override("font", serif)
+	return l
+
+
+func _button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	return b
+
+
+func _place(c: Control, al: float, at: float, ar: float, ab: float, x0: float, y0: float, x1: float, y1: float) -> void:
+	c.anchor_left = al
+	c.anchor_top = at
+	c.anchor_right = ar
+	c.anchor_bottom = ab
+	c.offset_left = x0
+	c.offset_top = y0
+	c.offset_right = x1
+	c.offset_bottom = y1
+
+
+func _make_map_texture() -> void:
+	var w: int = wd.W
+	var h: int = wd.H
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var cols: Array = []
+	for c in TILE_COLORS:
+		cols.append(Color(c))
+	for y in h:
+		for x in w:
+			img.set_pixel(x, y, cols[wd.gt(x, y)])
+	map_tex = ImageTexture.create_from_image(img)
+	if wd.has_crypt():
+		var ci := Image.create(wd.CW, wd.CH, false, Image.FORMAT_RGB8)
+		for y in wd.CH:
+			for x in wd.CW:
+				ci.set_pixel(x, y, Color("#6e675c") if wd.crypt_floor(x, y) else Color("#141210"))
+		crypt_tex = ImageTexture.create_from_image(ci)
+
+
+# ---------------- title screen ----------------
+func _build_title() -> void:
+	title_box = PanelContainer.new()
+	_place(title_box, 0, 0.5, 0, 0.5, 24, -352, 624, 352)
+	ui_root.add_child(title_box)
+	var v := VBoxContainer.new()
+	title_box.add_child(v)
+	v.add_child(_label(str(game.get("title", "Emberfall")), 52, GOLD, true))
+	var tag := _label(str(game.get("tagline", "")), 16, DIM)
+	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(tag)
+	for f in game.get("factions", []):
+		var fp := PanelContainer.new()
+		fp.add_theme_stylebox_override("panel", _sb(Color(1, 1, 1, 0.03), LINE, 8, 1, 8.0))
+		v.add_child(fp)
+		var fv := VBoxContainer.new()
+		fp.add_child(fv)
+		fv.add_child(_label(str(f["name"]), 19, Color(str(f["color"])), true))
+		fv.add_child(_label(str(f["desc"]), 14, DIM))
+		var row := HBoxContainer.new()
+		fv.add_child(row)
+		for r in f["races"]:
+			var playable: bool = r["playable"]
+			var b := Button.new()
+			b.text = str(r["name"]) + ("\nPlayable" if playable else "\nLater")
+			b.disabled = not playable
+			b.focus_mode = Control.FOCUS_NONE
+			b.custom_minimum_size = Vector2(128, 46)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if playable:
+				b.add_theme_stylebox_override("normal", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+				b.add_theme_stylebox_override("hover", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+			row.add_child(b)
+	v.add_child(_label("Class", 13, DIM))
+	class_row = HBoxContainer.new()
+	class_row.add_theme_constant_override("separation", 4)
+	v.add_child(class_row)
+	class_desc = _label("", 13, INK)
+	class_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	class_desc.custom_minimum_size = Vector2(560, 36)
+	v.add_child(class_desc)
+	var nrow := HBoxContainer.new()
+	nrow.add_theme_constant_override("separation", 18)
+	v.add_child(nrow)
+	var nv := VBoxContainer.new()
+	nrow.add_child(nv)
+	nv.add_child(_label("Name", 13, DIM))
+	name_edit = LineEdit.new()
+	name_edit.text = str(game.get("default_name", "Aldric"))
+	name_edit.max_length = 14
+	name_edit.custom_minimum_size = Vector2(200, 40)
+	nv.add_child(name_edit)
+	var sv := VBoxContainer.new()
+	nrow.add_child(sv)
+	sv.add_child(_label("Skin", 13, DIM))
+	skin_row = HBoxContainer.new()
+	sv.add_child(skin_row)
+	var hv := VBoxContainer.new()
+	nrow.add_child(hv)
+	hv.add_child(_label("Hair", 13, DIM))
+	hair_row = HBoxContainer.new()
+	hv.add_child(hair_row)
+	var skins: Array = game.get("skins", ["#d5a074"])
+	var hairs: Array = game.get("hairs", ["#6b3e1e"])
+	sel_skin = str(skins[min(1, skins.size() - 1)])
+	sel_hair = str(hairs[min(1, hairs.size() - 1)])
+	_render_swatches()
+	var go := HBoxContainer.new()
+	go.add_theme_constant_override("separation", 10)
+	v.add_child(go)
+	var start := _button("Enter Thornwatch Woods", _on_start)
+	start.add_theme_font_override("font", serif)
+	start.add_theme_font_size_override("font_size", 18)
+	start.add_theme_stylebox_override("normal", _sb(Color("#24427e"), Color("#c9a34a"), 6, 1, 12.0))
+	start.add_theme_stylebox_override("hover", _sb(Color("#2f529a"), Color("#e6c46a"), 6, 1, 12.0))
+	start.add_theme_stylebox_override("pressed", _sb(Color("#1b2f5c"), Color("#c9a34a"), 6, 1, 12.0))
+	go.add_child(start)
+	cont_btn = _button("Continue", func(): main.continue_game())
+	cont_btn.add_theme_font_override("font", serif)
+	cont_btn.add_theme_font_size_override("font_size", 18)
+	go.add_child(cont_btn)
+	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+
+
+## Highlights the chosen class on the title screen.
+func set_title_class(id: String) -> void:
+	sel_class = id
+	_clear(class_row)
+	var cb = main.combat
+	for cid in cb.class_ids():
+		var cdat: Dictionary = cb.class_data(str(cid))
+		var b := Button.new()
+		b.text = str(cdat.get("name", cid))
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(108, 36)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if str(cid) == sel_class:
+			b.add_theme_stylebox_override("normal", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+			b.add_theme_stylebox_override("hover", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+		b.pressed.connect(_pick_class.bind(str(cid)))
+		class_row.add_child(b)
+	var cur: Dictionary = cb.class_data(sel_class)
+	class_desc.text = str(cur.get("desc", "")) + "  Uses " + str(cur.get("resource", "rage")).capitalize() + "."
+
+
+func _pick_class(id: String) -> void:
+	set_title_class(id)
+	main.preview_look(sel_skin, sel_hair)
+
+
+func _render_swatches() -> void:
+	for c in skin_row.get_children():
+		c.queue_free()
+	for c in hair_row.get_children():
+		c.queue_free()
+	for s in game.get("skins", []):
+		skin_row.add_child(_swatch(str(s), str(s) == sel_skin, true))
+	for h in game.get("hairs", []):
+		hair_row.add_child(_swatch(str(h), str(h) == sel_hair, false))
+
+
+func _swatch(col: String, on: bool, is_skin: bool) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(34, 34)
+	b.focus_mode = Control.FOCUS_NONE
+	var sb := _sb(Color(col), GOLD if on else Color.BLACK, 17, 3 if on else 2, 0.0)
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, sb)
+	b.pressed.connect(func(): _pick_swatch(col, is_skin))
+	return b
+
+
+func _pick_swatch(col: String, is_skin: bool) -> void:
+	if is_skin:
+		sel_skin = col
+	else:
+		sel_hair = col
+	_render_swatches()
+	main.preview_look(sel_skin, sel_hair)
+
+
+func _on_start() -> void:
+	var nm := name_edit.text.strip_edges()
+	var clean := ""
+	for ch in nm:
+		if ch == " " or ch == "'" or ch == "-" or ch.to_upper() != ch.to_lower() or ch.is_valid_int():
+			clean += ch
+	if clean.strip_edges() == "":
+		clean = str(game.get("default_name", "Aldric"))
+	main.start_new(clean.substr(0, 14), sel_skin, sel_hair)
+
+
+func show_title(has_save: bool, save_name: String) -> void:
+	title_box.visible = true
+	game_box.visible = false
+	cont_btn.visible = has_save
+	if has_save:
+		cont_btn.text = "Continue as " + save_name
+
+
+func hide_title() -> void:
+	title_box.visible = false
+	get_viewport().gui_release_focus()
+
+
+# ---------------- in-game HUD ----------------
+func _build_game() -> void:
+	game_box = Control.new()
+	game_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	game_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(game_box)
+
+	var pf := PanelContainer.new()
+	_place(pf, 0, 0, 0, 0, 10, 10, 260, 112)
+	game_box.add_child(pf)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 0)
+	pf.add_child(pv)
+	pf_name = _label("", 18, INK, true)
+	pv.add_child(pf_name)
+	pf_sub = _label("Level 1 Human Warrior", 13, DIM)
+	pv.add_child(pf_sub)
+	hp_bar = _bar(Color("#2f9e3a"), Vector2(230, 16))
+	pv.add_child(hp_bar)
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 3)
+	pv.add_child(sp)
+	rage_bar = _bar(Color("#b3261e"), Vector2(230, 12))
+	pv.add_child(rage_bar)
+	fps_label = _label("", 12, Color("#cfe8c8"))
+	_place(fps_label, 0, 0, 0, 0, 14, 118, 200, 138)
+	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game_box.add_child(fps_label)
+
+	var mm := PanelContainer.new()
+	_place(mm, 1, 0, 1, 0, -206, 10, -10, 250)
+	game_box.add_child(mm)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 4)
+	mm.add_child(mv)
+	zone_label = _label("", 15, GOLD, true)
+	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	zone_label.clip_text = true
+	mv.add_child(zone_label)
+	mini = Control.new()
+	mini.custom_minimum_size = Vector2(176, 176)
+	mini.clip_contents = true
+	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mini.draw.connect(_draw_minimap)
+	mv.add_child(mini)
+	var mi := HBoxContainer.new()
+	mv.add_child(mi)
+	clock_label = _label("", 13, DIM)
+	clock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mi.add_child(clock_label)
+	found_label = _label("", 13, DIM)
+	mi.add_child(found_label)
+
+	var cp := PanelContainer.new()
+	cp.add_theme_stylebox_override("panel", _sb(Color(0.04, 0.03, 0.02, 0.5), Color(0, 0, 0, 0), 6, 0, 6.0))
+	_place(cp, 0, 1, 0, 1, 10, -160, 410, -10)
+	game_box.add_child(cp)
+	chat_log = RichTextLabel.new()
+	chat_log.scroll_following = true
+	chat_log.mouse_filter = Control.MOUSE_FILTER_PASS
+	chat_log.add_theme_constant_override("outline_size", 4)
+	chat_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	cp.add_child(chat_log)
+
+	var menu := GridContainer.new()
+	menu.columns = 3
+	menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_place(menu, 1, 1, 1, 1, -10, -10, -10, -10)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game_box.add_child(menu)
+	menu.add_child(_button("Map", func(): toggle_panel("map")))
+	menu.add_child(_button("Bags", func(): main.inv_ui.toggle_bags()))
+	menu.add_child(_button("Character", func(): main.inv_ui.toggle_character()))
+	menu.add_child(_button("Quests", func(): toggle_panel("quests")))
+	menu.add_child(_button("Group", func(): main.party.toggle()))
+	menu.add_child(_button("Help", func(): toggle_panel("help")))
+	walk_btn = _button("Running", func(): main.toggle_walk())
+	menu.add_child(walk_btn)
+	gfx_btn = _button("Graphics", func(): main.cycle_gfx())
+	menu.add_child(gfx_btn)
+	ui_btn = _button("UI 100%", func(): main.cycle_ui_scale())
+	ui_btn.tooltip_text = "Interface size"
+	if main != null:
+		ui_btn.text = "UI %d%%" % roundi(float(main.ui_scale) * 100.0)
+	menu.add_child(ui_btn)
+	var mbtn := _button("Menu", func(): toggle_panel("menu"))
+	menu.add_child(mbtn)
+	for mb in menu.get_children():
+		(mb as Button).tooltip_text = {"Map": "Map (M)", "Bags": "Bags (B)", "Character": "Character (C)", "Quests": "Quest log (L)", "Group": "Group Finder (G)", "Help": "Help (H)", "Menu": "Game menu (Esc)"}.get((mb as Button).text, "")
+
+	banner_label = _label("", 44, GOLD, true)
+	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_label.add_theme_constant_override("outline_size", 8)
+	banner_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(banner_label, 0, 0.13, 1, 0.13, 0, 0, 0, 120)
+	banner_label.modulate.a = 0.0
+	game_box.add_child(banner_label)
+
+	# target frame
+	tf_box = PanelContainer.new()
+	_place(tf_box, 0, 0, 0, 0, 270, 10, 500, 86)
+	tf_box.visible = false
+	tf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game_box.add_child(tf_box)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 2)
+	tf_box.add_child(tv)
+	var th := HBoxContainer.new()
+	tv.add_child(th)
+	tf_name = _label("", 16, INK, true)
+	tf_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tf_name.clip_text = true
+	th.add_child(tf_name)
+	tf_lvl = _label("", 13, DIM)
+	th.add_child(tf_lvl)
+	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
+	tv.add_child(tf_bar)
+
+	# experience bar and action bar
+	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
+	_place(xp_bar, 0.5, 1, 0.5, 1, -165, -100, 165, -88)
+	game_box.add_child(xp_bar)
+	bar_row = HBoxContainer.new()
+	bar_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar_row.add_theme_constant_override("separation", 6)
+	_place(bar_row, 0.5, 1, 0.5, 1, -170, -80, 170, -20)
+	game_box.add_child(bar_row)
+
+	err_label = _label("", 20, Color("#ff5040"), true)
+	err_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	err_label.add_theme_constant_override("outline_size", 6)
+	err_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	err_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(err_label, 0, 0.24, 1, 0.24, 0, 0, 0, 40)
+	err_label.modulate.a = 0.0
+	game_box.add_child(err_label)
+
+	# While dead the world turns grey, as in the classic online games.
+	death_tint = ColorRect.new()
+	death_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	death_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dsh := Shader.new()
+	dsh.code = "shader_type canvas_item;\nuniform sampler2D screen_tex : hint_screen_texture, filter_linear;\nvoid fragment() {\n\tvec3 c = texture(screen_tex, SCREEN_UV).rgb;\n\tfloat g = dot(c, vec3(0.299, 0.587, 0.114));\n\tCOLOR = vec4(mix(c, vec3(g), 0.85) * 0.8, 1.0);\n}\n"
+	var dmat := ShaderMaterial.new()
+	dmat.shader = dsh
+	death_tint.material = dmat
+	death_tint.visible = false
+	game_box.add_child(death_tint)
+	death_box = PanelContainer.new()
+	_place(death_box, 0.5, 0.35, 0.5, 0.35, -170, -70, 170, 70)
+	death_box.visible = false
+	game_box.add_child(death_box)
+	var dv := VBoxContainer.new()
+	dv.alignment = BoxContainer.ALIGNMENT_CENTER
+	death_box.add_child(dv)
+	var dl := _label("You have died", 26, GOLD, true)
+	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dv.add_child(dl)
+	var dl2 := _label("Your spirit can return to the chapel at Fort Aldmere.", 14, DIM)
+	dl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dv.add_child(dl2)
+	dv.add_child(_button("Release Spirit", func(): main.release_spirit()))
+
+	_build_help()
+	_build_map()
+	_build_game_menu()
+
+
+# ---------------- combat widgets ----------------
+func _bar(col: Color, sz: Vector2) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = sz
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_meta("col", col)
+	c.set_meta("v", 0.0)
+	c.set_meta("txt", "")
+	c.draw.connect(_draw_bar.bind(c))
+	return c
+
+
+func _draw_bar(c: Control) -> void:
+	var sz := c.size
+	c.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6))
+	var v: float = c.get_meta("v")
+	c.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x * clampf(v, 0.0, 1.0), sz.y)), c.get_meta("col"))
+	c.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 1.0)
+	var txt: String = c.get_meta("txt")
+	if txt != "":
+		var fs := int(sz.y) - 3
+		var f := ThemeDB.fallback_font
+		var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2((sz.x - w) / 2.0, sz.y / 2.0 + fs * 0.36)
+		c.draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.9))
+		c.draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+
+
+func _set_bar(c: Control, v: float, mx: float, txt: String) -> void:
+	var nv := v / mx if mx > 0.0 else 0.0
+	if absf(nv - float(c.get_meta("v"))) > 0.0005 or txt != str(c.get_meta("txt")):
+		c.set_meta("v", nv)
+		c.set_meta("txt", txt)
+		c.queue_redraw()
+
+
+func setup_combat(cb) -> void:
+	combat_ref = cb
+	for old in slots:
+		var ob: Button = slots[old]
+		ob.queue_free()
+	slots = {}
+	slot_flash = {}
+	rage_bar.set_meta("col", cb.res_color())
+	rage_bar.queue_redraw()
+	for i in cb.kit.size():
+		var id := str(cb.kit[i])
+		var a: Dictionary = cb.abil[id]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(56, 56)
+		b.focus_mode = Control.FOCUS_NONE
+		var need_lv := int(a.get("level", 1))
+		var locked: bool = main.P != null and int(main.P.lv) < need_lv
+		b.tooltip_text = str(a.get("name", id)) + "\n" + _ability_text(a) + ("\nLearned at level " + str(need_lv) if locked else "")
+		b.set_meta("locked", locked)
+		b.set_meta("id", id)
+		b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0.5), LINE, 6, 2, 0.0))
+		b.add_theme_stylebox_override("hover", _sb(Color(0, 0, 0, 0.5), GOLD, 6, 2, 0.0))
+		b.add_theme_stylebox_override("pressed", _sb(Color(0, 0, 0, 0.5), Color.WHITE, 6, 2, 0.0))
+		b.pressed.connect(main.use_ability.bind(id))
+		b.set_meta("k", str(i + 1) if i < 5 else str(i + 2))
+		b.set_meta("cd", 0.0)
+		b.set_meta("cdt", "")
+		b.set_meta("state", 0)
+		b.draw.connect(_draw_slot.bind(b, a))
+		bar_row.add_child(b)
+		slots[id] = b
+		slot_flash[id] = 0.0
+	if main.inv_ui != null:
+		# The potion keeps key 6, so it sits after the first five abilities.
+		bar_row.move_child(main.inv_ui.potion_btn, -1)
+		var kids := bar_row.get_children()
+		var first_slot := -1
+		for c in kids:
+			if c is Button and slots.values().has(c):
+				first_slot = c.get_index()
+				break
+		if first_slot >= 0 and cb.kit.size() > 5:
+			bar_row.move_child(main.inv_ui.potion_btn, first_slot + 5)
+
+
+func _ability_text(a: Dictionary) -> String:
+	var parts: Array = []
+	if float(a.get("cost", 0)) > 0.0:
+		parts.append(str(int(a["cost"])) + " " + combat_ref.res_name())
+	parts.append((str(a["cast"]) + " sec cast") if float(a.get("cast", 0)) > 0.0 else "Instant")
+	var r = a.get("range", "melee")
+	if str(r) == "melee":
+		parts.append("Melee")
+	elif str(r) != "self":
+		parts.append(str(int(a.get("min_range", 0))) + " to " + str(int(float(r))) + " yd")
+	if a.has("cooldown"):
+		parts.append(str(int(a["cooldown"])) + " sec cooldown")
+	return " · ".join(parts) + "\n" + str(a.get("desc", ""))
+
+
+func _draw_slot(b: Button, a: Dictionary) -> void:
+	var sz := b.size
+	var ic: Array = a.get("icon", ["sword", 15])
+	var hue := float(ic[1]) / 360.0
+	var top := Color.from_hsv(hue, 0.6, 0.62)
+	var bot := Color.from_hsv(hue, 0.7, 0.18)
+	var steps := 8
+	for i in steps:
+		var y0 := 3.0 + (sz.y - 6.0) * i / steps
+		b.draw_rect(Rect2(3, y0, sz.x - 6, (sz.y - 6.0) / steps + 1), top.lerp(bot, float(i) / steps))
+	var ink := Color(1, 0.96, 0.88, 0.95)
+	var s := sz.x / 64.0
+	var L := func(pts: Array) -> void:
+		var pv := PackedVector2Array()
+		for i in range(0, pts.size(), 2):
+			pv.append(Vector2(pts[i], pts[i + 1]) * s)
+		b.draw_polyline(pv, ink, 4.0 * s, true)
+	match str(ic[0]):
+		"sword":
+			L.call([14, 50, 48, 16])
+			L.call([22, 36, 30, 44])
+			L.call([44, 14, 50, 14, 50, 20])
+		"shield":
+			L.call([32, 10, 50, 16, 48, 36, 40, 48, 32, 54, 24, 48, 16, 36, 14, 16, 32, 10])
+			L.call([32, 18, 32, 46])
+		"dash":
+			L.call([10, 24, 30, 24])
+			L.call([14, 34, 34, 34])
+			L.call([10, 44, 30, 44])
+			L.call([36, 20, 52, 34, 36, 48])
+		"whirl":
+			b.draw_arc(Vector2(32, 32) * s, 18 * s, 0.0, 4.6, 24, ink, 4.0 * s, true)
+			b.draw_arc(Vector2(32, 32) * s, 9 * s, 2.0, 6.5, 16, ink, 4.0 * s, true)
+			L.call([50, 32, 44, 24])
+		"heart", "plus":
+			L.call([32, 14, 32, 50])
+			L.call([14, 32, 50, 32])
+		"bolt":
+			L.call([36, 10, 22, 34, 34, 34, 26, 54, 44, 26, 32, 26, 36, 10])
+		"frost":
+			L.call([32, 10, 32, 54])
+			L.call([13, 21, 51, 43])
+			L.call([13, 43, 51, 21])
+		"nova":
+			b.draw_arc(Vector2(32, 32) * s, 8 * s, 0.0, TAU, 16, ink, 4.0 * s, true)
+			b.draw_arc(Vector2(32, 32) * s, 20 * s, 0.0, TAU, 24, ink, 3.0 * s, true)
+		"blink":
+			L.call([12, 32, 48, 32])
+			L.call([36, 20, 48, 32, 36, 44])
+			L.call([14, 22, 14, 42])
+		"ward":
+			b.draw_arc(Vector2(32, 32) * s, 19 * s, 0.0, TAU, 28, ink, 4.0 * s, true)
+			L.call([32, 20, 32, 44])
+			L.call([20, 32, 44, 32])
+		"arrow":
+			L.call([12, 52, 50, 14])
+			L.call([38, 14, 50, 14, 50, 26])
+			L.call([12, 44, 20, 52])
+		"drops":
+			L.call([24, 14, 16, 30, 24, 38, 32, 30, 24, 14])
+			L.call([42, 26, 34, 42, 42, 50, 50, 42, 42, 26])
+		"fan":
+			L.call([32, 52, 14, 18])
+			L.call([32, 52, 32, 12])
+			L.call([32, 52, 50, 18])
+		"dagger":
+			L.call([18, 46, 44, 20])
+			L.call([22, 36, 28, 42])
+			L.call([44, 20, 48, 16])
+		"fist":
+			L.call([18, 24, 46, 24, 46, 44, 18, 44, 18, 24])
+			L.call([28, 24, 28, 34])
+			L.call([37, 24, 37, 34])
+		"eye":
+			L.call([10, 32, 32, 18, 54, 32, 32, 46, 10, 32])
+			b.draw_circle(Vector2(32, 32) * s, 5 * s, ink)
+		"sun":
+			b.draw_arc(Vector2(32, 32) * s, 9 * s, 0.0, TAU, 16, ink, 4.0 * s, true)
+			for k in 8:
+				var an := TAU * k / 8.0
+				L.call([32 + cos(an) * 15, 32 + sin(an) * 15, 32 + cos(an) * 22, 32 + sin(an) * 22])
+		"leaf":
+			L.call([16, 48, 26, 24, 48, 14, 44, 38, 16, 48])
+			L.call([16, 48, 38, 26])
+	if bool(b.get_meta("locked", false)):
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.05, 0.05, 0.05, 0.78))
+		var lf := ThemeDB.fallback_font
+		var lt := "Lv " + str(int(a.get("level", 1)))
+		var lw := lf.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		b.draw_string_outline(lf, Vector2((sz.x - lw) / 2.0, sz.y / 2.0 + 10), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
+		b.draw_string(lf, Vector2((sz.x - lw) / 2.0, sz.y / 2.0 + 10), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.85, 0.85, 0.85))
+		b.draw_string_outline(lf, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
+		b.draw_string(lf, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.6, 0.55, 0.4))
+		return
+	var state: int = b.get_meta("state")
+	if state == 1:
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.1, 0.15, 0.6, 0.55))
+	elif state == 2:
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.7, 0.05, 0.05, 0.45))
+	var cdv: float = b.get_meta("cd")
+	if cdv > 0.0:
+		b.draw_rect(Rect2(3, 3, sz.x - 6, (sz.y - 6) * cdv), Color(0, 0, 0, 0.65))
+	var f := ThemeDB.fallback_font
+	var cdt: String = b.get_meta("cdt")
+	if cdt != "":
+		var w := f.get_string_size(cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		b.draw_string_outline(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color.BLACK)
+		b.draw_string(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	b.draw_string_outline(f, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
+	b.draw_string(f, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	if float(slot_flash.get(b.get_meta("id", ""), 0.0)) > 0.0:
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(1, 1, 0.8, 0.35))
+
+
+func flash_slot(id: String) -> void:
+	if slots.has(id):
+		var b: Button = slots[id]
+		b.modulate = Color(1.6, 1.5, 1.2)
+		var tw := create_tween()
+		tw.tween_property(b, "modulate", Color.WHITE, 0.2)
+
+
+func update_combat(p, t, cb) -> void:
+	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)])
+	if cb.res_kind() == "mana":
+		_set_bar(rage_bar, p.rage, cb.rage_max(), "Mana %d / %d" % [int(p.rage), int(cb.rage_max())])
+	else:
+		_set_bar(rage_bar, p.rage, cb.rage_max(), "%s %d" % [cb.res_name(), int(p.rage)])
+	if p.lv >= cb.max_level():
+		_set_bar(xp_bar, 1.0, 1.0, "Max level")
+	else:
+		var need: int = cb.xp_need(p.lv)
+		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
+	if t != null and cb.friendly(t):
+		tf_box.visible = true
+		tf_name.text = t.name
+		tf_name.add_theme_color_override("font_color", Color("#7fff7f"))
+		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + " " + (cb.class_name_text() if t == p else t.title))
+		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
+	elif t != null and t.kind == "mob":
+		tf_box.visible = true
+		tf_name.text = t.name
+		tf_name.add_theme_color_override("font_color", Color("#f2d84a") if t.neutral else Color("#ff6a5a"))
+		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + (" Rare" if t.rare else ""))
+		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
+	else:
+		tf_box.visible = false
+	for id in slots:
+		var b: Button = slots[id]
+		var a: Dictionary = cb.abil[id]
+		var lock_now: bool = int(p.lv) < int(a.get("level", 1))
+		if lock_now != bool(b.get_meta("locked", false)):
+			b.set_meta("locked", lock_now)
+			b.tooltip_text = str(a.get("name", id)) + "\n" + _ability_text(a) + ("\nLearned at level " + str(int(a.get("level", 1))) if lock_now else "")
+			b.queue_redraw()
+		var cdl := float(p.cds.get(id, 0.0))
+		var g: float = p.gcd if bool(a.get("gcd", true)) else 0.0
+		var rem := maxf(cdl, g)
+		var tot := float(a.get("cooldown", 1.0)) if cdl > 0.0 else 1.0
+		var cdv := clampf(rem / tot, 0.0, 1.0) if rem > 0.0 else 0.0
+		var cdt := str(int(ceil(cdl))) if cdl > 1.5 else ""
+		var state := 0
+		if float(a.get("cost", 0)) > p.rage:
+			state = 1
+		elif str(a.get("range", "melee")) != "self" and t != null and t.kind == "mob" and not t.dead and cb.dist(p, t) > cb.range_of(a, t):
+			state = 2
+		if absf(cdv - float(b.get_meta("cd"))) > 0.01 or cdt != str(b.get_meta("cdt")) or state != int(b.get_meta("state")):
+			b.set_meta("cd", cdv)
+			b.set_meta("cdt", cdt)
+			b.set_meta("state", state)
+			b.queue_redraw()
+
+
+func set_level(lv: int, cls_name: String) -> void:
+	pf_sub.text = "Level " + str(lv) + " Human " + cls_name
+
+
+func error(msg: String) -> void:
+	if main != null:
+		main.sfx("ui_error")
+	err_label.text = msg
+	if err_tween:
+		err_tween.kill()
+	err_label.modulate.a = 1.0
+	err_tween = create_tween()
+	err_tween.tween_interval(1.1)
+	err_tween.tween_property(err_label, "modulate:a", 0.0, 0.4)
+
+
+func show_death(on: bool) -> void:
+	death_box.visible = on
+	if death_tint != null:
+		death_tint.visible = on
+
+
+func any_panel_open() -> bool:
+	for k in panels:
+		var pn: Control = panels[k]
+		if pn.visible:
+			return true
+	return false
+
+
+func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
+	var p := PanelContainer.new()
+	_place(p, 0.5, 0.5, 0.5, 0.5, -w / 2.0, -h / 2.0, w / 2.0, h / 2.0)
+	p.visible = false
+	game_box.add_child(p)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var t := _label(title, 21, GOLD, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(_button("Close", func(): close_panel(key)))
+	panels[key] = p
+	return v
+
+
+## The Esc menu: save, options and quitting. The game saves itself every 10 seconds too.
+func _build_game_menu() -> void:
+	var v := _panel("menu", "Game Menu", 300, 470)
+	v.add_theme_constant_override("separation", 6)
+	var list: Array = [
+		["Resume", func(): close_panel("menu")],
+		["Save Game", func(): main.save_now()],
+		["Graphics", func(): main.cycle_gfx(); refresh_menu()],
+		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
+		["Music", func(): main.toggle_music_setting()],
+		["Controls", func(): close_panel("menu"); toggle_panel("help")],
+		["Save and Quit to Title", func(): main.quit_to_title()],
+		["Save and Quit Game", func(): main.quit_game()],
+	]
+	for it in list:
+		var b := _button(str(it[0]), it[1])
+		b.custom_minimum_size = Vector2(260, 40)
+		b.add_theme_font_size_override("font_size", 17)
+		v.add_child(b)
+		match str(it[0]):
+			"Graphics": menu_gfx = b
+			"Interface Size": menu_ui = b
+			"Music": menu_music = b
+	var note := _label("Your game also saves itself every 10 seconds.", 12, DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(260, 0)
+	v.add_child(note)
+
+
+func refresh_menu() -> void:
+	if menu_gfx == null or main == null:
+		return
+	if main.gfx != null:
+		menu_gfx.text = "Graphics: " + str(main.gfx.current)
+	menu_ui.text = "Interface Size: %d%%" % roundi(float(main.ui_scale) * 100.0)
+	var on: bool = main.audio == null or main.audio.music_on
+	menu_music.text = "Music: " + ("On" if on else "Off")
+
+
+func _build_help() -> void:
+	var v := _panel("help", "Getting around", 640, 660)
+	var txt := RichTextLabel.new()
+	txt.bbcode_enabled = true
+	txt.fit_content = true
+	txt.custom_minimum_size = Vector2(590, 300)
+	txt.text = "[b]W[/b] runs forward, [b]S[/b] backs up, [b]A[/b] and [b]D[/b] strafe. [b]Q[/b] and [b]E[/b] turn the camera.\n" + \
+		"Drag with the mouse to look around. Scroll to zoom.\n" + \
+		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
+		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking.\n" + \
+		"[b]F[/b], or click someone, to talk to them.\n" + \
+		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
+		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]L[/b] opens your quest log. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
+		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
+		"Hilde the blacksmith sells arms and armor, and Pell the merchant sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
+		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
+		"[b]M[/b] opens the map. There are ten landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
+		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger.\n" + \
+		"[b]F11[/b] toggles fullscreen.\n\n" + \
+		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
+		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]"
+	v.add_child(txt)
+	del_btn = _button("Delete character", _on_delete)
+	v.add_child(del_btn)
+
+
+func _on_delete() -> void:
+	if not del_armed:
+		del_armed = true
+		del_btn.text = "Click again to delete"
+		get_tree().create_timer(3.0).timeout.connect(_disarm_delete)
+		return
+	main.delete_character()
+
+
+func _disarm_delete() -> void:
+	del_armed = false
+	del_btn.text = "Delete character"
+
+
+func _build_map() -> void:
+	var v := _panel("map", str(wd.d["zone"]), 600, 700)
+	big_map = Control.new()
+	big_map.custom_minimum_size = Vector2(560, 560)
+	big_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	big_map.draw.connect(_draw_big_map)
+	v.add_child(big_map)
+	disc_grid = GridContainer.new()
+	disc_grid.columns = 2
+	disc_grid.add_theme_constant_override("h_separation", 24)
+	v.add_child(disc_grid)
+
+
+# ---------------- public API ----------------
+func show_game(player_name: String) -> void:
+	game_box.visible = true
+	pf_name.text = player_name
+
+
+func chat(kind: String, msg: String) -> void:
+	var col := INK
+	match kind:
+		"sys":
+			col = Color("#ffe36b")
+		"disc":
+			col = Color("#9fe08a")
+		"say":
+			col = Color.WHITE
+		"xp":
+			col = Color("#c9a7ff")
+		"yell":
+			col = Color("#ff6a4a")
+		"loot":
+			col = Color("#8fd0ff")
+	chat_log.push_color(col)
+	chat_log.add_text(msg)
+	chat_log.pop()
+	chat_log.newline()
+	while chat_log.get_paragraph_count() > 80:
+		chat_log.remove_paragraph(0)
+
+
+func banner(title: String, sub: String) -> void:
+	banner_label.text = title + ("\n" + sub if sub != "" else "")
+	if banner_tween:
+		banner_tween.kill()
+	banner_label.modulate.a = 1.0
+	banner_tween = create_tween()
+	banner_tween.tween_interval(2.8)
+	banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.8)
+
+
+func set_zone(z: String) -> void:
+	zone_label.text = z
+
+
+func set_clock(s: String) -> void:
+	clock_label.text = s
+
+
+func set_found(n: int, total: int) -> void:
+	found_label.text = "Found %d/%d" % [n, total]
+
+
+func set_fps(n: int) -> void:
+	fps_label.text = "%d FPS" % n
+
+
+func set_gfx_label(preset: String) -> void:
+	gfx_btn.text = "Graphics: " + preset
+
+
+func set_walk_label(walking: bool) -> void:
+	walk_btn.text = "Walking" if walking else "Running"
+
+
+func toggle_panel(key: String) -> void:
+	if panels[key].visible:
+		close_panel(key)
+	else:
+		panels[key].visible = true
+		if main != null:
+			main.sfx("ui_open")
+		if key == "map":
+			refresh_map()
+		if key == "menu":
+			refresh_menu()
+
+
+func close_panel(key: String) -> void:
+	panels[key].visible = false
+	_hide_item_tip()
+
+
+func close_panels() -> void:
+	for k in panels:
+		panels[k].visible = false
+	_hide_item_tip()
+
+
+func _hide_item_tip() -> void:
+	if main != null and main.items != null and main.items.ui != null:
+		main.items.ui.hide_tip()
+
+
+func refresh_minimap() -> void:
+	mini.queue_redraw()
+	if panels["map"].visible:
+		big_map.queue_redraw()
+
+
+func refresh_map() -> void:
+	big_map.queue_redraw()
+	for c in disc_grid.get_children():
+		c.queue_free()
+	for l in wd.landmarks:
+		var on: bool = main.disc.has(l["id"])
+		disc_grid.add_child(_label(("◆ " + str(l["name"])) if on else "◇ Undiscovered", 14, INK if on else Color("#6f6656")))
+
+
+# ---------------- map drawing ----------------
+func _arrow(c: Control, at: Vector2, face: float, size: float, col: Color) -> void:
+	var f := Vector2(sin(face), cos(face))
+	var r := Vector2(f.y, -f.x)
+	var pts := PackedVector2Array([at + f * size, at - f * size * 0.7 + r * size * 0.75, at - f * size * 0.7 - r * size * 0.75])
+	c.draw_colored_polygon(pts, col)
+	var outline := PackedVector2Array(pts)
+	outline.append(pts[0])
+	c.draw_polyline(outline, Color.BLACK, 1.5)
+
+
+func _diamond(c: Control, at: Vector2, s: float, col: Color) -> void:
+	var pts := PackedVector2Array([at + Vector2(0, -s), at + Vector2(s * 0.75, 0), at + Vector2(0, s), at + Vector2(-s * 0.75, 0)])
+	c.draw_colored_polygon(pts, col)
+	var outline := PackedVector2Array(pts)
+	outline.append(pts[0])
+	c.draw_polyline(outline, Color.BLACK, 1.0)
+
+
+func _draw_minimap() -> void:
+	if main.P == null:
+		return
+	var sz := mini.size
+	var span := 60.0
+	var C: float = wd.C
+	var px: float = main.P.x / C
+	var pz: float = main.P.z / C
+	if crypt_tex != null and wd.in_crypt(main.P.x, main.P.z):
+		mini.draw_rect(Rect2(Vector2.ZERO, sz), Color("#141210"))
+		mini.draw_texture_rect_region(crypt_tex, Rect2(Vector2.ZERO, sz), Rect2(px - wd.CT0 - span / 2.0, pz - wd.CZ0 - span / 2.0, span, span))
+	else:
+		mini.draw_texture_rect_region(map_tex, Rect2(Vector2.ZERO, sz), Rect2(px - span / 2.0, pz - span / 2.0, span, span))
+	var sc := sz.x / span
+	var ctr := sz / 2.0
+	for e in main.ents:
+		if e == main.P:
+			continue
+		var p := ctr + Vector2(e.x / C - px, e.z / C - pz) * sc
+		if p.x < 0 or p.y < 0 or p.x > sz.x or p.y > sz.y:
+			continue
+		if e.kind == "npc":
+			mini.draw_circle(p, 2.6, Color("#ffe36b"))
+			if e.mark != null and e.mark.visible:
+				mini.draw_string(ThemeDB.fallback_font, p + Vector2(-4, -4), e.mark.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, e.mark.modulate)
+		elif e.kind == "mob":
+			if not e.dead:
+				mini.draw_circle(p, 2.0, Color("#f2d84a") if e.neutral else Color("#e33333"))
+		else:
+			mini.draw_circle(p, 1.8, Color("#d9b38a"))
+	for l in wd.landmarks:
+		if not main.disc.has(l["id"]):
+			continue
+		var lp := ctr + Vector2(float(l["x"]) - px, float(l["y"]) - pz) * sc
+		if lp.x < 4 or lp.y < 4 or lp.x > sz.x - 4 or lp.y > sz.y - 4:
+			continue
+		_diamond(mini, lp, 5.0, Color.WHITE)
+	_arrow(mini, ctr, main.P.face, 8.0, Color.WHITE)
+	mini.draw_string(ThemeDB.fallback_font, Vector2(sz.x / 2.0 - 5, 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	mini.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 2.0)
+
+
+func _draw_big_map() -> void:
+	if main.P == null:
+		return
+	var sz := big_map.size
+	big_map.draw_texture_rect(map_tex, Rect2(Vector2.ZERO, sz), false)
+	var sx := sz.x / float(wd.W)
+	var sy := sz.y / float(wd.H)
+	var font := ThemeDB.fallback_font
+	for l in wd.landmarks:
+		var on: bool = main.disc.has(l["id"])
+		var p := Vector2((float(l["x"]) + 0.5) * sx, (float(l["y"]) + 0.5) * sy)
+		_diamond(big_map, p, 7.0, Color.WHITE if on else Color(1, 1, 1, 0.35))
+		var t := str(l["name"]) if on else "?"
+		var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		big_map.draw_string_outline(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
+		big_map.draw_string(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe9a8") if on else Color("#bbbbbb"))
+	var C: float = wd.C
+	_arrow(big_map, Vector2(main.P.x / C * sx, main.P.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
+
+
+# ---------------- quests ----------------
+func setup_quests(q) -> void:
+	qref = q
+	dlg_box = _panel("dialog", "", 440, 470)
+	var dp: Control = panels["dialog"]
+	_place(dp, 0, 0.5, 0, 0.5, 20, -250, 460, 220)
+	tracker = VBoxContainer.new()
+	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker.add_theme_constant_override("separation", 1)
+	_place(tracker, 1, 0, 1, 0, -260, 262, -12, 620)
+	game_box.add_child(tracker)
+	qlog_box = _panel("quests", "Quest log (L)", 520, 520)
+	cast_bar = _bar(Color("#d9b048"), Vector2(260, 18))
+	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -140, 130, -120)
+	cast_bar.visible = false
+	game_box.add_child(cast_bar)
+
+
+func set_cast(k: float, txt: String) -> void:
+	if k < 0.0:
+		cast_bar.visible = false
+		return
+	cast_bar.visible = true
+	_set_bar(cast_bar, k, 1.0, txt)
+
+
+func _clear(c: Control, keep: int = 0) -> void:
+	var kids := c.get_children()
+	for i in range(keep, kids.size()):
+		kids[i].queue_free()
+
+
+func _wrap(text: String, size: int, col: Color = INK) -> Label:
+	var l := _label(text, size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(380, 0)
+	return l
+
+
+func _obj_lines(q: Dictionary) -> Array:
+	var out: Array = []
+	var objs: Array = q["objectives"]
+	for i in objs.size():
+		var o: Dictionary = objs[i]
+		var v: int = qref.prog_of(str(q["id"]), i)
+		out.append("%s: %d/%d" % [str(o["label"]), v, int(o["count"])])
+	return out
+
+
+func refresh_quests() -> void:
+	if qref == null or tracker == null:
+		return
+	_clear(tracker)
+	var act: Array = qref.active()
+	var n := 0
+	for q in act:
+		if n >= 5:
+			break
+		n += 1
+		var ready: bool = qref.is_ready(q)
+		tracker.add_child(_label(str(q["title"]) + ("  (Complete)" if ready else ""), 15, GOLD))
+		for line in _obj_lines(q):
+			tracker.add_child(_label("  - " + line, 13, Color("#9fe08a") if ready else INK))
+	_refresh_log()
+	if panels.has("dialog") and panels["dialog"].visible and dlg_npc != null:
+		_dialog_list()
+
+
+func _refresh_log() -> void:
+	_clear(qlog_box, 1)
+	var act: Array = qref.active()
+	if act.is_empty():
+		qlog_box.add_child(_wrap("You have no quests. Look for a yellow ! over someone's head.", 15, DIM))
+	for q in act:
+		var row := HBoxContainer.new()
+		var t := _label(str(q["title"]), 17, GOLD, true)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(t)
+		var qid := str(q["id"])
+		row.add_child(_button("Abandon", qref.abandon.bind(qid)))
+		qlog_box.add_child(row)
+		for line in _obj_lines(q):
+			qlog_box.add_child(_label("  - " + line, 14))
+	qlog_box.add_child(_label("Completed: %d of %d" % [qref.done_count(), qref.list.size()], 14, DIM))
+
+
+func open_dialog(npc) -> void:
+	dlg_npc = npc
+	panels["dialog"].visible = true
+	_dialog_list()
+
+
+func close_dialog() -> void:
+	dlg_npc = null
+	panels["dialog"].visible = false
+
+
+func check_dialog_range() -> void:
+	if dlg_npc == null or not panels["dialog"].visible:
+		return
+	if Vector2(dlg_npc.x - main.P.x, dlg_npc.z - main.P.z).length() > 7.0:
+		close_dialog()
+
+
+func _dialog_head(title: String) -> void:
+	_clear(dlg_box)
+	var top := HBoxContainer.new()
+	dlg_box.add_child(top)
+	var t := _label(title, 20, GOLD, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(_button("Close", func(): close_dialog()))
+
+
+var dlg_opts: Array = []
+
+
+func dialog_open() -> bool:
+	return dlg_npc != null and panels["dialog"].visible
+
+
+## Picks line i (0 = the first) of the open talk window, as the number keys do.
+func dialog_pick(i: int) -> void:
+	if i >= 0 and i < dlg_opts.size():
+		(dlg_opts[i] as Callable).call()
+
+
+func _dialog_opt(text: String, cb: Callable, col: Color = INK) -> void:
+	dlg_opts.append(cb)
+	var b := _button("%d.  %s" % [dlg_opts.size(), text], cb)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_color_override("font_color", col)
+	dlg_box.add_child(b)
+
+
+func _dialog_list() -> void:
+	var npc = dlg_npc
+	_dialog_head(npc.name)
+	dlg_opts = []
+	if not npc.lines.is_empty():
+		var greet := _wrap(str(npc.lines[npc.li % npc.lines.size()]), 15, DIM)
+		greet.custom_minimum_size = Vector2(360, 0)
+		dlg_box.add_child(greet)
+	for q in qref.quests_for(npc.npc_id):
+		var s: Dictionary = qref.st(str(q["id"]))
+		var st := str(s.get("s", ""))
+		if st == "d":
+			continue
+		var mark := "!"
+		var col := Color("#ffd24a")
+		if st == "a":
+			var rdy: bool = qref.is_ready(q)
+			mark = "?" if rdy else "..."
+			col = Color("#ffd24a") if rdy else DIM
+		var qid := str(q["id"])
+		_dialog_opt(mark + "  " + str(q["title"]), _dialog_quest.bind(qid), col)
+	if main.items.is_vendor(str(npc.npc_id)):
+		_dialog_opt("Let me browse your goods.", func():
+			close_dialog()
+			main.items.open_vendor(npc))
+	for sv in main.npc_services(npc):
+		_dialog_opt(str(sv.get("label", "...")), main.use_service.bind(npc, sv), Color("#9fd0ff"))
+	_dialog_opt("Goodbye.", func(): close_dialog(), DIM)
+	_fit_dialog.call_deferred()
+
+
+## Shrinks the talk window to its options, so a short menu has no empty box under it.
+func _fit_dialog() -> void:
+	var p: PanelContainer = panels.get("dialog")
+	if p == null:
+		return
+	p.reset_size()
+	var h := clampf(p.get_combined_minimum_size().y, 120.0, 470.0)
+	p.offset_top = -h / 2.0
+	p.offset_bottom = h / 2.0
+
+
+## Shows one answer in the talk window, with a way back to the list.
+func dialog_say(title: String, text: String) -> void:
+	if not dialog_open():
+		return
+	_dialog_head(title)
+	var w := _wrap(text, 16)
+	w.custom_minimum_size = Vector2(360, 0)
+	dlg_box.add_child(w)
+	dlg_opts = []
+	_dialog_opt("Back", func(): _dialog_list(), DIM)
+	_fit_dialog.call_deferred()
+
+
+func _dialog_quest(qid: String) -> void:
+	var q: Dictionary = qref.by_id[qid]
+	var s: Dictionary = qref.st(qid)
+	var active := str(s.get("s", "")) == "a"
+	var ready: bool = active and qref.is_ready(q)
+	_dialog_head(str(q["title"]))
+	if ready:
+		dlg_box.add_child(_wrap(str(q.get("end", "Well done.")), 16))
+	else:
+		dlg_box.add_child(_wrap(str(q["text"]), 16))
+	dlg_box.add_child(_label("Objectives", 17, GOLD, true))
+	if active:
+		for line in _obj_lines(q):
+			dlg_box.add_child(_label("  - " + line, 14))
+	else:
+		for o in q["objectives"]:
+			dlg_box.add_child(_label("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
+	dlg_box.add_child(_label("Reward: " + main.items.reward_text(q), 14, Color("#c9a7ff")))
+	dlg_opts = []
+	if not active:
+		_dialog_opt("Accept", _on_accept.bind(qid), Color("#ffd24a"))
+	elif ready:
+		_dialog_opt("Complete", _on_complete.bind(qid), Color("#ffd24a"))
+	_dialog_opt("Back", func(): _dialog_list(), DIM)
+	_fit_dialog.call_deferred()
+
+
+func _on_accept(qid: String) -> void:
+	qref.accept(qid)
+	_after_choice()
+
+
+func _on_complete(qid: String) -> void:
+	qref.complete(qid)
+	_after_choice()
+
+
+func _after_choice() -> void:
+	if dlg_npc != null and qref.has_business(dlg_npc.npc_id):
+		_dialog_list()
+	else:
+		close_dialog()

@@ -1,0 +1,11 @@
+{
+ "_note": "How hits feel. impact_sparks: sparks where the player's melee blows land. camera_shake: on or off. crit_shake / hurt_shake: shake in metres for the player's critical hits and for big hits the player takes. swing_trail: a fading ribbon behind the blade during fast swings (trail_life seconds, shown above trail_min_speed m/s). ability_shake: camera thump for Charge landing, Thunder Clap and Shield Bash.",
+ "impact_sparks": true,
+ "camera_shake": true,
+ "crit_shake": 0.12,
+ "hurt_shake": 0.1,
+ "swing_trail": true,
+ "trail_life": 0.16,
+ "trail_min_speed": 18.0,
+ "ability_shake": 0.1
+}

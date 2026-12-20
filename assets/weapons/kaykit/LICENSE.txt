@@ -1,0 +1,2 @@
+Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (Kay Lousberg's own org), files from addons/kaykit_character_pack_adventures/Assets/gltf/
+Licence: CC0. Credit optional: Kay Lousberg, www.kaylousberg.com

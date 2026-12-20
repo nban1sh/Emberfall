@@ -1,0 +1,84 @@
+{
+ "title": "Emberfall",
+ "tagline": "A single-player realm. Your story begins at Fort Aldmere, in the Thornwatch Woods.",
+ "factions": [
+  {
+   "id": "allied",
+   "name": "The Allied Powers",
+   "desc": "Kingdoms of the valley, bound by oath and old roads.",
+   "color": "#8fb8ff",
+   "races": [
+    {
+     "name": "Human",
+     "playable": true
+    },
+    {
+     "name": "Halfling",
+     "playable": false
+    },
+    {
+     "name": "Dwarf",
+     "playable": false
+    },
+    {
+     "name": "Elf",
+     "playable": false
+    }
+   ]
+  },
+  {
+   "id": "wild",
+   "name": "The Wild Tribes",
+   "desc": "Warbands of the high wilds who answer to no crown.",
+   "color": "#e2734f",
+   "races": [
+    {
+     "name": "Orc",
+     "playable": false
+    },
+    {
+     "name": "Troll",
+     "playable": false
+    },
+    {
+     "name": "Minotaur",
+     "playable": false
+    },
+    {
+     "name": "Imp",
+     "playable": false
+    }
+   ]
+  }
+ ],
+ "skins": [
+  "#f1c9a5",
+  "#d5a074",
+  "#a8724a",
+  "#6f4a30"
+ ],
+ "hairs": [
+  "#2a1d14",
+  "#6b3e1e",
+  "#c79a4b",
+  "#d9d2c4",
+  "#8c2f1c"
+ ],
+ "player_look": {
+  "cloth": "#6a5a44",
+  "trim": "#3a2a1a",
+  "legs": "#4a3b2c",
+  "pack": true,
+  "weapon": "sword",
+  "shield": true
+ },
+ "default_name": "Aldric",
+ "day_length_seconds": 1200,
+ "start_time_of_day": 0.35,
+ "run_speed": 7.5,
+ "walk_speed": 3.0,
+ "jump_speed": 6.4,
+ "gravity": 18.0,
+ "player_class": "warrior",
+ "backpedal_speed": 4.0
+}

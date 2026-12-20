@@ -1,0 +1,125 @@
+# Emberfall (Godot 4)
+
+An offline, single-player 3D fantasy RPG. This build is **slice 7**: the Thornwatch Woods,
+Fort Aldmere, day and night, graphics presets, five classes, ten quests, loot, gear and
+vendors, other adventurers who hunt the woods and can join your party, and the Barrow of the
+Stones crypt. Levels 1 to 10. Sound effects and the real art come included in `assets/`.
+
+## Open it
+1. Install **Godot 4.3 or newer, Standard version** (not .NET) from godotengine.org/download.
+2. Start Godot, choose **Import**, and pick `project.godot` in this folder.
+3. Press **F5** (or the Play button, top right) to run.
+
+The first open takes a minute while Godot imports the project.
+
+## Controls
+- **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
+- **Mouse drag** (left or right button): look around. Right drag also turns your character.
+- **Both mouse buttons**: run forward. **Left click** the ground: walk there.
+- **Click a villager** or press **F** near one: talk.
+- **Space**: jump. **Shift** (hold): walk instead of run. **Mouse wheel**: zoom.
+- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **L**: quest log. **6**: healing draught. **H**: help. **Esc**: close panels. **F11**: full screen.
+- **Graphics** button (bottom right): cycle Low / Medium / High.
+
+### Classes
+Pick a class on the title screen. Hover an action-bar button to read what it does.
+- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Shield Bash, Sweeping Blow, Second Wind.
+- **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
+- **Ranger** (Mana, shoots from range): Aimed Shot, Barbed Shot (bleed), Concussive Shot (slows), Volley, Disengage.
+- **Stalker** (Energy, refills fast): Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion.
+- **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
+  friendly target (click a party frame or an adventurer), otherwise on you.
+- Spells with a cast time show a cast bar and stop if you move or jump.
+
+### Combat
+- **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.
+- **1** to **5** use your abilities. **Esc** clears your target.
+- Wolves attack on sight; boars only fight back. The Alpha dens in the far northwest corner.
+- If you die, **Release Spirit** returns you to the chapel with half health.
+
+### Other adventurers and your party
+- Eight adventurers (two of each role) hunt around the woods. They take their own kills; a creature
+  someone else tagged first shows a grey name and gives you nothing.
+- **G** (or the Group button) opens the Group Finder. Invite up to two. Companions match your level,
+  follow you, attack your target, and Clerics heal. A Warrior companion pulls enemies off you.
+- Party frames sit under your own frame; click one to target that companion. Your party is saved.
+
+### Quests
+- A yellow **!** over a villager means they have work for you; a yellow **?** means a quest is ready to hand in.
+  Start with Captain Vane by the keep. The minimap shows the same marks.
+- Talk to the villager to open the quest window, then **Accept** or **Complete**.
+- Your active quests show under the minimap. **L** opens the quest log, where you can abandon a quest.
+- **Mendroot** (glowing blue plants in the woods): press **F** near one or click it to gather. Moving cancels.
+- Ten quests: Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
+  Three Sacks for Pell, The View from the Watchtower, Word from the Lodge, The Thornwatch Alpha, and the two crypt quests below.
+- Leaves fade out when the camera gets close, so the view stays clear in thick forest.
+
+### The Barrow of the Stones (crypt, levels 4 to 6)
+- The barrow mound sits just north of the Standing Stones. Walk into its stone doorway to go down;
+  walk onto the lit stair in the first hall to climb back out.
+- Inside: the Hall of Bones, two side ossuaries, and the Throne of the Hollow King at the far end.
+  Barrow Skeletons (level 4 to 5) and Barrow Wardens (level 5 to 6) guard it. They come back after 5 minutes.
+- The boss, Morcant the Hollow King (level 6), calls two skeletons at 60% health and becomes enraged
+  at 25%. Bring one or two companions from the Group menu. He returns 10 minutes after he falls.
+- Two quests: The Restless Dead (Brother Aldous) and The Hollow King (Captain Vane).
+- If you die down there, you come back to life by the barrow door.
+- Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.
+  With the packs in `assets/monsters`, `assets/dungeon` and `textures/crypt_*`, the crypt uses them; without them it uses code-made art.
+
+### Loot, gear and vendors
+- Creatures that drop something show a spinning gold gem. Press **F** near the body or click it to open the loot window.
+- **B** opens your bags (20 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
+  and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
+- What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
+- **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
+- Hilde the blacksmith sells weapons and armour; Pell the merchant sells draughts. While their window is open,
+  click items in your bags to sell them, or press **Sell junk** to sell every grey item.
+- Quests now also pay coin, and some give gear or draughts.
+- The Thornwatch Alpha always drops a rare (blue) item.
+
+## Graphics presets
+`data/graphics_presets.json` holds Low, Medium and High. Low is for the older machine
+(no shadows, no grass, 75% render scale). Medium is the default for the main PC.
+Edit the numbers there to tune them; no code changes needed.
+
+## Real art and sound (included)
+This download already has the art and sound in `assets/`, sorted one kind per folder.
+`assets/README.md` lists every folder and what it is used for. The Output panel at the bottom
+of Godot lists what loaded, on lines starting with `[art]`. Sizes, which weapon file each weapon
+kind uses, how the weapon sits in the hand and the crypt props are set in `data/art.json`;
+which sound plays for what is set in `data/audio.json`.
+
+To add more later, drop files in the matching folder (subfolders are fine) and add a word from
+the file name in `data/art.json`. For Poly Haven textures, pick JPG or PNG before you download:
+the "Blender" download gives EXR maps that Godot can't open.
+
+### What wasn't used from the asset folder, and why
+- The HD and "GameReady" versions of the Fantasy Weapons sample: 12 to 90 MB each (too big to
+  pull in here). The 25 low-poly weapons cover the same kinds.
+- The `.blend` files: Blender-only, Godot can't open them.
+- The EXR normal and roughness maps for the stone textures: their compression is one Godot can't
+  read. The colour maps (and the wall's roughness JPG) are used.
+- The FBX and Unreal/Unity duplicates of the props kit: the same props as the .obj files used.
+- Arcade "bounce", "jump", "laser" and "explosion" sounds: they don't fit a fantasy game.
+- No bow model came in the pack, so the Ranger keeps the code-made bow.
+
+## Folder layout
+- `data/` game content as plain JSON: the zone layout, villagers, game settings, graphics presets,
+  `enemies.json` (creatures, spawn points, creature rules) and `classes.json` (all five classes' stats,
+  abilities, experience curve), `adventurers.json` (the other adventurers and companion rules), `quests.json` (all quest text, objectives, rewards and
+  gathering nodes) and `items.json` (every item, loot tables, vendors and prices), and `barrow.json` (the crypt).
+- `scripts/` engine code (GDScript). It reads the data files and builds everything.
+- `assets/` the real art and sound (see `assets/README.md`). `scripts/art_assets.gd` loads them and `data/art.json` tunes them.
+- `scenes/main.tscn` the single scene the game starts from.
+
+Keeping content in JSON and art in glTF means a later move to another engine (such as
+Unreal) reuses all of it; only the scripts would need rewriting.
+
+## Saves
+Your character saves every 10 seconds and on quit, to Godot's user folder
+(Project > Open User Data Folder). Delete a character from the Help panel.
+
+## Art style (look update)
+- `scripts/stylized.gd` holds the painted look: soft wrap lighting, painted ground with cobbles and pebbles, brick, shingle and plank patterns, and the procedural trees (oak, birch, pine), bushes, rocks, grass clumps and wildflowers.
+- Characters are rounder and more heroic, with plate pauldrons, a tabard, boots and bracers.
+- Everything is still procedural, so any piece can be swapped for a glTF model later.

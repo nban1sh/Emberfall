@@ -1,0 +1,1 @@
+Boar squeals: "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files ANMLFarm_PigSqueal_OS_01/02 renamed to boar_squeal_01/02.ogg, otherwise unchanged; the game plays them at a lower pitch.

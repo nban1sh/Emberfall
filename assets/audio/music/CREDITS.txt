@@ -1,0 +1,10 @@
+Music in this folder:
+
+Music: "Glorytales" by 0xabad1dea (Melissa Elliott), https://github.com/0xabad1dea/glorytales, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Tracks used (renamed for the game):
+- menu_start.mp3 = 002-StartMenuScreen-80BPM-loop
+- fort_village.mp3 = 005-HistoricVillage-99BPM-loop
+- woods_forest.mp3 = 007-MagicalForest-85BPM-loop
+- crypt_drone.mp3 = 012-OminousOverworldDrone-0BPM-noloop
+Files are unchanged apart from the names. The composer does not endorse this game.

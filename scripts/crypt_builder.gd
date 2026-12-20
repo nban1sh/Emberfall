@@ -1,0 +1,745 @@
+## Builds the Barrow of the Stones, the crypt under the Standing Stones, from data/barrow.json.
+## Owned by the crypt thread. world_builder.gd calls build() once; the helpers it uses (part, box,
+## cyl, mat, _prop, _mm, flames, crypt_lights) stay in world_builder.gd.
+##
+## The look aims at an old dungeon crawl: dark stone, little light, blood on the floor, bones in
+## heaps, cramped rooms and stairs going deeper. Only some rooms are lit; elsewhere the player's
+## own light (crypt.gd) is all there is.
+extends RefCounted
+
+var wb             # world_builder.gd
+var wd             # world_data.gd
+var root: Node3D
+var C := 2.0
+var y0 := -40.0
+var ch := 6.0
+
+# Filled in for crypt.gd, the crypt's runtime.
+var chests: Array = []      # {"node", "pos", "table", "big", "rot"}
+var traps: Array = []       # {"node", "pos", "tile": Vector2i, "damage", "period", "phase"}
+var urns: Array = []        # {"node", "pos"}
+var stairs: Array = []      # {"id", "dir", "pos" (trigger point), "to", "face", "label", "tag": Label3D}
+var corpses: Array = []     # {"node", "pose"}
+var void_mat: StandardMaterial3D
+
+
+func build(builder) -> void:
+	wb = builder
+	wd = builder.wd
+	root = builder.root
+	C = wd.C
+	y0 = wd.CRY_Y
+	ch = float(wd.cr.get("ceiling_h", 6.0))
+	void_mat = StandardMaterial3D.new()
+	void_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	void_mat.albedo_color = Color("#020202")
+	_shell()
+	_furniture()
+	_corpses()
+	_gore()
+	_stairs()
+	_traps()
+	_chests()
+	_dressing()
+
+
+# ---------------- materials ----------------
+func _crypt_mat(key: String, tint: Color, col: String) -> Material:
+	if wb.assets != null and wb.assets.has_tex(key):
+		return wb.assets.surface_mat(key, tint)
+	return wb.tex_mat(col, 2.5, 0.45)
+
+
+## A prop from assets/dungeon whose file name holds one of the words, sized to h metres, or null.
+func _named_prop(words: Array, h: float, pos: Vector3, ry: float) -> Node3D:
+	if wb.assets == null:
+		return null
+	for w in words:
+		for p in wb.assets._dungeon_files:
+			if str(p).get_file().to_lower().contains(str(w)):
+				var r: Dictionary = wb.assets.static_mesh(p)
+				if r.is_empty():
+					continue
+				var bb: AABB = r["aabb"]
+				var sc := h / maxf(bb.size.y, 0.01)
+				var mi := MeshInstance3D.new()
+				mi.mesh = r["mesh"]
+				mi.scale = Vector3.ONE * sc
+				mi.position = pos + Vector3(0, -bb.position.y * sc, 0)
+				mi.rotation.y = ry
+				root.add_child(mi)
+				return mi
+	return null
+
+
+# ---------------- floor, ceiling and walls ----------------
+func _shell() -> void:
+	# Dark, cold stone: the floor a shade lighter than the walls so the eye can read the room.
+	var floor_m := _crypt_mat("crypt_floor", Color(0.62, 0.57, 0.52), "#4a443c")
+	var wall_m := _crypt_mat("crypt_wall", Color(0.6, 0.56, 0.52), "#4e4842")
+	if not (wb.assets != null and wb.assets.has_tex("crypt_floor")) and wb.assets != null and wb.assets.has_tex("wall"):
+		floor_m = wb.assets.surface_mat("wall", Color(0.5, 0.46, 0.42))
+	if not (wb.assets != null and wb.assets.has_tex("crypt_wall")) and wb.assets != null and wb.assets.has_tex("rock"):
+		wall_m = wb.assets.surface_mat("rock", Color(0.5, 0.5, 0.52))
+	var ceil_m := _crypt_mat("crypt_wall", Color(0.22, 0.21, 0.2), "#24211e")
+	var floors: Array = []
+	var walls: Array = []
+	var ceils: Array = []
+	for y in range(-1, wd.CH + 1):
+		for x in range(-1, wd.CW + 1):
+			var p: Vector3 = wd.ct(x, y)
+			if wd.crypt_floor(x, y):
+				floors.append(Transform3D(Basis(), Vector3(p.x, y0 - 0.25, p.z)))
+				ceils.append(Transform3D(Basis(), Vector3(p.x, y0 + ch + 0.25, p.z)))
+			else:
+				var near := false
+				for dy in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						if wd.crypt_floor(x + dx, y + dy):
+							near = true
+				if near:
+					walls.append(Transform3D(Basis(), Vector3(p.x, y0 + ch * 0.5 - 0.25, p.z)))
+	wb._mm(wb.box(C, 0.5, C), floor_m, floors, false)
+	wb._mm(wb.box(C, 0.5, C), ceil_m, ceils, false)
+	if bool(wd.cr.get("rough_walls", true)):
+		var rmat: Material = wall_m
+		if wb.assets != null and wb.assets.has_tex("rock"):
+			rmat = wb.assets.surface_mat("rock", Color(0.6, 0.58, 0.56), true)
+		_rough_walls(rmat)
+	wb._mm(wb.box(C, ch + 0.5, C), wall_m, walls, true)
+
+
+# Rough stone: only the wall faces that look into a room are built, as uneven blocks of stone with
+# mortar gaps, bulging faces and broken corners. Plain boxes stay behind them, so nothing shows through.
+const STONE_RES := 0.14
+const COURSE_H := 0.62
+var _last_dome := 1.0
+
+
+func _h2(a: int, b: int, c: int) -> float:
+	var h := (a * 73856093) ^ (b * 19349663) ^ (c * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return float((h ^ (h >> 16)) & 0xffff) / 65535.0
+
+
+## How far the stone at world point p stands out from a wall plane facing n (metres, 0 to about 0.16).
+func _stone_d(n: Vector3, p: Vector3) -> float:
+	var u := p.z * signf(n.x) if absf(n.x) > 0.5 else -p.x * signf(n.z)
+	var side := (0 if absf(n.x) > 0.5 else 2) + (0 if (n.x + n.z) > 0.0 else 1)
+	var k := int(floor(p.y / COURSE_H))
+	var chh := COURSE_H * (0.85 + 0.3 * _h2(k, 7, 0))
+	var fv := fposmod(p.y, COURSE_H) / COURSE_H
+	var shift := _h2(k, 3, side) * 1.3
+	var L := 0.75 + 0.45 * _h2(k, 11, side)
+	var j := int(floor((u + shift) / L))
+	var fu := fposmod(u + shift, L) / L
+	var r := _h2(j, k, side + 17)
+	var e := minf(minf(fu, 1.0 - fu) * L, minf(fv, 1.0 - fv) * chh)
+	var dome := smoothstep(0.0, 0.18 + 0.1 * r, e)
+	var tilt := (fu - 0.5) * (r - 0.5) * 0.08 + (fv - 0.5) * (_h2(j, k, 5) - 0.5) * 0.06
+	var grain := 0.012 * sin(p.y * 9.1 + u * 7.3) * sin(u * 5.7 - p.y * 3.1)
+	_last_dome = dome * (0.8 + 0.2 * r)
+	return 0.015 + (0.06 + 0.1 * r) * dome + tilt * dome + grain
+
+
+func _rough_walls(m: Material) -> void:
+	var faces: Array = []
+	var lines := {}
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for y in wd.CH:
+		for x in wd.CW:
+			if not wd.crypt_floor(x, y):
+				continue
+			var c: Vector3 = wd.ct(x, y)
+			for d0 in dirs:
+				var d: Vector2i = d0
+				if wd.crypt_floor(x + d.x, y + d.y):
+					continue
+				var n := Vector3(-d.x, 0, -d.y)
+				var mid := c + Vector3(d.x, 0, d.y) * (C * 0.5)
+				var along := Vector3(absf(float(d.y)), 0, absf(float(d.x)))
+				var a := mid - along * (C * 0.5)
+				var b := mid + along * (C * 0.5)
+				faces.append([n, a, b])
+				for q in [a, b]:
+					var key := Vector2i(roundi(q.x * 100.0), roundi(q.z * 100.0))
+					if not lines.has(key):
+						lines[key] = {}
+					lines[key][Vector2i(roundi(n.x), roundi(n.z))] = n
+	var yb := y0 - 0.25
+	var yt := y0 + ch + 0.25
+	var nv := int(ceil((yt - yb) / STONE_RES))
+	var nu := int(ceil(C / STONE_RES))
+	var chunks := {}
+	for f in faces:
+		var n: Vector3 = f[0]
+		var a: Vector3 = f[1]
+		var b: Vector3 = f[2]
+		var ck := Vector2i(int(floor(a.x / 16.0)), int(floor(a.z / 16.0)))
+		if not chunks.has(ck):
+			var st0 := SurfaceTool.new()
+			st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+			chunks[ck] = [st0, 0]
+		var st: SurfaceTool = chunks[ck][0]
+		var base: int = chunks[ck][1]
+		var flip := (b - a).cross(Vector3.UP).dot(n) > 0.0
+		for iv in nv + 1:
+			var yy := lerpf(yb, yt, float(iv) / nv)
+			for iu in nu + 1:
+				var p := a.lerp(b, float(iu) / nu)
+				p.y = yy
+				var off := Vector3.ZERO
+				var shade := 1.0
+				if iu == 0 or iu == nu:
+					var key := Vector2i(roundi(p.x * 100.0), roundi(p.z * 100.0))
+					for nn in lines.get(key, {n: n}).values():
+						off += nn * _stone_d(nn, p)
+						shade = minf(shade, _last_dome)
+				else:
+					off = n * _stone_d(n, p)
+					shade = _last_dome
+				var edge := minf(yy - yb, yt - yy)
+				off *= clampf(edge / 0.3, 0.0, 1.0)
+				# Mortar gaps much darker than the stone faces, and the stone darkens toward
+				# the floor where damp and grime collect.
+				var v := (0.35 + 0.65 * clampf(shade, 0.0, 1.0)) * lerpf(0.6, 1.0, clampf((yy - y0) / 1.6, 0.0, 1.0))
+				st.set_color(Color(v, v * 0.97, v * 0.94))
+				st.add_vertex(p + off)
+		for iv in nv:
+			for iu in nu:
+				var i0 := base + iv * (nu + 1) + iu
+				var i1 := i0 + 1
+				var i2 := i0 + nu + 1
+				var i3 := i2 + 1
+				if flip:
+					st.add_index(i0); st.add_index(i2); st.add_index(i1)
+					st.add_index(i1); st.add_index(i2); st.add_index(i3)
+				else:
+					st.add_index(i0); st.add_index(i1); st.add_index(i2)
+					st.add_index(i1); st.add_index(i3); st.add_index(i2)
+		chunks[ck][1] = base + (nv + 1) * (nu + 1)
+	for ck in chunks:
+		var st: SurfaceTool = chunks[ck][0]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = m
+		root.add_child(mi)
+
+
+# ---------------- pillars, coffins, bones, throne ----------------
+func _furniture() -> void:
+	var cr: Dictionary = wd.cr
+	var st_m: Material = _crypt_mat("crypt_wall", Color(0.55, 0.52, 0.5), "#4e4842")
+	var bone: Material = wb.mat("#a89f88", "", 0.85)
+	var loose: Array = []
+	for pp in cr.get("pillars", []):
+		var p: Vector3 = wd.ct(float(pp[0]), float(pp[1]))
+		if wb._prop("pillar", ch, p, 0.0) == null:
+			wb.part(root, wb.cyl(0.62, 0.7, ch, 14), st_m, p + Vector3(0, ch * 0.5, 0))
+			wb.part(root, wb.box(1.7, 0.4, 1.7), st_m, p + Vector3(0, 0.2, 0))
+			wb.part(root, wb.box(1.7, 0.45, 1.7), st_m, p + Vector3(0, ch - 0.22, 0))
+	for cp in cr.get("coffins", []):
+		var p: Vector3 = wd.ct(float(cp[0]), float(cp[1]))
+		var ry := deg_to_rad(float(cp[2]) if cp.size() > 2 else 0.0)
+		if wb._prop("coffin", 1.0, p, ry) == null:
+			var holder := Node3D.new()
+			holder.position = p
+			holder.rotation.y = ry
+			root.add_child(holder)
+			wb.part(holder, wb.box(1.1, 0.8, 2.1), st_m, Vector3(0, 0.4, 0))
+			wb.part(holder, wb.box(1.25, 0.18, 2.25), st_m, Vector3(0, 0.88, 0), Vector3(0.0, 0.05, 0.0))
+	for bp in cr.get("braziers", []):
+		_brazier(wd.ct(float(bp[0]), float(bp[1])))
+	# Heaps of bones: real skull-and-bone props where the pack has them, with loose bones round them.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911
+	for bp in cr.get("bones", []):
+		var p: Vector3 = wd.ct(float(bp[0]), float(bp[1]))
+		p += Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
+		if wb._prop("bones", 0.45, p, rng.randf() * TAU) == null:
+			wb._prop("big_bone", 0.3, p, rng.randf() * TAU)
+		for i in rng.randi_range(1, 3):
+			var a := rng.randf() * TAU
+			var d := rng.randf_range(0.35, 0.95)
+			var ln := rng.randf_range(0.32, 0.5)
+			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12))
+			loose.append(Transform3D(b.scaled(Vector3(ln, ln, ln)), p + Vector3(cos(a) * d, 0.035 * ln / 0.4, sin(a) * d)))
+	wb._mm(_bone_mesh(), bone, loose, false)
+	# The Hollow King's throne on a raised dais, lit cold blue.
+	var tp: Array = cr.get("throne", [])
+	if not tp.is_empty():
+		var p: Vector3 = wd.ct(float(tp[0]), float(tp[1]))
+		wb.part(root, wb.box(9.0, 0.35, 6.0), st_m, p + Vector3(0, 0.17, 0.2))
+		wb.part(root, wb.box(6.0, 0.35, 4.0), st_m, p + Vector3(0, 0.52, 0.0))
+		wb.part(root, wb.box(1.8, 0.6, 1.2), st_m, p + Vector3(0, 0.99, -0.3))
+		wb.part(root, wb.box(1.8, 3.6, 0.35), st_m, p + Vector3(0, 2.5, -0.9))
+		for sx in [-1.0, 1.0]:
+			wb.part(root, wb.box(0.3, 1.0, 1.2), st_m, p + Vector3(sx * 0.95, 1.4, -0.3))
+			_named_prop(["skull", "large_bone"], 0.35, p + Vector3(sx * 2.3, 0.7, 0.8), rng.randf() * TAU)
+		var l := OmniLight3D.new()
+		l.light_color = Color("#6f9dff")
+		l.omni_range = 16.0
+		l.light_energy = 2.6
+		l.position = p + Vector3(0, 3.5, 2.5)
+		root.add_child(l)
+		# Two fire bowls flank the dais, so the king sits in firelight against the cold blue.
+		for sx in [-1.0, 1.0]:
+			_brazier(p + Vector3(sx * 4.2, 0.0, 2.2))
+
+
+# ---------------- Nick's bloodied woman ----------------
+## woman-3 from Nick's horror pack, rigged by the art thread on the UAL skeleton. She is set dressing,
+## posed here by code: chained by the wrists to a wall in the Flayed Cells, and laid out on an
+## embalming slab in the Embalming Room. Her daggers are hidden.
+const CORPSE_SCN := "res://assets/crypt/corpse/bloodied_woman.glb"
+
+
+func _corpses() -> void:
+	var list: Array = wd.cr.get("corpses", [])
+	if list.is_empty() or not ResourceLoader.exists(CORPSE_SCN):
+		return
+	var ps: PackedScene = load(CORPSE_SCN)
+	if ps == null:
+		return
+	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.48, 0.46), "#4a443e")
+	var chain_m: Material = wb.mat("#3a3632", "", 0.55)
+	for cc in list:
+		var d: Dictionary = cc
+		var at: Array = d["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		var ry := deg_to_rad(float(d.get("rot", 0.0)))
+		var pose := str(d.get("pose", "slab"))
+		var holder := Node3D.new()
+		holder.position = p
+		holder.rotation.y = ry
+		root.add_child(holder)
+		var body: Node3D = ps.instantiate()
+		holder.add_child(body)
+		var sk: Skeleton3D = null
+		var hi := 1.9
+		for n in body.find_children("*", "", true, false):
+			if n is Skeleton3D:
+				sk = n
+			elif n is MeshInstance3D:
+				var mi: MeshInstance3D = n
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if mi.name.to_lower().contains("dagger"):
+					mi.visible = false
+				else:
+					hi = maxf(mi.get_aabb().end.y, 1.0)
+		var sc := 1.72 / hi
+		if sk == null:
+			body.free()
+			continue
+		if pose == "hang":
+			# Arms dragged up to the shackles, head and shoulders slumped forward, feet off the floor.
+			_bend(sk, "upperarm_l", Vector3.BACK, 1.0, 68.0)
+			_bend(sk, "upperarm_r", Vector3.BACK, -1.0, 68.0)
+			_bend(sk, "lowerarm_l", Vector3.BACK, 1.0, 14.0)
+			_bend(sk, "lowerarm_r", Vector3.BACK, -1.0, 14.0)
+			_bend(sk, "spine_02", Vector3.RIGHT, 1.0, 6.0)
+			_bend(sk, "neck_01", Vector3.RIGHT, 1.0, 32.0)
+			_bend(sk, "thigh_l", Vector3.BACK, 1.0, -3.0)
+			_bend(sk, "thigh_r", Vector3.BACK, -1.0, -3.0)
+			var back := C * 0.5 - 0.3
+			body.transform = Transform3D(Basis().scaled(Vector3.ONE * sc), Vector3(0, 0.3, -back))
+			for hn in ["hand_l", "hand_r"]:
+				var bi := sk.find_bone(hn)
+				if bi < 0:
+					continue
+				var hp: Vector3 = holder.to_local(sk.global_transform * sk.get_bone_global_pose(bi).origin)
+				var top := Vector3(hp.x, hp.y + 0.45, -(C * 0.5 - 0.1))
+				var mid := (hp + top) * 0.5
+				var link: MeshInstance3D = wb.part(holder, wb.cyl(0.025, 0.025, hp.distance_to(top), 6), chain_m, mid)
+				if link != null:
+					link.look_at(holder.to_global(top), Vector3.FORWARD)
+					link.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+				wb.part(holder, wb.box(0.16, 0.08, 0.12), chain_m, top)
+			# A guttering candle-light at her feet, so she shows out of the dark as you come near.
+			var cl := OmniLight3D.new()
+			cl.light_color = Color("#ff9a4a")
+			cl.light_energy = 2.0
+			cl.omni_range = 4.5
+			cl.position = Vector3(0.3, 0.5, -back + 0.9)
+			holder.add_child(cl)
+			_named_prop(["candle"], 0.3, holder.to_global(Vector3(0.3, 0.0, -back + 0.75)), 0.0)
+		else:
+			# Arms at her sides, laid on her back on a stone slab, head at the far end.
+			_bend(sk, "upperarm_l", Vector3.BACK, 1.0, -76.0)
+			_bend(sk, "upperarm_r", Vector3.BACK, -1.0, -76.0)
+			_bend(sk, "neck_01", Vector3.RIGHT, 1.0, -8.0)
+			var slab_h := 0.82
+			holder.position += holder.basis.x * 0.4   # local +X is the wall behind the slab (rot 90)
+			wb.part(holder, wb.box(0.95, slab_h, 2.15), st_m, Vector3(0, slab_h * 0.5, 0))
+			wb.part(holder, wb.box(1.08, 0.1, 2.28), st_m, Vector3(0, slab_h + 0.05, 0))
+			var lie := Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * sc)
+			body.transform = Transform3D(lie, Vector3(0, slab_h + 0.12 + 0.2 * sc, 0.86))
+		corpses.append({"node": holder, "pose": pose})
+
+
+## Turn one bone (and everything below it) about an axis in skeleton space.
+func _bend(sk: Skeleton3D, bone: String, axis: Vector3, sgn: float, deg: float) -> void:
+	var i := sk.find_bone(bone)
+	if i < 0:
+		return
+	var g: Transform3D = sk.get_bone_global_pose(i)
+	g.basis = Basis(axis, deg_to_rad(deg * sgn)) * g.basis
+	sk.set_bone_global_pose(i, g)
+
+
+var _flames := {}
+
+
+func _flame_mat(core: bool) -> Material:
+	if _flames.has(core):
+		return _flames[core]
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.95, 0.75, 1.0) if core else Color(1.0, 0.62, 0.2, 0.95))
+	g.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.62)
+	t.fill_to = Vector2(0.5, 0.05)
+	t.width = 64
+	t.height = 96
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.albedo_texture = t
+	m.albedo_color = Color(1, 1, 1, 1)
+	m.no_depth_test = false
+	_flames[core] = m
+	return m
+
+
+## One long bone, 1 m from knob to knob along z: a thin shaft with a double knob at each end.
+func _bone_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shaft := CylinderMesh.new()
+	shaft.top_radius = 0.06
+	shaft.bottom_radius = 0.07
+	shaft.height = 0.8
+	shaft.radial_segments = 7
+	shaft.rings = 1
+	st.append_from(shaft, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO))
+	var knob := SphereMesh.new()
+	knob.radius = 0.085
+	knob.height = 0.15
+	knob.radial_segments = 8
+	knob.rings = 4
+	for zz in [-0.42, 0.42]:
+		for xx in [-0.055, 0.055]:
+			st.append_from(knob, 0, Transform3D(Basis(), Vector3(xx, 0.0, zz)))
+	st.generate_normals()
+	return st.commit()
+
+
+func _brazier(p: Vector3) -> void:
+	var iron: Material = wb.mat("#2c2824", "", 0.6)
+	if wb._prop("torch", 1.6, p, 0.0) == null:
+		wb.part(root, wb.cyl(0.08, 0.12, 1.1, 8), iron, p + Vector3(0, 0.55, 0))
+		wb.part(root, wb.cyl(0.42, 0.22, 0.3, 12), iron, p + Vector3(0, 1.2, 0))
+	# A soft glowing flame: two camera-facing glows, orange outside and pale gold inside.
+	var f := Node3D.new()
+	f.position = p + Vector3(0, 1.42, 0)
+	root.add_child(f)
+	for k in 2:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.75, 1.0) if k == 0 else Vector2(0.38, 0.6)
+		qm.center_offset = Vector3(0, qm.size.y * 0.42, 0)
+		q.mesh = qm
+		q.material_override = _flame_mat(k == 1)
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.add_child(q)
+	wb.flames.append(f)
+	var l := OmniLight3D.new()
+	l.light_color = Color("#ff8a3a")
+	l.omni_range = 10.0
+	l.light_energy = 1.9
+	l.omni_attenuation = 1.4
+	l.position = p + Vector3(0, 2.1, 0)
+	root.add_child(l)
+	wb.crypt_lights.append(l)
+
+
+# ---------------- blood ----------------
+## An irregular splat as an alpha texture: a noisy blob, or a long smear for "drag".
+func _splat_tex(seed_n: int, stretch: bool) -> ImageTexture:
+	var n := FastNoiseLite.new()
+	n.seed = seed_n
+	n.frequency = 0.06
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var dx := (x - 64.0) / 64.0
+			var dy := (y - 64.0) / 64.0
+			if stretch:
+				dx *= 2.4
+			var r := sqrt(dx * dx + dy * dy)
+			var v := 1.0 - r + n.get_noise_2d(x, y) * 0.55
+			# A few droplets round the edge.
+			v = maxf(v, (n.get_noise_2d(x * 3.1, y * 3.1) - 0.55) * 4.0 * (1.0 - r * 0.6))
+			var a := smoothstep(0.08, 0.2, v)
+			var dark := clampf(0.6 + v * 0.5, 0.0, 1.0)
+			img.set_pixel(x, y, Color(dark, dark, dark, a))
+	return ImageTexture.create_from_image(img)
+
+
+func _gore() -> void:
+	var gore: Array = wd.cr.get("gore", [])
+	if gore.is_empty():
+		return
+	var mats := {}
+	for kind in ["pool", "smear", "drag"]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.3, 0.015, 0.01) if kind != "drag" else Color(0.22, 0.02, 0.01)
+		m.albedo_texture = _splat_tex(17 + kind.length(), kind == "drag")
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		# Wet but not mirror-like: high specular picked up the sky's blue and read as pale water.
+		m.roughness = 0.35 if kind == "pool" else 0.6
+		m.metallic_specular = 0.3
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mats[kind] = m
+	var groups := {"pool": [], "smear": [], "drag": []}
+	for gg in gore:
+		var g: Dictionary = gg
+		var at: Array = g["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		var s := float(g.get("size", 1.0)) * C * 0.6
+		var kind := str(g.get("kind", "pool"))
+		var b := Basis(Vector3.UP, deg_to_rad(float(g.get("rot", 0.0)))).scaled(Vector3(s, 1.0, s))
+		groups.get(kind, groups["pool"]).append(Transform3D(b, Vector3(p.x, y0 + 0.012 + groups[kind].size() * 0.0004, p.z)))
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(1, 1)
+	for kind in groups:
+		wb._mm(pm, mats[kind], groups[kind], false)
+
+
+# ---------------- stairs between the levels ----------------
+func _stairs() -> void:
+	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
+	for ss in wd.cr.get("stairs", []):
+		var s: Dictionary = ss
+		var at: Array = s["at"]
+		var wl: Array = s["wall"]
+		var w := Vector3(float(wl[0]), 0, float(wl[1]))     # toward the wall
+		var along := Vector3(absf(w.z), 0, absf(w.x))
+		var c: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		var face := c + w * (C * 0.5)
+		var ry := atan2(-w.x, -w.z)
+		var holder := Node3D.new()
+		holder.position = face
+		holder.rotation.y = ry
+		root.add_child(holder)
+		# Local space: -z goes into the wall, +z into the room.
+		wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
+		for sx in [-1.0, 1.0]:
+			wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
+		wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+		var down := str(s.get("dir", "down")) == "down"
+		# Steps: going down they sink into the dark, going up they climb into it.
+		for i in 4:
+			var h := 0.12 * (i + 1) if not down else 0.06
+			var stp: MeshInstance3D = wb.part(holder, wb.box(2.5, h, 0.5), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.45), Vector3.ZERO, Vector3.ONE, false)
+			if down:
+				stp.position.y = -0.04 - 0.28 * i
+		if down:
+			# A black well in the floor in front of the doorway, so the stair reads as going down.
+			wb.part(holder, wb.box(2.5, 0.05, 1.6), void_mat, Vector3(0, 0.005, -0.3), Vector3.ZERO, Vector3.ONE, false)
+		var l := OmniLight3D.new()
+		l.light_color = Color("#86a8ff") if down else Color("#ffc890")
+		l.omni_range = 5.5
+		l.light_energy = 0.9
+		l.position = Vector3(0, 2.4, 1.4)
+		holder.add_child(l)
+		wb.crypt_lights.append(l)
+		var tag := Label3D.new()
+		tag.text = str(s.get("label", ""))
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.font_size = 40
+		tag.pixel_size = 0.006
+		tag.outline_size = 10
+		tag.modulate = Color("#e8dcc0")
+		tag.no_depth_test = true
+		tag.position = Vector3(0, 3.1, 0.8)
+		tag.visible = false
+		holder.add_child(tag)
+		var to: Array = s["to"]
+		stairs.append({"id": str(s.get("id", "")), "dir": str(s.get("dir", "down")),
+			"pos": c + w * 0.45, "to": wd.ct(float(to[0]), float(to[1])),
+			"face": deg_to_rad(float(s.get("to_face_deg", 0.0))), "label": tag.text, "tag": tag,
+			"level": int(s.get("level", 0))})
+
+
+# ---------------- spike traps ----------------
+func _traps() -> void:
+	var grate: Material = wb.mat("#1e1b18", "", 0.5)
+	for tt in wd.cr.get("traps", []):
+		var t: Dictionary = tt
+		var at: Array = t["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		# A dark iron plate with holes shows where the trap is, for those who look.
+		wb.part(root, wb.box(1.7, 0.04, 1.7), grate, p + Vector3(0, 0.01, 0), Vector3.ZERO, Vector3.ONE, false)
+		var spikes := Node3D.new()
+		spikes.position = p + Vector3(0, -0.9, 0)
+		root.add_child(spikes)
+		var mi := _named_prop(["spike_trap"], 0.7, Vector3.ZERO, 0.0)
+		if mi != null:
+			root.remove_child(mi)
+			spikes.add_child(mi)
+			mi.position = Vector3(0, mi.position.y, 0)
+		else:
+			var iron: Material = wb.mat("#4a4540", "", 0.35)
+			for i in 4:
+				for j in 4:
+					wb.part(spikes, wb.cyl(0.0, 0.07, 0.7, 6), iron, Vector3(-0.6 + i * 0.4, 0.35, -0.6 + j * 0.4), Vector3.ZERO, Vector3.ONE, false)
+		traps.append({"node": spikes, "pos": p, "tile": Vector2i(int(at[0]), int(at[1])),
+			"damage": float(t.get("damage", 0.12)), "period": float(t.get("period", 3.0)),
+			"phase": fposmod(float(at[0]) * 0.37 + float(at[1]) * 0.61, 1.0)})
+
+
+# ---------------- chests ----------------
+func _chests() -> void:
+	for cc in wd.cr.get("chests", []):
+		var c: Dictionary = cc if cc is Dictionary else {"at": cc, "table": "chest_1"}
+		var at: Array = c["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		var big := bool(c.get("big", false))
+		var ry := deg_to_rad(float(c.get("rot", 0.0)))
+		var n: Node3D = wb._prop("chest", 1.05 if big else 0.75, p, ry)
+		if n == null:
+			var wood: Material = wb.mat("#4a3020")
+			var holder := Node3D.new()
+			holder.position = p
+			holder.rotation.y = ry
+			root.add_child(holder)
+			wb.part(holder, wb.box(1.2, 0.6, 0.75), wood, Vector3(0, 0.3, 0))
+			wb.part(holder, wb.box(1.25, 0.2, 0.8), wood, Vector3(0, 0.7, 0))
+			n = holder
+		chests.append({"node": n, "pos": p, "table": str(c.get("table", "chest_1")), "big": big, "rot": ry})
+
+
+# ---------------- clutter, wall chains, urns and wall lights ----------------
+## Barrels, crates, jars and bones tucked into room corners, and chains on some walls, from the
+## modular dungeon pack. Placed by a fixed seed so the crypt looks the same each visit.
+func _corner_clutter() -> void:
+	var dc: Dictionary = wb.assets.cfg.get("dungeon", {})
+	var cc: Dictionary = dc.get("corner_clutter", {})
+	var kinds: Array = cc.get("kinds", [])
+	var chance := float(cc.get("chance", 0.0))
+	var hs: Dictionary = cc.get("heights", {})
+	var wcc: Dictionary = dc.get("wall_chains", {})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4177
+	for y in wd.CH:
+		for x in wd.CW:
+			if not wd.crypt_floor(x, y):
+				continue
+			var c: Vector3 = wd.ct(x, y)
+			var wx := 0 if (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y)) else (-1 if not wd.crypt_floor(x - 1, y) else 1)
+			var wz := 0 if (wd.crypt_floor(x, y - 1) and wd.crypt_floor(x, y + 1)) else (-1 if not wd.crypt_floor(x, y - 1) else 1)
+			if (not wd.crypt_floor(x - 1, y) and not wd.crypt_floor(x + 1, y)) or (not wd.crypt_floor(x, y - 1) and not wd.crypt_floor(x, y + 1)):
+				continue
+			if wx != 0 and wz != 0 and not kinds.is_empty() and rng.randf() < chance:
+				var kind := str(kinds[rng.randi() % kinds.size()])
+				var pos := c + Vector3(wx * C * 0.26, 0, wz * C * 0.26)
+				pos.y = y0
+				wb._prop(kind, float(hs.get(kind, 0.8)), pos, rng.randf() * TAU)
+				if rng.randf() < 0.5:
+					var k2 := str(kinds[rng.randi() % kinds.size()])
+					var p2 := pos + Vector3(-wx * 0.75, 0, rng.randf_range(-0.2, 0.2) * wz)
+					wb._prop(k2, float(hs.get(k2, 0.8)) * 0.85, p2, rng.randf() * TAU)
+			elif (wx != 0) != (wz != 0) and rng.randf() < float(wcc.get("chance", 0.0)):
+				var n := Vector3(-wx, 0, -wz)
+				var wp := c - n * (C * 0.5 - 0.12)
+				wp.y = y0 + float(wcc.get("height", 1.6))
+				var mi: Node3D = wb._prop("wall_chain", 0.9, wp, atan2(n.x, n.z))
+				if mi != null:
+					mi.position.y = wp.y
+
+
+func _dressing() -> void:
+	if wb.assets == null:
+		return
+	_corner_clutter()
+	for dd in wd.cr.get("decor", []):
+		var d: Dictionary = dd
+		var at: Array = d["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		p.y = y0 + float(d.get("y", 0.0))
+		var n: Node3D = wb._decor(str(d["kind"]), p, deg_to_rad(float(d.get("rot", 0.0))), float(d.get("scale", 1.0)), not d.has("y"))
+		if n != null and bool(d.get("breakable", false)):
+			urns.append({"node": n, "pos": p})
+	_wall_lights()
+
+
+## Wall torches and lanterns in the middle of each wall of a lit room. Unlit rooms stay dark.
+func _wall_lights() -> void:
+	var wl: Dictionary = wd.cr.get("wall_lights", {})
+	if wl.is_empty() or wb.assets.prop("wall_torch").is_empty():
+		return
+	var kinds: Array = wl.get("kinds", ["wall_torch"])
+	var h := float(wl.get("height", 2.2))
+	var every := bool(wl.get("every_room", true))
+	var n := 0
+	for rr in wd.cr.get("rooms", []):
+		var r: Dictionary = rr
+		if not every and not bool(r.get("lit", false)):
+			continue
+		var rx := int(r["x"])
+		var ry0 := int(r["y"])
+		var rw := int(r["w"])
+		var rh := int(r["h"])
+		var sides := [
+			[Vector2i(rx + rw / 2, ry0), Vector2i(0, -1), 0.0],
+			[Vector2i(rx + rw / 2, ry0 + rh - 1), Vector2i(0, 1), PI],
+			[Vector2i(rx, ry0 + rh / 2), Vector2i(-1, 0), PI / 2.0],
+			[Vector2i(rx + rw - 1, ry0 + rh / 2), Vector2i(1, 0), -PI / 2.0]]
+		# Small lit rooms get two lights, big ones four.
+		var max_n := 2 if rw * rh < 60 else 4
+		var placed := 0
+		for sd in sides:
+			if placed >= max_n:
+				break
+			var t: Vector2i = sd[0]
+			var st: Vector2i = sd[1]
+			var ok := false
+			var along := Vector2i(st.y, st.x)
+			for off in [0, 2, -2, 3, -3]:
+				var tt: Vector2i = t + along * int(off)
+				var w: Vector2i = tt + st
+				if wd.crypt_floor(tt.x, tt.y) and not wd.crypt_floor(w.x, w.y) \
+						and not wd.crypt_floor(w.x + along.x, w.y + along.y) and not wd.crypt_floor(w.x - along.x, w.y - along.y):
+					t = tt
+					ok = true
+					break
+			if not ok:
+				continue
+			var c: Vector3 = wd.ct(float(t.x), float(t.y))
+			var wallp := c + Vector3(st.x, 0, st.y) * (C * 0.5 - 0.02)
+			wallp.y = y0 + h
+			var kind := str(kinds[n % kinds.size()])
+			n += 1
+			if wb._decor(kind, wallp, float(sd[2]), 1.0, false) == null:
+				continue
+			placed += 1
+			var face := Vector3(-st.x, 0, -st.y)
+			var off2: Array = wl.get("light_at", {}).get(kind, [0.3, 0.42])
+			var fp := wallp + face * float(off2[0]) + Vector3(0, float(off2[1]), 0)
+			if kind == "wall_torch":
+				var f: MeshInstance3D = wb.part(root, wb.cyl(0.0, 0.09, 0.28, 7), wb.flame_mat, fp, Vector3.ZERO, Vector3.ONE, false)
+				wb.flames.append(f)
+			var l := OmniLight3D.new()
+			l.light_color = Color(str(wl.get("color", "#ffa050")))
+			l.omni_range = float(wl.get("range", 7.0))
+			l.light_energy = float(wl.get("energy", 1.3))
+			l.omni_attenuation = 1.3
+			l.position = fp + face * 0.3
+			root.add_child(l)
+			wb.crypt_lights.append(l)

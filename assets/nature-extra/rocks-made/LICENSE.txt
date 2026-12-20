@@ -1,0 +1,3 @@
+Rocks and boulders (rocks_grey.glb, rocks_lichen.glb)
+Shapes made from scratch for Emberfall by Claude on 2026-12-19 (scripts/make_rocks.py). Licence: CC0 1.0. No credit needed.
+Textures: WRAD Textures by wriks (wrad-textures/seamless/stone2.png and stone1.png), CC0 1.0, from the creator's own repo https://github.com/wwwriks/wrad-textures. Normal maps generated from them by the script.

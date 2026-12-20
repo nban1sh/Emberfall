@@ -1,0 +1,2049 @@
+extends RefCounted
+## Real art loader. Looks in res://assets/ for the free packs listed in the README
+## (Poly Haven textures, Quaternius nature, characters, outfits and animations).
+## Anything that is missing or fails to load keeps the code-made art, so the game always runs.
+## Settings live in data/art.json.
+
+const ROOT := "res://assets/"
+
+var cfg: Dictionary = {}
+var report: Array = []
+var textures: Dictionary = {}      # set name -> {albedo, normal, rough, arm}
+var _scene_cache: Dictionary = {}
+var _char_files: Array = []
+var _outfit_files: Array = []
+var _anims: Array = []             # Animation resources from the animation pack
+var _anim_lib: AnimationLibrary = null
+var _anim_names: Dictionary = {}   # role -> animation name in our library (the base set)
+var _anim_by_name: Dictionary = {} # clip name -> Animation, from every pack
+var _mod_mats := {}
+var _set_roles: Dictionary = {}    # set name -> {role: clip name}
+var _anim_ready := false
+var _lib_cache: Dictionary = {}
+var _monster_files: Array = []
+var _dungeon_files: Array = []
+var char_style = null   # scripts/char_style.gd, the shared character look
+
+
+## Gives a character, animal or monster the shared look (data/art.json "char_style").
+func style(root: Node, kind: String) -> void:
+	if char_style != null and root != null:
+		char_style.apply(root, kind)
+
+
+func load_all() -> void:
+	var f := FileAccess.open("res://data/art.json", FileAccess.READ)
+	if f:
+		var parsed = JSON.parse_string(f.get_as_text())
+		if parsed is Dictionary:
+			cfg = parsed
+	if ResourceLoader.exists("res://scripts/char_style.gd"):
+		char_style = load("res://scripts/char_style.gd").new()
+		char_style.setup(cfg)
+	var tc: Dictionary = cfg.get("textures", {})
+	for key in tc:
+		var s := _texture_set(ROOT + str(tc[key]["folder"]))
+		if not s.is_empty():
+			textures[key] = s
+	report.append("Textures: %d of %d (%s)" % [textures.size(), tc.size(), ", ".join(textures.keys())])
+	var cc: Dictionary = cfg.get("characters", {})
+	for p in _files(ROOT + str(cc.get("folder", "characters")), ["gltf", "glb", "fbx"]):
+		var low: String = p.get_file().to_lower()
+		# Mixamo and Polytope models are picked by name in art.json, never at random as a plain body
+		# (a random pick once gave a quartermaster the Warrok monster).
+		var skip: bool = p.contains("/mixamo/") or p.contains("/polytope/")
+		for w in cc.get("skip_files", []):
+			if low.contains(str(w)):
+				skip = true
+		if not skip:
+			_char_files.append(p)
+	_outfit_files = _files(ROOT + str(cc.get("outfit_folder", "outfits")), ["gltf", "glb"])
+	_monster_files = _files(ROOT + str(cfg.get("monsters", {}).get("folder", "monsters")), ["gltf", "glb"])
+	_dungeon_files = _files(ROOT + str(cfg.get("dungeon", {}).get("folder", "dungeon")), ["gltf", "glb", "obj", "tscn"])
+	_load_anims()
+	report.append("Characters: %d models, %d outfits, %d animations" % [_char_files.size(), _outfit_files.size(), _anims.size()])
+	report.append("Crypt: %d monster models, %d dungeon props" % [_monster_files.size(), _dungeon_files.size()])
+
+
+func has_tex(key: String) -> bool:
+	return textures.has(key)
+
+
+func tex_cfg(key: String) -> Dictionary:
+	return cfg.get("textures", {}).get(key, {})
+
+
+# ---------------- files ----------------
+func _files(dir: String, exts: Array) -> Array:
+	var out: Array = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	d.list_dir_begin()
+	var n := d.get_next()
+	while n != "":
+		if not n.begins_with("."):
+			var full := dir.path_join(n)
+			if d.current_is_dir():
+				out.append_array(_files(full, exts))
+			else:
+				var base := n.trim_suffix(".import").trim_suffix(".remap")
+				var p := dir.path_join(base)
+				if exts.has(base.get_extension().to_lower()) and not out.has(p):
+					out.append(p)
+		n = d.get_next()
+	out.sort()
+	return out
+
+
+func _texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		var t = load(path)
+		if t is Texture2D:
+			return t
+	var img := Image.load_from_file(path)
+	if img == null or img.is_empty():
+		if path.get_extension().to_lower() == "exr":
+			report.append("Can't read %s (Godot can't open this EXR's compression). Download that map as JPG or PNG instead." % path.get_file())
+		return null
+	# Float maps (EXR) would use about 64 MB of video memory each at 2K, so store them as 8-bit.
+	if img.get_format() >= Image.FORMAT_RF and img.get_format() <= Image.FORMAT_RGBE9995:
+		img.convert(Image.FORMAT_RGBA8)
+	var cap := int(cfg.get("max_texture_size", 2048))
+	if cap > 0 and max(img.get_width(), img.get_height()) > cap:
+		var k := float(cap) / float(max(img.get_width(), img.get_height()))
+		img.resize(int(img.get_width() * k), int(img.get_height() * k), Image.INTERPOLATE_LANCZOS)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _texture_set(dir: String) -> Dictionary:
+	var files := _files(dir, ["jpg", "jpeg", "png", "webp", "exr"])
+	if files.is_empty():
+		return {}
+	var out := {}
+	for p in files:
+		var low: String = p.get_file().to_lower()
+		var slot := ""
+		if low.contains("nor_gl") or low.contains("normal_gl") or low.contains("normalgl"):
+			slot = "normal"
+		elif (low.contains("nor_dx") or low.contains("normal_dx")):
+			slot = "normal_dx"
+		elif low.contains("normal") or low.contains("_nor"):
+			slot = "normal"
+		elif low.contains("rough"):
+			slot = "rough"
+		elif low.contains("_arm"):
+			slot = "arm"
+		elif low.contains("diff") or low.contains("albedo") or low.contains("color") or low.contains("_col") or low.contains("basecolor"):
+			slot = "albedo"
+		if slot != "" and not out.has(slot):
+			out[slot] = p
+	if not out.has("normal") and out.has("normal_dx"):
+		out["normal"] = out["normal_dx"]
+	if not out.has("albedo"):
+		return {}
+	var res := {}
+	for k in ["albedo", "normal", "rough", "arm"]:
+		if out.has(k):
+			var t := _texture(out[k])
+			if t != null:
+				res[k] = t
+	return res if res.has("albedo") else {}
+
+
+## A tiling material for walls, rocks and the like. World-space triplanar, so any mesh works.
+# World-space triplanar stone/rock/ground surface. A small custom shader instead of
+# StandardMaterial3D's built-in world triplanar, which rendered solid black in
+# Forward+ on newer Godot versions (fort walls, well, rocks, bridge).
+const SURFACE_SHADER := """
+shader_type spatial;
+render_mode diffuse_burley;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool has_normal = false;
+uniform float normal_depth = 1.0;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float tex_scale = 0.5;
+uniform bool use_vc = false;
+uniform bool has_rough = false;
+uniform int rough_ch = 0;
+uniform float rough_val = 0.9;
+varying vec3 wpos;
+varying vec3 wnrm;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 n = mat3(MODEL_MATRIX) * NORMAL;
+	wnrm = n / max(length(n), 1e-5);
+}
+vec4 tri(sampler2D t, vec3 w) {
+	vec3 p = wpos * tex_scale;
+	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
+}
+void fragment() {
+	vec3 w = abs(wnrm);
+	w = w * w * w;
+	w /= max(w.x + w.y + w.z, 1e-4);
+	vec3 c = tri(albedo_tex, w).rgb * tint.rgb;
+	if (use_vc) {
+		c *= pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
+	}
+	ALBEDO = clamp(c, vec3(0.0), vec3(1.0));
+	float r = rough_val;
+	if (has_rough) {
+		vec4 rt = tri(rough_tex, w);
+		r = rough_ch == 1 ? rt.g : rt.r;
+	}
+	ROUGHNESS = clamp(r, 0.05, 1.0);
+	SPECULAR = 0.35;
+	if (has_normal) {
+		// Triplanar normal map, whiteout blend (OpenGL maps, Y up).
+		vec3 p = wpos * tex_scale;
+		vec3 n = wnrm;
+		vec3 tx = texture(normal_tex, p.zy).xyz * 2.0 - 1.0;
+		vec3 ty = texture(normal_tex, p.xz).xyz * 2.0 - 1.0;
+		vec3 tz = texture(normal_tex, p.xy).xyz * 2.0 - 1.0;
+		tx.xy *= normal_depth; ty.xy *= normal_depth; tz.xy *= normal_depth;
+		vec3 wx = vec3(tx.xy + n.zy, abs(tx.z) * n.x).zyx;
+		vec3 wy = vec3(ty.xy + n.xz, abs(ty.z) * n.y).xzy;
+		vec3 wz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+		vec3 wn = normalize(wx * w.x + wy * w.y + wz * w.z);
+		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	}
+}
+"""
+var _surface_shader: Shader = null
+
+
+func surface_mat(key: String, tint: Color, use_vc: bool = false) -> Material:
+	var s: Dictionary = textures.get(key, {})
+	if s.is_empty():
+		return null
+	if _surface_shader == null:
+		_surface_shader = Shader.new()
+		_surface_shader.code = SURFACE_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _surface_shader
+	m.set_shader_parameter("albedo_tex", s["albedo"])
+	m.set_shader_parameter("tint", tint)
+	if s.has("rough"):
+		m.set_shader_parameter("rough_tex", s["rough"])
+		m.set_shader_parameter("has_rough", true)
+	elif s.has("arm"):
+		m.set_shader_parameter("rough_tex", s["arm"])
+		m.set_shader_parameter("has_rough", true)
+		m.set_shader_parameter("rough_ch", 1)
+	if s.has("normal"):
+		m.set_shader_parameter("normal_tex", s["normal"])
+		m.set_shader_parameter("has_normal", true)
+		m.set_shader_parameter("normal_depth", float(tex_cfg(key).get("normal_depth", 1.0)))
+	var size: float = maxf(float(tex_cfg(key).get("size_m", 2.0)), 0.1)
+	m.set_shader_parameter("tex_scale", 1.0 / size)
+	m.set_shader_parameter("use_vc", use_vc)
+	return m
+
+
+# ---------------- glTF scenes ----------------
+func _scene(path: String) -> Node:
+	var n := _scene_raw(path)
+	if n != null:
+		_fix_tangents(n)
+	return n
+
+
+var _no_nmap: Dictionary = {}   # material -> its copy without the normal map
+
+
+## A normal map needs tangents. Meshes saved without them (the farm animals, some
+## characters and monsters) shade with broken normals and can render solid black, or throw
+## white glare under bloom, depending on the renderer and settings. Those surfaces keep
+## their colour and roughness but drop the normal map.
+func _fix_tangents(n: Node) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var mi := n as MeshInstance3D
+		var mesh := mi.mesh
+		for i in mesh.get_surface_count():
+			if mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TANGENT:
+				continue
+			var mat: Material = mi.get_surface_override_material(i)
+			if mat == null:
+				mat = mesh.surface_get_material(i)
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).normal_enabled:
+				if not _no_nmap.has(mat):
+					var copy := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					copy.normal_enabled = false
+					copy.normal_texture = null
+					_no_nmap[mat] = copy
+				mi.set_surface_override_material(i, _no_nmap[mat])
+	for c in n.get_children():
+		_fix_tangents(c)
+
+
+func _scene_raw(path: String) -> Node:
+	if ResourceLoader.exists(path):
+		var ps = load(path)
+		if ps is PackedScene:
+			return ps.instantiate()
+	# Not imported by the editor yet: read the file directly.
+	if path.get_extension().to_lower() == "fbx":
+		if not ClassDB.class_exists("FBXDocument"):
+			return null
+		var fdoc = ClassDB.instantiate("FBXDocument")
+		var fst = ClassDB.instantiate("FBXState")
+		if fdoc.append_from_file(ProjectSettings.globalize_path(path), fst) != OK:
+			return null
+		return fdoc.generate_scene(fst)
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(path), st) != OK:
+		return null
+	return doc.generate_scene(st)
+
+
+func _xf_to(node: Node, top: Node) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n := node
+	while n != null and n != top:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
+func _mesh_instances(n: Node, out: Array) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		out.append(n)
+	for c in n.get_children():
+		_mesh_instances(c, out)
+
+
+## One static mesh from a glTF file, with its own materials. Returns {} on failure.
+func static_mesh(path: String) -> Dictionary:
+	if _scene_cache.has(path):
+		return _scene_cache[path]
+	var res := {}
+	var sc: Node = null
+	# "file.fbx#Name" takes the one mesh called Name from a pack that keeps many models in one file.
+	if path.contains("#"):
+		var whole := _scene(path.get_slice("#", 0))
+		if whole != null:
+			var want := path.get_slice("#", 1)
+			var all: Array = []
+			_mesh_instances(whole, all)
+			for m0 in all:
+				var mi1: MeshInstance3D = m0
+				if String(mi1.name) == want:
+					res = {"mesh": mi1.mesh}
+			whole.free()
+	elif path.get_extension().to_lower() == "obj":
+		var om := _obj_mesh(path)
+		if om != null:
+			res = {"mesh": om}
+	else:
+		sc = _scene(path)
+	if sc != null:
+		var mis: Array = []
+		_mesh_instances(sc, mis)
+		if mis.size() == 1 and _xf_to(mis[0], sc).is_equal_approx(Transform3D.IDENTITY) and not _has_override(mis[0]):
+			var mi0: MeshInstance3D = mis[0]
+			res = {"mesh": mi0.mesh}
+		elif mis.size() > 0:
+			var am := ArrayMesh.new()
+			for mi in mis:
+				var m: MeshInstance3D = mi
+				var xf := _xf_to(m, sc)
+				for s in m.mesh.get_surface_count():
+					var stl := SurfaceTool.new()
+					stl.append_from(m.mesh, s, xf)
+					stl.commit(am)
+					am.surface_set_material(am.get_surface_count() - 1, m.get_active_material(s))
+			res = {"mesh": am}
+		sc.free()
+	if not res.is_empty():
+		var mesh: Mesh = res["mesh"]
+		var tris := 0
+		for s in mesh.get_surface_count():
+			var arr := mesh.surface_get_arrays(s)
+			var idx = arr[Mesh.ARRAY_INDEX]
+			tris += (idx.size() if idx != null else arr[Mesh.ARRAY_VERTEX].size()) / 3
+		res["tris"] = tris
+		res["aabb"] = mesh.get_aabb()
+	_scene_cache[path] = res
+	return res
+
+
+## Copies a mesh with its materials changed: "swap_textures" maps a material name word to another
+## colour map in the pack folder, and "tint" multiplies the colour ([r, g, b]).
+func _restyle(mesh: Mesh, spec: Dictionary, dir: String) -> Mesh:
+	var out: Mesh = mesh.duplicate()
+	var swaps: Dictionary = spec.get("swap_textures", {})
+	var tint: Array = spec.get("tint", [])
+	for si in out.get_surface_count():
+		var m = out.surface_get_material(si)
+		if not (m is BaseMaterial3D):
+			continue
+		var nm: BaseMaterial3D = m.duplicate()
+		var mname: String = str(nm.resource_name).to_lower()
+		for w in swaps:
+			if mname.contains(str(w).to_lower()):
+				var hits := _files(dir, [str(swaps[w]).get_extension()])
+				for h in hits:
+					if h.get_file().to_lower() == str(swaps[w]).to_lower():
+						var t := _texture(h)
+						if t != null:
+							nm.albedo_texture = t
+		if tint.size() >= 3:
+			nm.albedo_color = nm.albedo_color * Color(float(tint[0]), float(tint[1]), float(tint[2]))
+		out.surface_set_material(si, nm)
+	return out
+
+
+func _has_override(mi: MeshInstance3D) -> bool:
+	if mi.material_override != null:
+		return true
+	for s in mi.get_surface_override_material_count():
+		if mi.get_surface_override_material(s) != null:
+			return true
+	return false
+
+
+## Nature models grouped by our vegetation kinds: kind -> Array of static_mesh results.
+func nature_sets() -> Dictionary:
+	var nc: Dictionary = cfg.get("nature", {})
+	var files := _files(ROOT + str(nc.get("folder", "nature")), ["gltf", "glb"])
+	var out := {}
+	if files.is_empty():
+		report.append("Nature: none found")
+		return out
+	var kinds: Dictionary = nc.get("kinds", {})
+	var maxn: int = int(nc.get("max_per_kind", 4))
+	var small_cap: int = int(nc.get("max_triangles_small", 600))
+	for kind in kinds:
+		var spec: Dictionary = kinds[kind]
+		var picked: Array = []
+		for w in spec.get("words", []):
+			for p in files:
+				if picked.size() >= maxn:
+					break
+				var low: String = p.get_file().get_basename().to_lower()
+				if not low.contains(str(w)) or picked.has(p):
+					continue
+				var bad := false
+				for sk in spec.get("skip", []):
+					if low.contains(str(sk)):
+						bad = true
+				if not bad:
+					picked.append(p)
+			if picked.size() >= maxn:
+				break
+		var meshes: Array = []
+		for p in picked:
+			var r := static_mesh(p)
+			if r.is_empty():
+				continue
+			if kind in ["grass", "flower"] and int(r["tris"]) > small_cap:
+				continue
+			r = r.duplicate()
+			r["file"] = p.get_file()
+			if spec.has("swap_textures") or spec.has("tint"):
+				r["mesh"] = _restyle(r["mesh"], spec, ROOT + str(nc.get("folder", "nature")))
+			meshes.append(r)
+		if not meshes.is_empty():
+			out[kind] = meshes
+	var parts: Array = []
+	for k in out:
+		parts.append("%s %d" % [k, out[k].size()])
+	report.append("Nature: " + (", ".join(parts) if not parts.is_empty() else "files found but none matched"))
+	return out
+
+
+# ---------------- characters ----------------
+func has_characters() -> bool:
+	return not _char_files.is_empty()
+
+
+func _pick(files: Array, words: Array, seed_v: int) -> String:
+	for w in words:
+		var hits: Array = []
+		for p in files:
+			var low: String = p.get_file().to_lower()
+			if low.contains(str(w)):
+				# "female" contains "male": keep male picks off female files
+				if str(w).contains("male") and not str(w).contains("female") and low.contains("female"):
+					continue
+				hits.append(p)
+		if not hits.is_empty():
+			return hits[seed_v % hits.size()]
+	return files[seed_v % files.size()] if not files.is_empty() else ""
+
+
+func _skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var s := _skeleton(c)
+		if s != null:
+			return s
+	return null
+
+
+func _players(n: Node, out: Array) -> void:
+	if n is AnimationPlayer:
+		out.append(n)
+	for c in n.get_children():
+		_players(c, out)
+
+
+func _load_anims() -> void:
+	var cc: Dictionary = cfg.get("characters", {})
+	var files := _files(ROOT + str(cc.get("anim_folder", "animations")), ["gltf", "glb", "fbx"])
+	# Prefer in-place animations when the pack ships both kinds.
+	var inplace: Array = []
+	# Skip root-motion copies (for example UAL1_Standard_RM.glb); the game moves the hero itself.
+	var keep: Array = []
+	for p in files:
+		var base: String = p.get_file().get_basename().to_lower()
+		if not (base.ends_with("_rm") or base.contains("rootmotion") or base.contains("root_motion")):
+			keep.append(p)
+	if not keep.is_empty():
+		files = keep
+	for p in files:
+		var low: String = p.to_lower()
+		if low.contains("inplace") or low.contains("in_place") or low.contains("in-place") or low.contains("noroot") or low.contains("no_root"):
+			inplace.append(p)
+	if not inplace.is_empty():
+		files = inplace
+	var seen := {}
+	for p in files:
+		var sc := _scene(p)
+		if sc == null:
+			continue
+		var ps: Array = []
+		_players(sc, ps)
+		var rest := _rest_info(sc)
+		for ap in ps:
+			var player: AnimationPlayer = ap
+			var lst := player.get_animation_list()
+			for nm0 in lst:
+				var nm := String(nm0)
+				if nm == "RESET":
+					continue
+				# Mixamo (and many FBX exports) name every clip "mixamo.com" or "Take 001":
+				# use the file name instead, for example "Strafe Left".
+				var low := nm.to_lower()
+				if low.contains("mixamo.com") or low.begins_with("take") or low == "default take" or low == "animation" or (lst.size() == 1 and p.get_extension().to_lower() == "fbx"):
+					nm = p.get_file().get_basename()
+				if seen.has(nm):
+					continue
+				seen[nm] = true
+				var a: Animation = player.get_animation(nm0).duplicate(true)
+				a.resource_name = nm
+				if not rest.is_empty():
+					a.set_meta("src_rest", rest)
+				a.set_meta("mixamo", p.to_lower().contains("/mixamo/") or p.to_lower().contains("/extra/"))
+				_anims.append(a)
+				_anim_by_name[nm] = a
+		sc.free()
+
+
+## Rest pose of a Mixamo-style source skeleton, keyed by bone name, so its clips can be
+## retargeted onto a character with a different skeleton. Empty for other skeletons.
+func _rest_info(sc: Node) -> Dictionary:
+	var sk := _skeleton(sc)
+	if sk == null:
+		return {}
+	var out := {}
+	for b in sk.get_bone_count():
+		var g := sk.get_bone_global_rest(b)
+		var par := sk.get_bone_parent(b)
+		var pg := Quaternion.IDENTITY if par == -1 else sk.get_bone_global_rest(par).basis.get_rotation_quaternion()
+		out[sk.get_bone_name(b)] = {"g": g.basis.get_rotation_quaternion(), "pg": pg, "y": g.origin.y}
+	return out
+
+
+func _strip_prefix(n: String) -> String:
+	var re := RegEx.new()
+	re.compile("^mixamorig[0-9]*[_:]")
+	return re.sub(n, "")
+
+
+const RIGIFY := {"Hips": "spine", "Spine": "spine.001", "Spine1": "spine.002", "Spine2": "spine.003", "Neck": "spine.004", "Head": "spine.006",
+	"LeftShoulder": "shoulder.L", "LeftArm": "upper_arm.L", "LeftForeArm": "forearm.L", "LeftHand": "hand.L", "LeftUpLeg": "thigh.L", "LeftLeg": "shin.L", "LeftFoot": "foot.L", "LeftToeBase": "toe.L",
+	"LeftHandIndex1": "finger.001.L", "LeftHandIndex2": "finger.002.L", "LeftHandThumb1": "thumb.L",
+	"RightShoulder": "shoulder.R", "RightArm": "upper_arm.R", "RightForeArm": "forearm.R", "RightHand": "hand.R", "RightUpLeg": "thigh.R", "RightLeg": "shin.R", "RightFoot": "foot.R", "RightToeBase": "toe.R",
+	"RightHandIndex1": "finger.001.R", "RightHandIndex2": "finger.002.R", "RightHandThumb1": "thumb.R"}
+## The bone on this skeleton that a clip's bone drives, or "" when there is none.
+## Handles Mixamo names (mixamorig:LeftArm) on Quaternius / UE-style rigs and back.
+func _map_bone(bone: String, skel: Skeleton3D) -> String:
+	if skel.find_bone(bone) != -1:
+		return bone
+	var bare := _strip_prefix(bone)
+	if skel.find_bone(bare) != -1:
+		return bare
+	# Polytope's rig: Mixamo's names with PT_ in front and one more spine bone.
+	if skel.find_bone("PT_Hips") != -1:
+		var pt := {"Spine1": "Spine2", "Spine2": "Spine3"}
+		var nm := "PT_" + str(pt.get(bare, bare))
+		if skel.find_bone(nm) != -1:
+			return nm
+	# Rigs that put their own name in front of Mixamo's bone names (Zombie_Hips ...).
+	var own := String(skel.get_bone_name(0)).get_slice("_", 0) + "_" if skel.get_bone_count() > 0 and String(skel.get_bone_name(0)).contains("_") else ""
+	if own != "" and skel.find_bone(own + bare) != -1:
+		return own + bare
+	var bm: Dictionary = cfg.get("characters", {}).get("mixamo_bone_map", {})
+	if skel.find_bone("upper_arm.L") != -1:
+		var mk := bare
+		if not RIGIFY.has(mk):
+			for k2 in bm:
+				if str(bm[k2]) == bone:
+					mk = str(k2)
+		if RIGIFY.has(mk) and skel.find_bone(str(RIGIFY[mk])) != -1:
+			return str(RIGIFY[mk])
+		return ""
+	if bm.has(bare) and skel.find_bone(str(bm[bare])) != -1:
+		return str(bm[bare])
+	for k in bm:
+		if str(bm[k]) == bone:
+			for pre in ["mixamorig_", "mixamorig:", ""]:
+				if skel.find_bone(pre + str(k)) != -1:
+					return pre + str(k)
+			# UE-style clip (pelvis, spine_01 ...) onto Polytope's PT_ rig.
+			if skel.find_bone("PT_Hips") != -1:
+				var nm2 := "PT_" + str({"Spine1": "Spine2", "Spine2": "Spine3"}.get(str(k), str(k)))
+				if skel.find_bone(nm2) != -1:
+					return nm2
+	return ""
+
+
+## Rewrites animation tracks onto this character's skeleton by bone name, flattens root motion,
+## and picks which animation plays for idle, walk, run, attack, cast and death.
+func _build_library(holder: Node3D, skel: Skeleton3D, clips: Array = []) -> AnimationLibrary:
+	var lib := AnimationLibrary.new()
+	var skel_path := String(holder.get_path_to(skel))
+	var root_bones := {}
+	for b in skel.get_bone_count():
+		if skel.get_bone_parent(b) == -1:
+			root_bones[skel.get_bone_name(b)] = true
+			for c in skel.get_bone_children(b):
+				root_bones[skel.get_bone_name(c)] = true
+	# A Rigify rig (Blender metarig) is Z-up inside its skeleton: compare rests in model space.
+	var sq := Quaternion.IDENTITY
+	if skel.find_bone("upper_arm.L") != -1:
+		sq = _xf_to(skel, holder).basis.get_rotation_quaternion()
+	var srcs: Array = []
+	if clips.is_empty():
+		# The base set: every clip that isn't from the Mixamo packs.
+		for a0 in _anims:
+			if not bool((a0 as Animation).get_meta("mixamo", false)):
+				srcs.append(a0)
+	else:
+		for nm in clips:
+			if _anim_by_name.has(str(nm)) and not srcs.has(_anim_by_name[str(nm)]):
+				srcs.append(_anim_by_name[str(nm)])
+	for src in srcs:
+		var a: Animation = (src as Animation).duplicate(true)
+		var rest: Dictionary = a.get_meta("src_rest", {}) if a.has_meta("src_rest") else {}
+		var t := a.get_track_count() - 1
+		while t >= 0:
+			var path := String(a.track_get_path(t))
+			var sbone := path.get_slice(":", 1) if path.contains(":") else ""
+			var bone := _map_bone(sbone, skel) if sbone != "" else ""
+			if bone == "":
+				a.remove_track(t)
+				t -= 1
+				continue
+			var n_before := a.get_track_count()
+			if not rest.is_empty() and rest.has(sbone):
+				# Compares the two skeletons' rest poses, so clips made on one body fit another.
+				_retarget_track(a, t, rest[sbone], skel, skel.find_bone(bone), rest, sq)
+			if a.get_track_count() == n_before:
+				a.track_set_path(t, NodePath(skel_path + ":" + bone))
+				if a.track_get_type(t) == Animation.TYPE_POSITION_3D and root_bones.has(bone) and a.track_get_key_count(t) > 0:
+					# Root motion off: the game moves the character itself.
+					var first: Vector3 = a.track_get_key_value(t, 0)
+					var up_l := (sq.inverse() * Vector3.UP).normalized()
+					for k in a.track_get_key_count(t):
+						var v: Vector3 = a.track_get_key_value(t, k)
+						a.track_set_key_value(t, k, first + up_l * (v - first).dot(up_l))
+			t -= 1
+		if a.get_track_count() > 0:
+			lib.add_animation(StringName(src.resource_name.replace("/", "_").replace(":", "_")), a)
+	return lib
+
+
+## Moves one track of a clip from another skeleton onto this one by comparing the two
+## rest poses in world space, so a Mixamo clip bends the same joints the same way.
+func _retarget_track(a: Animation, t: int, sr: Dictionary, skel: Skeleton3D, tb: int, rest: Dictionary, sq: Quaternion = Quaternion.IDENTITY) -> void:
+	var ty := a.track_get_type(t)
+	if ty == Animation.TYPE_ROTATION_3D:
+		var gs: Quaternion = sr["g"]
+		var gsp: Quaternion = sr["pg"]
+		var gt := sq * skel.get_bone_global_rest(tb).basis.get_rotation_quaternion()
+		var tp := skel.get_bone_parent(tb)
+		var gtp := sq if tp == -1 else sq * skel.get_bone_global_rest(tp).basis.get_rotation_quaternion()
+		var pre := gtp.inverse() * gsp
+		var post := gs.inverse() * gt
+		if pre.is_equal_approx(Quaternion.IDENTITY) and post.is_equal_approx(Quaternion.IDENTITY):
+			return
+		for k in a.track_get_key_count(t):
+			var q: Quaternion = a.track_get_key_value(t, k)
+			a.track_set_key_value(t, k, (pre * q * post).normalized())
+	elif ty == Animation.TYPE_POSITION_3D and (skel.get_bone_parent(tb) == -1 or skel.get_bone_parent(skel.get_bone_parent(tb)) == -1):
+		# Hips: scale the travel to this character's hip height.
+		var ty_t := (sq * skel.get_bone_global_rest(tb).origin).y
+		var k0 := ty_t / maxf(absf(float(sr["y"])), 0.0001)
+		if absf(float(sr["y"])) < 0.0001:
+			k0 = 1.0
+		# The hips' keys are in their parent's space; a rig whose root bone is turned (Quaternius
+		# UAL: Z-up "root") would otherwise push the body into the floor (starting-zone thread).
+		var tp2 := skel.get_bone_parent(tb)
+		var gtp2 := sq if tp2 == -1 else sq * skel.get_bone_global_rest(tp2).basis.get_rotation_quaternion()
+		var turn: Quaternion = gtp2.inverse() * (sr["pg"] as Quaternion)
+		if is_equal_approx(k0, 1.0) and turn.is_equal_approx(Quaternion.IDENTITY):
+			return
+		for k in a.track_get_key_count(t):
+			var v: Vector3 = a.track_get_key_value(t, k)
+			a.track_set_key_value(t, k, (turn * v) * k0)
+	else:
+		a.remove_track(t)
+
+
+func _choose_anims(lib: AnimationLibrary) -> void:
+	var spec: Dictionary = cfg.get("characters", {}).get("anims", {})
+	var names: Array = []
+	for n in lib.get_animation_list():
+		names.append(String(n))
+	for role in spec:
+		var words: Array = spec[role].get("words", [])
+		var skips: Array = spec[role].get("skip", [])
+		var found := ""
+		for w in words:
+			for n in names:
+				var low: String = n.to_lower()
+				if not low.contains(str(w)):
+					continue
+				var bad := false
+				for s in skips:
+					if low.contains(str(s)):
+						bad = true
+				if not bad:
+					found = n
+					break
+			if found != "":
+				break
+		if found != "":
+			_anim_names[role] = found
+	_set_roles["base"] = _anim_names
+	report.append("Animations used: " + str(_anim_names))
+
+
+const LOOP_ROLES := ["idle", "walk", "run", "walk_back", "run_back", "strafe_left", "strafe_right", "run_left", "run_right"]
+
+
+## Sets which clips loop in one character's library.
+func _apply_loops(lib: AnimationLibrary, roles: Dictionary) -> void:
+	for role in roles:
+		var nm := StringName(str(roles[role]))
+		if lib.has_animation(nm):
+			lib.get_animation(nm).loop_mode = Animation.LOOP_LINEAR if role in LOOP_ROLES else Animation.LOOP_NONE
+
+
+## The clip for each role in a named set from data/art.json "anim_sets", keeping only clips that exist.
+func _roles_for(set_name: String) -> Dictionary:
+	if _set_roles.has(set_name):
+		return _set_roles[set_name]
+	var spec: Dictionary = cfg.get("characters", {}).get("anim_sets", {}).get(set_name, {})
+	var out := {}
+	for role in spec:
+		if role.begins_with("_"):
+			continue
+		var cn := str(spec[role])
+		# Godot drops a trailing "_Loop" from glTF clip names on import, so accept either.
+		if not _anim_by_name.has(cn) and cn.to_lower().ends_with("_loop"):
+			cn = cn.substr(0, cn.length() - 5)
+		if _anim_by_name.has(cn):
+			out[role] = cn
+	_set_roles[set_name] = out
+	return out
+
+
+var _warned_modular := false
+
+
+## Which Mixamo model and animation set a character uses, from data/art.json "mixamo".
+## Empty when none is set for this character.
+func _mixamo_spec(o: Dictionary) -> Dictionary:
+	# Classes on the modular armour body (data/art.json characters.modular): one rig, one mesh per
+	# piece, so each worn item shows on its own, as in WoW or Diablo.
+	var md: Dictionary = cfg.get("characters", {}).get("modular", {})
+	if not md.is_empty() and str(o.get("role", "")) in md.get("roles", []) and not ResourceLoader.exists(ROOT + str(md.get("file", ""))) and not _warned_modular:
+		_warned_modular = true
+		push_warning("[art] The modular armour body " + str(md.get("file", "")) + " did not load, so classes and townsfolk fall back to the Mixamo models. Reimport that file in Godot's FileSystem panel.")
+	if not md.is_empty() and str(o.get("role", "")) in md.get("roles", []) and ResourceLoader.exists(ROOT + str(md.get("file", ""))):
+		var parts: Dictionary = (md.get("base", {}) as Dictionary).duplicate()
+		var worn = o.get("parts", {})
+		if worn is Dictionary:
+			parts.merge(worn, true)
+		if str(parts.get("helmet", "")) != "":
+			parts["hair"] = ""
+		var ms := {"file": md["file"], "set": md.get("set", "sword"), "parts": parts, "prefix": md.get("prefix", ""), "texture": md.get("texture", ""), "height_m": md.get("height_m", 1.85)}
+		# Women in the roles listed under female_roles use Polytope's female body and parts.
+		var fem: Dictionary = md.get("female", {})
+		if bool(o.get("female", false)) and str(o.get("role", "")) in fem.get("roles", []) and ResourceLoader.exists(ROOT + str(fem.get("file", ""))):
+			ms["file"] = fem["file"]
+			ms["prefix"] = fem.get("prefix", "")
+			ms["height_m"] = fem.get("height_m", 1.72)
+			var fp: Dictionary = parts.duplicate()
+			fp.merge(fem.get("base", {}), true)
+			ms["parts"] = fp
+		var mc0: Dictionary = cfg.get("characters", {}).get("mixamo", {})
+		var r0 := str(mc0.get("by_role", {}).get(str(o.get("role", "")), ""))
+		if r0 != "" and mc0.get("models", {}).has(r0) and mc0["models"][r0].has("set"):
+			ms["set"] = mc0["models"][r0]["set"]
+		return ms
+	var mc: Dictionary = cfg.get("characters", {}).get("mixamo", {})
+	var key := ""
+	var by_name: Dictionary = mc.get("by_name", {})
+	var by_role: Dictionary = mc.get("by_role", {})
+	if o.has("name") and by_name.has(str(o["name"])):
+		key = str(by_name[str(o["name"])])
+	elif by_role.has(str(o.get("role", ""))):
+		key = str(by_role[str(o.get("role", ""))])
+	var models: Dictionary = mc.get("models", {})
+	# Body armour that names a model (data/items.json look "armor_model") swaps the whole outfit,
+	# since a Mixamo character is one fused mesh. The class's moves stay the same.
+	var am := str(o.get("armor_model", ""))
+	if am != "" and models.has(am):
+		var worn: Dictionary = (models[am] as Dictionary).duplicate()
+		if key != "" and models.has(key) and models[key].has("set"):
+			worn["set"] = models[key]["set"]
+		key = am
+		models = models.duplicate()
+		models[am] = worn
+	if key == "":
+		return {}
+	var spec: Dictionary = models.get(key, {})
+	if spec.has("file") and not ResourceLoader.exists(ROOT + str(spec["file"])) and not FileAccess.file_exists(ROOT + str(spec["file"])):
+		var s2 := spec.duplicate()
+		s2.erase("file")
+		return s2
+	return spec
+
+
+## The base body's right hand, measured from its fingers: finger direction and the line from
+## the little finger's knuckle to the index finger's knuckle, in the hand bone's own axes.
+const BASE_HAND_FINGERS := Vector3(-0.04, 0.99, 0.13)
+const BASE_HAND_GRIP := Vector3(0.0, -0.13, 0.99)
+
+
+## Turns a grip set for the base body's hand into the same grip on this hand. Identity when the
+## hand has no finger bones to measure.
+func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
+	var ib := -1
+	var pb := -1
+	var mb := -1
+	for c in _all_children(skel, hb):
+		var n := skel.get_bone_name(c).to_lower()
+		if ib == -1 and n.contains("index"):
+			ib = c
+		if pb == -1 and n.contains("pinky"):
+			pb = c
+		if mb == -1 and n.contains("middle"):
+			mb = c
+	if ib == -1 or pb == -1 or mb == -1:
+		return Basis.IDENTITY
+	var inv := skel.get_bone_global_rest(hb).affine_inverse()
+	var f := (inv * skel.get_bone_global_rest(mb).origin).normalized()
+	var g := inv * skel.get_bone_global_rest(ib).origin - inv * skel.get_bone_global_rest(pb).origin
+	g = (g - f * g.dot(f)).normalized()
+	if f.length() < 0.5 or g.length() < 0.5:
+		return Basis.IDENTITY
+	var here := Basis(f.cross(g), f, g)
+	var bf := BASE_HAND_FINGERS.normalized()
+	var bg := (BASE_HAND_GRIP - bf * BASE_HAND_GRIP.dot(bf)).normalized()
+	var base := Basis(bf.cross(bg), bf, bg)
+	if skel.get_bone_name(hb).to_lower().ends_with("hand_r"):
+		return Basis.IDENTITY
+	return (here * base.inverse()).orthonormalized()
+
+
+## Where a weapon sits in this rig's hand, in the hand bone's frame, read from the finger bones at rest:
+## the handle crosses the palm from the heel of the hand to the index knuckle, so the blade or head
+## comes out above the thumb, tilted a little toward the fingertips (grip_tilt_deg); the weapon's thin
+## side faces the palm, so a blade's edge leads when the fist punches. Weapon +Y is the blade or head.
+## grip_palm_m moves the handle into the palm, grip_along the fraction from wrist to knuckles,
+## grip_roll_deg turns the weapon about its own length (90 for a bow's string to face the body),
+## and grip_reverse holds it point-down (an icepick grip). Returns null when the rig has no fingers.
+func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: float):
+	var ib := -1
+	var pb := -1
+	var mb := -1
+	var tb := -1
+	for c in _all_children(skel, hb):
+		var n := skel.get_bone_name(c).to_lower()
+		if skel.get_bone_parent(c) == hb:
+			if ib == -1 and n.contains("index"):
+				ib = c
+			if pb == -1 and n.contains("pinky"):
+				pb = c
+			if mb == -1 and n.contains("middle"):
+				mb = c
+		if tb == -1 and n.contains("thumb") and skel.get_bone_parent(c) != hb:
+			tb = c
+	if ib == -1 or pb == -1 or mb == -1 or tb == -1:
+		return null
+	var inv := skel.get_bone_global_rest(hb).affine_inverse()
+	var knuck := inv * skel.get_bone_global_rest(mb).origin
+	var f := knuck.normalized()
+	var g := inv * skel.get_bone_global_rest(ib).origin - inv * skel.get_bone_global_rest(pb).origin
+	g = (g - f * g.dot(f)).normalized()
+	var t := inv * skel.get_bone_global_rest(tb).origin
+	var pn := t - f * t.dot(f) - g * t.dot(g)
+	if f.length() < 0.5 or g.length() < 0.5 or pn.length() < 0.0001:
+		return null
+	pn = pn.normalized()
+	var tilt := deg_to_rad(float(kd.get("grip_tilt_deg", wc.get("grip_tilt_deg", 15.0))))
+	var up := (g * cos(tilt) + f * sin(tilt)).normalized()
+	if bool(kd.get("grip_reverse", false)):
+		up = -up
+	var zz := (pn - up * pn.dot(up)).normalized()
+	var xx := up.cross(zz)
+	var b := Basis(xx, up, zz)
+	var roll := deg_to_rad(float(kd.get("grip_roll_deg", 0.0)))
+	if roll != 0.0:
+		b = b * Basis(Vector3.UP, roll)
+	var along := float(kd.get("grip_along", wc.get("grip_along", 1.05)))
+	var palm := float(kd.get("grip_palm_m", wc.get("grip_palm_m", 0.035)))
+	var pos := knuck * along + pn * palm / gk
+	return Transform3D(b.scaled(Vector3.ONE / gk), pos)
+
+
+## The modular armour's paint: Polytope's mask shader with this character's skin and hair and
+## the worn items' colours (look.colors in items.json, e.g. {"cloth1": "#6a1f1f"}).
+func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
+	var md: Dictionary = cfg.get("characters", {}).get("modular", {})
+	var sp := ROOT + str(md.get("shader", ""))
+	var tex := ROOT + str(mx.get("texture", ""))
+	if not ResourceLoader.exists(sp) or not ResourceLoader.exists(tex):
+		return null
+	var key := str(o.get("skin", "")) + "|" + str(o.get("hair", "")) + "|" + str(o.get("colors", {}))
+	if _mod_mats.has(key):
+		return _mod_mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = load(sp)
+	m.set_shader_parameter("base_tex", load(tex))
+	var masks: Dictionary = md.get("masks", {})
+	for k in masks:
+		var mp := ROOT + str(masks[k])
+		if ResourceLoader.exists(mp):
+			m.set_shader_parameter(str(k), load(mp))
+	var cols: Dictionary = (md.get("colors", {}) as Dictionary).duplicate()
+	if o.has("skin"):
+		cols["skin"] = str(o["skin"])
+	if o.has("hair"):
+		cols["hair"] = str(o["hair"])
+	var worn = o.get("colors", {})
+	if worn is Dictionary:
+		cols.merge(worn, true)
+	for k in cols:
+		# A colour in data is how the part should look; the grey sheet under it is darker
+		# (about 0.73 linear on faces and hair, 0.52 on armour), so lift it to land there.
+		var c := Color(str(cols[k])).srgb_to_linear()
+		var under := 0.73 if str(k) in ["skin", "hair", "eyes", "lips", "sclera", "scars"] else 0.52
+		m.set_shader_parameter(str(k), Vector3(c.r, c.g, c.b) / under)
+	_mod_mats[key] = m
+	return m
+
+
+## Where a shield sits on the left forearm, in the forearm bone's own frame: [basis, origin].
+## The shield's face (its +Y) points out of the back of the forearm, away from the palm, and its
+## centre sits `along` of the way to the wrist, `out` (skeleton units) off the arm. Empty when the
+## hand has no thumb and middle finger to measure from.
+func _shield_fix(skel: Skeleton3D, fb: int, along: float, out: float) -> Array:
+	var hb := -1
+	for c in skel.get_bone_children(fb):
+		var n := skel.get_bone_name(c).to_lower()
+		if n.contains("hand") and not n.contains("twist"):
+			hb = c
+			break
+	if hb == -1:
+		return []
+	var tb := -1
+	var mb := -1
+	for c in skel.get_bone_children(hb):
+		var n := skel.get_bone_name(c).to_lower()
+		if tb == -1 and n.contains("thumb"):
+			tb = c
+		if mb == -1 and n.contains("middle"):
+			mb = c
+	if tb == -1 or mb == -1:
+		return []
+	var gf := skel.get_bone_global_rest(fb)
+	var gh := skel.get_bone_global_rest(hb).origin
+	var f := (skel.get_bone_global_rest(mb).origin - gh).normalized()
+	var t := (skel.get_bone_global_rest(tb).origin - gh).normalized()
+	var d := t.cross(f).normalized()  # back of the left hand, in skeleton space
+	var a := gh - gf.origin
+	var inv := gf.basis.inverse()
+	var al := (inv * a)
+	var dl := (inv * d).normalized()
+	var ax := al.normalized()
+	dl = (dl - ax * dl.dot(ax)).normalized()
+	if ax.length() < 0.5 or dl.length() < 0.5:
+		return []
+	var bas := Basis(ax, dl, ax.cross(dl))
+	var sc := gf.basis.get_scale().x
+	return [bas, al * along + dl * out / maxf(sc, 0.0001)]
+
+
+## The first knuckle bones under a hand: its direct children first, then their children.
+func _all_children(skel: Skeleton3D, b: int) -> Array:
+	var out: Array = []
+	for c in skel.get_bone_children(b):
+		out.append(c)
+	return out
+
+
+func _forearm_bone(skel: Skeleton3D, right: bool) -> int:
+	for b in skel.get_bone_count():
+		var n := skel.get_bone_name(b).to_lower()
+		if n.contains("twist") or n.contains("roll"):
+			continue
+		if not (n.contains("forearm") or n.contains("lowerarm") or n.contains("lower_arm")):
+			continue
+		var is_r := n.contains("right") or n.ends_with("_r") or n.ends_with(".r")
+		var is_l := n.contains("left") or n.ends_with("_l") or n.ends_with(".l")
+		if (right and is_r) or (not right and is_l):
+			return b
+	return -1
+
+
+func _hand_bone(skel: Skeleton3D, right: bool) -> int:
+	var best := -1
+	for b in skel.get_bone_count():
+		var n := skel.get_bone_name(b).to_lower()
+		if not n.contains("hand"):
+			continue
+		var bad := false
+		for f in ["thumb", "index", "middle", "ring", "pinky", "finger", "ik", "pole", "target"]:
+			if n.contains(f):
+				bad = true
+		if bad:
+			continue
+		var is_r := n.contains("right") or n.ends_with("_r") or n.ends_with(".r") or n.begins_with("r_")
+		var is_l := n.contains("left") or n.ends_with("_l") or n.ends_with(".l") or n.begins_with("l_")
+		if (right and is_r) or (not right and is_l):
+			return b
+		if best == -1 and not is_l and not is_r:
+			best = b
+	return best
+
+
+## For a skinned mesh, a copy with only the triangles whose vertices mostly follow head or neck bones.
+## Returns null when the mesh has no such triangles (for example a body with a separate head).
+func _head_only(mi: MeshInstance3D, skel: Skeleton3D, words: Array) -> Mesh:
+	if mi.mesh == null or mi.skin == null:
+		return null
+	var sk: Skin = mi.skin
+	var is_head: Array = []
+	for i in sk.get_bind_count():
+		var bname := String(sk.get_bind_name(i))
+		if bname == "":
+			var bi := sk.get_bind_bone(i)
+			bname = skel.get_bone_name(bi) if bi >= 0 and bi < skel.get_bone_count() else ""
+		var low := bname.to_lower()
+		var hit := false
+		for w in words:
+			if low.contains(str(w)):
+				hit = true
+		is_head.append(hit)
+	var out := ArrayMesh.new()
+	var kept_total := 0
+	for si in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(si)
+		var bones = arr[Mesh.ARRAY_BONES]
+		var weights = arr[Mesh.ARRAY_WEIGHTS]
+		var idx = arr[Mesh.ARRAY_INDEX]
+		if bones == null or weights == null or idx == null:
+			continue
+		var nv: int = arr[Mesh.ARRAY_VERTEX].size()
+		var per: int = bones.size() / maxi(nv, 1)
+		var vhead := PackedByteArray()
+		vhead.resize(nv)
+		for v in nv:
+			var best := -1
+			var bw := -1.0
+			for k in per:
+				if weights[v * per + k] > bw:
+					bw = weights[v * per + k]
+					best = bones[v * per + k]
+			vhead[v] = 1 if best >= 0 and best < is_head.size() and is_head[best] else 0
+		var nidx := PackedInt32Array()
+		for t in range(0, idx.size(), 3):
+			if vhead[idx[t]] == 1 and vhead[idx[t + 1]] == 1 and vhead[idx[t + 2]] == 1:
+				nidx.append(idx[t]); nidx.append(idx[t + 1]); nidx.append(idx[t + 2])
+		if nidx.is_empty():
+			continue
+		kept_total += nidx.size()
+		arr[Mesh.ARRAY_INDEX] = nidx
+		var fmt: int = int(mi.mesh.surface_get_format(si)) & int(Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
+		out.surface_set_material(out.get_surface_count() - 1, mi.get_active_material(si))
+	return out if kept_total > 0 else null
+
+
+## Moves skinned meshes from an outfit file onto the character's skeleton, matching bones by name.
+func _attach_outfit(path: String, skel: Skeleton3D) -> int:
+	var sc := _scene(path)
+	if sc == null:
+		return 0
+	var osk := _skeleton(sc)
+	var mis: Array = []
+	_mesh_instances(sc, mis)
+	var added := 0
+	for mi0 in mis:
+		var mi: MeshInstance3D = mi0
+		var xf := _xf_to(mi, osk if osk != null else sc)
+		var sk := mi.skin
+		var new_skin: Skin = null
+		if sk != null and osk != null:
+			new_skin = sk.duplicate()
+			var ok := true
+			for i in new_skin.get_bind_count():
+				var bname := String(new_skin.get_bind_name(i))
+				if bname == "":
+					var bi := new_skin.get_bind_bone(i)
+					bname = osk.get_bone_name(bi) if bi >= 0 and bi < osk.get_bone_count() else ""
+				var nb := skel.find_bone(bname)
+				if nb == -1:
+					ok = false
+					break
+				new_skin.set_bind_bone(i, nb)
+				new_skin.set_bind_name(i, StringName(""))
+			if not ok:
+				continue
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		skel.add_child(mi)
+		mi.transform = xf
+		mi.skeleton = NodePath("..")
+		mi.set_meta("outfit", true)
+		if new_skin != null:
+			mi.skin = new_skin
+		added += 1
+	sc.free()
+	return added
+
+
+## A rigged, animated character. Returns {} if no character files are present or loading failed.
+## o is the same look dictionary the code-made humans use, plus "role" (class id, guard, villager)
+## and "female". proc is a code-made human with the same look, whose weapon is moved onto the hand.
+func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
+	if _char_files.is_empty() and not o.has("_path"):
+		return {}
+	var cc: Dictionary = cfg.get("characters", {})
+	var female: bool = bool(o.get("female", false))
+	var seed_v: int = int(o.get("variant", 0))
+	var mx := {} if o.has("_path") else _mixamo_spec(o)
+	var aset := str(o.get("_set", mx.get("set", "base")))
+	var path := str(o.get("_path", ""))
+	if path == "" and mx.has("file"):
+		path = ROOT + str(mx["file"])
+		o = o.duplicate()
+		o["_path"] = path
+		if mx.has("height_m"):
+			o["_height"] = float(mx["height_m"])
+	if path == "":
+		path = _pick(_char_files, cc.get("prefer_female" if female else "prefer_male", []), seed_v)
+	var model := _scene(path)
+	if model == null:
+		return {}
+	var skel := _skeleton(model)
+	if skel == null:
+		model.free()
+		return {}
+	var root := Node3D.new()
+	var holder := Node3D.new()
+	holder.name = "Holder"
+	root.add_child(holder)
+	holder.add_child(model)
+	# Meshes a model ships that this character shouldn't show, for example a bow or an axe.
+	for mi0 in _own_meshes(model):
+		# FBX exports can shuffle mesh names, so the material's name counts too (Bow_MAT, Arrow_MAT).
+		var mi_h: MeshInstance3D = mi0
+		var low := String(mi_h.name).to_lower()
+		var m0 := mi_h.get_active_material(0)
+		if m0 != null:
+			low += " " + m0.resource_name.to_lower()
+		for w in mx.get("hide", []):
+			if low.contains(str(w).to_lower()):
+				(mi0 as MeshInstance3D).visible = false
+	# A single-model villager with its own colour sheet (look "_tex"), e.g. Peasant Nolant's four colours.
+	if str(o.get("_tex", "")) != "" and ResourceLoader.exists(str(o["_tex"])):
+		var tm := StandardMaterial3D.new()
+		tm.albedo_texture = load(str(o["_tex"]))
+		tm.roughness = 0.85
+		tm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		for mi0 in _own_meshes(model):
+			(mi0 as MeshInstance3D).material_override = tm
+	for w0 in o.get("_hide", []):
+		for mi0 in _own_meshes(model):
+			if String((mi0 as MeshInstance3D).name).to_lower().contains(str(w0).to_lower()):
+				(mi0 as MeshInstance3D).visible = false
+	# Modular armour body: show only the pieces worn, all painted from one colour sheet.
+	if mx.has("parts"):
+		var want := {}
+		for k in mx["parts"]:
+			if str(mx["parts"][k]) != "":
+				want[(str(mx.get("prefix", "")) + str(mx["parts"][k])).to_lower()] = true
+		var pm := _modular_material(mx, o)
+		for mi0 in _own_meshes(model):
+			var mi_p: MeshInstance3D = mi0
+			mi_p.visible = want.has(String(mi_p.name).to_lower())
+			if mi_p.visible and pm != null:
+				mi_p.material_override = pm
+	# Outfit on top of the base body: hide the bare body parts it covers, keep head, eyes and hair.
+	if bool(cc.get("use_outfits", true)) and not _outfit_files.is_empty() and not o.has("_path"):
+		var base_meshes: Array = []
+		_mesh_instances(model, base_meshes)
+		var role := str(o.get("role", "villager"))
+		var ow: Array = cc.get("outfit_words", {}).get(role, [])
+		var op := _pick(_outfit_files, ow, seed_v)
+		if op != "" and _attach_outfit(op, skel) > 0:
+			var keep: Array = cc.get("keep_body_words", [])
+			for mi0 in base_meshes:
+				var mi: MeshInstance3D = mi0
+				var low := String(mi.name).to_lower()
+				var keep_it := false
+				for w in keep:
+					if low.contains(str(w)):
+						keep_it = true
+				if not keep_it:
+					# A one-piece base body also holds the head: keep just the head and neck part.
+					var head := _head_only(mi, skel, cc.get("head_bone_words", ["head", "neck"]))
+					if head != null:
+						mi.mesh = head
+					else:
+						mi.visible = false
+	# Height
+	var aabb := AABB()
+	var first := true
+	var all: Array = []
+	_mesh_instances(model, all)
+	for mi0 in all:
+		var mi: MeshInstance3D = mi0
+		if not mi.visible:
+			continue
+		var bb := _xf_to(mi, holder) * mi.mesh.get_aabb()
+		aabb = bb if first else aabb.merge(bb)
+		first = false
+	var h := aabb.size.y if not first else 1.8
+	var s := float(o.get("_height", cc.get("height_m", 1.85))) * float(o.get("scale", 1.0)) / maxf(h, 0.1)
+	holder.scale = Vector3.ONE * s
+	holder.position.y = -aabb.position.y * s if not first else 0.0
+	for mi0 in all:
+		(mi0 as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Animations
+	var roles_out: Dictionary = {}
+	var ap := AnimationPlayer.new()
+	ap.name = "Anim"
+	holder.add_child(ap)
+	ap.root_node = NodePath("..")
+	if not _anims.is_empty():
+		var roles: Dictionary = {}
+		var key := path + "|" + String(holder.get_path_to(skel)) + "|" + aset
+		if aset != "base":
+			roles = _roles_for(aset)
+			if roles.is_empty():
+				aset = "base"
+				key = path + "|" + String(holder.get_path_to(skel)) + "|base"
+		if not _lib_cache.has(key):
+			var clips: Array = []
+			if aset != "base":
+				for r in roles:
+					clips.append(roles[r])
+			_lib_cache[key] = _build_library(holder, skel, clips)
+			if aset == "base" and not _anim_ready:
+				_choose_anims(_lib_cache[key])
+				_anim_ready = true
+			_apply_loops(_lib_cache[key], _anim_names if aset == "base" else roles)
+		if aset == "base":
+			roles = _anim_names
+		roles_out = roles
+		ap.add_animation_library("", _lib_cache[key])
+	else:
+		for pl0 in _own_players(model):
+			var pl: AnimationPlayer = pl0
+			pl.queue_free()
+	# A weapon from assets/weapons when one matches, otherwise the code-made one, on the right hand bone
+	var hb := _hand_bone(skel, true)
+	var gsc: float = _xf_to(skel, holder).basis.get_scale().x * s
+	var wmi: Node3D = null
+	if bool(mx.get("own_weapon", false)):
+		hb = -1
+	else:
+		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)))
+	if hb != -1 and wmi != null:
+		var watt := BoneAttachment3D.new()
+		watt.bone_name = skel.get_bone_name(hb)
+		skel.add_child(watt)
+		var wr := Node3D.new()
+		watt.add_child(wr)
+		wr.add_child(wmi)
+		var wc: Dictionary = cfg.get("weapons", {})
+		var wkd: Dictionary = wc.get("kinds", {}).get(str(o.get("weapon", "")), {})
+		var wrd: Array = wkd.get("rot_deg", wc.get("grip_rot_deg", [0, 0, 0]))
+		var woff: Array = wc.get("grip_offset", [0, 0, 0])
+		# Grip angles are set for the base body's hand. Other rigs (Mixamo) point their hand axes
+		# elsewhere, so turn the grip by the difference between the two hands, read from the fingers.
+		var fix := _hand_fix(skel, hb)
+		# grip_offset is in metres from the hand bone (Y runs toward the fingers).
+		var gk: float = maxf(gsc, 0.0001)
+		wr.transform = Transform3D(fix * Basis.from_euler(Vector3(deg_to_rad(wrd[0]), deg_to_rad(wrd[1]), deg_to_rad(wrd[2]))).scaled(Vector3.ONE / gk), fix * Vector3(woff[0], woff[1], woff[2]) / gk)
+		# Better: a grip measured from this rig's own hand, so the handle runs through the closed fist
+		# whatever way the rig's bones point (see _grip_frame).
+		var gf = _grip_frame(skel, hb, wkd, wc, gk)
+		if gf != null:
+			wr.transform = gf
+			# Close the hand round the handle.
+			var fist = load("res://scripts/fist_modifier.gd").new()
+			var fc: Array = wc.get("fist_curl_deg", [70, 85, 60])
+			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35))):
+				skel.add_child(fist)
+			else:
+				fist.free()
+	elif hb != -1 and proc.has("hand") and not bool(mx.get("own_weapon", false)):
+		var att := BoneAttachment3D.new()
+		att.bone_name = skel.get_bone_name(hb)
+		skel.add_child(att)
+		var hand: Node3D = proc["hand"]
+		hand.get_parent().remove_child(hand)
+		att.add_child(hand)
+		var rd: Array = cc.get("weapon_rot_deg", [0, 0, 180])
+		var off: Array = cc.get("weapon_offset", [0, 0, 0])
+		hand.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(rd[0]), deg_to_rad(rd[1]), deg_to_rad(rd[2]))), Vector3(off[0], off[1], off[2]))
+		var gs: float = _xf_to(skel, holder).basis.get_scale().x * s
+		hand.scale = Vector3.ONE / maxf(gs, 0.0001)
+	# The shield on the left forearm, when the look carries one and the model has no shield of its own.
+	var fb := _forearm_bone(skel, false)
+	if fb != -1 and proc.has("shield") and not bool(mx.get("own_shield", false)):
+		var satt := BoneAttachment3D.new()
+		satt.bone_name = skel.get_bone_name(fb)
+		skel.add_child(satt)
+		var sh: Node3D = proc["shield"]
+		sh.get_parent().remove_child(sh)
+		# A shield model named by the item (data/items.json look "shield_model") replaces the code-made one.
+		var smn := shield_model_node(str(o.get("shield_model", "")), float(o.get("shield_size", 0.0)), bool(o.get("shield_flip", false)), str(o.get("shield_texture", "")))
+		if smn != null:
+			for c0 in sh.get_children():
+				c0.free()
+			sh.add_child(smn)
+		var sr := Node3D.new()
+		satt.add_child(sr)
+		sr.add_child(sh)
+		var srd: Array = cc.get("shield_rot_deg", [0, 0, 90])
+		var soff: Array = cc.get("shield_offset", [0.07, 0.14, 0.0])
+		var sg: float = maxf(_xf_to(skel, holder).basis.get_scale().x * s, 0.0001)
+		var sfix := _shield_fix(skel, fb, float(cc.get("shield_along", 0.5)), float(cc.get("shield_out", 0.07)) / sg)
+		if sfix.size() == 2:
+			# Measured from the arm: face out from the back of the forearm, centred along it.
+			sh.transform = Transform3D(Basis(sfix[0]).scaled(Vector3.ONE * float(cc.get("shield_scale", 0.85))), Vector3.ZERO)
+			sr.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / sg), sfix[1])
+		else:
+			sh.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(srd[0]), deg_to_rad(srd[1]), deg_to_rad(srd[2]))).scaled(Vector3.ONE * float(cc.get("shield_scale", 0.85))), Vector3.ZERO)
+			sr.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / sg), Vector3(soff[0], soff[1], soff[2]) / sg)
+	var proot: Node3D = proc["root"]
+	proot.free()
+	var head := Node3D.new()
+	root.add_child(head)
+	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset}
+
+
+## A real weapon model for a weapon kind (sword, bow, staff ...), sized to its length in metres
+## with its long side along the hand's Y axis and its grip (the end named in data) at the origin.
+## Returns null when assets/weapons has nothing that matches.
+## file (under assets/) picks one model, for items that name their own (look "weapon_model");
+## length overrides the kind's length in metres.
+func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex: String = "", axis: int = -1) -> Node3D:
+	var wc: Dictionary = cfg.get("weapons", {})
+	var spec: Dictionary = wc.get("kinds", {}).get(kind, {})
+	if spec.is_empty():
+		return null
+	var path := ""
+	if file != "" and (ResourceLoader.exists(ROOT + file.get_slice("#", 0)) or FileAccess.file_exists(ROOT + file.get_slice("#", 0))):
+		path = ROOT + file
+	var files: Array = []
+	if path == "":
+		files = _files(ROOT + str(wc.get("folder", "weapons")), ["gltf", "glb"])
+		if files.is_empty():
+			return null
+	for w in ([] if path != "" else spec.get("words", [kind])):
+		for f in files:
+			var low: String = f.get_file().get_basename().to_lower()
+			var bad := false
+			for sk in spec.get("skip", []):
+				if low.contains(str(sk)):
+					bad = true
+			if low.contains(str(w)) and not bad:
+				path = f
+				break
+		if path != "":
+			break
+	if path == "":
+		return null
+	var r := static_mesh(path)
+	if r.is_empty():
+		return null
+	var bb: AABB = r["aabb"]
+	var mi := MeshInstance3D.new()
+	mi.mesh = r["mesh"]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Turn the longest side to +Y (or the side named by look "weapon_axis", 0 x, 1 y, 2 z, as for a crossbow
+	# whose limbs are wider than its stock is long).
+	var ax := bb.get_longest_axis_index() if axis < 0 else axis
+	var b := Basis.IDENTITY
+	if ax == Vector3.AXIS_X:
+		b = Basis(Vector3(0, 0, 1), PI / 2)
+	elif ax == Vector3.AXIS_Z:
+		b = Basis(Vector3(1, 0, 0), -PI / 2)
+	var length := length_over if length_over > 0.0 else float(spec.get("length_m", 1.0))
+	var k := length / maxf(bb.size[ax], 0.001)
+	var rb: AABB = Transform3D(b, Vector3.ZERO) * bb
+	# Thin side to Z, so a blade's flat faces the palm and its edge leads.
+	if rb.size.x < rb.size.z:
+		b = Basis(Vector3(0, 1, 0), PI / 2) * b
+		rb = Transform3D(b, Vector3.ZERO) * bb
+	# Which end is the handle? Find the widest slice along the length (crossguard for a
+	# blade, head for an axe, mace, hammer or spear). Blades are held next to their widest
+	# slice; everything else is held at the end away from it.
+	var head_low := _widest_slice_low(r["mesh"], b, rb)
+	var near_wide := bool(spec.get("grip_near_wide", kind in ["sword", "dagger"]))
+	var handle_low: bool = head_low if near_wide else not head_low
+	if not handle_low:
+		b = Basis(Vector3(1, 0, 0), PI) * b
+		rb = Transform3D(b, Vector3.ZERO) * bb
+	# The grip sits a set fraction from the handle end (0 = very end, 0.5 = middle, for a bow).
+	var grip := float(spec.get("grip_at", 0.12))
+	var rc := rb.get_center()
+	var pivot := Vector3(rc.x, rb.position.y + grip * rb.size.y, rc.z)
+	# Models made with the grip at their own origin (data/art.json weapons "grip_at_origin") are held there.
+	for go in wc.get("grip_at_origin", []):
+		if path.ends_with(str(go)):
+			pivot = Vector3.ZERO
+	mi.transform = Transform3D(b.scaled(Vector3(k, k, k)), -pivot * k)
+	_tex_override(mi, tex)
+	var holder := Node3D.new()
+	holder.add_child(mi)
+	return holder
+
+
+## A shield model for the forearm, in the code-made shield's frame: its face (thinnest side) toward +Y,
+## its top toward -X (up the forearm, so a kite's point hangs toward the hand), and its longest side
+## sized to size metres. flip turns it round when the model's front faces the other way.
+func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex: String = "") -> Node3D:
+	if file == "" or not (ResourceLoader.exists(ROOT + file.get_slice("#", 0)) or FileAccess.file_exists(ROOT + file.get_slice("#", 0))):
+		return null
+	var r := static_mesh(ROOT + file)
+	if r.is_empty():
+		return null
+	var bb: AABB = r["aabb"]
+	var sz := size if size > 0.0 else float(cfg.get("characters", {}).get("shield_model_size", 0.8))
+	var k := sz / maxf(bb.get_longest_axis_size(), 0.001)
+	var sgn := -1.0 if flip else 1.0
+	# Model axes: Y is the shield's height, Z its thickness, X its width.
+	var b := Basis(Vector3(0, 0, -sgn), Vector3(-1, 0, 0), Vector3(0, sgn, 0))
+	var mi := MeshInstance3D.new()
+	mi.mesh = r["mesh"]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	mi.transform = Transform3D(b.scaled(Vector3(k, k, k)), -(b * bb.get_center()) * k)
+	_tex_override(mi, tex)
+	var holder := Node3D.new()
+	holder.add_child(mi)
+	return holder
+
+
+var _tex_mats := {}
+
+
+## Paints a model with one colour sheet (a pack that ships the same model in several colours).
+func _tex_override(mi: MeshInstance3D, tex: String) -> void:
+	if tex == "" or not ResourceLoader.exists(ROOT + tex):
+		return
+	if not _tex_mats.has(tex):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(ROOT + tex)
+		m.roughness = 0.8
+		_tex_mats[tex] = m
+	mi.material_override = _tex_mats[tex]
+
+
+## True when the widest cross-section of the mesh (turned by b) is in its lower half.
+func _widest_slice_low(mesh: Mesh, b: Basis, rb: AABB) -> bool:
+	if mesh == null or rb.size.y <= 0.0:
+		return false
+	var bins := 12
+	var lo: Array = []
+	var hi: Array = []
+	for i in bins:
+		lo.append(Vector2(1e9, 1e9))
+		hi.append(Vector2(-1e9, -1e9))
+	for si in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for v0 in vs:
+			var v: Vector3 = b * v0
+			var t := clampi(int((v.y - rb.position.y) / rb.size.y * bins), 0, bins - 1)
+			var a: Vector2 = lo[t]
+			var c: Vector2 = hi[t]
+			lo[t] = Vector2(minf(a.x, v.x), minf(a.y, v.z))
+			hi[t] = Vector2(maxf(c.x, v.x), maxf(c.y, v.z))
+	var best := 0
+	var bw := -1.0
+	for i in bins:
+		var w: float = maxf((hi[i] as Vector2).x - (lo[i] as Vector2).x, (hi[i] as Vector2).y - (lo[i] as Vector2).y)
+		if w > bw:
+			bw = w
+			best = i
+	return best < bins / 2
+
+
+## Reads a Wavefront .obj (with its usemtl names) into a mesh, since Godot can only open .obj files
+## the editor has imported. Each material "MI_<Name>" looks for T_<Name>_BaseColor.png and
+## T_<Name>_Normal.png beside the file (the Quaternius kits are laid out this way).
+func _obj_mesh(path: String) -> ArrayMesh:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return null
+	var vs := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var ns := PackedVector3Array()
+	var tools: Dictionary = {}
+	var order: Array = []
+	var cur := "default"
+	while not f.eof_reached():
+		var l := f.get_line().strip_edges()
+		if l.length() < 2:
+			continue
+		var p := l.split(" ", false)
+		match p[0]:
+			"v":
+				vs.append(Vector3(p[1].to_float(), p[2].to_float(), p[3].to_float()))
+			"vt":
+				uvs.append(Vector2(p[1].to_float(), 1.0 - p[2].to_float()))
+			"vn":
+				ns.append(Vector3(p[1].to_float(), p[2].to_float(), p[3].to_float()))
+			"usemtl":
+				cur = p[1] if p.size() > 1 else "default"
+			"f":
+				if not tools.has(cur):
+					var st0 := SurfaceTool.new()
+					st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+					tools[cur] = st0
+					order.append(cur)
+				var st: SurfaceTool = tools[cur]
+				var ids: Array = []
+				for k in range(1, p.size()):
+					ids.append(p[k].split("/"))
+				# Fan out the polygon; Godot's front faces wind the other way from .obj.
+				for k in range(1, ids.size() - 1):
+					for c in [ids[0], ids[k + 1], ids[k]]:
+						var cc: PackedStringArray = c
+						if cc.size() > 2 and cc[2] != "":
+							st.set_normal(ns[_obj_i(cc[2], ns.size())])
+						if cc.size() > 1 and cc[1] != "":
+							st.set_uv(uvs[_obj_i(cc[1], uvs.size())])
+						st.add_vertex(vs[_obj_i(cc[0], vs.size())])
+	if order.is_empty():
+		return null
+	var am := ArrayMesh.new()
+	var dir := path.get_base_dir()
+	for name in order:
+		var st: SurfaceTool = tools[name]
+		var m := _obj_material(str(name), dir)
+		if m.normal_enabled:
+			st.generate_tangents()
+		st.commit(am)
+		am.surface_set_material(am.get_surface_count() - 1, m)
+	return am
+
+
+func _obj_i(tok: String, n: int) -> int:
+	var i := tok.to_int()
+	return i - 1 if i > 0 else n + i
+
+
+func _obj_material(name: String, dir: String) -> StandardMaterial3D:
+	var key := "objmat:" + dir + ":" + name
+	if _scene_cache.has(key):
+		return _scene_cache[key]
+	var base := name.trim_prefix("MI_").trim_suffix("_Vertex")
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.75
+	var ap := dir.path_join("T_" + base + "_BaseColor.png")
+	var alb: Texture2D = _texture(ap) if FileAccess.file_exists(ap) else null
+	if alb != null:
+		m.albedo_texture = alb
+	elif base.to_lower().contains("page"):
+		m.albedo_color = Color("#d8c8a0")
+	else:
+		m.albedo_color = Color("#8a7a66")
+	var np := dir.path_join("T_" + base + "_Normal.png")
+	var nor: Texture2D = _texture(np) if FileAccess.file_exists(np) else null
+	if nor != null:
+		m.normal_enabled = true
+		m.normal_texture = nor
+	_scene_cache[key] = m
+	return m
+
+
+## The portal at the barrow door and the crypt exit. Uses the BinbunVFX portal from assets/vfx/portal
+## on Godot 4.5 or newer (it needs features 4.3 lacks); otherwise a built-in swirl that looks similar.
+func portal_node(size: Vector2, col_a: Color, col_b: Color) -> Node3D:
+	var pc: Dictionary = cfg.get("portal", {})
+	var v := Engine.get_version_info()
+	var path := ROOT + str(pc.get("scene", "vfx/portal/effects/simple/simple_portal_vfx.tscn"))
+	if int(v["major"]) * 100 + int(v["minor"]) >= 405 and ResourceLoader.exists(path):
+		var ps = load(path)
+		if ps is PackedScene:
+			var n: Node = ps.instantiate()
+			if n is Node3D:
+				# Keep StencilMesh: the pack's script needs it. Warp mode (1) hides it.
+				n.set("portal_mode", 1)
+				n.set("primary_color", col_a)
+				n.set("secondary_color", col_b)
+				n.set("size", size)
+				var lt := n.get_node_or_null("OmniLight3D")
+				if lt is OmniLight3D:
+					(lt as OmniLight3D).light_color = col_a
+					(lt as OmniLight3D).light_energy = float(pc.get("light_energy", 2.0))
+					(lt as OmniLight3D).omni_range = float(pc.get("light_range", 6.0))
+				return n
+			n.free()
+	return _swirl_portal(size, col_a, col_b, pc)
+
+
+const SWIRL_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 col_a : source_color = vec4(0.56, 0.82, 1.0, 1.0);
+uniform vec4 col_b : source_color = vec4(0.04, 0.09, 0.19, 1.0);
+uniform float strength = 2.2;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float t = TIME * 0.6;
+	float sw = a + r * 4.0 - t * 2.0;
+	float n = noise(vec2(sw * 1.6, r * 5.0 - t * 1.5)) * 0.6 + noise(vec2(sw * 3.2, r * 9.0 - t * 2.5)) * 0.4;
+	float edge = smoothstep(0.62, 0.95, r) * (1.0 - smoothstep(0.95, 1.0, r));
+	float body = 1.0 - smoothstep(0.82, 1.0, r);
+	vec3 c = mix(col_b.rgb, col_a.rgb, clamp(n * 1.2 * (0.35 + r) + edge * 1.5, 0.0, 1.0));
+	ALBEDO = c * strength * (0.5 + edge);
+	ALPHA = body * (0.55 + 0.45 * n) * (0.7 + edge);
+}
+"""
+
+
+func _swirl_portal(size: Vector2, col_a: Color, col_b: Color, pc: Dictionary) -> Node3D:
+	var holder := Node3D.new()
+	var sh := Shader.new()
+	sh.code = SWIRL_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("col_a", col_a)
+	m.set_shader_parameter("col_b", col_b)
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+	var lt := OmniLight3D.new()
+	lt.light_color = col_a
+	lt.light_energy = float(pc.get("light_energy", 2.0))
+	lt.omni_range = float(pc.get("light_range", 6.0))
+	lt.position = Vector3(0, 0, 0.6)
+	holder.add_child(lt)
+	return holder
+
+func _own_players(n: Node) -> Array:
+	var out: Array = []
+	_players(n, out)
+	return out
+
+
+func anim_name(role: String, mdl: Dictionary = {}) -> String:
+	if mdl.has("roles"):
+		return str((mdl["roles"] as Dictionary).get(role, ""))
+	return str(_anim_names.get(role, ""))
+
+
+func _own_meshes(n: Node) -> Array:
+	var out: Array = []
+	_mesh_instances(n, out)
+	return out
+
+
+func anim_speed(role: String) -> float:
+	return float(cfg.get("characters", {}).get(role + "_speed", 1.0))
+
+
+## A four-legged animal with its own clips (art.json "animals": file, height_m, yaw_deg, clips),
+## or {} when none is set up. Returns a "rigged" model, so the shared walk, attack, hit and death
+## code drives it. Clip names match on the part after the last "|", ignoring case.
+func make_animal(kind: String, o: Dictionary) -> Dictionary:
+	var spec: Dictionary = cfg.get("animals", {}).get("kinds", {}).get(kind, {})
+	if spec.is_empty() or not ResourceLoader.exists(ROOT + str(spec.get("file", ""))):
+		return {}
+	var model := _scene(ROOT + str(spec["file"]))
+	if model == null:
+		return {}
+	var players: Array = []
+	_players(model, players)
+	# A model with no clips stands still (kind "prop"), for example an unrigged chicken.
+	var ap: AnimationPlayer = players[0] if not players.is_empty() else null
+	var roles := {}
+	for role in (spec.get("clips", {}) if ap != null else {}):
+		var want := str(spec["clips"][role]).to_lower()
+		for n in ap.get_animation_list():
+			var low := String(n).to_lower()
+			if low.get_slice("|", low.get_slice_count("|") - 1) == want:
+				roles[role] = String(n)
+				break
+	# A model with only a walk clip (the war boar) gets idle, run, attack, hit and death made here.
+	if ap != null and spec.has("synth"):
+		_synth_clips(ap, model, spec, kind, roles)
+	for lr in ["idle", "walk", "run"]:
+		if roles.has(lr):
+			ap.get_animation(roles[lr]).loop_mode = Animation.LOOP_LINEAR
+	for nr in ["attack", "death", "hit"]:
+		if roles.has(nr):
+			ap.get_animation(roles[nr]).loop_mode = Animation.LOOP_NONE
+	var root := Node3D.new()
+	var holder := Node3D.new()
+	holder.name = "Holder"
+	root.add_child(holder)
+	holder.add_child(model)
+	var aabb := AABB()
+	var first := true
+	var all: Array = []
+	_mesh_instances(model, all)
+	for sn in spec.get("show_nodes", []):   # parts a model hides by default, e.g. the goblin's dagger
+		var hn := model.find_child(str(sn), true, false)
+		if hn is Node3D:
+			(hn as Node3D).visible = true
+	var shapes: Dictionary = spec.get("blend_shapes", {})
+	var retex: Dictionary = spec.get("retexture", {})
+	for mi0 in all:
+		var mi: MeshInstance3D = mi0
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if retex.has(String(mi.name)):   # e.g. the goblin's colour map, re-graded to sit with the rest of the art
+			var rm := _retex_mat(kind, mi, ROOT + str(retex[String(mi.name)]), spec)
+			if rm != null:
+				mi.set_surface_override_material(0, rm)
+		for bs in shapes:   # e.g. the goblin's WeaponGrip, which closes its hand round the dagger
+			var bi := mi.find_blend_shape_by_name(StringName(bs))
+			if bi >= 0:
+				mi.set_blend_shape_value(bi, float(shapes[bs]))
+		var bb := _xf_to(mi, holder) * _skin_offset(mi) * mi.mesh.get_aabb()
+		aabb = bb if first else aabb.merge(bb)
+		first = false
+	var h := aabb.size.y if not first else 1.0
+	var s := float(spec.get("height_m", 1.0)) / maxf(h, 0.01)
+	holder.scale = Vector3.ONE * s
+	holder.position.y = -aabb.position.y * s
+	holder.rotation.y = deg_to_rad(float(spec.get("yaw_deg", 0.0)))
+	root.scale = Vector3.ONE * float(o.get("scale", 1.0))
+	if ap != null and roles.has("idle"):
+		ap.play(roles["idle"], -1, 1.0, false)
+		ap.seek(fmod(float(o.get("variant", 0)) * 0.37, maxf(ap.get_animation(roles["idle"]).length, 0.1)), true)
+	# Callers that nod a "head" get a spare node, so the whole body doesn't tilt.
+	var neck := Node3D.new()
+	root.add_child(neck)
+	if ap == null:
+		return {"root": root, "body": holder, "head": neck, "kind": "prop"}
+	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": kind}
+
+
+var _retex_cache := {}
+
+
+## One shared material per kind for a "retexture" entry: the model's own material with its colour
+## map swapped (and "roughness" if the spec gives one), so every goblin uses the same copy.
+func _retex_mat(kind: String, mi: MeshInstance3D, path: String, spec: Dictionary) -> Material:
+	var key := kind + ":" + String(mi.name)
+	if _retex_cache.has(key):
+		return _retex_cache[key]
+	var base = mi.get_active_material(0)
+	var t := _texture(path)
+	var out: Material = null
+	if base is BaseMaterial3D and t != null:
+		var nm: BaseMaterial3D = base.duplicate()
+		nm.albedo_texture = t
+		if spec.has("roughness"):
+			nm.roughness = float(spec["roughness"])
+		out = nm
+	_retex_cache[key] = out
+	return out
+
+
+## Where a skinned mesh really draws, relative to its node: bone rest times bind pose. Most models
+## have this as identity, but some (the war boar) bind with an offset, which sank them into the ground.
+func _skin_offset(mi: MeshInstance3D) -> Transform3D:
+	if mi.skin == null or mi.skin.get_bind_count() == 0:
+		return Transform3D()
+	var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+	if sk == null:
+		return Transform3D()
+	var b := sk.find_bone(mi.skin.get_bind_name(0))
+	if b < 0:
+		return Transform3D()
+	return sk.get_bone_global_rest(b) * mi.skin.get_bind_pose(0)
+
+
+var _synth_cache := {}
+
+
+## Makes the clips a four-legged model lacks from its skeleton (green-area thread). spec["synth"] names
+## bones by part of their name: spine, head, tail, front (front-leg prefix), back (back-leg prefix), root.
+## Moves: idle (breathing, sniffing, tail flick), run (the walk sped up), attack (head down, then a tusk
+## toss and a lunge), hit (a flinch) and death (legs give way, it rolls onto its side).
+func _synth_clips(ap: AnimationPlayer, model: Node, spec: Dictionary, kind: String, roles: Dictionary) -> void:
+	var lib: AnimationLibrary = ap.get_animation_library("")
+	if not _synth_cache.has(kind):
+		var skel := _skeleton(model)
+		if skel == null or not roles.has("walk"):
+			return
+		_synth_cache[kind] = _make_synth(ap.get_animation(roles["walk"]), skel, spec.get("synth", {}))
+	var made: Dictionary = _synth_cache[kind]
+	for role in made:
+		if roles.has(role):
+			continue
+		var nm: String = "syn_" + role
+		if not lib.has_animation(nm):
+			lib.add_animation(nm, made[role])
+		roles[role] = nm
+
+
+func _make_synth(walk: Animation, skel: Skeleton3D, sy: Dictionary) -> Dictionary:
+	var prefix := String(walk.track_get_path(0)).get_slice(":", 0)
+	var parts := {}
+	for b in skel.get_bone_count():
+		var low := skel.get_bone_name(b).to_lower()
+		for key in ["spine", "head", "tail", "front", "back", "root"]:
+			var w := str(sy.get(key, key)).to_lower()
+			if low.contains(w):
+				if not parts.has(key):
+					parts[key] = []
+				parts[key].append(b)
+	var bone := func(key: String, i: int) -> int:
+		var l: Array = parts.get(key, [])
+		return l[clampi(i, 0, l.size() - 1)] if not l.is_empty() else -1
+	var root_b: int = bone.call("root", 0)
+	var head_b: int = bone.call("head", 0)
+	var spine_last: int = bone.call("spine", 2)
+	var spine_mid: int = bone.call("spine", 1)
+	var tail_b: int = bone.call("tail", 0)
+	# Leg bones: the first two joints of each leg ("..._Limb_0", "..._Limb_1").
+	# A spec may list the leg bones itself ("front_legs", "back_legs": upper joints of each leg).
+	var legs := {"front": [], "back": []}
+	for side in ["front", "back"]:
+		if sy.has(side + "_legs"):
+			for nm in sy[side + "_legs"]:
+				var bi := skel.find_bone(str(nm))
+				if bi >= 0:
+					legs[side].append(bi)
+			continue
+		for b in parts.get(side, []):
+			var nm := skel.get_bone_name(b).to_lower()
+			if nm.ends_with("_0") or nm.ends_with("_1"):
+				legs[side].append(b)
+	var h: float = absf(skel.get_bone_global_rest(bone.call("spine", 0)).origin.y - skel.get_bone_global_rest(root_b).origin.y)
+	var out := {}
+	# idle: 3 s loop
+	out["idle"] = _synth_anim(skel, prefix, 3.0, [
+		[spine_mid, Vector3.RIGHT, [[0, 0], [0.75, 1.5], [1.5, 0], [2.25, -1.2], [3.0, 0]]],
+		[head_b, Vector3.RIGHT, [[0, 0], [0.9, 9], [1.6, 7], [2.3, -3], [3.0, 0]]],
+		[head_b, Vector3.UP, [[0, 0], [1.2, 9], [2.0, -5], [3.0, 0]]],
+		[tail_b, Vector3.UP, [[0, 0], [0.4, 22], [0.8, -18], [1.2, 0], [3.0, 0]]],
+	], [])
+	# run: the walk played 2.2 times faster
+	var run := walk.duplicate(true) as Animation
+	var k := 1.0 / float(sy.get("run_speed", 2.2))
+	for t in run.get_track_count():
+		for i in range(run.track_get_key_count(t) - 1, -1, -1):
+			var tm := run.track_get_key_time(t, i)
+			var v = run.track_get_key_value(t, i)
+			run.track_remove_key(t, i)
+			run.track_insert_key(t, tm * k, v)
+	run.length = walk.length * k
+	out["run"] = run
+	# attack: 0.9 s, head down, tusk toss up, lunge forward
+	var att: Array = [
+		[head_b, Vector3.RIGHT, [[0, 0], [0.3, 24], [0.5, -30], [0.9, 0]]],
+		[spine_last, Vector3.RIGHT, [[0, 0], [0.3, 7], [0.5, -9], [0.9, 0]]],
+	]
+	for b in legs["front"]:
+		att.append([b, Vector3.RIGHT, [[0, 0], [0.3, 8], [0.5, -18], [0.9, 0]]])
+	out["attack"] = _synth_anim(skel, prefix, 0.9, att, [[root_b, [[0, Vector3.ZERO], [0.3, Vector3(0, -0.015, -0.03) * h], [0.5, Vector3(0, 0.01, 0.12) * h], [0.9, Vector3.ZERO]]]])
+	# hit: 0.45 s flinch
+	out["hit"] = _synth_anim(skel, prefix, 0.45, [
+		[spine_mid, Vector3.BACK, [[0, 0], [0.1, 12], [0.45, 0]]],
+		[head_b, Vector3.RIGHT, [[0, 0], [0.1, -22], [0.45, 0]]],
+		[tail_b, Vector3.RIGHT, [[0, 0], [0.1, -25], [0.45, 0]]],
+	], [[root_b, [[0, Vector3.ZERO], [0.1, Vector3(0.03, 0, -0.04) * h], [0.45, Vector3.ZERO]]]])
+	# death: 1.1 s, legs give way, then it rolls onto its side and lies still. "death_lift" (in body
+	# heights) raises the rolled body so a wide animal doesn't sink into the ground.
+	var lift := float(sy.get("death_lift", 0.3))
+	var dth: Array = [
+		[root_b, Vector3.BACK, [[0, 0], [0.35, 6], [1.0, 84], [1.1, 82]]],
+		[head_b, Vector3.RIGHT, [[0, 0], [0.4, 18], [1.1, 10]]],
+		[tail_b, Vector3.RIGHT, [[0, 0], [1.1, 30]]],
+	]
+	for b in legs["front"]:
+		dth.append([b, Vector3.RIGHT, [[0, 0], [0.35, 25], [1.1, -20]]])
+	for b in legs["back"]:
+		dth.append([b, Vector3.RIGHT, [[0, 0], [0.35, -25], [1.1, 20]]])
+	out["death"] = _synth_anim(skel, prefix, 1.1, dth, [[root_b, [[0, Vector3.ZERO], [0.35, Vector3(0, -0.12, 0) * h], [1.0, Vector3(0.9, lift + 0.03, 0) * h], [1.1, Vector3(0.9, lift, 0) * h]]]])
+	return out
+
+
+## One clip: every bone held at rest, plus rotations (degrees about a skeleton-space axis, turning the
+## bone about its own joint) and root offsets (skeleton-space).
+func _synth_anim(skel: Skeleton3D, prefix: String, length: float, rots: Array, moves: Array) -> Animation:
+	var a := Animation.new()
+	a.length = length
+	var by_bone := {}
+	for r in rots:
+		if int(r[0]) < 0:
+			continue
+		if not by_bone.has(r[0]):
+			by_bone[r[0]] = []
+		by_bone[r[0]].append(r)
+	for b in skel.get_bone_count():
+		var path := NodePath(prefix + ":" + skel.get_bone_name(b))
+		var rest := skel.get_bone_rest(b)
+		var t := a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(t, path)
+		var times := {0.0: true}
+		for r in by_bone.get(b, []):
+			for kf in r[2]:
+				times[float(kf[0])] = true
+		var keys := times.keys()
+		keys.sort()
+		var pb := Basis()
+		if skel.get_bone_parent(b) >= 0:
+			pb = skel.get_bone_global_rest(skel.get_bone_parent(b)).basis.orthonormalized()
+		for tm in keys:
+			var q := rest.basis.get_rotation_quaternion()
+			for r in by_bone.get(b, []):
+				var deg := _lerp_keys(r[2], tm)
+				var g := Basis(Vector3(r[1]).normalized(), deg_to_rad(deg))
+				q = (pb.inverse() * g * pb).get_rotation_quaternion() * q
+			a.rotation_track_insert_key(t, tm, q.normalized())
+		var pos := []
+		for m in moves:
+			if int(m[0]) == b:
+				pos = m[1]
+		var pt := a.add_track(Animation.TYPE_POSITION_3D)
+		a.track_set_path(pt, path)
+		if pos.is_empty():
+			a.position_track_insert_key(pt, 0.0, rest.origin)
+		else:
+			var pbi := Basis()
+			if skel.get_bone_parent(b) >= 0:
+				pbi = skel.get_bone_global_rest(skel.get_bone_parent(b)).basis.inverse()
+			for kf in pos:
+				a.position_track_insert_key(pt, float(kf[0]), rest.origin + pbi * Vector3(kf[1]))
+	return a
+
+
+func _lerp_keys(kfs: Array, tm: float) -> float:
+	if tm <= float(kfs[0][0]):
+		return float(kfs[0][1])
+	for i in range(1, kfs.size()):
+		if tm <= float(kfs[i][0]):
+			var t0 := float(kfs[i - 1][0])
+			var t1 := float(kfs[i][0])
+			var u := (tm - t0) / maxf(t1 - t0, 0.0001)
+			u = u * u * (3.0 - 2.0 * u)
+			return lerpf(float(kfs[i - 1][1]), float(kfs[i][1]), u)
+	return float(kfs[-1][1])
+
+
+## A monster from assets/monsters (skeleton, lycan ...) on the shared animations, or {} when none fits.
+func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
+	var spec: Dictionary = cfg.get("monsters", {}).get("kinds", {}).get(kind, {})
+	if spec.is_empty():
+		return {}
+	if spec.has("file") and ResourceLoader.exists(ROOT + str(spec["file"])):
+		var om := o.duplicate()
+		om["_path"] = ROOT + str(spec["file"])
+		om["_height"] = float(spec.get("height_m", 1.8))
+		om["_set"] = str(spec.get("set", "base"))
+		if spec.has("weapon"):
+			om["weapon"] = str(spec["weapon"])
+		var mc := make_character(om, proc)
+		# A monster whose textures sit beside it (art.json "material": albedo, normal, orm).
+		var mt := _monster_material(spec.get("material", {}))
+		if mt != null and not mc.is_empty():
+			var all: Array = []
+			_mesh_instances(mc["root"], all)
+			for m0 in all:
+				(m0 as MeshInstance3D).material_override = mt
+		return mc
+	if _monster_files.is_empty():
+		return {}
+	var hits: Array = []
+	for p in _monster_files:
+		var low: String = p.get_file().to_lower()
+		for w in spec.get("words", [kind]):
+			if low.contains(str(w)) and not hits.has(p):
+				hits.append(p)
+	if hits.is_empty():
+		return {}
+	var o2 := o.duplicate()
+	o2["_path"] = hits[int(o.get("variant", 0)) % hits.size()]
+	o2["_height"] = float(spec.get("height_m", 1.8))
+	return make_character(o2, proc)
+
+
+var _mon_mats := {}
+
+
+func _monster_material(md: Dictionary) -> Material:
+	if md.is_empty() or not ResourceLoader.exists(ROOT + str(md.get("albedo", ""))):
+		return null
+	var key := str(md)
+	if _mon_mats.has(key):
+		return _mon_mats[key]
+	var m := ORMMaterial3D.new()
+	m.albedo_texture = load(ROOT + str(md["albedo"]))
+	if ResourceLoader.exists(ROOT + str(md.get("normal", ""))):
+		m.normal_enabled = true
+		m.normal_texture = load(ROOT + str(md["normal"]))
+	if ResourceLoader.exists(ROOT + str(md.get("orm", ""))):
+		m.orm_texture = load(ROOT + str(md["orm"]))
+	else:
+		m.roughness = 0.85
+	_mon_mats[key] = m
+	return m
+
+
+## A dungeon prop mesh from assets/dungeon matched by the words in art.json, or {}.
+func prop(kind: String) -> Dictionary:
+	var words: Array = cfg.get("dungeon", {}).get("kinds", {}).get(kind, [])
+	for w in words:
+		for p in _dungeon_files:
+			if p.get_file().to_lower().contains(str(w)):
+				var r := static_mesh(p)
+				if not r.is_empty():
+					return r
+	return {}
