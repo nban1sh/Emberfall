@@ -38,6 +38,7 @@ func build(builder) -> void:
 	_corpses()
 	_gore()
 	_stairs()
+	_exit_portal()
 	_traps()
 	_chests()
 	_dressing()
@@ -575,6 +576,54 @@ func _stairs() -> void:
 			"pos": c + w * 0.45, "to": wd.ct(float(to[0]), float(to[1])),
 			"face": deg_to_rad(float(s.get("to_face_deg", 0.0))), "label": tag.text, "tag": tag,
 			"level": int(s.get("level", 0))})
+
+
+# ---------------- the way out ----------------
+## A stone arch with a warm portal at the entrance's exit_tile, against the wall named by exit_wall.
+## main._crypt_doors sends the player outside when they walk into it.
+func _exit_portal() -> void:
+	var e: Dictionary = wd.cr.get("entrance", {})
+	if not e.has("exit_tile"):
+		return
+	var ex: Array = e["exit_tile"]
+	var wl: Array = e.get("exit_wall", [0, 1])
+	var w := Vector3(float(wl[0]), 0, float(wl[1]))
+	var c: Vector3 = wd.ct(float(ex[0]), float(ex[1]))
+	var holder := Node3D.new()
+	holder.position = c + w * (C * 0.5)
+	holder.rotation.y = atan2(-w.x, -w.z)
+	root.add_child(holder)
+	# Local space: -z goes into the wall, +z into the room.
+	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
+	wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
+	for sx in [-1.0, 1.0]:
+		wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
+	wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+	for i in 3:
+		var h := 0.12 * (i + 1)
+		wb.part(holder, wb.box(2.5, h, 0.45), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.4), Vector3.ZERO, Vector3.ONE, false)
+	if wb.assets != null:
+		var pn: Node3D = wb.assets.portal_node(Vector2(1.9, 2.7), Color("#ffd58a"), Color("#3a2408"))
+		if pn != null:
+			pn.position = Vector3(0, 1.4, 0.45)
+			holder.add_child(pn)
+	var l := OmniLight3D.new()
+	l.light_color = Color("#ffcf8a")
+	l.omni_range = 6.5
+	l.light_energy = 1.2
+	l.position = Vector3(0, 2.4, 1.4)
+	holder.add_child(l)
+	wb.crypt_lights.append(l)
+	var tag := Label3D.new()
+	tag.text = str(e.get("exit_label", "The way out"))
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 40
+	tag.pixel_size = 0.006
+	tag.outline_size = 10
+	tag.modulate = Color("#e8dcc0")
+	tag.position = Vector3(0, 3.1, 0.8)
+	tag.visibility_range_end = 16.0
+	holder.add_child(tag)
 
 
 # ---------------- spike traps ----------------

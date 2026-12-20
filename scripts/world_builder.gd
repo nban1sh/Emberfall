@@ -668,7 +668,10 @@ func _meadow_tile(bk: Dictionary, gr: RandomNumberGenerator, x: int, y: int, flo
 			if dens > 0.62 and gr.randf() < 0.22:
 				_addk(bk, "tallgrass%d" % (gr.randi() % 4), Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color(br, br, br, 1))
 			else:
-				_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color.WHITE, Color(br, br, br, 1))
+				# The kit grass shader reads only brightness from this; the code-made grass (no nature kit
+				# loaded) reads it as its colour, so that one gets green, not grey-white.
+				var gcu: Color = Color(br, br, br, 1) if kit_grass_mat != null else (TCOL[0].lerp(Color(0.5, 0.62, 0.2), gr.randf() * 0.5) * br).srgb_to_linear()
+				_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color.WHITE, gcu)
 	var px := x * C + gr.randf() * C
 	var pz := y * C + gr.randf() * C
 	var q := gr.randf()
