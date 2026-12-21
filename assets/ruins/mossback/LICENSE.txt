@@ -1,0 +1,9 @@
+Mossback Ruins, by Miacat Studios (2026)
+
+CC0 1.0 Universal (public domain dedication)
+
+To the extent possible under law, Miacat Studios has waived all copyright and related or neighbouring rights to the
+Mossback Ruins pack (the models, textures, Blender file, Godot demo and shader in this folder). You can copy, modify,
+distribute and use them, even for commercial purposes, all without asking permission.
+
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

@@ -10,6 +10,7 @@ var root: Node3D
 
 var stone_mat: Material
 var paving_mat: Material
+var ruin_floor_mat: Material
 var moss_mat: StandardMaterial3D
 var rune_mat: StandardMaterial3D
 var dark_mat: StandardMaterial3D
@@ -39,6 +40,17 @@ func _make_materials() -> void:
 		stone_mat = wb.mat("#77766f", "", 0.92)
 	if paving_mat == null:
 		paving_mat = wb.mat("#696d67", "", 0.96)
+	var paving_albedo_path := "res://assets/ruins/mossback/MR_Paving_Albedo.png"
+	var paving_normal_path := "res://assets/ruins/mossback/MR_Paving_Normal.png"
+	if ResourceLoader.exists(paving_albedo_path) and ResourceLoader.exists(paving_normal_path):
+		var ruin_floor := StandardMaterial3D.new()
+		ruin_floor.albedo_texture = load(paving_albedo_path)
+		ruin_floor.normal_enabled = true
+		ruin_floor.normal_texture = load(paving_normal_path)
+		ruin_floor.roughness = 0.94
+		ruin_floor_mat = ruin_floor
+	else:
+		ruin_floor_mat = paving_mat
 	moss_mat = wb.mat("#35452d", "", 0.96)
 	rune_mat = wb.mat("#64bcb5", "#29a9a0", 0.35)
 	dark_mat = wb.mat("#080909", "", 1.0)
@@ -122,7 +134,7 @@ func _make_crypt_approach() -> void:
 	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	var crypt_y := 10.0
 	var entrance: Vector3 = wb.tw(96.0, crypt_y)
-	_make_crypt_ruin_floor(entrance)
+	_make_crypt_ruin_floor(entrance, c)
 	# Keep the crypt face in line with the original accessible doorway.
 	var face_y: float = entrance.y
 	for sx in [-1.0, 1.0]:
@@ -175,39 +187,66 @@ func _make_crypt_approach() -> void:
 			Vector3(0, 0, 0)), 0)
 
 
-func _make_crypt_ruin_floor(entrance: Vector3) -> void:
-	# A broad, broken courtyard of individually shifted stone slabs around the crypt door.
+func _make_crypt_ruin_floor(entrance: Vector3, circle: Vector3) -> void:
+	# Mossback paving texture spans the full mesh so the stone joints flow across the approach.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 190710
-	for iz in range(-5, 6):
-		for ix in range(-5, 6):
-			var edge: bool = abs(ix) == 5 or abs(iz) == 5
-			var seed := int(abs(ix * 17 + iz * 31))
-			if edge and rng.randf() < 0.38:
+	const CELL := 0.9
+	var forward := Vector2(circle.x - entrance.x, circle.z - entrance.z).normalized()
+	var across := Vector2(-forward.y, forward.x)
+	var path_length := Vector2(circle.x - entrance.x, circle.z - entrance.z).length()
+	var start_dist := -12.0
+	var end_dist := path_length + 5.0
+	var rows := int(ceil((end_dist - start_dist) / CELL))
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+
+	for row in rows:
+		var along := start_dist + (float(row) + 0.5) * CELL
+		for column in range(-14, 14):
+			var lateral := (float(column) + 0.5) * CELL
+			var radial := Vector2(along, lateral).length()
+			var boundary_wobble := sin(along * 0.63 + lateral * 0.47) * 0.9
+			var courtyard := radial < 10.5 + boundary_wobble
+			var path_width := lerpf(4.8, 3.5, clampf(along / maxf(path_length, 1.0), 0.0, 1.0))
+			var approach := along >= 7.0 and along <= path_length + 2.0 and absf(lateral) < path_width
+			if not courtyard and not approach:
 				continue
-			if abs(ix) <= 1 and iz >= 2 and rng.randf() < 0.28:
+			var edge := (courtyard and radial > 8.3 + boundary_wobble) \
+				or (approach and absf(lateral) > path_width - 0.9)
+			if edge and rng.randf() < 0.24:
 				continue
-			if (ix + iz) % 7 == 0 and rng.randf() < 0.32:
+			if rng.randf() < 0.035:
 				continue
 
-			var p := entrance + Vector3(
-				float(ix) * 1.82 + rng.randf_range(-0.12, 0.12),
-				0.0,
-				float(iz) * 1.82 + rng.randf_range(-0.12, 0.12))
-			p.y = world.ground_y(p.x, p.z) + 0.075 + rng.randf_range(-0.025, 0.025)
-			var sx: float = 1.58 + rng.randf_range(-0.16, 0.12)
-			var sz: float = 1.58 + rng.randf_range(-0.16, 0.12)
-			var yaw: float = rng.randf_range(-0.075, 0.075) + float((seed % 3) - 1) * 0.025
-			var slab_mat: Material = paving_mat if seed % 5 else stone_mat
-			var slab := _mesh(box(Vector3(sx, 0.14, sz)), slab_mat,
-				p, Vector3(rng.randf_range(-0.018, 0.018), yaw, rng.randf_range(-0.018, 0.018)))
-			slab.name = "RuinCryptFloor_%d_%d" % [ix + 5, iz + 5]
-			_solid(slab, 0)
+			var index := vertices.size()
+			var local_corners: Array[Vector2] = [
+				Vector2(along - CELL * 0.5, lateral - CELL * 0.5),
+				Vector2(along - CELL * 0.5, lateral + CELL * 0.5),
+				Vector2(along + CELL * 0.5, lateral + CELL * 0.5),
+				Vector2(along + CELL * 0.5, lateral - CELL * 0.5)]
+			for corner in local_corners:
+				var world_x := entrance.x + forward.x * corner.x + across.x * corner.y
+				var world_z := entrance.z + forward.y * corner.x + across.y * corner.y
+				vertices.append(Vector3(world_x, world.ground_y(world_x, world_z) + 0.045, world_z))
+				normals.append(Vector3.UP)
+				uvs.append(Vector2(corner.y, corner.x) / 10.0)
+			indices.append_array(PackedInt32Array([
+				index, index + 1, index + 2,
+				index, index + 2, index + 3]))
 
-			if seed % 11 == 0:
-				_mesh_add(root, box(Vector3(sx * 0.38, 0.035, sz * 0.42)), moss_mat,
-					p + Vector3(rng.randf_range(-0.45, 0.45), 0.095, rng.randf_range(-0.45, 0.45)),
-					Vector3.ZERO, false)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var floor_mesh := ArrayMesh.new()
+	floor_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var floor := _mesh(floor_mesh, ruin_floor_mat, Vector3.ZERO, Vector3.ZERO)
+	floor.name = "MossbackCryptApproachFloor"
 
 
 func box(size: Vector3) -> BoxMesh:
