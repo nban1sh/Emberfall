@@ -25,6 +25,7 @@ var void_mat: StandardMaterial3D
 # Deep-crypt thread, Dec 19: the crypt is twelve levels now. Each level is built into its own node
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
 const CryptProps = preload("res://scripts/crypt_props.gd")
+const CryptCave = preload("res://scripts/crypt_cave.gd")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
 var levels := {}           # n -> Node3D, the levels built so far
 var lv := 0                # level being built
@@ -35,6 +36,7 @@ var props                  # crypt_props.gd helper
 var waystones: Array = []  # {"id", "name", "level", "pos", "to", "node"}
 var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "node"}
 var _theme_mats := {}
+var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "lit"}: braziers the player lights (crypt.gd)
 
 
 func build(builder) -> void:
@@ -55,7 +57,24 @@ func build(builder) -> void:
 	_stairs_data()
 	_chests_data()
 	_marks_data()
-	# The barrow itself (levels 1 to 3) is built now, as before.
+	# The barrow itself (levels 1 to 3) is built now, as before. Their cave shells are worked out
+	# side by side on worker threads first, so loading waits for one level's worth, not three.
+	if bool(wd.cr.get("caverns", true)):
+		var jobs := {}
+		var infos: Array = wd.cr.get("level_info", [])
+		for n in [1, 2, 3]:
+			if n > infos.size():
+				continue
+			var li: Dictionary = infos[n - 1]
+			var job := {"meshes": []}
+			var x0 := int(li["x"])
+			var x1 := int(li["x"]) + int(li["w"])
+			var th := str(li.get("theme", "barrow"))
+			job["task"] = WorkerThreadPool.add_task(func(): job["meshes"] = _rough_compute(x0, x1, th))
+			jobs[n] = job
+		for n in jobs:
+			WorkerThreadPool.wait_for_task_completion(int(jobs[n]["task"]))
+			_pre_done[n] = jobs[n]["meshes"]
 	for n in [1, 2, 3]:
 		build_level(n)
 
@@ -199,6 +218,14 @@ func _shell() -> void:
 			wall_m = theme_mat("stone4", Color(0.15, 0.13, 0.13), 3.0)
 			rough_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0, true)
 			ceil_m = theme_mat("stone4", Color(0.07, 0.06, 0.06), 3.0)
+	# Deep-crypt thread, Dec 20: one organic cavern per level (crypt_cave.gd) in place of tile boxes,
+	# so no wall runs straight along the 2 m grid. barrow.json "caverns": false brings the boxes back.
+	if bool(wd.cr.get("caverns", true)):
+		var wmat: Material = rough_m if rough_m != null else _vc_mat("crypt_wall", Color(0.62, 0.58, 0.54))
+		var cmat: Material = _vc_variant(ceil_m, Color(0.42, 0.4, 0.38))
+		var fmat: Material = _vc_variant(floor_m, Color(1, 1, 1))
+		_cave_shell(wmat, cmat, fmat)
+		return
 	var floors: Array = []
 	var walls: Array = []
 	var ceils: Array = []
@@ -226,6 +253,86 @@ func _shell() -> void:
 			rmat = wb.assets.surface_mat("rock", Color(0.6, 0.58, 0.56), true)
 		_rough_walls(rmat)
 	wb._mm(wb.box(C, ch + 0.5, C), wall_m, walls, true)
+
+
+## The barrow's own stone, painted by the cave's vertex shading.
+func _vc_mat(key: String, tint: Color) -> Material:
+	if wb.assets != null and wb.assets.has_tex(key):
+		return wb.assets.surface_mat(key, tint, true)
+	if wb.assets != null and wb.assets.has_tex("rock"):
+		return wb.assets.surface_mat("rock", tint, true)
+	return wb.tex_mat(tint.to_html(false), 2.5, 0.45)
+
+
+## A copy of a surface material that also takes the cave's vertex shading (same texture and tint).
+func _vc_variant(m: Material, tint_mul: Color) -> Material:
+	if m is ShaderMaterial:
+		var key := str(m.get_instance_id()) + str(tint_mul)
+		if _theme_mats.has(key):
+			return _theme_mats[key]
+		var c := (m as ShaderMaterial).duplicate() as ShaderMaterial
+		c.set_shader_parameter("use_vc", true)
+		var t = c.get_shader_parameter("tint")
+		if t is Color:
+			c.set_shader_parameter("tint", (t as Color) * tint_mul)
+		_theme_mats[key] = c
+		return c
+	return m
+
+
+## Things that sit against a wall (stairs, the way out, wall lights, chains, carvings): the rock
+## stays plain beside them so they don't float or sink.
+func calm_points(x_from: int, x_to: int) -> Array:
+	var out: Array = []
+	var cr: Dictionary = wd.cr
+	var inside := func(x: float) -> bool: return x >= float(x_from) - 0.6 and x < float(x_to) + 0.6
+	for s in cr.get("stairs", []):
+		var at: Array = s["at"]
+		if inside.call(float(at[0])):
+			var wl: Array = s.get("wall", [0, -1])
+			out.append(wd.ct(float(at[0]) + float(wl[0]) * 0.5, float(at[1]) + float(wl[1]) * 0.5))
+	var e: Dictionary = cr.get("entrance", {})
+	if e.has("exit_tile") and inside.call(float(e["exit_tile"][0])):
+		var wl2: Array = e.get("exit_wall", [0, 1])
+		out.append(wd.ct(float(e["exit_tile"][0]) + float(wl2[0]) * 0.5, float(e["exit_tile"][1]) + float(wl2[1]) * 0.5))
+	for wlg in cr.get("wall_lights", []):
+		if wlg is Array and inside.call(float(wlg[0])):
+			out.append(wd.ct(float(wlg[0]), float(wlg[1])))
+		elif wlg is Dictionary and wlg.has("at") and inside.call(float(wlg["at"][0])):
+			out.append(wd.ct(float(wlg["at"][0]), float(wlg["at"][1])))
+	for d in cr.get("decor", []):
+		if d is Dictionary and d.has("at") and inside.call(float(d["at"][0])):
+			out.append(wd.ct(float(d["at"][0]), float(d["at"][1])))
+	for l in cr.get("lore", []):
+		if str(l.get("kind", "")) == "carving" and inside.call(float(l["at"][0])):
+			out.append(wd.ct(float(l["at"][0]), float(l["at"][1])))
+	return out
+
+
+func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
+	var pieces: Array = []
+	if _pre_done.has(lv):
+		pieces = _pre_done[lv]
+		_pre_done.erase(lv)
+	elif _pre.get("n", 0) == lv:
+		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
+		pieces = _pre["meshes"]
+		_pre = {}
+	else:
+		pieces = _rough_compute(lx0, lx1, theme)
+	for pc in pieces:
+		var mi := MeshInstance3D.new()
+		mi.mesh = pc["mesh"]
+		match str(pc["kind"]):
+			"wall":
+				mi.material_override = wmat
+			"ceil":
+				mi.material_override = cmat
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_:
+				mi.material_override = fmat
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
 
 
 # Rough stone: only the wall faces that look into a room are built, as uneven blocks of stone with
@@ -337,6 +444,8 @@ func prebuild_busy() -> bool:
 
 
 func _rough_compute(x_from: int, x_to: int, th: String) -> Array:
+	if bool(wd.cr.get("caverns", true)):
+		return CryptCave.new().compute(wd, x_from, x_to, th, y0, calm_points(x_from, x_to))
 	_wtheme = th
 	var out_meshes: Array = []
 	var faces: Array = []
@@ -429,7 +538,8 @@ func _furniture() -> void:
 	var bone: Material = wb.mat("#a89f88", "", 0.85)
 	var loose: Array = []
 	for pp in cr.get("pillars", []):
-		if not _in(float(pp[0])):
+		# in the caverns, crypt_cave.gd draws pillars as columns of living rock
+		if not _in(float(pp[0])) or bool(cr.get("caverns", true)):
 			continue
 		var p: Vector3 = wd.ct(float(pp[0]), float(pp[1]))
 		if wb._prop("pillar", ch, p, 0.0) == null:
@@ -680,12 +790,19 @@ func _brazier(p: Vector3) -> void:
 	wb.flames.append(f)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ff8a3a")
-	l.omni_range = 10.0
-	l.light_energy = 1.9
-	l.omni_attenuation = 1.4
+	var ll: Dictionary = wd.cr.get("light_loop", {})
+	l.omni_range = float(ll.get("brazier_range", 10.0))
+	l.light_energy = float(ll.get("brazier_energy", 1.9))
+	l.set_meta("base_energy", l.light_energy)
+	l.omni_attenuation = 1.2
 	l.position = p + Vector3(0, 2.1, 0)
 	root.add_child(l)
 	wb.crypt_lights.append(l)
+	# Deep-crypt thread, Dec 20: a brazier is a beacon the player lights (crypt.gd keeps which are lit).
+	if not ll.is_empty():
+		var tx: float = p.x / C - wd.CT0
+		var tz: float = p.z / C - wd.CZ0
+		beacons.append({"id": "b%d_%d" % [roundi(tx * 2.0), roundi(tz * 2.0)], "level": lv, "pos": p, "flame": f, "light": l, "lit": true})
 
 
 # ---------------- blood ----------------
@@ -1010,6 +1127,9 @@ func _dressing() -> void:
 
 ## Wall torches and lanterns in the middle of each wall of a lit room. Unlit rooms stay dark.
 func _wall_lights() -> void:
+	# In the caverns the walls aren't flat for a sconce; the light comes from braziers you light.
+	if bool(wd.cr.get("caverns", true)):
+		return
 	var wl: Dictionary = wd.cr.get("wall_lights", {})
 	if wl.is_empty() or wb.assets.prop("wall_torch").is_empty():
 		return
