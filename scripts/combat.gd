@@ -971,6 +971,8 @@ func _resolve(id: String, t) -> void:
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
+	# The ability's own attack clip (classes.json "anim"), when the weapon's move set has it.
+	P.m["next_attack"] = str(a.get("anim", ""))
 	var thr := float(a.get("threat", 1))
 	var fxc := Color(str(a.get("fx", "#ffd7a0")))
 	if hostile or a.has("radius"):

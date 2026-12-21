@@ -560,6 +560,9 @@ func _player_look() -> Dictionary:
 		look["_set"] = "bow"
 	elif wk2 == "staff" and p_class not in ["arcanist", "cleric"]:
 		look["_set"] = "magic"
+	# Two-handed melee weapons use the great sword moves (Mixamo Great Sword Pack).
+	if bool(look.get("two_hand", false)) and wk2 in ["sword", "axe", "hammer", "mace", "spear"]:
+		look["_set"] = "great"
 	return look
 
 
@@ -1021,6 +1024,9 @@ func _update_player(dt: float) -> void:
 			P.vy = 0.0
 	else:
 		P.y = gy
+	# The model plays jump, fall and landing clips from these.
+	P.m["air"] = P.air
+	P.m["vy"] = P.vy
 	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
 	if P.moving and not P.air:
 		step_t -= dt * P.cur_speed

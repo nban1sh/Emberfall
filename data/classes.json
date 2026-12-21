@@ -65,7 +65,8 @@
       "sword",
       15
      ],
-     "desc": "A heavy blow."
+     "desc": "A heavy blow.",
+     "anim": "attack_heavy"
     },
     "charge": {
      "name": "Charge",
@@ -100,7 +101,8 @@
       210
      ],
      "desc": "Bash the target and stun it for 1.5 seconds.",
-     "vfx": "bash"
+     "vfx": "bash",
+     "anim": "attack_kick"
     },
     "sweep": {
      "name": "Sweeping Blow",
@@ -117,7 +119,8 @@
       40
      ],
      "desc": "Hit every enemy around you.",
-     "vfx": "arc"
+     "vfx": "arc",
+     "anim": "attack_spin"
     },
     "wind": {
      "name": "Second Wind",
@@ -152,7 +155,8 @@
       45
      ],
      "desc": "Strike the ground: damage every enemy within 6 yards and slow them by half for 6 seconds.",
-     "vfx": "shockwave"
+     "vfx": "shockwave",
+     "anim": "attack_leap"
     },
     "wall": {
      "name": "Shield Wall",
@@ -614,7 +618,8 @@
       "fan",
       300
      ],
-     "desc": "Hit every enemy around you."
+     "desc": "Hit every enemy around you.",
+     "anim": "attack_spin"
     },
     "evasion": {
      "name": "Evasion",
@@ -644,7 +649,8 @@
       "dagger",
       0
      ],
-     "desc": "A brutal finishing strike."
+     "desc": "A brutal finishing strike.",
+     "anim": "attack_heavy"
     },
     "gouge": {
      "name": "Gouge",

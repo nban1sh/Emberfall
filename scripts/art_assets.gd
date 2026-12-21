@@ -738,7 +738,7 @@ func _choose_anims(lib: AnimationLibrary) -> void:
 	report.append("Animations used: " + str(_anim_names))
 
 
-const LOOP_ROLES := ["idle", "walk", "run", "walk_back", "run_back", "strafe_left", "strafe_right", "run_left", "run_right"]
+const LOOP_ROLES := ["idle", "walk", "run", "walk_back", "run_back", "strafe_left", "strafe_right", "run_left", "run_right", "fall"]
 
 
 ## Sets which clips loop in one character's library.

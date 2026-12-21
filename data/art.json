@@ -588,7 +588,10 @@
         "attack": "ss_slash_3",
         "cast": "mag_standing_2h_cast_spell_01",
         "hit": "ss_impact",
-        "death": "ss_death"
+        "death": "ss_death",
+        "jump": "aa_jump_up",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing"
       },
       "sword": {
         "idle": "ss_idle",
@@ -603,7 +606,10 @@
         "attack": "ss_slash",
         "cast": "ss_casting_2",
         "hit": "ss_impact",
-        "death": "ss_death"
+        "death": "ss_death",
+        "jump": "aa_jump_up",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing"
       },
       "bow": {
         "idle": "bow_standing_idle_01",
@@ -618,7 +624,10 @@
         "attack": "bow_standing_draw_arrow",
         "cast": "mag_standing_1h_cast_spell_01",
         "hit": "bow_standing_react_small_from_front",
-        "death": "bow_standing_death_backward_01"
+        "death": "bow_standing_death_backward_01",
+        "jump": "aa_jump_up",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing"
       },
       "magic": {
         "idle": "mag_standing_idle",
@@ -633,7 +642,10 @@
         "attack": "mag_standing_1h_magic_attack_01",
         "cast": "mag_standing_2h_cast_spell_01",
         "hit": "mag_standing_react_small_from_front",
-        "death": "mag_standing_react_death_backward"
+        "death": "mag_standing_react_death_backward",
+        "jump": "aa_jump_up",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing"
       },
       "unarmed": {
         "idle": "bow_unarmed_idle_01",
@@ -748,6 +760,35 @@
         "hit": "Hit_Chest",
         "death": "Death01",
         "idle": "Idle_Loop"
+      },
+      "great": {
+        "idle": "gs_idle",
+        "walk": "gs_walk",
+        "run": "gs_run_2",
+        "walk_back": "gs_walk_2",
+        "run_back": "gs_run",
+        "strafe_left": "gs_strafe",
+        "strafe_right": "gs_strafe_2",
+        "run_left": "gs_strafe_3",
+        "run_right": "gs_strafe_4",
+        "attack": "gs_slash",
+        "attack_2": "gs_attack",
+        "attack_3": "gs_slash_5",
+        "attack_heavy": "gs_slash_3",
+        "attack_spin": "gs_high_spin_attack",
+        "attack_kick": "gs_kick",
+        "attack_leap": "gs_jump_attack",
+        "attack_slide": "gs_slide_attack",
+        "cast": "gs_spell_cast",
+        "hit": "gs_impact",
+        "death": "gs_death",
+        "jump": "gs_jump_2",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing",
+        "idle_2": "gs_idle_2",
+        "idle_3": "gs_idle_3",
+        "idle_4": "gs_idle_4",
+        "turn": "gs_turn"
       }
     },
     "_mixamo_models_note": "Which Mixamo model each character uses. by_name (NPC name) wins over by_role (class id, guard, villager). A model entry: file under assets/, set (anim_sets), hide (words of mesh names to hide), own_weapon (keep the model's own weapon), weapon (override). No file keeps the base body but uses the set's moves.",
@@ -907,7 +948,8 @@
     "shield_out": 0.07,
     "_shield_note": "The shield sits on the outside of the left forearm, measured from the arm and hand bones: shield_along is how far down the forearm its centre sits (0 elbow, 1 wrist), shield_out is metres off the arm. shield_rot_deg and shield_offset are only used for a model whose hand has no thumb bone.",
     "shield_model_size": 0.8,
-    "_ual2_note": "assets/animations/extra holds the Quaternius Universal Animation Library 2 (CC0). Its clips stay out of the hero's base set and are used by name in anim_sets, for example the farmers' work loops. NPCs pick a set with \"_set\" in their look."
+    "_ual2_note": "assets/animations/extra holds the Quaternius Universal Animation Library 2 (CC0). Its clips stay out of the hero's base set and are used by name in anim_sets, for example the farmers' work loops. NPCs pick a set with \"_set\" in their look.",
+    "_great_set_note": "great: Mixamo Great Sword Pack (Nick, Dec 21) for every two-handed melee weapon (items.json two_hand on sword, axe, hammer, mace, spear). attack, attack_2, attack_3 take turns on auto attacks; abilities pick attack_heavy / attack_spin / attack_kick / attack_leap / attack_slide with \"anim\" in classes.json, and fall back to attack in sets without them. jump/fall/land and idle_2..4 come from the Action Adventure and Great Sword packs (aa_*, gs_* in assets/animations/mixamo)."
   },
   "weapons": {
     "folder": "weapons",

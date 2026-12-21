@@ -419,8 +419,49 @@ func _play(mdl: Dictionary, role: String, blend: float = 0.2, restart: bool = fa
 	return ap.get_animation(nm).length
 
 
+## Which attack clip to play: an ability's own (set as "next_attack" when it is used), else the
+## set's attack, attack_2 and attack_3 in turn, so plain swings don't repeat one move.
+func _attack_role(mdl: Dictionary) -> String:
+	var want := str(mdl.get("next_attack", ""))
+	mdl["next_attack"] = ""
+	if want != "" and art.anim_name(want, mdl) != "":
+		return want
+	var opts: Array = ["attack"]
+	for r in ["attack_2", "attack_3"]:
+		if art.anim_name(r, mdl) != "":
+			opts.append(r)
+	var n := int(mdl.get("swing_n", 0))
+	mdl["swing_n"] = n + 1
+	return str(opts[n % opts.size()])
+
+
 func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) -> void:
 	var ap: AnimationPlayer = mdl["anim"]
+	# In the air (jumping or falling): the jump clip on the way up, then the falling loop.
+	if bool(mdl.get("air", false)) and art.anim_name("fall", mdl) != "":
+		mdl["air_t"] = float(mdl.get("air_t", 0.0)) + dt
+		if mdl["act"] == "attack" and mdl["act_t"] > 0.0:
+			mdl["act_t"] -= dt
+			return
+		mdl["act_t"] = 0.0
+		mdl["act"] = "air"
+		var rising := float(mdl.get("vy", 0.0)) > 0.8
+		_play(mdl, "jump" if rising and art.anim_name("jump", mdl) != "" else "fall", 0.12)
+		ap.speed_scale = 1.0
+		return
+	if float(mdl.get("air_t", 0.0)) > 0.0:
+		var at := float(mdl["air_t"])
+		mdl["air_t"] = 0.0
+		# A long drop ends in a quick, deep landing; a normal hop lands straight into the walk or idle.
+		if at > 1.1 and art.anim_name("land", mdl) != "":
+			mdl["act"] = "land"
+			ap.speed_scale = 1.8
+			var ln := _play(mdl, "land", 0.06, true)
+			mdl["act_t"] = minf(ln / 1.8, 0.8)
+			return
+	# Moving cuts short an idle fidget or a landing.
+	if moving and (mdl["act"] == "fidget" or mdl["act"] == "land"):
+		mdl["act_t"] = 0.0
 	if mdl["act_t"] > 0.0:
 		mdl["act_t"] -= dt
 		return
@@ -446,10 +487,27 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 			_play(mdl, "strafe_" + mv)
 			ap.speed_scale = clampf(amount / (0.8 if fast else 0.4), 0.7, 1.6)
 	elif moving:
+		mdl["still_t"] = 0.0
 		var run: bool = fast and art.anim_name("run", mdl) != ""
 		_play(mdl, "run" if run else "walk")
 		ap.speed_scale = clampf(amount / (0.8 if run else 0.4), 0.6, 1.5)
 	else:
+		# Standing still a while: now and then one of the set's other idles (idle_2, idle_3 ...)
+		# plays once, then back to the plain idle.
+		mdl["still_t"] = float(mdl.get("still_t", 0.0)) + dt
+		if float(mdl["still_t"]) > float(mdl.get("next_fidget", 9.0)):
+			mdl["still_t"] = 0.0
+			mdl["next_fidget"] = randf_range(8.0, 16.0)
+			var alts: Array = []
+			for r in ["idle_2", "idle_3", "idle_4", "idle_5"]:
+				if art.anim_name(r, mdl) != "":
+					alts.append(r)
+			if not alts.is_empty():
+				ap.speed_scale = 1.0
+				var ln := _play(mdl, str(alts[randi() % alts.size()]), 0.3, true)
+				mdl["act"] = "fidget"
+				mdl["act_t"] = maxf(0.0, ln - 0.3)
+				return
 		_play(mdl, "idle")
 		ap.speed_scale = 1.0
 
@@ -536,7 +594,7 @@ func attack_pose(mdl: Dictionary, k: float) -> void:
 		if k > 0.0 and mdl["act"] != "attack":
 			mdl["act"] = "attack"
 			(mdl["anim"] as AnimationPlayer).speed_scale = 1.3
-			var ln := _play(mdl, "attack", 0.1, true)
+			var ln := _play(mdl, _attack_role(mdl), 0.1, true)
 			mdl["act_t"] = ln / 1.3 if ln > 0.0 else 0.0
 		return
 	var a := sin(k * PI)
