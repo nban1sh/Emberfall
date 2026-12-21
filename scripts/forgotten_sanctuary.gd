@@ -181,7 +181,7 @@ func _make_crypt_ruin_floor(entrance: Vector3) -> void:
 	rng.seed = 190710
 	for iz in range(-5, 6):
 		for ix in range(-5, 6):
-			var edge := abs(ix) == 5 or abs(iz) == 5
+			var edge: bool = abs(ix) == 5 or abs(iz) == 5
 			var seed := int(abs(ix * 17 + iz * 31))
 			if edge and rng.randf() < 0.38:
 				continue
