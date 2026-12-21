@@ -710,8 +710,8 @@ func _flame_mat(core: bool) -> Material:
 	if _flames.has(core):
 		return _flames[core]
 	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.95, 0.75, 1.0) if core else Color(1.0, 0.62, 0.2, 0.95))
-	g.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
+	g.set_color(0, Color(1.0, 0.96, 0.72, 1.0) if core else Color(1.0, 0.58, 0.16, 0.95))
+	g.set_color(1, Color(1.0, 0.18, 0.02, 0.0))
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.fill = GradientTexture2D.FILL_RADIAL
@@ -729,6 +729,38 @@ func _flame_mat(core: bool) -> Material:
 	m.no_depth_test = false
 	_flames[core] = m
 	return m
+
+
+func _add_flame(parent: Node3D, pos: Vector3, sz: float = 1.0) -> Node3D:
+	var f := Node3D.new()
+	f.position = pos
+	parent.add_child(f)
+	var outer_mat := StandardMaterial3D.new()
+	outer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outer_mat.albedo_color = Color("#ff7524")
+	outer_mat.emission_enabled = true
+	outer_mat.emission = Color("#ff4a12")
+	outer_mat.emission_energy_multiplier = 2.2
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.albedo_color = Color("#ffe39a")
+	core_mat.emission_enabled = true
+	core_mat.emission = Color("#ffc44d")
+	core_mat.emission_energy_multiplier = 3.0
+	var outer := CylinderMesh.new()
+	outer.top_radius = 0.02
+	outer.bottom_radius = 0.14 * sz
+	outer.height = 0.48 * sz
+	outer.radial_segments = 7
+	wb.part(f, outer, outer_mat, Vector3(0, 0.24 * sz, 0), Vector3.ZERO, Vector3.ONE, false)
+	var core := CylinderMesh.new()
+	core.top_radius = 0.01
+	core.bottom_radius = 0.055 * sz
+	core.height = 0.28 * sz
+	core.radial_segments = 7
+	wb.part(f, core, core_mat, Vector3(0, 0.14 * sz, 0), Vector3.ZERO, Vector3.ONE, false)
+	wb.flames.append(f)
+	return f
 
 
 ## One long bone, 1 m from knob to knob along z: a thin shaft with a double knob at each end.
@@ -774,20 +806,7 @@ func _brazier(p: Vector3) -> void:
 	if wb._prop("torch", 1.6, p, 0.0) == null:
 		wb.part(root, wb.cyl(0.08, 0.12, 1.1, 8), iron, p + Vector3(0, 0.55, 0))
 		wb.part(root, wb.cyl(0.42, 0.22, 0.3, 12), iron, p + Vector3(0, 1.2, 0))
-	# A soft glowing flame: two camera-facing glows, orange outside and pale gold inside.
-	var f := Node3D.new()
-	f.position = p + Vector3(0, 1.42, 0)
-	root.add_child(f)
-	for k in 2:
-		var q := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.75, 1.0) if k == 0 else Vector2(0.38, 0.6)
-		qm.center_offset = Vector3(0, qm.size.y * 0.42, 0)
-		q.mesh = qm
-		q.material_override = _flame_mat(k == 1)
-		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		f.add_child(q)
-	wb.flames.append(f)
+	var f := _add_flame(root, p + Vector3(0, 1.38, 0), 1.25)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ff8a3a")
 	var ll: Dictionary = wd.cr.get("light_loop", {})
@@ -1054,17 +1073,57 @@ func _chests() -> void:
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		var big := bool(c.get("big", false))
 		var ry := deg_to_rad(float(c.get("rot", 0.0)))
-		var n: Node3D = wb._prop("chest", 1.05 if big else 0.75, p, ry)
-		if n == null:
-			var wood: Material = wb.mat("#4a3020")
-			var holder := Node3D.new()
-			holder.position = p
-			holder.rotation.y = ry
-			root.add_child(holder)
-			wb.part(holder, wb.box(1.2, 0.6, 0.75), wood, Vector3(0, 0.3, 0))
-			wb.part(holder, wb.box(1.25, 0.2, 0.8), wood, Vector3(0, 0.7, 0))
-			n = holder
+		var n: Node3D = _crypt_chest(p, ry, big)
 		chests[i]["node"] = n
+
+
+# Deliberately code-built crypt furniture: the general-purpose dungeon-kit chest and barrel
+# read as stock assets against the hand-built Barrow, and the kit chest has no usable lid parts.
+func _crypt_chest(pos: Vector3, ry: float, big: bool) -> Node3D:
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = ry
+	root.add_child(holder)
+
+	var w := 1.34 if big else 1.12
+	var d := 0.86 if big else 0.72
+	var h := 0.68 if big else 0.58
+	var wood: Material = wb.mat("#50351f", "", 0.72)
+	var wood_dark: Material = wb.mat("#2d1d14", "", 0.78)
+	var iron: Material = wb.mat("#5a5a58", "", 0.38)
+
+	wb.part(holder, wb.box(w, h * 0.58, d), wood, Vector3(0, h * 0.29, 0))
+	wb.part(holder, wb.box(w + 0.08, 0.10, d + 0.08), wood_dark, Vector3(0, h * 0.48, 0))
+	for side in [-1.0, 1.0]:
+		wb.part(holder, wb.box(0.09, h * 0.58, d + 0.04), iron, Vector3(side * w * 0.42, h * 0.29, 0))
+	wb.part(holder, wb.box(w * 0.16, h * 0.12, d + 0.09), iron, Vector3(0, h * 0.30, 0))
+
+	var lid := Node3D.new()
+	lid.position = Vector3(0, h * 0.58, -d * 0.46)
+	holder.add_child(lid)
+	wb.part(lid, wb.box(w + 0.12, 0.18, d + 0.10), wood, Vector3(0, 0.09, d * 0.46))
+	wb.part(lid, wb.box(w * 0.18, 0.20, d + 0.14), iron, Vector3(0, 0.10, d * 0.46))
+	holder.set_meta("lid", lid)
+	holder.set_meta("lid_closed_x", lid.rotation.x)
+	return holder
+
+
+func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = ry
+	holder.scale = Vector3.ONE * sc
+	root.add_child(holder)
+	var wood: Material = wb.mat("#4c351f", "", 0.78)
+	var band: Material = wb.mat("#4a4945", "", 0.45)
+	wb.part(holder, wb.cyl(0.34, 0.42, 0.78, 14), wood, Vector3(0, 0.39, 0))
+	for yy in [0.12, 0.39, 0.66]:
+		wb.part(holder, wb.cyl(0.43 if yy == 0.39 else 0.39, 0.43 if yy == 0.39 else 0.39, 0.055, 14), band, Vector3(0, yy, 0))
+	wb.part(holder, wb.cyl(0.36, 0.36, 0.035, 14), wood, Vector3(0, 0.79, 0))
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		wb.part(holder, wb.box(0.055, 0.68, 0.055), wood, Vector3(cos(a) * 0.365, 0.39, sin(a) * 0.365))
+	return holder
 
 
 # ---------------- clutter, wall chains, urns and wall lights ----------------
@@ -1094,11 +1153,17 @@ func _corner_clutter() -> void:
 				var kind := str(kinds[rng.randi() % kinds.size()])
 				var pos := c + Vector3(wx * C * 0.26, 0, wz * C * 0.26)
 				pos.y = y0
-				wb._prop(kind, float(hs.get(kind, 0.8)), pos, rng.randf() * TAU)
+				if kind == "barrel":
+					crypt_barrel(pos, rng.randf() * TAU, float(hs.get(kind, 0.8)) / 0.95)
+				else:
+					wb._prop(kind, float(hs.get(kind, 0.8)), pos, rng.randf() * TAU)
 				if rng.randf() < 0.5:
 					var k2 := str(kinds[rng.randi() % kinds.size()])
 					var p2 := pos + Vector3(-wx * 0.75, 0, rng.randf_range(-0.2, 0.2) * wz)
-					wb._prop(k2, float(hs.get(k2, 0.8)) * 0.85, p2, rng.randf() * TAU)
+					if k2 == "barrel":
+						crypt_barrel(p2, rng.randf() * TAU, float(hs.get(k2, 0.8)) * 0.85 / 0.95)
+					else:
+						wb._prop(k2, float(hs.get(k2, 0.8)) * 0.85, p2, rng.randf() * TAU)
 			elif (wx != 0) != (wz != 0) and rng.randf() < float(wcc.get("chance", 0.0)):
 				var n := Vector3(-wx, 0, -wz)
 				var wp := c - n * (C * 0.5 - 0.12)
@@ -1186,8 +1251,7 @@ func _wall_lights() -> void:
 			var off2: Array = wl.get("light_at", {}).get(kind, [0.3, 0.42])
 			var fp := wallp + face * float(off2[0]) + Vector3(0, float(off2[1]), 0)
 			if kind == "wall_torch":
-				var f: MeshInstance3D = wb.part(root, wb.cyl(0.0, 0.09, 0.28, 7), wb.flame_mat, fp, Vector3.ZERO, Vector3.ONE, false)
-				wb.flames.append(f)
+				_add_flame(root, fp, 0.55)
 			var l := OmniLight3D.new()
 			l.light_color = Color(str(wl.get("color", "#ffa050")))
 			l.omni_range = float(wl.get("range", 7.0))

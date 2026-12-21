@@ -2025,7 +2025,46 @@ func _landmarks() -> void:
 	var wp := tw(ws["x"], ws["y"])
 	wd.soften(int(ws["x"]), int(ws["y"]))
 	_soften_rect(int(ws["fence_x0"]), int(ws["fence_y"]), int(ws["fence_x1"]), int(ws["fence_y"]))
-	_solid(part(root, cyl(0.36, 0.5, 2.4, 6), _stone_mat("rock", "#8a8a86", GREY_ROCK), Vector3(wp.x, wp.y + 1.2, wp.z), Vector3.ZERO, Vector3(1.0, 1.0, 0.55)))
+	var waystone_base := _stone_mat("rock", "#666b75", Color("#7d8490"))
+	var waystone_body := _stone_mat("rock", "#8a8a86", GREY_ROCK)
+	var waystone := Node3D.new()
+	waystone.position = Vector3(wp.x, wp.y, wp.z)
+	root.add_child(waystone)
+	_solid(part(waystone, cyl(0.28, 0.42, 2.4, 8), waystone_body, Vector3(0, 1.45, 0)))
+	part(waystone, cyl(0.78, 0.9, 0.18, 8), waystone_base, Vector3(0, 0.09, 0))
+	part(waystone, cyl(0.62, 0.76, 0.15, 8), waystone_body, Vector3(0, 0.24, 0))
+	var base_trim := TorusMesh.new()
+	base_trim.inner_radius = 0.56
+	base_trim.outer_radius = 0.61
+	base_trim.rings = 24
+	base_trim.ring_segments = 6
+	part(waystone, base_trim, mat("#b58d50", "", 0.5), Vector3(0, 0.33, 0), Vector3.ZERO, Vector3.ONE, false)
+	var halo := TorusMesh.new()
+	halo.inner_radius = 0.34
+	halo.outer_radius = 0.4
+	halo.rings = 32
+	halo.ring_segments = 6
+	part(waystone, halo, mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.31), Vector3(PI * 0.5, 0, 0), Vector3.ONE, false)
+	var crystal := SphereMesh.new()
+	crystal.radius = 0.16
+	crystal.height = 0.44
+	crystal.radial_segments = 8
+	crystal.rings = 5
+	part(waystone, crystal, mat("#9fcaff", "#4c91ff", 0.3), Vector3(0, 1.72, 0.34), Vector3.ZERO, Vector3(0.8, 1.0, 0.55), false)
+	part(waystone, box(0.07, 0.68, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.4), Vector3.ZERO, Vector3.ONE, false)
+	var gold := mat("#b58d50", "", 0.5)
+	for side in [-1, 1]:
+		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 1.15, 0.12), Vector3(0, 0, side * -0.3), Vector3.ONE, false)
+		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 2.28, 0.12), Vector3(0, 0, side * 0.3), Vector3.ONE, false)
+	for k in 4:
+		var a := k / 4.0 * TAU
+		part(waystone, box(0.05, 0.16, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(cos(a) * 0.4, 0.62 + k * 0.12, sin(a) * 0.4), Vector3(0, -a, 0), Vector3.ONE, false)
+	var beacon := OmniLight3D.new()
+	beacon.light_color = Color("#7fb4ff")
+	beacon.light_energy = 1.7
+	beacon.omni_range = 8.0
+	beacon.position = Vector3(0, 1.8, 0.55)
+	waystone.add_child(beacon)
 	var fq := tw((float(ws["fence_x0"]) + float(ws["fence_x1"])) / 2.0, float(ws["fence_y"]) - 1.0)
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x - 2.5, fq.y + 0.7, fq.z)))
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x + 2.5, fq.y + 0.7, fq.z)))

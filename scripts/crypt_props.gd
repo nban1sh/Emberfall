@@ -147,6 +147,20 @@ func _mat(key: String) -> Material:
 			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			s.albedo_color = Color("#ffd690")
 			m = s
+		"waystone_core":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#9fcaff")
+			s.emission_enabled = true
+			s.emission = Color("#4c91ff")
+			s.emission_energy_multiplier = 2.4
+			s.roughness = 0.3
+			m = s
+		"waystone_gold":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#b58d50")
+			s.metallic = 0.55
+			s.roughness = 0.5
+			m = s
 		"water":
 			var s := StandardMaterial3D.new()
 			s.albedo_color = Color(0.04, 0.08, 0.06, 0.9)
@@ -236,7 +250,9 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"campfire":
 			_campfire(pos)
 		"crate", "barrel":
-			if wb._prop(kind, 0.8 if kind == "crate" else 0.95, pos, ry) == null:
+			if kind == "barrel":
+				cb.crypt_barrel(pos, ry)
+			elif wb._prop(kind, 0.8, pos, ry) == null:
 				_part(_holder(pos, ry), wb.box(0.8, 0.8, 0.8), "wood", Vector3(0, 0.4, 0))
 		"sack_pile":
 			var h := _holder(pos, ry)
@@ -859,23 +875,41 @@ func _waystone(pos: Vector3) -> Node3D:
 	var h := _holder(pos, 0.0)
 	var m: Material = cb.theme_mat("stone4", Color(0.35, 0.36, 0.42), 2.0)
 	var cm := CylinderMesh.new()
-	cm.top_radius = 0.3
-	cm.bottom_radius = 0.48
-	cm.height = 2.6
-	cm.radial_segments = 6
-	wb.part(h, cm, m, Vector3(0, 1.3, 0))
-	wb.part(h, wb.cyl(0.85, 0.95, 0.25, 8), m, Vector3(0, 0.12, 0))
+	cm.top_radius = 0.28
+	cm.bottom_radius = 0.42
+	cm.height = 2.4
+	cm.radial_segments = 8
+	wb.part(h, wb.cyl(0.78, 0.9, 0.18, 8), cb.theme_mat("stone4", Color(0.22, 0.23, 0.29), 2.0), Vector3(0, 0.09, 0))
+	wb.part(h, wb.cyl(0.62, 0.76, 0.15, 8), m, Vector3(0, 0.24, 0))
+	wb.part(h, cm, m, Vector3(0, 1.45, 0))
+	var trim := TorusMesh.new()
+	trim.inner_radius = 0.56
+	trim.outer_radius = 0.61
+	trim.rings = 24
+	trim.ring_segments = 6
+	_part(h, trim, "waystone_gold", Vector3(0, 0.33, 0), Vector3.ZERO, false)
 	var t := TorusMesh.new()
-	t.inner_radius = 0.42
-	t.outer_radius = 0.48
-	t.rings = 24
-	t.ring_segments = 4
-	var ring := _part(h, t, "rune_blue", Vector3(0, 1.7, 0), Vector3(PI * 0.5, 0, 0), false)
+	t.inner_radius = 0.34
+	t.outer_radius = 0.4
+	t.rings = 32
+	t.ring_segments = 6
+	var ring := _part(h, t, "rune_blue", Vector3(0, 1.72, 0.31), Vector3(PI * 0.5, 0, 0), false)
 	ring.name = "ring"
-	for k in 6:
-		var a := k / 6.0 * TAU
-		_part(h, wb.box(0.06, 0.18, 0.02), "rune_blue", Vector3(cos(a) * 0.37, 0.6 + k * 0.25, sin(a) * 0.37), Vector3(0, -a, 0), false)
-	_light(h, Vector3(0, 1.8, 0.6), "#7fb4ff", 7.0, 1.4, false)
+	var core := SphereMesh.new()
+	core.radius = 0.16
+	core.height = 0.44
+	core.radial_segments = 8
+	core.rings = 5
+	var crystal := _part(h, core, "waystone_core", Vector3(0, 1.72, 0.34), Vector3.ZERO, false)
+	crystal.scale = Vector3(0.8, 1.0, 0.55)
+	_part(h, wb.box(0.07, 0.68, 0.025), "rune_blue", Vector3(0, 1.72, 0.4), Vector3.ZERO, false)
+	for side in [-1, 1]:
+		_part(h, wb.box(0.045, 0.24, 0.025), "waystone_gold", Vector3(side * 0.34, 1.15, 0.12), Vector3(0, 0, side * -0.3), false)
+		_part(h, wb.box(0.045, 0.24, 0.025), "waystone_gold", Vector3(side * 0.34, 2.28, 0.12), Vector3(0, 0, side * 0.3), false)
+	for k in 4:
+		var a := k / 4.0 * TAU
+		_part(h, wb.box(0.05, 0.16, 0.025), "rune_blue", Vector3(cos(a) * 0.4, 0.62 + k * 0.12, sin(a) * 0.4), Vector3(0, -a, 0), false)
+	_light(h, Vector3(0, 1.8, 0.55), "#7fb4ff", 8.0, 2.0, false)
 	var tag := Label3D.new()
 	tag.text = "Waystone"
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -904,10 +938,31 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 			pg.albedo_color = Color("#d8ccaa")
 			wb.part(h, wb.box(0.46, 0.02, 0.34), pg, Vector3(0, 0.82, 0), Vector3(-0.3, 0, 0))
 		"carving":
-			var m: Material = cb.theme_mat("stone2", Color(0.45, 0.43, 0.4), 2.0)
-			wb.part(h, wb.box(1.1, 1.8, 0.35), m, Vector3(0, 0.9, 0))
-			for j in 4:
-				_part(h, wb.box(0.7 - j * 0.08, 0.04, 0.02), "rune_gold", Vector3(0, 1.4 - j * 0.22, 0.18), Vector3.ZERO, false)
+			var runestone := false
+			if wb.assets != null:
+				var r: Dictionary = wb.assets.static_mesh("res://assets/props/stylized-armory/SFNP_Runestone_001.fbx")
+				if not r.is_empty():
+					var bb: AABB = r["aabb"]
+					var sc := 1.9 / maxf(bb.size.y, 0.01)
+					var mi := MeshInstance3D.new()
+					mi.mesh = r["mesh"]
+					mi.scale = Vector3.ONE * sc
+					mi.position = Vector3(0, -bb.position.y * sc, 0)
+					mi.rotation.y = deg_to_rad(-8.0)
+					h.add_child(mi)
+					runestone = true
+			if not runestone:
+				var m: Material = cb.theme_mat("stone2", Color(0.45, 0.43, 0.4), 2.0)
+				var slab := CylinderMesh.new()
+				slab.top_radius = 0.48
+				slab.bottom_radius = 0.58
+				slab.height = 1.8
+				slab.radial_segments = 7
+				wb.part(h, slab, m, Vector3(0, 0.9, 0), Vector3(0, 0.08, deg_to_rad(-2.0)))
+				wb.part(h, wb.cyl(0.68, 0.72, 0.18, 7), m, Vector3(0, 0.09, 0))
+				_part(h, wb.box(0.42, 0.045, 0.018), "rune_gold", Vector3(0, 1.32, 0.48), Vector3(0, 0.08, deg_to_rad(-18.0)), false)
+				_part(h, wb.box(0.48, 0.045, 0.018), "rune_gold", Vector3(0, 1.12, 0.50), Vector3(0, 0.08, deg_to_rad(8.0)), false)
+				_part(h, wb.box(0.32, 0.045, 0.018), "rune_gold", Vector3(0, 0.92, 0.52), Vector3(0, 0.08, deg_to_rad(-12.0)), false)
 		_:
 			var m: Material = cb.theme_mat("stone4", Color(0.3, 0.29, 0.28), 2.0)
 			wb.part(h, wb.box(1.0, 1.5, 0.25), m, Vector3(0, 0.75, 0), Vector3(-0.08, 0, 0))

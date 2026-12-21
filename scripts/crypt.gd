@@ -326,6 +326,7 @@ func _chests() -> void:
 		if c != null and it.corpses.has(c):
 			if it.open_corpse == c and not s.get("heard", false):
 				s["heard"] = true
+				_open_lid(cb.chests[i])
 				main.sfx("chest_open")
 				var tn := int(wd.cr.get("light_loop", {}).get("torches_per_chest", 0))
 				if tn > 0:
@@ -369,6 +370,11 @@ func _open_lid(ch: Dictionary) -> void:
 	var n: Node3D = ch["node"]
 	if is_instance_valid(n):
 		n.set_meta("open", true)
+		var lid: Node3D = n.get_meta("lid") if n.has_meta("lid") else null
+		if is_instance_valid(lid) and not bool(n.get_meta("lid_anim_started", false)):
+			n.set_meta("lid_anim_started", true)
+			var tw: Tween = create_tween()
+			tw.tween_property(lid, "rotation:x", -1.25, 0.38).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _break_urn(u: Dictionary) -> void:
@@ -937,19 +943,14 @@ func _place_torch(t: Array) -> void:
 	var iron: Material = wb.mat("#2a2622", "", 0.55)
 	wb.part(h, wb.cyl(0.035, 0.05, 1.35, 6), wood, Vector3(0, 0.67, 0))
 	wb.part(h, wb.cyl(0.09, 0.06, 0.24, 8), iron, Vector3(0, 1.4, 0))
-	var f := Node3D.new()
-	f.position = Vector3(0, 1.5, 0)
-	h.add_child(f)
-	for k in 2:
-		var q := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.36, 0.55) if k == 0 else Vector2(0.18, 0.32)
-		qm.center_offset = Vector3(0, qm.size.y * 0.42, 0)
-		q.mesh = qm
-		q.material_override = cb._flame_mat(k == 1)
-		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		f.add_child(q)
-	wb.flames.append(f)
+	for k in 3:
+		wb.part(h, wb.cyl(0.058, 0.058, 0.018, 8), iron, Vector3(0, 1.27 + k * 0.09, 0), Vector3.ZERO, Vector3.ONE, false)
+	var ember: StandardMaterial3D = wb.mat("#2a1008", "", 0.7).duplicate()
+	ember.emission_enabled = true
+	ember.emission = Color("#ff3a10")
+	ember.emission_energy_multiplier = 1.8
+	wb.part(h, wb.cyl(0.11, 0.13, 0.11, 8), ember, Vector3(0, 1.51, 0), Vector3.ZERO, Vector3.ONE, false)
+	var f := cb._add_flame(h, Vector3(0, 1.48, 0), 0.65)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ffa65a")
 	l.omni_range = float(ll.get("torch_range", 11.0))
