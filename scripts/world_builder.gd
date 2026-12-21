@@ -2105,9 +2105,45 @@ func _landmarks() -> void:
 func _barrow_ruins(sr: Dictionary) -> void:
 	var center_x: float = float(sr["x"])
 	var center_y: float = float(sr["y"])
+	var center := tw(center_x, center_y)
 	var ruin_stone: Material = _stone_mat("wall", "#77776f", Color("#a7a28f"))
 	var wall_stone: Material = _stone_mat("rock", "#686960", Color("#969486"))
+	var paving: Material = _stone_mat("rock", "#77766d", Color("#999486"))
+	var rune_mat: Material = mat("#66c9c1", "#2f8982", 0.55)
 	var rows := [-5.0, 1.0, 7.0, 13.0]
+
+	for s in wd.stones:
+		var sp := tw(float(s.x), float(s.y))
+		var ht: float = 3.4 + ((int(s.x) * 7 + int(s.y)) % 3) * 0.6
+		var yaw := atan2(sp.x - center.x, sp.z - center.z) + 0.26
+		var glyph := Node3D.new()
+		glyph.position = Vector3(sp.x, sp.y - 0.3, sp.z)
+		glyph.rotation.y = yaw + PI
+		root.add_child(glyph)
+		var mark_y := ht * 0.55
+		part(glyph, box(0.06, 1.3, 0.035), rune_mat, Vector3(0, mark_y, -0.46), Vector3.ZERO, Vector3.ONE, false)
+		part(glyph, box(0.34, 0.055, 0.035), rune_mat, Vector3(0, mark_y + 0.28, -0.46), Vector3(0, 0, 0.4), Vector3.ONE, false)
+		part(glyph, box(0.28, 0.055, 0.035), rune_mat, Vector3(0, mark_y - 0.22, -0.46), Vector3(0, 0, -0.45), Vector3.ONE, false)
+
+	for i in 16:
+		var a := float(i) / 16.0 * TAU
+		var p := tw(center_x + cos(a) * 2.7, center_y + sin(a) * 2.7)
+		var slab_mat: Material = paving if i % 3 != 0 else wall_stone
+		part(root, box(2.0, 0.16, 1.15), slab_mat, p + Vector3(0, 0.08, 0),
+			Vector3(0, a + PI * 0.5, 0), Vector3.ONE, false)
+
+	var entrance: Dictionary = wd.cr["entrance"]
+	var outside: Array = entrance["outside_tile"]
+	var path_yaw := atan2(float(outside[0]) - center_x, float(outside[1]) - center_y)
+	for step in range(1, 7):
+		var t := float(step) / 6.0
+		var tile_x := lerpf(center_x, float(outside[0]), t)
+		var tile_y := lerpf(center_y, float(outside[1]), t)
+		var p := tw(tile_x, tile_y)
+		var width := 3.4 if step < 4 else 2.25
+		var path_mat: Material = paving if step % 2 == 0 else wall_stone
+		part(root, box(width, 0.16, 1.65), path_mat, p + Vector3(0, 0.08, 0),
+			Vector3(0, path_yaw, 0), Vector3.ONE, false)
 
 	for side in [-1, 1]:
 		var sx := float(side)
