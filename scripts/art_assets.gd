@@ -1337,13 +1337,17 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				skel.add_child(fist)
 			else:
 				fist.free()
-			# Two-handed weapons (items.json "two_hand"): the left hand comes onto the handle too,
-			# two_hand_m (weapons.kinds) metres up the handle from the right hand, and closes round it.
+			# Two-handed weapons (items.json "two_hand"): scripts/two_hand_modifier.gd turns the weapon
+			# so its handle runs through both palms when the clip brings the hands together (the great
+			# sword moves), or reaches the left hand two_hand_m up the handle when it doesn't.
 			if bool(o.get("two_hand", false)):
 				var lh := _hand_bone(skel, false)
 				var th = load("res://scripts/two_hand_modifier.gd").new()
-				var in_hand: Transform3D = wr.transform * wmi.transform
-				if lh != -1 and th.setup(skel, hb, lh, in_hand, float(wkd.get("two_hand_m", wc.get("two_hand_m", 0.14)))):
+				# Palm points of both hands, where each fist closes round a handle.
+				var lgf = _grip_frame(skel, lh, wkd, wc, gk) if lh != -1 else null
+				var lgrip: Vector3 = (lgf as Transform3D).origin if lgf != null else Vector3.ZERO
+				var rgrip: Vector3 = (gf as Transform3D).origin
+				if lh != -1 and th.setup(skel, hb, lh, wr, wmi.transform, rgrip, lgrip, float(wkd.get("two_hand_m", wc.get("two_hand_m", 0.14)))):
 					skel.add_child(th)
 					var lfist = load("res://scripts/fist_modifier.gd").new()
 					if lfist.setup(skel, lh, fc, float(wc.get("fist_thumb_deg", 35))):
