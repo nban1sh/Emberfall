@@ -1803,7 +1803,9 @@ func _courtyard() -> void:
 			var gi: Array = gset[i]
 			if _sprop(str(gi[0]), Vector3(q.x - 0.9 + i * 0.6, q.y + 0.9, q.z + 0.3), i * 0.7, float(gi[1])) == null:
 				part(root, box(0.3, 0.3, 0.3), cloth, Vector3(q.x - 0.9 + i * 0.6, q.y + 1.05, q.z + 0.3))
-		_sprop("props/farm/mdvl_props_barrel_01.glb", Vector3(q.x + 1.7, q.y, q.z - 0.3), 0.3, 1.0)
+		# Nick's own barrel (art-src/barrel.blend) by each stall, the kit barrel if it is missing.
+		if _sprop("props/nick/barrel.glb", Vector3(q.x + 1.7, q.y, q.z - 0.3), 0.3, 1.0) == null:
+			_sprop("props/farm/mdvl_props_barrel_01.glb", Vector3(q.x + 1.7, q.y, q.z - 0.3), 0.3, 1.0)
 		_sprop("props/farm/mdvl_props_sack_01.glb", Vector3(q.x - 1.7, q.y, q.z - 0.2), 0.8, 0.7)
 		_sprop("props/farm/mdvl_props_crate_01.glb", Vector3(q.x - 1.8, q.y, q.z + 0.8), 0.2, 0.6)
 		si += 1

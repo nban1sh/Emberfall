@@ -932,7 +932,8 @@
           "two"
         ],
         "length_m": 0.95,
-        "grip_at": 0.08
+        "grip_at": 0.08,
+        "two_hand_m": 0.09
       },
       "axe": {
         "words": [
@@ -943,7 +944,8 @@
         ],
         "length_m": 0.8,
         "grip_at": 0.1,
-        "head_x": -1
+        "head_x": -1,
+        "two_hand_m": 0.22
       },
       "hammer": {
         "words": [
@@ -952,7 +954,8 @@
         ],
         "skip": [],
         "length_m": 0.9,
-        "grip_at": 0.1
+        "grip_at": 0.1,
+        "two_hand_m": 0.22
       },
       "mace": {
         "words": [
@@ -961,7 +964,8 @@
         ],
         "skip": [],
         "length_m": 0.75,
-        "grip_at": 0.1
+        "grip_at": 0.1,
+        "two_hand_m": 0.12
       },
       "dagger": {
         "words": [
@@ -985,7 +989,8 @@
           147,
           0,
           0
-        ]
+        ],
+        "two_hand_m": 0.38
       },
       "staff": {
         "words": [
@@ -1047,7 +1052,8 @@
     "_grip_fit_note": "grip_along 0.83, grip_palm_m 0.022 and grip_tilt_deg 6 put the handle through the hole of the closed fist on the Polytope body (measured Dec 19 from the curled index, middle and ring joints).",
     "_head_note": "head_x on a kind turns the head (axe blade) to point -1 or +1 along the hand's X; -1 points the blade away from the elbow so the edge leads. Items whose models hold the wrong end (knives with no guard) set look weapon_flip true in items.json.",
     "fist_thumb_over_m": 0.02,
-    "fist_thumb_toward_index_m": 0.06
+    "fist_thumb_toward_index_m": 0.06,
+    "_two_hand_note": "Two-handed items (items.json two_hand) put the left hand on the handle too: two_hand_m (per kind) is how far up the handle, in metres, it sits from the right hand (scripts/two_hand_modifier.gd)."
   },
   "monsters": {
     "folder": "monsters",

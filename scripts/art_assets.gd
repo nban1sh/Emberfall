@@ -1337,6 +1337,21 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				skel.add_child(fist)
 			else:
 				fist.free()
+			# Two-handed weapons (items.json "two_hand"): the left hand comes onto the handle too,
+			# two_hand_m (weapons.kinds) metres up the handle from the right hand, and closes round it.
+			if bool(o.get("two_hand", false)):
+				var lh := _hand_bone(skel, false)
+				var th = load("res://scripts/two_hand_modifier.gd").new()
+				var in_hand: Transform3D = wr.transform * wmi.transform
+				if lh != -1 and th.setup(skel, hb, lh, in_hand, float(wkd.get("two_hand_m", wc.get("two_hand_m", 0.14)))):
+					skel.add_child(th)
+					var lfist = load("res://scripts/fist_modifier.gd").new()
+					if lfist.setup(skel, lh, fc, float(wc.get("fist_thumb_deg", 35))):
+						skel.add_child(lfist)
+					else:
+						lfist.free()
+				else:
+					th.free()
 	elif hb != -1 and proc.has("hand") and not bool(mx.get("own_weapon", false)):
 		var att := BoneAttachment3D.new()
 		att.bone_name = skel.get_bone_name(hb)

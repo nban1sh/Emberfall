@@ -529,6 +529,7 @@ func _player_look() -> Dictionary:
 			"mainhand":
 				var wk := str(ic[0])
 				look["weapon"] = wk if wk in ["axe", "sword", "staff", "bow", "dagger", "mace", "hammer", "spear"] else "sword"
+				look["two_hand"] = bool(d.get("two_hand", false))
 		var lk = d.get("look", {})
 		if lk is Dictionary:
 			# Armour pieces add up across slots: chest, legs, boots, gloves, helmet, cape.
