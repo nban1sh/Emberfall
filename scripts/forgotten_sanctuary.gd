@@ -25,8 +25,6 @@ func build(world_data, world_builder, parent: Node3D) -> void:
 	_make_ritual_circle()
 	_make_standing_stones()
 	_make_crypt_approach()
-	_make_forest_furniture()
-	_make_atmosphere()
 
 
 func _make_materials() -> void:
@@ -58,7 +56,8 @@ func _make_ritual_circle() -> void:
 		var count := 18 if ring == 0 else 24
 		for i in count:
 			var a := float(i) / float(count) * TAU
-			var p := Vector3(c.x + cos(a) * radius, c.y, c.z + sin(a) * radius)
+			var p := Vector3(c.x + cos(a) * radius, 0.0, c.z + sin(a) * radius)
+			p.y = world.ground_y(p.x, p.z)
 			var slab := box(Vector3(1.55 - ring * 0.18, 0.16, 0.75))
 			_solid(_mesh(slab, paving_mat if i % 4 else moss_mat,
 				p + Vector3(0, 0.08 + ring * 0.015, 0),
@@ -68,7 +67,8 @@ func _make_ritual_circle() -> void:
 		var a := float(i) / 12.0 * TAU
 		if i in [2, 8]:
 			continue
-		var p := Vector3(c.x + cos(a) * 2.25, c.y + 0.12, c.z + sin(a) * 2.25)
+		var p := Vector3(c.x + cos(a) * 2.25, 0.0, c.z + sin(a) * 2.25)
+		p.y = world.ground_y(p.x, p.z) + 0.07
 		_solid(_mesh(box(Vector3(1.2, 0.14, 0.72)), paving_mat, p,
 			Vector3(0.03 * (i % 2), a + PI * 0.5, 0)), 0)
 
@@ -79,7 +79,8 @@ func _make_standing_stones() -> void:
 	for i in 5:
 		var a := float(i) / 5.0 * TAU - PI * 0.5
 		var radius := 9.2
-		var p := Vector3(c.x + cos(a) * radius, c.y, c.z + sin(a) * radius)
+		var p := Vector3(c.x + cos(a) * radius, 0.0, c.z + sin(a) * radius)
+		p.y = world.ground_y(p.x, p.z)
 		var height: float = [6.8, 7.6, 5.9, 7.2, 6.4][i]
 		var width: float = [1.55, 1.25, 1.7, 1.35, 1.45][i]
 		var stone := _irregular_monolith(width, height, i)
@@ -120,12 +121,14 @@ func _make_crypt_approach() -> void:
 	var face_y: float = entrance.y
 	for sx in [-1.0, 1.0]:
 		var leg_h := 10.8
+		var leg_x := entrance.x + sx * 4.1
+		var leg_y: float = world.ground_y(leg_x, entrance.z)
 		var leg := box(Vector3(2.2, leg_h, 2.8))
 		_solid(_mesh(leg, stone_mat,
-			Vector3(entrance.x + sx * 4.1, face_y + leg_h * 0.5 - 0.2, entrance.z),
+			Vector3(leg_x, leg_y + leg_h * 0.5 - 0.2, entrance.z),
 			Vector3(0.02 * sx, 0, sx * 0.025)), 0)
 		_mesh_add(root, box(Vector3(2.8, 0.55, 3.2)), paving_mat,
-			Vector3(entrance.x + sx * 4.1, face_y + leg_h + 0.15, entrance.z),
+			Vector3(leg_x, leg_y + leg_h + 0.15, entrance.z),
 			Vector3.ZERO, false)
 	var arch_h := 4.0
 	var lintel := box(Vector3(10.2, arch_h, 2.8))
@@ -140,10 +143,13 @@ func _make_crypt_approach() -> void:
 		Vector3.ZERO, false)
 	for side in [-1.0, 1.0]:
 		var statue := box(Vector3(1.2, 4.2, 1.0))
-		var sp := Vector3(entrance.x + side * 6.2, face_y + 2.1, entrance.z - 0.3)
+		var statue_x := entrance.x + side * 6.2
+		var statue_z := entrance.z - 0.3
+		var statue_y: float = world.ground_y(statue_x, statue_z)
+		var sp := Vector3(statue_x, statue_y + 2.1, statue_z)
 		_solid(_mesh(statue, paving_mat, sp, Vector3(0, 0.12 * side, 0.08 * side)), 0)
 		_mesh_add(root, box(Vector3(2.0, 0.5, 2.0)), stone_mat,
-			Vector3(sp.x, face_y + 0.15, sp.z), Vector3.ZERO, false)
+			Vector3(sp.x, statue_y + 0.25, sp.z), Vector3.ZERO, false)
 	var glow := OmniLight3D.new()
 	glow.name = "CryptTurquoiseGlow"
 	glow.light_color = Color("#42cfc1")
@@ -156,77 +162,11 @@ func _make_crypt_approach() -> void:
 	for i in 8:
 		var t := float(i) / 7.0
 		var p := c.lerp(entrance, t)
-		p.y = lerpf(c.y, entrance.y, t)
+		p.y = world.ground_y(p.x, p.z)
 		var width := lerpf(4.8, 3.8, t)
 		_solid(_mesh(box(Vector3(width, 0.22, 1.1)), paving_mat,
 			p + Vector3(0, 0.11 + i * 0.015, 0),
 			Vector3(0, 0, 0)), 0)
-
-
-func _make_forest_furniture() -> void:
-	var sr: Dictionary = world.d["stone_ring"]
-	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1905
-	var tree_scene_paths := [
-		"res://assets/nature/TwistedTree_1.gltf",
-		"res://assets/nature/TwistedTree_2.gltf",
-		"res://assets/nature/TwistedTree_3.gltf",
-		"res://assets/nature/DeadTree_1.gltf",
-		"res://assets/nature/DeadTree_2.gltf"
-	]
-	for i in 34:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(13.0, 31.0)
-		var p: Vector3 = Vector3(c.x + cos(a) * r, c.y, c.z + sin(a) * r)
-		if p.distance_to(wb.tw(96.0, 10.0)) < 8.0:
-			continue
-		var path: String = tree_scene_paths[i % tree_scene_paths.size()]
-		if ResourceLoader.exists(path):
-			var packed := load(path) as PackedScene
-			var tree := packed.instantiate() as Node3D
-			tree.position = p
-			tree.rotation.y = rng.randf() * TAU
-			tree.scale = Vector3.ONE * rng.randf_range(1.2, 2.0)
-			root.add_child(tree)
-		else:
-			var trunk := _mesh(cylinder(0.42, 0.7, 5.5), moss_mat,
-				p + Vector3(0, 2.75, 0), Vector3.ZERO)
-			root.add_child(trunk)
-
-	for i in 28:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(10.0, 24.0)
-		var p := Vector3(c.x + cos(a) * r, c.y, c.z + sin(a) * r)
-		_mesh_add(root, box(Vector3(rng.randf_range(0.25, 0.8), rng.randf_range(0.18, 0.7), rng.randf_range(0.35, 1.0))),
-			paving_mat, p + Vector3(0, 0.25, 0),
-			Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * TAU, rng.randf_range(-0.15, 0.15)), false)
-
-
-func _make_atmosphere() -> void:
-	var env := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#171d25")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#7c8999")
-	environment.ambient_light_energy = 0.28
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("#66717a")
-	environment.fog_density = 0.006
-	environment.fog_height = 8.0
-	environment.fog_height_density = 0.02
-	env.environment = environment
-	env.name = "ForgottenSanctuaryEnvironment"
-	root.add_child(env)
-
-	var sun := DirectionalLight3D.new()
-	sun.name = "SanctuaryTwilight"
-	sun.light_color = Color("#9daac1")
-	sun.light_energy = 0.7
-	sun.rotation_degrees = Vector3(-35.0, -28.0, 0.0)
-	sun.shadow_enabled = true
-	root.add_child(sun)
 
 
 func box(size: Vector3) -> BoxMesh:
@@ -265,8 +205,9 @@ func _irregular_monolith(width: float, height: float, variant: int) -> ArrayMesh
 		var start := verts.size()
 		verts.append_array([base0, base1, top1, top0])
 		uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-		normals.append_array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
-		indices.append_array(PackedInt32Array([start, start + 1, start + 2, start, start + 2, start + 3]))
+		var normal := Vector3(cos((a0 + a1) * 0.5), 0.0, sin((a0 + a1) * 0.5)).normalized()
+		normals.append_array([normal, normal, normal, normal])
+		indices.append_array(PackedInt32Array([start, start + 2, start + 1, start, start + 3, start + 2]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts

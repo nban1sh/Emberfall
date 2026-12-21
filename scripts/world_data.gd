@@ -361,6 +361,25 @@ func _build_heights() -> void:
 				h += (6 - e) * 1.8
 			cell_h[y * W + x] = h
 
+	# The standing-stone clearing and crypt approach sit on an old, deliberately level terrace.
+	var sanctuary: Dictionary = d["stone_ring"]
+	var sanctuary_x := int(sanctuary["x"])
+	var sanctuary_y := int(sanctuary["y"])
+	var terrace_height: float = cell_h[sanctuary_y * W + sanctuary_x]
+	var terrace_radius := 6.0
+	var transition_radius := 13.0
+	for y in H:
+		for x in W:
+			if gt(x, y) in [WA, SA, BR]:
+				continue
+			var distance := Vector2(x - sanctuary_x, y - sanctuary_y).length()
+			if distance >= transition_radius:
+				continue
+			var fade := clampf((transition_radius - distance) / (transition_radius - terrace_radius), 0.0, 1.0)
+			var weight := fade * fade * (3.0 - 2.0 * fade)
+			var index := y * W + x
+			cell_h[index] = lerpf(cell_h[index], terrace_height, weight)
+
 	# vertex heights = average of the four cells around each corner, then smoothed
 	vh.resize(VW * (H + 1))
 	for j in range(H + 1):
