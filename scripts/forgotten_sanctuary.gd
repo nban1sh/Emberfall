@@ -43,7 +43,7 @@ func _make_materials() -> void:
 
 func _make_marker() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var p := wb.tw(float(sr["x"]), float(sr["y"]) + 11.0)
+	var p: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]) + 11.0)
 	var marker := Marker3D.new()
 	marker.name = "PlayerSpawn_ForgottenSanctuary"
 	marker.position = p
@@ -52,7 +52,7 @@ func _make_marker() -> void:
 
 func _make_ritual_circle() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var c := wb.tw(float(sr["x"]), float(sr["y"]))
+	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	for ring in range(3):
 		var radius := 5.0 + ring * 2.0
 		var count := 18 if ring == 0 else 24
@@ -75,15 +75,15 @@ func _make_ritual_circle() -> void:
 
 func _make_standing_stones() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var c := wb.tw(float(sr["x"]), float(sr["y"]))
+	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	for i in 5:
 		var a := float(i) / 5.0 * TAU - PI * 0.5
 		var radius := 9.2
 		var p := Vector3(c.x + cos(a) * radius, c.y, c.z + sin(a) * radius)
-		var height := [6.8, 7.6, 5.9, 7.2, 6.4][i]
-		var width := [1.55, 1.25, 1.7, 1.35, 1.45][i]
+		var height: float = [6.8, 7.6, 5.9, 7.2, 6.4][i]
+		var width: float = [1.55, 1.25, 1.7, 1.35, 1.45][i]
 		var stone := _irregular_monolith(width, height, i)
-		var lean := [0.05, -0.07, 0.09, -0.04, 0.03][i]
+		var lean: float = [0.05, -0.07, 0.09, -0.04, 0.03][i]
 		var mi := _mesh(stone, stone_mat,
 			p + Vector3(0, height * 0.5 - 0.28, 0),
 			Vector3(lean, a + PI * 0.5, [0.02, -0.04, 0.05, -0.02, 0.08][i]))
@@ -95,7 +95,7 @@ func _make_standing_stones() -> void:
 		glyph.position = p + Vector3(0, height * 0.58, 0)
 		glyph.rotation.y = a + PI
 		root.add_child(glyph)
-		var z := -width * 0.535
+		var z: float = -width * 0.535
 		_mesh_add(glyph, box(Vector3(0.055, 1.35, 0.035)), rune_mat,
 			Vector3(0, 0, z), Vector3(0, 0, 0.18), false)
 		_mesh_add(glyph, box(Vector3(0.38, 0.055, 0.035)), rune_mat,
@@ -113,11 +113,11 @@ func _make_standing_stones() -> void:
 
 func _make_crypt_approach() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var c := wb.tw(float(sr["x"]), float(sr["y"]))
+	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	var crypt_y := 10.0
-	var entrance := wb.tw(96.0, crypt_y)
+	var entrance: Vector3 = wb.tw(96.0, crypt_y)
 	# Keep the crypt face in line with the original accessible doorway.
-	var face_y := entrance.y
+	var face_y: float = entrance.y
 	for sx in [-1.0, 1.0]:
 		var leg_h := 10.8
 		var leg := box(Vector3(2.2, leg_h, 2.8))
@@ -165,7 +165,7 @@ func _make_crypt_approach() -> void:
 
 func _make_forest_furniture() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var c := wb.tw(float(sr["x"]), float(sr["y"]))
+	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1905
 	var tree_scene_paths := [
@@ -178,7 +178,7 @@ func _make_forest_furniture() -> void:
 	for i in 34:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(13.0, 31.0)
-		var p := Vector3(c.x + cos(a) * r, c.y, c.z + sin(a) * r)
+		var p: Vector3 = Vector3(c.x + cos(a) * r, c.y, c.z + sin(a) * r)
 		if p.distance_to(wb.tw(96.0, 10.0)) < 8.0:
 			continue
 		var path: String = tree_scene_paths[i % tree_scene_paths.size()]
