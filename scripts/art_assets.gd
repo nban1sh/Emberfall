@@ -1227,7 +1227,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		for w in mx.get("hide", []):
 			if low.contains(str(w).to_lower()):
 				(mi0 as MeshInstance3D).visible = false
-	# A single-model villager with its own colour sheet (look "_tex"), e.g. Peasant Nolant's four colours.
+	# A single-model character can replace the procedural character with its own colour sheet.
 	if str(o.get("_tex", "")) != "" and ResourceLoader.exists(str(o["_tex"])):
 		var tm := StandardMaterial3D.new()
 		tm.albedo_texture = load(str(o["_tex"]))

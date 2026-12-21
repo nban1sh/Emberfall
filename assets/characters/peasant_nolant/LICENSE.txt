@@ -1,4 +1,0 @@
-Stylized NPC - Peasant Nolant (Free Version)
-Source: sent by Nick on 2026-12-18 as a zip (no licence file inside). Nick says it is under an open licence and cleared it for use in Emberfall.
-Contents: one rigged peasant man with a separate Hat mesh. Blender Rigify-style "metarig" skeleton. 2 clips: metarig|Idle and metarig|Walk. 4 colour textures: blue, brown, green, yellow.
-In game: the keep villagers Wat (carter), Piers (grain merchant), Dunn (groom) and Hob (porter), driven by the shared UAL clips.

@@ -698,9 +698,7 @@
    "y": 77.0,
    "face": 90,
    "look": {
-    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
-    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_brown.png",
-    "_height": 1.74,
+    "cloth": "#7a5a3a",
     "role": "villager",
     "_set": "arms_folded"
    },
@@ -724,14 +722,9 @@
    "y": 76.9,
    "face": 180,
    "look": {
-    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
-    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_blue.png",
-    "_height": 1.74,
+    "cloth": "#4b76a8",
     "role": "villager",
-    "_set": "sit_talk",
-    "_hide": [
-     "hat"
-    ]
+    "_set": "sit_talk"
    },
    "lines": [
     "Prices are up. Blame the boars, they eat more barley than the horses.",
@@ -753,14 +746,9 @@
    "y": 76.3,
    "face": 0,
    "look": {
-    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
-    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_green.png",
-    "_height": 1.74,
+    "cloth": "#5f7d50",
     "role": "villager",
-    "_set": "kneel_fix",
-    "_hide": [
-     "hat"
-    ]
+    "_set": "kneel_fix"
    },
    "lines": [
     "Trough's leaking. Everything in this fort leaks.",
@@ -873,9 +861,7 @@
    "title": "Porter",
    "speed": 1.6,
    "look": {
-    "_path": "res://assets/characters/peasant_nolant/peasant_nolant.fbx",
-    "_tex": "res://assets/characters/peasant_nolant/peasant_nolant_yellow.png",
-    "_height": 1.74,
+    "cloth": "#a88a45",
     "role": "villager",
     "_set": "carry"
    },
