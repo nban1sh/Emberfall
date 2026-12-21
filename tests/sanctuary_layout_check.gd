@@ -14,7 +14,9 @@ func _initialize() -> void:
 	var door: Array = entrance["door_tile"]
 	var outside: Array = entrance["outside_tile"]
 	var passed := true
-	if door != [96, 18] or outside != [96, 20.5]:
+	# JSON gives floats (96.0), so compare the numbers, not the arrays.
+	if not (is_equal_approx(float(door[0]), 96.0) and is_equal_approx(float(door[1]), 18.0) \
+			and is_equal_approx(float(outside[0]), 96.0) and is_equal_approx(float(outside[1]), 20.5)):
 		_fail("The Barrow approach was not shifted to the sanctuary site.")
 		passed = false
 	for y in range(3):
