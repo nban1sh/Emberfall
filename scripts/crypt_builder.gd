@@ -899,9 +899,9 @@ func _brazier_stand(pos: Vector3) -> Node3D:
 	_ring(h, 0.43, 0.035, Vector3(0, 1.18, 0), bronze)
 	for i in 6:
 		var angle := float(i) * TAU / 6.0
-		var support := wb.box(0.055, 0.38, 0.055)
+		var support: BoxMesh = wb.box(0.055, 0.38, 0.055)
 		wb.part(h, support, iron, Vector3(cos(angle) * 0.34, 1.02, sin(angle) * 0.34), Vector3(0, -angle, deg_to_rad(12.0)))
-	var ember := wb.mat("#3a170a", "#ff4a12", 0.72)
+	var ember: StandardMaterial3D = wb.mat("#3a170a", "#ff4a12", 0.72)
 	wb.part(h, wb.cyl(0.34, 0.34, 0.035, 10), ember, Vector3(0, 1.16, 0), Vector3.ZERO, Vector3.ONE, false)
 	return h
 
