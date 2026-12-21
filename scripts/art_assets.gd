@@ -1333,7 +1333,11 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			if wc.has("fist_thumb_over_m"):
 				var gt: Transform3D = gf
 				aim = gt.origin + gt.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + gt.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
-			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim):
+			# Fit the fingers and thumb to the handle (data/art.json weapons fist_tip_gap_m, fist_thumb_tip_m).
+			var tip_gap := float(wc.get("fist_tip_gap_m", 0.0)) / gk
+			var ttm: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
+			var thumb_tip := Vector2(float(ttm[0]), float(ttm[1])) / gk
+			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, gf, tip_gap, thumb_tip):
 				skel.add_child(fist)
 			else:
 				fist.free()
@@ -1348,9 +1352,17 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				var lgrip: Vector3 = (lgf as Transform3D).origin if lgf != null else Vector3.ZERO
 				var rgrip: Vector3 = (gf as Transform3D).origin
 				if lh != -1 and th.setup(skel, hb, lh, wr, wmi.transform, rgrip, lgrip, float(wkd.get("two_hand_m", wc.get("two_hand_m", 0.14)))):
+					# Each hand turns so the handle runs through its fist the way its own grip frame says.
+					if lgf != null:
+						th.set_axes((gf as Transform3D).basis.y.normalized(), (lgf as Transform3D).basis.y.normalized())
 					skel.add_child(th)
 					var lfist = load("res://scripts/fist_modifier.gd").new()
-					if lfist.setup(skel, lh, fc, float(wc.get("fist_thumb_deg", 35))):
+					# The left thumb closes over its fingers the same way as the right.
+					var laim = null
+					if lgf != null and wc.has("fist_thumb_over_m"):
+						var lt: Transform3D = lgf
+						laim = lt.origin + lt.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + lt.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
+					if lfist.setup(skel, lh, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), laim, lgf, tip_gap, thumb_tip):
 						skel.add_child(lfist)
 					else:
 						lfist.free()

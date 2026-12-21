@@ -18,6 +18,9 @@ var left_grip := Vector3.ZERO                 # palm point of the left hand, in 
 var along_m := 0.12                           # reach fallback: metres up the handle from the right hand
 var max_gap_m := 0.45                         # palms further apart than this: use the reach instead
 var lift_m := 0.0                             # the lower hand sits this far up from the grip point
+var right_axis := Vector3.ZERO                # the handle's direction through each fist, in its hand bone's frame
+var left_axis := Vector3.ZERO
+var max_turn_deg := 75.0                      # a hand turns at most this far to line up with the handle
 
 
 func setup(skel: Skeleton3D, right_hand: int, left_hand: int, hold: Node3D, w_local: Transform3D, r_grip: Vector3, l_grip: Vector3, offset_m: float) -> bool:
@@ -36,6 +39,14 @@ func setup(skel: Skeleton3D, right_hand: int, left_hand: int, hold: Node3D, w_lo
 	left_grip = l_grip
 	along_m = offset_m
 	return rhand != -1 and hand != -1 and lower != -1 and upper != -1 and holder != null
+
+
+## The handle's direction through each closed fist (each hand's grip frame +Y). With these set, both
+## hands turn about their palms each frame so the handle runs through each fist as the fist was
+## shaped for, instead of slanting across it.
+func set_axes(r_axis: Vector3, l_axis: Vector3) -> void:
+	right_axis = r_axis
+	left_axis = l_axis
 
 
 func _process_modification() -> void:
@@ -60,12 +71,32 @@ func _process_modification() -> void:
 			# The left hand is on the pommel side: it is the lower hand.
 			lower_p = pl
 			axis = -dn
+		if right_axis != Vector3.ZERO:
+			rh = _turn_hand(sk, rhand, rh, right_axis, pr, axis)
+			_turn_hand(sk, hand, lh, left_axis, pl, axis)
+			w0 = rh * holder_rest * weapon_local
+			up0 = w0.basis.y.normalized()
 		var q := Quaternion(up0, axis)
 		var w := Transform3D(Basis(q) * w0.basis, lower_p + axis * (lift_m / units))
 		holder.transform = rh.affine_inverse() * w * weapon_local.affine_inverse()
 		return
 	holder.transform = holder_rest
 	_reach(sk, rh, units)
+
+
+## Turns a hand about its palm point so its grip direction (hand frame) lines up with the handle.
+func _turn_hand(sk: Skeleton3D, bone: int, pose: Transform3D, local_axis: Vector3, palm: Vector3, axis: Vector3) -> Transform3D:
+	var cur := (pose.basis * local_axis).normalized()
+	var ang := cur.angle_to(axis)
+	if ang < 0.001:
+		return pose
+	var q := Quaternion(cur, axis)
+	if ang > deg_to_rad(max_turn_deg):
+		q = Quaternion(q.get_axis(), deg_to_rad(max_turn_deg))
+	var bq := Basis(q)
+	var np := Transform3D(bq * pose.basis, palm + bq * (pose.origin - palm))
+	sk.set_bone_global_pose(bone, np)
+	return np
 
 
 ## The left arm reaches to a point along_m up the handle from the right hand.

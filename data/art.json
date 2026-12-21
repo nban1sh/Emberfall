@@ -1095,6 +1095,12 @@
     "_head_note": "head_x on a kind turns the head (axe blade) to point -1 or +1 along the hand's X; -1 points the blade away from the elbow so the edge leads. Items whose models hold the wrong end (knives with no guard) set look weapon_flip true in items.json.",
     "fist_thumb_over_m": 0.02,
     "fist_thumb_toward_index_m": 0.06,
+    "fist_tip_gap_m": 0.024,
+    "fist_thumb_tip_m": [
+      0.028,
+      0.0
+    ],
+    "_fist_tip_note": "The fist is fitted to the handle: each finger curls until its tip comes round to the palm side, fist_tip_gap_m out from the handle line, so the ring and pinky close too; the thumb turns and bends until its tip lies across the curled fingers, fist_thumb_tip_m [out from the handle, up toward the index]. Set fist_tip_gap_m to 0 for the old fixed fist_curl_deg.",
     "_two_hand_note": "Two-handed items (items.json two_hand) put the left hand on the handle too: two_hand_m (per kind) is how far up the handle, in metres, it sits from the right hand (scripts/two_hand_modifier.gd)."
   },
   "monsters": {
