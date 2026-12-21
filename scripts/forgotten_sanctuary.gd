@@ -130,7 +130,8 @@ func _add_model_collisions(model: Node3D) -> void:
 
 
 func _needs_collision(object_name: String) -> bool:
-	var lowered := object_name.to_lower()
+	# "Mossy" columns are solid stone; only the loose moss pieces are walked through.
+	var lowered := object_name.to_lower().replace("mossy", "")
 	if lowered.contains("flagstone") or lowered.contains("foundation") \
 			or lowered.contains("moss") or lowered.contains("lantern") \
 			or lowered.contains("darkness"):
@@ -138,7 +139,7 @@ func _needs_collision(object_name: String) -> bool:
 	if lowered.begins_with("mr_"):
 		return true
 	for token in ["temple", "wall", "column", "gate", "stair", "crypt", "arch",
-			"canopy", "masonry", "pillar", "altar", "pier", "beam"]:
+			"canopy", "masonry", "pillar", "altar", "pier", "beam", "chapel", "boundary"]:
 		if lowered.contains(token):
 			return true
 	return false
