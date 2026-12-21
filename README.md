@@ -127,9 +127,9 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 ## Forgotten Sanctuary
 - The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
   `scripts/forgotten_sanctuary.gd`.
-- It is attached to the main world automatically and contains exactly five monumental
-  standing stones, a concentric ritual platform, the crypt approach and a deterministic
-  forest framing.
+- It is attached to the main world automatically and contains five monumental standing
+  stones, a broad flagstone court, several ruined temple buildings and a roofed stairwell
+  behind a wrought-iron gate at the crypt entrance.
 - The reusable scene uses existing stone textures when available and falls back to
   procedural materials. Its player marker is named `PlayerSpawn_ForgottenSanctuary`.
 - To use the environment in another scene, instantiate
