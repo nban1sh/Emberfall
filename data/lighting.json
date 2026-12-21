@@ -1,5 +1,11 @@
 {
   "_note": "Lighting for update 11 (build thread, Dec 19). Colours are sRGB. day_night.gd reads day/dusk/night, fog and grade; main.gd reads torch; crypt.gd can read crypt_moods through main.crypt_mood(level).",
+  "sky": {
+    "_note": "Set mode to panorama to try the Bellapais HDRI; procedural restores the animated sky.",
+    "mode": "procedural",
+    "panorama_path": "res://assets/environment/bellapais_abbey_ruins_4k.exr",
+    "energy_multiplier": 1.0
+  },
   "day": {
     "sun_color": "#ffe0b4",
     "sun_energy": 1.7,

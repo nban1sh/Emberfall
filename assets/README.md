@@ -13,6 +13,7 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | textures/ground, path, rock, wall | Poly Haven ground, path, rock, castle wall | terrain, roads, cliffs, Thornwatch walls |
 | textures/crypt_wall | Poly Haven stone_brick_wall_001 (colour + roughness) | Barrow crypt walls |
 | textures/crypt_floor | Poly Haven stone_tiles_02 (colour) | Barrow crypt floors |
+| environment/ | Bellapais Abbey Ruins 4K HDRI (Poly Haven, CC0; Dimitrios Savva and Jarod Guest) | optional global panorama sky, selected in data/lighting.json |
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |
 | dungeon/props/ | Quaternius Fantasy Props MegaKit, 12 pieces (.obj) + 5 textures | crypt decoration: wall torches, wall lanterns, vases, pots, rubble, weapon racks, shelves, a table with a scroll and potion |
 | audio/combat | swing, hit and death sounds | fighting |

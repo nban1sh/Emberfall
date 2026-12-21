@@ -73,6 +73,23 @@ func setup(parent: Node3D) -> void:
 	sky.sky_material = sky_mat
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
+	var sky_cfg: Dictionary = cfg.get("sky", {})
+	var sky_mode := str(sky_cfg.get("mode", "procedural"))
+	if sky_mode == "panorama":
+		var panorama_path := str(sky_cfg.get("panorama_path", ""))
+		var panorama: Texture2D
+		if not panorama_path.is_empty():
+			panorama = load(panorama_path) as Texture2D
+		if panorama == null:
+			push_error("Could not load sky panorama texture: '%s'." % panorama_path)
+		else:
+			var panorama_mat := PanoramaSkyMaterial.new()
+			panorama_mat.panorama = panorama
+			panorama_mat.energy_multiplier = float(sky_cfg.get("energy_multiplier", 1.0))
+			sky.sky_material = panorama_mat
+			sky_mat = null
+	elif sky_mode != "procedural":
+		push_error("Unknown sky mode '%s'; using the procedural sky." % sky_mode)
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -159,8 +176,9 @@ func update(t: float, dt: float, force: bool) -> void:
 	_acc += dt
 	if force or _acc > 0.5:
 		_acc = 0.0
-		sky_mat.set_shader_parameter("top_color", top)
-		sky_mat.set_shader_parameter("horizon_color", hor)
-		sky_mat.set_shader_parameter("ground_color", hor.darkened(0.55))
-		sky_mat.set_shader_parameter("star_strength", clampf(night * 1.4 - 0.3, 0.0, 1.0))
-		sky_mat.set_shader_parameter("disc_color", Color(1.0, 0.9, 0.7) if e > -0.04 else Color(0.85, 0.9, 1.0))
+		if sky_mat != null:
+			sky_mat.set_shader_parameter("top_color", top)
+			sky_mat.set_shader_parameter("horizon_color", hor)
+			sky_mat.set_shader_parameter("ground_color", hor.darkened(0.55))
+			sky_mat.set_shader_parameter("star_strength", clampf(night * 1.4 - 0.3, 0.0, 1.0))
+			sky_mat.set_shader_parameter("disc_color", Color(1.0, 0.9, 0.7) if e > -0.04 else Color(0.85, 0.9, 1.0))
