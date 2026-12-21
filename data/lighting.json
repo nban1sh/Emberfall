@@ -55,33 +55,34 @@
         4,
         6
       ],
-      "lamp_color": "#ff9a4a",
-      "ambient": "#40423e",
-      "ambient_energy": 0.38,
-      "fog_density": 0.06,
-      "fog_color": "#0a0907"
+      "lamp_color": "#ffb070",
+      "ambient": "#506a64",
+      "ambient_energy": 0.8,
+      "fog_density": 0.042,
+      "fog_color": "#030605"
     },
     "deep": {
       "floors": [
         7,
         9
       ],
-      "lamp_color": "#9ad0ff",
-      "ambient": "#2f4a52",
-      "ambient_energy": 0.34,
-      "fog_density": 0.07,
-      "fog_color": "#05090b"
+      "lamp_color": "#ffd2a0",
+      "ambient": "#56606e",
+      "ambient_energy": 0.85,
+      "fog_density": 0.035,
+      "fog_color": "#040507"
     },
     "vault": {
       "floors": [
         10,
         12
       ],
-      "lamp_color": "#ff6a2a",
-      "ambient": "#5a2a1c",
-      "ambient_energy": 0.42,
-      "fog_density": 0.055,
-      "fog_color": "#120503"
-    }
+      "lamp_color": "#ffb070",
+      "ambient": "#7a4432",
+      "ambient_energy": 1.0,
+      "fog_density": 0.03,
+      "fog_color": "#1a0603"
+    },
+    "_deep_note": "gaol, deep and vault values tuned by the deep-crypt thread against pictures of the new floors (Dec 20)."
   }
 }

@@ -1,0 +1,960 @@
+## Models for the deep crypt levels (4 to 12): cell bars, cages, racks, cistern water, cave rock,
+## mushrooms, goblin camps, webs, mine timbers, the vault's obelisks, lava and ember light, plus the
+## waystones, story pieces and stair seals on every level. Owned by the deep-crypt thread (Dec 19).
+## crypt_builder.gd calls build_level(n) while it builds level n, with wb.root set to that level's node.
+extends RefCounted
+
+var cb                      # crypt_builder.gd
+var _m := {}                # cached materials
+var _rocks: Array = []      # meshes from assets/nature-extra/rocks-made
+var _web_tex: ImageTexture
+var _crack_tex: ImageTexture
+var _lava_mat: ShaderMaterial
+var rng := RandomNumberGenerator.new()
+
+const ROCKS := "res://assets/nature-extra/rocks-made/rocks_grey.glb"
+
+
+func _wb():
+	return cb.wb
+
+
+func _wd():
+	return cb.wd
+
+
+func _root() -> Node3D:
+	return cb.wb.root
+
+
+func build_level(n: int) -> void:
+	rng.seed = 5150 + n * 17
+	var wd = _wd()
+	for p0 in wd.cr.get("props", []):
+		var p: Dictionary = p0
+		if int(p.get("level", 0)) != n:
+			continue
+		var at: Array = p["at"]
+		var pos: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		_prop(str(p["kind"]), pos, deg_to_rad(float(p.get("rot", 0.0))), float(p.get("scale", 1.0)), p)
+	for w0 in wd.cr.get("water", []):
+		if int(w0.get("level", 0)) == n:
+			_water(w0["rect"])
+	var lava: Array = []
+	for t in wd.cr.get("lava", []):
+		if wd.crypt_level(float(t[0])) == n:
+			lava.append(t)
+	if not lava.is_empty():
+		_lava(lava)
+	for w in cb.waystones:
+		if int(w["level"]) == n:
+			w["node"] = _waystone(w["pos"])
+	for l in cb.lore:
+		if int(l["level"]) == n:
+			l["node"] = _lore_mark(l["pos"], str(l["kind"]))
+
+
+# ---------------- materials ----------------
+func _mat(key: String) -> Material:
+	if _m.has(key):
+		return _m[key]
+	var wb = _wb()
+	var m: Material
+	match key:
+		"iron":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#2b2723")
+			s.metallic = 0.55
+			s.roughness = 0.55
+			m = s
+		"rust":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#4a3426")
+			s.metallic = 0.35
+			s.roughness = 0.8
+			m = s
+		"wood":
+			m = wb.mat("#4a3524", "", 0.85)
+		"darkwood":
+			m = wb.mat("#2e2218", "", 0.9)
+		"hide":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#6e5238")
+			s.roughness = 0.95
+			s.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m = s
+		"rag":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#5a2a20")
+			s.roughness = 1.0
+			s.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m = s
+		"bone":
+			m = wb.mat("#b4a98f", "", 0.8)
+		"rope":
+			m = wb.mat("#7a6648", "", 1.0)
+		"rock":
+			m = cb.theme_mat("stone2", Color(0.52, 0.49, 0.46), 2.5)
+		"rock_dark":
+			m = cb.theme_mat("stone2", Color(0.34, 0.32, 0.3), 2.5)
+		"brick":
+			m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
+		"blackstone":
+			m = cb.theme_mat("stone4", Color(0.13, 0.11, 0.11), 2.0)
+		"cap":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#1a5a54")
+			s.emission_enabled = true
+			s.emission = Color("#18b8a4")
+			s.emission_energy_multiplier = 0.9
+			s.roughness = 0.6
+			m = s
+		"stem":
+			m = wb.mat("#c8c0a8", "", 0.8)
+		"egg":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#d8d2bc")
+			s.roughness = 0.35
+			s.subsurf_scatter_enabled = false
+			m = s
+		"ember":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#2a0c04")
+			s.emission_enabled = true
+			s.emission = Color("#ff5a14")
+			s.emission_energy_multiplier = 3.0
+			m = s
+		"ember_core":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color("#ff7a2a")
+			s.emission_enabled = true
+			s.emission = Color("#ff3a0a")
+			s.emission_energy_multiplier = 5.0
+			s.roughness = 0.2
+			m = s
+		"rune":
+			var s := StandardMaterial3D.new()
+			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			s.albedo_color = Color("#ff7a2a")
+			m = s
+		"rune_blue":
+			var s := StandardMaterial3D.new()
+			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			s.albedo_color = Color("#7fb4ff")
+			m = s
+		"rune_gold":
+			var s := StandardMaterial3D.new()
+			s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			s.albedo_color = Color("#ffd690")
+			m = s
+		"water":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color(0.04, 0.08, 0.06, 0.9)
+			s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			s.roughness = 0.04
+			s.metallic_specular = 0.7
+			m = s
+		_:
+			m = wb.mat("#808080")
+	_m[key] = m
+	return m
+
+
+func _part(parent: Node3D, mesh: Mesh, mk: String, pos: Vector3, rot := Vector3.ZERO, shadow := true) -> MeshInstance3D:
+	return _wb().part(parent, mesh, _mat(mk), pos, rot, Vector3.ONE, shadow)
+
+
+func _holder(pos: Vector3, ry: float, sc := 1.0) -> Node3D:
+	var h := Node3D.new()
+	h.position = pos
+	h.rotation.y = ry
+	h.scale = Vector3.ONE * sc
+	_root().add_child(h)
+	return h
+
+
+func _light(parent: Node3D, pos: Vector3, col: String, rng_m: float, energy: float, flicker := true) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = Color(col)
+	l.omni_range = rng_m
+	l.light_energy = energy
+	l.omni_attenuation = 1.3
+	l.position = pos
+	parent.add_child(l)
+	if flicker:
+		# main.gd flickers every crypt light round its "base_energy" (update 11 lighting)
+		l.set_meta("base_energy", energy)
+		_wb().crypt_lights.append(l)
+	return l
+
+
+func _flame(parent: Node3D, pos: Vector3, sz := 1.0) -> Node3D:
+	var f := Node3D.new()
+	f.position = pos
+	parent.add_child(f)
+	for k in 2:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = (Vector2(0.75, 1.0) if k == 0 else Vector2(0.38, 0.6)) * sz
+		qm.center_offset = Vector3(0, qm.size.y * 0.42, 0)
+		q.mesh = qm
+		q.material_override = cb._flame_mat(k == 1)
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.add_child(q)
+	_wb().flames.append(f)
+	return f
+
+
+# ---------------- one prop ----------------
+func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> void:
+	var wb = _wb()
+	var C: float = cb.C
+	match kind:
+		"bars", "bars_broken":
+			_bars(pos, ry, float(d.get("w", 2)) * C, kind == "bars_broken")
+		"cage":
+			_cage(pos, ry, bool(d.get("hang", false)))
+		"rack":
+			_rack(pos, ry)
+		"brazier":
+			cb._brazier(pos)
+		"ember_bowl":
+			_ember_bowl(pos)
+		"stalagmite":
+			_stalagmite(pos, ry, sc, false)
+		"stalactite":
+			_stalagmite(pos, ry, sc, true)
+		"rock":
+			_rock(pos, ry, sc)
+		"mushrooms":
+			_mushrooms(pos, ry, sc)
+		"glow":
+			var h := _holder(pos, 0.0)
+			_light(h, Vector3(0, 1.2, 0), str(d.get("color", "#4fd8c8")), 10.0, 1.1, false)
+		"tent":
+			_tent(pos, ry)
+		"campfire":
+			_campfire(pos)
+		"crate", "barrel":
+			if wb._prop(kind, 0.8 if kind == "crate" else 0.95, pos, ry) == null:
+				_part(_holder(pos, ry), wb.box(0.8, 0.8, 0.8), "wood", Vector3(0, 0.4, 0))
+		"sack_pile":
+			var h := _holder(pos, ry)
+			for k in 3:
+				var s := SphereMesh.new()
+				s.radius = 0.32
+				s.height = 0.5
+				_part(h, s, "hide", Vector3((k - 1) * 0.42, 0.24, rng.randf_range(-0.15, 0.15)))
+		"web":
+			_web(pos, ry)
+		"egg_sac":
+			_eggs(pos, ry)
+		"timber":
+			_timber(pos, ry)
+		"pick_pile":
+			_picks(pos)
+		"broken_wall":
+			_broken_wall(pos)
+		"totem":
+			_totem(pos, ry)
+		"ember_altar":
+			_ember_altar(pos)
+		"obelisk":
+			_obelisk(pos, sc)
+		"altar":
+			_altar(pos)
+		"ember_crack":
+			_crack(pos, ry)
+		"ember_heart":
+			_ember_heart(pos)
+		"chain_pit":
+			_chain_pit(pos)
+
+
+# ---------------- the gaol ----------------
+## Iron bars filling a cell's front, with a stone header above them up to the ceiling.
+func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry)
+	var bh := 3.2
+	var n := int(width / 0.17)
+	for i in n + 1:
+		var x := -width * 0.5 + i * width / n
+		if broken and absf(x) < width * 0.28:
+			continue
+		_part(h, wb.cyl(0.028, 0.028, bh, 6), "iron", Vector3(x, bh * 0.5, 0), Vector3.ZERO, false)
+	for yy in [0.12, 1.15, bh - 0.05]:
+		_part(h, wb.box(width, 0.07, 0.07), "iron", Vector3(0, yy, 0), Vector3.ZERO, false)
+	_part(h, wb.box(width + 0.2, cb.ch - bh + 0.3, 0.55), "brick", Vector3(0, bh + (cb.ch - bh) * 0.5, 0))
+	if broken:
+		# the door torn half off its hinges, hanging open into the corridor
+		var door := Node3D.new()
+		door.position = Vector3(-width * 0.28, 0, 0)
+		door.rotation.y = deg_to_rad(-70.0 if rng.randf() < 0.5 else -110.0)
+		h.add_child(door)
+		var dw := width * 0.56
+		for i in 5:
+			_part(door, wb.cyl(0.026, 0.026, 2.5, 6), "rust", Vector3(dw * (0.1 + i * 0.2), 1.35, 0), Vector3.ZERO, false)
+		for yy in [0.2, 1.3, 2.55]:
+			_part(door, wb.box(dw, 0.06, 0.06), "rust", Vector3(dw * 0.5, yy, 0), Vector3.ZERO, false)
+		door.rotation.z = deg_to_rad(4.0)
+
+
+## A round iron cage, standing or hung from a chain, with bones inside.
+func _cage(pos: Vector3, ry: float, hang: bool) -> void:
+	var wb = _wb()
+	var base_y := 2.0 if hang else 0.0
+	var h := _holder(pos + Vector3(0, base_y, 0), ry)
+	var r := 0.55
+	var ht := 1.7
+	for i in 10:
+		var a := i / 10.0 * TAU
+		_part(h, wb.cyl(0.022, 0.022, ht, 5), "iron", Vector3(cos(a) * r, ht * 0.5, sin(a) * r), Vector3.ZERO, false)
+	for yy in [0.03, ht]:
+		var t := TorusMesh.new()
+		t.inner_radius = r - 0.03
+		t.outer_radius = r + 0.03
+		t.rings = 16
+		t.ring_segments = 6
+		_part(h, t, "iron", Vector3(0, yy, 0), Vector3.ZERO, false)
+	_part(h, wb.cyl(0.0, r + 0.05, 0.35, 10), "iron", Vector3(0, ht + 0.17, 0))
+	# a curled-up skeleton
+	var bone: Mesh = cb._bone_mesh()
+	for k in 5:
+		var mi := MeshInstance3D.new()
+		mi.mesh = bone
+		mi.material_override = _mat("bone")
+		mi.scale = Vector3.ONE * rng.randf_range(0.3, 0.45)
+		mi.position = Vector3(rng.randf_range(-0.25, 0.25), 0.1 + k * 0.03, rng.randf_range(-0.25, 0.25))
+		mi.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)
+		h.add_child(mi)
+	var sk := SphereMesh.new()
+	sk.radius = 0.11
+	sk.height = 0.2
+	_part(h, sk, "bone", Vector3(0.1, 0.16, 0.05))
+	if hang:
+		var top: float = cb.ch - base_y
+		_part(h, wb.cyl(0.02, 0.02, top - ht, 5), "iron", Vector3(0, ht + (top - ht) * 0.5, 0), Vector3.ZERO, false)
+
+
+## A stretching rack: a heavy table with rollers at both ends and rope.
+func _rack(pos: Vector3, ry: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry)
+	for sx in [-0.95, 0.95]:
+		for sz in [-0.4, 0.4]:
+			_part(h, wb.box(0.14, 0.85, 0.14), "darkwood", Vector3(sx, 0.42, sz))
+		_part(h, wb.cyl(0.09, 0.09, 1.0, 10), "darkwood", Vector3(sx, 0.92, 0), Vector3(PI * 0.5, 0, 0))
+	_part(h, wb.box(2.1, 0.12, 0.95), "wood", Vector3(0, 0.82, 0))
+	for sz in [-0.2, 0.2]:
+		_part(h, wb.cyl(0.015, 0.015, 1.7, 4), "rope", Vector3(0, 0.95, sz), Vector3(0, 0, PI * 0.5), false)
+	var dm: Node3D = wb._prop("bones", 0.3, pos + Vector3(0, 0.88, 0), ry)
+
+
+## The Chain Pit's middle: a round iron grate over a red-lit drop, chains hanging from the dark above.
+func _chain_pit(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	var t := TorusMesh.new()
+	t.inner_radius = 2.3
+	t.outer_radius = 2.8
+	t.rings = 24
+	_part(h, t, "brick", Vector3(0, 0.12, 0))
+	var hole := CylinderMesh.new()
+	hole.top_radius = 2.35
+	hole.bottom_radius = 2.35
+	hole.height = 0.04
+	hole.radial_segments = 24
+	var hm := StandardMaterial3D.new()
+	hm.albedo_color = Color("#120302")
+	hm.emission_enabled = true
+	hm.emission = Color("#5a0e04")
+	hm.emission_energy_multiplier = 1.2
+	wb.part(h, hole, hm, Vector3(0, 0.02, 0), Vector3.ZERO, Vector3.ONE, false)
+	for i in 9:
+		_part(h, wb.box(4.6, 0.08, 0.1), "iron", Vector3(0, 0.08, -2.0 + i * 0.5), Vector3.ZERO, false)
+	for i in 9:
+		_part(h, wb.box(0.1, 0.08, 4.6), "iron", Vector3(-2.0 + i * 0.5, 0.09, 0), Vector3.ZERO, false)
+	for k in 6:
+		var a := k / 6.0 * TAU
+		var len := rng.randf_range(2.5, 4.0)
+		var cp := Vector3(cos(a) * 3.2, cb.ch - len * 0.5, sin(a) * 3.2)
+		_part(h, wb.cyl(0.035, 0.035, len, 5), "iron", cp, Vector3.ZERO, false)
+		var hook := TorusMesh.new()
+		hook.inner_radius = 0.08
+		hook.outer_radius = 0.13
+		_part(h, hook, "iron", cp - Vector3(0, len * 0.5 + 0.1, 0), Vector3(PI * 0.5, 0, 0), false)
+	_light(h, Vector3(0, 0.6, 0), "#ff3a14", 9.0, 1.8, false)
+
+
+func _water(rect: Array) -> void:
+	var wb = _wb()
+	var wd = _wd()
+	var a: Vector3 = wd.ct(float(rect[0]) - 0.5, float(rect[1]) - 0.5)
+	var b: Vector3 = wd.ct(float(rect[0]) + float(rect[2]) - 0.5, float(rect[1]) + float(rect[3]) - 0.5)
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(b.x - a.x, b.z - a.z)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = _mat("water")
+	mi.position = Vector3((a.x + b.x) * 0.5, cb.y0 + 0.14, (a.z + b.z) * 0.5)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root().add_child(mi)
+	# a cold green glow off the water
+	var h := _holder(mi.position, 0.0)
+	_light(h, Vector3(0, 1.0, 0), "#5aa890", 12.0, 0.6, false)
+
+
+# ---------------- the caves ----------------
+func _stalagmite(pos: Vector3, ry: float, sc: float, hanging: bool) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry, sc)
+	var n := 1 + rng.randi_range(0, 2)
+	for k in n:
+		var hh := rng.randf_range(1.0, 2.6) * (1.0 if k == 0 else 0.55)
+		var r := rng.randf_range(0.22, 0.42) * (1.0 if k == 0 else 0.7)
+		var off := Vector3(rng.randf_range(-0.35, 0.35), 0, rng.randf_range(-0.35, 0.35)) if k > 0 else Vector3.ZERO
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.02 if not hanging else r
+		cm.bottom_radius = r if not hanging else 0.02
+		cm.height = hh
+		cm.radial_segments = 7
+		cm.rings = 3
+		var y: float = hh * 0.5 if not hanging else cb.ch / sc - hh * 0.5
+		var mi := _part(h, cm, "rock", off + Vector3(0, y, 0), Vector3(rng.randf_range(-0.08, 0.08), 0, rng.randf_range(-0.08, 0.08)))
+	if not hanging:
+		var base := SphereMesh.new()
+		base.radius = 0.55
+		base.height = 0.5
+		_part(h, base, "rock", Vector3(0, 0.05, 0))
+
+
+func _rock_meshes() -> void:
+	if not _rocks.is_empty() or not ResourceLoader.exists(ROCKS):
+		return
+	var ps: PackedScene = load(ROCKS)
+	if ps == null:
+		return
+	var sc: Node = ps.instantiate()
+	for n in sc.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if mi.name.begins_with("cliff"):
+			continue
+		_rocks.append({"mesh": mi.mesh, "name": String(mi.name)})
+	sc.free()
+
+
+func _rock(pos: Vector3, ry: float, sc: float) -> void:
+	_rock_meshes()
+	if _rocks.is_empty():
+		var s := SphereMesh.new()
+		s.radius = 0.6 * sc
+		s.height = 0.9 * sc
+		_part(_holder(pos, ry), s, "rock", Vector3(0, 0.3 * sc, 0))
+		return
+	var r: Dictionary = _rocks[rng.randi() % _rocks.size()]
+	var mi := MeshInstance3D.new()
+	mi.mesh = r["mesh"]
+	var aabb: AABB = mi.mesh.get_aabb()
+	var fit := 1.4 / maxf(maxf(aabb.size.x, aabb.size.z), 0.1)   # about one tile across at scale 1
+	mi.scale = Vector3.ONE * fit * sc
+	mi.position = pos
+	mi.rotation.y = ry
+	_root().add_child(mi)
+
+
+func _mushrooms(pos: Vector3, ry: float, sc: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry, sc)
+	for k in rng.randi_range(3, 6):
+		var hh := rng.randf_range(0.15, 0.55)
+		var off := Vector3(rng.randf_range(-0.35, 0.35), 0, rng.randf_range(-0.35, 0.35))
+		_part(h, wb.cyl(0.025, 0.04, hh, 6), "stem", off + Vector3(0, hh * 0.5, 0), Vector3.ZERO, false)
+		var cap := SphereMesh.new()
+		cap.radius = rng.randf_range(0.08, 0.2)
+		cap.height = cap.radius * 0.9
+		cap.is_hemisphere = true
+		_part(h, cap, "cap", off + Vector3(0, hh, 0), Vector3.ZERO, false)
+
+
+## A goblin hide tent: a stitched A-frame of hides over poles, a dark doorway, a skull on a stake.
+func _tent(pos: Vector3, ry: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry)
+	if not _m.has("tenthide"):
+		var c: StandardMaterial3D = wb.tex_mat("#5e4a34", 9.0, 0.6, 0.6)
+		c.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_m["tenthide"] = c
+		var c2: StandardMaterial3D = wb.tex_mat("#43362a", 9.0, 0.6, 0.65)
+		c2.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_m["tenthide2"] = c2
+	var pm := PrismMesh.new()
+	pm.size = Vector3(2.6, 1.9, 2.8)
+	wb.part(h, pm, _m["tenthide"], Vector3(0, 0.95, 0))
+	_part(h, wb.cyl(0.05, 0.05, 3.3, 6), "darkwood", Vector3(0, 1.92, 0), Vector3(PI / 2.0, 0, 0))
+	for sz in [-1.0, 1.0]:
+		_part(h, wb.cyl(0.05, 0.05, 2.0, 6), "darkwood", Vector3(0, 1.0, sz * 1.45))
+	wb.part(h, wb.box(0.02, 0.6, 0.7), _m["tenthide2"], Vector3(0.72, 0.85, -0.5), Vector3(0, 0, -0.6))
+	wb.part(h, wb.box(0.02, 0.5, 0.5), _m["tenthide2"], Vector3(-0.85, 0.65, 0.6), Vector3(0, 0, 0.6))
+	var dm := PrismMesh.new()
+	dm.size = Vector3(1.0, 1.2, 0.02)
+	wb.part(h, dm, wb.mat("#120e0a"), Vector3(0, 0.6, 1.41))
+	_part(h, wb.cyl(0.03, 0.03, 1.3, 5), "darkwood", Vector3(1.7, 0.65, 1.4))
+	var sk := SphereMesh.new()
+	sk.radius = 0.12
+	sk.height = 0.22
+	_part(h, sk, "bone", Vector3(1.7, 1.35, 1.4))
+
+
+func _campfire(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, rng.randf() * TAU)
+	for k in 8:
+		var a := k / 8.0 * TAU
+		var s := SphereMesh.new()
+		s.radius = 0.16
+		s.height = 0.22
+		_part(h, s, "rock_dark", Vector3(cos(a) * 0.55, 0.06, sin(a) * 0.55))
+	for k in 4:
+		_part(h, wb.cyl(0.06, 0.07, 0.9, 6), "darkwood", Vector3(0, 0.12, 0), Vector3(PI * 0.5 - 0.35, k * PI * 0.5, 0))
+	var e := SphereMesh.new()
+	e.radius = 0.3
+	e.height = 0.12
+	_part(h, e, "ember", Vector3(0, 0.05, 0), Vector3.ZERO, false)
+	_flame(h, Vector3(0, 0.15, 0), 1.3)
+	_light(h, Vector3(0, 1.3, 0), "#ff8a3a", 11.0, 2.2)
+
+
+func _web_texture() -> ImageTexture:
+	if _web_tex != null:
+		return _web_tex
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0))
+	var c := Vector2(n * 0.5, n * 0.5)
+	var spokes := 14
+	for i in spokes:
+		var a := i / float(spokes) * TAU + sin(i * 2.3) * 0.08
+		for t in range(0, int(n * 0.5)):
+			var p := c + Vector2(cos(a), sin(a)) * t
+			if p.x >= 0 and p.y >= 0 and p.x < n and p.y < n:
+				img.set_pixelv(Vector2i(p), Color(1, 1, 1, 0.75))
+	for ring in range(10, int(n * 0.5), 9):
+		for k in 720:
+			var a := k / 720.0 * TAU
+			var r := ring + sin(a * spokes) * 2.5
+			var p := c + Vector2(cos(a), sin(a)) * r
+			if p.x >= 0 and p.y >= 0 and p.x < n and p.y < n:
+				img.set_pixelv(Vector2i(p), Color(1, 1, 1, 0.55))
+	img.generate_mipmaps()
+	_web_tex = ImageTexture.create_from_image(img)
+	return _web_tex
+
+
+func _web(pos: Vector3, ry: float) -> void:
+	var m := StandardMaterial3D.new()
+	if _m.has("web"):
+		m = _m["web"]
+	else:
+		m.albedo_texture = _web_texture()
+		m.albedo_color = Color(0.85, 0.85, 0.82, 0.7)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_m["web"] = m
+	var q := QuadMesh.new()
+	q.size = Vector2(2.6, 2.6)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = pos + Vector3(0, rng.randf_range(1.6, 3.4), 0)
+	mi.rotation = Vector3(rng.randf_range(-0.5, 0.5), ry, rng.randf_range(-0.3, 0.3))
+	_root().add_child(mi)
+
+
+func _eggs(pos: Vector3, ry: float) -> void:
+	var h := _holder(pos, ry)
+	for k in rng.randi_range(4, 8):
+		var s := SphereMesh.new()
+		s.radius = rng.randf_range(0.12, 0.22)
+		s.height = s.radius * 2.3
+		_part(h, s, "egg", Vector3(rng.randf_range(-0.4, 0.4), s.radius, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-0.4, 0.4), 0, 0))
+	_web(pos + Vector3(0, -1.4, 0), ry)
+
+
+## Mine timbers: two posts and a beam across the tunnel.
+func _timber(pos: Vector3, ry: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry + PI * 0.5)
+	var half: float = cb.C * 0.95
+	for sx in [-1.0, 1.0]:
+		_part(h, wb.box(0.24, 3.4, 0.24), "darkwood", Vector3(sx * half, 1.7, 0))
+	_part(h, wb.box(half * 2.0 + 0.5, 0.28, 0.3), "darkwood", Vector3(0, 3.45, 0))
+	_part(h, wb.box(0.12, 1.0, 0.12), "darkwood", Vector3(-half + 0.35, 2.95, 0), Vector3(0, 0, -0.8))
+	if rng.randf() < 0.5:
+		_part(h, wb.box(0.12, 1.0, 0.12), "darkwood", Vector3(half - 0.35, 2.95, 0), Vector3(0, 0, 0.8))
+
+
+func _picks(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, rng.randf() * TAU)
+	for k in 3:
+		var hn := Node3D.new()
+		hn.position = Vector3((k - 1) * 0.3, 0.05, 0)
+		hn.rotation = Vector3(PI * 0.5, rng.randf() * TAU, 0)
+		h.add_child(hn)
+		_part(hn, wb.cyl(0.025, 0.025, 1.0, 5), "wood", Vector3.ZERO)
+		_part(hn, wb.box(0.55, 0.06, 0.06), "iron", Vector3(0, 0.48, 0), Vector3(0, 0, 0.15))
+	wb._prop("crate", 0.7, pos + Vector3(0.9, 0, 0.3), 0.4)
+
+
+## Fallen masonry where the gaol's lowest wall broke into the caves.
+func _broken_wall(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, rng.randf() * TAU)
+	for k in 9:
+		var b: Mesh = wb.box(rng.randf_range(0.4, 0.8), rng.randf_range(0.25, 0.4), rng.randf_range(0.3, 0.5))
+		_part(h, b, "brick", Vector3(rng.randf_range(-1.0, 1.0), 0.15 + (k % 3) * 0.22, rng.randf_range(-0.8, 0.8)),
+			Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
+	_part(h, wb.box(1.6, 1.4, 0.45), "brick", Vector3(0.2, 0.7, -0.9), Vector3(0.0, 0.2, 0.12))
+
+
+func _totem(pos: Vector3, ry: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, ry)
+	_part(h, wb.cyl(0.06, 0.08, 2.4, 6), "darkwood", Vector3(0, 1.2, 0))
+	_part(h, wb.box(0.9, 0.07, 0.07), "darkwood", Vector3(0, 1.9, 0))
+	var sk := SphereMesh.new()
+	sk.radius = 0.14
+	sk.height = 0.26
+	_part(h, sk, "bone", Vector3(0, 2.5, 0))
+	for sx in [-0.42, 0.42]:
+		var q := QuadMesh.new()
+		q.size = Vector2(0.16, 0.6)
+		_part(h, q, "rag", Vector3(sx, 1.58, 0.02), Vector3.ZERO, false)
+	var e := SphereMesh.new()
+	e.radius = 0.05
+	e.height = 0.1
+	for sx in [-0.05, 0.05]:
+		_part(h, e, "ember_core", Vector3(sx, 2.52, 0.12), Vector3.ZERO, false)
+
+
+func _ember_altar(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	_part(h, wb.box(2.4, 0.9, 1.4), "rock_dark", Vector3(0, 0.45, 0))
+	_part(h, wb.box(2.6, 0.12, 1.6), "rock_dark", Vector3(0, 0.95, 0))
+	# the shard in its cradle of bones
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = 0.22
+	cm.height = 0.9
+	cm.radial_segments = 5
+	var shard := _part(h, cm, "ember_core", Vector3(0, 1.45, 0), Vector3(0.15, 0, 0.1), false)
+	var cm2 := cm.duplicate()
+	cm2.height = 0.5
+	_part(h, cm2, "ember_core", Vector3(0, 0.85, 0), Vector3(PI, 0, 0), false)
+	var bone: Mesh = cb._bone_mesh()
+	for k in 7:
+		var mi := MeshInstance3D.new()
+		mi.mesh = bone
+		mi.material_override = _mat("bone")
+		mi.scale = Vector3.ONE * 0.4
+		var a := k / 7.0 * TAU
+		mi.position = Vector3(cos(a) * 0.35, 1.08, sin(a) * 0.35)
+		mi.rotation = Vector3(0.6, a, 0)
+		h.add_child(mi)
+	_light(h, Vector3(0, 2.0, 0.6), "#ff4a1a", 14.0, 2.6)
+
+
+# ---------------- the vault ----------------
+func _ember_bowl(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	_part(h, wb.cyl(0.18, 0.3, 0.9, 8), "blackstone", Vector3(0, 0.45, 0))
+	_part(h, wb.cyl(0.55, 0.3, 0.35, 10), "blackstone", Vector3(0, 1.05, 0))
+	var e: Mesh = wb.cyl(0.48, 0.48, 0.05, 10)
+	_part(h, e, "ember", Vector3(0, 1.2, 0), Vector3.ZERO, false)
+	_flame(h, Vector3(0, 1.2, 0), 1.2)
+	_light(h, Vector3(0, 2.0, 0), "#ff5a20", 10.0, 2.0)
+
+
+func _obelisk(pos: Vector3, sc: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, PI * 0.25, sc)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.28
+	cm.bottom_radius = 0.5
+	cm.height = 3.6
+	cm.radial_segments = 4
+	cm.rings = 1
+	_part(h, cm, "blackstone", Vector3(0, 1.8, 0))
+	var tip := CylinderMesh.new()
+	tip.top_radius = 0.0
+	tip.bottom_radius = 0.28
+	tip.height = 0.6
+	tip.radial_segments = 4
+	_part(h, tip, "blackstone", Vector3(0, 3.9, 0))
+	_part(h, wb.box(1.2, 0.3, 1.2), "blackstone", Vector3(0, 0.15, 0), Vector3(0, PI * 0.25, 0))
+	# glowing runes cut down each face
+	for k in 4:
+		var a := k * PI * 0.5 + PI * 0.25
+		var n := Vector3(cos(a), 0, sin(a))
+		for j in 5:
+			var y := 0.7 + j * 0.55
+			var r := lerpf(0.5, 0.28, y / 3.6) * 0.72 + 0.005
+			var q := _part(h, wb.box(0.12 + 0.06 * (j % 2), 0.05, 0.01), "rune", n * r + Vector3(0, y, 0), Vector3(0, -a + PI * 0.5, 0), false)
+
+
+func _altar(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	_part(h, wb.box(2.0, 1.0, 1.2), "blackstone", Vector3(0, 0.5, 0))
+	_part(h, wb.box(1.6, 0.04, 0.12), "rune", Vector3(0, 1.01, 0), Vector3.ZERO, false)
+	_part(h, wb.box(0.12, 0.04, 0.9), "rune", Vector3(0, 1.01, 0), Vector3.ZERO, false)
+	var dm: Node3D = _wb()._prop("bones", 0.3, pos + Vector3(0.5, 1.0, 0), 0.5)
+	_light(h, Vector3(0, 1.6, 0), "#ff4a1a", 6.0, 1.0)
+
+
+func _crack_texture() -> ImageTexture:
+	if _crack_tex != null:
+		return _crack_tex
+	var n := 128
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var r := RandomNumberGenerator.new()
+	r.seed = 33
+	for k in 5:
+		var p := Vector2(n * 0.5, n * 0.5)
+		var a := r.randf() * TAU
+		for s in 70:
+			a += r.randf_range(-0.5, 0.5)
+			p += Vector2(cos(a), sin(a)) * 1.0
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var q := Vector2i(p) + Vector2i(dx, dy)
+					if q.x >= 0 and q.y >= 0 and q.x < n and q.y < n:
+						var v := 1.0 - s / 70.0 * 0.6
+						img.set_pixelv(q, Color(1.0, 0.45, 0.1, v * (1.0 if dx == 0 and dy == 0 else 0.45)))
+	img.generate_mipmaps()
+	_crack_tex = ImageTexture.create_from_image(img)
+	return _crack_tex
+
+
+func _crack(pos: Vector3, ry: float) -> void:
+	var m: StandardMaterial3D
+	if _m.has("crack"):
+		m = _m["crack"]
+	else:
+		m = StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_texture = _crack_texture()
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_color = Color(1.4, 1.0, 0.8)
+		_m["crack"] = m
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(2.4, 2.4)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(pos.x, cb.y0 + 0.015, pos.z)
+	mi.rotation.y = ry
+	_root().add_child(mi)
+
+
+func _ember_heart(pos: Vector3) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	_part(h, wb.cyl(1.6, 2.2, 1.0, 8), "blackstone", Vector3(0, 0.5, 0))
+	for k in 7:
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.0
+		cm.bottom_radius = rng.randf_range(0.25, 0.5)
+		cm.height = rng.randf_range(1.2, 2.8) * (1.6 if k == 0 else 1.0)
+		cm.radial_segments = 5
+		var a := k / 7.0 * TAU
+		var off := Vector3.ZERO if k == 0 else Vector3(cos(a) * 0.7, 0, sin(a) * 0.7)
+		_part(h, cm, "ember_core", off + Vector3(0, 1.0 + cm.height * 0.45, 0), Vector3(off.z * 0.4, 0, -off.x * 0.4), false)
+	_light(h, Vector3(0, 3.0, 2.0), "#ff3a0a", 24.0, 3.5)
+
+
+## Lava: glowing, slowly moving rock on the blocked tiles, with a few lights along it.
+func _lava(tiles: Array) -> void:
+	var wd = _wd()
+	var wb = _wb()
+	if _lava_mat == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+varying vec3 wpos;
+void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 uv = wpos.xz * 0.08;
+	float a = texture(noise_tex, uv + vec2(TIME * 0.01, TIME * 0.006)).r;
+	float b = texture(noise_tex, uv * 1.9 - vec2(TIME * 0.008, -TIME * 0.012)).r;
+	float h = a * 0.6 + b * 0.4;
+	float hot = smoothstep(0.45, 0.75, h);
+	vec3 crust = vec3(0.06, 0.03, 0.02);
+	vec3 glow = mix(vec3(1.0, 0.25, 0.02), vec3(1.0, 0.75, 0.25), smoothstep(0.7, 0.95, h));
+	ALBEDO = mix(crust, glow * 0.4, hot);
+	EMISSION = glow * hot * 3.0 + vec3(0.25, 0.04, 0.0) * (1.0 - hot);
+	ROUGHNESS = mix(0.95, 0.4, hot);
+}
+"""
+		var nt := NoiseTexture2D.new()
+		nt.seamless = true
+		nt.width = 256
+		nt.height = 256
+		var fn := FastNoiseLite.new()
+		fn.frequency = 0.012
+		fn.fractal_octaves = 4
+		nt.noise = fn
+		_lava_mat = ShaderMaterial.new()
+		_lava_mat.shader = sh
+		_lava_mat.set_shader_parameter("noise_tex", nt)
+	var xfs: Array = []
+	for t in tiles:
+		var p: Vector3 = wd.ct(float(t[0]), float(t[1]))
+		xfs.append(Transform3D(Basis(), Vector3(p.x, cb.y0 + 0.06, p.z)))
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(cb.C, cb.C)
+	wb._mm(pm, _lava_mat, xfs, false)
+	# one light for each clump of lava, not each tile
+	var done := {}
+	for t in tiles:
+		var k := Vector2i(int(t[0]) / 6, int(t[1]) / 6)
+		if done.has(k):
+			continue
+		done[k] = true
+		var h := _holder(wd.ct(float(t[0]), float(t[1])), 0.0)
+		_light(h, Vector3(0, 1.4, 0), "#ff5a14", 9.0, 1.6, false)
+
+
+## A floor vent that breathes fire; crypt.gd scales its "flame" child up and down.
+func fire_vent(p: Vector3) -> Node3D:
+	var wb = _wb()
+	var h := _holder(p, 0.0)
+	_part(h, wb.box(1.6, 0.05, 1.6), "blackstone", Vector3(0, 0.02, 0), Vector3.ZERO, false)
+	for k in 4:
+		_part(h, wb.box(1.2, 0.06, 0.08), "ember", Vector3(0, 0.03, -0.45 + k * 0.3), Vector3.ZERO, false)
+	var fl := Node3D.new()
+	fl.name = "flame"
+	h.add_child(fl)
+	for k in 3:
+		var f := _flame(fl, Vector3((k - 1) * 0.35, 0.0, 0.0), 1.8)
+	fl.scale = Vector3(1, 0.05, 1)
+	var l := _light(h, Vector3(0, 1.5, 0), "#ff6a1a", 7.0, 0.0, false)
+	l.name = "light"
+	return h
+
+
+# ---------------- marks on every level ----------------
+func _waystone(pos: Vector3) -> Node3D:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	var m: Material = cb.theme_mat("stone4", Color(0.35, 0.36, 0.42), 2.0)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.3
+	cm.bottom_radius = 0.48
+	cm.height = 2.6
+	cm.radial_segments = 6
+	wb.part(h, cm, m, Vector3(0, 1.3, 0))
+	wb.part(h, wb.cyl(0.85, 0.95, 0.25, 8), m, Vector3(0, 0.12, 0))
+	var t := TorusMesh.new()
+	t.inner_radius = 0.42
+	t.outer_radius = 0.48
+	t.rings = 24
+	t.ring_segments = 4
+	var ring := _part(h, t, "rune_blue", Vector3(0, 1.7, 0), Vector3(PI * 0.5, 0, 0), false)
+	ring.name = "ring"
+	for k in 6:
+		var a := k / 6.0 * TAU
+		_part(h, wb.box(0.06, 0.18, 0.02), "rune_blue", Vector3(cos(a) * 0.37, 0.6 + k * 0.25, sin(a) * 0.37), Vector3(0, -a, 0), false)
+	_light(h, Vector3(0, 1.8, 0.6), "#7fb4ff", 7.0, 1.4, false)
+	var tag := Label3D.new()
+	tag.text = "Waystone"
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 40
+	tag.pixel_size = 0.006
+	tag.outline_size = 10
+	tag.modulate = Color("#bcd4ff")
+	tag.no_depth_test = true
+	tag.position = Vector3(0, 3.1, 0)
+	tag.visible = false
+	tag.name = "tag"
+	h.add_child(tag)
+	return h
+
+
+## A story piece: a standing tablet, a carved stone or a journal on a little stand, with a soft
+## gold glow so it can be found in the dark.
+func _lore_mark(pos: Vector3, kind: String) -> Node3D:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	match kind:
+		"journal":
+			_part(h, wb.box(0.5, 0.75, 0.4), "darkwood", Vector3(0, 0.37, 0))
+			_part(h, wb.box(0.55, 0.05, 0.42), "wood", Vector3(0, 0.78, 0), Vector3(-0.3, 0, 0))
+			var pg := StandardMaterial3D.new()
+			pg.albedo_color = Color("#d8ccaa")
+			wb.part(h, wb.box(0.46, 0.02, 0.34), pg, Vector3(0, 0.82, 0), Vector3(-0.3, 0, 0))
+		"carving":
+			var m: Material = cb.theme_mat("stone2", Color(0.45, 0.43, 0.4), 2.0)
+			wb.part(h, wb.box(1.1, 1.8, 0.35), m, Vector3(0, 0.9, 0))
+			for j in 4:
+				_part(h, wb.box(0.7 - j * 0.08, 0.04, 0.02), "rune_gold", Vector3(0, 1.4 - j * 0.22, 0.18), Vector3.ZERO, false)
+		_:
+			var m: Material = cb.theme_mat("stone4", Color(0.3, 0.29, 0.28), 2.0)
+			wb.part(h, wb.box(1.0, 1.5, 0.25), m, Vector3(0, 0.75, 0), Vector3(-0.08, 0, 0))
+			for j in 5:
+				_part(h, wb.box(0.65, 0.03, 0.02), "rune_gold", Vector3(0, 1.25 - j * 0.18, 0.15), Vector3(-0.08, 0, 0), false)
+	_light(h, Vector3(0, 1.4, 0.7), "#ffd690", 4.0, 1.0, false)
+	var tag := Label3D.new()
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 36
+	tag.pixel_size = 0.006
+	tag.outline_size = 10
+	tag.modulate = Color("#ffe2a8")
+	tag.no_depth_test = true
+	tag.position = Vector3(0, 2.2, 0)
+	tag.visible = false
+	tag.name = "tag"
+	h.add_child(tag)
+	return h
+
+
+## A seal across a stair's doorway until the boss that holds it falls: a slab with a burning rune.
+func seal(holder: Node3D, th: String) -> Node3D:
+	var wb = _wb()
+	var s := Node3D.new()
+	s.name = "seal"
+	holder.add_child(s)
+	var m: Material = cb.theme_mat("stone4", Color(0.3, 0.3, 0.32), 2.0)
+	if th == "gaol":
+		for i in 9:
+			_part(s, wb.cyl(0.05, 0.05, 3.4, 6), "iron", Vector3(-1.2 + i * 0.3, 1.7, 0.3), Vector3.ZERO, false)
+		for yy in [0.6, 1.7, 2.8]:
+			_part(s, wb.cyl(0.07, 0.07, 2.7, 6), "iron", Vector3(0, yy, 0.38), Vector3(0, 0, PI * 0.5), false)
+		var lock := _part(s, wb.box(0.4, 0.5, 0.2), "rust", Vector3(0, 1.4, 0.5))
+	elif th == "deep":
+		for k in 6:
+			var b := SphereMesh.new()
+			b.radius = rng.randf_range(0.6, 0.9)
+			b.height = b.radius * 1.6
+			_part(s, b, "rock_dark", Vector3(-1.0 + k * 0.4, 0.5 + (k % 3) * 0.9, 0.2))
+		for k in 3:
+			_part(s, wb.cyl(0.03, 0.03, 1.4, 5), "darkwood", Vector3(-0.8 + k * 0.8, 0.8, 0.9), Vector3(0.3, 0, 0))
+	else:
+		wb.part(s, wb.box(2.7, 3.5, 0.3), m, Vector3(0, 1.75, 0.35))
+		var t := TorusMesh.new()
+		t.inner_radius = 0.55
+		t.outer_radius = 0.62
+		_part(s, t, "rune_blue", Vector3(0, 1.8, 0.52), Vector3(PI * 0.5, 0, 0), false)
+		_part(s, wb.box(0.07, 1.0, 0.02), "rune_blue", Vector3(0, 1.8, 0.52), Vector3.ZERO, false)
+		_part(s, wb.box(1.0, 0.07, 0.02), "rune_blue", Vector3(0, 1.8, 0.52), Vector3.ZERO, false)
+	return s

@@ -22,18 +22,72 @@ var stairs: Array = []      # {"id", "dir", "pos" (trigger point), "to", "face",
 var corpses: Array = []     # {"node", "pose"}
 var void_mat: StandardMaterial3D
 
+# Deep-crypt thread, Dec 19: the crypt is twelve levels now. Each level is built into its own node
+# (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
+const CryptProps = preload("res://scripts/crypt_props.gd")
+var base_root: Node3D      # world_builder's root, where the level nodes hang
+var levels := {}           # n -> Node3D, the levels built so far
+var lv := 0                # level being built
+var lx0 := 0               # its first and last+1 crypt-grid column
+var lx1 := 0
+var theme := "barrow"      # barrow, gaol, deep or vault (barrow.json level_info "theme")
+var props                  # crypt_props.gd helper
+var waystones: Array = []  # {"id", "name", "level", "pos", "to", "node"}
+var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "node"}
+var _theme_mats := {}
+
 
 func build(builder) -> void:
 	wb = builder
 	wd = builder.wd
 	root = builder.root
+	base_root = builder.root
 	C = wd.C
 	y0 = wd.CRY_Y
 	ch = float(wd.cr.get("ceiling_h", 6.0))
 	void_mat = StandardMaterial3D.new()
 	void_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	void_mat.albedo_color = Color("#020202")
+	props = CryptProps.new()
+	props.cb = self
+	# Stairs, chests, waystones and story pieces are known for every level from the start (crypt.gd
+	# needs them); their models come with their level.
+	_stairs_data()
+	_chests_data()
+	_marks_data()
+	# The barrow itself (levels 1 to 3) is built now, as before.
+	for n in [1, 2, 3]:
+		build_level(n)
+
+
+## Builds level n into its own node, once. Returns that node.
+func build_level(n: int) -> Node3D:
+	if levels.has(n):
+		return levels[n]
+	var infos: Array = wd.cr.get("level_info", [])
+	if n < 1 or n > infos.size():
+		return null
+	var li: Dictionary = infos[n - 1]
+	if not _pre.is_empty() and int(_pre["n"]) != n:
+		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
+		var done: Dictionary = _pre
+		_pre = {}
+		if not levels.has(int(done["n"])):
+			_pre_done[int(done["n"])] = done["meshes"]
+	lv = n
+	lx0 = int(li["x"])
+	lx1 = int(li["x"]) + int(li["w"])
+	theme = str(li.get("theme", "barrow"))
+	var node := Node3D.new()
+	node.name = "CryptLevel%d" % n
+	base_root.add_child(node)
+	var keep_root: Node3D = wb.root
+	wb.root = node
+	root = node
+	var tm := Time.get_ticks_msec()
+	var times := {}
 	_shell()
+	times["shell"] = Time.get_ticks_msec() - tm
 	_furniture()
 	_corpses()
 	_gore()
@@ -41,7 +95,49 @@ func build(builder) -> void:
 	_exit_portal()
 	_traps()
 	_chests()
+	times["furn"] = Time.get_ticks_msec() - tm
 	_dressing()
+	times["dress"] = Time.get_ticks_msec() - tm
+	props.build_level(n)
+	times["props"] = Time.get_ticks_msec() - tm
+	if OS.has_environment("EF_PROFILE"):
+		print("build ", n, " ", times)
+	wb.root = keep_root
+	root = base_root
+	levels[n] = node
+	return node
+
+
+## Is crypt-grid column x on the level being built?
+func _in(x: float) -> bool:
+	return x >= float(lx0) - 0.6 and x < float(lx1) + 0.6
+
+
+## Level n's node shown, every other level hidden (n = 0 hides them all).
+func show_level(n: int) -> void:
+	for k in levels:
+		(levels[k] as Node3D).visible = (k == n)
+
+
+## A surface material from one of the deep-crypt textures (world triplanar, like the other stone).
+func theme_mat(tex: String, tint: Color, size_m: float, use_vc := false) -> Material:
+	var key := tex + str(tint) + str(size_m) + str(use_vc)
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var path := "res://assets/crypt/textures/" + tex + ".jpg"
+	var m: Material = null
+	if wb.assets != null and wb.assets.has_tex("rock") and ResourceLoader.exists(path):
+		var sm: ShaderMaterial = wb.assets.surface_mat("rock", tint, use_vc)
+		sm.set_shader_parameter("albedo_tex", load(path))
+		sm.set_shader_parameter("has_normal", false)
+		sm.set_shader_parameter("has_rough", false)
+		sm.set_shader_parameter("rough_val", 0.92)
+		sm.set_shader_parameter("tex_scale", 1.0 / size_m)
+		m = sm
+	else:
+		m = wb.tex_mat(tint.to_html(false), 2.5, 0.45)
+	_theme_mats[key] = m
+	return m
 
 
 # ---------------- materials ----------------
@@ -83,11 +179,31 @@ func _shell() -> void:
 	if not (wb.assets != null and wb.assets.has_tex("crypt_wall")) and wb.assets != null and wb.assets.has_tex("rock"):
 		wall_m = wb.assets.surface_mat("rock", Color(0.5, 0.5, 0.52))
 	var ceil_m := _crypt_mat("crypt_wall", Color(0.22, 0.21, 0.2), "#24211e")
+	var rough_m: Material = null
+	match theme:
+		"gaol":
+			# Older, tighter masonry, damp and greener: the gaol was cut before the barrow.
+			floor_m = theme_mat("bricks4", Color(0.42, 0.44, 0.4), 3.0)
+			wall_m = theme_mat("bricks2", Color(0.42, 0.45, 0.42), 2.2)
+			rough_m = theme_mat("bricks2", Color(0.5, 0.53, 0.5), 2.2, true)
+			ceil_m = theme_mat("bricks2", Color(0.17, 0.18, 0.17), 2.2)
+		"deep":
+			# Raw rock and packed earth.
+			floor_m = theme_mat("dirt1", Color(0.34, 0.32, 0.3), 3.5)
+			wall_m = theme_mat("stone2", Color(0.46, 0.45, 0.44), 3.0)
+			rough_m = theme_mat("stone2", Color(0.6, 0.58, 0.56), 3.0, true)
+			ceil_m = theme_mat("stone2", Color(0.2, 0.19, 0.18), 4.0)
+		"vault":
+			# Black stone, older than anything above it.
+			floor_m = theme_mat("bricks4", Color(0.16, 0.13, 0.12), 4.0)
+			wall_m = theme_mat("stone4", Color(0.15, 0.13, 0.13), 3.0)
+			rough_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0, true)
+			ceil_m = theme_mat("stone4", Color(0.07, 0.06, 0.06), 3.0)
 	var floors: Array = []
 	var walls: Array = []
 	var ceils: Array = []
 	for y in range(-1, wd.CH + 1):
-		for x in range(-1, wd.CW + 1):
+		for x in range(lx0 - 1, lx1 + 1):
 			var p: Vector3 = wd.ct(x, y)
 			if wd.crypt_floor(x, y):
 				floors.append(Transform3D(Basis(), Vector3(p.x, y0 - 0.25, p.z)))
@@ -104,7 +220,9 @@ func _shell() -> void:
 	wb._mm(wb.box(C, 0.5, C), ceil_m, ceils, false)
 	if bool(wd.cr.get("rough_walls", true)):
 		var rmat: Material = wall_m
-		if wb.assets != null and wb.assets.has_tex("rock"):
+		if rough_m != null:
+			rmat = rough_m
+		elif wb.assets != null and wb.assets.has_tex("rock"):
 			rmat = wb.assets.surface_mat("rock", Color(0.6, 0.58, 0.56), true)
 		_rough_walls(rmat)
 	wb._mm(wb.box(C, ch + 0.5, C), wall_m, walls, true)
@@ -143,12 +261,89 @@ func _stone_d(n: Vector3, p: Vector3) -> float:
 	return 0.015 + (0.06 + 0.1 * r) * dome + tilt * dome + grain
 
 
+## How far the wall stands out at p, by the level's look: barrow masonry, the gaol's smaller
+## blocks, the caves' lumpy rock, the vault's huge smooth blocks.
+var _rock_noise: FastNoiseLite
+
+
+func _wall_d(n: Vector3, p: Vector3) -> float:
+	match _wtheme:
+		"deep":
+			if _rock_noise == null:
+				_rock_noise = FastNoiseLite.new()
+				_rock_noise.seed = 77
+				_rock_noise.frequency = 0.45
+				_rock_noise.fractal_octaves = 4
+				_rock_noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+			# ridged rock with rough bands, deep cracks dark, bulges lit
+			var v := _rock_noise.get_noise_3dv(p) * 0.5 + 0.5
+			var v2 := _rock_noise.get_noise_3dv(p * 2.3 + Vector3(13, 5, 9)) * 0.5 + 0.5
+			var band := sin(p.y * 2.6 + v * 3.0) * 0.5 + 0.5
+			var d := 0.04 + 0.5 * v * v + 0.14 * v2 + 0.06 * band
+			_last_dome = clampf(0.18 + d * 1.5, 0.12, 1.0)
+			return d
+		"gaol":
+			return _stone_d(n, p * Vector3(1.45, 1.4, 1.45)) * 0.8
+		"vault":
+			var d := _stone_d(n, p * Vector3(0.55, 0.5, 0.55))
+			_last_dome = 0.6 + 0.4 * _last_dome
+			return d * 0.7
+	return _stone_d(n, p)
+
+
 func _rough_walls(m: Material) -> void:
+	var meshes: Array = []
+	if _pre_done.has(lv):
+		meshes = _pre_done[lv]
+		_pre_done.erase(lv)
+	elif _pre.get("n", 0) == lv:
+		# made ahead on a worker thread while the player was on the level above or below
+		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
+		meshes = _pre["meshes"]
+		_pre = {}
+	else:
+		meshes = _rough_compute(lx0, lx1, theme)
+	for mesh in meshes:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = m
+		root.add_child(mi)
+
+
+## Deep-crypt thread: rough wall meshes for a level, made on a worker thread ahead of time so the
+## stair down doesn't stall. Only one runs at a time, and build_level waits for it.
+var _pre := {}             # {"n", "task", "meshes"}
+var _wtheme := "barrow"    # the look _wall_d works to (set by whoever is computing)
+var _pre_done := {}        # n -> meshes made ahead for a level not built yet
+
+
+func prebuild(n: int) -> void:
+	if levels.has(n) or not _pre.is_empty():
+		return
+	var infos: Array = wd.cr.get("level_info", [])
+	if n < 1 or n > infos.size():
+		return
+	var li: Dictionary = infos[n - 1]
+	var job := {"n": n, "meshes": []}
+	_pre = job
+	var x0 := int(li["x"])
+	var x1 := int(li["x"]) + int(li["w"])
+	var th := str(li.get("theme", "barrow"))
+	job["task"] = WorkerThreadPool.add_task(func(): job["meshes"] = _rough_compute(x0, x1, th))
+
+
+func prebuild_busy() -> bool:
+	return not _pre.is_empty() and not WorkerThreadPool.is_task_completed(int(_pre["task"]))
+
+
+func _rough_compute(x_from: int, x_to: int, th: String) -> Array:
+	_wtheme = th
+	var out_meshes: Array = []
 	var faces: Array = []
 	var lines := {}
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for y in wd.CH:
-		for x in wd.CW:
+		for x in range(x_from, x_to):
 			if not wd.crypt_floor(x, y):
 				continue
 			var c: Vector3 = wd.ct(x, y)
@@ -169,8 +364,9 @@ func _rough_walls(m: Material) -> void:
 					lines[key][Vector2i(roundi(n.x), roundi(n.z))] = n
 	var yb := y0 - 0.25
 	var yt := y0 + ch + 0.25
-	var nv := int(ceil((yt - yb) / STONE_RES))
-	var nu := int(ceil(C / STONE_RES))
+	var res := STONE_RES if th == "barrow" else (0.2 if th == "deep" else 0.18)
+	var nv := int(ceil((yt - yb) / res))
+	var nu := int(ceil(C / res))
 	var chunks := {}
 	for f in faces:
 		var n: Vector3 = f[0]
@@ -194,10 +390,10 @@ func _rough_walls(m: Material) -> void:
 				if iu == 0 or iu == nu:
 					var key := Vector2i(roundi(p.x * 100.0), roundi(p.z * 100.0))
 					for nn in lines.get(key, {n: n}).values():
-						off += nn * _stone_d(nn, p)
+						off += nn * _wall_d(nn, p)
 						shade = minf(shade, _last_dome)
 				else:
-					off = n * _stone_d(n, p)
+					off = n * _wall_d(n, p)
 					shade = _last_dome
 				var edge := minf(yy - yb, yt - yy)
 				off *= clampf(edge / 0.3, 0.0, 1.0)
@@ -222,10 +418,8 @@ func _rough_walls(m: Material) -> void:
 	for ck in chunks:
 		var st: SurfaceTool = chunks[ck][0]
 		st.generate_normals()
-		var mi := MeshInstance3D.new()
-		mi.mesh = st.commit()
-		mi.material_override = m
-		root.add_child(mi)
+		out_meshes.append(st.commit())
+	return out_meshes
 
 
 # ---------------- pillars, coffins, bones, throne ----------------
@@ -235,12 +429,17 @@ func _furniture() -> void:
 	var bone: Material = wb.mat("#a89f88", "", 0.85)
 	var loose: Array = []
 	for pp in cr.get("pillars", []):
+		if not _in(float(pp[0])):
+			continue
 		var p: Vector3 = wd.ct(float(pp[0]), float(pp[1]))
 		if wb._prop("pillar", ch, p, 0.0) == null:
 			wb.part(root, wb.cyl(0.62, 0.7, ch, 14), st_m, p + Vector3(0, ch * 0.5, 0))
 			wb.part(root, wb.box(1.7, 0.4, 1.7), st_m, p + Vector3(0, 0.2, 0))
 			wb.part(root, wb.box(1.7, 0.45, 1.7), st_m, p + Vector3(0, ch - 0.22, 0))
 	for cp in cr.get("coffins", []):
+		# "blocked" entries are tiles that can't be walked (barred cells, lava, big props): no coffin
+		if not _in(float(cp[0])) or cp.size() > 3:
+			continue
 		var p: Vector3 = wd.ct(float(cp[0]), float(cp[1]))
 		var ry := deg_to_rad(float(cp[2]) if cp.size() > 2 else 0.0)
 		if wb._prop("coffin", 1.0, p, ry) == null:
@@ -251,11 +450,14 @@ func _furniture() -> void:
 			wb.part(holder, wb.box(1.1, 0.8, 2.1), st_m, Vector3(0, 0.4, 0))
 			wb.part(holder, wb.box(1.25, 0.18, 2.25), st_m, Vector3(0, 0.88, 0), Vector3(0.0, 0.05, 0.0))
 	for bp in cr.get("braziers", []):
-		_brazier(wd.ct(float(bp[0]), float(bp[1])))
+		if _in(float(bp[0])):
+			_brazier(wd.ct(float(bp[0]), float(bp[1])))
 	# Heaps of bones: real skull-and-bone props where the pack has them, with loose bones round them.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 911
+	rng.seed = 911 + lv
 	for bp in cr.get("bones", []):
+		if not _in(float(bp[0])):
+			continue
 		var p: Vector3 = wd.ct(float(bp[0]), float(bp[1]))
 		p += Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
 		if wb._prop("bones", 0.45, p, rng.randf() * TAU) == null:
@@ -269,7 +471,7 @@ func _furniture() -> void:
 	wb._mm(_bone_mesh(), bone, loose, false)
 	# The Hollow King's throne on a raised dais, lit cold blue.
 	var tp: Array = cr.get("throne", [])
-	if not tp.is_empty():
+	if not tp.is_empty() and _in(float(tp[0])):
 		var p: Vector3 = wd.ct(float(tp[0]), float(tp[1]))
 		wb.part(root, wb.box(9.0, 0.35, 6.0), st_m, p + Vector3(0, 0.17, 0.2))
 		wb.part(root, wb.box(6.0, 0.35, 4.0), st_m, p + Vector3(0, 0.52, 0.0))
@@ -308,6 +510,8 @@ func _corpses() -> void:
 	for cc in list:
 		var d: Dictionary = cc
 		var at: Array = d["at"]
+		if not _in(float(at[0])):
+			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		var ry := deg_to_rad(float(d.get("rot", 0.0)))
 		var pose := str(d.get("pose", "slab"))
@@ -440,6 +644,21 @@ func _bone_mesh() -> Mesh:
 	return st.commit()
 
 
+## Waystones and story pieces for crypt.gd; their models are made with their level.
+func _marks_data() -> void:
+	for w0 in wd.cr.get("waystones", []):
+		var w: Dictionary = w0
+		var at: Array = w["at"]
+		var to: Array = w["to"]
+		waystones.append({"id": str(w["id"]), "name": str(w["name"]), "level": int(w["level"]),
+			"pos": wd.ct(float(at[0]), float(at[1])), "to": wd.ct(float(to[0]), float(to[1])), "node": null})
+	for l0 in wd.cr.get("lore", []):
+		var l: Dictionary = l0
+		var at: Array = l["at"]
+		lore.append({"id": str(l["id"]), "title": str(l["title"]), "text": str(l["text"]), "kind": str(l.get("kind", "tablet")),
+			"level": int(l["level"]), "pos": wd.ct(float(at[0]), float(at[1])), "node": null})
+
+
 func _brazier(p: Vector3) -> void:
 	var iron: Material = wb.mat("#2c2824", "", 0.6)
 	if wb._prop("torch", 1.6, p, 0.0) == null:
@@ -511,6 +730,8 @@ func _gore() -> void:
 	for gg in gore:
 		var g: Dictionary = gg
 		var at: Array = g["at"]
+		if not _in(float(at[0])):
+			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		var s := float(g.get("size", 1.0)) * C * 0.6
 		var kind := str(g.get("kind", "pool"))
@@ -523,11 +744,43 @@ func _gore() -> void:
 
 
 # ---------------- stairs between the levels ----------------
-func _stairs() -> void:
-	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
+## Every stair's trigger point and where it leads, for crypt.gd. "holder", "tag" and "seal" are
+## filled in when the stair's level is built.
+func _stairs_data() -> void:
 	for ss in wd.cr.get("stairs", []):
 		var s: Dictionary = ss
 		var at: Array = s["at"]
+		var wl: Array = s["wall"]
+		var w := Vector3(float(wl[0]), 0, float(wl[1]))
+		var c: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		var to: Array = s["to"]
+		stairs.append({"id": str(s.get("id", "")), "dir": str(s.get("dir", "down")),
+			"pos": c + w * 0.45, "to": wd.ct(float(to[0]), float(to[1])),
+			"face": deg_to_rad(float(s.get("to_face_deg", 0.0))), "label": str(s.get("label", "")), "tag": null,
+			"level": int(s.get("level", 0)), "sealed_by": str(s.get("sealed_by", "")),
+			"sealed_text": str(s.get("sealed_text", "")), "seal": null, "holder": null})
+
+
+func _stair_entry(id: String) -> Dictionary:
+	for s in stairs:
+		if s["id"] == id:
+			return s
+	return {}
+
+
+func _stairs() -> void:
+	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
+	if theme == "gaol":
+		st_m = theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
+	elif theme == "deep":
+		st_m = theme_mat("stone2", Color(0.5, 0.47, 0.44), 3.0)
+	elif theme == "vault":
+		st_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0)
+	for ss in wd.cr.get("stairs", []):
+		var s: Dictionary = ss
+		var at: Array = s["at"]
+		if not _in(float(at[0])):
+			continue
 		var wl: Array = s["wall"]
 		var w := Vector3(float(wl[0]), 0, float(wl[1]))     # toward the wall
 		var along := Vector3(absf(w.z), 0, absf(w.x))
@@ -571,11 +824,11 @@ func _stairs() -> void:
 		tag.position = Vector3(0, 3.1, 0.8)
 		tag.visible = false
 		holder.add_child(tag)
-		var to: Array = s["to"]
-		stairs.append({"id": str(s.get("id", "")), "dir": str(s.get("dir", "down")),
-			"pos": c + w * 0.45, "to": wd.ct(float(to[0]), float(to[1])),
-			"face": deg_to_rad(float(s.get("to_face_deg", 0.0))), "label": tag.text, "tag": tag,
-			"level": int(s.get("level", 0))})
+		var e: Dictionary = _stair_entry(str(s.get("id", "")))
+		e["tag"] = tag
+		e["holder"] = holder
+		if str(s.get("sealed_by", "")) != "":
+			e["seal"] = props.seal(holder, theme)
 
 
 # ---------------- the way out ----------------
@@ -632,7 +885,16 @@ func _traps() -> void:
 	for tt in wd.cr.get("traps", []):
 		var t: Dictionary = tt
 		var at: Array = t["at"]
+		if not _in(float(at[0])):
+			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		if str(t.get("kind", "spikes")) == "fire":
+			# A vent in the vault floor that breathes fire now and then.
+			var jet: Node3D = props.fire_vent(p)
+			traps.append({"node": jet, "pos": p, "tile": Vector2i(int(at[0]), int(at[1])), "kind": "fire",
+				"damage": float(t.get("damage", 0.14)), "period": float(t.get("period", 4.0)),
+				"phase": fposmod(float(at[0]) * 0.37 + float(at[1]) * 0.61, 1.0)})
+			continue
 		# A dark iron plate with holes shows where the trap is, for those who look.
 		wb.part(root, wb.box(1.7, 0.04, 1.7), grate, p + Vector3(0, 0.01, 0), Vector3.ZERO, Vector3.ONE, false)
 		var spikes := Node3D.new()
@@ -648,16 +910,30 @@ func _traps() -> void:
 			for i in 4:
 				for j in 4:
 					wb.part(spikes, wb.cyl(0.0, 0.07, 0.7, 6), iron, Vector3(-0.6 + i * 0.4, 0.35, -0.6 + j * 0.4), Vector3.ZERO, Vector3.ONE, false)
-		traps.append({"node": spikes, "pos": p, "tile": Vector2i(int(at[0]), int(at[1])),
+		traps.append({"node": spikes, "pos": p, "tile": Vector2i(int(at[0]), int(at[1])), "kind": "spikes",
 			"damage": float(t.get("damage", 0.12)), "period": float(t.get("period", 3.0)),
 			"phase": fposmod(float(at[0]) * 0.37 + float(at[1]) * 0.61, 1.0)})
 
 
 # ---------------- chests ----------------
-func _chests() -> void:
+## Every chest is listed from the start (crypt.gd keeps one state per chest); "node" comes with its level.
+func _chests_data() -> void:
 	for cc in wd.cr.get("chests", []):
 		var c: Dictionary = cc if cc is Dictionary else {"at": cc, "table": "chest_1"}
 		var at: Array = c["at"]
+		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+		chests.append({"node": null, "pos": p, "table": str(c.get("table", "chest_1")), "big": bool(c.get("big", false)),
+			"rot": deg_to_rad(float(c.get("rot", 0.0))), "level": wd.crypt_level(float(at[0]))})
+
+
+func _chests() -> void:
+	var i := -1
+	for cc in wd.cr.get("chests", []):
+		i += 1
+		var c: Dictionary = cc if cc is Dictionary else {"at": cc, "table": "chest_1"}
+		var at: Array = c["at"]
+		if not _in(float(at[0])):
+			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		var big := bool(c.get("big", false))
 		var ry := deg_to_rad(float(c.get("rot", 0.0)))
@@ -671,7 +947,7 @@ func _chests() -> void:
 			wb.part(holder, wb.box(1.2, 0.6, 0.75), wood, Vector3(0, 0.3, 0))
 			wb.part(holder, wb.box(1.25, 0.2, 0.8), wood, Vector3(0, 0.7, 0))
 			n = holder
-		chests.append({"node": n, "pos": p, "table": str(c.get("table", "chest_1")), "big": big, "rot": ry})
+		chests[i]["node"] = n
 
 
 # ---------------- clutter, wall chains, urns and wall lights ----------------
@@ -685,10 +961,12 @@ func _corner_clutter() -> void:
 	var hs: Dictionary = cc.get("heights", {})
 	var wcc: Dictionary = dc.get("wall_chains", {})
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 4177
+	rng.seed = 4177 + lv * 31
+	if theme == "deep" or theme == "vault":
+		return   # caves and the vault get their own dressing (crypt_props.gd)
 	for y in wd.CH:
-		for x in wd.CW:
-			if not wd.crypt_floor(x, y):
+		for x in range(lx0, lx1):
+			if not wd.crypt_floor(x, y) or wd.cmap[y * wd.CW + x] == wd.RO:
 				continue
 			var c: Vector3 = wd.ct(x, y)
 			var wx := 0 if (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y)) else (-1 if not wd.crypt_floor(x - 1, y) else 1)
@@ -720,6 +998,8 @@ func _dressing() -> void:
 	for dd in wd.cr.get("decor", []):
 		var d: Dictionary = dd
 		var at: Array = d["at"]
+		if not _in(float(at[0])):
+			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		p.y = y0 + float(d.get("y", 0.0))
 		var n: Node3D = wb._decor(str(d["kind"]), p, deg_to_rad(float(d.get("rot", 0.0))), float(d.get("scale", 1.0)), not d.has("y"))
@@ -739,6 +1019,10 @@ func _wall_lights() -> void:
 	var n := 0
 	for rr in wd.cr.get("rooms", []):
 		var r: Dictionary = rr
+		if int(r.get("level", 0)) != lv:
+			continue
+		if theme == "deep" or theme == "vault" or str(r.get("kind", "")) in ["cell", "block"]:
+			continue
 		if not every and not bool(r.get("lit", false)):
 			continue
 		var rx := int(r["x"])
