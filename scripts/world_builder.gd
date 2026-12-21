@@ -1766,6 +1766,86 @@ func _solid(n: Node3D, mode: int = 1) -> void:
 	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0)
 
 
+const CELL := 0.25
+
+
+## Makes a hollow or irregular piece (an archway, an alcove, a broken wall) solid only where it is
+## drawn at body height: marks 0.25 m cells and joins them into boxes, so its openings stay open.
+func _solid_cells(mi: MeshInstance3D) -> void:
+	var xf := _xf(mi)
+	var cells := {}
+	var f := _faces(mi.mesh)
+	for i in range(0, f.size() - 2, 3):
+		var t := [xf * f[i], xf * f[i + 1], xf * f[i + 2]]
+		var g: float = wd.floor_y((t[0].x + t[1].x + t[2].x) / 3.0, (t[0].z + t[1].z + t[2].z) / 3.0)
+		var lo := g + BAND_LO
+		var hi := g + BAND_HI
+		if maxf(t[0].y, maxf(t[1].y, t[2].y)) < lo or minf(t[0].y, minf(t[1].y, t[2].y)) > hi:
+			continue
+		var cuts := [[], []]      # where the triangle crosses the bottom and top of the band
+		for e in 3:
+			var a: Vector3 = t[e]
+			var b: Vector3 = t[(e + 1) % 3]
+			var from := 0.0
+			var to := 1.0
+			if absf(b.y - a.y) > 1e-6:
+				var k0 := (lo - a.y) / (b.y - a.y)
+				var k1 := (hi - a.y) / (b.y - a.y)
+				if k0 >= 0.0 and k0 <= 1.0:
+					cuts[0].append(a.lerp(b, k0))
+				if k1 >= 0.0 and k1 <= 1.0:
+					cuts[1].append(a.lerp(b, k1))
+				from = maxf(0.0, minf(k0, k1))
+				to = minf(1.0, maxf(k0, k1))
+			elif a.y < lo or a.y > hi:
+				continue
+			if from <= to:
+				_mark_cells(cells, a.lerp(b, from), a.lerp(b, to))
+		for c in cuts:
+			if c.size() >= 2:
+				_mark_cells(cells, c[0], c[1])
+	# Join the cells into rows, then equal rows into taller boxes.
+	var keys := cells.keys()
+	keys.sort_custom(func(p, q): return p.y < q.y or (p.y == q.y and p.x < q.x))
+	var open := {}                # Vector2i(first, last column) -> first row, for the row above
+	var row := {}
+	var at := 0
+	while at < keys.size():
+		var y: int = keys[at].y
+		row = {}
+		while at < keys.size() and keys[at].y == y:
+			var x0: int = keys[at].x
+			var x1 := x0
+			at += 1
+			# close gaps of up to two cells: nobody fits through, and it fills thin hollows
+			while at < keys.size() and keys[at].y == y and keys[at].x - x1 <= 3:
+				x1 = keys[at].x
+				at += 1
+			row[Vector2i(x0, x1)] = y
+		for span in open:
+			if row.has(span):
+				row[span] = open[span]
+			else:
+				_cell_box(span, open[span], y - 1)
+		open = row
+		if at >= keys.size() or keys[at].y != y + 1:
+			for span in open:
+				_cell_box(span, open[span], y)
+			open = {}
+
+
+func _mark_cells(cells: Dictionary, a: Vector3, b: Vector3) -> void:
+	var n := maxi(1, int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / (CELL * 0.5))))
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		cells[Vector2i(int(floor(p.x / CELL)), int(floor(p.z / CELL)))] = true
+
+
+func _cell_box(span: Vector2i, y0: int, y1: int) -> void:
+	wd.add_shape(1, (span.x + span.y + 1) * CELL / 2.0, (y0 + y1 + 1) * CELL / 2.0,
+		(span.y - span.x + 1) * CELL / 2.0, (y1 - y0 + 1) * CELL / 2.0)
+
+
 ## Tiles whose blocking now comes from the shapes drawn on them.
 func _soften_rect(x0: int, y0: int, x1: int, y1: int) -> void:
 	for y in range(y0, y1 + 1):
