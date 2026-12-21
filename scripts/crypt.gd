@@ -950,7 +950,7 @@ func _place_torch(t: Array) -> void:
 	ember.emission = Color("#ff3a10")
 	ember.emission_energy_multiplier = 1.8
 	wb.part(h, wb.cyl(0.11, 0.13, 0.11, 8), ember, Vector3(0, 1.51, 0), Vector3.ZERO, Vector3.ONE, false)
-	var f := cb._add_flame(h, Vector3(0, 1.48, 0), 0.65)
+	var f: Node3D = cb._add_flame(h, Vector3(0, 1.48, 0), 0.65)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ffa65a")
 	l.omni_range = float(ll.get("torch_range", 11.0))
