@@ -200,6 +200,13 @@ func generate() -> void:
 	ell(FX, FY + 2, 22, 22, G)
 
 	landmarks = d["landmarks"]
+	# The meadows round landmarks never thin the forest wall at the map edge (tree_wall): note which
+	# edge tiles are trees now, and put them back after the meadows are cleared.
+	var edge_trees: Array = []
+	for y in H:
+		for x in W:
+			if tree_wall(x, y) and gt(x, y) == TR:
+				edge_trees.append(Vector2i(x, y))
 	for l in landmarks:
 		if l["id"] != "fort" and l["id"] != "way":
 			var r: float = float(l.get("clear_r", l["r"]))   # clear_r: a wider meadow than the discover radius
@@ -207,6 +214,8 @@ func generate() -> void:
 	if d.has("goblin_camp"):   # green-area thread: a clearing for the goblin camp
 		var gc: Dictionary = d["goblin_camp"]
 		ell(gc["x"], gc["y"], float(gc["r"]), float(gc["r"]), G, [TR])
+	for t in edge_trees:
+		st(t.x, t.y, TR)
 
 	stream = d["stream"]
 	line(stream, 1.5, WA)
