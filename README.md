@@ -123,3 +123,15 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 - `scripts/stylized.gd` holds the painted look: soft wrap lighting, painted ground with cobbles and pebbles, brick, shingle and plank patterns, and the procedural trees (oak, birch, pine), bushes, rocks, grass clumps and wildflowers.
 - Characters are rounder and more heroic, with plate pauldrons, a tabard, boots and bracers.
 - Everything is still procedural, so any piece can be swapped for a glTF model later.
+
+## Forgotten Sanctuary
+- The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
+  `scripts/forgotten_sanctuary.gd`.
+- It is attached to the main world automatically and contains exactly five monumental
+  standing stones, a concentric ritual platform, the crypt approach and a deterministic
+  forest framing.
+- The reusable scene uses existing stone textures when available and falls back to
+  procedural materials. Its player marker is named `PlayerSpawn_ForgottenSanctuary`.
+- To use the environment in another scene, instantiate
+  `res://scenes/forgotten_sanctuary.tscn` and call `build(world_data, world_builder, node)` with
+  the Emberfall `WorldData`, `WorldBuilder`, and a `Node3D` parent.

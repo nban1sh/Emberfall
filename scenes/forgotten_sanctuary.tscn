@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/forgotten_sanctuary.gd" id="1"]
+
+[node name="ForgottenSanctuary" type="Node3D"]
+script = ExtResource("1")

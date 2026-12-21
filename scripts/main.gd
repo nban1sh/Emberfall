@@ -207,6 +207,10 @@ func _ready() -> void:
 	wb = WorldBuilder.new()
 	wb.assets = art_assets
 	wb.build(wd, world_root)
+	var sanctuary_scene := preload("res://scenes/forgotten_sanctuary.tscn")
+	var sanctuary := sanctuary_scene.instantiate()
+	world_root.add_child(sanctuary)
+	sanctuary.build(wd, wb, sanctuary)
 	_index_canopies()
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
 	if ff:

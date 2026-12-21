@@ -1960,16 +1960,6 @@ func _landmarks() -> void:
 	var sr: Dictionary = d["stone_ring"]
 	var ctr := tw(sr["x"], sr["y"])
 	var sm := _stone_mat("rock", "#8a8a86", GREY_ROCK)
-	for s2 in wd.stones:
-		var sp := tw(s2.x, s2.y)
-		var ht: float = 3.4 + ((s2.x * 7 + s2.y) % 3) * 0.6
-		wd.soften(s2.x, s2.y)
-		# rough six-sided monoliths, thicker at the foot and flattened front to back
-		_solid(part(root, cyl(0.55, 0.85, ht, 6), sm, Vector3(sp.x, sp.y + ht / 2.0 - 0.3, sp.z), Vector3(0, atan2(sp.x - ctr.x, sp.z - ctr.z) + 0.26, ((s2.x + s2.y) % 5 - 2) * 0.04), Vector3(1.0, 1.0, 0.62)))
-	_solid(part(root, cyl(1.4, 1.6, 0.8, 10), _stone_mat("rock", "#7a7a76", GREY_ROCK * 0.85), Vector3(ctr.x, ctr.y + 0.4, ctr.z)), 0)
-	glow(Vector3(ctr.x, ctr.y + 1.6, ctr.z), "#9fe8ff")
-	if wd.has_crypt():
-		_barrow_ruins(sr)
 
 	# Ranger's Watchtower
 	var wt: Dictionary = d["watchtower"]
