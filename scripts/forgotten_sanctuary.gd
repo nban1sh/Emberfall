@@ -1,7 +1,5 @@
 extends Node3D
-## Forgotten Sanctuary: standing stones, a ruined temple complex and the Barrow approach.
-
-const TAU := 2.0 * PI
+## Forgotten Sanctuary: a ruined temple complex and the Barrow approach.
 
 var world
 var wb
@@ -11,7 +9,6 @@ var stone_mat: Material
 var paving_mat: Material
 var ruin_floor_mat: Material
 var moss_mat: StandardMaterial3D
-var rune_mat: StandardMaterial3D
 var dark_mat: StandardMaterial3D
 var iron_mat: StandardMaterial3D
 
@@ -23,36 +20,22 @@ func build(world_data, world_builder, parent: Node3D) -> void:
 	name = "ForgottenSanctuary"
 	_make_materials()
 	_make_marker()
-	_make_ritual_circle()
-	_make_standing_stones()
 	_make_crypt_approach()
 
 
 func _make_materials() -> void:
-	var dungeon_floor_path := "res://assets/dungeon/modular/material/DungeonBrickFloor_mat.tres"
-	if ResourceLoader.exists(dungeon_floor_path):
-		paving_mat = load(dungeon_floor_path)
-	elif wb.assets != null and wb.assets.has_tex("rock"):
-		paving_mat = wb.assets.surface_mat("wall", Color("#77766e"))
-	if wb.assets != null and wb.assets.has_tex("rock"):
-		stone_mat = wb.assets.surface_mat("rock", Color("#7f8179"))
+	if wb.assets != null and wb.assets.has_tex("wall"):
+		stone_mat = wb.assets.surface_mat("wall", Color("#c5bdab"))
 	else:
-		stone_mat = wb.mat("#77766f", "", 0.92)
-	if paving_mat == null:
-		paving_mat = wb.mat("#696d67", "", 0.96)
-	var paving_albedo_path := "res://assets/ruins/mossback/MR_Paving_Albedo.png"
-	var paving_normal_path := "res://assets/ruins/mossback/MR_Paving_Normal.png"
-	if ResourceLoader.exists(paving_albedo_path) and ResourceLoader.exists(paving_normal_path):
-		var ruin_floor := StandardMaterial3D.new()
-		ruin_floor.albedo_texture = load(paving_albedo_path)
-		ruin_floor.normal_enabled = true
-		ruin_floor.normal_texture = load(paving_normal_path)
-		ruin_floor.roughness = 0.94
-		ruin_floor_mat = ruin_floor
-	else:
-		ruin_floor_mat = paving_mat
-	moss_mat = wb.mat("#35452d", "", 0.96)
-	rune_mat = wb.mat("#64bcb5", "#29a9a0", 0.35)
+		stone_mat = wb.mat("#a49f91", "", 0.95)
+	paving_mat = wb.mat("#a7a394", "", 0.97)
+	var flagstone := StandardMaterial3D.new()
+	flagstone.albedo_color = Color.WHITE
+	flagstone.vertex_color_use_as_albedo = true
+	flagstone.vertex_color_is_srgb = false
+	flagstone.roughness = 0.97
+	ruin_floor_mat = flagstone
+	moss_mat = wb.mat("#777b6d", "", 0.97)
 	dark_mat = wb.mat("#080909", "", 1.0)
 	iron_mat = StandardMaterial3D.new()
 	iron_mat.albedo_color = Color("#202724")
@@ -62,75 +45,11 @@ func _make_materials() -> void:
 
 func _make_marker() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
-	var p: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]) + 11.0)
+	var p: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	var marker := Marker3D.new()
 	marker.name = "PlayerSpawn_ForgottenSanctuary"
 	marker.position = p
 	root.add_child(marker)
-
-
-func _make_ritual_circle() -> void:
-	var sr: Dictionary = world.d["stone_ring"]
-	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
-	for ring in range(3):
-		var radius := 5.0 + ring * 2.0
-		var count := 18 if ring == 0 else 24
-		for i in count:
-			var a := float(i) / float(count) * TAU
-			var p := Vector3(c.x + cos(a) * radius, 0.0, c.z + sin(a) * radius)
-			p.y = world.ground_y(p.x, p.z)
-			var slab := box(Vector3(1.55 - ring * 0.18, 0.16, 0.75))
-			_solid(_mesh(slab, paving_mat if i % 4 else moss_mat,
-				p + Vector3(0, 0.08 + ring * 0.015, 0),
-				Vector3(0, a + PI * 0.5, 0.02 * ((i % 3) - 1))), 0)
-	# broken inner disc
-	for i in 12:
-		var a := float(i) / 12.0 * TAU
-		if i in [2, 8]:
-			continue
-		var p := Vector3(c.x + cos(a) * 2.25, 0.0, c.z + sin(a) * 2.25)
-		p.y = world.ground_y(p.x, p.z) + 0.07
-		_solid(_mesh(box(Vector3(1.2, 0.14, 0.72)), paving_mat, p,
-			Vector3(0.03 * (i % 2), a + PI * 0.5, 0)), 0)
-
-
-func _make_standing_stones() -> void:
-	var sr: Dictionary = world.d["stone_ring"]
-	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
-	for i in 5:
-		var a := float(i) / 5.0 * TAU - PI * 0.5
-		var radius := 9.2
-		var p := Vector3(c.x + cos(a) * radius, 0.0, c.z + sin(a) * radius)
-		p.y = world.ground_y(p.x, p.z)
-		var height: float = [6.8, 7.6, 5.9, 7.2, 6.4][i]
-		var width: float = [1.55, 1.25, 1.7, 1.35, 1.45][i]
-		var stone := _irregular_monolith(width, height, i)
-		var lean: float = [0.05, -0.07, 0.09, -0.04, 0.03][i]
-		var mi := _mesh(stone, stone_mat,
-			p,
-			Vector3(lean, a + PI * 0.5, [0.02, -0.04, 0.05, -0.02, 0.08][i]))
-		mi.name = "AncientStandingStone_%d" % (i + 1)
-		_solid(mi, 0)
-
-		var glyph := Node3D.new()
-		glyph.name = "TurquoiseRune_%d" % (i + 1)
-		glyph.position = p + Vector3(0, height * 0.58, 0)
-		glyph.rotation.y = a + PI
-		root.add_child(glyph)
-		var z: float = -width * 0.535
-		_mesh_add(glyph, box(Vector3(0.055, 1.35, 0.035)), rune_mat,
-			Vector3(0, 0, z), Vector3(0, 0, 0.18), false)
-		_mesh_add(glyph, box(Vector3(0.38, 0.055, 0.035)), rune_mat,
-			Vector3(0.08, 0.38, z), Vector3(0, 0, 0.55), false)
-		_mesh_add(glyph, box(Vector3(0.28, 0.055, 0.035)), rune_mat,
-			Vector3(-0.06, -0.35, z), Vector3(0, 0, -0.48), false)
-
-		var light := OmniLight3D.new()
-		light.light_color = Color("#48d4c8")
-		light.light_energy = 0.32
-		light.omni_range = 3.5
-		light.position = p + Vector3(0, height * 0.58, 0)
-		root.add_child(light)
 
 
 func _make_crypt_approach() -> void:
@@ -154,6 +73,13 @@ func _make_crypt_approach() -> void:
 	glow.omni_range = 11.0
 	glow.position = _site_position(entrance, across, forward, 0.0, -6.0, -0.4)
 	root.add_child(glow)
+	for side in [-1.0, 1.0]:
+		var torch := OmniLight3D.new()
+		torch.light_color = Color("#ffd39a")
+		torch.light_energy = 1.0
+		torch.omni_range = 9.0
+		torch.position = _site_position(entrance, across, forward, side * 3.2, 0.5, 3.8)
+		root.add_child(torch)
 
 	# Keep the approach clear and connected to the existing crypt doorway tile.
 	for i in 8:
@@ -186,17 +112,29 @@ func _make_main_temple(entrance: Vector3, across: Vector3, forward: Vector3, yaw
 				entrance, across, forward, side * 8.15, distance, height - 0.08,
 				stone_mat, true, yaw)
 		_site_box("Main temple fractured roof", Vector3(6.4, 0.62, 3.8),
-			entrance, across, forward, side * 6.15, -5.2, 5.65, moss_mat, false, yaw)
+			entrance, across, forward, side * 6.15, -5.2, 5.65, stone_mat, false, yaw)
 		_site_box("Main temple fallen roof slab", Vector3(3.5, 0.45, 2.8),
 			entrance, across, forward, side * 7.0, -10.0, 5.2, stone_mat, false, yaw)
 
-		# Broken front walls and piers frame, rather than block, the crypt portal.
-		_site_box("Temple facade wing", Vector3(6.5, 5.4, 1.35),
-			entrance, across, forward, side * 6.35, 0.15, 2.7, stone_mat, true, yaw)
+		# Uneven masonry courses leave gaps in the collapsed facade.
+		for course in 3:
+			for block in 3:
+				if course == 2 and block == 1 and side < 0.0:
+					continue
+				var offset := 0.55 if course % 2 == 1 else 0.0
+				var lateral: float = side * (4.0 + block * 1.8 + offset)
+				var height := 1.25 if course < 2 else 1.0
+				var y := 0.72 + course * 1.33
+				_site_box("Temple facade broken masonry", Vector3(1.68, height, 1.3),
+					entrance, across, forward, lateral, 0.15, y,
+					stone_mat, true, yaw)
 		_site_box("Temple entrance pier", Vector3(1.25, 4.3, 1.45),
 			entrance, across, forward, side * 2.55, 0.15, 2.15, stone_mat, true, yaw)
-		_site_box("Broken temple lintel", Vector3(6.2, 0.9, 1.65),
-			entrance, across, forward, side * 5.0, 0.15, 5.9, stone_mat, true, yaw)
+		for fragment in 2:
+			var lateral: float = side * (4.25 + fragment * 3.1)
+			var y := 5.65 if fragment == 0 else 6.15
+			_site_box("Broken temple lintel fragment", Vector3(2.7, 0.8, 1.65),
+				entrance, across, forward, lateral, 0.15, y, stone_mat, true, yaw)
 
 	# Rear wall fragments, with deliberate gaps from the collapsed roof.
 	for i in 5:
@@ -204,7 +142,7 @@ func _make_main_temple(entrance: Vector3, across: Vector3, forward: Vector3, yaw
 			continue
 		var lateral := -8.5 + i * 4.25
 		var height: float = [4.8, 3.5, 5.2, 4.1, 5.0][i]
-		_site_box("Main temple rear-wall fragment", Vector3(3.8, height, 1.0),
+		_site_box("Main temple rear-wall fragment", Vector3(2.8, height, 1.0),
 			entrance, across, forward, lateral, -11.8, height * 0.5, stone_mat, true, yaw)
 
 	# Heavy broken blocks on the nave floor give the sanctuary its age and scale.
@@ -227,9 +165,11 @@ func _make_side_temple(entrance: Vector3, across: Vector3, forward: Vector3,
 	_site_box(label + " worn stone floor", Vector3(9.0, 0.28, 8.5),
 		entrance, across, forward, center_lateral, center_distance, 0.12,
 		ruin_floor_mat, false, yaw)
-	_site_box(label + " rear wall", Vector3(9.2, 3.9, 0.9),
-		entrance, across, forward, center_lateral, center_distance - 4.0, 1.95,
-		stone_mat, true, yaw)
+	for block in 3:
+		var height: float = [3.8, 2.8, 3.4][block]
+		_site_box(label + " broken rear-wall block", Vector3(2.85, height, 0.9),
+			entrance, across, forward, center_lateral + (float(block) - 1.0) * 3.05,
+			center_distance - 4.0, height * 0.5, stone_mat, true, yaw)
 	for wing in [-1.0, 1.0]:
 		for segment in 2:
 			var h: float = 3.6 if segment == 0 else 2.8
@@ -247,7 +187,7 @@ func _make_side_temple(entrance: Vector3, across: Vector3, forward: Vector3,
 		center_distance + 4.0, 4.15, stone_mat, true, yaw)
 	_site_box(label + " collapsed roof", Vector3(3.2, 0.5, 3.4),
 		entrance, across, forward, center_lateral + side * 2.2,
-		center_distance - 1.0, 4.1, moss_mat, false, yaw)
+		center_distance - 1.0, 4.1, stone_mat, false, yaw)
 	_site_box(label + " fallen roof slab", Vector3(2.2, 0.42, 2.6),
 		entrance, across, forward, center_lateral - side * 1.0,
 		center_distance + 1.4, 3.45, stone_mat, false, yaw)
@@ -351,10 +291,10 @@ func _site_column(label: String, origin: Vector3, across: Vector3, forward: Vect
 
 
 func _make_crypt_ruin_floor(entrance: Vector3, circle: Vector3) -> void:
-	# One textured mesh makes the old flagstones read as a broad, ruined temple precinct.
+	# One color-varied mesh makes the old flagstones read as a broad temple precinct.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 190710
-	const CELL := 0.95
+	const CELL := 1.3
 	var forward := Vector2(circle.x - entrance.x, circle.z - entrance.z).normalized()
 	var across := Vector2(-forward.y, forward.x)
 	var path_length := Vector2(circle.x - entrance.x, circle.z - entrance.z).length()
@@ -364,13 +304,15 @@ func _make_crypt_ruin_floor(entrance: Vector3, circle: Vector3) -> void:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 
 	for row in rows:
 		var along := start_dist + (float(row) + 0.5) * CELL
 		var half_width := 18.0 + sin(along * 0.17) * 1.2
 		for column in range(-20, 20):
-			var lateral := (float(column) + 0.5) * CELL
+			var stagger := CELL * 0.38 if row % 2 == 1 else 0.0
+			var lateral := (float(column) + 0.5) * CELL + stagger
 			var courtyard := along >= start_dist and along <= end_dist \
 				and absf(lateral) < half_width
 			var stairwell_opening := along <= 0.8 and along >= -10.5 \
@@ -386,17 +328,23 @@ func _make_crypt_ruin_floor(entrance: Vector3, circle: Vector3) -> void:
 				continue
 
 			var index := vertices.size()
+			var half_tile := CELL * 0.46
 			var local_corners: Array[Vector2] = [
-				Vector2(along - CELL * 0.5, lateral - CELL * 0.5),
-				Vector2(along - CELL * 0.5, lateral + CELL * 0.5),
-				Vector2(along + CELL * 0.5, lateral + CELL * 0.5),
-				Vector2(along + CELL * 0.5, lateral - CELL * 0.5)]
+				Vector2(along - half_tile, lateral - half_tile),
+				Vector2(along - half_tile, lateral + half_tile),
+				Vector2(along + half_tile, lateral + half_tile),
+				Vector2(along + half_tile, lateral - half_tile)]
+			var shade := rng.randf_range(0.52, 0.7)
+			var tile_color := Color(shade, shade * 0.99, shade * 0.94, 1.0)
+			if rng.randf() < 0.12:
+				tile_color = Color(0.42, 0.46, 0.37, 1.0)
 			for corner in local_corners:
 				var world_x := entrance.x + forward.x * corner.x + across.x * corner.y
 				var world_z := entrance.z + forward.y * corner.x + across.y * corner.y
 				vertices.append(Vector3(world_x, world.ground_y(world_x, world_z) + 0.045, world_z))
 				normals.append(Vector3.UP)
 				uvs.append(Vector2(corner.y, corner.x) / 10.0)
+				colors.append(tile_color)
 			indices.append_array(PackedInt32Array([
 				index, index + 1, index + 2,
 				index, index + 2, index + 3]))
@@ -406,11 +354,14 @@ func _make_crypt_ruin_floor(entrance: Vector3, circle: Vector3) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var floor_mesh := ArrayMesh.new()
 	floor_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var floor := _mesh(floor_mesh, ruin_floor_mat, Vector3.ZERO, Vector3.ZERO)
-	floor.name = "MossbackCryptApproachFloor"
+	floor.name = "AncientFlagstoneCourtyard"
+
+
 func box(size: Vector3) -> BoxMesh:
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -427,39 +378,6 @@ func cylinder(rt: float, rb: float, height: float) -> CylinderMesh:
 	return mesh
 
 
-func _irregular_monolith(width: float, height: float, variant: int) -> ArrayMesh:
-	var mesh := ArrayMesh.new()
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
-	var segments := 7
-	var depth := width * 0.58
-	for side in segments:
-		var a0 := float(side) / float(segments) * TAU
-		var a1 := float(side + 1) / float(segments) * TAU
-		var r0 := 1.0 + 0.12 * sin(float(side) * 2.1 + variant)
-		var r1 := 1.0 + 0.12 * sin(float(side + 1) * 2.1 + variant)
-		var base0 := Vector3(cos(a0) * depth * r0, 0.0, sin(a0) * width * r0)
-		var base1 := Vector3(cos(a1) * depth * r1, 0.0, sin(a1) * width * r1)
-		var top0 := Vector3(cos(a0) * depth * 0.72 * r0, height, sin(a0) * width * 0.72 * r0)
-		var top1 := Vector3(cos(a1) * depth * 0.72 * r1, height, sin(a1) * width * 0.72 * r1)
-		var start := verts.size()
-		verts.append_array([base0, base1, top1, top0])
-		uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-		var normal := Vector3(cos((a0 + a1) * 0.5), 0.0, sin((a0 + a1) * 0.5)).normalized()
-		normals.append_array([normal, normal, normal, normal])
-		indices.append_array(PackedInt32Array([start, start + 2, start + 1, start, start + 3, start + 2]))
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
-
 func _mesh(mesh: Mesh, material: Material, pos: Vector3, rot: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -468,18 +386,6 @@ func _mesh(mesh: Mesh, material: Material, pos: Vector3, rot: Vector3) -> MeshIn
 	mi.rotation = rot
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	root.add_child(mi)
-	return mi
-
-
-func _mesh_add(parent: Node, mesh: Mesh, material: Material, pos: Vector3,
-		rot: Vector3 = Vector3.ZERO, shadow: bool = true) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = material
-	mi.position = pos
-	mi.rotation = rot
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
 	return mi
 
 

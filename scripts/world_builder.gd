@@ -1956,11 +1956,6 @@ func _landmarks() -> void:
 	arch.radial_segments = 16
 	part(root, arch, stone_d, Vector3(bp.x, by - 1.9, bp.z), Vector3(PI / 2.0, 0, 0), Vector3(1, 1, 0.55))
 
-	# Standing Stones
-	var sr: Dictionary = d["stone_ring"]
-	var ctr := tw(sr["x"], sr["y"])
-	var sm := _stone_mat("rock", "#8a8a86", GREY_ROCK)
-
 	# Ranger's Watchtower
 	var wt: Dictionary = d["watchtower"]
 	var tp := tw(wt["x"], wt["y"])

@@ -55,7 +55,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
 ### The Barrow of the Stones (crypt, levels 4 to 6)
-- The barrow mound sits just north of the Standing Stones. Walk into its stone doorway to go down;
+- The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
   walk onto the lit stair in the first hall to climb back out.
 - Inside: the Hall of Bones, two side ossuaries, and the Throne of the Hollow King at the far end.
   Barrow Skeletons (level 4 to 5) and Barrow Wardens (level 5 to 6) guard it. They come back after 5 minutes.
@@ -127,9 +127,9 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 ## Forgotten Sanctuary
 - The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
   `scripts/forgotten_sanctuary.gd`.
-- It is attached to the main world automatically and contains five monumental standing
-  stones, a broad flagstone court, several ruined temple buildings and a roofed stairwell
-  behind a wrought-iron gate at the crypt entrance.
+- It is attached to the main world automatically and replaces the standing-stone ring with
+  a broad flagstone court, several ruined temple buildings and a roofed stairwell behind
+  a wrought-iron gate at the crypt entrance.
 - The reusable scene uses existing stone textures when available and falls back to
   procedural materials. Its player marker is named `PlayerSpawn_ForgottenSanctuary`.
 - To use the environment in another scene, instantiate

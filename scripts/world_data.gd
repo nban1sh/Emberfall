@@ -248,7 +248,7 @@ func generate() -> void:
 	var ar: Dictionary = d["approach_road"]
 	line(ar["pts"], ar["w"], PA)
 
-	# standing stones
+	# Sanctuary site
 	var sr: Dictionary = d["stone_ring"]
 	var n := int(sr["count"])
 	for i in n:
@@ -361,7 +361,7 @@ func _build_heights() -> void:
 				h += (6 - e) * 1.8
 			cell_h[y * W + x] = h
 
-	# The standing-stone clearing and crypt approach sit on an old, deliberately level terrace.
+	# The sanctuary clearing and crypt approach sit on an old, deliberately level terrace.
 	var sanctuary: Dictionary = d["stone_ring"]
 	var sanctuary_x := int(sanctuary["x"])
 	var sanctuary_y := int(sanctuary["y"])

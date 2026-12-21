@@ -893,7 +893,7 @@ func release() -> void:
 	var root: Node3D = P.m["root"]
 	root.rotation.x = 0.0
 	fx(P, Color("#fff0a0"), 2.0)
-	hud.chat("sys", "The Standing Stones return you to life by the barrow door." if in_barrow else "The chapel's prayers return you to life.")
+	hud.chat("sys", "The Forgotten Sanctuary returns you to life by the barrow door." if in_barrow else "The chapel's prayers return you to life.")
 
 
 # ---------------- player actions ----------------

@@ -110,12 +110,12 @@
   },
   {
    "id": "stones",
-   "name": "The Standing Stones",
+   "name": "The Forgotten Sanctuary",
    "x": 96,
    "y": 18,
    "r": 8,
    "clear_r": 18,
-   "desc": "A ring of ancient stones in the heart of a broken temple ruin."
+   "desc": "A broad flagstone court among the ruins of three ancient temples."
   },
   {
    "id": "tower",

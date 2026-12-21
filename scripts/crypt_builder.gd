@@ -1,4 +1,4 @@
-## Builds the Barrow of the Stones, the crypt under the Standing Stones, from data/barrow.json.
+## Builds the Barrow of the Stones beneath the Forgotten Sanctuary, from data/barrow.json.
 ## Owned by the crypt thread. world_builder.gd calls build() once; the helpers it uses (part, box,
 ## cyl, mat, _prop, _mm, flames, crypt_lights) stay in world_builder.gd.
 ##
@@ -1149,7 +1149,8 @@ func _exit_gate() -> void:
 		holder.add_child(l)
 		wb.crypt_lights.append(l)
 	var tag := Label3D.new()
-	tag.text = str(e.get("exit_label", "The way out"))
+	tag.text = str(e.get("exit_label", "The way out")).replace(
+		"Standing Stones", "Forgotten Sanctuary")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.font_size = 48
 	tag.pixel_size = 0.006
