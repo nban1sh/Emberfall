@@ -3,7 +3,7 @@
  "name": "Barrow of the Stones",
  "levels": "4 to 20",
  "origin_tile": [
-  210,
+  330,
   40
  ],
  "size": [
@@ -15,8 +15,8 @@
  "landmark": {
   "id": "barrow",
   "name": "Barrow of the Stones",
-  "x": 96,
-  "y": 10,
+  "x": 154,
+  "y": 21,
   "r": 3,
   "desc": "A sealed barrow beneath the Forgotten Sanctuary."
  },
@@ -45360,17 +45360,17 @@
  },
  "entrance": {
   "door_tile": [
-   96,
-   10
+   154,
+   21
   ],
   "outside_tile": [
-   96,
-   12.5
+   154,
+   23.5
   ],
   "outside_face_deg": 0,
   "mound": [
-   96,
-   6,
+   154,
+   17,
    5,
    4
   ],

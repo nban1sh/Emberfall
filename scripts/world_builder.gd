@@ -906,9 +906,9 @@ func _fort() -> void:
 	var gx := FX * C + C / 2.0
 	var gz := z1
 	_gatehouse(gx, gz, base, wh, gl, gr)
-	for bx2 in [64, 68, 82, 86]:
+	for bx2 in [F0 + 3, F0 + 7, F0 + 21, F0 + 25]:
 		banner(bx2 * C + 1.0, base + wh - 0.5, z1 + 1.05, 0.0, 0.8)
-	for bz2 in [64, 72, 80]:
+	for bz2 in [G0 + 6, G0 + 14, G0 + 22]:
 		banner(x0 - 1.05, base + wh - 0.5, bz2 * C + 1.0, PI / 2.0, 0.8)
 		banner(x1 + 1.05, base + wh - 0.5, bz2 * C + 1.0, PI / 2.0, 0.8)
 
@@ -2013,7 +2013,7 @@ func _landmarks() -> void:
 	var logm: Material = art.paint("#7a5434", 3, 3.0, 0.95)
 	for p in cp["logs"]:
 		wd.soften(int(p[0]), int(p[1]))
-	for lg in [[57.5, 123.0], [63.5, 129.0]]:
+	for lg in [[float(cp["x"]) - 2.5, float(cp["y"]) - 3.0], [float(cp["x"]) + 3.5, float(cp["y"]) + 3.0]]:
 		var q := tw(lg[0], lg[1])
 		for i in 5:
 			_solid(part(root, cyl(0.35, 0.35, 3.6, 8), logm, Vector3(q.x, q.y + 0.35 + int(i / 3) * 0.6, q.z - 0.75 + (i % 3) * 0.7 + (0.35 if i > 2 else 0.0)), Vector3(0, 0, PI / 2.0)))
@@ -2093,7 +2093,11 @@ func _landmarks() -> void:
 	flag_pole(wp.x + 2.0, wp.z - 1.0, 5.0)
 
 	# Hunter's Lodge extras
-	var lp := tw(30, 40)
+	var lodge := Vector2(30, 38)
+	for l in wd.landmarks:
+		if str(l["id"]) == "lodge":
+			lodge = Vector2(float(l["x"]), float(l["y"]))
+	var lp := tw(lodge.x, lodge.y + 2.0)
 	_solid(part(root, box(2, 1, 0.8), wood, Vector3(lp.x + 3.0, lp.y + 0.5, lp.z)))
 	for i in 3:
 		_solid(part(root, box(0.6, 0.6, 0.6), mat("#8a6a48"), Vector3(lp.x - 3.0 + i * 0.7, lp.y + 0.3, lp.z + 1.0)))

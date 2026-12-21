@@ -3,7 +3,7 @@
 An offline, single-player 3D fantasy RPG. This build is **slice 7**: the Thornwatch Woods,
 Fort Aldmere, day and night, graphics presets, five classes, ten quests, loot, gear and
 vendors, other adventurers who hunt the woods and can join your party, and the Barrow of the
-Stones crypt. Levels 1 to 10. Sound effects and the real art come included in `assets/`.
+Stones crypt. The level cap is 50. Sound effects and the real art come included in `assets/`.
 
 ## Open it
 1. Install **Godot 4.3 or newer, Standard version** (not .NET) from godotengine.org/download.

@@ -17,6 +17,8 @@ const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
 
 const SAVE_PATH := "user://emberfall_save.json"
+const MAP_VERSION := 2            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const PLAYER_R := 0.35
@@ -494,7 +496,7 @@ func _spawn_life() -> void:
 		var b: Dictionary = models.make_bird()
 		var root: Node3D = b["root"]
 		world_root.add_child(root)
-		var bc: Vector3 = wd.tw(rng.randf_range(20.0, 130.0), rng.randf_range(20.0, 130.0))
+		var bc: Vector3 = wd.tw(rng.randf_range(20.0, wd.W - 20.0), rng.randf_range(20.0, wd.H - 20.0))
 		b["cx"] = bc.x
 		b["cz"] = bc.z
 		b["r"] = rng.randf_range(10.0, 22.0)
@@ -674,6 +676,14 @@ func continue_game() -> void:
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
+	if int(sv.get("map", 1)) < MAP_VERSION:
+		# Saved before the woods were spread out: the crypt only slid east, so a spot in there still
+		# works; anywhere else wakes up in the fort's courtyard.
+		if px >= MAP1_CRYPT_X:
+			px += wd.CT0 * wd.C - MAP1_CRYPT_X
+		else:
+			px = P.x
+			pz = P.z
 	# A save made inside a wall or building is moved to the nearest open ground.
 	var fs: Vector2 = wd.free_spot(px, pz, PLAYER_R)
 	if wd.walkable(fs.x, fs.y, PLAYER_R):
@@ -2052,7 +2062,7 @@ func _save() -> void:
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
 		"hair_style": p_hair_style, "beard": p_beard,
-		"x": P.x, "z": P.z, "face": P.face,
+		"x": P.x, "z": P.z, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
 		"quests": quests,

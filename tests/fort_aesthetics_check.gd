@@ -26,7 +26,7 @@ func _check_fort_layout() -> void:
 
 	var bench: Array = []
 	for extra in game.wd.d["courtyard"]["extras"]:
-		if str(extra[0]).contains("public_bench") and int(extra[1]) == 78:
+		if str(extra[0]).contains("public_bench") and int(extra[1]) == int(well_tile[0]) + 3:
 			bench = extra
 			break
 	_check(not bench.is_empty(), "The right-hand courtyard bench is missing.")

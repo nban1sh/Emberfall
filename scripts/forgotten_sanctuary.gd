@@ -147,8 +147,8 @@ func _needs_collision(object_name: String) -> bool:
 func _make_crypt_approach() -> void:
 	var sr: Dictionary = world.d["stone_ring"]
 	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
-	var crypt_y := 10.0
-	var entrance: Vector3 = wb.tw(96.0, crypt_y)
+	var door_tile: Array = world.cr["entrance"]["door_tile"]
+	var entrance: Vector3 = wb.tw(float(door_tile[0]), float(door_tile[1]))
 	var forward := Vector3(c.x - entrance.x, 0.0, c.z - entrance.z).normalized()
 	var across := Vector3(forward.z, 0.0, -forward.x)
 	var yaw := atan2(forward.x, forward.z)

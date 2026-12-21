@@ -514,7 +514,12 @@ func _load_deep() -> void:
 				for k in ["seals", "attuned", "read", "parts", "lit", "torches", "lifted"]:
 					deep[k] = d.get(k, [])
 				deep["torch_n"] = int(d.get("torch_n", -1))
+				if int(d.get("map", 1)) < main.MAP_VERSION:
+					# Planted torches are kept in metres; the crypt slid east when the woods were spread out.
+					for tr in deep["torches"]:
+						tr[0] = snappedf(float(tr[0]) + wd.CT0 * wd.C - main.MAP1_CRYPT_X, 0.01)
 	deep["name"] = str(main.P.name)
+	deep["map"] = main.MAP_VERSION
 	if int(deep["torch_n"]) < 0:
 		deep["torch_n"] = int(wd.cr.get("light_loop", {}).get("torches_start", 8))
 	if not deep["attuned"].has("barrow"):
