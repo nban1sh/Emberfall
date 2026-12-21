@@ -28,11 +28,16 @@ func build(world_data, world_builder, parent: Node3D) -> void:
 
 
 func _make_materials() -> void:
+	var dungeon_floor_path := "res://assets/dungeon/modular/material/DungeonBrickFloor_mat.tres"
+	if ResourceLoader.exists(dungeon_floor_path):
+		paving_mat = load(dungeon_floor_path)
+	elif wb.assets != null and wb.assets.has_tex("rock"):
+		paving_mat = wb.assets.surface_mat("wall", Color("#77766e"))
 	if wb.assets != null and wb.assets.has_tex("rock"):
 		stone_mat = wb.assets.surface_mat("rock", Color("#7f8179"))
-		paving_mat = wb.assets.surface_mat("wall", Color("#77766e"))
 	else:
 		stone_mat = wb.mat("#77766f", "", 0.92)
+	if paving_mat == null:
 		paving_mat = wb.mat("#696d67", "", 0.96)
 	moss_mat = wb.mat("#35452d", "", 0.96)
 	rune_mat = wb.mat("#64bcb5", "#29a9a0", 0.35)
@@ -117,6 +122,7 @@ func _make_crypt_approach() -> void:
 	var c: Vector3 = wb.tw(float(sr["x"]), float(sr["y"]))
 	var crypt_y := 10.0
 	var entrance: Vector3 = wb.tw(96.0, crypt_y)
+	_make_crypt_ruin_floor(entrance)
 	# Keep the crypt face in line with the original accessible doorway.
 	var face_y: float = entrance.y
 	for sx in [-1.0, 1.0]:
@@ -167,6 +173,41 @@ func _make_crypt_approach() -> void:
 		_solid(_mesh(box(Vector3(width, 0.22, 1.1)), paving_mat,
 			p + Vector3(0, 0.11 + i * 0.015, 0),
 			Vector3(0, 0, 0)), 0)
+
+
+func _make_crypt_ruin_floor(entrance: Vector3) -> void:
+	# A broad, broken courtyard of individually shifted stone slabs around the crypt door.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 190710
+	for iz in range(-5, 6):
+		for ix in range(-5, 6):
+			var edge := abs(ix) == 5 or abs(iz) == 5
+			var seed := int(abs(ix * 17 + iz * 31))
+			if edge and rng.randf() < 0.38:
+				continue
+			if abs(ix) <= 1 and iz >= 2 and rng.randf() < 0.28:
+				continue
+			if (ix + iz) % 7 == 0 and rng.randf() < 0.32:
+				continue
+
+			var p := entrance + Vector3(
+				float(ix) * 1.82 + rng.randf_range(-0.12, 0.12),
+				0.0,
+				float(iz) * 1.82 + rng.randf_range(-0.12, 0.12))
+			p.y = world.ground_y(p.x, p.z) + 0.075 + rng.randf_range(-0.025, 0.025)
+			var sx: float = 1.58 + rng.randf_range(-0.16, 0.12)
+			var sz: float = 1.58 + rng.randf_range(-0.16, 0.12)
+			var yaw: float = rng.randf_range(-0.075, 0.075) + float((seed % 3) - 1) * 0.025
+			var slab_mat: Material = paving_mat if seed % 5 else stone_mat
+			var slab := _mesh(box(Vector3(sx, 0.14, sz)), slab_mat,
+				p, Vector3(rng.randf_range(-0.018, 0.018), yaw, rng.randf_range(-0.018, 0.018)))
+			slab.name = "RuinCryptFloor_%d_%d" % [ix + 5, iz + 5]
+			_solid(slab, 0)
+
+			if seed % 11 == 0:
+				_mesh_add(root, box(Vector3(sx * 0.38, 0.035, sz * 0.42)), moss_mat,
+					p + Vector3(rng.randf_range(-0.45, 0.45), 0.095, rng.randf_range(-0.45, 0.45)),
+					Vector3.ZERO, false)
 
 
 func box(size: Vector3) -> BoxMesh:
