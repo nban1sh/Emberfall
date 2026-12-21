@@ -25,7 +25,8 @@
      "hair": "hair_01"
     },
     "_set": "sword",
-    "weapon": "sword"
+    "weapon": "sword",
+    "weapon_length": 0.9
    },
    "lines": [
     "Welcome to Fort Aldmere. Keep your eyes open beyond the walls.",
@@ -52,6 +53,7 @@
     "helm": true,
     "tabard": true,
     "weapon": "spear",
+    "weapon_length": 1.3,
     "shield": true,
     "role": "guard",
     "parts": {
@@ -92,6 +94,7 @@
     "helm": true,
     "tabard": true,
     "weapon": "spear",
+    "weapon_length": 1.3,
     "shield": true,
     "role": "guard",
     "parts": {
@@ -129,14 +132,13 @@
     "skin": "#d5a074",
     "hair": "#8c2f1c",
     "cloth": "#5a4636",
-    "weapon": "hammer",
     "role": "villager",
     "female": true,
     "parts": {
      "hands": "01_A_gauntlets",
      "hair": "hair_01"
     },
-    "_set": "sword"
+    "_set": "arms_folded"
    },
    "lines": [
     "Forge is hot, steel is cold. Come back when I have something to sell you.",
@@ -481,6 +483,7 @@
     "helm": true,
     "tabard": true,
     "weapon": "spear",
+    "weapon_length": 1.3,
     "shield": true,
     "role": "guard",
     "parts": {
@@ -521,6 +524,7 @@
     "helm": true,
     "tabard": true,
     "weapon": "spear",
+    "weapon_length": 1.3,
     "shield": true,
     "role": "guard",
     "parts": {
@@ -565,6 +569,7 @@
     "tabard": true,
     "role": "guard",
     "weapon": "sword",
+    "weapon_length": 0.9,
     "shield": true,
     "parts": {
      "head": "head_10",
@@ -818,7 +823,8 @@
     "hair": "#8c5a2a",
     "cloth": "#6a5a3a",
     "role": "villager",
-    "_set": "carry"
+    "_set": "carry",
+    "carry_prop": "props/farm/mdvl_props_basket_01.glb"
    },
    "lines": [
     "Hot plates! Mind your elbows!",
@@ -863,7 +869,8 @@
    "look": {
     "cloth": "#a88a45",
     "role": "villager",
-    "_set": "carry"
+    "_set": "carry",
+    "carry_prop": "props/farm/mdvl_props_sack_01.glb"
    },
    "lines": [
     "Mind your feet! Sack coming through!",
@@ -893,6 +900,7 @@
   "helm": true,
   "tabard": true,
   "weapon": "spear",
+  "weapon_length": 1.3,
   "shield": true,
   "role": "guard",
   "parts": {

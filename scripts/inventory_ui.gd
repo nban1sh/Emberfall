@@ -25,7 +25,7 @@ func setup(hud_ref, items_ref) -> void:
 	it = items_ref
 	it.ui = self
 	bag_box = hud._panel("bags", "Bags (B)", 300, 380)
-	hud._place(hud.panels["bags"], 1, 1, 1, 1, -312, -540, -12, -150)
+	hud._place(hud.panels["bags"], 1, 1, 1, 1, -312, -660, -12, -150)
 	bag_grid = GridContainer.new()
 	bag_grid.columns = 5
 	bag_grid.add_theme_constant_override("h_separation", 4)

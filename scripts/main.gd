@@ -378,6 +378,7 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	if not lk.has("female"):
 		lk["female"] = bool(lk.get("long", false))
 	e.m = models.make_human(lk)
+	_attach_npc_carry_prop(e.m, lk)
 	var root: Node3D = e.m["root"]
 	e.label = _tag(nm + "\n<" + title + ">", 2.35, Color("#ffe36b"), 40)
 	root.add_child(e.label)
@@ -390,6 +391,29 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	e.mark.visible = false
 	root.add_child(e.mark)
 	return e
+
+
+func _attach_npc_carry_prop(model: Dictionary, look: Dictionary) -> void:
+	var file := str(look.get("carry_prop", ""))
+	if file.is_empty():
+		return
+	var loaded: Dictionary = art_assets.static_mesh("res://assets/" + file)
+	if loaded.is_empty() or not (loaded.get("mesh") is Mesh):
+		push_warning("Could not load NPC carry prop: " + file)
+		return
+	var mesh: Mesh = loaded["mesh"]
+	var bounds: AABB = loaded.get("aabb", mesh.get_aabb())
+	var prop_scale := minf(0.72 / maxf(bounds.size.y, 0.001), 0.78 / maxf(maxf(bounds.size.x, bounds.size.z), 0.001))
+	var cargo := MeshInstance3D.new()
+	cargo.name = "CarriedCargo"
+	cargo.mesh = mesh
+	cargo.scale = Vector3.ONE * prop_scale
+	cargo.position = Vector3(
+		-bounds.get_center().x * prop_scale,
+		0.96 - bounds.position.y * prop_scale,
+		0.38 - bounds.get_center().z * prop_scale
+	)
+	(model["root"] as Node3D).add_child(cargo)
 
 
 func _spawn_life() -> void:
@@ -1202,17 +1226,22 @@ func _update_ent(e: Ent, dt: float) -> void:
 			if e.say_t <= 0.0:
 				e.bubble.visible = false
 		e.label.visible = pd < 30.0
+		var seated := str(e.m.get("set", "")) in ["sit", "sit_talk"]
+		if seated:
+			e.face = e.home_face
 		if pd < 2.6 or e.say_t > 0.0:
-			if pd < 8.0:
+			if pd < 8.0 and not seated:
 				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 5.0))
 		elif e.patrol:
 			var wp: Vector3 = e.route[e.ri]
 			if _move_toward(e, wp.x, wp.z, e.speed, dt):
 				e.ri = (e.ri + 1) % e.route.size()
 		elif pd < 6.0:
-			e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 4.0))
+			if not seated:
+				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 4.0))
 		else:
-			e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+			if not seated:
+				e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
 	elif e.kind == "deer":
 		_update_deer(e, dt, pdx, pdz, pd)
 	elif e.kind == "farm":

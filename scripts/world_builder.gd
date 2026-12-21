@@ -1049,13 +1049,43 @@ func _buildings() -> void:
 			torch(cx - 2.2, gy + 3.0, cz + dd / 2.0 + 0.3, true)
 			torch(cx + 2.2, gy + 3.0, cz + dd / 2.0 + 0.3, false)
 		elif kind == "stable":
+			var wall_height := 2.8
+			var eave_y := 3.25
+			var ridge_y := 5.4
+			var half_run := w / 2.0 + 0.4
+			var roof_angle := atan2(ridge_y - eave_y, half_run)
+			var roof_length := Vector2(half_run, ridge_y - eave_y).length()
+			var stable_floor: Material = art.paint("#8b7047", 3, 2.0, 0.95)
+			var hay: Material = art.paint("#c9a654", 3, 2.0, 0.95)
+			part(g, box(w - 0.4, 0.1, dd - 0.4), stable_floor, Vector3(0, 0.45, 0), Vector3.ZERO, Vector3.ONE, false)
 			for sx in [-1.0, 1.0]:
-				for sz in [-1.0, 0.0, 1.0]:
-					part(g, box(0.3, 3.2, 0.3), wood, Vector3(sx * (w / 2.0 - 0.3), 1.6, sz * (dd / 2.0 - 0.3)))
-			part(g, box(0.3, 1.2, dd), wood, Vector3(w / 2.0 - 0.3, 0.6, 0))
-			part(g, box(w + 0.6, 0.25, dd + 0.6), roof_r, Vector3(0, 3.4, 0), Vector3(0, 0, 0.18))
-			for i in 3:
-				part(g, box(0.6, 0.6, 0.6), mat("#c9b060"), Vector3(-0.8, 0.3, -dd / 2.0 + 2.0 + i * 2.2))
+				part(g, box(0.18, wall_height, dd), planks, Vector3(sx * (w / 2.0 - 0.09), 0.4 + wall_height / 2.0, 0))
+			part(g, box(w, wall_height, 0.18), planks, Vector3(0, 0.4 + wall_height / 2.0, -dd / 2.0 + 0.09))
+			for sz in [-1.0, 0.0, 1.0]:
+				for sx in [-1.0, 1.0]:
+					part(g, box(0.24, 3.7, 0.24), wood, Vector3(sx * (w / 2.0 - 0.12), 2.25, sz * (dd / 2.0 - 0.12)))
+			part(g, box(0.16, 1.35, dd - 3.0), wood, Vector3(0, 1.1, -0.5))
+			for sx in [-1.0, 1.0]:
+				part(g, box(w / 2.0 - 0.55, 0.16, 0.16), wood,
+					Vector3(sx * w / 4.0, 1.15, dd / 2.0 - 1.65))
+				part(g, box(w / 2.0 - 0.55, 0.16, 0.16), wood,
+					Vector3(sx * w / 4.0, 0.65, dd / 2.0 - 1.65))
+			part(g, box(0.28, 0.26, dd + 0.8), wood, Vector3(0, ridge_y - 0.08, 0))
+			for sx in [-1.0, 1.0]:
+				part(g, box(roof_length, 0.24, dd + 0.9), roof_r,
+					Vector3(sx * half_run / 2.0, (ridge_y + eave_y) / 2.0, 0),
+					Vector3(0, 0, -sx * roof_angle))
+				part(g, box(0.2, 0.22, dd + 0.9), wood,
+					Vector3(sx * (w / 2.0 + 0.2), eave_y, 0))
+				part(g, box(1.15, 0.7, 0.8), hay, Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
+			for i in 2:
+				var sx := -1.0 if i == 0 else 1.0
+				var horse: Dictionary = assets.make_animal("horse", {"variant": i, "scale": 0.88}) if assets != null else {}
+				if not horse.is_empty():
+					var horse_root: Node3D = horse["root"]
+					horse_root.name = "StableHorse_%d" % (i + 1)
+					horse_root.position = Vector3(sx * 2.45, 0.5, -1.6)
+					g.add_child(horse_root)
 		else:
 			var wallh := 4.0 if kind == "mill" else (4.8 if kind == "barn" else 3.2)
 			var log_wall := kind == "cabin" or kind == "mill" or kind == "barn"
@@ -1775,7 +1805,8 @@ func _courtyard() -> void:
 	ring.top_radius = 1.1
 	ring.bottom_radius = 1.2
 	ring.height = 1.0
-	part(root, ring, stone, Vector3(p.x, p.y + 0.5, p.z))
+	var well_ring := part(root, ring, stone, Vector3(p.x, p.y + 0.5, p.z))
+	_solid(well_ring, 0)
 	part(root, cyl(0.9, 0.9, 0.02, 20), mat("#1c2a2e", "", 0.1), Vector3(p.x, p.y + 1.01, p.z))
 	part(root, box(0.15, 2.0, 0.15), wood, Vector3(p.x - 1.0, p.y + 1.0, p.z))
 	part(root, box(0.15, 2.0, 0.15), wood, Vector3(p.x + 1.0, p.y + 1.0, p.z))
@@ -1834,7 +1865,10 @@ func _courtyard() -> void:
 			continue   # a blocking-only tile (e.g. the far ends of the wagon)
 		var ex_x: float = float(ex[1]) * 2.0 + 1.0
 		var ex_z: float = float(ex[2]) * 2.0 + 1.0
-		_sprop(str(ex[0]), Vector3(ex_x, wd.ground_y(ex_x, ex_z), ex_z), deg_to_rad(float(ex[3])), float(ex[4]))
+		var extra: Node3D = _sprop(str(ex[0]), Vector3(ex_x, wd.ground_y(ex_x, ex_z), ex_z), deg_to_rad(float(ex[3])), float(ex[4]))
+		if extra != null and ex.size() > 5 and int(ex[5]) == 1:
+			wd.soften(int(round(float(ex[1]))), int(round(float(ex[2]))))
+			_solid(extra)
 
 
 # ---------------- landmarks ----------------

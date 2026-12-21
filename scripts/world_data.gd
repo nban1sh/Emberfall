@@ -277,11 +277,7 @@ func generate() -> void:
 
 	# courtyard props block movement
 	var cy: Dictionary = d["courtyard"]
-	var wl: Array = cy["well"]
-	for y in range(int(wl[1]) - 1, int(wl[1]) + 2):
-		for x in range(int(wl[0]) - 1, int(wl[0]) + 2):
-			if Vector2(x - float(wl[0]), y - float(wl[1])).length() < 1.1:
-				st(x, y, WL)
+	# The visible well ring gets a fitted collision shape in WorldBuilder.
 	for s in cy["stalls"]:
 		st(s["x"], s["y"], WL)
 	for p in cy["crates"]:
