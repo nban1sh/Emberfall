@@ -164,11 +164,9 @@ func build(world, parent: Node3D) -> void:
 	_farm()
 	_mountains()
 	if wd.has_crypt():
-		_barrow_mound()
 		# The crypt itself is built by crypt_builder.gd (crypt thread).
 		crypt_build = CryptBuilder.new()
 		crypt_build.build(self)
-		_barrow_sconces()
 
 
 # ---------------- materials and meshes ----------------

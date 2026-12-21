@@ -122,16 +122,17 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 ## Art style (look update)
 - `scripts/stylized.gd` holds the painted look: soft wrap lighting, painted ground with cobbles and pebbles, brick, shingle and plank patterns, and the procedural trees (oak, birch, pine), bushes, rocks, grass clumps and wildflowers.
 - Characters are rounder and more heroic, with plate pauldrons, a tabard, boots and bracers.
-- Everything is still procedural, so any piece can be swapped for a glTF model later.
+- Most environment pieces remain procedural, while selected landmarks use editable glTF assets.
 
 ## Forgotten Sanctuary
 - The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
   `scripts/forgotten_sanctuary.gd`.
-- It is attached to the main world automatically and replaces the standing-stone ring with
-  a broad flagstone court, several ruined temple buildings and a roofed stairwell behind
-  a wrought-iron gate at the crypt entrance.
-- The reusable scene uses existing stone textures when available and falls back to
-  procedural materials. Its player marker is named `PlayerSpawn_ForgottenSanctuary`.
+- It instances `assets/ruins/forgotten_sanctuary_expanded.glb`, exported from the editable
+  Blender source in `assets/ruins/authoring/`. Its stone-paved approaches use packed stone
+  albedo/normal maps, irregular gaps, and separate ruined structures rather than a solid slab.
+- The game moves the outdoor Barrow doorway farther from the forest boundary, preserves the
+  perimeter trees, blends an irregular terrace into the woods, and seats paving stones against
+  the terrain. Masonry collisions and the crypt transition remain in place.
 - To use the environment in another scene, instantiate
   `res://scenes/forgotten_sanctuary.tscn` and call `build(world_data, world_builder, node)` with
   the Emberfall `WorldData`, `WorldBuilder`, and a `Node3D` parent.

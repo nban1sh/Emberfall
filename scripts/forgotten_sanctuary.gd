@@ -1,6 +1,12 @@
 extends Node3D
 ## Forgotten Sanctuary: a ruined temple complex and the Barrow approach.
 
+const SANCTUARY_ART: PackedScene = preload("res://assets/ruins/forgotten_sanctuary_expanded.glb")
+const ART_SCALE := 0.75
+const ART_HORIZONTAL_SCALE := 0.82
+const CRYPT_THRESHOLD_Y := 19.82
+const CRYPT_THRESHOLD_BOTTOM_Z := -0.01
+
 var world
 var wb
 var root: Node3D
@@ -18,9 +24,8 @@ func build(world_data, world_builder, parent: Node3D) -> void:
 	wb = world_builder
 	root = parent
 	name = "ForgottenSanctuary"
-	_make_materials()
 	_make_marker()
-	_make_crypt_approach()
+	_make_authored_scene()
 
 
 func _make_materials() -> void:
@@ -50,6 +55,93 @@ func _make_marker() -> void:
 	marker.name = "PlayerSpawn_ForgottenSanctuary"
 	marker.position = p
 	root.add_child(marker)
+
+
+func _make_authored_scene() -> void:
+	var entrance_data: Dictionary = world.cr.get("entrance", {})
+	var door_tile: Array = entrance_data.get("door_tile", [96, 10])
+	var entrance: Vector3 = wb.tw(float(door_tile[0]), float(door_tile[1]))
+	var instance: Node = SANCTUARY_ART.instantiate()
+	if not instance is Node3D:
+		push_error("Forgotten Sanctuary GLB root must be a Node3D.")
+		instance.free()
+		return
+
+	var model := instance as Node3D
+	model.name = "ForgottenSanctuary_RuinedTempleComplex"
+	model.scale = Vector3(ART_HORIZONTAL_SCALE, ART_SCALE, ART_HORIZONTAL_SCALE)
+	model.position = Vector3(
+		entrance.x,
+		entrance.y - CRYPT_THRESHOLD_BOTTOM_Z * ART_SCALE,
+		entrance.z + CRYPT_THRESHOLD_Y * ART_HORIZONTAL_SCALE
+	)
+	root.add_child(model)
+	_ground_flagstones(model)
+	_add_model_collisions(model)
+
+	for side in [-1.0, 1.0]:
+		var lantern := OmniLight3D.new()
+		lantern.name = "CryptEntranceLantern"
+		lantern.light_color = Color("#ffd39a")
+		lantern.light_energy = 1.1
+		lantern.omni_range = 8.0
+		lantern.position = Vector3(
+			entrance.x + side * 2.7 * ART_HORIZONTAL_SCALE,
+			entrance.y + 1.6 * ART_SCALE,
+			entrance.z - 3.2 * ART_HORIZONTAL_SCALE
+		)
+		root.add_child(lantern)
+
+
+func _ground_flagstones(model: Node3D) -> void:
+	for candidate in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		var object_name := mesh_instance.name.to_lower()
+		if object_name == "buried courtyard foundation":
+			mesh_instance.visible = false
+			continue
+		if not object_name.contains("flagstone") or mesh_instance.mesh == null:
+			continue
+
+		var bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+		var center := bounds.get_center()
+		var ground: float = world.ground_y(center.x, center.z)
+		mesh_instance.global_position.y += ground - bounds.position.y - 0.035
+
+
+func _add_model_collisions(model: Node3D) -> void:
+	for candidate in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		if mesh_instance.mesh == null or not _needs_collision(mesh_instance.name):
+			continue
+
+		var shape := mesh_instance.mesh.create_trimesh_shape()
+		if shape == null:
+			push_warning("Could not create a static collision shape for " + mesh_instance.name)
+			continue
+
+		var body := StaticBody3D.new()
+		body.name = mesh_instance.name + "_Collision"
+		mesh_instance.add_child(body)
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		wb._solid(mesh_instance)
+
+
+func _needs_collision(object_name: String) -> bool:
+	var lowered := object_name.to_lower()
+	if lowered.contains("flagstone") or lowered.contains("foundation") \
+			or lowered.contains("moss") or lowered.contains("lantern") \
+			or lowered.contains("darkness"):
+		return false
+	if lowered.begins_with("mr_"):
+		return true
+	for token in ["temple", "wall", "column", "gate", "stair", "crypt", "arch",
+			"canopy", "masonry", "pillar", "altar", "pier", "beam"]:
+		if lowered.contains(token):
+			return true
+	return false
 
 
 func _make_crypt_approach() -> void:

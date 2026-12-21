@@ -17,6 +17,8 @@ const CY := 10    # courtyard
 const BLOCK := [false, false, false, true, true, false, false, false, false, true, false]
 const WATER_Y := -0.35
 const BRIDGE_Y := 1.15
+const BARROW_SURFACE_SHIFT_Y := 8 # Move the generated entrance off the forest map edge.
+const SANCTUARY_SITE_CENTER_Y_FROM_DOOR := 4.0
 
 var d: Dictionary = {}
 var W := 150
@@ -290,7 +292,27 @@ func generate() -> void:
 
 	_farm()
 	_barrow_surface()
+	_sanctuary_courtyard()
 	_build_heights()
+
+
+func _sanctuary_courtyard() -> void:
+	var entrance: Dictionary = cr.get("entrance", {})
+	var door: Array = entrance.get("door_tile", [96, 10 + BARROW_SURFACE_SHIFT_Y])
+	var center := Vector2(float(door[0]), float(door[1]) + SANCTUARY_SITE_CENTER_Y_FROM_DOOR)
+	const RADIUS_X := 15.0
+	const RADIUS_Y := 17.0
+	for y in range(maxi(0, floori(center.y - RADIUS_Y)), mini(H, ceili(center.y + RADIUS_Y) + 1)):
+		for x in range(maxi(0, floori(center.x - RADIUS_X)), mini(W, ceili(center.x + RADIUS_X) + 1)):
+			if tree_wall(x, y):
+				continue
+			var normalized_distance := Vector2(
+				(float(x) - center.x) / RADIUS_X,
+				(float(y) - center.y) / RADIUS_Y
+			).length()
+			var edge_variation := (vn(float(x) * 0.16, float(y) * 0.16) - 0.5) * 0.14
+			if normalized_distance <= 1.0 + edge_variation:
+				st(x, y, CY)
 
 
 ## The farm east of the Mossbrook: cleared ground, a ploughed field, and fenced pen and coop whose
@@ -361,30 +383,39 @@ func _build_heights() -> void:
 				h += (6 - e) * 1.8
 			cell_h[y * W + x] = h
 
-	# The sanctuary clearing and crypt approach sit on an old, deliberately level terrace.
-	var sanctuary: Dictionary = d["stone_ring"]
-	var sanctuary_x := int(sanctuary["x"])
-	var sanctuary_y := int(sanctuary["y"])
+	# Blend a small, irregular terrace into the forest instead of flattening a broad rectangle.
+	var entrance: Dictionary = cr.get("entrance", {})
+	var door: Array = entrance.get("door_tile", [96, 10 + BARROW_SURFACE_SHIFT_Y])
+	var site_center := Vector2(float(door[0]), float(door[1]) + SANCTUARY_SITE_CENTER_Y_FROM_DOOR)
 	var terrace_height := 0.0
 	var terrace_samples := 0
 	for y in H:
 		for x in W:
-			var sample_distance := Vector2(x - sanctuary_x, y - sanctuary_y).length()
-			if sample_distance < 10.0 or sample_distance > 13.0 or gt(x, y) in [WA, SA, BR]:
+			var sample_distance := Vector2(
+				(float(x) - site_center.x) / 15.0,
+				(float(y) - site_center.y) / 17.0
+			).length()
+			if sample_distance < 0.58 or sample_distance > 0.82 \
+					or gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
 				continue
 			terrace_height += cell_h[y * W + x]
 			terrace_samples += 1
 	if terrace_samples > 0:
 		terrace_height /= float(terrace_samples)
 	else:
-		terrace_height = cell_h[sanctuary_y * W + sanctuary_x]
-	var terrace_radius := 6.0
-	var transition_radius := 13.0
+		var center_x := clampi(roundi(site_center.x), 0, W - 1)
+		var center_y := clampi(roundi(site_center.y), 0, H - 1)
+		terrace_height = cell_h[center_y * W + center_x]
+	var terrace_radius := 0.74
+	var transition_radius := 1.12
 	for y in H:
 		for x in W:
-			if gt(x, y) in [WA, SA, BR]:
+			if gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
 				continue
-			var distance := Vector2(x - sanctuary_x, y - sanctuary_y).length()
+			var distance := Vector2(
+				(float(x) - site_center.x) / 15.0,
+				(float(y) - site_center.y) / 17.0
+			).length()
 			if distance >= transition_radius:
 				continue
 			var fade := clampf((transition_radius - distance) / (transition_radius - terrace_radius), 0.0, 1.0)
@@ -700,6 +731,7 @@ func load_crypt(path: String) -> void:
 	cr = load_json(path)
 	if cr.is_empty():
 		return
+	_shift_barrow_surface_into_forest()
 	var o: Array = cr["origin_tile"]
 	CT0 = int(o[0])
 	CZ0 = int(o[1])
@@ -725,6 +757,24 @@ func load_crypt(path: String) -> void:
 		_cset(int(p[0]), int(p[1]), WL)
 	for p in cr.get("coffins", []):
 		_cset(int(p[0]), int(p[1]), RO)
+
+
+func _shift_barrow_surface_into_forest() -> void:
+	var entrance: Dictionary = cr.get("entrance", {})
+	if entrance.is_empty():
+		return
+	var door: Array = entrance.get("door_tile", [])
+	var outside: Array = entrance.get("outside_tile", [])
+	var mound: Array = entrance.get("mound", [])
+	if door.size() >= 2:
+		door[1] = int(door[1]) + BARROW_SURFACE_SHIFT_Y
+	if outside.size() >= 2:
+		outside[1] = float(outside[1]) + BARROW_SURFACE_SHIFT_Y
+	if mound.size() >= 2:
+		mound[1] = int(mound[1]) + BARROW_SURFACE_SHIFT_Y
+	var landmark: Dictionary = cr.get("landmark", {})
+	if not landmark.is_empty():
+		landmark["y"] = int(landmark.get("y", 0)) + BARROW_SURFACE_SHIFT_Y
 
 
 func _cset(x: int, y: int, t: int) -> void:
