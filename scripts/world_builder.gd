@@ -928,6 +928,13 @@ func _gatehouse(gx: float, gz: float, base: float, wh: float, gl: float, gr: flo
 	var rw := (gr - 0.6) - (gx + half_open)
 	part(root, box(lw, top - base, dep), stone, Vector3(gl + 0.6 + lw / 2.0, base + (top - base) / 2.0, gz))
 	part(root, box(rw, top - base, dep), stone, Vector3(gx + half_open + rw / 2.0, base + (top - base) / 2.0, gz))
+	# Collide on the drawn piers, not the wall tiles, which stick out past them beside the towers and
+	# stop short of them beside the road.
+	var row := int(floor(gz / C))
+	_soften_rect(int(floor(gl / C)), row - 1, int(floor((gx - half_open) / C)) - 1, row + 1)
+	_soften_rect(int(floor((gx + half_open) / C)), row - 1, int(floor(gr / C)), row + 1)
+	wd.add_shape(1, gl + 0.6 + lw / 2.0, gz, lw / 2.0, dep / 2.0)
+	wd.add_shape(1, gx + half_open + rw / 2.0, gz, rw / 2.0, dep / 2.0)
 	# Wall above the arch crown, and the corners between the curve and the piers.
 	var crown := spring + R
 	part(root, box(half_open * 2.0, top - crown, dep), stone, Vector3(gx, crown + (top - crown) / 2.0, gz))
@@ -988,15 +995,8 @@ func _tower(cx: int, cy: int, base: float, h: float, r: float) -> void:
 	part(root, cyl(0.06, 0.06, 3.0, 5), wood, Vector3(p.x, base + h + 5.8, p.z))
 	flags.append(banner(p.x + 0.6, base + h + 6.3, p.z, 0.0, 0.6))
 	# Collide on the round footprint, not the 3x3 tile square (no invisible corners outside the
-	# tower). Small gate towers keep their gate-side column hard, since the gatehouse sits there.
-	var gate_side := 0
-	if r < 3.0:
-		gate_side = signi(int(wd.d["fort"]["gate"][0]) + 1 - cx)
-	for j in range(-1, 2):
-		for i in range(-1, 2):
-			if gate_side != 0 and i == gate_side:
-				continue
-			wd.soften(cx + i, cy + j)
+	# tower). The gatehouse adds its own shapes beside the small gate towers.
+	_soften_rect(cx - 1, cy - 1, cx + 1, cy + 1)
 	wd.add_shape(0, p.x, p.z, r * 1.08, 0.0)
 
 
