@@ -904,6 +904,44 @@
           "",
           "beard_01",
           "beard_20"
+        ],
+        "male_faces": [
+          "",
+          "",
+          "characters/variants/faces/male_square_jaw.glb",
+          "characters/variants/faces/male_tapered.glb",
+          "characters/variants/faces/male_long_face.glb",
+          "characters/variants/faces/male_broad_cheek.glb"
+        ],
+        "female_faces": [
+          "",
+          "",
+          "characters/variants/faces/female_square_jaw.glb",
+          "characters/variants/faces/female_tapered.glb",
+          "characters/variants/faces/female_long_face.glb",
+          "characters/variants/faces/female_broad_cheek.glb"
+        ],
+        "male_hair_models": [
+          "",
+          "",
+          "",
+          "characters/variants/hair/male_crop_fringe.glb",
+          "characters/variants/hair/male_swept_fringe.glb",
+          "characters/variants/hair/male_topknot.glb",
+          "characters/variants/hair/male_bob.glb",
+          "characters/variants/hair/male_ponytail.glb",
+          "characters/variants/hair/male_braid.glb"
+        ],
+        "female_hair_models": [
+          "",
+          "",
+          "",
+          "characters/variants/hair/female_crop_fringe.glb",
+          "characters/variants/hair/female_swept_fringe.glb",
+          "characters/variants/hair/female_topknot.glb",
+          "characters/variants/hair/female_bob.glb",
+          "characters/variants/hair/female_ponytail.glb",
+          "characters/variants/hair/female_braid.glb"
         ]
       },
       "base": {

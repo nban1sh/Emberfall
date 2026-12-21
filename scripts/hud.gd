@@ -6,6 +6,8 @@ const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
 const DIM := Color("#b7a98f")
 const LINE := Color("#6d5530")
+const FACE_STYLE_NAMES := ["Classic", "Refined", "Square", "Tapered", "Long", "Broad"]
+const HAIR_STYLE_NAMES := ["Bald", "Short", "Tousled", "Fringe", "Swept", "Topknot", "Bob", "Ponytail", "Braid"]
 
 var main
 var wd
@@ -367,8 +369,8 @@ func set_title_appearance(skin: String, hair: String, eyes: String, female: bool
 	sel_hair = hair
 	sel_eyes = eyes
 	sel_female = female
-	sel_face = clampi(face, 0, 1)
-	sel_hair_style = clampi(hair_style, 0, 2)
+	sel_face = clampi(face, 0, FACE_STYLE_NAMES.size() - 1)
+	sel_hair_style = clampi(hair_style, 0, HAIR_STYLE_NAMES.size() - 1)
 	sel_beard = clampi(beard, 0, 2)
 	_render_swatches()
 	_render_eye_swatches()
@@ -377,8 +379,8 @@ func set_title_appearance(skin: String, hair: String, eyes: String, female: bool
 
 func _refresh_appearance() -> void:
 	gender_btn.text = "Model: " + ("Female" if sel_female else "Male")
-	face_btn.text = "Face: " + str(sel_face + 1)
-	hair_style_btn.text = "Hair: " + ["Bald", "Style 1", "Style 2"][sel_hair_style]
+	face_btn.text = "Face: " + FACE_STYLE_NAMES[sel_face]
+	hair_style_btn.text = "Hair: " + HAIR_STYLE_NAMES[sel_hair_style]
 	beard_btn.text = "Beard: " + ("N/A" if sel_female else ["Clean", "Style 1", "Style 2"][sel_beard])
 	beard_btn.disabled = sel_female
 
@@ -394,13 +396,13 @@ func _cycle_gender() -> void:
 
 
 func _cycle_face() -> void:
-	sel_face = (sel_face + 1) % 2
+	sel_face = (sel_face + 1) % FACE_STYLE_NAMES.size()
 	_refresh_appearance()
 	_preview_character()
 
 
 func _cycle_hair_style() -> void:
-	sel_hair_style = (sel_hair_style + 1) % 3
+	sel_hair_style = (sel_hair_style + 1) % HAIR_STYLE_NAMES.size()
 	_refresh_appearance()
 	_preview_character()
 

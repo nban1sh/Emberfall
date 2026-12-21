@@ -809,6 +809,25 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 			var beard_options: Array = variants.get("male_beards", [])
 			if not bool(o.get("female", false)) and not worn.has("beard") and not beard_options.is_empty():
 				parts["beard"] = beard_options[posmod(variant + 2, beard_options.size())]
+		var appearance: Dictionary = md.get("variation", {})
+		var is_female := bool(o.get("female", false))
+		var face_style := int(o.get("face_style", -1))
+		var face_models: Array = appearance.get("female_faces" if is_female else "male_faces", [])
+		if face_style >= 2 and face_style < face_models.size() and str(face_models[face_style]) != "":
+			ms["head_variant"] = str(face_models[face_style])
+		var hair_style := int(o.get("hair_style", -1))
+		if o.has("hair_style"):
+			if hair_style == 0:
+				parts["hair"] = ""
+			elif hair_style == 1:
+				parts["hair"] = "hair_01"
+			elif hair_style == 2:
+				parts["hair"] = "hair_30" if is_female else "hair_20"
+			elif hair_style >= 3 and str(parts.get("helmet", "")) == "":
+				var hair_models: Array = appearance.get("female_hair_models" if is_female else "male_hair_models", [])
+				if hair_style < hair_models.size() and str(hair_models[hair_style]) != "":
+					parts["hair"] = ""
+					ms["hair_variant"] = str(hair_models[hair_style])
 		if str(parts.get("helmet", "")) != "":
 			parts["hair"] = ""
 		ms["parts"] = parts
@@ -1113,7 +1132,7 @@ func _head_only(mi: MeshInstance3D, skel: Skeleton3D, words: Array) -> Mesh:
 
 
 ## Moves skinned meshes from an outfit file onto the character's skeleton, matching bones by name.
-func _attach_outfit(path: String, skel: Skeleton3D) -> int:
+func _attach_outfit(path: String, skel: Skeleton3D, material_override: Material = null) -> int:
 	var sc := _scene(path)
 	if sc == null:
 		return 0
@@ -1148,11 +1167,21 @@ func _attach_outfit(path: String, skel: Skeleton3D) -> int:
 		mi.transform = xf
 		mi.skeleton = NodePath("..")
 		mi.set_meta("outfit", true)
+		if material_override != null:
+			mi.material_override = material_override
 		if new_skin != null:
 			mi.skin = new_skin
 		added += 1
 	sc.free()
 	return added
+
+
+func _custom_hair_material(o: Dictionary) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://assets/shaders/custom_hair.gdshader")
+	var color := Color(str(o.get("hair", "#2a1d14"))).srgb_to_linear()
+	material.set_shader_parameter("hair_color", Vector3(color.r, color.g, color.b))
+	return material
 
 
 ## A rigged, animated character. Returns {} if no character files are present or loading failed.
@@ -1216,12 +1245,25 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		for k in mx["parts"]:
 			if str(mx["parts"][k]) != "":
 				want[(str(mx.get("prefix", "")) + str(mx["parts"][k])).to_lower()] = true
-		var pm := _modular_material(mx, o)
+		var modular_material := _modular_material(mx, o)
 		for mi0 in _own_meshes(model):
 			var mi_p: MeshInstance3D = mi0
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
-			if mi_p.visible and pm != null:
-				mi_p.material_override = pm
+			if mi_p.visible and modular_material != null:
+				mi_p.material_override = modular_material
+		if mx.has("head_variant"):
+			var head_name := (str(mx.get("prefix", "")) + str(mx["parts"].get("head", ""))).to_lower()
+			for mi0 in _own_meshes(model):
+				var head_mesh: MeshInstance3D = mi0
+				if String(head_mesh.name).to_lower() == head_name:
+					head_mesh.visible = false
+			var head_added := _attach_outfit(ROOT + str(mx["head_variant"]), skel, modular_material)
+			if head_added == 0:
+				push_warning("[art] Could not attach face variant: " + str(mx["head_variant"]))
+		if mx.has("hair_variant"):
+			var hair_added := _attach_outfit(ROOT + str(mx["hair_variant"]), skel, _custom_hair_material(o))
+			if hair_added == 0:
+				push_warning("[art] Could not attach hairstyle: " + str(mx["hair_variant"]))
 	# Outfit on top of the base body: hide the bare body parts it covers, keep head, eyes and hair.
 	if bool(cc.get("use_outfits", true)) and not _outfit_files.is_empty() and not o.has("_path"):
 		var base_meshes: Array = []

@@ -267,7 +267,7 @@ func _ready() -> void:
 	p_hair = str(sv.get("hair", hairs[0]))
 	p_eye_color = str(sv.get("eye_color", eyes[0]))
 	p_female = bool(sv.get("female", false))
-	p_face = int(sv.get("face_variant", 0))
+	p_face = clampi(int(sv.get("face_variant", 0)), 0, 5)
 	p_hair_style = int(sv.get("hair_style", 1))
 	p_beard = int(sv.get("beard", 1))
 	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard)
@@ -321,6 +321,14 @@ func _add_ent(e: Ent) -> void:
 func _vary_npc_look(look: Dictionary, variant: int) -> Dictionary:
 	var lk := look.duplicate()
 	lk["variant"] = variant
+	var parts: Dictionary = {}
+	var parts_value = lk.get("parts", {})
+	if parts_value is Dictionary:
+		parts = parts_value
+	if not lk.has("face_style") and not parts.has("head"):
+		lk["face_style"] = variant % 6
+	if not lk.has("hair_style") and not parts.has("hair") and str(parts.get("helmet", "")) == "":
+		lk["hair_style"] = variant % 9
 	var skins: Array = game.get("skins", [])
 	var hairs: Array = game.get("hairs", [])
 	var eyes: Array = game.get("eye_colors", [])
@@ -504,10 +512,14 @@ func _player_look() -> Dictionary:
 		parts["hair"] = ""
 	elif p_hair_style == 2:
 		parts["hair"] = "hair_20" if not p_female else "hair_30"
+	elif p_hair_style >= 3:
+		parts["hair"] = ""
 	else:
 		parts["hair"] = "hair_01"
 	parts["beard"] = "" if p_female or p_beard == 0 else ("beard_20" if p_beard == 2 else "beard_01")
 	look["parts"] = parts
+	look["face_style"] = p_face
+	look["hair_style"] = p_hair_style
 	var colors: Dictionary = look.get("colors", {}).duplicate()
 	if p_eye_color != "":
 		colors["eyes"] = p_eye_color
@@ -625,8 +637,8 @@ func continue_game() -> void:
 	p_hair = str(sv.get("hair", p_hair))
 	p_eye_color = str(sv.get("eye_color", p_eye_color))
 	p_female = bool(sv.get("female", p_female))
-	p_face = int(sv.get("face_variant", p_face))
-	p_hair_style = int(sv.get("hair_style", p_hair_style))
+	p_face = clampi(int(sv.get("face_variant", p_face)), 0, 5)
+	p_hair_style = clampi(int(sv.get("hair_style", p_hair_style)), 0, 8)
 	p_beard = int(sv.get("beard", p_beard))
 	p_class = str(sv.get("class", "warrior"))
 	combat.set_class(p_class)
