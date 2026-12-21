@@ -945,7 +945,7 @@ func _place_torch(t: Array) -> void:
 	wb.part(h, wb.cyl(0.09, 0.06, 0.24, 8), iron, Vector3(0, 1.4, 0))
 	for k in 3:
 		wb.part(h, wb.cyl(0.058, 0.058, 0.018, 8), iron, Vector3(0, 1.27 + k * 0.09, 0), Vector3.ZERO, Vector3.ONE, false)
-	var ember: StandardMaterial3D = wb.mat("#2a1008", "", 0.7).duplicate()
+	var ember = wb.mat("#2a1008", "", 0.7).duplicate()
 	ember.emission_enabled = true
 	ember.emission = Color("#ff3a10")
 	ember.emission_energy_multiplier = 1.8
