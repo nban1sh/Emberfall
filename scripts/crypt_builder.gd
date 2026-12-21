@@ -704,6 +704,8 @@ func _bend(sk: Skeleton3D, bone: String, axis: Vector3, sgn: float, deg: float) 
 
 
 var _flames := {}
+var _flame_shapes := {}
+var _flame_shape_mats := {}
 
 
 func _flame_mat(core: bool) -> Material:
@@ -735,32 +737,173 @@ func _add_flame(parent: Node3D, pos: Vector3, sz: float = 1.0) -> Node3D:
 	var f := Node3D.new()
 	f.position = pos
 	parent.add_child(f)
-	var outer_mat := StandardMaterial3D.new()
-	outer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outer_mat.albedo_color = Color("#ff7524")
-	outer_mat.emission_enabled = true
-	outer_mat.emission = Color("#ff4a12")
-	outer_mat.emission_energy_multiplier = 2.2
-	var core_mat := StandardMaterial3D.new()
-	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.albedo_color = Color("#ffe39a")
-	core_mat.emission_enabled = true
-	core_mat.emission = Color("#ffc44d")
-	core_mat.emission_energy_multiplier = 3.0
-	var outer := CylinderMesh.new()
-	outer.top_radius = 0.02
-	outer.bottom_radius = 0.14 * sz
-	outer.height = 0.48 * sz
-	outer.radial_segments = 7
-	wb.part(f, outer, outer_mat, Vector3(0, 0.24 * sz, 0), Vector3.ZERO, Vector3.ONE, false)
-	var core := CylinderMesh.new()
-	core.top_radius = 0.01
-	core.bottom_radius = 0.055 * sz
-	core.height = 0.28 * sz
-	core.radial_segments = 7
-	wb.part(f, core, core_mat, Vector3(0, 0.14 * sz, 0), Vector3.ZERO, Vector3.ONE, false)
+	for i in 3:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _flame_shape(i == 2)
+		mi.material_override = _flame_shape_material(i == 2)
+		mi.scale = Vector3(sz, sz, sz)
+		if i == 1:
+			mi.position = Vector3(-0.055 * sz, 0.06 * sz, 0.025 * sz)
+			mi.scale *= Vector3(0.62, 0.72, 0.62)
+		elif i == 2:
+			mi.position = Vector3(0.015 * sz, 0.02 * sz, -0.015 * sz)
+			mi.scale *= Vector3(0.42, 0.72, 0.42)
+		mi.rotation.y = float(i) * 2.1
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.add_child(mi)
+	for core in [false, true]:
+		var glow := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.34, 0.62) if not core else Vector2(0.18, 0.38)
+		quad.center_offset = Vector3(0, quad.size.y * 0.38, 0)
+		glow.mesh = quad
+		glow.material_override = _flame_mat(core)
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.add_child(glow)
 	wb.flames.append(f)
 	return f
+
+
+func _flame_shape(core: bool) -> ArrayMesh:
+	if _flame_shapes.has(core):
+		return _flame_shapes[core]
+	var heights := [0.0, 0.18, 0.38, 0.62, 0.84, 1.0]
+	var radii := [0.105, 0.15, 0.13, 0.095, 0.052, 0.003]
+	var palette := [
+		Color("#c2380c"), Color("#f34b0c"), Color("#ff7811"),
+		Color("#ff9e1d"), Color("#ffc743"), Color("#ffe28a")
+	]
+	if core:
+		palette = [
+			Color("#ff8b1c"), Color("#ffc12f"), Color("#ffe04b"),
+			Color("#fff06c"), Color("#fff5a2"), Color("#fffbd7")
+		]
+	var segments := 8
+	var verts := []
+	var colors := []
+	for ring in heights.size():
+		var y: float = heights[ring]
+		for side in segments:
+			var angle := float(side) / float(segments) * TAU
+			var wobble := 0.88 + 0.12 * sin(angle * 3.0 + y * 8.0)
+			var bend := sin(y * 4.2 + (0.8 if core else 0.0)) * 0.035 * y
+			verts.append(Vector3(cos(angle) * radii[ring] * wobble + bend, y, sin(angle) * radii[ring] * wobble))
+			colors.append(palette[ring])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring in range(heights.size() - 1):
+		for side in segments:
+			var next_side := (side + 1) % segments
+			var a := ring * segments + side
+			var b := ring * segments + next_side
+			var c := (ring + 1) * segments + next_side
+			var d := (ring + 1) * segments + side
+			st.set_color(colors[a])
+			st.add_vertex(verts[a])
+			st.set_color(colors[d])
+			st.add_vertex(verts[d])
+			st.set_color(colors[c])
+			st.add_vertex(verts[c])
+			st.set_color(colors[a])
+			st.add_vertex(verts[a])
+			st.set_color(colors[c])
+			st.add_vertex(verts[c])
+			st.set_color(colors[b])
+			st.add_vertex(verts[b])
+	st.generate_normals()
+	var mesh := st.commit()
+	_flame_shapes[core] = mesh
+	return mesh
+
+
+func _flame_shape_material(core: bool) -> StandardMaterial3D:
+	if _flame_shape_mats.has(core):
+		return _flame_shape_mats[core]
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.emission_enabled = true
+	m.emission = Color("#ff9a32") if core else Color("#ff5214")
+	m.emission_energy_multiplier = 1.8 if core else 1.35
+	m.roughness = 1.0
+	_flame_shape_mats[core] = m
+	return m
+
+
+func _ring(parent: Node3D, radius: float, thickness: float, pos: Vector3, material: Material) -> void:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius - thickness
+	mesh.outer_radius = radius
+	mesh.rings = 12
+	mesh.ring_segments = 6
+	wb.part(parent, mesh, material, pos, Vector3.ZERO, Vector3.ONE, false)
+
+
+func _pole_torch(parent: Node3D) -> Node3D:
+	var wood: Material = wb.mat("#49301f", "", 0.92)
+	var wrap: Material = wb.mat("#35221b", "", 0.95)
+	var iron: Material = wb.mat("#292724", "", 0.58)
+	var brass: Material = wb.mat("#765334", "", 0.62)
+	wb.part(parent, wb.cyl(0.045, 0.075, 1.42, 9), wood, Vector3(0, 0.79, 0))
+	wb.part(parent, wb.cyl(0.13, 0.19, 0.09, 12), iron, Vector3(0, 0.055, 0))
+	_ring(parent, 0.17, 0.018, Vector3(0, 0.105, 0), brass)
+	wb.part(parent, wb.cyl(0.12, 0.15, 0.11, 10), wood, Vector3(0, 1.36, 0))
+	wb.part(parent, wb.cyl(0.13, 0.12, 0.30, 9), wrap, Vector3(0, 1.53, 0))
+	for i in 4:
+		_ring(parent, 0.12 - i * 0.006, 0.022, Vector3(0, 1.42 + i * 0.075, 0), brass if i == 0 else wrap)
+	wb.part(parent, wb.cyl(0.12, 0.085, 0.06, 9), iron, Vector3(0, 1.69, 0))
+	return _add_flame(parent, Vector3(0, 1.68, 0), 0.72)
+
+
+func _wall_sconce(pos: Vector3, yaw: float) -> void:
+	var h := Node3D.new()
+	h.position = pos
+	h.rotation.y = yaw
+	root.add_child(h)
+	var iron: Material = wb.mat("#282725", "", 0.58)
+	var bronze: Material = wb.mat("#60452f", "", 0.68)
+	var wood: Material = wb.mat("#49301f", "", 0.92)
+	var wrap: Material = wb.mat("#35221b", "", 0.95)
+	wb.part(h, wb.box(0.25, 0.42, 0.075), iron, Vector3(0, 0.02, -0.045))
+	var rivet := SphereMesh.new()
+	rivet.radius = 0.025
+	rivet.height = 0.05
+	rivet.radial_segments = 8
+	rivet.rings = 4
+	for x in [-0.08, 0.08]:
+		for y in [-0.13, 0.17]:
+			wb.part(h, rivet, bronze, Vector3(x, y, 0.0), Vector3.ZERO, Vector3.ONE, false)
+	wb.part(h, wb.cyl(0.045, 0.065, 0.32, 8), iron, Vector3(0, -0.045, 0.14), Vector3(PI / 2.0, 0, 0))
+	wb.part(h, wb.box(0.06, 0.25, 0.06), iron, Vector3(0, -0.14, 0.28), Vector3(deg_to_rad(-22.0), 0, 0))
+	wb.part(h, wb.cyl(0.045, 0.06, 0.38, 8), wood, Vector3(0, 0.16, 0.31))
+	wb.part(h, wb.cyl(0.11, 0.14, 0.12, 9), iron, Vector3(0, 0.36, 0.31))
+	wb.part(h, wb.cyl(0.12, 0.11, 0.23, 9), wrap, Vector3(0, 0.47, 0.31))
+	for i in 3:
+		_ring(h, 0.105 - i * 0.005, 0.02, Vector3(0, 0.39 + i * 0.065, 0.31), bronze if i == 0 else wrap)
+	_add_flame(h, Vector3(0, 0.58, 0.31), 0.58)
+
+
+func _brazier_stand(pos: Vector3) -> Node3D:
+	var h := Node3D.new()
+	h.position = pos
+	root.add_child(h)
+	var iron: Material = wb.mat("#282725", "", 0.58)
+	var stone: Material = wb.mat("#4b4137", "", 0.95)
+	var bronze: Material = wb.mat("#63442d", "", 0.68)
+	wb.part(h, wb.cyl(0.38, 0.46, 0.18, 12), stone, Vector3(0, 0.10, 0))
+	_ring(h, 0.39, 0.035, Vector3(0, 0.19, 0), bronze)
+	wb.part(h, wb.cyl(0.11, 0.19, 0.76, 9), stone, Vector3(0, 0.56, 0))
+	_ring(h, 0.19, 0.025, Vector3(0, 0.28, 0), iron)
+	_ring(h, 0.12, 0.025, Vector3(0, 0.91, 0), bronze)
+	wb.part(h, wb.cyl(0.45, 0.25, 0.28, 10), iron, Vector3(0, 1.04, 0))
+	_ring(h, 0.43, 0.035, Vector3(0, 1.18, 0), bronze)
+	for i in 6:
+		var angle := float(i) * TAU / 6.0
+		var support := wb.box(0.055, 0.38, 0.055)
+		wb.part(h, support, iron, Vector3(cos(angle) * 0.34, 1.02, sin(angle) * 0.34), Vector3(0, -angle, deg_to_rad(12.0)))
+	var ember := wb.mat("#3a170a", "#ff4a12", 0.72)
+	wb.part(h, wb.cyl(0.34, 0.34, 0.035, 10), ember, Vector3(0, 1.16, 0), Vector3.ZERO, Vector3.ONE, false)
+	return h
 
 
 ## One long bone, 1 m from knob to knob along z: a thin shaft with a double knob at each end.
@@ -802,11 +945,8 @@ func _marks_data() -> void:
 
 
 func _brazier(p: Vector3) -> void:
-	var iron: Material = wb.mat("#2c2824", "", 0.6)
-	if wb._prop("torch", 1.6, p, 0.0) == null:
-		wb.part(root, wb.cyl(0.08, 0.12, 1.1, 8), iron, p + Vector3(0, 0.55, 0))
-		wb.part(root, wb.cyl(0.42, 0.22, 0.3, 12), iron, p + Vector3(0, 1.2, 0))
-	var f := _add_flame(root, p + Vector3(0, 1.38, 0), 1.25)
+	var h := _brazier_stand(p)
+	var f := _add_flame(h, Vector3(0, 1.18, 0), 1.25)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ff8a3a")
 	var ll: Dictionary = wd.cr.get("light_loop", {})
@@ -814,8 +954,8 @@ func _brazier(p: Vector3) -> void:
 	l.light_energy = float(ll.get("brazier_energy", 1.9))
 	l.set_meta("base_energy", l.light_energy)
 	l.omni_attenuation = 1.2
-	l.position = p + Vector3(0, 2.1, 0)
-	root.add_child(l)
+	l.position = Vector3(0, 1.9, 0)
+	h.add_child(l)
 	wb.crypt_lights.append(l)
 	# Deep-crypt thread, Dec 20: a brazier is a beacon the player lights (crypt.gd keeps which are lit).
 	if not ll.is_empty():
@@ -1196,7 +1336,7 @@ func _wall_lights() -> void:
 	if bool(wd.cr.get("caverns", true)):
 		return
 	var wl: Dictionary = wd.cr.get("wall_lights", {})
-	if wl.is_empty() or wb.assets.prop("wall_torch").is_empty():
+	if wl.is_empty():
 		return
 	var kinds: Array = wl.get("kinds", ["wall_torch"])
 	var h := float(wl.get("height", 2.2))
@@ -1242,16 +1382,16 @@ func _wall_lights() -> void:
 			var c: Vector3 = wd.ct(float(t.x), float(t.y))
 			var wallp := c + Vector3(st.x, 0, st.y) * (C * 0.5 - 0.02)
 			wallp.y = y0 + h
+			var face := Vector3(-st.x, 0, -st.y)
 			var kind := str(kinds[n % kinds.size()])
 			n += 1
-			if wb._decor(kind, wallp, float(sd[2]), 1.0, false) == null:
+			if kind == "wall_torch":
+				_wall_sconce(wallp, atan2(face.x, face.z))
+			elif wb._decor(kind, wallp, float(sd[2]), 1.0, false) == null:
 				continue
 			placed += 1
-			var face := Vector3(-st.x, 0, -st.y)
 			var off2: Array = wl.get("light_at", {}).get(kind, [0.3, 0.42])
 			var fp := wallp + face * float(off2[0]) + Vector3(0, float(off2[1]), 0)
-			if kind == "wall_torch":
-				_add_flame(root, fp, 0.55)
 			var l := OmniLight3D.new()
 			l.light_color = Color(str(wl.get("color", "#ffa050")))
 			l.omni_range = float(wl.get("range", 7.0))

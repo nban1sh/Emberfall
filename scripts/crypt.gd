@@ -939,18 +939,7 @@ func _place_torch(t: Array) -> void:
 	var h := Node3D.new()
 	h.position = Vector3(float(t[0]), wd.CRY_Y, float(t[1]))
 	parent.add_child(h)
-	var wood: Material = wb.mat("#4a3020", "", 0.85)
-	var iron: Material = wb.mat("#2a2622", "", 0.55)
-	wb.part(h, wb.cyl(0.035, 0.05, 1.35, 6), wood, Vector3(0, 0.67, 0))
-	wb.part(h, wb.cyl(0.09, 0.06, 0.24, 8), iron, Vector3(0, 1.4, 0))
-	for k in 3:
-		wb.part(h, wb.cyl(0.058, 0.058, 0.018, 8), iron, Vector3(0, 1.27 + k * 0.09, 0), Vector3.ZERO, Vector3.ONE, false)
-	var ember = wb.mat("#2a1008", "", 0.7).duplicate()
-	ember.emission_enabled = true
-	ember.emission = Color("#ff3a10")
-	ember.emission_energy_multiplier = 1.8
-	wb.part(h, wb.cyl(0.11, 0.13, 0.11, 8), ember, Vector3(0, 1.51, 0), Vector3.ZERO, Vector3.ONE, false)
-	var f: Node3D = cb._add_flame(h, Vector3(0, 1.48, 0), 0.65)
+	var f: Node3D = cb._pole_torch(h)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ffa65a")
 	l.omni_range = float(ll.get("torch_range", 11.0))
