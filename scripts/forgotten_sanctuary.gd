@@ -77,6 +77,7 @@ func _make_authored_scene() -> void:
 	)
 	root.add_child(model)
 	_ground_flagstones(model)
+	_seat_ruins(model)
 	_add_model_collisions(model)
 
 	for side in [-1.0, 1.0]:
@@ -109,6 +110,28 @@ func _ground_flagstones(model: Node3D) -> void:
 		mesh_instance.global_position.y += ground - bounds.position.y - 0.035
 
 
+## The mossy ruins were set down on the tips of their hanging moss, which left the stone 0.7 to 0.9 m
+## up in the air. Lowers each one until its lowest stone sits just in the ground.
+func _seat_ruins(model: Node3D) -> void:
+	for candidate in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		var mesh := mesh_instance.mesh
+		if mesh == null:
+			continue
+		var to_world := mesh_instance.global_transform
+		var gap := INF
+		for surface in mesh.get_surface_count():
+			var material := mesh.surface_get_material(surface)
+			if material == null or material.resource_name != "MR_Stone":
+				continue
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for vertex in vertices:
+				var p: Vector3 = to_world * vertex
+				gap = minf(gap, p.y - world.ground_y(p.x, p.z))
+		if gap != INF:
+			mesh_instance.global_position.y -= gap + 0.05
+
+
 func _add_model_collisions(model: Node3D) -> void:
 	for candidate in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := candidate as MeshInstance3D
@@ -126,11 +149,17 @@ func _add_model_collisions(model: Node3D) -> void:
 		var collision := CollisionShape3D.new()
 		collision.shape = shape
 		body.add_child(collision)
-		wb._solid(mesh_instance)
+		# One box suits blocks and columns; the big ruins have openings and gaps to keep clear.
+		var size: Vector3 = (mesh_instance.global_transform * mesh_instance.get_aabb()).size
+		if size.x * size.z > 3.0:
+			wb._solid_cells(mesh_instance)
+		else:
+			wb._solid(mesh_instance)
 
 
 func _needs_collision(object_name: String) -> bool:
-	var lowered := object_name.to_lower()
+	# "Mossy" columns are solid stone; only the loose moss pieces are walked through.
+	var lowered := object_name.to_lower().replace("mossy", "")
 	if lowered.contains("flagstone") or lowered.contains("foundation") \
 			or lowered.contains("moss") or lowered.contains("lantern") \
 			or lowered.contains("darkness"):
@@ -138,7 +167,7 @@ func _needs_collision(object_name: String) -> bool:
 	if lowered.begins_with("mr_"):
 		return true
 	for token in ["temple", "wall", "column", "gate", "stair", "crypt", "arch",
-			"canopy", "masonry", "pillar", "altar", "pier", "beam"]:
+			"canopy", "masonry", "pillar", "altar", "pier", "beam", "chapel", "boundary"]:
 		if lowered.contains(token):
 			return true
 	return false

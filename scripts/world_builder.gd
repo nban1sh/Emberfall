@@ -928,6 +928,13 @@ func _gatehouse(gx: float, gz: float, base: float, wh: float, gl: float, gr: flo
 	var rw := (gr - 0.6) - (gx + half_open)
 	part(root, box(lw, top - base, dep), stone, Vector3(gl + 0.6 + lw / 2.0, base + (top - base) / 2.0, gz))
 	part(root, box(rw, top - base, dep), stone, Vector3(gx + half_open + rw / 2.0, base + (top - base) / 2.0, gz))
+	# Collide on the drawn piers, not the wall tiles, which stick out past them beside the towers and
+	# stop short of them beside the road.
+	var row := int(floor(gz / C))
+	_soften_rect(int(floor(gl / C)), row - 1, int(floor((gx - half_open) / C)) - 1, row + 1)
+	_soften_rect(int(floor((gx + half_open) / C)), row - 1, int(floor(gr / C)), row + 1)
+	wd.add_shape(1, gl + 0.6 + lw / 2.0, gz, lw / 2.0, dep / 2.0)
+	wd.add_shape(1, gx + half_open + rw / 2.0, gz, rw / 2.0, dep / 2.0)
 	# Wall above the arch crown, and the corners between the curve and the piers.
 	var crown := spring + R
 	part(root, box(half_open * 2.0, top - crown, dep), stone, Vector3(gx, crown + (top - crown) / 2.0, gz))
@@ -988,15 +995,8 @@ func _tower(cx: int, cy: int, base: float, h: float, r: float) -> void:
 	part(root, cyl(0.06, 0.06, 3.0, 5), wood, Vector3(p.x, base + h + 5.8, p.z))
 	flags.append(banner(p.x + 0.6, base + h + 6.3, p.z, 0.0, 0.6))
 	# Collide on the round footprint, not the 3x3 tile square (no invisible corners outside the
-	# tower). Small gate towers keep their gate-side column hard, since the gatehouse sits there.
-	var gate_side := 0
-	if r < 3.0:
-		gate_side = signi(int(wd.d["fort"]["gate"][0]) + 1 - cx)
-	for j in range(-1, 2):
-		for i in range(-1, 2):
-			if gate_side != 0 and i == gate_side:
-				continue
-			wd.soften(cx + i, cy + j)
+	# tower). The gatehouse adds its own shapes beside the small gate towers.
+	_soften_rect(cx - 1, cy - 1, cx + 1, cy + 1)
 	wd.add_shape(0, p.x, p.z, r * 1.08, 0.0)
 
 
@@ -1764,6 +1764,86 @@ func _solid(n: Node3D, mode: int = 1) -> void:
 	var pts := PackedVector2Array()
 	_band_node(n, Vector2(o.x, o.z), pts)
 	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0)
+
+
+const CELL := 0.25
+
+
+## Makes a hollow or irregular piece (an archway, an alcove, a broken wall) solid only where it is
+## drawn at body height: marks 0.25 m cells and joins them into boxes, so its openings stay open.
+func _solid_cells(mi: MeshInstance3D) -> void:
+	var xf := _xf(mi)
+	var cells := {}
+	var f := _faces(mi.mesh)
+	for i in range(0, f.size() - 2, 3):
+		var t := [xf * f[i], xf * f[i + 1], xf * f[i + 2]]
+		var g: float = wd.floor_y((t[0].x + t[1].x + t[2].x) / 3.0, (t[0].z + t[1].z + t[2].z) / 3.0)
+		var lo := g + BAND_LO
+		var hi := g + BAND_HI
+		if maxf(t[0].y, maxf(t[1].y, t[2].y)) < lo or minf(t[0].y, minf(t[1].y, t[2].y)) > hi:
+			continue
+		var cuts := [[], []]      # where the triangle crosses the bottom and top of the band
+		for e in 3:
+			var a: Vector3 = t[e]
+			var b: Vector3 = t[(e + 1) % 3]
+			var from := 0.0
+			var to := 1.0
+			if absf(b.y - a.y) > 1e-6:
+				var k0 := (lo - a.y) / (b.y - a.y)
+				var k1 := (hi - a.y) / (b.y - a.y)
+				if k0 >= 0.0 and k0 <= 1.0:
+					cuts[0].append(a.lerp(b, k0))
+				if k1 >= 0.0 and k1 <= 1.0:
+					cuts[1].append(a.lerp(b, k1))
+				from = maxf(0.0, minf(k0, k1))
+				to = minf(1.0, maxf(k0, k1))
+			elif a.y < lo or a.y > hi:
+				continue
+			if from <= to:
+				_mark_cells(cells, a.lerp(b, from), a.lerp(b, to))
+		for c in cuts:
+			if c.size() >= 2:
+				_mark_cells(cells, c[0], c[1])
+	# Join the cells into rows, then equal rows into taller boxes.
+	var keys := cells.keys()
+	keys.sort_custom(func(p, q): return p.y < q.y or (p.y == q.y and p.x < q.x))
+	var open := {}                # Vector2i(first, last column) -> first row, for the row above
+	var row := {}
+	var at := 0
+	while at < keys.size():
+		var y: int = keys[at].y
+		row = {}
+		while at < keys.size() and keys[at].y == y:
+			var x0: int = keys[at].x
+			var x1 := x0
+			at += 1
+			# close gaps of up to two cells: nobody fits through, and it fills thin hollows
+			while at < keys.size() and keys[at].y == y and keys[at].x - x1 <= 3:
+				x1 = keys[at].x
+				at += 1
+			row[Vector2i(x0, x1)] = y
+		for span in open:
+			if row.has(span):
+				row[span] = open[span]
+			else:
+				_cell_box(span, open[span], y - 1)
+		open = row
+		if at >= keys.size() or keys[at].y != y + 1:
+			for span in open:
+				_cell_box(span, open[span], y)
+			open = {}
+
+
+func _mark_cells(cells: Dictionary, a: Vector3, b: Vector3) -> void:
+	var n := maxi(1, int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / (CELL * 0.5))))
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		cells[Vector2i(int(floor(p.x / CELL)), int(floor(p.z / CELL)))] = true
+
+
+func _cell_box(span: Vector2i, y0: int, y1: int) -> void:
+	wd.add_shape(1, (span.x + span.y + 1) * CELL / 2.0, (y0 + y1 + 1) * CELL / 2.0,
+		(span.y - span.x + 1) * CELL / 2.0, (y1 - y0 + 1) * CELL / 2.0)
 
 
 ## Tiles whose blocking now comes from the shapes drawn on them.

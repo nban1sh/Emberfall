@@ -11,6 +11,7 @@ extends SceneTree
 const PR := 0.35
 const RES := 0.25
 const NEAR := 2          # cells of slack (0.5 m) before a blocked spot counts as invisible
+# walkable() is asked with a 1 cm radius: a bare point never counts as inside a box shape.
 
 var frames := 0
 var m
@@ -77,7 +78,10 @@ func _audit() -> void:
 			var ab: AABB = n.global_transform * n.mesh.get_aabb()
 			if ab.size.x > 60.0 or ab.size.z > 60.0:
 				continue    # terrain, water, mountains
-			if not _outdoor(ab.get_center().x, ab.get_center().z):
+			# Judge by the edges, not the centre: the keep towers are centred on the wall line but
+			# stand out past it.
+			if not (_outdoor(ab.position.x, ab.position.z) or _outdoor(ab.end.x, ab.end.z) \
+					or _outdoor(ab.position.x, ab.end.z) or _outdoor(ab.end.x, ab.position.z)):
 				continue
 			_paint(n.mesh.get_faces(), n.global_transform, nm)
 	# tree trunks count as seen
@@ -104,7 +108,7 @@ func _audit() -> void:
 			var k := j * gw + i
 			if wd.tile_at(x, z) == 7:
 				continue    # the bridge deck is walked on, not into
-			var free: bool = wd.walkable(x, z, 0.0)
+			var free: bool = wd.walkable(x, z, 0.01)
 			if not free and _edge(i, j):
 				var seen := false
 				for b in range(-NEAR, NEAR + 1):
@@ -143,7 +147,7 @@ func _edge(i: int, j: int) -> bool:
 		for a in range(-3, 4):
 			var x := (i + a + 0.5) * RES
 			var z := (j + b + 0.5) * RES
-			if wd.walkable(x, z, 0.0):
+			if wd.walkable(x, z, 0.01):
 				return true
 	return false
 
@@ -157,9 +161,9 @@ func _paint(faces: PackedVector3Array, xf: Transform3D, label: String) -> void:
 		var a: Vector3 = xf * faces[t]
 		var b: Vector3 = xf * faces[t + 1]
 		var c: Vector3 = xf * faces[t + 2]
-		var cen := (a + b + c) / 3.0
-		if not _outdoor(cen.x, cen.z):
+		if not (_outdoor(a.x, a.z) or _outdoor(b.x, b.z) or _outdoor(c.x, c.z)):
 			continue
+		var cen := (a + b + c) / 3.0
 		var g: float = wd.floor_y(cen.x, cen.z)
 		# Only the part of the triangle at body height (knee to head) counts.
 		var poly := _clip([a, b, c], g + 0.45, true)
@@ -200,6 +204,10 @@ func _raster(a: Vector3, b: Vector3, c: Vector3, idx: int) -> bool:
 	var b2 := Vector2(b.x, b.z)
 	var c2 := Vector2(c.x, c.z)
 	var area := (b2 - a2).cross(c2 - a2)
+	# An upright face is only a sliver from above and can slip between grid points, so slivers are
+	# drawn as a line about one cell wide.
+	var longest := maxf(a2.distance_to(b2), maxf(b2.distance_to(c2), c2.distance_to(a2)))
+	var sliver := absf(area) < longest * RES
 	for j in range(maxi(z0, 0), mini(z1, gh - 1) + 1):
 		for i in range(maxi(x0, 0), mini(x1, gw - 1) + 1):
 			var p := Vector2((i + 0.5) * RES, (j + 0.5) * RES)
@@ -208,6 +216,10 @@ func _raster(a: Vector3, b: Vector3, c: Vector3, idx: int) -> bool:
 				var w0 := (b2 - p).cross(c2 - p) / area
 				var w1 := (c2 - p).cross(a2 - p) / area
 				inside = w0 >= -0.15 and w1 >= -0.15 and (1.0 - w0 - w1) >= -0.15
+			if sliver and not inside:
+				for e in [[a2, b2], [b2, c2], [c2, a2]]:
+					if p.distance_to(Geometry2D.get_closest_point_to_segment(p, e[0], e[1])) <= RES * 0.71:
+						inside = true
 			if inside or (x1 - x0 <= 1 and z1 - z0 <= 1):
 				vis[j * gw + i] = idx + 1
 				hit = true
