@@ -111,7 +111,7 @@ func build_level(n: int) -> Node3D:
 	_corpses()
 	_gore()
 	_stairs()
-	_exit_portal()
+	_exit_gate()
 	_traps()
 	_chests()
 	times["furn"] = Time.get_ticks_msec() - tm
@@ -1108,9 +1108,9 @@ func _stairs() -> void:
 
 
 # ---------------- the way out ----------------
-## A stone arch with a warm portal at the entrance's exit_tile, against the wall named by exit_wall.
+## A stone arch with a wrought-iron gate at the entrance's exit_tile, against the wall named by exit_wall.
 ## main._crypt_doors sends the player outside when they walk into it.
-func _exit_portal() -> void:
+func _exit_gate() -> void:
 	var e: Dictionary = wd.cr.get("entrance", {})
 	if not e.has("exit_tile"):
 		return
@@ -1132,17 +1132,19 @@ func _exit_portal() -> void:
 		var h := 0.12 * (i + 1)
 		wb.part(holder, wb.box(2.5, h, 0.45), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.4), Vector3.ZERO, Vector3.ONE, false)
 	if wb.assets != null:
-		var pn: Node3D = wb.assets.portal_node(Vector2(1.9, 2.7), Color("#ffd58a"), Color("#3a2408"))
-		if pn != null:
-			pn.position = Vector3(0, 1.4, 0.45)
-			holder.add_child(pn)
-	var l := OmniLight3D.new()
-	l.light_color = Color("#ffcf8a")
-	l.omni_range = 6.5
-	l.light_energy = 1.2
-	l.position = Vector3(0, 2.4, 1.4)
-	holder.add_child(l)
-	wb.crypt_lights.append(l)
+		var gate: Node3D = wb.assets.crypt_gate_node(Vector2(1.9, 2.7))
+		gate.position = Vector3(0, 0, 0.45)
+		holder.add_child(gate)
+	for sx in [-1.0, 1.0]:
+		var torch := _pole_torch(holder)
+		torch.position = Vector3(sx * 1.4, 0.08, 0.72)
+		var l := OmniLight3D.new()
+		l.light_color = Color("#ffad62")
+		l.omni_range = 4.5
+		l.light_energy = 0.8
+		l.position = torch.position + Vector3(0, 1.9, 0)
+		holder.add_child(l)
+		wb.crypt_lights.append(l)
 	var tag := Label3D.new()
 	tag.text = str(e.get("exit_label", "The way out"))
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED

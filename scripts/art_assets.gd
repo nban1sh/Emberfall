@@ -1811,81 +1811,88 @@ func _obj_material(name: String, dir: String) -> StandardMaterial3D:
 	return m
 
 
-## The portal at the barrow door and the crypt exit. Uses the BinbunVFX portal from assets/vfx/portal
-## on Godot 4.5 or newer (it needs features 4.3 lacks); otherwise a built-in swirl that looks similar.
-func portal_node(size: Vector2, col_a: Color, col_b: Color) -> Node3D:
-	var pc: Dictionary = cfg.get("portal", {})
-	var v := Engine.get_version_info()
-	var path := ROOT + str(pc.get("scene", "vfx/portal/effects/simple/simple_portal_vfx.tscn"))
-	if int(v["major"]) * 100 + int(v["minor"]) >= 405 and ResourceLoader.exists(path):
-		var ps = load(path)
-		if ps is PackedScene:
-			var n: Node = ps.instantiate()
-			if n is Node3D:
-				# Keep StencilMesh: the pack's script needs it. Warp mode (1) hides it.
-				n.set("portal_mode", 1)
-				n.set("primary_color", col_a)
-				n.set("secondary_color", col_b)
-				n.set("size", size)
-				var lt := n.get_node_or_null("OmniLight3D")
-				if lt is OmniLight3D:
-					(lt as OmniLight3D).light_color = col_a
-					(lt as OmniLight3D).light_energy = float(pc.get("light_energy", 2.0))
-					(lt as OmniLight3D).omni_range = float(pc.get("light_range", 6.0))
-				return n
-			n.free()
-	return _swirl_portal(size, col_a, col_b, pc)
-
-
-const SWIRL_SHADER := """
+const GATE_AURA_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
-uniform vec4 col_a : source_color = vec4(0.56, 0.82, 1.0, 1.0);
-uniform vec4 col_b : source_color = vec4(0.04, 0.09, 0.19, 1.0);
-uniform float strength = 2.2;
+uniform vec4 aura_color : source_color = vec4(0.55, 0.72, 0.68, 1.0);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float r = length(p);
-	float a = atan(p.y, p.x);
-	float t = TIME * 0.6;
-	float sw = a + r * 4.0 - t * 2.0;
-	float n = noise(vec2(sw * 1.6, r * 5.0 - t * 1.5)) * 0.6 + noise(vec2(sw * 3.2, r * 9.0 - t * 2.5)) * 0.4;
-	float edge = smoothstep(0.62, 0.95, r) * (1.0 - smoothstep(0.95, 1.0, r));
-	float body = 1.0 - smoothstep(0.82, 1.0, r);
-	vec3 c = mix(col_b.rgb, col_a.rgb, clamp(n * 1.2 * (0.35 + r) + edge * 1.5, 0.0, 1.0));
-	ALBEDO = c * strength * (0.5 + edge);
-	ALPHA = body * (0.55 + 0.45 * n) * (0.7 + edge);
+	vec2 uv = UV;
+	float flow = noise(vec2(uv.x * 9.0 + TIME * 0.12, uv.y * 5.0 - TIME * 0.18));
+	float inner = smoothstep(0.03, 0.22, uv.x) * (1.0 - smoothstep(0.78, 0.97, uv.x));
+	float edge = exp(-min(uv.y, 1.0 - uv.y) * 24.0);
+	float side_wisp = 1.0 - smoothstep(0.02, 0.2, min(uv.x, 1.0 - uv.x));
+	ALBEDO = aura_color.rgb * (0.8 + flow * 0.8);
+	ALPHA = min(0.42, inner * (0.15 + flow * 0.22) + edge * 0.14 + side_wisp * flow * 0.18);
 }
 """
 
 
-func _swirl_portal(size: Vector2, col_a: Color, col_b: Color, pc: Dictionary) -> Node3D:
+## A wrought-iron gate with faint moving grave-light behind it.
+func crypt_gate_node(size: Vector2, aura_color: Color = Color("#8db8ad")) -> Node3D:
 	var holder := Node3D.new()
-	var sh := Shader.new()
-	sh.code = SWIRL_SHADER
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	m.set_shader_parameter("col_a", col_a)
-	m.set_shader_parameter("col_b", col_b)
+	var w := size.x
+	var h := size.y
+	var aura_shader := Shader.new()
+	aura_shader.code = GATE_AURA_SHADER
+	var aura_mat := ShaderMaterial.new()
+	aura_mat.shader = aura_shader
+	aura_mat.set_shader_parameter("aura_color", aura_color)
 	var q := QuadMesh.new()
-	q.size = size
-	var mi := MeshInstance3D.new()
-	mi.mesh = q
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(mi)
-	var lt := OmniLight3D.new()
-	lt.light_color = col_a
-	lt.light_energy = float(pc.get("light_energy", 2.0))
-	lt.omni_range = float(pc.get("light_range", 6.0))
-	lt.position = Vector3(0, 0, 0.6)
-	holder.add_child(lt)
+	q.size = Vector2(w + 0.48, h + 0.24)
+	var aura := MeshInstance3D.new()
+	aura.mesh = q
+	aura.material_override = aura_mat
+	aura.position = Vector3(0, h * 0.5, -0.035)
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(aura)
+
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color("#292a29")
+	iron.metallic = 0.62
+	iron.roughness = 0.48
+	var bronze := StandardMaterial3D.new()
+	bronze.albedo_color = Color("#604b32")
+	bronze.metallic = 0.45
+	bronze.roughness = 0.62
+	var rail_depth := 0.085
+	for x in [-w * 0.5, w * 0.5]:
+		_gate_bar(holder, Vector3(x, h * 0.5, 0.06), Vector3(0.095, h, rail_depth), iron)
+	for y in [0.055, h - 0.055]:
+		_gate_bar(holder, Vector3(0, y, 0.06), Vector3(w, 0.11, rail_depth), iron)
+	for i in 7:
+		var x := lerp(-w * 0.41, w * 0.41, float(i) / 6.0)
+		_gate_bar(holder, Vector3(x, h * 0.5, 0.1), Vector3(0.052, h - 0.22, 0.055), iron)
+		var tip := ConeMesh.new()
+		tip.bottom_radius = 0.052
+		tip.height = 0.14
+		tip.radial_segments = 6
+		_gate_part(holder, tip, iron, Vector3(x, h - 0.06, 0.1))
+	for y in [h * 0.34, h * 0.66]:
+		_gate_bar(holder, Vector3(0, y, 0.11), Vector3(w, 0.065, 0.065), iron)
+	for x in [-w * 0.5, w * 0.5]:
+		for y in [h * 0.34, h * 0.66]:
+			_gate_bar(holder, Vector3(x, y, 0.13), Vector3(0.14, 0.12, 0.11), bronze)
 	return holder
+
+
+func _gate_bar(parent: Node3D, pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	_gate_part(parent, mesh, material, pos)
+
+
+func _gate_part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3) -> void:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = pos
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
 
 func _own_players(n: Node) -> Array:
 	var out: Array = []

@@ -2133,10 +2133,9 @@ func _barrow_mound() -> void:
 	for sx in [-1.0, 1.0]:
 		torch(d.x + sx * 2.3, gy + 0.4, z0 + 0.5, false)
 	if assets != null:
-		var pn: Node3D = assets.portal_node(Vector2(1.9, 2.7), Color("#8fd0ff"), Color("#0a1830"))
-		if pn != null:
-			pn.position = Vector3(d.x, gy + 1.4, z0 + 0.48)
-			root.add_child(pn)
+		var gate: Node3D = assets.crypt_gate_node(Vector2(1.9, 2.7))
+		gate.position = Vector3(d.x, gy, z0 + 0.48)
+		root.add_child(gate)
 
 
 ## Instanced copies of one mesh, split into 16 m chunks so every chunk gets its nearby torch lights

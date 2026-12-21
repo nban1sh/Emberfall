@@ -45388,7 +45388,7 @@
    1
   ],
   "exit_label": "Up to the Standing Stones",
-  "_exit_note": "The way out stands against the wall at exit_tile (exit_wall points into that wall): a stone arch with a warm portal. Walking into it takes the player back outside the barrow door."
+  "_exit_note": "The way out stands against the wall at exit_tile (exit_wall points into that wall): a torchlit stone arch with a wrought-iron gate and faint aura. Walking into it takes the player back outside the barrow door."
  },
  "throne": [
   179,

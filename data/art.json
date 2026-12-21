@@ -1300,12 +1300,6 @@
       "height": 1.6
     }
   },
-  "portal": {
-    "scene": "vfx/portal/effects/simple/simple_portal_vfx.tscn",
-    "light_energy": 2.0,
-    "light_range": 6.0,
-    "note": "BinbunVFX portal, used at the barrow door and the crypt exit. The stencil part is turned off because it needs Godot 4.5."
-  },
   "animals": {
     "note": "Four-legged animals with their own clips. file is under assets/, height_m is the full height (ears included), yaw_deg turns the model to face +Z, clips map game roles to clip names (the part after the last '|'). A missing death clip makes the body roll onto its side.",
     "kinds": {
