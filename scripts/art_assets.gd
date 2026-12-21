@@ -1865,9 +1865,10 @@ func crypt_gate_node(size: Vector2, aura_color: Color = Color("#8db8ad")) -> Nod
 	for y in [0.055, h - 0.055]:
 		_gate_bar(holder, Vector3(0, y, 0.06), Vector3(w, 0.11, rail_depth), iron)
 	for i in 7:
-		var x := lerp(-w * 0.41, w * 0.41, float(i) / 6.0)
+		var x: float = lerpf(-w * 0.41, w * 0.41, float(i) / 6.0)
 		_gate_bar(holder, Vector3(x, h * 0.5, 0.1), Vector3(0.052, h - 0.22, 0.055), iron)
-		var tip := ConeMesh.new()
+		var tip := CylinderMesh.new()
+		tip.top_radius = 0.0
 		tip.bottom_radius = 0.052
 		tip.height = 0.14
 		tip.radial_segments = 6
