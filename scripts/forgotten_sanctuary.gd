@@ -86,7 +86,7 @@ func _make_standing_stones() -> void:
 		var stone := _irregular_monolith(width, height, i)
 		var lean: float = [0.05, -0.07, 0.09, -0.04, 0.03][i]
 		var mi := _mesh(stone, stone_mat,
-			p + Vector3(0, height * 0.5 - 0.28, 0),
+			p,
 			Vector3(lean, a + PI * 0.5, [0.02, -0.04, 0.05, -0.02, 0.08][i]))
 		mi.name = "AncientStandingStone_%d" % (i + 1)
 		_solid(mi, 0)

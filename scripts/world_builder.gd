@@ -2188,7 +2188,7 @@ func _barrow_mound() -> void:
 	var earth: Material = mat("#4f6a32")
 	if assets != null and assets.has_tex("ground"):
 		earth = assets.surface_mat("ground", Color("#9aa078"))
-	var mound := part(root, sph(1.0, 24, 12), earth, c + Vector3(0, -1.2, 0), Vector3.ZERO, Vector3(float(mnd[2]) * C * 0.95, 4.2, float(mnd[3]) * C * 0.95))
+	var mound := part(root, sph(1.0, 24, 12), earth, c + Vector3(0, -1.25, 0), Vector3.ZERO, Vector3(float(mnd[2]) * C * 0.95, 2.8, float(mnd[3]) * C * 0.95))
 	# The mound blocks where its slope rises past knee height, not at its tile edge.
 	for ty in range(int(floor(float(mnd[1]) - float(mnd[3]))), int(ceil(float(mnd[1]) + float(mnd[3]))) + 1):
 		for tx in range(int(floor(float(mnd[0]) - float(mnd[2]))), int(ceil(float(mnd[0]) + float(mnd[2]))) + 1):

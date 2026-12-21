@@ -365,7 +365,19 @@ func _build_heights() -> void:
 	var sanctuary: Dictionary = d["stone_ring"]
 	var sanctuary_x := int(sanctuary["x"])
 	var sanctuary_y := int(sanctuary["y"])
-	var terrace_height: float = cell_h[sanctuary_y * W + sanctuary_x]
+	var terrace_height := 0.0
+	var terrace_samples := 0
+	for y in H:
+		for x in W:
+			var sample_distance := Vector2(x - sanctuary_x, y - sanctuary_y).length()
+			if sample_distance < 10.0 or sample_distance > 13.0 or gt(x, y) in [WA, SA, BR]:
+				continue
+			terrace_height += cell_h[y * W + x]
+			terrace_samples += 1
+	if terrace_samples > 0:
+		terrace_height /= float(terrace_samples)
+	else:
+		terrace_height = cell_h[sanctuary_y * W + sanctuary_x]
 	var terrace_radius := 6.0
 	var transition_radius := 13.0
 	for y in H:
