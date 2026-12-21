@@ -121,7 +121,7 @@ func _make_crypt_approach() -> void:
 	var face_y: float = entrance.y
 	for sx in [-1.0, 1.0]:
 		var leg_h := 10.8
-		var leg_x := entrance.x + sx * 4.1
+		var leg_x: float = entrance.x + sx * 4.1
 		var leg_y: float = world.ground_y(leg_x, entrance.z)
 		var leg := box(Vector3(2.2, leg_h, 2.8))
 		_solid(_mesh(leg, stone_mat,
@@ -143,8 +143,8 @@ func _make_crypt_approach() -> void:
 		Vector3.ZERO, false)
 	for side in [-1.0, 1.0]:
 		var statue := box(Vector3(1.2, 4.2, 1.0))
-		var statue_x := entrance.x + side * 6.2
-		var statue_z := entrance.z - 0.3
+		var statue_x: float = entrance.x + side * 6.2
+		var statue_z: float = entrance.z - 0.3
 		var statue_y: float = world.ground_y(statue_x, statue_z)
 		var sp := Vector3(statue_x, statue_y + 2.1, statue_z)
 		_solid(_mesh(statue, paving_mat, sp, Vector3(0, 0.12 * side, 0.08 * side)), 0)
