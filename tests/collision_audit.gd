@@ -11,6 +11,7 @@ extends SceneTree
 const PR := 0.35
 const RES := 0.25
 const NEAR := 2          # cells of slack (0.5 m) before a blocked spot counts as invisible
+# walkable() is asked with a 1 cm radius: a bare point never counts as inside a box shape.
 
 var frames := 0
 var m
@@ -107,7 +108,7 @@ func _audit() -> void:
 			var k := j * gw + i
 			if wd.tile_at(x, z) == 7:
 				continue    # the bridge deck is walked on, not into
-			var free: bool = wd.walkable(x, z, 0.0)
+			var free: bool = wd.walkable(x, z, 0.01)
 			if not free and _edge(i, j):
 				var seen := false
 				for b in range(-NEAR, NEAR + 1):
@@ -146,7 +147,7 @@ func _edge(i: int, j: int) -> bool:
 		for a in range(-3, 4):
 			var x := (i + a + 0.5) * RES
 			var z := (j + b + 0.5) * RES
-			if wd.walkable(x, z, 0.0):
+			if wd.walkable(x, z, 0.01):
 				return true
 	return false
 
