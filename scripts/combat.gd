@@ -755,6 +755,7 @@ func kill(t) -> void:
 	var xp := 0
 	if diff > -int(rules.get("grey_level_gap", 4)):
 		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else 1.0) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
+	xp = roundi(xp * section_xp(t.x, t.z))
 	if xp > 0 and P.lv < max_level():
 		P.xp += xp
 		float_text(P, "+" + str(xp) + " XP", Color("#c9a7ff"))
@@ -768,6 +769,23 @@ func kill(t) -> void:
 		hud.banner(t.name + " slain", str(d["slain_text"]))
 	if main.has_method("on_creature_killed"):
 		main.on_creature_killed(t)
+
+
+## Each section of the crypt (three floors) only teaches so much. The share of experience the
+## player still gets there falls off sharply around the section's soft cap (barrow.json xp_sections).
+func section_xp(x: float, z: float) -> float:
+	if not wd.has_crypt() or not wd.in_crypt(x, z):
+		return 1.0
+	var floor_n: int = wd.crypt_level(x / wd.C - wd.CT0)
+	var xs: Dictionary = wd.cr.get("xp_sections", {})
+	if floor_n < 1 or xs.is_empty():
+		return 1.0
+	var sec := int(wd.cr["level_info"][floor_n - 1].get("section", 1))
+	var over: int = main.P.lv - (int(xs["soft_cap"][sec - 1]) - 1)
+	var fall: Array = xs["falloff"]
+	if over < 0:
+		return 1.0
+	return float(fall[over]) if over < fall.size() else 0.0
 
 
 func level_check() -> void:
@@ -1672,7 +1690,11 @@ func _boss_tick(m, tgt) -> void:
 			if not wd.walkable(ax, az, 0.3):
 				ax = m.x
 				az = m.z
-			var add = spawn_mob(str(sm.get("type", "skeleton")), [ax / wd.C - 0.5, az / wd.C - 0.5])
+			var at: Array = [ax / wd.C - 0.5, az / wd.C - 0.5]
+			if wd.has_crypt() and wd.in_crypt(m.x, m.z):
+				# helpers come at the level of the boss's own floor
+				at.append_array([maxi(1, m.lv - 2), maxi(1, m.lv - 1)])
+			var add = spawn_mob(str(sm.get("type", "skeleton")), at)
 			add.ex["add"] = true
 			add.x = ax
 			add.z = az

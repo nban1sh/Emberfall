@@ -48,7 +48,9 @@ func _cs(e) -> Dictionary:
 
 func _lv_stat(e, key: String) -> float:
 	var v = _cs(e).get(key, [1, 0])
-	return float(v[0]) + float(e.lv - 1) * float(v[1])
+	# Party members gear up alongside you: your crypt set pieces count as extra levels for them.
+	var g: int = main.items.gear_levels() if e.in_party and main.items != null else 0
+	return float(v[0]) + float(e.lv - 1 + g) * float(v[1])
 
 
 func _roster(e) -> Dictionary:
@@ -202,8 +204,9 @@ func tick(dt: float) -> void:
 			if cb.now > e.respawn_at:
 				_revive(e)
 		else:
-			if e.in_party and e.lv != P.lv:
+			if e.in_party and (e.lv != P.lv or int(e.ex.get("gear_lv", 0)) != main.items.gear_levels()):
 				e.lv = P.lv
+				e.ex["gear_lv"] = main.items.gear_levels()
 				_restat(e)
 			if cb.now - e.combat_t > 5.0 and e.hp < e.max_hp:
 				e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.04 * dt)

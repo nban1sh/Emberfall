@@ -467,7 +467,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------- undead ----------------
 func _dress_undead() -> void:
 	for m in main.combat.mobs:
-		_deep_damage(m)
+		_floor_toughness(m)
 		if m.m != null and DEEP_LOOK.has(str(m.mob_type)):
 			_dress_deep(m)
 		if not BONY.has(str(m.mob_type)) or m.m == null:
@@ -772,43 +772,23 @@ func all_mobs() -> Array:
 	return out
 
 
-## Gear doesn't grow past the barrow's yet, while monster damage grows with level, so deeper down a
-## pack would kill much faster than one in the barrow. Deep monsters hit a little softer to keep
-## that in hand: still harder floor by floor, never a wall (deep-crypt thread, Dec 19).
-func _deep_damage(m) -> void:
-	if m.kind != "mob" or not wd.in_crypt(m.x, m.z):
+## Every floor's creatures are tougher than their level says (barrow.json level_info mob_hp and
+## mob_dmg). The numbers are tuned for someone wearing the last section's armour set, so skipping
+## the sets makes the next section very hard. Applied once to each creature.
+func _floor_toughness(m) -> void:
+	if m.kind != "mob" or m.ex.get("tough", false) or not wd.in_crypt(m.x, m.z):
 		return
+	m.ex["tough"] = true
 	var ml: int = wd.crypt_level((m.x / wd.C) - wd.CT0)
-	if ml < 4:
+	if ml < 1:
 		return
-	var rules: Dictionary = main.combat.ed.get("rules", {})
-	var raw: float = (float(rules.get("damage_base", 3)) + m.lv * float(rules.get("damage_per_level", 2.4))) * (float(rules.get("rare_damage_mult", 1.25)) if m.rare else 1.0)
-	var base: float = float(m.ex.get("base_dmg", m.dmg))
-	if absf(base - raw) <= 0.01:
-		var f := deep_damage_factor(int(m.lv))
-		var ratio: float = m.dmg / maxf(base, 0.01)
-		m.ex["base_dmg"] = raw * f
-		m.dmg = raw * f * ratio
-	# health too: a fresh spawn has exactly the rules' health; softened once, it no longer matches
-	var td: Dictionary = main.combat.ed["types"].get(str(m.mob_type), {})
-	var raw_hp: float = roundf((float(rules.get("hp_base", 45)) + m.lv * float(rules.get("hp_per_level", 30))) * (float(rules.get("rare_hp_mult", 1.8)) if m.rare else 1.0) * float(td.get("hp_mult", 1.0)))
-	if absf(m.max_hp - raw_hp) <= 0.5:
-		var fh := deep_health_factor(int(m.lv))
-		var part: float = m.hp / maxf(m.max_hp, 1.0)
-		m.max_hp = roundf(raw_hp * fh)
-		m.hp = m.max_hp * part
-
-
-## How much a deep monster's health is lowered (1.0 at level 6, about 0.6 at 18).
-static func deep_health_factor(mlv: int) -> float:
-	return clampf(pow(225.0 / (45.0 + 30.0 * float(mlv)), 0.6), 0.55, 1.0)
-
-
-## How much a deep monster of this level's hits are softened (1.0 at level 7, about 0.7 at 20).
-static func deep_damage_factor(mlv: int) -> float:
-	var hp_ratio := (541.0 + float(mlv + 1 - 7) * 21.0) / 541.0
-	var dmg_ratio := 17.4 / (3.0 + 2.4 * float(mlv))
-	return clampf(pow(hp_ratio * dmg_ratio, 0.6), 0.65, 1.0)
+	var li: Dictionary = wd.cr["level_info"][ml - 1]
+	var fd := float(li.get("mob_dmg", 1.0))
+	m.dmg *= fd
+	m.ex["base_dmg"] = float(m.ex.get("base_dmg", m.dmg / fd)) * fd
+	var part: float = m.hp / maxf(m.max_hp, 1.0)
+	m.max_hp = roundf(m.max_hp * float(li.get("mob_hp", 1.0)))
+	m.hp = m.max_hp * part
 
 
 # ---------------- the light loop ----------------
@@ -846,8 +826,8 @@ func _beacons() -> void:
 		var li: Dictionary = wd.cr["level_info"][level - 1]
 		main.hud.banner("The dark lifts", str(li.get("name", "")))
 		main.sfx("magic")
-		var xp := int(wd.cr.get("light_loop", {}).get("floor_lit_xp", 0)) * level
 		var P = main.P
+		var xp := roundi(float(wd.cr.get("light_loop", {}).get("floor_lit_xp", 0)) * level * main.combat.section_xp(P.x, P.z))
 		if xp > 0 and P.lv < main.combat.max_level():
 			P.xp += xp
 			main.combat.float_text(P, "+" + str(xp) + " XP", Color("#c9a7ff"))
