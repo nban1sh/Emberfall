@@ -1814,7 +1814,7 @@ func _obj_material(name: String, dir: String) -> StandardMaterial3D:
 const GATE_AURA_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
-uniform vec4 aura_color : source_color = vec4(0.55, 0.72, 0.68, 1.0);
+uniform vec4 aura_color : source_color = vec4(0.9, 0.65, 0.34, 1.0);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -1833,7 +1833,7 @@ void fragment() {
 
 
 ## A wrought-iron gate with faint moving grave-light behind it.
-func crypt_gate_node(size: Vector2, aura_color: Color = Color("#8db8ad")) -> Node3D:
+func crypt_gate_node(size: Vector2, aura_color: Color = Color("#e6ad62")) -> Node3D:
 	var holder := Node3D.new()
 	var w := size.x
 	var h := size.y
@@ -1852,32 +1852,37 @@ func crypt_gate_node(size: Vector2, aura_color: Color = Color("#8db8ad")) -> Nod
 	holder.add_child(aura)
 
 	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color("#292a29")
-	iron.metallic = 0.62
-	iron.roughness = 0.48
+	iron.albedo_color = Color("#625b4f")
+	iron.metallic = 0.35
+	iron.roughness = 0.6
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color("#604b32")
 	bronze.metallic = 0.45
 	bronze.roughness = 0.62
 	var rail_depth := 0.085
-	for x in [-w * 0.5, w * 0.5]:
-		_gate_bar(holder, Vector3(x, h * 0.5, 0.06), Vector3(0.095, h, rail_depth), iron)
+	var leaf := Node3D.new()
+	leaf.position = Vector3(-w * 0.5, 0, 0.06)
+	leaf.rotation.y = -0.18
+	holder.add_child(leaf)
+	for x in [0.0, w]:
+		_gate_bar(leaf, Vector3(x, h * 0.5, 0), Vector3(0.095, h, rail_depth), iron)
 	for y in [0.055, h - 0.055]:
-		_gate_bar(holder, Vector3(0, y, 0.06), Vector3(w, 0.11, rail_depth), iron)
+		_gate_bar(leaf, Vector3(w * 0.5, y, 0), Vector3(w, 0.11, rail_depth), iron)
 	for i in 7:
 		var x: float = lerpf(-w * 0.41, w * 0.41, float(i) / 6.0)
-		_gate_bar(holder, Vector3(x, h * 0.5, 0.1), Vector3(0.052, h - 0.22, 0.055), iron)
+		x += w * 0.5
+		_gate_bar(leaf, Vector3(x, h * 0.5, 0.04), Vector3(0.052, h - 0.22, 0.055), iron)
 		var tip := CylinderMesh.new()
 		tip.top_radius = 0.0
 		tip.bottom_radius = 0.052
 		tip.height = 0.14
 		tip.radial_segments = 6
-		_gate_part(holder, tip, iron, Vector3(x, h - 0.06, 0.1))
+		_gate_part(leaf, tip, iron, Vector3(x, h - 0.06, 0.04))
 	for y in [h * 0.34, h * 0.66]:
-		_gate_bar(holder, Vector3(0, y, 0.11), Vector3(w, 0.065, 0.065), iron)
-	for x in [-w * 0.5, w * 0.5]:
+		_gate_bar(leaf, Vector3(w * 0.5, y, 0.05), Vector3(w, 0.065, 0.065), iron)
+	for x in [0.0, w]:
 		for y in [h * 0.34, h * 0.66]:
-			_gate_bar(holder, Vector3(x, y, 0.13), Vector3(0.14, 0.12, 0.11), bronze)
+			_gate_bar(leaf, Vector3(x, y, 0.07), Vector3(0.14, 0.12, 0.11), bronze)
 	return holder
 
 

@@ -168,6 +168,7 @@ func build(world, parent: Node3D) -> void:
 		# The crypt itself is built by crypt_builder.gd (crypt thread).
 		crypt_build = CryptBuilder.new()
 		crypt_build.build(self)
+		_barrow_sconces()
 
 
 # ---------------- materials and meshes ----------------
@@ -1967,6 +1968,8 @@ func _landmarks() -> void:
 		_solid(part(root, cyl(0.55, 0.85, ht, 6), sm, Vector3(sp.x, sp.y + ht / 2.0 - 0.3, sp.z), Vector3(0, atan2(sp.x - ctr.x, sp.z - ctr.z) + 0.26, ((s2.x + s2.y) % 5 - 2) * 0.04), Vector3(1.0, 1.0, 0.62)))
 	_solid(part(root, cyl(1.4, 1.6, 0.8, 10), _stone_mat("rock", "#7a7a76", GREY_ROCK * 0.85), Vector3(ctr.x, ctr.y + 0.4, ctr.z)), 0)
 	glow(Vector3(ctr.x, ctr.y + 1.6, ctr.z), "#9fe8ff")
+	if wd.has_crypt():
+		_barrow_ruins(sr)
 
 	# Ranger's Watchtower
 	var wt: Dictionary = d["watchtower"]
@@ -2099,6 +2102,58 @@ func _landmarks() -> void:
 	_flush(pb)
 
 
+func _barrow_ruins(sr: Dictionary) -> void:
+	var center_x: float = float(sr["x"])
+	var center_y: float = float(sr["y"])
+	var ruin_stone: Material = _stone_mat("wall", "#77776f", Color("#a7a28f"))
+	var wall_stone: Material = _stone_mat("rock", "#686960", Color("#969486"))
+	var rows := [-5.0, 1.0, 7.0, 13.0]
+
+	for side in [-1, 1]:
+		var sx := float(side)
+		for row in rows.size():
+			var tile_y := center_y + float(rows[row])
+			var p := tw(center_x + sx * 8.0, tile_y)
+			wd.soften(roundi(center_x + sx * 8.0), roundi(tile_y))
+			var height_index := (row + (1 if side > 0 else 0)) % 3
+			var shaft_h: float = [5.2, 4.7, 5.8][height_index]
+			var lean := 0.035 * sx
+			if side > 0 and row == 3:
+				lean = -0.13
+			var shaft := part(root, cyl(0.58, 0.82, shaft_h, 8), ruin_stone,
+				Vector3(p.x, p.y + shaft_h * 0.5, p.z), Vector3(0, 0, lean))
+			_solid(shaft, 0)
+			part(root, box(1.75, 0.35, 1.75), wall_stone, Vector3(p.x, p.y + 0.18, p.z))
+			if not (side > 0 and row == 3):
+				part(root, box(1.55, 0.4, 1.55), wall_stone, Vector3(p.x, p.y + shaft_h + 0.18, p.z))
+
+			if side > 0 and row == 3:
+				var fallen := part(root, cyl(0.4, 0.45, 3.7, 8), ruin_stone,
+					Vector3(p.x - 1.2, p.y + 0.42, p.z + 0.7), Vector3(PI * 0.5, 0, 0.1))
+				_solid(fallen, 0)
+
+		for segment in range(rows.size() - 1):
+			var tile_y := center_y + (float(rows[segment]) + float(rows[segment + 1])) * 0.5
+			var p := tw(center_x + sx * 8.0, tile_y)
+			var wall_h := 1.35 if segment != 1 else 0.75
+			var fragment := part(root, box(0.55, wall_h, 4.4), wall_stone,
+				Vector3(p.x, p.y + wall_h * 0.5, p.z), Vector3(0, 0, sx * 0.035))
+			_solid(fragment)
+
+	var rubble_offsets := [
+		Vector2(-10.0, -2.0), Vector2(10.0, -1.0),
+		Vector2(-10.5, 5.0), Vector2(10.5, 6.5),
+		Vector2(-10.0, 11.0), Vector2(10.0, 12.0)
+	]
+	for i in rubble_offsets.size():
+		var offset: Vector2 = rubble_offsets[i]
+		var p := tw(center_x + offset.x, center_y + offset.y)
+		wd.soften(roundi(center_x + offset.x), roundi(center_y + offset.y))
+		var rubble := part(root, box(1.5, 0.8, 1.1), wall_stone, p + Vector3(0, 0.4, 0),
+			Vector3(0.04 * float(i % 2), float(i) * 0.31, 0.08 * float((i + 1) % 2)))
+		_solid(rubble)
+
+
 # ---------------- Barrow of the Stones ----------------
 func _barrow_mound() -> void:
 	var e: Dictionary = wd.cr["entrance"]
@@ -2130,12 +2185,33 @@ func _barrow_mound() -> void:
 		_solid(part(root, box(0.8, 3.4, 3.4), st_m, Vector3(d.x + sx * 1.45, gy + 1.5, z0 - 0.9), Vector3(0, 0, sx * 0.04)))
 	part(root, box(4.2, 0.9, 3.8), st_m, Vector3(d.x, gy + 3.4, z0 - 0.9), Vector3(0.03, 0, 0))
 	part(root, box(3.0, 0.25, 1.2), st_m, Vector3(d.x, gy + 0.05, z0 + 0.6))
-	for sx in [-1.0, 1.0]:
-		torch(d.x + sx * 2.3, gy + 0.4, z0 + 0.5, false)
 	if assets != null:
 		var gate: Node3D = assets.crypt_gate_node(Vector2(1.9, 2.7))
-		gate.position = Vector3(d.x, gy, z0 + 0.48)
+		gate.position = Vector3(d.x, gy, z0 + 0.82)
 		root.add_child(gate)
+	var gate_light := OmniLight3D.new()
+	gate_light.light_color = Color("#ffd18c")
+	gate_light.light_energy = 1.4
+	gate_light.omni_range = 5.5
+	gate_light.position = Vector3(d.x, gy + 1.5, z0 + 0.68)
+	root.add_child(gate_light)
+
+
+func _barrow_sconces() -> void:
+	var e: Dictionary = wd.cr["entrance"]
+	var dtile: Array = e["door_tile"]
+	var d: Vector3 = tw(float(dtile[0]), float(dtile[1]))
+	var gy: float = wd.ground_y(d.x, d.z - 1.0)
+	var z0 := d.z - 1.1
+	for sx in [-1.0, 1.0]:
+		crypt_build._wall_sconce(Vector3(d.x + sx * 1.45, gy + 1.9, z0 + 0.88), 0.0)
+		var light := OmniLight3D.new()
+		light.light_color = Color("#ffad62")
+		light.omni_range = 6.0
+		light.light_energy = 0.0
+		light.position = Vector3(d.x + sx * 1.45, gy + 2.72, z0 + 1.25)
+		root.add_child(light)
+		torch_lights.append(light)
 
 
 ## Instanced copies of one mesh, split into 16 m chunks so every chunk gets its nearby torch lights

@@ -855,11 +855,14 @@ func _pole_torch(parent: Node3D) -> Node3D:
 	return _add_flame(parent, Vector3(0, 1.68, 0), 0.72)
 
 
-func _wall_sconce(pos: Vector3, yaw: float) -> void:
+func _wall_sconce(pos: Vector3, yaw: float, parent: Node3D = null) -> void:
 	var h := Node3D.new()
 	h.position = pos
 	h.rotation.y = yaw
-	root.add_child(h)
+	if parent == null:
+		root.add_child(h)
+	else:
+		parent.add_child(h)
 	var iron: Material = wb.mat("#282725", "", 0.58)
 	var bronze: Material = wb.mat("#60452f", "", 0.68)
 	var wood: Material = wb.mat("#49301f", "", 0.92)
@@ -1136,24 +1139,25 @@ func _exit_gate() -> void:
 		gate.position = Vector3(0, 0, 0.45)
 		holder.add_child(gate)
 	for sx in [-1.0, 1.0]:
-		var torch := _pole_torch(holder)
-		torch.position = Vector3(sx * 1.4, 0.08, 0.72)
+		_wall_sconce(Vector3(sx * 1.4, 2.0, 0.66), 0.0, holder)
 		var l := OmniLight3D.new()
 		l.light_color = Color("#ffad62")
 		l.omni_range = 4.5
-		l.light_energy = 0.8
-		l.position = torch.position + Vector3(0, 1.9, 0)
+		l.light_energy = 0.85
+		l.set_meta("base_energy", l.light_energy)
+		l.position = Vector3(sx * 1.4, 2.82, 1.06)
 		holder.add_child(l)
 		wb.crypt_lights.append(l)
 	var tag := Label3D.new()
 	tag.text = str(e.get("exit_label", "The way out"))
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.font_size = 40
+	tag.font_size = 48
 	tag.pixel_size = 0.006
-	tag.outline_size = 10
-	tag.modulate = Color("#e8dcc0")
-	tag.position = Vector3(0, 3.1, 0.8)
-	tag.visibility_range_end = 16.0
+	tag.outline_size = 16
+	tag.modulate = Color("#fff1c8")
+	tag.no_depth_test = true
+	tag.position = Vector3(0, 4.8, 0.8)
+	tag.visibility_range_end = 24.0
 	holder.add_child(tag)
 
 
