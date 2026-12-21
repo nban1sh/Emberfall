@@ -1,10 +1,15 @@
 ## Turns a rigged humanoid (any Mixamo-style rig) into a walking skeleton: hides the body and
 ## adds one skinned mesh of bones (skull, spine, ribs, pelvis, limbs) bound to the same rig, so it
-## plays every animation the body did. Built from simple shapes in code, so it needs no art files.
+## plays every animation the body did. The bones are the sculpted set in BONES_GLB (built by
+## art-src/bones/build_bones.py on the Barrow Ghoul's rig), moved piece by piece onto whatever
+## body wears them; without that file they are built from simple shapes in code.
 ## Owned by the crypt thread; crypt.gd calls dress() on crypt undead after they spawn.
 extends RefCounted
 
+const BONES_GLB := "res://assets/undead/barrow_bones.glb"
+
 static var _cache := {}      # rig signature -> {"mesh": ArrayMesh, "skin": Skin}
+static var _ref := {}        # the sculpted bones, read once from BONES_GLB
 static var _mat: StandardMaterial3D
 static var _eye_mats := {}
 
@@ -24,7 +29,10 @@ static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color
 			return false
 	var key := str(sk.get_bone_count()) + "|" + str(sk.get_bone_global_rest(bones["Head"]).origin.snapped(Vector3(0.01, 0.01, 0.01)))
 	if not _cache.has(key):
-		_cache[key] = {"mesh": _build(sk, bones), "skin": sk.create_skin_from_rest_transforms()}
+		var mesh := _fit(sk, bones)
+		if mesh == null:
+			mesh = _build(sk, bones)
+		_cache[key] = {"mesh": mesh, "skin": sk.create_skin_from_rest_transforms()}
 	# Hide the skinned body; weapons, shields and helmets on bone attachments stay.
 	for m0 in root.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = m0
@@ -240,4 +248,176 @@ static func _build(sk: Skeleton3D, bones: Dictionary) -> ArrayMesh:
 	_eyes.commit(mesh)
 	_st = null
 	_eyes = null
+	return mesh
+
+
+# ---------------- the sculpted bones ----------------
+## Reads BONES_GLB once: every vertex in its rig's rest space, the bone it rides on, and the
+## rig's joints. Empty when the file is missing.
+static func _load_ref() -> Dictionary:
+	if not _ref.is_empty():
+		return _ref
+	_ref = {"ok": false}
+	if not ResourceLoader.exists(BONES_GLB):
+		return _ref
+	var ps := load(BONES_GLB) as PackedScene
+	if ps == null:
+		return _ref
+	var sc := ps.instantiate()
+	var mis := sc.find_children("*", "MeshInstance3D", true, false)
+	var sks := sc.find_children("*", "Skeleton3D", true, false)
+	if mis.is_empty() or sks.is_empty() or (mis[0] as MeshInstance3D).skin == null:
+		sc.free()
+		return _ref
+	var mi: MeshInstance3D = mis[0]
+	var sk: Skeleton3D = sks[0]
+	var skin: Skin = mi.skin
+	var bones := _bone_map(sk)
+	var joints := {}
+	for n in bones:
+		joints[n] = sk.get_bone_global_rest(bones[n]).origin
+	# bind index -> (short bone name, rest transform of the vertices bound to it)
+	var bind_name: Array = []
+	var bind_xf: Array = []
+	for i in skin.get_bind_count():
+		var b := skin.get_bind_bone(i)
+		if b < 0:
+			b = sk.find_bone(skin.get_bind_name(i))
+		var nm := ""
+		for k in bones:
+			if bones[k] == b:
+				nm = k
+		bind_name.append(nm)
+		bind_xf.append(sk.get_bone_global_rest(maxi(b, 0)) * skin.get_bind_pose(i))
+	var surfs: Array = []
+	for si in mi.mesh.get_surface_count():
+		var a: Array = mi.mesh.surface_get_arrays(si)
+		var m := mi.mesh.surface_get_material(si)
+		var eye := m != null and String(m.resource_name).to_lower().contains("eye")
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var cs: PackedColorArray = a[Mesh.ARRAY_COLOR] if a[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		var bs = a[Mesh.ARRAY_BONES]
+		var ws = a[Mesh.ARRAY_WEIGHTS]
+		var per := 4 if bs == null or (bs.size() == vs.size() * 4) else 8
+		var pos := PackedVector3Array()
+		var nrm := PackedVector3Array()
+		var who := PackedStringArray()
+		for v in vs.size():
+			# Every piece rides on one bone: take the heaviest weight.
+			var bi := 0
+			var best := -1.0
+			for j in per:
+				if float(ws[v * per + j]) > best:
+					best = float(ws[v * per + j])
+					bi = int(bs[v * per + j])
+			var xf: Transform3D = bind_xf[bi]
+			pos.append(xf * vs[v])
+			nrm.append((xf.basis * ns[v]).normalized())
+			who.append(bind_name[bi])
+		surfs.append({"eye": eye, "pos": pos, "nrm": nrm, "col": cs, "who": who, "idx": a[Mesh.ARRAY_INDEX]})
+	sc.free()
+	_ref = {"ok": true, "joints": joints, "surfs": surfs}
+	return _ref
+
+
+## Where a bone's length runs to: the joint it hands on to, in Mixamo names.
+const _NEXT := {"Neck": "Head", "LeftShoulder": "LeftArm", "RightShoulder": "RightArm",
+	"LeftArm": "LeftForeArm", "RightArm": "RightForeArm", "LeftForeArm": "LeftHand", "RightForeArm": "RightHand",
+	"LeftUpLeg": "LeftLeg", "RightUpLeg": "RightLeg", "LeftLeg": "LeftFoot", "RightLeg": "RightFoot",
+	"LeftFoot": "LeftToeBase", "RightFoot": "RightToeBase", "Head": "HeadTop_End"}
+## Bones that keep their own length (only turned and sized with the body), by the joint they face.
+const _FACE := {"Head": "HeadTop_End", "LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1",
+	"LeftToeBase": "LeftToe_End", "RightToeBase": "RightToe_End"}
+const _TORSO := ["Hips", "Spine", "Spine1", "Spine2"]
+
+
+## The sculpted bones moved onto this rig: each piece follows its bone from the sculpt's joints to
+## this body's joints, turned to the new bone direction, stretched along long bones, and sized with
+## the body. The rib cage and pelvis move as one, between the hips and the neck. Null without the file.
+static func _fit(sk: Skeleton3D, bones: Dictionary) -> ArrayMesh:
+	var ref := _load_ref()
+	if not bool(ref.get("ok", false)):
+		return null
+	var rj: Dictionary = ref["joints"]
+	var tj := {}
+	for n in bones:
+		tj[n] = sk.get_bone_global_rest(bones[n]).origin
+	for need in ["Hips", "Head", "Neck"]:
+		if not rj.has(need) or not tj.has(need):
+			return null
+	var s: float = (tj["Head"] - tj["Hips"]).length() / maxf((rj["Head"] - rj["Hips"]).length(), 0.001)
+	var maps := {}   # bone -> [ref origin, target origin, turn, unit axis, stretch along it]
+	var _frame := func(n: String, a: String, b: String, stretch: bool) -> void:
+		if not (rj.has(a) and rj.has(b) and tj.has(a) and tj.has(b)):
+			return
+		var dr: Vector3 = rj[b] - rj[a]
+		var dt: Vector3 = tj[b] - tj[a]
+		if dr.length() < 0.0001 or dt.length() < 0.0001:
+			return
+		var q := Quaternion(dr.normalized(), dt.normalized())
+		var k := s
+		if stretch:
+			k = clampf(dt.length() / dr.length(), s * 0.6, s * 1.8)
+		maps[n] = [rj[a], tj[a], q, dr.normalized(), k]
+	for n in rj:
+		if not tj.has(n):
+			continue
+		if _TORSO.has(n):
+			_frame.call(n, "Hips", "Neck", true)
+		elif _FACE.has(n):
+			_frame.call(n, n, _FACE[n] if rj.has(_FACE[n]) else n, false)
+		elif _NEXT.has(n):
+			_frame.call(n, n, _NEXT[n], true)
+		else:
+			# finger joints: stretch toward the next joint of the same finger
+			var nx: String = ""
+			if n.right(1).is_valid_int():
+				nx = n.left(n.length() - 1) + str(int(n.right(1)) + 1)
+			_frame.call(n, n, nx, true)
+		if not maps.has(n):
+			maps[n] = [rj[n], tj[n], Quaternion.IDENTITY, Vector3.UP, s]
+	var mesh := ArrayMesh.new()
+	for sf in ref["surfs"]:
+		var pos: PackedVector3Array = sf["pos"]
+		var nrm: PackedVector3Array = sf["nrm"]
+		var who: PackedStringArray = sf["who"]
+		var cs: PackedColorArray = sf["col"]
+		var vo := PackedVector3Array()
+		var no := PackedVector3Array()
+		var bo := PackedInt32Array()
+		var wo := PackedFloat32Array()
+		vo.resize(pos.size())
+		no.resize(pos.size())
+		bo.resize(pos.size() * 4)
+		wo.resize(pos.size() * 4)
+		for v in pos.size():
+			var n: String = who[v]
+			if not maps.has(n) or not bones.has(n):
+				n = "Hips"
+			var m: Array = maps[n]
+			var off: Vector3 = pos[v] - m[0]
+			var ax: Vector3 = m[3]
+			var along := off.dot(ax)
+			var local: Vector3 = ax * along * float(m[4]) + (off - ax * along) * s
+			vo[v] = m[1] + (m[2] as Quaternion) * local
+			no[v] = (m[2] as Quaternion) * nrm[v]
+			bo[v * 4] = int(bones[n])
+			wo[v * 4] = 1.0
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = vo
+		arr[Mesh.ARRAY_NORMAL] = no
+		if cs.size() == pos.size():
+			arr[Mesh.ARRAY_COLOR] = cs
+		arr[Mesh.ARRAY_BONES] = bo
+		arr[Mesh.ARRAY_WEIGHTS] = wo
+		arr[Mesh.ARRAY_INDEX] = sf["idx"]
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	# dress() puts the bone material on surface 0 and the eye glow on surface 1.
+	if mesh.get_surface_count() == 2 and bool(ref["surfs"][0]["eye"]):
+		var m2 := ArrayMesh.new()
+		for si in [1, 0]:
+			m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(si))
+		mesh = m2
 	return mesh
