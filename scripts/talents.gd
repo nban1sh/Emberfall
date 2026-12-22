@@ -50,8 +50,9 @@ func picked_on(row: Dictionary) -> String:
 	return ""
 
 
+## One bonus, from the talents picked and the enchantments worn.
 func mod(key: String) -> float:
-	return float(mods.get(key, 0.0))
+	return float(mods.get(key, 0.0)) + main.enchants.mod(key)
 
 
 func _lv() -> int:
@@ -240,7 +241,7 @@ func rebuild() -> void:
 
 func _apply(src: Dictionary) -> void:
 	for k in src.get("mods", {}):
-		mods[k] = mod(str(k)) + float(src["mods"][k])
+		mods[k] = float(mods.get(k, 0.0)) + float(src["mods"][k])
 	var ab: Dictionary = src.get("abil", {})
 	var all: Dictionary = main.combat.abil
 	for base in ab:   # an ability id
@@ -263,7 +264,8 @@ func _change(a: Dictionary, ch: Dictionary) -> void:
 		a["desc"] = str(a.get("desc", "")) + " " + str(ch["note"])
 
 
-## Whether the player holds what an ability or specialization asks for ("shield" or "two_hand").
+## Whether the player holds what an ability or specialization asks for: "shield", "two_hand",
+## "dual_wield" (a weapon in each hand) or "dual_dagger".
 func has_gear(needs: String) -> bool:
 	var it = main.items
 	match needs:
@@ -271,6 +273,10 @@ func has_gear(needs: String) -> bool:
 			return it.equip.has("offhand") and float(it.item(str(it.equip["offhand"])).get("armor", 0)) > 0.0
 		"two_hand":
 			return bool(it.item(str(it.equip.get("mainhand", ""))).get("two_hand", false))
+		"dual_wield":
+			return it.one_handed(str(it.equip.get("mainhand", ""))) and not it.off_weapon().is_empty()
+		"dual_dagger":
+			return str(it.item(str(it.equip.get("mainhand", ""))).get("wkind", "")) == "dagger" and str(it.off_weapon().get("wkind", "")) == "dagger"
 	return true
 
 
@@ -279,7 +285,7 @@ func gear_ok() -> bool:
 
 
 func needs_text(needs: String) -> String:
-	return {"shield": "shield", "two_hand": "two-handed weapon"}.get(needs, needs)
+	return {"shield": "shield", "two_hand": "two-handed weapon", "dual_wield": "weapon in each hand", "dual_dagger": "dagger in each hand"}.get(needs, needs)
 
 
 ## Whether crypt bosses should drop this player two-handed set weapons instead of sword and shield.
@@ -294,6 +300,8 @@ func apply_stats(p) -> void:
 	if has_gear("two_hand"):
 		k += mod("two_hand_dmg")
 	p.wdmg *= k
+	if p.has_meta("off"):
+		p.get_meta("off")["dmg"] *= k + mod("off_dmg")
 
 
 ## Blood Price: the share of extra damage the player's lost health gives right now.
@@ -321,6 +329,7 @@ func in_mult(can_block: bool) -> float:
 	var k := 1.0
 	if mod("low_dr") > 0.0 and P.hp < P.max_hp * 0.35:
 		k -= mod("low_dr")
+	k -= mod("momentum_dr") * momentum()
 	if can_block and mod("block") > 0.0 and gear_ok():
 		var sure := false
 		for b in P.buffs:
@@ -330,6 +339,39 @@ func in_mult(can_block: bool) -> float:
 			gain_resolve(1)
 			main.combat.float_text(P, "Blocked", Color("#9fc8ff"))
 	return k
+
+
+# ---------------- the Stalker's branches ----------------
+## How much faster than normal the player swings, as a multiplier (Blood Frenzy, Momentum).
+func haste() -> float:
+	var k := 1.0 + mod("momentum_haste") * momentum()
+	if mod("frenzy") > 0.0 and main.P.hp < main.P.max_hp * 0.5 and gear_ok():
+		k += mod("frenzy")
+	return k
+
+
+## The Gladiator's Momentum right now.
+func momentum() -> int:
+	if mod("max_momentum") > 0.0:
+		for b in main.P.buffs:
+			if b["id"] == "momentum":
+				return int(b["stacks"])
+	return 0
+
+
+func gain_momentum(n: int) -> void:
+	if mod("max_momentum") <= 0.0 or not gear_ok():
+		return
+	var s := mini(int(mod("max_momentum")), momentum() + n)
+	main.combat.buff(main.P, {"id": "momentum", "dur": 6.0, "stacks": s, "name": "Momentum", "icon": ["whirl", 30, "frenzy"],
+		"text": "Swinging %d%% faster and taking %d%% less damage." % [roundi(mod("momentum_haste") * s * 100.0), roundi(mod("momentum_dr") * s * 100.0)]})
+
+
+## An automatic attack of the player's, with either hand, has landed on t.
+func on_auto(t) -> void:
+	gain_momentum(1)
+	if gear_ok():
+		main.combat.add_venom(t, 1)
 
 
 func gain_resolve(n: int) -> void:

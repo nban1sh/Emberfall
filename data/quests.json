@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id). turn_in defaults to the giver. Rewards: xp, money (copper) and an optional item [id, count] from items.json.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json).",
  "quests": [
   {
    "id": "welcome",
@@ -320,6 +320,38 @@
    "item": [
     "gravewarden_grips",
     1
+   ],
+   "chain": "The Thane's Oath"
+  },
+  {
+   "id": "barrow_song",
+   "chain": "The Thane's Oath",
+   "section": 1,
+   "giver": "aldous",
+   "requires": "barrow_dead",
+   "level": 6,
+   "title": "The Bonecaller's Song",
+   "text": "You quieted the halls, but the dead are rising again behind you. Someone is singing them up. The oldest chapel book names him: Vurn, who called bones for the thane. Silence him, and look for the embalmer's ledger on the floor below. I want to know what was done to those men.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "bonecaller",
+     "count": 1,
+     "label": "Vurn the Bonecaller silenced"
+    },
+    {
+     "kind": "read",
+     "target": "embalmer",
+     "count": 1,
+     "label": "Read the embalmer's ledger (floor 2)"
+    }
+   ],
+   "xp": 450,
+   "money": 150,
+   "end": "Forty men, breathing, when the stones were set. Light forgive whoever wrote that and went home to supper. Vane must hear this. The thane himself is still down there.",
+   "item": [
+    "healing_draught",
+    3
    ]
   },
   {
@@ -342,7 +374,768 @@
    "item": [
     "barrowguard_helm",
     1
+   ],
+   "chain": "The Thane's Oath",
+   "requires": "barrow_song",
+   "set_piece": 1
+  },
+  {
+   "id": "wren_carvings",
+   "chain": "Words for the Dead",
+   "section": 1,
+   "giver": "wren",
+   "level": 5,
+   "title": "Words for the Dead",
+   "text": "Brother Aldous prays for the dead under the hill. I would like to know their names first. There's a carving over the stair where the barrow begins. Read it for me, and light the braziers as you go. Nobody should lie in the dark that long.",
+   "objectives": [
+    {
+     "kind": "read",
+     "target": "barrow_door",
+     "count": 1,
+     "label": "Read the stone over the stair (floor 1)"
+    },
+    {
+     "kind": "light",
+     "target": 1,
+     "count": 5,
+     "label": "Braziers lit in the Barrow Halls"
+    }
+   ],
+   "xp": 350,
+   "money": 100,
+   "end": "\"Not his hill. His door.\" Then he wasn't guarding a grave. He was guarding a way down. I'll light a candle for him tonight, and I'm not sure he deserves it.",
+   "item": [
+    "healing_draught",
+    2
    ]
+  },
+  {
+   "id": "wren_oathbreakers",
+   "chain": "Words for the Dead",
+   "section": 1,
+   "giver": "wren",
+   "requires": "wren_carvings",
+   "level": 8,
+   "title": "The Two Who Would Not Rest",
+   "text": "Two of the thane's household broke faith after the stones were set. The Gravewife robbed the dead she had sewn into their shrouds. Gutmaw did worse. While they walk, the others can't lie still. Put them down, then read the thane's own oath and tell me what he swore.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gravewife",
+     "count": 1,
+     "label": "The Gravewife laid to rest"
+    },
+    {
+     "kind": "kill",
+     "target": "gutmaw",
+     "count": 1,
+     "label": "Gutmaw laid to rest"
+    },
+    {
+     "kind": "read",
+     "target": "oath",
+     "count": 1,
+     "label": "Read Morcant's oath (floor 3)"
+    }
+   ],
+   "xp": 600,
+   "money": 180,
+   "end": "He gave his bones to hold something shut. Then I have been praying about him all wrong. Sit a moment. I'll teach you a pilgrim's blessing for tired feet. You have a long way down."
+  },
+  {
+   "id": "gaol_shade",
+   "chain": "The Names Below",
+   "section": 2,
+   "giver": "vane",
+   "turn_in": "edda",
+   "requires": "hollow_king",
+   "level": 11,
+   "title": "The Door Beneath the Throne",
+   "text": "With Morcant gone, my scouts found a stair behind his throne. They went down one floor and came back white as milk. They say there is a prison under the barrow, and a dead girl by the stair who asks every one of them the same question. Go and hear her out.",
+   "objectives": [
+    {
+     "kind": "floor",
+     "target": 4,
+     "count": 1,
+     "label": "Reach the Gaol of Oaths (floor 4)"
+    },
+    {
+     "kind": "talk",
+     "target": "edda",
+     "count": 1,
+     "label": "Speak with the shade by the stair"
+    }
+   ],
+   "xp": 300,
+   "money": 120,
+   "end": "You can see me? You stopped. The others all ran. My name is Edda. They brought my sister Wenna down here with me, and then they took her further. Do you know where she is?",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "gaol_names",
+   "chain": "The Names Below",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_shade",
+   "level": 12,
+   "title": "Eyes Down",
+   "text": "The gaolers swore an oath to this place, and it still holds them to their posts. Break it for them, one at a time. One of the turnkeys used to weep at night. He wrote things down. Find his note, and see what I scratched on the wall of my cell, so you know I'm not making this up.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gaol_skeleton",
+     "count": 10,
+     "label": "Oathbound Gaolers broken"
+    },
+    {
+     "kind": "read",
+     "target": "keeper_note",
+     "count": 1,
+     "label": "Read the turnkey's note (floor 4)"
+    },
+    {
+     "kind": "read",
+     "target": "scratching",
+     "count": 1,
+     "label": "Read the cell wall (floor 5)"
+    }
+   ],
+   "xp": 500,
+   "money": 150,
+   "end": "\"Marked for the stair, not the cells.\" So some of us were only ever meant for the stair. I used to think Wenna had done something wrong."
+  },
+  {
+   "id": "gaol_ledger",
+   "chain": "The Names Below",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_names",
+   "level": 14,
+   "title": "The Keeper of No Names",
+   "text": "Keeper Hollis took our names at the door. He tore the page out in front of you and told you that you had none now. His gaolers still carry the pages. Bring them to me, and make Hollis answer for it.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "keeper_hollis",
+     "count": 1,
+     "label": "Keeper Hollis slain"
+    },
+    {
+     "kind": "loot",
+     "target": "gaol_skeleton",
+     "item": "Torn Page of Names",
+     "chance": 0.4,
+     "count": 6,
+     "label": "Torn Pages of Names",
+     "also": [
+      "gaol_warden"
+     ]
+    }
+   ],
+   "xp": 550,
+   "money": 180,
+   "end": "Aldith. Tom Carrow. Little Pim. I remember Pim. And here, look, that's my hand. She couldn't write, so I signed for both of us. Edda and Wenna.",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "gaol_tally",
+   "chain": "The Names Below",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_ledger",
+   "level": 16,
+   "title": "Nine This Winter",
+   "text": "There was a woman here the others called Mother Wrack. She chose who went down, and she kept count. Her tally is on the floor below. She still walks beside it. Read it when she can't stop you.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "mother_wrack",
+     "count": 1,
+     "label": "Mother Wrack slain"
+    },
+    {
+     "kind": "read",
+     "target": "tally",
+     "count": 1,
+     "label": "Read the Weeping Ledger (floor 5)"
+    }
+   ],
+   "xp": 650,
+   "money": 220,
+   "end": "Nine in a winter, so that the stair would cool. They were feeding something. All of them knew, and they went on eating their suppers."
+  },
+  {
+   "id": "gaol_wenna",
+   "chain": "The Names Below",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_tally",
+   "level": 18,
+   "title": "Where They Took Wenna",
+   "text": "Brannoc kept the last door. Every one of us who went down went past him. He had an order, and he would have written it out, he was proud of that. Kill him, read it, and tell me what is under this place.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gaoler",
+     "count": 1,
+     "label": "Brannoc the Gaoler slain"
+    },
+    {
+     "kind": "read",
+     "target": "brannoc",
+     "count": 1,
+     "label": "Read Brannoc's last order (floor 6)"
+    }
+   ],
+   "xp": 900,
+   "money": 320,
+   "end": "It wasn't a sentence. It was a meal. And when they ran out of us they sent their own. I can't pass that door, but you can. Take what the oath left in this iron. It should guard somebody worth guarding.",
+   "set_piece": 2
+  },
+  {
+   "id": "gaol_mercy",
+   "chain": "Every Cell Open",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_shade",
+   "level": 13,
+   "title": "Every Cell Open",
+   "text": "The ones in the cells didn't die all at once. They got thin, and then they forgot. They'll come at you, because they don't know what else a visitor could be for. Please be quick about it. And give them some light to go by.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "starved_prisoner",
+     "count": 14,
+     "label": "Prisoners released",
+     "also": [
+      "chained_thrall"
+     ]
+    },
+    {
+     "kind": "light",
+     "target": 5,
+     "count": 6,
+     "label": "Braziers lit in the Weeping Cells"
+    }
+   ],
+   "xp": 450,
+   "money": 150,
+   "end": "It's quieter. I had forgotten what quiet was. You can hear water somewhere, did you know?",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "gaol_keys",
+   "chain": "Every Cell Open",
+   "section": 2,
+   "giver": "edda",
+   "requires": "gaol_mercy",
+   "level": 16,
+   "title": "The Wardens' Keys",
+   "text": "The wardens carry the keys to the chain pit, and there are people still hanging there. Take the keys from them, light the pit, and I'll show you how the gaolers held a man so he couldn't run. Use it on them.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "gaol_warden",
+     "item": "Pit Key",
+     "chance": 1.0,
+     "count": 4,
+     "label": "Pit Keys taken"
+    },
+    {
+     "kind": "light",
+     "target": 6,
+     "count": 6,
+     "label": "Braziers lit in the Chain Pit"
+    }
+   ],
+   "xp": 650,
+   "money": 220,
+   "end": "That's the last of the locks. Hold out your hands. Like this, and don't let go."
+  },
+  {
+   "id": "deep_stair",
+   "chain": "Toward the Heat",
+   "section": 3,
+   "giver": "edda",
+   "turn_in": "tobin",
+   "requires": "gaol_wenna",
+   "level": 19,
+   "title": "Past the Last Door",
+   "text": "There's a living man on the other side of Brannoc's door. I hear him talking to himself at night. He sounds frightened, and he has a pick, so call out before you come round the corner. If Wenna went that way, he may have seen something.",
+   "objectives": [
+    {
+     "kind": "floor",
+     "target": 7,
+     "count": 1,
+     "label": "Reach the Broken Deep (floor 7)"
+    },
+    {
+     "kind": "talk",
+     "target": "tobin",
+     "count": 1,
+     "label": "Find the man beyond the door"
+    }
+   ],
+   "xp": 400,
+   "money": 200,
+   "end": "Don't swing! You're breathing. You're really breathing. Tobin Marl, out of the Aldmere diggings. Twelve of us came down here after a seam of red ore. I'm what's left.",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "deep_crew",
+   "chain": "Toward the Heat",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_stair",
+   "level": 20,
+   "title": "Twelve Went Down",
+   "text": "The goblins took my crew's tags for trinkets. I'd like to bring them home to their people. Six will do, the rest I buried myself. And there's a mason's warning cut by the broken wall. I walked straight past it. Read it, so one of us has.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "deep_goblin",
+     "item": "Miner's Tag",
+     "chance": 0.4,
+     "count": 6,
+     "label": "Miners' tags recovered",
+     "also": [
+      "goblin_cutthroat"
+     ]
+    },
+    {
+     "kind": "read",
+     "target": "broken_wall",
+     "count": 1,
+     "label": "Read the mason's warning (floor 7)"
+    }
+   ],
+   "xp": 700,
+   "money": 240,
+   "end": "Hask. Old Bern. The twins. \"Something has unbricked it.\" Aye. That was us. We thought it was a bad wall."
+  },
+  {
+   "id": "deep_butcher",
+   "chain": "Toward the Heat",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_crew",
+   "level": 21,
+   "title": "The Cave-Butcher",
+   "text": "Gorrak runs the slave gangs on this floor. He's the one who picked who dug and who was dinner. His slavers do the whipping. I'm no fighter. You are.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gorrak",
+     "count": 1,
+     "label": "Gorrak the Cave-Butcher slain"
+    },
+    {
+     "kind": "kill",
+     "target": "goblin_brute",
+     "count": 4,
+     "label": "Orc Slavers slain"
+    }
+   ],
+   "xp": 800,
+   "money": 280,
+   "end": "I heard him go down from here. Best sound I've heard in a year.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
+   "id": "deep_crown",
+   "chain": "Toward the Heat",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_butcher",
+   "level": 23,
+   "title": "The Red Eye",
+   "text": "They don't want the ore. They never did. They dig where it's hottest, and they paint what they dream. There's a painted totem in the warrens, and my partner Hask kept a page near it. Read them both, and thin the diggers out before they get where they're going.",
+   "objectives": [
+    {
+     "kind": "read",
+     "target": "totem",
+     "count": 1,
+     "label": "Look at the totem paintings (floor 8)"
+    },
+    {
+     "kind": "read",
+     "target": "miner",
+     "count": 1,
+     "label": "Read the miner's last page (floor 8)"
+    },
+    {
+     "kind": "kill",
+     "target": "deep_goblin",
+     "count": 16,
+     "label": "Goblin diggers slain",
+     "also": [
+      "goblin_cutthroat"
+     ]
+    }
+   ],
+   "xp": 900,
+   "money": 320,
+   "end": "It talks to their king in his sleep. I'll tell you something I haven't told anyone. It talks to me too. It's very kind. That's why I don't sleep."
+  },
+  {
+   "id": "deep_shard",
+   "chain": "Toward the Heat",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_crown",
+   "level": 26,
+   "title": "The Ember-Eater",
+   "text": "Skrag wears a crown of the stuff now, and he eats it. He's on the floor below, by an altar with a red stone in it. Read what's cut there if you can stand the heat. Then kill him, before he digs through to whatever is dreaming.",
+   "objectives": [
+    {
+     "kind": "read",
+     "target": "ember_altar",
+     "count": 1,
+     "label": "Read the Ember Altar (floor 9)"
+    },
+    {
+     "kind": "kill",
+     "target": "skrag",
+     "count": 1,
+     "label": "Skrag the Ember-Eater slain"
+    }
+   ],
+   "xp": 1300,
+   "money": 450,
+   "end": "It went quiet the moment he died. Then it laughed. It isn't angry with you. I think you've done its door for it. Here, I chipped this off the altar. It bites. Better it bites for you.",
+   "set_piece": 3
+  },
+  {
+   "id": "deep_webs",
+   "chain": "What Spins Below",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_stair",
+   "level": 20,
+   "title": "What Spins Below",
+   "text": "I can hold a tunnel against a goblin. I can't hold one against those spiders, they come along the ceiling. Clear some of them off and I might shut my eyes for an hour.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "cave_lurker",
+     "count": 12,
+     "label": "Cave Lurkers slain"
+    }
+   ],
+   "xp": 650,
+   "money": 220,
+   "end": "One hour. I dreamed about bread. Just bread. Thank you.",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "deep_silk",
+   "chain": "What Spins Below",
+   "section": 3,
+   "giver": "tobin",
+   "requires": "deep_webs",
+   "level": 24,
+   "title": "The Brood Queen",
+   "text": "They'll keep coming while she's laying. She's in the warrens, and even the goblins leave her a wide road. Burn the dark back so she can't drop on you, and finish her. A miner learns to stand where the rock won't move. I'll teach you, if you come back.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 8,
+     "count": 6,
+     "label": "Braziers lit in the Goblin Warrens"
+    },
+    {
+     "kind": "kill",
+     "target": "brood_queen",
+     "count": 1,
+     "label": "The Brood Queen slain"
+    }
+   ],
+   "xp": 900,
+   "money": 320,
+   "end": "Feet apart. Feel for the rock, not the floor. There. Nothing down here will knock you over now, and I wish I'd taught it to the twins."
+  },
+  {
+   "id": "vault_gate",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "tobin",
+   "turn_in": "wenna",
+   "requires": "deep_shard",
+   "level": 27,
+   "title": "Somebody Singing",
+   "text": "There's black stone below the altar, and a gate, and I've heard a girl singing behind it. I know how that sounds. She never sings when the other voice is talking. Go and see if she's real. If she's called Wenna, tell your friend upstairs.",
+   "objectives": [
+    {
+     "kind": "floor",
+     "target": 10,
+     "count": 1,
+     "label": "Reach the Ember Vault (floor 10)"
+    },
+    {
+     "kind": "talk",
+     "target": "wenna",
+     "count": 1,
+     "label": "Find the singer"
+    }
+   ],
+   "xp": 600,
+   "money": 300,
+   "end": "You know my name. Did Edda send you? I hoped she'd got out. I was the last one they brought, you know. After me it stopped waiting to be fed.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
+   "id": "vault_names",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_gate",
+   "level": 28,
+   "title": "One Life to the Stair",
+   "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The first men of Aldmere wrote it, and they were not ashamed at all.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "ember_dead",
+     "count": 12,
+     "label": "Ember-Touched Dead released"
+    },
+    {
+     "kind": "read",
+     "target": "gate_script",
+     "count": 1,
+     "label": "Read the Gate Script (floor 10)"
+    }
+   ],
+   "xp": 1000,
+   "money": 380,
+   "end": "Every age, one life from the thane's own line. Morcant was the last who went himself. After him they built a gaol and sent us. It's so much easier to send somebody else."
+  },
+  {
+   "id": "vault_priests",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_names",
+   "level": 30,
+   "title": "Those Who Love It",
+   "text": "The ash priests were here before Aldmere. They aren't prisoners. They chose it. Their ghouls carry its coals about like lamps. Put out the coals, stop the priests, and read their testament on the burning floor. I want to know why it called me by name.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "cinder_ghoul",
+     "item": "Living Coal",
+     "chance": 0.5,
+     "count": 8,
+     "label": "Living Coals put out"
+    },
+    {
+     "kind": "kill",
+     "target": "ash_priest",
+     "count": 2,
+     "label": "Ashen Priests slain"
+    },
+    {
+     "kind": "read",
+     "target": "ash_testament",
+     "count": 1,
+     "label": "Read the testament (floor 11)"
+    }
+   ],
+   "xp": 1100,
+   "money": 420,
+   "end": "Through bells. Through dreams. So it was the bells. I used to run to them. I thought they were for me, and they were.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
+   "id": "vault_hulk",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_priests",
+   "level": 32,
+   "title": "The Last Guard",
+   "text": "Something stands between here and the heart. It was forty men once, or fifty, and it burned until they ran together. It still tries to salute. Please end it.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "cinderhulk",
+     "count": 1,
+     "label": "Cinderhulk slain"
+    },
+    {
+     "kind": "kill",
+     "target": "cinder_ghoul",
+     "count": 12,
+     "label": "Cinder Ghouls slain"
+    }
+   ],
+   "xp": 1200,
+   "money": 480,
+   "end": "Brannoc's guards. When the prisoners ran short, they sent themselves. I hated them for so long."
+  },
+  {
+   "id": "vault_emberfall",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_hulk",
+   "level": 33,
+   "title": "Emberfall",
+   "text": "It's awake. It knows you're coming and it's pleased. It thinks you are the next one down the stair. Read the stone by its bed, so that somebody living knows all of it. Then show it that Aldmere has stopped paying.",
+   "objectives": [
+    {
+     "kind": "read",
+     "target": "heart",
+     "count": 1,
+     "label": "Read the Heart of Embers (floor 12)"
+    },
+    {
+     "kind": "kill",
+     "target": "vhalgrath",
+     "count": 1,
+     "label": "Vhalgrath the Emberfall slain"
+    }
+   ],
+   "xp": 2000,
+   "money": 900,
+   "end": "It's cold. Oh, it's cold, it's lovely. Everyone's going up past me, can you see them? Take a little of the fire. It never belonged to it. It belonged to us.",
+   "set_piece": 4
+  },
+  {
+   "id": "vault_home",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "wenna",
+   "turn_in": "edda",
+   "requires": "vault_emberfall",
+   "level": 33,
+   "title": "Tell Edda",
+   "text": "I can go, I think. But I'd like to go with her. Would you tell Edda it didn't hurt for long, and that I'm on the stair? She'll say she isn't crying.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "edda",
+     "count": 1,
+     "label": "Bring word to Edda (floor 4)"
+    }
+   ],
+   "xp": 900,
+   "money": 400,
+   "end": "I'm not crying. The dead can't. She's on the stair? I can hear her. She always did sing flat. Wait. Before I go, one more thing, and it's the living I want it said to."
+  },
+  {
+   "id": "vault_truth",
+   "chain": "The Fallen Flame",
+   "section": 4,
+   "giver": "edda",
+   "turn_in": "harl",
+   "requires": "vault_home",
+   "level": 33,
+   "title": "What Aldmere Was Built On",
+   "text": "The lords of Aldmere signed for every one of us. Somebody up there keeps their books and somebody carries their name. Tell the steward what is in his ledgers. Tell old Harl whose name he has. I don't want them punished. I want it written down.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "orrin",
+     "count": 1,
+     "label": "Tell Steward Orrin"
+    },
+    {
+     "kind": "talk",
+     "target": "harl",
+     "count": 1,
+     "label": "Tell Harl Aldmere at the farmstead"
+    }
+   ],
+   "xp": 1200,
+   "money": 1200,
+   "end": "My grandmother would never let us ring a bell after dark. She wouldn't say why. She knew, didn't she? Every name, then. We'll cut them in stone, up here, in the sun. Edda and Wenna first. Take this. It's the lord's share of the grain money, and it was never clean.",
+   "item": [
+    "healing_draught",
+    5
+   ]
+  },
+  {
+   "id": "vault_coals",
+   "chain": "Coals for the Abbot",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_gate",
+   "level": 28,
+   "title": "Our Own Light",
+   "text": "All the light down here is its light. That's how it sees. Light the old braziers with honest fire and it goes blind in that room, I've watched it happen. The brutes will come to put them out.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 10,
+     "count": 5,
+     "label": "Braziers lit at the Black Gate"
+    },
+    {
+     "kind": "kill",
+     "target": "ember_brute",
+     "count": 4,
+     "label": "Ember Brutes slain"
+    }
+   ],
+   "xp": 900,
+   "money": 340,
+   "end": "There. It doesn't like that one bit. I could sit here all day, if there were days.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
+   "id": "vault_abbot",
+   "chain": "Coals for the Abbot",
+   "section": 4,
+   "giver": "wenna",
+   "requires": "vault_coals",
+   "level": 30,
+   "title": "The Ashen Abbot",
+   "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Light his halls so that it can't watch, and then find him. I would like you to not be gentle.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 11,
+     "count": 6,
+     "label": "Braziers lit in the Burning Halls"
+    },
+    {
+     "kind": "kill",
+     "target": "ashen_abbot",
+     "count": 1,
+     "label": "The Ashen Abbot slain"
+    }
+   ],
+   "xp": 1200,
+   "money": 460,
+   "end": "Give me your hands. He showed me how to hold fire without it hurting. He meant it for a kindness. You'll make better use of it."
   }
  ],
  "nodes": {

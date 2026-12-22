@@ -145,7 +145,7 @@
   {
    "id": "wynn",
    "name": "Wynn",
-   "class": "ranger",
+   "class": "stalker",
    "level": 3,
    "home": [
     145,
@@ -156,7 +156,8 @@
     "hair": "#8a4a20",
     "cloth": "#55663a",
     "hood": true,
-    "weapon": "bow"
+    "weapon": "sword",
+    "off_weapon": "sword"
    }
   },
   {
@@ -192,7 +193,8 @@
     "long": true,
     "cloth": "#34303a",
     "hood": true,
-    "weapon": "dagger"
+    "weapon": "dagger",
+    "off_weapon": "dagger"
    }
   },
   {

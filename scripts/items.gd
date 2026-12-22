@@ -71,7 +71,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	for id in sg:
 		var d := item(str(id))
 		if not d.is_empty():
-			equip[str(d["slot"])] = str(id)
+			equip[slot_for(str(id))] = str(id)
 	for e in data.get("starting_bags", []):
 		add(str(e[0]), int(e[1]))
 	money = int(data.get("starting_money", 0))
@@ -82,7 +82,7 @@ func to_save() -> Dictionary:
 	var b: Array = []
 	for s in bags:
 		b.append(null if s == null else [s["id"], s["n"]])
-	return {"bags": b, "equip": equip, "money": money}
+	return {"bags": b, "equip": equip, "money": money, "pairs": true}
 
 
 func from_save(sv) -> void:
@@ -101,8 +101,13 @@ func from_save(sv) -> void:
 	if eq is Dictionary:
 		for slot in eq:
 			var id := str(eq[slot])
-			if defs.has(id) and str(defs[id].get("slot", "")) == slot_kind(str(slot)):
+			if defs.has(id) and (str(defs[id].get("slot", "")) == slot_kind(str(slot)) \
+					or (str(slot) == "offhand" and can_off_hand(id))):
 				equip[str(slot)] = id
+	# Before dual wielding, a Stalker's daggers were a pair in one slot: give the second one back.
+	var main_id := str(equip.get("mainhand", ""))
+	if not sv.has("pairs") and not equip.has("offhand") and str(item(main_id).get("wkind", "")) == "dagger" and can_off_hand(main_id):
+		equip["offhand"] = main_id
 	money = maxi(0, int(sv.get("money", 0)))
 	_clear_world()
 
@@ -128,10 +133,54 @@ func slot_kind(slot: String) -> String:
 	return "ring" if slot in ["ring1", "ring2"] else slot
 
 
+const ONE_HANDED := ["dagger", "sword", "axe", "mace"]
+
+
+## A weapon one hand can swing.
+func one_handed(id: String) -> bool:
+	var d := item(id)
+	return str(d.get("slot", "")) == "mainhand" and not bool(d.get("two_hand", false)) and str(d.get("wkind", "")) in ONE_HANDED
+
+
+## Whether the player's class can hold this weapon in the off hand (classes.json dual_wield).
+func can_off_hand(id: String) -> bool:
+	return bool(main.combat.cls.get("dual_wield", false)) and one_handed(id)
+
+
+## The weapon in the off hand, or an empty dictionary (a shield is not one).
+func off_weapon() -> Dictionary:
+	var d := item(str(equip.get("offhand", "")))
+	return d if d.has("dmg") else {}
+
+
+## Which hand a one-handed weapon goes to for a class that fights with two: the empty one, then the
+## one whose weapon is of the other sort (dagger or not), then the one with the weaker weapon.
+func _weapon_hand(id: String) -> String:
+	var mh := str(equip.get("mainhand", ""))
+	if mh == "" or not one_handed(mh):
+		return "mainhand"
+	var oh := off_weapon()
+	if oh.is_empty():
+		return "mainhand" if equip.has("offhand") else "offhand"
+	var md := item(mh)
+	var knife: bool = str(item(id)["wkind"]) == "dagger"
+	var m_other: bool = (str(md["wkind"]) == "dagger") != knife
+	var o_other: bool = (str(oh["wkind"]) == "dagger") != knife
+	if m_other != o_other:
+		return "mainhand" if m_other else "offhand"
+	return "offhand" if _dps(oh) < _dps(md) else "mainhand"
+
+
+func _dps(d: Dictionary) -> float:
+	return (float(d["dmg"][0]) + float(d["dmg"][1])) / 2.0 / float(d.get("speed", 2.0))
+
+
 ## The equipment slot an item would go into, or "". A ring takes the empty finger first, then
 ## replaces the lower-level ring.
 func slot_for(id: String) -> String:
 	var slot := str(item(id).get("slot", ""))
+	if slot == "mainhand" and can_off_hand(id):
+		return _weapon_hand(id)
 	if slot != "ring":
 		return slot
 	if not equip.has("ring1"):
@@ -164,7 +213,12 @@ func gear_levels() -> int:
 
 
 func owns(id: String) -> bool:
-	return equip.values().has(id) or count(id) > 0
+	return owned(id) > 0
+
+
+## How many of an item the player has, worn and in the bags.
+func owned(id: String) -> int:
+	return equip.values().count(id) + count(id)
 
 
 func rarity_color(id: String) -> Color:
@@ -243,6 +297,7 @@ func apply_stats(p) -> void:
 	else:
 		p.power += prim * 0.5
 		extra = prim * 0.25
+	_off_hand_stats(p, extra)
 	# A weapon with its own damage range and speed sets the auto attack: its average hit, plus a
 	# little of the class's bare-handed damage and the main stat's share.
 	var w := item(str(equip.get("mainhand", "")))
@@ -257,6 +312,20 @@ func apply_stats(p) -> void:
 		p.wdmg += extra
 		if p.has_meta("wspread"):
 			p.remove_meta("wspread")
+
+
+## The off hand's own swing, worked out like the main hand's but at half strength.
+## Kept as meta "off" (dmg, time, spread) and absent without a weapon there.
+func _off_hand_stats(p, extra: float) -> void:
+	var o := off_weapon()
+	if o.is_empty():
+		if p.has_meta("off"):
+			p.remove_meta("off")
+		return
+	var lo := float(o["dmg"][0])
+	var hi := float(o["dmg"][1])
+	var avg := (lo + hi) / 2.0
+	p.set_meta("off", {"dmg": (p.wdmg * 0.3 + avg + extra) * 0.5, "time": float(o.get("speed", 2.0)), "spread": Vector2(lo / avg, hi / avg)})
 
 
 func _refresh_stats() -> void:
@@ -456,6 +525,7 @@ func sell(i: int) -> void:
 	var got := sell_price(id) * int(s["n"])
 	money += got
 	bags[i] = null
+	main.enchants.item_gone(id)
 	hud.chat("loot", "You sell " + str(item(id)["name"]) + (" x%d" % int(s["n"]) if int(s["n"]) > 1 else "") + " for " + money_text(got) + ".")
 	_changed()
 
@@ -478,14 +548,28 @@ func sell_junk() -> void:
 # ---------------- quest rewards ----------------
 func reward_text(q: Dictionary) -> String:
 	var parts: Array = []
-	if int(q.get("xp", 0)) > 0:
-		parts.append("%d experience" % int(q["xp"]))
+	var xp: int = main.qs.xp_of(q)
+	if xp > 0:
+		parts.append("%d experience" % xp)
 	if int(q.get("money", 0)) > 0:
 		parts.append(money_text(int(q["money"])))
 	var it = q.get("item", null)
 	if it is Array and defs.has(str(it[0])):
 		parts.append(str(item(str(it[0]))["name"]) + (" x%d" % int(it[1]) if int(it[1]) > 1 else ""))
+	if q.has("set_piece"):
+		parts.append("a set piece you don't have")
+	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
+	if not en.is_empty():
+		parts.append("%s (%s enchantment)" % [en["name"], str(main.enchants.slot_name(en)).to_lower()])
 	return ", ".join(parts)
+
+
+## A piece of a section's armour set for the player's class that they don't have yet, or "" when
+## they have them all.
+func missing_piece(section: int) -> String:
+	var got := _set_drop({"section": section, "count": 1, "pieces": ["head", "back", "chest", "wrists", "hands", "legs",
+		"feet", "neck", "ring_a", "ring_b", "weapon", "shield", "great"]})
+	return "" if got.is_empty() else str(got[0])
 
 
 func grant_reward(q: Dictionary) -> void:
@@ -502,6 +586,15 @@ func grant_reward(q: Dictionary) -> void:
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + (" x%d" % (n - left) if n - left > 1 else "") + ".")
 		if left > 0:
 			hud.error("Your bags are full. Some of the reward was lost.")
+	if q.has("set_piece"):
+		var id := missing_piece(int(q["set_piece"]))
+		if id != "":
+			add(id, 1)
+			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
+	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
+	if not en.is_empty():
+		hud.banner(str(en["name"]), "New enchantment")
+		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (C) to place it." % str(en["name"]))
 	_changed()
 
 
@@ -515,18 +608,28 @@ func _set_drop(sd: Dictionary) -> Array:
 	var pool: Array = []
 	# A specialization that fights two-handed gets the set's great weapon, everyone else the others.
 	var skip: Array = ["weapon", "shield"] if main.talents.wants_two_hand() else ["great"]
+	var spec: String = main.talents.spec
 	for id in defs:
 		var d: Dictionary = defs[id]
-		if str(d.get("piece", "")) in skip:
+		if str(d.get("piece", "")) in skip or (d.has("specs") and not spec in d["specs"]):
 			continue
 		if int(d.get("section", 0)) == int(sd["section"]) and str(d.get("piece", "")) in sd["pieces"] \
-				and str(main.p_class) in d.get("classes", []) and not owns(str(id)):
-			pool.append(str(id))
+				and str(main.p_class) in d.get("classes", []):
+			# a weapon marked "pair" is wanted twice, one for each hand
+			for i in (2 if bool(d.get("pair", false)) else 1) - owned(str(id)):
+				pool.append(str(id))
 	var n := int(sd.get("count", 1)) + (1 if rng.randf() < float(sd.get("extra", 0.0)) else 0)
 	while n > 0 and not pool.is_empty():
 		out.append(pool.pop_at(rng.randi() % pool.size()))
 		n -= 1
 	return out
+
+
+## Bows are for the retired Ranger class only: nobody else finds or is offered them.
+func for_class(ids: Array) -> Array:
+	if str(main.combat.cls.get("look", {}).get("weapon", "")) == "bow":
+		return ids
+	return ids.filter(func(id): return str(item(str(id)).get("wkind", "")) != "bow")
 
 
 func on_kill(t) -> void:
@@ -539,10 +642,10 @@ func on_kill(t) -> void:
 	for j in tb.get("junk", []):
 		if rng.randf() < float(j[1]):
 			got.append([str(j[0]), 1])
-	var gear: Array = tb.get("gear", [])
+	var gear: Array = for_class(tb.get("gear", []))
 	if not gear.is_empty() and rng.randf() < float(tb.get("gear_chance", 0.0)):
 		got.append([str(gear[rng.randi() % gear.size()]), 1])
-	var extra: Array = tb.get("extra_gear", [])
+	var extra: Array = for_class(tb.get("extra_gear", []))
 	if not extra.is_empty():
 		got.append([str(extra[rng.randi() % extra.size()]), 1])
 	for id in _set_drop(tb.get("set_drop", {})):

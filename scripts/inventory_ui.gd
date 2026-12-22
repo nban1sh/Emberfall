@@ -108,6 +108,8 @@ func refresh() -> void:
 	if hud.panels["loot"].visible and it.open_corpse != null:
 		_fill_loot(it.open_corpse)
 	hud.refresh_potion()
+	if it.main.enchant_ui != null:
+		it.main.enchant_ui.refresh()
 
 
 func toggle_bags() -> void:
@@ -230,6 +232,21 @@ const TIP_NAMES := {"dps": "damage per second", "armor": "Armor", "power": "Powe
 const KIND_NAMES := {"sword": "Sword", "axe": "Axe", "mace": "Mace", "dagger": "Dagger", "staff": "Staff", "bow": "Bow", "polearm": "Polearm"}
 
 
+## Breaks a long line for the tooltip, which doesn't wrap by itself.
+func _fold(s: String, width: int = 46) -> String:
+	var out := ""
+	var n := 0
+	for w in s.split(" "):
+		if n > 0 and n + w.length() > width:
+			out += "\n"
+			n = 0
+		elif n > 0:
+			out += " "
+		out += w
+		n += w.length() + 1
+	return out
+
+
 func tip_bb(id: String, mode: String = "") -> String:
 	var d: Dictionary = it.item(id)
 	if d.is_empty():
@@ -242,6 +259,8 @@ func tip_bb(id: String, mode: String = "") -> String:
 		if bool(d.get("two_hand", false)):
 			sl = "Two-Hand"
 		var kind := str(KIND_NAMES.get(str(d.get("wkind", "")), ""))
+		if it.can_off_hand(id):
+			sl = "One-Hand"
 		if kind == "" and slot == "offhand" and d.has("armor"):
 			kind = "Shield"
 		L.append(_c(T_WHITE, sl + ("        " + kind if kind != "" else "")))
@@ -260,6 +279,10 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(T_GREEN, "Equip: +%d Health" % int(d["health"])))
 	if d.has("set"):
 		L.append(_c(T_GOLD, "%s set (%d worn)" % [str(d["set"]), it.set_worn(str(d["set"]))]))
+	var en: Dictionary = it.main.enchants.on_item(id)
+	if not en.is_empty():
+		L.append(_c(Color(str(en["color"])), "Enchanted: " + str(en["name"])))
+		L.append(_c(T_GREEN, _fold(str(en["desc"]))))
 	if d.has("desc"):
 		L.append(_c(T_GREEN, str(d["desc"])))
 	if d.has("flavor"):
@@ -338,12 +361,18 @@ func _fill_character() -> void:
 	var pairs := [["Health", "%d" % int(P.max_hp)], ["Armor", "%d" % int(P.armor)], ["Power", "%d" % int(P.power)],
 			["Weapon damage", "%d - %d" % [int(P.wdmg * sp.x), int(round(P.wdmg * sp.y))]],
 			["Attack speed", "%.1f s" % P.swing_time], ["Damage per second", "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1))]]
+	if P.has_meta("off"):
+		var off: Dictionary = P.get_meta("off")
+		var os: Vector2 = off["spread"]
+		pairs[-1][1] = "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1) + float(off["dmg"]) / maxf(float(off["time"]), 0.1))
+		pairs.insert(4, ["Off-hand damage", "%d - %d" % [int(float(off["dmg"]) * os.x), int(round(float(off["dmg"]) * os.y))]])
 	for k in STATS:
 		pairs.append([str(k[1]), "%d" % int(it.gear_stat(str(k[0])))])
 	pairs.append(["Money", it.money_text(it.money)])
 	for pair in pairs:
 		g.add_child(hud._label(pair[0], 14, hud.DIM))
 		g.add_child(hud._label(pair[1], 14))
+	chr_box.add_child(hud._button("Enchantments", it.main.enchant_ui.toggle))
 	chr_box.add_child(hud._label("Click a piece of gear to take it off.", 12, hud.DIM))
 
 
@@ -372,7 +401,7 @@ func _fill_vendor(npc) -> void:
 	gl.custom_minimum_size = Vector2(340, 0)
 	vend_box.add_child(gl)
 	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
-	var goods: Array = v.get("goods", [])
+	var goods: Array = it.for_class(v.get("goods", []))
 	var list: VBoxContainer = vend_box
 	if goods.size() > 10:
 		var tabs := HBoxContainer.new()
@@ -493,6 +522,12 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		return
 	draw_icon(b, r.grow(-9.0), id)
 	b.draw_rect(r.grow(-4.0), it.rarity_color(id), false, 2.0)
+	var en: Dictionary = it.main.enchants.on_item(id)
+	if not en.is_empty():   # a small gem in the corner
+		var gem := Vector2(12, 12)
+		b.draw_circle(gem, 6.0, Color.BLACK)
+		b.draw_circle(gem, 4.5, Color(str(en["color"])))
+		b.draw_circle(gem - Vector2(1.5, 1.5), 1.4, Color.WHITE)
 	if n > 1:
 		var f := ThemeDB.fallback_font
 		b.draw_string_outline(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, 3, Color.BLACK)

@@ -45,6 +45,11 @@ func _be(cls: String, lv: int) -> void:
 	main.combat.init_player(main.P, lv, 0)
 
 
+## Whether a character without a specialization gets this set piece.
+func _mine(d: Dictionary) -> bool:
+	return not d.has("specs") or "" in d["specs"]
+
+
 func _wear(section: int) -> void:
 	var it = main.items
 	it._empty_bags()
@@ -52,8 +57,9 @@ func _wear(section: int) -> void:
 	if section > 0:
 		for id in it.defs:
 			var d: Dictionary = it.defs[id]
-			if int(d.get("section", 0)) == section and main.p_class in d["classes"] and d["piece"] != "great":
-				it.equip[it.slot_for(id)] = id
+			if int(d.get("section", 0)) == section and main.p_class in d["classes"] and d["piece"] != "great" and _mine(d):
+				for i in 2 if d.get("pair", false) else 1:
+					it.equip[it.slot_for(id)] = id
 	else:
 		it.reset_new(main.p_class)
 	it._refresh_stats()
@@ -66,7 +72,7 @@ func _sets() -> void:
 			var got := []
 			for id in it.defs:
 				var d: Dictionary = it.defs[id]
-				if int(d.get("section", 0)) == sec and cls in d["classes"]:
+				if int(d.get("section", 0)) == sec and cls in d["classes"] and _mine(d):
 					got.append(d["piece"])
 					_ok(d["stats"].has(STAT[cls]), id + " lacks its main stat")
 			for p in PIECES + ["weapon"]:
@@ -109,7 +115,7 @@ func _drops() -> void:
 						continue
 					for id in it._set_drop(sd):
 						any = true
-						_ok(not it.owns(id), "a boss dropped a piece already owned: " + id)
+						_ok(it.owned(id) < (2 if it.item(id).get("pair", false) else 1), "a boss dropped a piece already owned: " + id)
 						it.add(id, 1)
 				if not any:
 					break
@@ -117,7 +123,7 @@ func _drops() -> void:
 			for s in it.bags:
 				if s != null:
 					n += 1
-			_ok(n == (12 if cls == "warrior" else 11), "%s section %d: bosses gave %d pieces" % [cls, sec, n])
+			_ok(n == (12 if cls in ["warrior", "stalker"] else 11), "%s section %d: bosses gave %d pieces" % [cls, sec, n])
 			if cls == "warrior":
 				print("[prog] section %d: the whole set in %d boss runs" % [sec, runs - 1])
 

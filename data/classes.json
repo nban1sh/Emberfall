@@ -540,7 +540,7 @@
   },
   "stalker": {
    "name": "Stalker",
-   "desc": "A quick fighter with twin daggers. Spends Energy, which refills fast, on bleeds and stuns.",
+   "desc": "A quick fighter with a blade in each hand. Spends Energy, which refills fast, on bleeds and stuns.",
    "role": "damage",
    "resource": "energy",
    "resource_max": 100,
@@ -698,7 +698,8 @@
      "desc": "Stun the target for 4 seconds."
     }
    },
-   "main_stat": "agi"
+   "main_stat": "agi",
+   "dual_wield": true
   },
   "cleric": {
    "name": "Cleric",
@@ -878,10 +879,11 @@
  "order": [
   "warrior",
   "arcanist",
-  "ranger",
   "stalker",
   "cleric"
  ],
+ "_order_note": "The classes offered on the title screen. The Ranger is retired (Nick, 2026-12-22): its data stays so old Ranger characters still load, and adding \"ranger\" here brings it back.",
  "_main_stat_note": "main_stat: the gear stat that feeds this class. int adds 0.7 power a point; str and agi add 0.5 power and 0.25 weapon damage a point. Stamina on gear gives every class 10 health a point.",
- "_ability_level_note": "An ability with a 'level' is learned at that level; its slot shows locked until then. On a new character's action bar the first five of the kit are on keys 1-5, the potion on 6 and the rest from 7; the player can move them (scripts/action_bar.gd)."
+ "_ability_level_note": "An ability with a 'level' is learned at that level; its slot shows locked until then. On a new character's action bar the first five of the kit are on keys 1-5, the potion on 6 and the rest from 7; the player can move them (scripts/action_bar.gd).",
+ "_dual_wield_note": "dual_wield: the class can hold a one-handed weapon in the off hand (items.gd slot_for). It swings on its own for half damage."
 }
