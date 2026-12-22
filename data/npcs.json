@@ -46,7 +46,7 @@
    "name": "Sergeant Brom",
    "title": "Gate Watch",
    "x": 118,
-   "y": 130.6,
+   "y": 134.6,
    "look": {
     "skin": "#a8724a",
     "cloth": "#5a6470",
@@ -78,7 +78,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
     }
    ]
   },
@@ -87,7 +87,7 @@
    "name": "Watchman Corin",
    "title": "Gate Watch",
    "x": 122,
-   "y": 130.6,
+   "y": 134.6,
    "look": {
     "skin": "#f1c9a5",
     "cloth": "#5a6470",
@@ -118,7 +118,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
     }
    ]
   },
@@ -126,8 +126,8 @@
    "id": "hilde",
    "name": "Hilde Tanner",
    "title": "Blacksmith",
-   "x": 126,
-   "y": 124,
+   "x": 124.2,
+   "y": 130.2,
    "look": {
     "skin": "#d5a074",
     "hair": "#8c2f1c",
@@ -149,8 +149,8 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 109.0,
-   "y": 123.1,
+   "x": 107,
+   "y": 130.1,
    "look": {
     "skin": "#f1c9a5",
     "hair": "#d9d2c4",
@@ -183,8 +183,8 @@
    "id": "tess",
    "name": "Tess",
    "title": "Stablehand",
-   "x": 126.4,
-   "y": 115,
+   "x": 127.4,
+   "y": 121.4,
    "look": {
     "skin": "#f1c9a5",
     "hair": "#c79a4b",
@@ -255,8 +255,8 @@
    "id": "marta",
    "name": "Marta Vell",
    "title": "Quartermaster",
-   "x": 123.5,
-   "y": 119.0,
+   "x": 122.1,
+   "y": 120.9,
    "look": {
     "skin": "#e0b48c",
     "hair": "#4a2e1a",
@@ -434,7 +434,7 @@
     {
      "kind": "ask",
      "label": "Where is everyone in the fort?",
-     "reply": "Captain Vane at the keep door. Bess in the kitchen, back left of this hall. Sergeant Kell in the barracks, west side. Aldous in the chapel, south-west corner. Hilde at the smithy, east wall. Tess with the horses, by the stables. Marta at the stalls."
+     "reply": "Captain Vane at the keep door. Bess in the kitchen, back left of this hall. Sergeant Kell in the barracks, west side. Aldous in the chapel, south-west corner. Hilde at the smithy, just inside the gate. Tess with the horses, by the stables. Marta at the stalls."
     }
    ]
   },
@@ -508,7 +508,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
     }
    ]
   },
@@ -551,7 +551,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy by the east wall sells the good steel."
+     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
     }
    ]
   },
@@ -559,8 +559,8 @@
    "id": "kell",
    "name": "Sergeant Kell",
    "title": "Master-at-Arms",
-   "x": 111.65,
-   "y": 116.8,
+   "x": 107.65,
+   "y": 123.8,
    "face": 90,
    "look": {
     "skin": "#a8724a",
@@ -598,8 +598,8 @@
    "id": "aldo",
    "name": "Private Aldo",
    "title": "Off Duty",
-   "x": 110.125,
-   "y": 112.4,
+   "x": 106.125,
+   "y": 119.4,
    "face": 90,
    "look": {
     "skin": "#e0b48c",
@@ -617,8 +617,8 @@
    "id": "rusk",
    "name": "Private Rusk",
    "title": "Off Duty",
-   "x": 110.6,
-   "y": 111.8,
+   "x": 106.6,
+   "y": 118.8,
    "face": 0,
    "look": {
     "skin": "#8a5a3a",
@@ -640,8 +640,8 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 108.9,
-   "y": 124.05,
+   "x": 106.9,
+   "y": 131.05,
    "face": -90,
    "look": {
     "skin": "#f1c9a5",
@@ -670,8 +670,8 @@
    "id": "jory",
    "name": "Jory",
    "title": "Smith's Apprentice",
-   "x": 128.5,
-   "y": 122.5,
+   "x": 126.5,
+   "y": 128.5,
    "face": 180,
    "look": {
     "skin": "#d5a074",
@@ -699,8 +699,8 @@
    "id": "wat",
    "name": "Wat Fenner",
    "title": "Carter",
-   "x": 111.6,
-   "y": 120.0,
+   "x": 114.6,
+   "y": 131.4,
    "face": 90,
    "look": {
     "cloth": "#7a5a3a",
@@ -723,8 +723,8 @@
    "id": "piers",
    "name": "Piers",
    "title": "Grain Merchant",
-   "x": 116.0,
-   "y": 119.9,
+   "x": 112.0,
+   "y": 122.1,
    "face": 180,
    "look": {
     "cloth": "#4b76a8",
@@ -747,8 +747,8 @@
    "id": "dunn",
    "name": "Dunn",
    "title": "Groom",
-   "x": 129.5,
-   "y": 119.3,
+   "x": 131.2,
+   "y": 126.2,
    "face": 0,
    "look": {
     "cloth": "#5f7d50",
@@ -764,6 +764,69 @@
      "kind": "ask",
      "label": "Can I take a horse?",
      "reply": "Not these. They're the garrison's, and Tess counts every oat. Bring the Captain good news and maybe she'll lend you one when the roads are safe."
+    }
+   ]
+  },
+  {
+   "id": "tilda",
+   "name": "Tilda Marsh",
+   "title": "Innkeeper",
+   "x": 114.6,
+   "y": 122.4,
+   "face": 10,
+   "look": {
+    "skin": "#d5a074",
+    "hair": "#7a3a1c",
+    "long": true,
+    "female": true,
+    "cloth": "#7c3a2a",
+    "trim": "#e0d2b0",
+    "role": "villager",
+    "_set": "unarmed"
+   },
+   "lines": [
+    "Welcome to the Banked Fire. Wipe your boots, the floor's older than you are.",
+    "My grandmother built this place out of stones that fell off the old wall. Don't tell the Captain."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "How old is this fort?",
+     "reply": "The keep and its wall were here first, up on the mound, and nobody wrote down who built them. Then came the bailey, when the road got busy and there was something worth guarding. The timber fence is my lifetime. Folk kept building houses outside, so they put a wall round the houses."
+    },
+    {
+     "kind": "rest",
+     "label": "Sit by the fire and rest. (Restores health and mana)",
+     "reply": "Tilda sets a mug by your elbow and leaves you be. The fire does the rest."
+    }
+   ]
+  },
+  {
+   "id": "osric",
+   "name": "Osric Pike",
+   "title": "Mason",
+   "x": 133.0,
+   "y": 130.6,
+   "face": -20,
+   "look": {
+    "skin": "#a8724a",
+    "hair": "#5a5048",
+    "cloth": "#8a8474",
+    "role": "villager",
+    "parts": {
+     "beard": "beard_20"
+    },
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "Logs rot. Stone doesn't. Give me ten summers and all of this will be stone.",
+    "See the old wall up top? No mortar in it at all. I still can't work out how it stands."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What are you building?",
+     "reply": "The east wall. The palisade went up in one autumn, when the wolves got bold, and it was only meant to last the winter. That was eleven years ago."
     }
    ]
   },
@@ -907,20 +970,32 @@
    "title": "Allied Powers",
    "route": [
     [
-     113.5,
-     113
+     119.5,
+     113.4
     ],
     [
-     126.5,
-     113
+     119.5,
+     122.8
     ],
     [
-     126.5,
-     127.5
+     122,
+     127.6
     ],
     [
-     113.5,
-     127.5
+     119.8,
+     130.6
+    ],
+    [
+     116.4,
+     129
+    ],
+    [
+     115.4,
+     123.4
+    ],
+    [
+     119.4,
+     121.8
     ]
    ]
   },
@@ -930,19 +1005,19 @@
    "route": [
     [
      113,
-     133
+     138
     ],
     [
      127,
-     133
+     138
     ],
     [
      127,
-     141
+     143
     ],
     [
      113,
-     141
+     143
     ]
    ]
   },
@@ -1018,12 +1093,12 @@
    ],
    "route": [
     [
-     123.8,
-     124.9
+     124.2,
+     126.8
     ],
     [
-     117.6,
-     124.9
+     134,
+     126.2
     ]
    ]
   }

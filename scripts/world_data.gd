@@ -198,6 +198,12 @@ func generate() -> void:
 	G0 = int(fo["y0"])
 	G1 = int(fo["y1"])
 	ell(FX, FY + 2, 22, 22, G)
+	fort_yard = _corners(fo["yard"])
+	fort_ward = _corners(fo["keep_ward"])
+	for y in range(G0 - 6, G1 + 9):      # no trees against the walls
+		for x in range(F0 - 6, F1 + 7):
+			if gt(x, y) == TR and poly_dist(Vector2(x, y), fort_yard) < 4.0:
+				st(x, y, G)
 
 	landmarks = d["landmarks"]
 	# The meadows round landmarks never thin the forest wall at the map edge (tree_wall): note which
@@ -236,21 +242,7 @@ func generate() -> void:
 			if gt(x, y) == WA and absf(y - (by_at + (x - bx0) * slope)) < 1.6:
 				st(x, y, BR)
 
-	# fort walls, courtyard and towers
-	ell(FX, FY, 13, 13, CY, [G, TR, PA, SA, DI])
-	for y in range(G0 + 1, G1):
-		for x in range(F0 + 1, F1):
-			st(x, y, CY)
-	var gate: Array = fo["gate"]
-	for x in range(F0, F1 + 1):
-		st(x, G0, WL)
-		if x < int(gate[0]) or x > int(gate[1]):
-			st(x, G1, WL)
-	for y in range(G0, G1 + 1):
-		st(F0, y, WL)
-		st(F1, y, WL)
-	for t in fo["towers"]:
-		tower_at(int(t[0]), int(t[1]))
+	_fort_tiles()
 	for b in d["buildings"]:
 		if bool(b.get("interior", false)):
 			_interior(b)
@@ -277,7 +269,7 @@ func generate() -> void:
 	for k in int(d["boulders"]):
 		var x := int(rng.randf() * W)
 		var y := int(rng.randf() * H)
-		if gt(x, y) == G and Vector2(x - FX, y - FY).length() > 24.0:
+		if gt(x, y) == G and Vector2(x - FX, y - FY).length() > 24.0 and poly_dist(Vector2(x, y), fort_yard) > 3.0:
 			st(x, y, RO)
 	var ws: Dictionary = d["waystone"]
 	st(ws["x"], ws["y"], RO)
@@ -287,8 +279,6 @@ func generate() -> void:
 	# courtyard props block movement
 	var cy: Dictionary = d["courtyard"]
 	# The visible well ring gets a fitted collision shape in WorldBuilder.
-	for s in cy["stalls"]:
-		st(s["x"], s["y"], WL)
 	for p in cy["crates"]:
 		st(p[0], p[1], WL)
 	for p in cy.get("extras", []):
@@ -299,6 +289,101 @@ func generate() -> void:
 	_barrow_surface()
 	_sanctuary_courtyard()
 	_build_heights()
+
+
+# ---------------- Fort Aldmere ----------------
+# The outline of the fort and of its oldest part, in tiles (a whole number is a tile's middle).
+var fort_yard := PackedVector2Array()
+var fort_ward := PackedVector2Array()
+const FORT_LEVEL := 3.0
+
+
+static func _corners(pts: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(Vector2(float(p[0]), float(p[1])))
+	return out
+
+
+## Distance from p to the outline of a polygon, negative inside it.
+static func poly_dist(p: Vector2, poly: PackedVector2Array) -> float:
+	var best := 1e9
+	for i in poly.size():
+		var q := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+		best = minf(best, p.distance_to(q))
+	return -best if Geometry2D.is_point_in_polygon(p, poly) else best
+
+
+## How well trodden the fort's ground is at tile (x, y): above 0 it is paved, below 0 bare earth.
+func fort_paving(x: float, y: float) -> float:
+	var pv: Dictionary = d["fort"]["paving"]
+	var p := Vector2(x, y)
+	var best := -9.0
+	for s in pv["squares"]:
+		var q := (p - Vector2(float(s[0]), float(s[1]))) / Vector2(float(s[2]), float(s[3]))
+		best = maxf(best, (1.0 - q.length()) * minf(float(s[2]), float(s[3])))
+	for l in pv["lanes"]:
+		var pts: Array = l["pts"]
+		for i in pts.size() - 1:
+			var c := Geometry2D.get_closest_point_to_segment(p, Vector2(float(pts[i][0]), float(pts[i][1])), Vector2(float(pts[i + 1][0]), float(pts[i + 1][1])))
+			best = maxf(best, float(l["w"]) - p.distance_to(c))
+	return best
+
+
+## Tiles inside the fort: earth and paving, grass in the corners, and walls and towers. The wall
+## tiles are for the map and the camera; scripts/fort_square.gd fits the real shapes to walk round.
+func _fort_tiles() -> void:
+	var fo: Dictionary = d["fort"]
+	for y in range(G0 - 3, G1 + 5):
+		for x in range(F0 - 3, F1 + 4):
+			if poly_dist(Vector2(x, y), fort_yard) < 0.0:
+				st(x, y, CY if fort_paving(x, y) > 0.3 else DI)
+	for g in fo.get("grass", []):
+		ell(float(g[0]), float(g[1]), float(g[2]), float(g[2]), G, [DI])
+	for wall in fo["walls"]:
+		var pts: Array = wall["pts"]
+		for i in pts.size() - 1:
+			var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+			var n := int(ceil(a.distance_to(b) * 4.0))
+			for k in n + 1:
+				var q := a.lerp(b, float(k) / n)
+				st(q.x, q.y, WL)
+	for t in fo["towers"]:
+		var r := float(t["r"]) / C
+		ell(float(t["x"]), float(t["y"]), r, r, WL)
+	var gate: Array = fo["gate"]
+	for x in range(int(gate[0]) - 3, int(gate[1]) + 4):
+		st(x, G1, CY if x >= int(gate[0]) and x <= int(gate[1]) else WL)
+
+
+## Levels the ground inside the walls and raises the old keep ward above it: a grassy mound outside
+## the walls, a short bank under the inner wall, and a ramp up from the square.
+func _fort_ground() -> void:
+	var fo: Dictionary = d["fort"]
+	var rise := float(fo["rise"])
+	var ra := Vector2(float(fo["ramp"]["from"][0]), float(fo["ramp"]["from"][1]))
+	var rb := Vector2(float(fo["ramp"]["to"][0]), float(fo["ramp"]["to"][1]))
+	var rw := float(fo["ramp"]["half_w"])
+	for j in range(G0 - 9, G1 + 11):
+		for i in range(F0 - 9, F1 + 11):
+			var p := Vector2(i - 0.5, j - 0.5)     # this corner of the grid, in tile places
+			var out := poly_dist(p, fort_yard)
+			var k := j * VW + i
+			var h: float = lerpf(FORT_LEVEL, vh[k], smoothstep(1.0, 6.0, out))
+			# Inside the yard the mound ends right under its wall; outside it runs out as a hill.
+			var foot := 1.4 if out < 0.0 else lerpf(1.4, 5.0, clampf(out / 1.5, 0.0, 1.0))
+			var up := 1.0 - smoothstep(-0.2, foot, poly_dist(p, fort_ward))
+			var along := (p - ra).dot(rb - ra) / (rb - ra).length_squared()
+			var side := absf((p - ra).dot((rb - ra).orthogonal().normalized()))
+			if along > -0.2 and along < 1.0 and side < rw + 1.0:
+				var slope := 1.0 - clampf(along, 0.0, 1.0)
+				up = lerpf(slope, up, smoothstep(rw, rw + 1.0, side))
+			vh[k] = h + rise * up
+	for y in range(G0 - 9, G1 + 10):
+		for x in range(F0 - 9, F1 + 10):
+			cell_h[y * W + x] = (vh[y * VW + x] + vh[y * VW + x + 1] + vh[(y + 1) * VW + x] + vh[(y + 1) * VW + x + 1]) / 4.0
+	fort_y = FORT_LEVEL
 
 
 func _sanctuary_courtyard() -> void:
@@ -464,10 +549,7 @@ func _build_heights() -> void:
 			if gt(i - 1, j - 1) == WA and gt(i, j - 1) == WA and gt(i - 1, j) == WA and gt(i, j) == WA:
 				vh[j * VW + i] = minf(vh[j * VW + i], -1.1)
 
-	fort_y = 1e9
-	for y in range(G0, G1 + 1):
-		for x in range(F0, F1 + 1):
-			fort_y = minf(fort_y, cell_h[y * W + x])
+	_fort_ground()
 
 
 # ---------------- queries ----------------
