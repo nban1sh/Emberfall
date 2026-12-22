@@ -25,12 +25,12 @@ func setup(hud_ref, items_ref) -> void:
 	it = items_ref
 	it.ui = self
 	slot_art = hud.UiSkin.new("slot")
-	bag_box = hud._panel("bags", "Bags (B)", 300, 380)
-	hud._place(hud.panels["bags"], 1, 1, 1, 1, -340, -740, -20, -210)   # clear of the menu buttons
+	bag_box = hud._panel("bags", "Bags (B)", 600, 380)
+	hud._place(hud.panels["bags"], 1, 1, 1, 1, -620, -590, -20, -210)   # clear of the menu buttons
 	hud.panels["bags"].grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	hud.panels["bags"].grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bag_grid = GridContainer.new()
-	bag_grid.columns = 5
+	bag_grid.columns = 10
 	bag_grid.add_theme_constant_override("h_separation", 4)
 	bag_grid.add_theme_constant_override("v_separation", 4)
 	bag_box.add_child(bag_grid)
@@ -227,6 +227,20 @@ func _tip_numbers(d: Dictionary) -> Dictionary:
 	return n
 
 
+## The compare lines for the bonuses of two pieces: what a gives over b, and what is lost.
+func _mod_diffs(a: Dictionary, b: Dictionary) -> Array:
+	var out: Array = []
+	var ma: Dictionary = a.get("mods", {})
+	var mb: Dictionary = b.get("mods", {})
+	for k in ma:
+		if float(ma[k]) > float(mb.get(k, 0.0)) + 0.0001:
+			out.append(_c(T_GREEN, "Gain: " + it.finds.mod_text(k, float(ma[k]) - float(mb.get(k, 0.0)))))
+	for k in mb:
+		if float(mb[k]) > float(ma.get(k, 0.0)) + 0.0001:
+			out.append(_c(T_RED, "Lose: " + it.finds.mod_text(k, float(mb[k]) - float(ma.get(k, 0.0)))))
+	return out
+
+
 const TIP_NAMES := {"dps": "damage per second", "armor": "Armor", "power": "Power", "health": "Health",
 	"str": "Strength", "agi": "Agility", "int": "Intellect", "sta": "Stamina"}
 const KIND_NAMES := {"sword": "Sword", "axe": "Axe", "mace": "Mace", "dagger": "Dagger", "staff": "Staff", "bow": "Bow", "polearm": "Polearm"}
@@ -263,6 +277,8 @@ func tip_bb(id: String, mode: String = "") -> String:
 			sl = "One-Hand"
 		if kind == "" and slot == "offhand" and d.has("armor"):
 			kind = "Shield"
+		if d.has("kind_name"):   # a relic goes by its own name
+			L.append(_c(it.rarity_color(id), "Relic") + _c(T_DIM, "        " + str(d["kind_name"])))
 		L.append(_c(T_WHITE, sl + ("        " + kind if kind != "" else "")))
 	if d.has("dmg"):
 		L.append(_c(T_WHITE, "%d - %d Damage        Speed %.1f" % [int(d["dmg"][0]), int(d["dmg"][1]), float(d.get("speed", 2.0))]))
@@ -277,6 +293,10 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(T_GREEN, "Equip: +%d Power" % int(d["power"])))
 	if float(d.get("health", 0)) != 0:
 		L.append(_c(T_GREEN, "Equip: +%d Health" % int(d["health"])))
+	for line in d.get("mod_lines", []):
+		L.append(_c(T_GREEN, str(line)))
+	if d.has("relic"):
+		L.append(_c(it.rarity_color(id), _fold(str(d["relic"]["desc"]))))
 	if d.has("set"):
 		L.append(_c(T_GOLD, "%s set (%d worn)" % [str(d["set"]), it.set_worn(str(d["set"]))]))
 	var en: Dictionary = it.main.enchants.on_item(id)
@@ -308,6 +328,9 @@ func tip_bb(id: String, mode: String = "") -> String:
 					continue
 				var txt := ("%+.1f " if k == "dps" else "%+d ") % (dv if k == "dps" else int(round(dv))) + str(TIP_NAMES[k])
 				diffs.append(_c(T_GREEN if dv > 0 else T_RED, txt))
+			diffs.append_array(_mod_diffs(d, it.item(cur)))
+			if it.item(cur).has("relic"):
+				diffs.append(_c(T_RED, "Lose: the relic's power"))
 			L.append(" ")
 			L.append(_c(T_DIM, "If you replace your " + str(it.item(cur)["name"]) + ":"))
 			if diffs.is_empty():
