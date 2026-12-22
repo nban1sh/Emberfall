@@ -26,9 +26,20 @@ var char_style = null   # scripts/char_style.gd, the shared character look
 
 
 ## Gives a character, animal or monster the shared look (data/art.json "char_style").
-func style(root: Node, kind: String) -> void:
+## look: a creature's own settings on top (its "look" in art.json), so each pack can be toned to match.
+func style(root: Node, kind: String, look: Dictionary = {}) -> void:
 	if char_style != null and root != null:
-		char_style.apply(root, kind)
+		char_style.apply(root, kind, look)
+
+
+## The "look" entry of an art.json animal.
+func animal_look(kind: String) -> Dictionary:
+	return cfg.get("animals", {}).get("kinds", {}).get(kind, {}).get("look", {})
+
+
+## The "look" entry of an art.json monster.
+func monster_look(kind: String) -> Dictionary:
+	return cfg.get("monsters", {}).get("kinds", {}).get(kind, {}).get("look", {})
 
 
 func load_all() -> void:
@@ -1961,6 +1972,8 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	# A model with only a walk clip (the war boar) gets idle, run, attack, hit and death made here.
 	if ap != null and spec.has("synth"):
 		_synth_clips(ap, model, spec, kind, roles)
+	if ap != null:
+		_even_scale(ap, roles)
 	for lr in ["idle", "walk", "run"]:
 		if roles.has(lr):
 			ap.get_animation(roles[lr]).loop_mode = Animation.LOOP_LINEAR
@@ -2043,10 +2056,30 @@ func _skin_offset(mi: MeshInstance3D) -> Transform3D:
 	var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
 	if sk == null:
 		return Transform3D()
-	var b := sk.find_bone(mi.skin.get_bind_name(0))
+	var b := mi.skin.get_bind_bone(0)   # skins name their bones or number them (the goblin's are numbered)
+	if String(mi.skin.get_bind_name(0)) != "":
+		b = sk.find_bone(mi.skin.get_bind_name(0))
 	if b < 0:
 		return Transform3D()
 	return sk.get_bone_global_rest(b) * mi.skin.get_bind_pose(0)
+
+
+## Some clips resize the whole body through one bone (the goblin's idle grew it by 18%, so it swelled
+## each time it stopped walking). Takes that size out of the clips a creature uses, once per clip.
+func _even_scale(ap: AnimationPlayer, roles: Dictionary) -> void:
+	for r in roles:
+		var a := ap.get_animation(roles[r])
+		for t in a.get_track_count():
+			if a.track_get_type(t) != Animation.TYPE_SCALE_3D or a.track_get_key_count(t) == 0:
+				continue
+			var k: Vector3 = a.track_get_key_value(t, 0)
+			if absf(k.x - 1.0) < 0.02 or absf(k.x - k.y) > 0.01 or absf(k.x - k.z) > 0.01:
+				continue
+			for i in a.track_get_key_count(t):
+				a.track_set_key_value(t, i, (a.track_get_key_value(t, i) as Vector3) / k.x)
+			var pt := a.find_track(a.track_get_path(t), Animation.TYPE_POSITION_3D)
+			for i in (a.track_get_key_count(pt) if pt >= 0 else 0):
+				a.track_set_key_value(pt, i, (a.track_get_key_value(pt, i) as Vector3) / k.x)
 
 
 var _synth_cache := {}

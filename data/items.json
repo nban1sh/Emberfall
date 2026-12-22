@@ -10209,35 +10209,6 @@
         "yew_longbow"
       ]
     },
-    "grave_robber": {
-      "money": [
-        7,
-        2
-      ],
-      "junk": [
-        [
-          "notched_shiv",
-          0.4
-        ],
-        [
-          "grave_dust",
-          0.3
-        ],
-        [
-          "healing_draught",
-          0.1
-        ]
-      ],
-      "gear_chance": 0.2,
-      "gear": [
-        "leaf_dagger",
-        "spiked_dagger",
-        "barrowguard_helm",
-        "chain_coif",
-        "riveted_gauntlets"
-      ],
-      "_note": "Barrow grave robbers carry coin and what they've pried off the dead (crypt thread)."
-    },
     "gaol_skeleton": {
       "junk": [
         [

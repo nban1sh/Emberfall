@@ -1,4 +1,5 @@
 extends RefCounted
+const DeadModel = preload("res://scripts/dead_model.gd")
 ## Procedural placeholder characters (humans, deer, birds).
 ## Each model is a Dictionary of named Node3D parts so code can animate it.
 ## These get replaced by rigged glTF models later; the part names stay the same.
@@ -359,9 +360,10 @@ func make_beast(o: Dictionary) -> Dictionary:
 	if str(_o(o, "model", "wolf")) == "skeleton":
 		return make_skeleton(o)
 	if art != null:
-		var ra: Dictionary = art.make_animal(str(_o(o, "art_kind", _o(o, "model", "wolf"))), o)
+		var ak := str(_o(o, "art_kind", _o(o, "model", "wolf")))
+		var ra: Dictionary = art.make_animal(ak, o)
 		if not ra.is_empty():
-			art.style(ra.get("root"), "animal")
+			art.style(ra.get("root"), "animal", art.animal_look(ak))
 			return ra
 	var root := Node3D.new()
 	var body := Node3D.new()
@@ -665,7 +667,9 @@ func make_skeleton(o: Dictionary) -> Dictionary:
 	if art != null:
 		var r: Dictionary = art.make_monster(str(_o(o, "art_kind", "skeleton")), o, proc)
 		if not r.is_empty():
-			art.style(r.get("root"), "monster")
+			if o.has("dead"):   # the crypt's dead: withered bodies and grave clothes on this rig
+				DeadModel.dress(r["root"], o["dead"])
+			art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))
 			return r
 	return proc
 
@@ -748,7 +752,7 @@ func _make_skeleton_proc(o: Dictionary) -> Dictionary:
 		part(hand, cyl(0.025, 0.025, 0.25, 6), mat("#2a1e14"), Vector3(0, 0.0, 0))
 		part(hand, box(0.36, 0.05, 0.06), gold, Vector3(0, 0.14, 0))
 		part(hand, box(0.09, 1.25, 0.02), iron, Vector3(0, 0.78, 0))
-	else:
+	elif wep != "none":
 		part(hand, cyl(0.02, 0.02, 0.2, 6), mat("#2a1e14"), Vector3(0, 0.0, 0))
 		part(hand, box(0.2, 0.04, 0.05), rust, Vector3(0, 0.11, 0))
 		part(hand, box(0.06, 0.75, 0.015), rust, Vector3(0, 0.5, 0))
