@@ -363,8 +363,14 @@ func make_beast(o: Dictionary) -> Dictionary:
 		return make_skeleton(o)
 	if art != null:
 		var ak := str(_o(o, "art_kind", _o(o, "model", "wolf")))
+		var bl: Dictionary = BossModel.look(o)
+		if not bl.is_empty():
+			o = o.duplicate()
+			o["_boss"] = bl
 		var ra: Dictionary = art.make_animal(ak, o)
 		if not ra.is_empty():
+			if not bl.is_empty():
+				BossModel.dress(ra, bl)
 			art.style(ra.get("root"), "animal", art.animal_look(ak))
 			return ra
 	var root := Node3D.new()

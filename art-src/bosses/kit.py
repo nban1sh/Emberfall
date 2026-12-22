@@ -324,8 +324,8 @@ def orb(part, c, r, col, kind, how, u=12, w=8, bump=0.0, glow=0.0, bs=30, seed=0
     n = normals(v, np.array([q[:3] for q in f]))
     if np.mean(np.einsum("ij,ij->i", n, v - np.array(c))) < 0:
         f = [q[::-1] for q in f]
-    cc = np.array(col) * (1 + 0.25 * noise(v, 35, seed))[:, None]
-    add(part, v, f, cc, kind, how, glow=glow)
+    cc = (col(v) if callable(col) else np.array(col)) * (1 + 0.25 * noise(v, 35, seed))[:, None]
+    add(part, v, f, cc, kind, how, glow=glow(v) if callable(glow) else glow)
 
 
 def link(part, c, along, side, size, how, col=(0.2, 0.19, 0.19), kind="Iron", thick=0.24, u=12, w=6):
@@ -418,6 +418,39 @@ def solid(F, tris, both=False, shape=None):
 def hollow(F, v, n, near=0.03, far=0.075):
     """1 on open surfaces, toward 0 in creases."""
     return np.clip(F.at(v + n * near) / near, 0, 1) * 0.6 + np.clip(F.at(v + n * far) / far, 0, 1) * 0.4
+
+
+# ------------------------------------------------------------------ staying cheap to draw
+def slim(part, total, big=None):
+    """Thins every piece of a part until it has about total triangles. The largest piece (a body) goes to
+    big triangles; the rest share what is left. Colours and weights come from the nearest old point."""
+    from scipy.spatial import cKDTree
+    items = PARTS[part]
+    size = [len(p["t"]) for p in items]
+    first = int(np.argmax(size)) if big else -1
+    rest = sum(n for i, n in enumerate(size) if i != first)
+    k = min(1.0, (total - (big or 0)) / rest)
+    for i, p in enumerate(items):
+        want = big if i == first else max(24, int(size[i] * k))
+        if size[i] <= want * 1.05 or size[i] < 40:
+            continue
+        # points that share a place but not a normal are joined for this, so no crack opens
+        u, inv = np.unique(np.round(p["v"], 6), axis=0, return_inverse=True)
+        t = inv.reshape(-1)[p["t"]]
+        t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        hard = len(u) < 0.6 * len(p["v"])
+        v, t = fast_simplification.simplify(u.astype(np.float32), t.astype(np.int32), 1 - want / size[i], agg=3)
+        v, t = v.astype(float), t.astype(int)
+        t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        if len(t) < 8:
+            continue
+        at = cKDTree(p["v"]).query(v)[1]
+        q = {"v": v, "t": t, "c": p["c"][at], "k": p["k"], "i": p["i"][at], "w": p["w"][at], "n": normals(v, t)}
+        if hard:           # flat-sided things stay so
+            q = {**q, **{key: q[key][t.reshape(-1)] for key in ("v", "c", "i", "w")}, "t": np.arange(len(t) * 3).reshape(-1, 3)}
+            q["n"] = np.repeat(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), 3, 0)
+            q["n"] /= np.maximum(np.linalg.norm(q["n"], axis=1, keepdims=True), 1e-12)
+        items[i] = q
 
 
 # ------------------------------------------------------------------ writing

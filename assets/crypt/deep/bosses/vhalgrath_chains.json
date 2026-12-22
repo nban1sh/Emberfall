@@ -1,0 +1,17 @@
+{
+ "VhCA": {
+  "parent": "spine_3",
+  "n": 7,
+  "kind": "heavy"
+ },
+ "VhCB": {
+  "parent": "spine_3",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "VhCC": {
+  "parent": "spine_3",
+  "n": 7,
+  "kind": "heavy"
+ }
+}

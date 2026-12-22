@@ -188,8 +188,8 @@ func _process(_dt: float) -> bool:
 func _sane() -> void:
 	var sk: Skeleton3D = mdl["root"].find_children("*", "Skeleton3D", true, false)[0]
 	for b in sk.get_bone_count():
-		var p := sk.get_bone_global_pose(b).origin
-		if not p.is_finite() or p.length() > 8.0:
+		var p := (mdl["root"] as Node3D).global_transform.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(b).origin)
+		if not p.is_finite() or p.length() > 20.0:
 			bad += 1
 			print("[boss] FAIL %s: bone %s is at %s" % [cur, sk.get_bone_name(b), p])
 			return

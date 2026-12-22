@@ -108,8 +108,8 @@ def queen():
         t = bd.reach(F, ab, d, 0.7, 0.1)
         b = ab + d * (t + r * 0.45)
         nm = chain("BqE%s" % "ABCDEFGHIJ"[k], tail(b), [ab + d * t, b + d * r * 0.8], "flesh")
-        hot = lambda v, b=b, r=r, d=d: 0.18 + 0.5 * smooth(0.95, 0.2, np.linalg.norm(np.cross(v - b, d), axis=1) / r)
-        orb(P, b, (r, r, r * 1.12), lambda v, k=k: lerp(V(0.5, 0.36, 0.17), V(0.36, 0.13, 0.06), smooth(-0.2, 0.5, noise(v, 24, k))[:, None]), "Skin", nm + "1", 16, 12, bump=0.1, glow=0.36, bs=16, seed=k)
+
+        orb(P, b, (r, r, r * 1.12), lambda v, k=k: lerp(V(0.36, 0.25, 0.13), V(0.2, 0.06, 0.03), smooth(-0.2, 0.5, noise(v, 24, k))[:, None]), "Skin", nm + "1", 16, 12, bump=0.1, glow=lambda v, b=b, d=d, r=r: 0.02 + 0.2 * smooth(0.5, -0.9, (v - b) @ d / r) , bs=16, seed=k)
         for a in np.linspace(0, 2 * math.pi, 7, endpoint=False):       # silk that ties it down
             s, u = frame(d)
             o = s * math.cos(a) + u * math.sin(a)
@@ -223,10 +223,10 @@ def dragon():
     # the Ember in his breast: it shines between the plates, up the throat, and in cracks over the ribs
     heart = np.exp(-np.linalg.norm((v - V(0, -0.62, 0.55)) / V(1, 1.25, 1), axis=1) / 0.3)
     throat = smooth(-0.6, -1.0, v[:, 1]) * smooth(-1.62, -1.45, v[:, 1])
-    g = under * smooth(0.72, 0.97, band) * np.clip(1.6 * heart + 0.8 * throat + 0.1, 0, 1)
-    g = np.maximum(g, smooth(0.0095, 0.001, e) * (1 - under) * np.clip(2.0 * heart * (0.6 + noise(v, 5, 3)) + 0.45 * smooth(0.25, 0.6, noise(v, 3.2, 8)), 0, 1))
+    g = under * smooth(0.8, 0.98, band) * np.clip(1.3 * heart + 0.55 * throat, 0, 1)
+    g = np.maximum(g, smooth(0.006, 0.0005, e) * (1 - under) * np.clip(1.5 * heart * (0.35 + noise(v, 5, 3)) + 0.5 * smooth(0.5, 0.75, noise(v, 3.2, 8)), 0, 1))
     mouth = smooth(-0.35, -0.7, n[:, 2]) * (v[:, 1] < -1.62) * smooth(0.11, 0.07, np.abs(v[:, 0]))
-    g = np.maximum(g, mouth * 0.3)
+    g = np.maximum(g, mouth * 0.12)
     c = lerp(c, V(1.0, 0.3, 0.05), np.clip(g * 1.4, 0, 1)[:, None])
     add(P, v, f, c, "Skin", stick, g)
     # the lower jaw, on its own bone
@@ -239,9 +239,9 @@ def dragon():
     vq = vq + nq * (0.004 * noise(vq, 40))[:, None]
     inn = smooth(0.4, 0.8, up) * smooth(0.075, 0.05, np.abs(vq[:, 0]))
     cq = lerp(V(0.055, 0.04, 0.038) * (1 + 0.5 * noise(vq, 22))[:, None], V(0.3, 0.06, 0.03), inn[:, None])
-    add(P, vq, fq, cq, "Skin", "mouth_lower", inn * 0.45)
+    add(P, vq, fq, cq, "Skin", "mouth_lower", inn * 0.16)
     tongue = curve([V(0, -1.58, 0.72), V(0, -1.68, 0.665), V(0.005, -1.78, 0.6), V(0.01, -1.84, 0.6)], 10)
-    tube(P, tongue, np.linspace(0.034, 0.008, 10), (0.4, 0.07, 0.03), "Skin", "mouth_lower", 8, 0.4, glow=0.25)
+    tube(P, tongue, np.linspace(0.034, 0.008, 10), (0.4, 0.07, 0.03), "Skin", "mouth_lower", 8, 0.4, glow=0.08)
     IV, IVT = (0.3, 0.24, 0.16), (0.6, 0.53, 0.4)
     BK, BKT = (0.045, 0.035, 0.033), (0.22, 0.13, 0.09)
     rng = np.random.default_rng(3)
@@ -365,4 +365,84 @@ def wings(P, v0, f0, w0, names, stick):
             horn(P, [b * m, (b + d * L * 0.6) * m, (b + d * L + V(0.05, 0.03, -0.05)) * m], 0.04 - 0.005 * j, BK, "wing_%d_%s" % (j + 1, sd), tip=(0.26, 0.15, 0.1), n=11, seg=8, ridges=0.05)
 
 
-ALL = (queen, dragon)
+# ------------------------------------------------------------------ floor 9: Skrag the Ember-Eater
+def skrag():
+    """What Skrag wears over the goblin's own body: joints only, in metres, from the pack's rig."""
+    P = "skrag"
+    rj = json.load(open(os.path.join(kit.HERE, "goblin_joints.json")))
+    beast.take_rig(list(rj), {n: V(*rj[n]["at"]) for n in rj}, {n: rj[n]["parent"] for n in rj})
+    rng = np.random.default_rng(4)
+    # the belly of a thing that eats coals: swollen, and lit from inside
+    b = V(0, -0.06, 0.775)
+    F = bd.Field((-0.012, -0.26, 0.6), (0.2, 0.15, 0.98), 0.0045)
+    F.ball(b, (0.135, 0.125, 0.115), 0.03)
+    F.ball(b + V(0, 0.03, 0.09), (0.115, 0.09, 0.08), 0.04)
+    F.ball(b + V(0, -0.128, -0.015), 0.013, 0.012, cut=True)
+    v, f, _ = solid(F, 7000, both=True)
+    n = normals(v, f)
+    d1, d2, _ = cells(v + 0.006 * np.stack([noise(v, 45, k) for k in range(3)], 1), scatter(v, 900, 0.042, 2))
+    front = smooth(0.1, 0.75, -n[:, 1])
+    g = smooth(0.0055, 0.0005, d2 - d1) * front * smooth(-0.35, 0.25, noise(v, 18, 3) + 0.4)
+    v = v - n * (0.004 * smooth(0.006, 0, d2 - d1) * front)[:, None]
+    warm = front * smooth(0.13, 0.03, np.linalg.norm(v - b - V(0, -0.1, 0), axis=1))
+    c = V(0.115, 0.115, 0.055) * (1 + 0.4 * fbm(v, 22))[:, None]
+    c = lerp(c, V(0.2, 0.06, 0.02), warm[:, None] * 0.6)
+    c = lerp(c, V(0.03, 0.02, 0.014), (smooth(0.012, 0.004, d2 - d1) * front * 0.8)[:, None])
+    c = lerp(c, V(1.0, 0.4, 0.08), g[:, None])
+    belly = lambda q: W(len(q)).put("Spine02", smooth(0.86, 0.74, q[:, 2])).put("Spine01", smooth(0.74, 0.86, q[:, 2])).put("Hips", smooth(0.74, 0.66, q[:, 2])).done()
+    add(P, v, f, c, "Skin", belly, np.maximum(g, warm * 0.12))
+    # straps that hold the brazier on his back
+    for x in (1, -1):
+        pts = curve([V(0.07 * x, 0.085, 0.98), V(0.085 * x, 0.03, 1.025), V(0.09 * x, -0.06, 0.995), V(0.105 * x, -0.12, 0.88), V(0.135 * x, -0.03, 0.8), V(0.09 * x, 0.08, 0.8)], 24)
+        tube(P, pts, 0.014, lambda v: np.array(LEATHER) * (1 + 0.4 * fbm(v, 30))[:, None], "Cloth", lambda q: W(len(q)).put("Spine", smooth(0.86, 0.96, q[:, 2])).put("Spine01", smooth(0.96, 0.86, q[:, 2])).done(), 7, 0.4)
+    # the brazier: an iron basket of live coals, as tall as he can carry
+    c0 = V(0, 0.2, 0.93)
+    for z, r in ((-0.13, 0.075), (-0.04, 0.115), (0.07, 0.125), (0.16, 0.14)):
+        tube(P, [c0 + V(math.sin(a) * r, math.cos(a) * r * 0.85, z) for a in np.linspace(0, 2 * math.pi, 26)], 0.0085, painted(IRON, rust=0.8), "Iron", "Spine", 6, cap=False)
+    for a in np.linspace(0, 2 * math.pi, 9, endpoint=False):
+        q = [c0 + V(math.sin(a) * r, math.cos(a) * r * 0.85, z) for z, r in ((-0.15, 0.05), (-0.13, 0.075), (-0.04, 0.117), (0.07, 0.128), (0.16, 0.143), (0.22, 0.165))]
+        tube(P, curve(q, 14), np.linspace(0.009, 0.004, 14), painted(IRON, rust=0.7), "Iron", "Spine", 6)
+    orb(P, c0 + V(0, 0, -0.145), (0.065, 0.055, 0.02), IRON, "Iron", "Spine", 12, 6)
+    for i in range(38):
+        a, h = rng.uniform(0, 6.28), rng.uniform(-0.1, 0.16) if i < 24 else rng.uniform(0.13, 0.19)
+        r = lerp(0.06, 0.12, (h + 0.12) / 0.3) * rng.uniform(0.2, 0.85) ** 0.5
+        p = c0 + V(math.sin(a) * r, math.cos(a) * r * 0.85, h)
+        orb(P, p, rng.uniform(0.022, 0.042, 3), lambda v, i=i: lerp(V(0.05, 0.03, 0.025), V(1.0, 0.33, 0.05), smooth(-0.35, 0.35, noise(v, 40, i))[:, None]), "Skin", "Spine", 8, 6, bump=0.3, glow=rng.uniform(0.35, 1.0), seed=i)
+    # a string of coals and fangs at his throat
+    ring = [V(math.sin(a) * 0.098, 0.005 - math.cos(a) * (0.105 if math.cos(a) > 0 else 0.07), 1.0 - 0.045 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 30)]
+    tube(P, ring, 0.006, LEATHER, "Cloth", "Spine", 6, cap=False)
+    for i, a in enumerate(np.linspace(-1.15, 1.15, 7)):
+        p = V(math.sin(a) * 0.1, 0.0 - math.cos(a) * 0.112, 0.99 - 0.045 * math.cos(a))
+        if i % 2:
+            orb(P, p - V(0, 0.004, 0.018), (0.016, 0.014, 0.019), (1.0, 0.34, 0.06), "Gold", "Spine", 9, 7, bump=0.25, glow=0.9, seed=i)
+        else:
+            horn(P, [p, p - V(0, 0.008, 0.02), p - V(0, 0.002, 0.05)], 0.009, BONE, "Spine", n=7, seg=6, ridges=0)
+    # a skull for one shoulder, broken blades for the other
+    skull(P, J["LeftArm"] + V(0.012, 0, 0.055), 0.062, "LeftArm", turn=0.5, tilt=0.15)
+    a = J["RightArm"]
+    g = [[a + V(-x + 0.02, r * math.sin(w), r * math.cos(w)) for w in np.linspace(-1.7, 1.7, 13)] for x, r in ((0.0, 0.045), (0.03, 0.062), (0.06, 0.064), (0.085, 0.056))]
+    grid(P, g, painted(IRON, rust=0.8), "Iron", "RightArm", False, 0.005, (0.006, RUST, "Iron"), 0.003, out=a)
+    spikes(P, [a + V(-0.015 - 0.022 * k, 0.01 * k, 0.062) for k in range(3)], [V(-0.25 * k, 0.35 * (k - 1), 1) for k in range(3)], 0.085, 0.012, STEEL, "RightArm")
+    # rag flaps and trinkets at the belt
+    tube(P, [V(math.sin(t) * 0.125, 0.0 - math.cos(t) * 0.11, 0.69) for t in np.linspace(0, 2 * math.pi, 30)], 0.015, lambda v: np.array(LEATHER) * (1 + 0.4 * fbm(v, 30))[:, None], "Cloth", "Hips", 7, cap=False)
+    for i, (t, w, L) in enumerate(((0.0, 0.07, 0.27), (2.75, 0.075, 0.25), (3.6, 0.07, 0.22))):
+        d, s = V(math.sin(t), -math.cos(t), 0), V(math.cos(t), math.sin(t), 0)
+        p = V(d[0] * 0.13, d[1] * 0.118, 0.695)
+        nm = chain("SkF%s" % "ABC"[i], "Hips", [p - V(0, 0, L / 3 * k) for k in range(4)], "strap")
+        rows = [[p + s * u * w * (1 - 0.25 * t2) + d * (0.006 * math.sin(u * 5 + i)) - V(0, 0, L * t2 * (1 - 0.18 * (t2 > 0.95) * abs(math.sin(u * 6 + i)))) for u in np.linspace(-1, 1, 9)] for t2 in np.linspace(0, 1, 10)]
+        grid(P, rows, cloth((0.2, 0.075, 0.035), 0.7, 0.42, 0.9, i), "Cloth", ("chain", nm), out=(0, 0, 0.6))
+    for i, t in enumerate((-1.2, 1.15, 1.7)):
+        p = V(math.sin(t) * 0.142, -math.cos(t) * 0.125, 0.685)
+        nm = chain("SkC%s" % "ABC"[i], "Hips", [p - V(0, 0, 0.045 * k) for k in range(4)], "heavy")
+        links(P, [p, p - V(0, 0, 0.1)], 0.016, ("rigid", nm))
+        e = p - V(0, 0, 0.13)
+        if i == 1:
+            skull(P, e, 0.036, nm + "3", turn=1.2)
+        else:
+            orb(P, e, (0.026, 0.026, 0.032), (1.0, 0.36, 0.06), "Gold", nm + "3", 10, 8, bump=0.25, glow=1.0, seed=i)
+            for w in (0, 1.57):
+                tube(P, [e + V(math.cos(w) * math.sin(u), math.sin(w) * math.sin(u), math.cos(u) * 1.15) * 0.034 for u in np.linspace(0, 6.3, 18)], 0.0035, IRON, "Iron", nm + "3", 5, cap=False)
+    return P
+
+
+ALL = (queen, dragon, skrag)

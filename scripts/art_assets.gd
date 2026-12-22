@@ -2058,6 +2058,15 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 			if low.get_slice("|", low.get_slice_count("|") - 1) == want:
 				roles[role] = String(n)
 				break
+	if ap != null and o.has("_boss"):   # a boss's moves and poses from the same clips (scripts/boss_model.gd)
+		var br := BossModel.roles({}, o["_boss"])
+		for role in br:
+			for n in ap.get_animation_list():
+				if String(n).get_slice("|", String(n).get_slice_count("|") - 1).to_lower() == str(br[role]).to_lower():
+					roles[role] = String(n)
+					if String(role).begins_with("pose_"):
+						ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+					break
 	# A model with only a walk clip (the war boar) gets idle, run, attack, hit and death made here.
 	if ap != null and spec.has("synth"):
 		_synth_clips(ap, model, spec, kind, roles)

@@ -1,10 +1,17 @@
 ## The crypt bosses' own bodies and moves. data/boss_looks.json says, per boss:
 ##   parts      pieces from assets/undead/boss_parts.glb (art-src/bosses), skinned to the undead's rig
+##   body       instead, for a creature with a rig of its own: assets/<body>.glb, all its parts, made on
+##              that same rig. unit is how many of the rig's units make a metre (the goblin's is in
+##              centimetres); "keep": true leaves the creature's own mesh showing
+##   rig        names of its spine, head, tail and feet, when they aren't the undead's
 ##   under      what is underneath: "bones", "body_gaunt" (barrow_dead.glb) or "none"
 ##   colours    skin, bone, cloth, iron, gold (they multiply the painted ones), eyes, glow
 ##   anims      clips for the usual roles (idle, walk, attack ...), over the art_kind's own set
 ##   moves      clip and the second its blow lands, for each attack a fight script names
+##              (hold: how high to keep the hips, where a clip leaps or flies by itself and the
+##              fight already moves the body)
 ##   poses      clips to hold while a fight script asks: channel, eat, stagger ...
+##   embers     bone and size of a drift of sparks rising off it
 ##   heft       how heavy it is: footfalls shake the ground, turns lean, blows rock it back
 ## Cloth, hair, chains and keys hang on extra bones that nothing animates. They are added to the rig here
 ## and swung as springs (SWING), so they follow every step, turn and blow.
@@ -28,15 +35,12 @@ const SWING := {
 	"censer": [0.0, 0.1, 10.0, 0.05, false], "flesh": [6.0, 0.16, 2.0, 0.0, false]}
 ## Grain channel, tiles a metre, depth, roughness, metalness, per kind of surface.
 const SURFACE := {
-	"skin": [Vector4(1, 0, 0, 0), 2.6, 0.010, 0.72, 0.0], "bone": [Vector4(0, 1, 0, 0), 2.6, 0.007, 0.78, 0.0],
+	"skin": [Vector4(1, 0, 0, 0), 2.6, 0.010, 0.88, 0.0], "bone": [Vector4(0, 1, 0, 0), 2.6, 0.007, 0.78, 0.0],
 	"cloth": [Vector4(0, 0, 1, 0), 3.2, 0.0025, 1.0, 0.0], "iron": [Vector4(0, 0, 0, 1), 2.4, 0.006, 0.5, 0.45],
-	"gold": [Vector4(0, 0, 0, 1), 3.0, 0.005, 0.42, 0.5]}
+	"gold": [Vector4(0, 0, 0, 1), 3.0, 0.005, 0.42, 0.5], "hide": [Vector4(1, 0, 0, 0), 3.0, 0.006, 0.8, 0.0]}
 
 static var _looks := {}
-static var _chains := {}
-static var _parts := {}      # part name -> {"mesh", "kinds", "who": bones it uses, "joints"}
-static var _joints := {}
-static var _loaded := false
+static var _files := {}      # .glb -> {"parts": name -> {"mesh", "kinds", "binds"}, "joints", "chains"}
 static var _mats := {}
 
 
@@ -63,25 +67,26 @@ static func roles(base: Dictionary, bl: Dictionary) -> Dictionary:
 	return out
 
 
-static func _load() -> void:
-	if _loaded:
-		return
-	_loaded = true
-	if not ResourceLoader.exists(PARTS) or not FileAccess.file_exists(CHAINS):
-		return
-	_chains = JSON.parse_string(FileAccess.get_file_as_string(CHAINS))
-	var sc := load(PARTS) as PackedScene
-	if sc == null:
-		return
-	var sn := sc.instantiate()
-	for mi0 in sn.find_children("*", "MeshInstance3D", true, false):
+static func _load(file: String, chains: String) -> Dictionary:
+	if _files.has(file):
+		return _files[file]
+	_files[file] = {}
+	if not ResourceLoader.exists(file) or not FileAccess.file_exists(chains):
+		return {}
+	var ps := load(file) as PackedScene
+	if ps == null:
+		return {}
+	var parts := {}
+	var joints := {}
+	var sc := ps.instantiate()
+	for mi0 in sc.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = mi0
 		var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
 		if sk == null or mi.skin == null:
 			continue
-		if _joints.is_empty():
+		if joints.is_empty():
 			for b in sk.get_bone_count():
-				_joints[String(sk.get_bone_name(b))] = sk.get_bone_global_rest(b).origin
+				joints[String(sk.get_bone_name(b))] = sk.get_bone_global_rest(b).origin
 		var binds: Array = []
 		for i in mi.skin.get_bind_count():
 			var n := String(mi.skin.get_bind_name(i))
@@ -92,8 +97,10 @@ static func _load() -> void:
 		for s in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(s)
 			kinds.append(String(m.resource_name).to_lower() if m != null else "cloth")
-		_parts[String(mi.name)] = {"mesh": mi.mesh, "kinds": kinds, "binds": binds}
-	sn.free()
+		parts[String(mi.name)] = {"mesh": mi.mesh, "kinds": kinds, "binds": binds}
+	sc.free()
+	_files[file] = {"parts": parts, "joints": joints, "chains": JSON.parse_string(FileAccess.get_file_as_string(chains))}
+	return _files[file]
 
 
 ## Dresses a rigged body as the boss bl describes and gives it its physics. False, leaving the body as it
@@ -102,12 +109,14 @@ static func dress(mdl: Dictionary, bl: Dictionary) -> bool:
 	var root: Node3D = mdl["root"]
 	if root.has_meta("boss_dressed"):
 		return true
-	_load()
 	var sks := root.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return false
 	var sk: Skeleton3D = sks[0]
-	if not bl.get("parts", []).is_empty():
+	if bl.has("body"):
+		if not _wear_own(root, sk, bl):
+			return false
+	elif not bl.get("parts", []).is_empty():
 		if not _wear(root, sk, bl):
 			return false
 	root.set_meta("boss_dressed", true)
@@ -116,6 +125,8 @@ static func dress(mdl: Dictionary, bl: Dictionary) -> bool:
 	var mo := Motion.new()
 	mo.name = "BossMotion"
 	sk.add_child(mo)
+	if bl.has("embers"):
+		_embers(sk, bl)
 	mo.setup(sk, root, bl)
 	mdl["boss"] = mo
 	mdl["boss_look"] = bl
@@ -126,8 +137,13 @@ static func dress(mdl: Dictionary, bl: Dictionary) -> bool:
 
 
 static func _wear(root: Node3D, sk: Skeleton3D, bl: Dictionary) -> bool:
+	var fl := _load(PARTS, CHAINS)
+	if fl.is_empty():
+		return false
+	var parts: Dictionary = fl["parts"]
+	var joints: Dictionary = fl["joints"]
 	for p in bl["parts"]:
-		if not _parts.has(str(p)):
+		if not parts.has(str(p)):
 			push_warning("[boss] no part called " + str(p))
 			return false
 	var bones := SkeletonModel._bone_map(sk)
@@ -143,48 +159,86 @@ static func _wear(root: Node3D, sk: Skeleton3D, bl: Dictionary) -> bool:
 		var body:
 			DeadModel.dress(root, {"wear": [body], "skin": bl.get("skin", "#ffffff"), "eyes": bl.get("eyes", "#ffb060")})
 	# where each joint of the sculpt sits on this body, and how much bigger the body is
-	var s: float = (sk.get_bone_global_rest(bones["Head"]).origin - sk.get_bone_global_rest(bones["Hips"]).origin).length() / maxf((_joints["Head"] - _joints["Hips"]).length(), 0.001)
-	var used := {}
-	for p in bl["parts"]:
-		for n in _parts[str(p)]["binds"]:
-			var c := str(n).rstrip("0123456789")
-			if _chains.has(c):
-				used[c] = true
+	var s: float = (sk.get_bone_global_rest(bones["Head"]).origin - sk.get_bone_global_rest(bones["Hips"]).origin).length() / maxf((joints["Head"] - joints["Hips"]).length(), 0.001)
 	var maps := {}
 	for n in bones:
-		if _joints.has(n):
-			maps[n] = _map(sk, bones, n, s)
+		if joints.has(n):
+			maps[n] = _map(sk, bones, joints, n, s)
+	_put_on(sk, bl, fl, bl["parts"], bones, maps, s, "Hips")
+	return true
+
+
+## A creature's own rig: its new body or gear was modelled on these very bones.
+static func _wear_own(root: Node3D, sk: Skeleton3D, bl: Dictionary) -> bool:
+	var file := "res://assets/" + str(bl["body"])
+	var fl := _load(file + ".glb", file + "_chains.json")
+	if fl.is_empty():
+		return false
+	var unit := float(bl.get("unit", 1.0))
+	var bones := {}
+	for b in sk.get_bone_count():
+		bones[String(sk.get_bone_name(b))] = b
+	var maps := {}
+	if not bl.get("keep", false):
+		for mi0 in root.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = mi0
+			if mi.skin == null:
+				continue
+			mi.visible = false
+			for i in mi.skin.get_bind_count():     # where the old mesh sat on each bone
+				var n := String(mi.skin.get_bind_name(i))
+				var b := sk.find_bone(n) if n != "" else mi.skin.get_bind_bone(i)
+				if b >= 0:
+					maps[String(sk.get_bone_name(b))] = sk.get_bone_global_rest(b) * mi.skin.get_bind_pose(i)
+	for n in bones:
+		if not maps.has(n):
+			maps[n] = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * unit), Vector3.ZERO)
+	_put_on(sk, bl, fl, fl["parts"].keys(), bones, maps, unit, String(sk.get_bone_name(0)))
+	return true
+
+
+## Skins the parts to the rig. maps carries a point of the sculpt at rest to where each bone holds it.
+static func _put_on(sk: Skeleton3D, bl: Dictionary, fl: Dictionary, names: Array, bones: Dictionary, maps: Dictionary, s: float, base: String) -> void:
+	var eye := Color(str(bl.get("eyes", "#ffb060")))
+	var parts: Dictionary = fl["parts"]
+	var used := {}
+	for p in names:
+		for n in parts[str(p)]["binds"]:
+			var c := str(n).rstrip("0123456789")
+			if fl["chains"].has(c):
+				used[c] = true
 	for c in used:
-		_grow(sk, bones, maps, c, s)
-	for p in bl["parts"]:
-		var pd: Dictionary = _parts[str(p)]
+		_grow(sk, bones, maps, fl, c, s)
+	for p in names:
+		var pd: Dictionary = parts[str(p)]
 		var skin := Skin.new()
 		for n in pd["binds"]:
-			var bone: String = n if bones.has(n) else "Hips"
+			var bone: String = n if bones.has(n) and maps.has(n) else base
 			skin.add_bind(int(bones[bone]), sk.get_bone_global_rest(bones[bone]).affine_inverse() * (maps[bone] as Transform3D))
 		var mi := MeshInstance3D.new()
 		mi.name = "Boss_" + str(p)
 		mi.mesh = pd["mesh"]
 		mi.skin = skin
 		mi.set_meta("no_char_style", true)
+		# a rig stored in centimetres would make Godot draw the far version up close
+		mi.lod_bias = clampf(s, 1.0, 100.0) if bl.has("unit") else 1.0
 		sk.add_child(mi)
 		mi.skeleton = mi.get_path_to(sk)
 		for i in pd["kinds"].size():
 			mi.set_surface_override_material(i, SkeletonModel._eye_mat(eye) if pd["kinds"][i] == "eye" else surface(str(pd["kinds"][i]), bl))
-	_swing(sk, bones, used.keys(), s, float(bl.get("girth", 1.0)))
-	return true
+	_swing(sk, bones, fl["chains"], used.keys(), s, bl)
 
 
 ## Takes a point of the sculpt at rest to where bone n carries it on this body: from joint to joint, sized
 ## with the body, and squeezed along the fingers of a rig whose hands were shortened.
-static func _map(sk: Skeleton3D, bones: Dictionary, n: String, s: float) -> Transform3D:
-	var from: Vector3 = _joints[n]
+static func _map(sk: Skeleton3D, bones: Dictionary, joints: Dictionary, n: String, s: float) -> Transform3D:
+	var from: Vector3 = joints[n]
 	var to := sk.get_bone_global_rest(bones[n]).origin
 	var b := Basis.IDENTITY.scaled(Vector3.ONE * s)
 	if n.contains("Hand"):
 		var nx := n + "Middle1" if n.ends_with("Hand") else n.left(n.length() - 1) + str(int(n.right(1)) + 1)
-		if _joints.has(nx) and bones.has(nx):
-			var d: Vector3 = _joints[nx] - from
+		if joints.has(nx) and bones.has(nx):
+			var d: Vector3 = joints[nx] - from
 			var k := (sk.get_bone_global_rest(bones[nx]).origin - to).length() / maxf(d.length(), 0.001)
 			var ax := d.normalized()
 			# s across, k along ax
@@ -194,12 +248,14 @@ static func _map(sk: Skeleton3D, bones: Dictionary, n: String, s: float) -> Tran
 
 
 ## Adds a chain's bones to the rig.
-static func _grow(sk: Skeleton3D, bones: Dictionary, maps: Dictionary, c: String, s: float) -> void:
-	var par := str(_chains[c]["parent"])
+static func _grow(sk: Skeleton3D, bones: Dictionary, maps: Dictionary, fl: Dictionary, c: String, s: float) -> void:
+	var joints: Dictionary = fl["joints"]
+	var chains: Dictionary = fl["chains"]
+	var par := str(chains[c]["parent"])
 	var xf: Transform3D = maps[par]
-	for i in int(_chains[c]["n"]):
+	for i in int(chains[c]["n"]):
 		var n := c + str(i + 1)
-		var at := xf * (_joints[n] as Vector3)
+		var at := xf * (joints[n] as Vector3)
 		var b := sk.get_bone_count()
 		sk.add_bone(n)
 		sk.set_bone_parent(b, int(bones[par]))
@@ -207,22 +263,22 @@ static func _grow(sk: Skeleton3D, bones: Dictionary, maps: Dictionary, c: String
 		sk.set_bone_rest(b, rest)
 		sk.set_bone_pose(b, rest)
 		bones[n] = b
-		maps[n] = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), at - (_joints[n] as Vector3) * s)
+		maps[n] = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), at - (joints[n] as Vector3) * s)
 		par = n
 
 
-static func _swing(sk: Skeleton3D, bones: Dictionary, chains: Array, s: float, girth: float) -> void:
-	if chains.is_empty():
+static func _swing(sk: Skeleton3D, bones: Dictionary, chains: Dictionary, used: Array, s: float, bl: Dictionary) -> void:
+	if used.is_empty():
 		return
 	var sim := SpringBoneSimulator3D.new()
 	sim.name = "BossSprings"
 	sk.add_child(sim)
-	sim.setting_count = chains.size()
-	for i in chains.size():
-		var c := str(chains[i])
-		var sw: Array = SWING.get(str(_chains[c]["kind"]), SWING["cloth"])
+	sim.setting_count = used.size()
+	for i in used.size():
+		var c := str(used[i])
+		var sw: Array = SWING.get(str(chains[c]["kind"]), SWING["cloth"])
 		sim.set_root_bone(i, int(bones[c + "1"]))
-		sim.set_end_bone(i, int(bones[c + str(int(_chains[c]["n"]))]))
+		sim.set_end_bone(i, int(bones[c + str(int(chains[c]["n"]))]))
 		sim.set_extend_end_bone(i, false)
 		sim.set_stiffness(i, float(sw[0]))
 		sim.set_drag(i, float(sw[1]))
@@ -233,6 +289,9 @@ static func _swing(sk: Skeleton3D, bones: Dictionary, chains: Array, s: float, g
 		loose.add_point(Vector2(1.0, 0.25))
 		sim.set_stiffness_damping_curve(i, loose)
 		sim.set_enable_all_child_collisions(i, bool(sw[4]))
+	var girth := float(bl.get("girth", 1.0))
+	for q in bl.get("solid", []):       # a creature's own: [from bone, to bone, metres round]
+		_solid(sim, sk, bones, str(q[0]), str(q[1]), float(q[2]) * s)
 	for side in ["Left", "Right"]:
 		_solid(sim, sk, bones, side + "UpLeg", side + "Leg", 0.085 * girth * s)
 		_solid(sim, sk, bones, side + "Leg", side + "Foot", 0.065 * girth * s)
@@ -256,23 +315,61 @@ static func _solid(sim: SpringBoneSimulator3D, sk: Skeleton3D, bones: Dictionary
 	c.rotation_offset = rest.basis.orthonormalized().get_rotation_quaternion().inverse() * Quaternion(Vector3.UP, (b - a).normalized())
 
 
+## A few sparks that keep drifting up off it.
+static func _embers(sk: Skeleton3D, bl: Dictionary) -> void:
+	var e: Array = bl["embers"]
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.024, 0.024)
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(str(bl.get("glow", "#ff5a14"))).lightened(0.25)
+	q.material = m
+	p.mesh = q
+	p.amount = int(e[2]) if e.size() > 2 else 14
+	p.lifetime = 2.2
+	p.preprocess = 2.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = float(e[1])
+	p.direction = Vector3.UP
+	p.spread = 30.0
+	p.gravity = Vector3(0, 0.6, 0)
+	p.initial_velocity_min = 0.2
+	p.initial_velocity_max = 0.7
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.2
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(0.6, 0.1, 0.0, 0.0))
+	p.color_ramp = g
+	p.top_level = true         # in the world's metres, whatever the rig is stored in
+	p.name = "BossEmbers"
+	p.set_meta("bone", str(e[0]))
+	sk.add_child(p)
+
+
 static func surface(kind: String, bl: Dictionary) -> ShaderMaterial:
 	if not SURFACE.has(kind):
 		kind = "cloth"
 	var tint := Color(str(bl.get(kind, "#ffffff")))
 	var glow := Color(str(bl.get("glow", "#ff5a14")))
-	var k := kind + tint.to_html() + glow.to_html()
+	var coarse := float(bl.get("grain", 1.0))      # tiles for a body that is modelled small and shown big
+	var k := kind + tint.to_html() + glow.to_html() + str(coarse)
 	if not _mats.has(k):
 		var sf: Array = SURFACE[kind]
 		var m := ShaderMaterial.new()
 		m.shader = load(SHADER)
 		m.set_shader_parameter("grain", load(GRAIN) if ResourceLoader.exists(GRAIN) else null)
 		m.set_shader_parameter("channel", sf[0])
-		m.set_shader_parameter("grain_scale", sf[1])
+		m.set_shader_parameter("grain_scale", float(sf[1]) * coarse)
 		m.set_shader_parameter("grain_depth", sf[2])
 		m.set_shader_parameter("base_rough", sf[3])
 		m.set_shader_parameter("metal", sf[4])
-		m.set_shader_parameter("spec_strength", {"iron": 0.35, "gold": 0.35, "cloth": 0.0}.get(kind, 0.06))
+		m.set_shader_parameter("spec_strength", {"iron": 0.35, "gold": 0.35, "cloth": 0.0}.get(kind, 0.03))
 		m.set_shader_parameter("rough_min", 0.95 if kind == "cloth" else 0.0)
 		m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		m.set_shader_parameter("glow_color", glow)
@@ -296,6 +393,17 @@ static func _clip_time(t: float, hit: float, length: float, at: float, from: flo
 	if a <= 0.0:
 		return at
 	return minf(to, at + a * clampf((to - at) / maxf(length - hit - 0.07, 0.05), 0.6, 1.6))
+
+
+## A tail's swing, -1 to 1: drawn slowly to one side, then whipped across so it passes behind the body's
+## middle, at its fastest, as the blow lands.
+static func _sweep(t: float, hit: float, length: float) -> float:
+	var a := maxf(hit - 0.18, 0.05)
+	if t < a:
+		return -smoothstep(0.0, a, t)
+	if t < hit + 0.18:
+		return -1.0 + 2.0 * (t - a) / (hit + 0.18 - a)
+	return 1.0 - smoothstep(hit + 0.18, maxf(length, hit + 0.6), t)
 
 
 ## Drives a boss through what its fight script asks for this frame. act = {"anim", "t", "hit", "len"} or {},
@@ -332,6 +440,9 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 			mdl["act_t"] = 0.1
 			if mo != null:
 				mo.stoop = float(spec.get("stoop", 0.0))
+				mo.heat = float(spec.get("heat", 0.0)) * clampf(t / maxf(float(act.get("hit", 1.0)), 0.1), 0.0, 1.0)
+				mo.hold = float(spec.get("hold", -1.0))
+				mo.sweep = float(spec.get("sweep", 0.0)) * _sweep(t, float(act.get("hit", 1.0)), float(act.get("len", full)))
 				mo.strike(t, float(act.get("hit", 1.0)), float(spec.get("force", 0.0)))
 			return true
 	mdl["boss_act"] = ""
@@ -360,6 +471,8 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 			if mo != null:
 				mo.stoop = float(ps.get("stoop", 0.0))
 				mo.heat = float(ps.get("heat", 0.0))
+				mo.sweep = 0.0
+				mo.hold = float(ps.get("hold", -1.0))
 			return true
 	if str(mdl.get("boss_pose", "")) != "" or str(mdl.get("act", "")) == "boss":
 		mdl["boss_pose"] = ""
@@ -369,4 +482,6 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 		if mo != null:
 			mo.stoop = 0.0
 			mo.heat = 0.0
+			mo.sweep = 0.0
+			mo.hold = -1.0
 	return false

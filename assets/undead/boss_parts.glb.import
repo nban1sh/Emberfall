@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://boal8kuuxa07i"
+path="res://.godot/imported/boss_parts.glb-729a47b6673ce52bec002f7754cab3c8.scn"
 
 [deps]
 
 source_file="res://assets/undead/boss_parts.glb"
+dest_files=["res://.godot/imported/boss_parts.glb-729a47b6673ce52bec002f7754cab3c8.scn"]
 
 [params]
 

@@ -10,6 +10,8 @@ const STEP_NEAR := 16.0      # metres within which a footfall is felt
 var heft := 1.0
 var stoop := 0.0             # radians the back bends forward (staggered, cracked open)
 var heat := 0.0              # 0 to 1: embers and glow burn brighter
+var sweep := 0.0             # -1 to 1: a tail lashed to one side (times how far, radians in all)
+var hold := -1.0             # the height the hips may not pass, in the rig's units, or -1
 var speed := 0.0             # metres a second it is really moving
 var pace := {}               # clip role -> metres a second the clip walks at scale 1
 var size := 1.0
@@ -17,6 +19,14 @@ var size := 1.0
 var _root: Node3D
 var _spine: Array = []       # [bone, share of the bend]
 var _head := -1
+var _tail: Array = []
+var _sparks: Node3D
+var _sparks_at := -1
+var _hips := -1
+var _hold := 0.0            # how far the hips are kept from rising with a clip, 0 to 1
+var _hold_y := 0.0
+var _lash := 0.0
+var _unit := 0.02            # a foot this near the ground is down, in the rig's own units
 var _feet: Array = []        # [bone, rest height, was down]
 var _meshes: Array = []
 var _last := Vector3.INF
@@ -38,7 +48,7 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 	pace = bl.get("pace", {})
 	size = root.scale.y
 	var holder := root.get_node_or_null("Holder") as Node3D
-	if holder != null and bl.get("parts", []).size() > 0:
+	if holder != null:
 		size *= holder.scale.y
 	var rig: Dictionary = bl.get("rig", {"spine": ["Spine", "Spine1", "Spine2"], "head": "Head", "feet": ["LeftFoot", "RightFoot"]})
 	for n in rig.get("spine", []):
@@ -50,6 +60,16 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 		var b := _find(sk, str(n))
 		if b >= 0:
 			_feet.append([b, sk.get_bone_global_rest(b).origin.y, true])
+	for n in rig.get("tail", []):
+		var b := _find(sk, str(n))
+		if b >= 0:
+			_tail.append(b)
+	_unit = sk.get_bone_global_rest(_head).origin.length() * 0.012 if _head >= 0 else 0.02
+	var em := sk.get_node_or_null("BossEmbers")
+	if em != null:
+		_sparks = em
+		_sparks_at = _find(sk, str(em.get_meta("bone")))
+	_hips = _find(sk, str(rig.get("hips", "Hips")))
 	for m in root.find_children("Boss_*", "MeshInstance3D", true, false):
 		_meshes.append(m)
 	_t = randf() * 9.0
@@ -84,6 +104,8 @@ func _process(dt: float) -> void:
 	_t += dt
 	_step_cd -= dt
 	var at := _root.global_position
+	if _sparks != null and _sparks_at >= 0:
+		_sparks.global_position = get_skeleton().global_transform * get_skeleton().get_bone_global_pose(_sparks_at).origin
 	var yaw := _root.rotation.y
 	if _last.is_finite():
 		var d := Vector2(at.x - _last.x, at.z - _last.z).length()
@@ -93,12 +115,17 @@ func _process(dt: float) -> void:
 	_last = at
 	_yaw = yaw
 	_lean = _lean.lerp(Vector2(-_turn * 0.035, clampf(speed, 0.0, 8.0) * 0.012), minf(dt * 4.0, 1.0))
+	# a tail trails behind a turn, and never hangs quite still
+	_lash = lerpf(_lash, sweep if absf(sweep) > 0.001 else clampf(-_turn * 0.3, -0.9, 0.9) + sin(_t * 0.9) * 0.18, minf(dt * (14.0 if absf(sweep) > 0.001 else 3.0), 1.0))
 	# a stiff, damped spring: heavier bodies swing slower
 	var k := 90.0 / maxf(heft, 0.5)
 	_rock_v += (-_rock * k - _rock_v * 9.0) * dt
 	_rock = (_rock + _rock_v * dt).limit_length(0.4)
 	_bend = lerpf(_bend, stoop, minf(dt * 5.0, 1.0))
 	var h := lerpf(_heat, heat, minf(dt * 3.0, 1.0))
+	_hold = move_toward(_hold, 1.0 if hold >= 0.0 else 0.0, dt * 4.0)
+	if hold >= 0.0:
+		_hold_y = hold
 	if absf(h - _heat) > 0.002:
 		for m in _meshes:
 			(m as MeshInstance3D).set_instance_shader_parameter("heat", h)
@@ -109,6 +136,11 @@ func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null or _spine.is_empty():
 		return
+	if _hold > 0.0 and _hips >= 0:
+		var pb := sk.get_bone_parent(_hips)
+		var up := sk.get_bone_global_pose(pb).basis.inverse() * Vector3.UP if pb >= 0 else Vector3.UP
+		var over := maxf(sk.get_bone_global_pose(_hips).origin.y - _hold_y, 0.0)
+		sk.set_bone_pose_position(_hips, sk.get_bone_pose_position(_hips) - up * over * _hold)
 	var breath := sin(_t * 1.6) * 0.012
 	var fwd := _lean.y + _rock.y + _bend + breath
 	var side := _lean.x + _rock.x
@@ -119,13 +151,16 @@ func _process_modification() -> void:
 	if _head >= 0:
 		# the head keeps its eyes up through a stoop, and snaps a little further with a blow
 		_turn_bone(sk, _head, Quaternion(Vector3.RIGHT, _rock.y * 0.5 - _bend * 0.35))
+	for i in _tail.size():
+		var late := _lash if absf(sweep) > 0.001 else _lash + 0.12 * sin(_t * 0.9 - i * 0.7)
+		_turn_bone(sk, _tail[i], Quaternion(Vector3.UP, late / _tail.size()))
 	for f in _feet:
 		var y: float = sk.get_bone_global_pose(f[0]).origin.y - float(f[1])
-		var down: bool = y < (0.02 if f[2] else 0.012) + 0.03
+		var down: bool = y < _unit * (2.6 if f[2] else 2.2)
 		if down and not f[2] and speed > 0.8 and _step_cd <= 0.0:
 			_step_cd = 0.22
 			_thud.call_deferred(sk.global_transform * sk.get_bone_global_pose(f[0]).origin, 0.12 * heft * clampf(speed / 4.0, 0.4, 1.2), 0.5)
-		if down != f[2] and (down or y > 0.07):
+		if down != f[2] and (down or y > _unit * 3.6):
 			f[2] = down
 
 

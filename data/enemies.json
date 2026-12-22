@@ -625,9 +625,11 @@
     23,
     23
    ],
-   "model": "orc",
+   "boss_look": "gorrak",
+      "model": "skeleton",
+      "art_kind": "dead_soldier",
    "color": "#5a7a34",
-   "scale": 1.3,
+   "scale": 1.5,
    "label_y": 3.1,
    "rare": true,
    "hp_mult": 1.6,
@@ -654,7 +656,8 @@
     25,
     25
    ],
-   "model": "spider",
+   "boss_look": "brood_queen",
+      "model": "spider",
    "color": "#2a201c",
    "scale": 2.2,
    "label_y": 2.6,
@@ -688,7 +691,8 @@
     28,
     28
    ],
-   "model": "goblin",
+   "boss_look": "skrag",
+      "model": "goblin",
    "color": "#8a5a30",
    "scale": 1.6,
    "wear": [
@@ -893,7 +897,8 @@
     35,
     35
    ],
-   "model": "dragon",
+   "boss_look": "vhalgrath",
+      "model": "dragon",
    "color": "#2a1a18",
    "scale": 1.05,
    "label_y": 4.8,
