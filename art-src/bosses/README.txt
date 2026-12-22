@@ -1,8 +1,8 @@
 The crypt bosses, modelled from code (numpy only, no Blender).
 
-  python3 art-src/bosses/build_bosses.py     about a minute
+  python3 art-src/bosses/build_bosses.py art-src/bones/ghoul_joints.json OUTDIR     about a minute
 
-writes, into the game:
+writes into OUTDIR; copy the results over:
   assets/undead/boss_parts.glb, boss_chains.json      the nine bosses on the undead's rig
   assets/crypt/deep/bosses/*.glb, *_chains.json       Brood Queen, Vhalgrath, Skrag on their own rigs
   assets/weapons/bosses/*.glb                         their weapons

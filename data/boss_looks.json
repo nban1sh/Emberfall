@@ -164,7 +164,7 @@
    "iron": "#b8b2b2",
    "gold": "#c9b08a",
    "cloth": "#ead0cc",
-   "lamp": 9
+   "lamp": 12
   },
   "keeper_hollis": {
    "parts": [
@@ -665,7 +665,7 @@
      "hold": 0.78
     }
    },
-   "lamp": 9
+   "lamp": 12
   }
  }
 }
