@@ -39,7 +39,7 @@ const PART_TEXT := {
 	"gaol": "Older stone. Iron. The smell of the damp and the long dead. This was a prison before it was a tomb.",
 	"deep": "The masonry ends in broken rock. These caves were never dug by men, and something has been digging in them since.",
 	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here."}
-var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "torches": [], "torch_n": -1, "lifted": []}
+var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": []}
 var deep_loaded := false
 var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
@@ -49,10 +49,9 @@ var pending_lore = null
 # back when the player arrives, so 400-odd crypt monsters don't run their AI every frame.
 var parked := {}              # level -> Array of mobs
 var parked_once := false
-# The light loop (Dec 20): braziers the player lights, torches they plant, how lit the floor is.
+# The light loop: braziers the player lights, and how lit the floor is.
 var lit_frac := 0.0           # share of this floor's braziers that burn
 var pending_beacon = null
-var torch_nodes := {}         # "x_z" -> {"node", "light", "flame"}
 var lit_label: Label
 
 
@@ -105,7 +104,6 @@ func _process(delta: float) -> void:
 				main.hud.chat("sys", str(PART_TEXT[th]))
 		cb.show_level(lv)
 		_park(lv)
-		_spawn_torches()
 		_beacons()
 	if not parked_once:
 		parked_once = true
@@ -155,6 +153,7 @@ func _dark(inside: bool) -> void:
 	var u: float = main.sky.under
 	if u <= 0.0:
 		base_fog = env.fog_density
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 		return
 	if base_fog < 0.0:
 		base_fog = env.fog_density
@@ -169,6 +168,8 @@ func _dark(inside: bool) -> void:
 		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)), float(ll.get("lit_ambient_energy", 2.0)), lit_frac)
 		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
 	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
+	# No sky down here for wet stone and iron to mirror.
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if u > 0.5 else Environment.REFLECTION_SOURCE_BG
 	env.fog_light_color = env.fog_light_color.lerp(Color(str(cfg.get("fog_color", "#000000"))), u)
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
@@ -328,9 +329,6 @@ func _chests() -> void:
 				s["heard"] = true
 				_open_lid(cb.chests[i])
 				main.sfx("chest_open")
-				var tn := int(wd.cr.get("light_loop", {}).get("torches_per_chest", 0))
-				if tn > 0:
-					_restock(int(deep["torch_n"]) + tn, "There are torches in the chest. (+%d)" % tn)
 			continue
 		if c != null and int(c["money"]) <= 0 and c["items"].is_empty():
 			s["looted"] = true
@@ -394,7 +392,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
 		if wd.in_crypt(main.P.x, main.P.z) and not main.P.dead and not wd.cr.get("light_loop", {}).is_empty():
 			get_viewport().set_input_as_handled()
-			torch_key()
+			light_key()
 		return
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -511,17 +509,16 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "torches", "lifted"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted"]:
 					deep[k] = d.get(k, [])
-				deep["torch_n"] = int(d.get("torch_n", -1))
-				if int(d.get("map", 1)) < main.MAP_VERSION:
-					# Planted torches are kept in metres; the crypt slid east when the woods were spread out.
-					for tr in deep["torches"]:
-						tr[0] = snappedf(float(tr[0]) + wd.CT0 * wd.C - main.MAP1_CRYPT_X, 0.01)
+				# read back from the file as floats
+				deep["lifted"] = deep["lifted"].map(func(n): return int(n))
+				if int(d.get("map", 1)) < 3:
+					# The floors were enlarged and their braziers moved: a floor lit all through stays
+					# lit (see _beacons), the rest start cold again.
+					deep["lit"] = []
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
-	if int(deep["torch_n"]) < 0:
-		deep["torch_n"] = int(wd.cr.get("light_loop", {}).get("torches_start", 8))
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
 
@@ -571,8 +568,6 @@ func _waystones() -> void:
 			ring.rotation.y = clock * 0.8
 		if d < 1.9:
 			at = str(w["id"])
-			if at != near_way:
-				_restock(int(wd.cr.get("light_loop", {}).get("waystone_refill", 0)), "You take fresh torches from the waystone's niche.")
 			if not deep["attuned"].has(at):
 				deep["attuned"].append(at)
 				_save_deep()
@@ -793,8 +788,7 @@ func _floor_toughness(m) -> void:
 
 # ---------------- the light loop ----------------
 ## Deep-crypt thread, Dec 20 (Nick: "bringing light to the darkness"). Braziers start cold: light
-## one (click it, or press T beside it) and it burns for good. Torches are planted with T anywhere
-## and picked up again with T. The more of a floor's braziers burn, the further its dark draws back;
+## one (click it, or press T beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
 ## lighting them all lifts it for good and is worth some experience. Kept in the deep save.
 func _start_lit(b: Dictionary) -> bool:
 	var ll: Dictionary = wd.cr.get("light_loop", {})
@@ -810,7 +804,7 @@ func _beacons() -> void:
 	var total := 0
 	var lit := 0
 	for b in cb.beacons:
-		var on: bool = deep["lit"].has(str(b["id"])) or _start_lit(b)
+		var on: bool = deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"])) or _start_lit(b)
 		if b["lit"] != on:
 			b["lit"] = on
 			(b["flame"] as Node3D).visible = on
@@ -845,21 +839,14 @@ func _light_beacon(b: Dictionary) -> void:
 	_beacons()
 
 
-func _restock(n: int, msg: String) -> void:
-	var mx := int(wd.cr.get("light_loop", {}).get("torches_max", 12))
-	var want := mini(n, mx)
-	if want > int(deep["torch_n"]):
-		deep["torch_n"] = want
-		_save_deep()
-		main.hud.chat("sys", msg + " You carry %d." % want)
+const LIGHT_REACH := 3.0
 
 
-## T: light the cold brazier beside you, else pick up the torch at your feet, else plant one.
-func torch_key() -> void:
+## The nearest cold brazier the player could light from where they stand, or null.
+func _cold_brazier():
 	var P = main.P
-	var here := Vector3(P.x, P.y, P.z)
 	var nb = null
-	var nd := 3.0
+	var nd := LIGHT_REACH
 	for b in cb.beacons:
 		if int(b["level"]) != level or b["lit"]:
 			continue
@@ -867,87 +854,17 @@ func torch_key() -> void:
 		if d < nd:
 			nd = d
 			nb = b
-	if nb != null:
-		_light_beacon(nb)
-		return
-	var nt := -1
-	var td := 1.8
-	for i in deep["torches"].size():
-		var t: Array = deep["torches"][i]
-		if int(t[2]) != level:
-			continue
-		var d := Vector2(float(t[0]) - P.x, float(t[1]) - P.z).length()
-		if d < td:
-			td = d
-			nt = i
-	if nt >= 0:
-		var t: Array = deep["torches"][nt]
-		_remove_torch(_tkey(t))
-		deep["torches"].remove_at(nt)
-		deep["torch_n"] = mini(int(deep["torch_n"]) + 1, int(wd.cr.get("light_loop", {}).get("torches_max", 12)))
-		_save_deep()
-		main.hud.chat("sys", "You pull up the torch. You carry %d." % int(deep["torch_n"]))
-		return
-	if int(deep["torch_n"]) <= 0:
-		main.hud.error("You have no torches left. Waystones and chests have more.")
-		return
-	# plant it a step ahead, if that's open floor
-	var f := Vector3(sin(P.face), 0, cos(P.face))
-	var spot := here + f * 0.8
-	if not wd.crypt_floor(int(floor(spot.x / wd.C)) - wd.CT0, int(floor(spot.z / wd.C)) - wd.CZ0):
-		spot = here
-	var rec := [snappedf(spot.x, 0.01), snappedf(spot.z, 0.01), level]
-	deep["torches"].append(rec)
-	deep["torch_n"] = int(deep["torch_n"]) - 1
-	_save_deep()
-	_place_torch(rec)
-	main.sfx("whoosh")
+	return nb
 
 
-func _tkey(t: Array) -> String:
-	return "%.2f_%.2f" % [float(t[0]), float(t[1])]
+## T: light the cold brazier beside you.
+func light_key() -> void:
+	var b = _cold_brazier()
+	if b != null:
+		_light_beacon(b)
 
 
-func _spawn_torches() -> void:
-	for t in deep["torches"]:
-		if int(t[2]) == level and not torch_nodes.has(_tkey(t)):
-			_place_torch(t)
-
-
-func _place_torch(t: Array) -> void:
-	var lvl := int(t[2])
-	var parent: Node3D = cb.levels.get(lvl)
-	if parent == null:
-		return
-	var wb = main.wb
-	var ll: Dictionary = wd.cr.get("light_loop", {})
-	var h := Node3D.new()
-	h.position = Vector3(float(t[0]), wd.CRY_Y, float(t[1]))
-	parent.add_child(h)
-	var f: Node3D = cb._pole_torch(h)
-	var l := OmniLight3D.new()
-	l.light_color = Color("#ffa65a")
-	l.omni_range = float(ll.get("torch_range", 11.0))
-	l.light_energy = float(ll.get("torch_energy", 2.0))
-	l.set_meta("base_energy", l.light_energy)
-	l.omni_attenuation = 1.2
-	l.position = Vector3(0, 1.9, 0)
-	h.add_child(l)
-	wb.crypt_lights.append(l)
-	torch_nodes[_tkey(t)] = {"node": h, "light": l, "flame": f}
-
-
-func _remove_torch(key: String) -> void:
-	if not torch_nodes.has(key):
-		return
-	var r: Dictionary = torch_nodes[key]
-	main.wb.crypt_lights.erase(r["light"])
-	main.wb.flames.erase(r["flame"])
-	(r["node"] as Node3D).queue_free()
-	torch_nodes.erase(key)
-
-
-## Torches carried and braziers lit on this floor, with the key, at the top of the screen.
+## Braziers lit on this floor, at the top of the screen, with the key when one is in reach.
 func _light_hud(show: bool) -> void:
 	if wd.cr.get("light_loop", {}).is_empty():
 		return
@@ -980,4 +897,6 @@ func _light_hud(show: bool) -> void:
 			total += 1
 			if b["lit"]:
 				lit += 1
-	lit_label.text = "Torches %d    Braziers lit %d / %d    [T] light or plant a torch" % [int(deep["torch_n"]), lit, total]
+	lit_label.text = "Braziers lit %d / %d" % [lit, total]
+	if _cold_brazier() != null:
+		lit_label.text += "    [T] Light the brazier"
