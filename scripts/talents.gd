@@ -3,7 +3,10 @@ extends RefCounted
 ## Everything a talent does is described in data/talents.json. This keeps what the player has picked,
 ## works out the abilities and bonuses that follow from it, and saves it. talent_ui.gd draws it.
 
+const Casters = preload("res://scripts/caster_talents.gd")
+
 var main
+var casters = Casters.new()   # Kindling, Chill and the Cleric's Radiance and Zeal
 var data: Dictionary = {}
 var picks: Dictionary = {}     # ids of the talents picked, one a row
 var spec := ""
@@ -208,6 +211,7 @@ func rebuild() -> void:
 	mods = {}
 	resolve = 0
 	crown = 0
+	casters.tal = self
 	cb.abil = (cb.cls["abilities"] as Dictionary).duplicate(true)
 	cb.kit = (cb.cls["kit"] as Array).duplicate()
 	var t := tree()
@@ -232,6 +236,7 @@ func rebuild() -> void:
 					_apply(o)
 		for boss in powers:
 			_apply(power(boss, str(powers[boss])))
+		_strengthen(cb.abil)
 	if main.P != null and main.P.cast != null:
 		main.P.cast = null
 		main.hud.set_cast(-1.0, "")
@@ -249,6 +254,23 @@ func _apply(src: Dictionary) -> void:
 			_change(all[base], ab[base])
 
 
+## Talents that make every spell stronger: the amounts written on the abilities themselves grow.
+func _strengthen(all: Dictionary) -> void:
+	for id in all:
+		for key in ["damage", "dot", "heal", "hot"]:
+			var more := mod("spell_dmg" if key in ["damage", "dot"] else "heal_spells")
+			if more != 0.0 and all[id].has(key):
+				_grow(all[id], key, more)
+
+
+## Raises an amount [flat, per power, ...]; what follows (a burn's length and pace) stays.
+func _grow(a: Dictionary, key: String, more: float) -> void:
+	var v: Array = (a[key] as Array).duplicate()
+	v[0] = float(v[0]) * (1.0 + more)
+	v[1] = float(v[1]) * (1.0 + more)
+	a[key] = v
+
+
 func _change(a: Dictionary, ch: Dictionary) -> void:
 	for k in ch.get("set", {}):
 		a[k] = ch["set"][k]
@@ -256,7 +278,9 @@ func _change(a: Dictionary, ch: Dictionary) -> void:
 		a[k] = float(a.get(k, 0.0)) + float(ch["add"][k])
 	for k in ch.get("mul", {}):
 		var f := 1.0 + float(ch["mul"][k])
-		if a[k] is Array:
+		if k == "dot_damage":
+			_grow(a, "dot", f - 1.0)
+		elif a[k] is Array:
 			a[k] = (a[k] as Array).map(func(v): return float(v) * f)
 		else:
 			a[k] = float(a[k]) * f
@@ -299,7 +323,7 @@ func apply_stats(p) -> void:
 	var k := 1.0 + mod("auto_dmg")
 	if has_gear("two_hand"):
 		k += mod("two_hand_dmg")
-	p.wdmg *= k
+	p.wdmg = (p.wdmg + p.power * mod("melee_power")) * k
 	if p.has_meta("off"):
 		p.get_meta("off")["dmg"] *= k + mod("off_dmg")
 
@@ -312,6 +336,11 @@ func blood_bonus() -> float:
 	return mod("blood_price") * clampf((1.0 - P.hp / maxf(P.max_hp, 1.0)) / 0.8, 0.0, 1.0)
 
 
+## The chance added to the player's critical hits on t.
+func crit(t) -> float:
+	return mod("crit") + (mod("frozen_crit") if casters.frozen(t) else 0.0)
+
+
 ## What the player's hit on t is multiplied by.
 func out_mult(t) -> float:
 	var k := 1.0 + blood_bonus() + mod("hollow_crown") * crown
@@ -320,11 +349,11 @@ func out_mult(t) -> float:
 			if b.get("stun", false) or b.get("root", false) or b.has("slow"):
 				k += mod("gaolers_due")
 				break
-	return k
+	return k * casters.out_mult(t)
 
 
 ## A creature's blow on the player: rolls a block and returns what the damage is multiplied by.
-func in_mult(can_block: bool) -> float:
+func in_mult(can_block: bool, src = null) -> float:
 	var P = main.P
 	var k := 1.0
 	if mod("low_dr") > 0.0 and P.hp < P.max_hp * 0.35:
@@ -338,16 +367,22 @@ func in_mult(can_block: bool) -> float:
 			k *= 1.0 - mod("block_amt")
 			gain_resolve(1)
 			main.combat.float_text(P, "Blocked", Color("#9fc8ff"))
-	return k
+	return k * casters.in_mult(can_block, src)
+
+
+## What the chosen specialization builds up and spends (Resolve, Radiance, Zeal): its name and
+## what to say when there is none. The amount is always kept in resolve.
+func store() -> Dictionary:
+	return spec_data().get("store", {"name": "Resolve", "empty": "Nothing stored to spend"})
 
 
 # ---------------- the Stalker's branches ----------------
-## How much faster than normal the player swings, as a multiplier (Blood Frenzy, Momentum).
+## How much faster than normal the player swings, as a multiplier (Blood Frenzy, Momentum, Wings of Dawn).
 func haste() -> float:
 	var k := 1.0 + mod("momentum_haste") * momentum()
 	if mod("frenzy") > 0.0 and main.P.hp < main.P.max_hp * 0.5 and gear_ok():
 		k += mod("frenzy")
-	return k
+	return k * casters.haste()
 
 
 ## The Gladiator's Momentum right now.
@@ -402,6 +437,7 @@ func on_kill(t) -> void:
 	if mod("hollow_crown") > 0.0:
 		crown = mini(3, crown + 1)
 		crown_t = 15.0
+	casters.on_kill(t)
 	for b in tree().get("boss_powers", []):
 		if str(b["boss"]) == str(t.mob_type) and not slain.has(b["boss"]):
 			slain[str(b["boss"])] = true

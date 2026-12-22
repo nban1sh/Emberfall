@@ -41,12 +41,23 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - A newly learned specialization ability goes on the bar by itself (`scripts/action_bar.gd`).
 
 ### Talents
+- Every class has its own tree.
 - **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 5, 7 and 9 you take one of two talents.
 - At level 10 it splits, and you choose a branch with its own rows at 14, 18, 24 and 30.
 - Warrior:
   - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
   - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
     Pommel Strike and Red Haze take the places of Shield Bash and Shield Wall.
+- Arcanist:
+  - **Pyre**: fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
+    and spreads it, Cinderfall (**0**, level 20) drops a burning rock. Scorch takes the place of Frost Lance.
+  - **Rime**: frost spells stack Chill until the enemy freezes solid, and Shatter (**9**) breaks it for big damage.
+    Deep Winter (**0**, level 20) freezes everyone near. Ice spells take the places of the fire ones.
+- Cleric:
+  - **Vigil**: heals and Smite store Radiance, and Daybreak (**9**) spends it to heal friends and burn enemies at once.
+    Guardian Light (**0**, level 20) saves its bearer from one killing blow.
+  - **Reckoning**: a mace fighter. Swings store Zeal, and Hammerfall (**9**) spends it. Wings of Dawn (**0**, level 20)
+    makes you swing faster and heal as you hit. Hallowed Strike takes the place of Smite.
 - Stalker:
   - **Gladiator** (needs a weapon in each hand): every automatic hit builds Momentum, which makes you swing faster and
     take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 20) finishes
@@ -58,7 +69,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
 - The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise.
-- It is all in `data/talents.json`: names, levels, numbers and boss powers.
+- It is all in `data/talents.json`: names, levels, numbers and boss powers. The Arcanist's and Cleric's
+  spell effects are in `scripts/caster_talents.gd`.
 
 ### Combat
 - **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.

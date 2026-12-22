@@ -1,7 +1,8 @@
 extends RefCounted
 ## The talent window (N): one tree that starts as a trunk, a choice of two on every row, and splits
 ## into the two specializations; the boss powers stand beside it. Also the small meter over the
-## experience bar: Resolve for a Bulwark, Blood Price for a Reaver.
+## experience bar: what the specialization stores (Resolve, Radiance, Zeal), the Kindling or Chill on
+## the target, or a Reaver's Blood Price.
 
 const TREE_W := 800.0
 const ROW_H := 62.0
@@ -260,10 +261,16 @@ func _powers(t: Dictionary) -> void:
 func update_meter() -> void:
 	var now := ""
 	if tal.gear_ok():
-		now = "%d/%d/%d/%d/%d" % [tal.resolve, int(tal.mod("max_resolve")), roundi(tal.blood_bonus() * 100.0), tal.momentum(), tal.main.combat.venom_on(tal.main.P.target)]
+		now = "%s/%d/%d/%d" % [str(_pips()), roundi(tal.blood_bonus() * 100.0), tal.momentum(), tal.main.combat.venom_on(tal.main.P.target)]
 	if now != _meter_seen:
 		_meter_seen = now
 		meter.queue_redraw()
+
+
+## [how many are lit, how many there are] on the meter; none for a specialization without.
+func _pips() -> Array:
+	var mx := int(tal.mod("max_resolve"))
+	return [tal.resolve, mx] if mx > 0 else tal.casters.pips()
 
 
 func _draw_meter() -> void:
@@ -271,7 +278,8 @@ func _draw_meter() -> void:
 		return
 	var col := Color(str(tal.spec_data()["color"]))
 	var w := meter.size.x
-	var mx := int(tal.mod("max_resolve"))
+	var pips := _pips()
+	var mx: int = pips[1]
 	if mx > 0:
 		var gap := 6.0
 		var pw := 30.0
@@ -279,7 +287,7 @@ func _draw_meter() -> void:
 		for i in mx:
 			var r := Rect2(x + i * (pw + gap), 4, pw, 12)
 			meter.draw_rect(r, Color(0, 0, 0, 0.6))
-			if i < tal.resolve:
+			if i < int(pips[0]):
 				meter.draw_rect(r.grow(-1.0), col)
 			meter.draw_rect(r, hud.LINE, false, 1.0)
 	elif tal.mod("blood_price") > 0.0:

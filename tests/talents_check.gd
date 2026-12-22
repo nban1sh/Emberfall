@@ -29,7 +29,7 @@ func _process(_d: float) -> bool:
 	if f == 20:
 		main.set_process(false)
 		# each part says it reached its end, so a script error half-way can't pass as success
-		var parts := [_picking, _saves, _bulwark, _reaver, _powers, _drops, _other_class, _compare]
+		var parts := [_picking, _saves, _bulwark, _reaver, _powers, _drops, _compare]
 		for p in parts:
 			p.call()
 		_ok(done == parts.size(), "%d of %d parts ran to the end" % [done, parts.size()])
@@ -338,16 +338,6 @@ func _drops() -> void:
 				if s != null:
 					got.append(it.item(s["id"])["piece"])
 			_ok(got.has("great") == (sp == "reaver") and got.has("shield") == (sp == "bulwark") and got.size() == (11 if sp == "reaver" else 12), "%s section %d drops %s" % [sp, sec, str(got)])
-	done += 1
-
-
-func _other_class() -> void:
-	_be("arcanist", 30)
-	var t = main.talents
-	_ok(t.waiting() == 0 and main.combat.kit.size() == 7, "a class without a tree should be as before")
-	main.talent_ui.toggle()
-	main.talent_ui.toggle()
-	t.on_level()
 	done += 1
 
 

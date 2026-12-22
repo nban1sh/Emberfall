@@ -3,6 +3,7 @@
  "effects": {
   "stun": {"name": "Stunned", "icon": ["status", "stun"], "good": false},
   "root": {"name": "Held in place", "icon": ["status", "slow"], "good": false},
+  "frozen": {"name": "Frozen", "icon": ["abilities", "icecomet"], "good": false},
   "slow": {"name": "Slowed", "icon": ["status", "slow"], "good": false},
   "bleed": {"name": "Bleeding", "icon": ["status", "bleed"], "good": false},
   "poison": {"name": "Poisoned", "icon": ["status", "poison"], "good": false},

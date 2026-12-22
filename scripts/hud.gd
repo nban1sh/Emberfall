@@ -1042,10 +1042,11 @@ func update_combat(p, t, cb) -> void:
 		if lock_now != bool(b.get_meta("locked", false)):
 			_set_slot_lock(b, a, lock_now)
 			b.queue_redraw()
-		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute"):
-			# greyed out until it can be used: the right weapon, some Resolve, a weak enough target
+		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute") or a.has("detonate"):
+			# greyed out until it can be used: the right weapon, something stored, a weak or burning target
 			var ok: bool = main.talents.has_gear(str(a.get("needs", ""))) and (not a.get("resolve_cost", false) or main.talents.resolve > 0) \
-				and (not a.has("execute") or (t != null and t.kind == "mob" and not t.dead and t.hp <= t.max_hp * float(a["execute"])))
+				and (not a.has("execute") or (t != null and t.kind == "mob" and not t.dead and t.hp <= t.max_hp * float(a["execute"]))) \
+				and (not a.has("detonate") or main.talents.casters.count(t, "kindling") > 0)
 			b.self_modulate = Color.WHITE if ok else Color(0.45, 0.45, 0.45)
 		var cdl := float(p.cds.get(id, 0.0))
 		var g: float = p.gcd if bool(a.get("gcd", true)) else 0.0
