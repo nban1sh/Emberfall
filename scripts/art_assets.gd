@@ -411,6 +411,15 @@ func _restyle(mesh: Mesh, spec: Dictionary, dir: String) -> Mesh:
 	return out
 
 
+## The nature kit marks its bark as cut-out like its leaves, though the bark picture has no holes.
+## Cut-outs can't use the fast depth and shadow drawing, so bark becomes plain solid.
+func _solid_bark(mesh: Mesh) -> void:
+	for si in mesh.get_surface_count():
+		var m := mesh.surface_get_material(si)
+		if m is BaseMaterial3D and str(m.resource_name).to_lower().begins_with("bark"):
+			(m as BaseMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+
+
 func _has_override(mi: MeshInstance3D) -> bool:
 	if mi.material_override != null:
 		return true
@@ -456,6 +465,7 @@ func nature_sets() -> Dictionary:
 				continue
 			if kind in ["grass", "flower"] and int(r["tris"]) > small_cap:
 				continue
+			_solid_bark(r["mesh"])
 			r = r.duplicate()
 			r["file"] = p.get_file()
 			if spec.has("swap_textures") or spec.has("tint"):

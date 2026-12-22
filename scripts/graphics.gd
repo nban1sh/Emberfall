@@ -3,6 +3,11 @@ extends RefCounted
 
 const WD = preload("res://scripts/world_data.gd")
 const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover"]
+## Specks on the ground that every preset shows, but only as far as they can be made out. They used to
+## be drawn out to the full view distance, about 500 extra draws for things under a pixel wide.
+const TINY_KINDS := ["petal", "twig", "litter"]
+const TINY_MIN_DIST := 45.0
+const SMALL_ROCK_DIST := 100.0
 
 var presets: Dictionary = {}
 var order: Array = ["Low", "Medium", "High"]
@@ -55,5 +60,9 @@ func apply(vp: Viewport, env: Environment, sun: DirectionalLight3D, cam: Camera3
 			n.visibility_range_end = grass_dist + 12.0
 			if n.material_override is ShaderMaterial and (n.material_override as ShaderMaterial).shader.code.contains("fade_far"):
 				(n.material_override as ShaderMaterial).set_shader_parameter("fade_far", grass_dist)
+		elif TINY_KINDS.has(str(v["kind"]).rstrip("0123456789")):
+			n.visibility_range_end = maxf(grass_dist, TINY_MIN_DIST) + 12.0
+		elif str(v["kind"]).begins_with("smallrock"):
+			n.visibility_range_end = minf(view_distance, SMALL_ROCK_DIST) + 12.0
 		else:
 			n.visibility_range_end = view_distance + 30.0

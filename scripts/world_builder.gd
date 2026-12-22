@@ -7,6 +7,7 @@ const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
+const TERRAIN_CHUNK := 32   # tiles
 const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "smallrock", "petal", "twig", "litter"]
 const OFFS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const TCOL := [
@@ -437,7 +438,6 @@ func _terrain() -> void:
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
-	var idx := PackedInt32Array()
 	verts.resize(n)
 	norms.resize(n)
 	cols.resize(n)
@@ -475,28 +475,49 @@ func _terrain() -> void:
 			var jt: float = 0.92 + wd.hash2(i * 7, j * 13) * 0.16
 			cols[k] = Color(r / 4.0 * jt, g / 4.0 * jt, b / 4.0 * jt, 1.0 - cob)
 			uvs[k] = Vector2(path, 0.0)
-	for j in H:
-		for i in W:
-			var a := j * VW + i
-			var b2 := a + 1
-			var c := a + VW
-			var dd := c + 1
-			idx.append_array(PackedInt32Array([a, b2, c, b2, dd, c]))
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = verts
-	arr[Mesh.ARRAY_NORMAL] = norms
-	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_TEX_UV] = uvs
-	arr[Mesh.ARRAY_INDEX] = idx
-	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	# Drawn in 64 m squares, so the view, the sun's shadow and each torch's shadow only draw the ground
+	# they can see. As one mesh, all 138,000 triangles were drawn again for every side of every torch.
 	var m: ShaderMaterial = art.terrain_mat(assets)
-	var mi := MeshInstance3D.new()
-	mi.mesh = am
-	mi.material_override = m
-	mi.name = "Terrain"
-	root.add_child(mi)
+	var holder := Node3D.new()
+	holder.name = "Terrain"
+	root.add_child(holder)
+	for cj in range(0, H, TERRAIN_CHUNK):
+		for ci in range(0, W, TERRAIN_CHUNK):
+			var j1 := mini(cj + TERRAIN_CHUNK, H)
+			var i1 := mini(ci + TERRAIN_CHUNK, W)
+			var cv := PackedVector3Array()
+			var cn := PackedVector3Array()
+			var cc := PackedColorArray()
+			var cu := PackedVector2Array()
+			var idx := PackedInt32Array()
+			var cw := i1 - ci + 1
+			for j in range(cj, j1 + 1):
+				var k0 := j * VW + ci
+				cv.append_array(verts.slice(k0, k0 + cw))
+				cn.append_array(norms.slice(k0, k0 + cw))
+				cc.append_array(cols.slice(k0, k0 + cw))
+				cu.append_array(uvs.slice(k0, k0 + cw))
+				if j == j1:
+					break
+				for i in cw - 1:
+					var a := (j - cj) * cw + i
+					var b2 := a + 1
+					var c := a + cw
+					var dd := c + 1
+					idx.append_array(PackedInt32Array([a, b2, c, b2, dd, c]))
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = cv
+			arr[Mesh.ARRAY_NORMAL] = cn
+			arr[Mesh.ARRAY_COLOR] = cc
+			arr[Mesh.ARRAY_TEX_UV] = cu
+			arr[Mesh.ARRAY_INDEX] = idx
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			var mi := MeshInstance3D.new()
+			mi.mesh = am
+			mi.material_override = m
+			holder.add_child(mi)
 
 
 func _water() -> void:
