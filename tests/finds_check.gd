@@ -6,7 +6,8 @@ extends SceneTree
 ## parts can run side by side.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const SLOTS := ["head", "back", "chest", "wrists", "hands", "legs", "feet", "neck", "ring1", "ring2", "mainhand"]
-const DUELS := 16
+const DUELS := 4
+const KITS := 8   # different sets of finds, so one lucky draw does not decide it
 var main
 var it
 var fi
@@ -467,19 +468,18 @@ func _duels() -> void:
 			var type: String = {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}[fl]
 			var r := []
 			for kind in ["set", "found", "last"]:
-				_be(cls, {4: 12, 7: 20, 10: 28}[fl])
-				match kind:
-					"set": _wear_set(sec)
-					"found": _wear_found(sec)
-					"last": _wear_set(sec - 1)
-				it._refresh_stats()
-				P_ready()
-				r.append(_duel(fl, type, kits[cls]))
+				var sum := [0.0, 0.0]
+				for n in KITS:
+					_be(cls, {4: 12, 7: 20, 10: 28}[fl])
+					match kind:
+						"set": _wear_set(sec)
+						"found": _wear_found(sec)
+						"last": _wear_set(sec - 1)
+					it._refresh_stats()
+					var one := _duel(fl, type, kits[cls])
+					sum = [sum[0] + one[0] / KITS, sum[1] + one[1] / KITS]
+				r.append(sum)
 			print("[finds] %s on floor %d loses %d%% of health a fight in the section %d set, %d%% in the best found epics, %d%% in the set before (%.0f, %.0f, %.0f s)" % [
 				cls, fl, r[0][0] * 100, sec, r[1][0] * 100, r[2][0] * 100, r[0][1], r[1][1], r[2][1]])
 			_ok(r[1][0] > r[0][0] * 1.15, "%s floor %d: found gear must stay behind the set" % [cls, fl])
 			_ok(r[1][0] < r[2][0], "%s floor %d: found gear should help" % [cls, fl])
-
-
-func P_ready() -> void:
-	main.P.hp = main.P.max_hp
