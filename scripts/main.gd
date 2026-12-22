@@ -25,9 +25,10 @@ const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
 
 const SAVE_PATH := "user://emberfall_save.json"
-const MAP_VERSION := 3            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP_VERSION := 4            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
+const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const PLAYER_R := 0.35
@@ -773,13 +774,13 @@ func continue_game() -> void:
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
 	if int(sv.get("map", 1)) < MAP_VERSION:
-		# The crypt's floors have been enlarged since: wake at the foot of the stair on the floor you
-		# were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
+		# The crypt's floors have changed since (enlarged in 3, boss rooms in 4): wake at the foot of the
+		# stair on the floor you were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
 		var old_map := int(sv.get("map", 1))
 		var crypt_x: float = MAP1_CRYPT_X if old_map < 2 else wd.CT0 * wd.C
 		if px >= crypt_x:
 			var infos: Array = wd.cr.get("level_info", [])
-			var n := clampi(int((px - crypt_x) / wd.C / MAP2_FLOOR_PITCH), 0, infos.size() - 1)
+			var n := clampi(int((px - crypt_x) / wd.C / (MAP2_FLOOR_PITCH if old_map < 3 else MAP3_FLOOR_PITCH)), 0, infos.size() - 1)
 			var at: Vector3 = wd.ct(float(infos[n]["start"][0]), float(infos[n]["start"][1]))
 			px = at.x
 			pz = at.z

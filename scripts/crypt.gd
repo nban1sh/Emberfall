@@ -519,10 +519,42 @@ func _load_deep() -> void:
 					# The floors were enlarged and their braziers moved: a floor lit all through stays
 					# lit (see _beacons), the rest start cold again.
 					deep["lit"] = []
+				if int(d.get("map", 1)) < 4:
+					_open_passed(_deepest_known())
+	# whoever wakes on a floor has been let down to it
+	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
+
+
+## Since map 4 every floor's boss holds the stair down. A character from before that keeps the way
+## open to every floor they had reached: the stairs above floor n lose their seals.
+func _open_passed(n: int) -> void:
+	for s in wd.cr.get("stairs", []):
+		var by := str(s.get("sealed_by", ""))
+		if by != "" and int(s["level"]) < n and not deep["seals"].has(by):
+			deep["seals"].append(by)
+
+
+## The deepest floor the deep save shows the player has been on.
+func _deepest_known() -> int:
+	var n := 0
+	for w in wd.cr.get("waystones", []):
+		if deep["attuned"].has(str(w["id"])):
+			n = maxi(n, int(w["level"]))
+	for l in wd.cr.get("lore", []):
+		if deep["read"].has(str(l["id"])):
+			n = maxi(n, int(l["level"]))
+	for l in deep["lifted"]:
+		n = maxi(n, int(l))
+	for b in deep["lit"]:   # "b<twice the tile's x>_<y>"
+		n = maxi(n, wd.crypt_level(float(str(b).trim_prefix("b").get_slice("_", 0)) / 2.0))
+	for s in wd.cr.get("stairs", []):
+		if deep["seals"].has(str(s.get("sealed_by", ""))):
+			n = maxi(n, int(s["level"]) + 1)
+	return n
 
 
 ## A new character starts with nothing read, lit or opened, even one named like the last.
