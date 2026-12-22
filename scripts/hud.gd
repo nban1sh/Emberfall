@@ -1167,6 +1167,7 @@ func _build_help() -> void:
 		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. The keys [b]1[/b] to [b]0[/b], [b]-[/b] and [b]=[/b] use what is on your action bar (more abilities are learned at levels 4 and 7). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. You pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
+		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]C[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
 		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
 		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. A Healing Draught drinks from your bags or the action bar.\n" + \
@@ -1598,6 +1599,8 @@ func _dialog_quest(qid: String) -> void:
 	var active := str(s.get("s", "")) == "a"
 	var ready: bool = active and qref.is_ready(q)
 	_dialog_head(str(q["title"]))
+	if q.has("chain"):
+		dlg_box.add_child(_label(qref.chain_text(q), 13, DIM))
 	if ready:
 		dlg_box.add_child(_wrap(str(q.get("end", "Well done.")), 16))
 	else:

@@ -106,6 +106,21 @@ func available(q: Dictionary) -> bool:
 	return main.P.lv >= int(q.get("level", 1)) - 1
 
 
+## Where a quest stands in its chain ("The Names Below, part 2 of 5"), or "".
+func chain_text(q: Dictionary) -> String:
+	var nm := str(q.get("chain", ""))
+	if nm == "":
+		return ""
+	var parts := list.filter(func(o): return str(o.get("chain", "")) == nm)
+	return "%s, part %d of %d" % [nm, parts.find(q) + 1, parts.size()]
+
+
+## The experience a quest pays now. One that belongs to a crypt section pays less past that
+## section's level, as its monsters do.
+func xp_of(q: Dictionary) -> int:
+	return roundi(float(q.get("xp", 0)) * main.combat.section_share(int(q.get("section", 0))))
+
+
 func turn_in_of(q: Dictionary) -> String:
 	return str(q.get("turn_in", q["giver"]))
 
@@ -199,6 +214,20 @@ func on_talk(npc_id: String) -> void:
 				prog(str(q["id"]), i, 1)
 
 
+## How far an objective in the crypt has come: a writing read, braziers burning on a floor, or a
+## floor stood on. What was read or lit before the quest was taken counts.
+func _crypt_count(o: Dictionary) -> int:
+	var cr = main.crypt
+	if cr == null or not cr.deep_loaded:
+		return 0
+	match str(o["kind"]):
+		"read":
+			return 1 if cr.deep["read"].has(str(o["target"])) else 0
+		"floor":
+			return 1 if cr.level == int(o["target"]) else 0
+	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and b["lit"]).size()
+
+
 func _check_visit() -> void:
 	var tx: float = main.P.x / wd.C
 	var ty: float = main.P.z / wd.C
@@ -206,7 +235,15 @@ func _check_visit() -> void:
 		var objs: Array = q["objectives"]
 		for i in objs.size():
 			var o: Dictionary = objs[i]
-			if str(o["kind"]) != "visit" or prog_of(str(q["id"]), i) >= int(o["count"]):
+			var have := prog_of(str(q["id"]), i)
+			if have >= int(o["count"]):
+				continue
+			if str(o["kind"]) in ["read", "light", "floor"]:
+				var n := _crypt_count(o)
+				if n > have:
+					prog(str(q["id"]), i, n - have)
+				continue
+			if str(o["kind"]) != "visit":
 				continue
 			for l in wd.landmarks:
 				if str(l["id"]) == str(o["target"]) and Vector2(tx - float(l["x"]) - 0.5, ty - float(l["y"]) - 0.5).length() <= float(l["r"]):
@@ -233,7 +270,7 @@ func complete(id: String) -> void:
 	s["s"] = "d"
 	var P = main.P
 	main.sfx("coin")
-	var xp := int(q.get("xp", 0))
+	var xp := xp_of(q)
 	var cb = main.combat
 	if P.lv < cb.max_level() and xp > 0:
 		P.xp += xp
@@ -370,6 +407,15 @@ func objective_areas() -> Array:
 					for l in wd.landmarks:
 						if str(l["id"]) == str(o["target"]):
 							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": maxf(float(l["r"]) * C, 6.0), "ready": false})
+				"read":
+					for l in wd.cr.get("lore", []):
+						if str(l["id"]) == str(o["target"]):
+							var at: Vector3 = wd.ct(float(l["at"][0]), float(l["at"][1]))
+							pts.append(Vector2(at.x, at.z))
+				"light":
+					for b in main.crypt.cb.beacons:
+						if int(b["level"]) == int(o["target"]) and not b["lit"]:
+							pts.append(Vector2(b["pos"].x, b["pos"].z))
 				"talk":
 					var e = _npc_ent(str(o["target"]))
 					if e != null:

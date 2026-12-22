@@ -17,6 +17,8 @@ const InvUI = preload("res://scripts/inventory_ui.gd")
 const Party = preload("res://scripts/party.gd")
 const Talents = preload("res://scripts/talents.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
+const Enchants = preload("res://scripts/enchants.gd")
+const EnchantUI = preload("res://scripts/enchant_ui.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
@@ -133,6 +135,8 @@ var inv_ui
 var party
 var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
+var enchants       # enchants.gd: enchantments learned from quests and worn on gear
+var enchant_ui
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
 var art_assets
@@ -209,6 +213,9 @@ func _ready() -> void:
 	items.load_data()
 	party = Party.new()
 	party.load_data()
+	enchants = Enchants.new()
+	enchants.main = self
+	enchants.load_data()
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -278,6 +285,8 @@ func _ready() -> void:
 	inv_ui.setup(hud, items)
 	talent_ui = TalentUI.new()
 	talent_ui.setup(hud, talents)
+	enchant_ui = EnchantUI.new()
+	enchant_ui.setup(hud, enchants)
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
@@ -422,6 +431,26 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	return e
 
 
+## A shade of the dead: see-through, with a cold light along its edges.
+func _make_ghost(e: Ent, col: Color) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/ghost.gdshader")
+	m.set_shader_parameter("tint", col)
+	var first := ShaderMaterial.new()
+	first.shader = preload("res://assets/shaders/ghost_depth.gdshader")
+	first.render_priority = -1
+	first.next_pass = m
+	for mi in (e.m["root"] as Node3D).find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = first
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = 0.7
+	l.omni_range = 4.0
+	l.position = Vector3(0, 1.4, 0)
+	(e.m["root"] as Node3D).add_child(l)
+
+
 func _attach_npc_carry_prop(model: Dictionary, look: Dictionary) -> void:
 	var file := str(look.get("carry_prop", ""))
 	if file.is_empty():
@@ -450,9 +479,14 @@ func _spawn_life() -> void:
 	var wp: Vector3 = wd.tw(float(well[0]), float(well[1]))
 	var gate_y: float = float(wd.G1)
 	for n in npcd.get("npcs", []):
-		var p: Vector3 = wd.tw(float(n["x"]), float(n["y"]))
+		# "floor" puts them in the crypt, where x and y are barrow.json's tiles.
+		if n.has("floor") and not wd.has_crypt():
+			continue
+		var p: Vector3 = wd.ct(float(n["x"]), float(n["y"])) if n.has("floor") else wd.tw(float(n["x"]), float(n["y"]))
 		var e := _make_npc(str(n["name"]), str(n["title"]), n["look"], n["lines"], p.x, p.z)
 		e.npc_id = str(n.get("id", ""))
+		if n.has("ghost"):
+			_make_ghost(e, Color(str(n["ghost"])))
 		if n.has("services"):
 			e.set_meta("services", n["services"])
 		if n.has("face"):
@@ -669,6 +703,7 @@ func refresh_gear_look() -> void:
 	var old: Node3D = P.m["root"]
 	var xf := old.transform
 	P.m = models.make_human(_player_look())
+	enchants.dress_weapon(P.m)
 	var root: Node3D = P.m["root"]
 	world_root.add_child(root)
 	root.transform = xf
@@ -703,6 +738,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 	p_class = hud.sel_class
 	talents.reset()
+	enchants.reset()
 	bar.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
@@ -772,6 +808,9 @@ func continue_game() -> void:
 	disc = {}
 	for id in sv.get("disc", []):
 		disc[str(id)] = true
+	enchants.from_save(sv.get("enchants", null))
+	items._refresh_stats()
+	refresh_gear_look()
 	_begin()
 	party.from_save(sv.get("party", []))
 	hud.chat("sys", "Welcome back, " + P.name + ".")
@@ -1115,6 +1154,7 @@ func _update_player(dt: float) -> void:
 		var spd: float = float(game.get("walk_speed", 3.0)) if slow else float(game.get("run_speed", 7.5))
 		if mv == "back":
 			spd = minf(spd, float(game.get("backpedal_speed", 4.0)))
+		spd *= 1.0 + talents.mod("speed")
 		if wd.tile_at(P.x, P.z) == WorldData.WA:
 			spd *= 0.55
 		var want := atan2(dir.x, dir.y)
@@ -2145,7 +2185,7 @@ func _save() -> void:
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
 		"quests": quests,
 		"items": items.to_save(),
-		"talents": talents.to_save(),
+		"talents": talents.to_save(), "enchants": enchants.to_save(),
 		"bar": bar.to_save(),
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.

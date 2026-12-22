@@ -79,8 +79,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Talk to the villager to open the quest window, then **Accept** or **Complete**.
 - Your active quests show under the minimap. **L** opens the quest log, where you can abandon a quest.
 - **Mendroot** (glowing blue plants in the woods): press **F** near one or click it to gather. Moving cancels.
-- Ten quests: Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
-  Three Sacks for Pell, The View from the Watchtower, Word from the Lodge, The Thornwatch Alpha, and the two crypt quests below.
+- The quests above ground: Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
+  Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
 ### The Barrow of the Stones (crypt, levels 4 to 35)
@@ -98,7 +98,17 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
   section. Its models come from `art-src/crypt-decor/build_decor.py`. Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
-- Two quests: The Restless Dead (Brother Aldous) and The Hollow King (Captain Vane).
+- The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
+  Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, three people wait by the stair where
+  each section begins: Edda (floor 4), Tobin Marl (floor 7) and Wenna (floor 10). Each section's last boss quest also gives
+  a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
+
+### Enchantments
+- The last quest of each crypt chain teaches your class an enchantment for good: eight in all, two each for weapon, chest,
+  gloves and boots, so you choose which four to wear. Open them from the character sheet (**C**, then Enchantments).
+- Place one on the piece you wear in that slot. Moving it is free outside a fight, and selling the piece gives it back.
+  Enchanted gear shows a gem in its corner, and an enchanted weapon glows.
+- Everything they do is in `data/enchants.json`, with the format explained at its top; `scripts/enchants.gd` runs it.
 - If you die down there, you come back to life by the barrow door.
 - Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.
   With the packs in `assets/monsters`, `assets/dungeon` and `textures/crypt_*`, the crypt uses them; without them it uses code-made art.
