@@ -1,5 +1,5 @@
 extends RefCounted
-## Combat: creatures, threat, the five classes' abilities, casting, damage over time,
+## Combat: creatures, threat, the classes' abilities, casting, damage over time,
 ## experience and death. All the numbers live in data/enemies.json and data/classes.json.
 
 const SWING_ANIM := 0.35
@@ -144,6 +144,7 @@ func init_player(p, lv: int, xp: int) -> void:
 	p.hp = p.max_hp
 	p.rage = 0.0 if res_kind() == "rage" else rage_max()
 	p.swing = 0.5
+	p.swing_off = 0.9
 	p.cast = null
 
 
@@ -648,6 +649,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		amt *= tal.out_mult(t)
 	elif t == P:
 		amt *= tal.in_mult(not _ticking)
+	if tal.mod("venom_numb") > 0.0:
+		amt *= 1.0 - tal.mod("venom_numb") * venom_on(src)
 	var absorbed := 0.0
 	for b in t.buffs:
 		if b.has("dr"):
@@ -666,6 +669,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	t.hp -= a
 	if t == P:
 		tal.on_hurt()
+		if not _ticking:
+			_riposte(src)
 	elif src == P and a > 0:
 		for b in P.buffs:
 			if b.has("leech"):
@@ -734,6 +739,7 @@ func kill(t) -> void:
 			main.sfx("death")
 	t.dead = true
 	t.hp = 0.0
+	_contagion(t)
 	t.buffs = []
 	t.moving = false
 	t.cast = null
@@ -960,6 +966,9 @@ func use_ability(id: String) -> void:
 	if a.get("resolve_cost", false) and main.talents.resolve < 1:
 		hud.error("You have no Resolve. Block a blow first")
 		return
+	if a.has("venom_burst") and venom_on(P.target) < 1:
+		hud.error("Your target has no venom in it")
+		return
 	var uses_gcd := bool(a.get("gcd", true))
 	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
 		return
@@ -1013,6 +1022,11 @@ func _resolve(id: String, t) -> void:
 	var hostile := str(a.get("range", "melee")) != "self" and str(a.get("target", "")) != "ally"
 	if hostile and (not alive(t) or t.evading):
 		return
+	if a.has("venom_burst"):
+		var doses := venom_on(t)
+		a = a.duplicate()
+		a["damage"] = [float(a["venom_burst"][0]) * doses, float(a["venom_burst"][1]) * doses]
+		_clear_venom(t)
 	# A wind-up that lets you move can end with the target out of reach: it misses and costs nothing.
 	if a.get("cast_move", false) and dist(P, t) > range_of(a, t) + 1.0:
 		hud.error("Out of range")
@@ -1064,8 +1078,20 @@ func _resolve(id: String, t) -> void:
 		if a.has("fx"):
 			bolt_fx(P, t, fxc)
 		if a.has("damage"):
-			_hit(a, t, thr)
+			for i in int(a.get("hits", 1)):
+				_hit(a, t, thr)
 		_debuff(id, a, t, thr)
+		if a.has("spread"):   # a debuff that also catches everyone round the target
+			for m in mobs.duplicate():
+				if m != t and alive(m) and dist(t, m) < float(a["spread"]):
+					_debuff(id, a, m, thr)
+					add_threat(m, P, thr)
+		if a.has("momentum"):
+			main.talents.gain_momentum(int(a["momentum"]))
+		if a.get("chains", false):
+			_shackle(t)
+		if a.has("kill_energy") and t.dead:
+			P.rage = minf(rage_max(), P.rage + float(a["kill_energy"]))
 		if a.has("cleave"):
 			_cleave(a, t, thr)
 		if a.has("resolve_gain"):
@@ -1088,7 +1114,10 @@ func _resolve(id: String, t) -> void:
 		buff(ft, {"id": "absorb", "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
 		fx(ft, Color("#9fd8ff"), 1.4)
 	if a.has("dr"):
-		buff(P, {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])})
+		var guard := {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])}
+		if a.has("riposte"):
+			guard["riposte"] = a["riposte"]
+		buff(P, guard)
 		fx(P, Color("#d0d0ff"), 1.4)
 	if a.has("guard"):
 		buff(P, {"id": id, "dur": float(a["dur"]), "guard": true})
@@ -1098,6 +1127,8 @@ func _resolve(id: String, t) -> void:
 		fx(P, Color("#e0654f"), 1.8)
 	if a.has("blink"):
 		_blink(float(a["blink"]))
+	if a.has("zone"):
+		_lay_zone(id, a)
 	_ability_vfx(str(a.get("vfx", "")), a, t)
 	hud.flash_slot(id)
 
@@ -1140,6 +1171,11 @@ func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 			if t != null and alive(t):
 				impact_fx(t, true, Color(0.75, 0.85, 1.0))
 				main.shake(float(cfg_fx("ability_shake", 0.1)) * 0.7)
+		"net":
+			if t != null and alive(t):
+				for m in mobs:
+					if m == t or (a.has("spread") and alive(m) and dist(t, m) < float(a["spread"])):
+						_net_fx(m, float(a["root"]))
 
 
 ## Dust puffs on the ground round e (speed sets how far they fly).
@@ -1191,15 +1227,17 @@ func _debuff(id: String, a: Dictionary, m, thr: float) -> void:
 		buff(m, {"id": "stun", "dur": float(a["stun"]), "stun": true})
 		float_text(m, "Stunned", Color("#ffd36b"))
 	if a.has("root"):
-		buff(m, {"id": "root", "dur": float(a["root"]), "root": true})
-		float_text(m, "Frozen", Color("#bfefff"))
+		buff(m, {"id": "root", "dur": float(a["root"]), "root": true, "from": id})
+		float_text(m, str(a.get("root_text", "Frozen")), Color(str(a.get("fx", "#bfefff"))) if a.has("root_text") else Color("#bfefff"))
 	if a.has("slow"):
 		buff(m, {"id": "slow", "dur": float(a.get("dur", 6)), "slow": float(a["slow"])})
 	if a.has("dot"):
 		var dv: Array = a["dot"]
 		var dur := float(dv[2])
-		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
+		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) * (1.0 + float(a.get("dot_bonus", 0.0))) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
 		add_threat(m, P, 2.0 * thr)
+	if a.has("doses") and main.talents.gear_ok():
+		add_venom(m, int(a["doses"]))
 
 
 ## The rest of a cleaving blow: [yards round the target, share of the damage] on everyone else there.
@@ -1288,6 +1326,7 @@ func tick(dt: float) -> void:
 			P.cds[k] = float(P.cds[k]) - dt
 	_tick_buffs(P, dt)
 	main.talents.tick(dt)
+	_tick_zones(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
@@ -1301,7 +1340,7 @@ func tick(dt: float) -> void:
 				if not fighting:
 					P.rage = maxf(0.0, P.rage - float(cls.get("rage_decay", 2)) * dt)
 			"energy":
-				P.rage = minf(rage_max(), P.rage + float(cls.get("energy_regen", 10)) * dt)
+				P.rage = minf(rage_max(), P.rage + float(cls.get("energy_regen", 10)) * (1.0 + main.talents.mod("energy_regen")) * dt)
 			_:
 				var rate := float(cls.get("regen_combat", 0.012)) if fighting else float(cls.get("regen_rest", 0.06))
 				P.rage = minf(rage_max(), P.rage + rage_max() * rate * dt)
@@ -1311,9 +1350,7 @@ func tick(dt: float) -> void:
 			P.swing -= dt
 			var ranged := cls.has("auto_range")
 			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
-				P.swing = P.swing_time
-				if main.talents.mod("frenzy") > 0.0 and P.hp < P.max_hp * 0.5 and main.talents.gear_ok():
-					P.swing /= 1.0 + main.talents.mod("frenzy")
+				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
 				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
@@ -1325,9 +1362,13 @@ func tick(dt: float) -> void:
 					P.rage = minf(rage_max(), P.rage + float(cls.get("rage_per_swing", 8)) + main.talents.mod("rage_swing"))
 				if main.talents.mod("ember_blood") > 0.0 and alive(t):
 					_ember_blood(t)
+				if alive(t):
+					main.talents.on_auto(t)
+			_swing_off(t, dt)
 		else:
 			P.auto = null
 			P.swing = minf(P.swing, 0.4)
+			P.swing_off = minf(P.swing_off, 0.9)
 		if P.charging != null:
 			var c = P.charging
 			if not alive(c):
@@ -1379,6 +1420,334 @@ func tick(dt: float) -> void:
 		if tg != null and tg.dead and now - tg.combat_t > 3.0:
 			P.target = null
 	hud.update_combat(P, P.target, self)
+
+
+## The off hand's automatic attack, for a player with a weapon in each hand. It keeps its own time,
+## starting half a swing behind the main hand.
+func _swing_off(t, dt: float) -> void:
+	var P = main.P
+	if not P.has_meta("off"):
+		return
+	P.swing_off -= dt
+	if P.swing_off > 0.0 or not alive(t) or P.cast != null or P.charging != null or dist(P, t) > auto_range(t):
+		return
+	var o: Dictionary = P.get_meta("off")
+	P.swing_off = float(o["time"]) / main.talents.haste()
+	if P.atk_t <= 0.0:
+		P.atk_t = SWING_ANIM
+		P.m["next_attack"] = "attack_off"
+	main.sfx("swing", 0.6)
+	deal(P, t, float(o["dmg"]) * rng.randf_range(o["spread"].x, o["spread"].y))
+	if alive(t):
+		main.talents.on_auto(t)
+
+
+# ---------------- the Stalker's venom, traps and guard ----------------
+const VENOM_DOSE := [2.4, 0.2]   # damage of one dose each tick: [base, power coef]
+const VENOM_TICK := 2.0
+const VENOM_TIME := 12.0
+
+
+## How many doses of the player's venom are in e.
+func venom_on(e) -> int:
+	if e == null:
+		return 0
+	for b in e.buffs:
+		if b["id"] == "venom":
+			return int(b["stacks"])
+	return 0
+
+
+## Adds doses of the player's venom to a creature and starts its time over. Does nothing for a
+## character whose talents give no venom.
+func add_venom(m, doses: int) -> void:
+	var most := int(main.talents.mod("max_venom"))
+	if most <= 0 or doses <= 0 or not alive(m) or m.evading or m.kind != "mob":
+		return
+	var acc := 0.0
+	for b in m.buffs:
+		if b["id"] == "venom":
+			acc = float(b["acc"])   # a new dose must not hold back the next tick
+	var n := mini(most, venom_on(m) + doses)
+	buff(m, {"id": "venom", "dur": VENOM_TIME, "dot": _power_amount(VENOM_DOSE) * n * (1.0 + main.talents.mod("venom_dmg")),
+		"tick": VENOM_TICK, "acc": acc, "src": main.P, "thr": 1.0, "stacks": n, "status": "poison"})
+	add_threat(m, main.P, 1.0)
+
+
+func _clear_venom(m) -> void:
+	m.buffs = m.buffs.filter(func(b): return b["id"] != "venom")
+
+
+## Contagion: the venom of a dying creature jumps to the others near it.
+func _contagion(t) -> void:
+	var r: float = main.talents.mod("contagion")
+	var n := venom_on(t)
+	if r <= 0.0 or n < 1:
+		return
+	for m in mobs.duplicate():
+		if m != t and alive(m) and not m.threat.is_empty() and dist(t, m) < r:
+			add_venom(m, n)
+	fx(t, Color("#8fd14f"), r)
+
+
+## Crossguard: a creature that hits the player up close is struck back.
+func _riposte(src) -> void:
+	var P = main.P
+	if not alive(P) or not alive(src) or src.kind != "mob" or dist(P, src) > auto_range(src) + 1.0:
+		return
+	for b in P.buffs:
+		if b.has("riposte"):
+			P.atk_t = SWING_ANIM
+			deal(P, src, _power_amount(b["riposte"]))
+			return
+
+
+## What the player has laid on the ground: {kind, id, a (the ability), x, z, r, t (seconds left), acc, node}.
+var zones: Array = []
+
+
+## Lays an ability's "zone" where the player stands. Laying the same thing again replaces the old one.
+func _lay_zone(id: String, a: Dictionary) -> void:
+	var P = main.P
+	for z in zones.duplicate():
+		if z["id"] == id:
+			_drop_zone(z)
+	var r := float(a["zone_radius"])
+	var node: Node3D = _caltrops_node(r) if str(a["zone"]) == "caltrops" else _snare_node()
+	main.world_root.add_child(node)
+	node.position = Vector3(P.x, P.y + 0.03, P.z)
+	zones.append({"kind": str(a["zone"]), "id": id, "a": a, "x": P.x, "z": P.z, "r": r, "t": float(a["dur"]), "acc": 0.0, "n": 0, "node": node})
+	_dust_burst(P, 1.0, 6)
+
+
+func _drop_zone(z: Dictionary) -> void:
+	zones.erase(z)
+	if is_instance_valid(z["node"]):
+		(z["node"] as Node3D).queue_free()
+
+
+func _in_zone(z: Dictionary, m) -> bool:
+	return alive(m) and not m.evading and Vector2(m.x - z["x"], m.z - z["z"]).length() < float(z["r"]) + m.r * 0.5
+
+
+func _tick_zones(dt: float) -> void:
+	for z in zones.duplicate():
+		z["t"] = float(z["t"]) - dt
+		if float(z["t"]) <= 0.0 or main.P.dead:
+			_drop_zone(z)
+			continue
+		if z["kind"] == "snare":
+			for m in mobs:
+				if _in_zone(z, m) and not m.neutral:
+					_spring(z, m)
+					break
+			continue
+		# caltrops: slow at once, hurt every second
+		var a: Dictionary = z["a"]
+		z["acc"] = float(z["acc"]) + dt
+		var hurt := float(z["acc"]) >= 1.0
+		if hurt:
+			z["acc"] = float(z["acc"]) - 1.0
+			z["n"] = int(z["n"]) + 1
+		for m in mobs.duplicate():
+			if not _in_zone(z, m) or (m.neutral and m.threat.is_empty()):
+				continue
+			buff(m, {"id": "slow", "dur": 1.0, "slow": float(a["zone_slow"]), "from": z["id"]})
+			if hurt:
+				_ticking = true
+				deal(main.P, m, _power_amount(a["zone_damage"]))
+				_ticking = false
+				if a.has("zone_doses") and int(z["n"]) % 2 == 0:
+					add_venom(m, int(a["zone_doses"]))
+
+
+## The snare trap snaps shut on m and lets out its cloud.
+func _spring(z: Dictionary, m) -> void:
+	var a: Dictionary = z["a"]
+	buff(m, {"id": "root", "dur": float(a["root"]), "root": true, "from": z["id"]})
+	float_text(m, "Snared", Color("#d8b27a"))
+	add_threat(m, main.P, 5.0)
+	for o in mobs.duplicate():
+		if alive(o) and dist(m, o) < float(a["cloud"]) and not o.neutral:
+			add_venom(o, int(a["zone_doses"]))
+	_cloud_fx(m, float(a["cloud"]))
+	main.sfx("hit")
+	_drop_zone(z)
+
+
+func _plain(col: Color, rough: float = 0.5, metal: float = 0.6) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.metallic = metal
+	return m
+
+
+## Iron spikes scattered over a circle, with a faint ring showing how far they reach.
+func _caltrops_node(r: float) -> Node3D:
+	var root := Node3D.new()
+	var spike := CylinderMesh.new()
+	spike.top_radius = 0.0
+	spike.bottom_radius = 0.022
+	spike.height = 0.15
+	spike.radial_segments = 5
+	spike.rings = 0
+	spike.material = _plain(Color("#9a9c9f"), 0.35, 0.8)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = spike
+	var n := int(r * r * 6.0)
+	mm.instance_count = n * 4
+	for i in n:
+		var at := Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU) * r * sqrt(rng.randf())
+		at.y = 0.05
+		var turn := Basis(Vector3.UP, rng.randf() * TAU)
+		# four points of a tetrahedron: one up, three on the ground
+		for k in 4:
+			var d := Vector3.UP if k == 0 else Vector3(cos(TAU * k / 3.0) * 0.94, -0.33, sin(TAU * k / 3.0) * 0.94)
+			var b := turn * Basis(Quaternion(Vector3.UP, d))
+			mm.set_instance_transform(i * 4 + k, Transform3D(b, at + b.y * 0.06))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	root.add_child(_ground_ring(r, Color(0.85, 0.8, 0.65, 0.35)))
+	return root
+
+
+## An open iron jaw trap.
+func _snare_node() -> Node3D:
+	var root := Node3D.new()
+	var iron := _plain(Color("#6f6a63"), 0.45, 0.75)
+	var hoop := TorusMesh.new()
+	hoop.inner_radius = 0.4
+	hoop.outer_radius = 0.46
+	hoop.rings = 24
+	hoop.ring_segments = 6
+	hoop.material = iron
+	var plate := CylinderMesh.new()
+	plate.top_radius = 0.14
+	plate.bottom_radius = 0.16
+	plate.height = 0.04
+	plate.radial_segments = 14
+	plate.material = _plain(Color("#8a6a3e"), 0.5, 0.6)
+	var tooth := PrismMesh.new()
+	tooth.size = Vector3(0.09, 0.15, 0.025)
+	tooth.material = iron
+	for mesh in [hoop, plate]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.position.y = 0.03
+		root.add_child(mi)
+	for i in 14:
+		var a := TAU * i / 14.0
+		var t := MeshInstance3D.new()
+		t.mesh = tooth
+		t.position = Vector3(cos(a) * 0.44, 0.09, sin(a) * 0.44)
+		t.rotation = Vector3(-0.35, PI / 2.0 - a, 0.0)
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(t)
+	root.add_child(_ground_ring(0.62, Color(0.56, 0.82, 0.31, 0.45)))
+	return root
+
+
+func _ground_ring(r: float, col: Color) -> MeshInstance3D:
+	var tm := TorusMesh.new()
+	tm.inner_radius = r - 0.05
+	tm.outer_radius = r
+	tm.rings = 64
+	tm.ring_segments = 4
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = col
+	tm.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = tm
+	mi.scale.y = 0.2
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## A low green cloud spreading over r yards and thinning out.
+func _cloud_fx(e, r: float) -> void:
+	if not _near_player(e):
+		return
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 1.6)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _flash_tex()
+	q.material = m
+	p.mesh = q
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.amount = 36
+	p.lifetime = 1.8
+	p.direction = Vector3(1, 0.1, 0)
+	p.spread = 180.0
+	p.flatness = 0.8
+	p.initial_velocity_min = r * 0.4
+	p.initial_velocity_max = r * 1.3
+	p.damping_min = r * 0.7
+	p.damping_max = r * 0.9
+	p.gravity = Vector3(0, 0.3, 0)
+	var g := Gradient.new()
+	g.set_color(0, Color(0.55, 0.85, 0.25, 0.5))
+	g.set_color(1, Color(0.35, 0.55, 0.2, 0.0))
+	p.color_ramp = g
+	p.position = Vector3(e.x, e.y + 0.5, e.z)
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw: Tween = main.create_tween()
+	tw.tween_interval(2.4)
+	tw.tween_callback(p.queue_free)
+
+
+## A rope net draped over a creature for as long as it is held.
+func _net_fx(m, secs: float) -> void:
+	if not _near_player(m) or m.m.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rad: float = 0.55 + m.r * 0.5
+	var rows := 9
+	var cols := 20
+	var knot := func(i: int, j: int) -> Vector3:
+		var k := float(i) / rows
+		var a := TAU * (j + (0.5 if i % 2 == 1 else 0.0)) / cols
+		var w := rad * (sin(k * PI * 0.5) * 0.95 + k * k * 0.15)
+		return Vector3(cos(a) * w, 1.75 * (1.0 - k * k) + 0.05, sin(a) * w)
+	for i in rows:
+		for j in cols:
+			var from: Vector3 = knot.call(i, j)
+			for side in ([0, 1] if i % 2 == 1 else [0, -1]):
+				var to: Vector3 = knot.call(i + 1, j + side)
+				var across := (to - from).cross(from + to).normalized() * 0.008
+				var up := (to - from).cross(across).normalized() * 0.008
+				for w in [across, up]:
+					for v in [from - w, from + w, to + w, from - w, to + w, to - w]:
+						st.add_vertex(v)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#b39a68")
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(m.m["root"] as Node3D).add_child(mi)
+	mi.scale = Vector3(1.6, 1.0, 1.6)
+	mi.position.y = 1.2
+	var tw: Tween = mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE, 0.18)
+	tw.parallel().tween_property(mi, "position:y", 0.0, 0.18)
+	tw.tween_interval(maxf(0.1, secs - 0.18))
+	tw.tween_callback(mi.queue_free)
 
 
 ## Ember Blood (Skrag's power): the player's automatic attacks set the target alight.

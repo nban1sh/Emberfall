@@ -611,6 +611,28 @@
         "fall": "aa_fall_idle",
         "land": "aa_hard_landing"
       },
+      "dual": {
+        "idle": "ss_idle",
+        "walk": "ss_walk",
+        "run": "ss_run",
+        "walk_back": "ss_walk_2",
+        "run_back": "ss_run_2",
+        "strafe_left": "ss_strafe_2",
+        "strafe_right": "ss_strafe",
+        "run_left": "ss_strafe_3",
+        "run_right": "ss_strafe_4",
+        "attack": "ss_slash",
+        "attack_off": "Punch_Jab",
+        "attack_2": "ss_slash_3",
+        "attack_heavy": "ss_slash_2",
+        "attack_spin": "ss_attack_3",
+        "cast": "ss_casting_2",
+        "hit": "ss_impact",
+        "death": "ss_death",
+        "jump": "aa_jump_up",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing"
+      },
       "bow": {
         "idle": "bow_standing_idle_01",
         "walk": "bow_standing_walk_forward",
