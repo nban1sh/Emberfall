@@ -141,17 +141,6 @@
    "swing_time": 2.4,
    "respawn": 600,
    "aggro_yell": "Who disturbs the Thane of the Stones?",
-   "summon": {
-    "at": 0.6,
-    "type": "skeleton",
-    "count": 2,
-    "yell": "Rise, my sworn! Defend your thane!"
-   },
-   "enrage": {
-    "at": 0.25,
-    "mult": 1.4,
-    "yell": "You will not leave this barrow!"
-   },
    "slain_text": "The Hollow King returns to his rest.",
    "dead": {
     "wear": [
@@ -234,12 +223,6 @@
    "hp_mult": 1.4,
    "respawn": 900,
    "aggro_yell": "More bones for the pit!",
-   "summon": {
-    "at": 0.7,
-    "type": "skeleton",
-    "count": 3,
-    "yell": "Up, up! Your master calls!"
-   },
    "slain_text": "Vurn's bones fall silent.",
    "_note": "Level 1 champion of the Barrow (crypt thread)."
   },
@@ -291,11 +274,6 @@
    "swing_time": 2.6,
    "respawn": 900,
    "aggro_yell": "Fresh meat... fresh meat!",
-   "enrage": {
-    "at": 0.35,
-    "mult": 1.5,
-    "yell": "Gutmaw HUNGRY!"
-   },
    "slain_text": "Gutmaw's feast is over.",
    "_note": "Level 2 champion: a hulking thrall with three more behind him (crypt thread).",
    "dead": {
@@ -427,14 +405,9 @@
    "hp_mult": 1.5,
    "respawn": 900,
    "aggro_yell": "No names. No faces. Down the stair with you.",
-   "summon": {
-    "at": 0.5,
-    "type": "gaol_skeleton",
-    "count": 2,
-    "yell": "Turnkeys! To me!"
-   },
    "slain_text": "Keeper Hollis's ring of keys falls silent.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "boss": true
   },
   "mother_wrack": {
    "name": "Mother Wrack",
@@ -465,7 +438,8 @@
     "skin": "#a0aa98",
     "cloth": "#788878",
     "eyes": "#90ffc0"
-   }
+   },
+   "boss": true
   },
   "gaoler": {
    "name": "Brannoc the Gaoler",
@@ -487,28 +461,6 @@
    "swing_time": 2.6,
    "respawn": 900,
    "aggro_yell": "Another one for the stair. They always come back for more.",
-   "summon": {
-    "at": 0.6,
-    "type": "chained_thrall",
-    "count": 3,
-    "yell": "Up, you dogs! Earn your chains!"
-   },
-   "enrage": {
-    "at": 0.25,
-    "mult": 1.4,
-    "yell": "I kept it fed for forty years! I'll feed it you!"
-   },
-   "moves": [
-    {
-     "kind": "slam",
-     "say": "swings his chains round!",
-     "radius": 4.5,
-     "windup": 1.4,
-     "mult": 2.0,
-     "cooldown": 12.0,
-     "first": 6.0
-    }
-   ],
    "slain_text": "Brannoc falls. His keys ring on the stone.",
    "_note": "Deep crypt (deep-crypt thread, Dec 19).",
    "dead": {
@@ -628,19 +580,9 @@
    "swing_time": 2.4,
    "respawn": 900,
    "aggro_yell": "Fresh meat for the king's pot!",
-   "moves": [
-    {
-     "kind": "slam",
-     "say": "raises his cleaver high!",
-     "radius": 3.5,
-     "windup": 1.2,
-     "mult": 2.0,
-     "cooldown": 11.0,
-     "first": 5.0
-    }
-   ],
    "slain_text": "Gorrak's cleaver clatters to the floor.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "boss": true
   },
   "brood_queen": {
    "name": "The Brood Queen",
@@ -656,25 +598,9 @@
    "hp_mult": 1.6,
    "swing_time": 1.8,
    "respawn": 900,
-   "summon": {
-    "at": 0.6,
-    "type": "cave_lurker",
-    "count": 3,
-    "yell": "The egg sacs burst open!"
-   },
-   "moves": [
-    {
-     "kind": "rend",
-     "windup": 0.5,
-     "mult": 1.2,
-     "bleed": 0.15,
-     "dur": 8.0,
-     "cooldown": 9.0,
-     "first": 3.0
-    }
-   ],
    "slain_text": "The Brood Queen curls up and is still.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "boss": true
   },
   "skrag": {
    "name": "Skrag the Ember-Eater",
@@ -695,28 +621,6 @@
    "swing_time": 1.8,
    "respawn": 900,
    "aggro_yell": "The Ember told Skrag you would come! The Ember is HUNGRY!",
-   "summon": {
-    "at": 0.6,
-    "type": "deep_goblin",
-    "count": 3,
-    "yell": "Diggers! Kill it! Feed it to the Ember!"
-   },
-   "enrage": {
-    "at": 0.3,
-    "mult": 1.5,
-    "yell": "Skrag eats the fire! Skrag IS the fire!"
-   },
-   "moves": [
-    {
-     "kind": "slam",
-     "say": "spits a gout of fire!",
-     "radius": 4.0,
-     "windup": 1.2,
-     "mult": 2.1,
-     "cooldown": 10.0,
-     "first": 5.0
-    }
-   ],
    "slain_text": "Skrag's ember crown goes dark.",
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
   },
@@ -819,12 +723,6 @@
    "hp_mult": 1.6,
    "respawn": 900,
    "aggro_yell": "We kept the flame before your kings were born.",
-   "summon": {
-    "at": 0.5,
-    "type": "ember_dead",
-    "count": 2,
-    "yell": "Rise, brothers, and burn!"
-   },
    "slain_text": "The Ashen Abbot crumbles into cinders.",
    "_note": "Deep crypt (deep-crypt thread, Dec 19).",
    "dead": {
@@ -837,7 +735,8 @@
     "bone": "#6a5448",
     "cloth": "#a04838",
     "eyes": "#ff5a18"
-   }
+   },
+   "boss": true
   },
   "cinderhulk": {
    "name": "Cinderhulk",
@@ -856,17 +755,6 @@
    "speed": 0.85,
    "swing_time": 2.6,
    "respawn": 900,
-   "moves": [
-    {
-     "kind": "slam",
-     "say": "slams the burning floor!",
-     "radius": 4.0,
-     "windup": 1.3,
-     "mult": 2.0,
-     "cooldown": 11.0,
-     "first": 5.0
-    }
-   ],
    "slain_text": "Cinderhulk breaks apart in a shower of embers.",
    "_note": "Deep crypt (deep-crypt thread, Dec 19).",
    "dead": {
@@ -877,7 +765,8 @@
     "skin": "#7c6458",
     "cloth": "#5c443c",
     "eyes": "#ff5a10"
-   }
+   },
+   "boss": true
   },
   "vhalgrath": {
    "name": "Vhalgrath the Emberfall",
@@ -896,39 +785,78 @@
    "speed": 0.8,
    "respawn": 1800,
    "aggro_yell": "SMALL THING. YOUR KINGS FED ME FOR A THOUSAND YEARS. NOW I FEED MYSELF.",
-   "summon": {
-    "at": 0.5,
-    "type": "ember_dead",
-    "count": 4,
-    "yell": "The bones of my keepers rise from the fire!"
-   },
-   "enrage": {
-    "at": 0.25,
-    "mult": 1.5,
-    "yell": "I WILL BURN ALDMERE TO THE ROOTS!"
-   },
-   "moves": [
-    {
-     "kind": "slam",
-     "say": "breathes fire!",
-     "radius": 6.0,
-     "windup": 1.6,
-     "mult": 2.4,
-     "cooldown": 9.0,
-     "first": 6.0
-    },
-    {
-     "kind": "rend",
-     "windup": 0.5,
-     "mult": 1.3,
-     "bleed": 0.12,
-     "dur": 6.0,
-     "cooldown": 13.0,
-     "first": 3.0
-    }
-   ],
    "slain_text": "Vhalgrath the Emberfall falls, and the Heart of Embers dims to a sullen red.",
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+  },
+  "bone_heap": {
+   "name": "Singing Bones",
+   "level": [
+    1,
+    1
+   ],
+   "model": "object",
+   "object": true,
+   "shape": "bones",
+   "hp_mult": 0.9,
+   "label_y": 1.5,
+   "_note": "A thing to break in a boss fight (boss_fights.gd). It never moves or strikes."
+  },
+  "boss_egg": {
+   "name": "Swollen Egg Sac",
+   "level": [
+    1,
+    1
+   ],
+   "model": "object",
+   "object": true,
+   "shape": "eggs",
+   "hp_mult": 0.7,
+   "label_y": 1.5,
+   "_note": "A thing to break in a boss fight (boss_fights.gd). It never moves or strikes.",
+   "scale": 1.7
+  },
+  "ember_shard": {
+   "name": "Burning Shard",
+   "level": [
+    1,
+    1
+   ],
+   "model": "object",
+   "object": true,
+   "shape": "shard",
+   "hp_mult": 0.9,
+   "label_y": 1.5,
+   "_note": "A thing to break in a boss fight (boss_fights.gd). It never moves or strikes."
+  },
+  "wrack_echo": {
+   "echo": true,
+   "name": "Mother Wrack",
+   "level": [
+    17,
+    17
+   ],
+   "model": "skeleton",
+   "art_kind": "dead_soldier",
+   "color": "#a8a0b4",
+   "weapon": "sword",
+   "scale": 1.1,
+   "label_y": 2.4,
+   "rare": false,
+   "hp_mult": 0.5,
+   "speed": 1.1,
+   "swing_time": 1.6,
+   "respawn": 900,
+   "_note": "What Mother Wrack hides among (boss_fights.gd). Looks like her.",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "gown",
+     "hair"
+    ],
+    "skin": "#a0aa98",
+    "cloth": "#788878",
+    "eyes": "#90ffc0"
+   }
   }
  },
  "rules": {

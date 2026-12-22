@@ -20,7 +20,7 @@
    ],
    "reach": 0,
    "swing": 2.2,
-   "threat": 2.5
+   "threat": 10
   },
   "arcanist": {
    "role": "damage",

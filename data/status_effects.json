@@ -8,6 +8,7 @@
   "bleed": {"name": "Bleeding", "icon": ["status", "bleed"], "good": false},
   "poison": {"name": "Poisoned", "icon": ["status", "poison"], "good": false},
   "burn": {"name": "Burning", "icon": ["status", "burn"], "good": false},
+  "staggered": {"name": "Staggered", "icon": ["status", "stun"], "good": false, "text": "Off its feet and open. It takes half again as much damage."},
   "strength": {"name": "Strengthened", "icon": ["status", "strength"], "good": true},
   "enraged": {"name": "Enraged", "icon": ["status", "strength"], "good": true},
   "thanes_guard": {"name": "Thane's Guard", "icon": ["abilities", "hold_line"], "good": true},
