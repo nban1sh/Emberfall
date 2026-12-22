@@ -19,6 +19,6 @@ fang.svg = skoll/fangs.svg
 fur.svg = delapouite/animal-hide.svg
 potion.svg = lorc/standing-potion.svg
 back.svg = delapouite/cape.svg
-arms.svg = delapouite/bracer.svg
+wrists.svg = delapouite/bracer.svg
 neck.svg = lorc/gem-pendant.svg
 ring.svg = delapouite/ring.svg

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0n7llg0gb42"
-path="res://.godot/imported/arms.svg-7296c5a82085252d34d727c381e5a51e.ctex"
+uid="uid://dnca3a22p04mm"
+path="res://.godot/imported/wrists.svg-52267be6616b931bc106fa55488878f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/items/arms.svg"
-dest_files=["res://.godot/imported/arms.svg-7296c5a82085252d34d727c381e5a51e.ctex"]
+source_file="res://assets/icons/items/wrists.svg"
+dest_files=["res://.godot/imported/wrists.svg-52267be6616b931bc106fa55488878f4.ctex"]
 
 [params]
 
