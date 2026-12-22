@@ -70,6 +70,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
 - The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise. Set armour differs too: a
   Gladiator gets mail (Gravelink, Ironlash, Riftscale, Pyreborn), everyone else leather, with the same stats.
+- Every crypt set has weapons (and the Warrior shields) of its own, in the armour's colours: `assets/weapons/sets`, built in code by
+  `authoring/build_weapons.py` there. `tests/set_weapons_look.gd` checks them and takes pictures.
 - It is all in `data/talents.json`: names, levels, numbers and boss powers. The Arcanist's and Cleric's
   spell effects are in `scripts/caster_talents.gd`.
 
