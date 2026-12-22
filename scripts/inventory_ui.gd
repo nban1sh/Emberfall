@@ -1,5 +1,5 @@
 extends RefCounted
-## Bags (B), character sheet (C), vendor window, loot window and the potion button on the action bar.
+## Bags (B), character sheet (C), vendor window, loot window and the potion's picture on the action bar.
 
 const STAT_KEYS := [["damage", "weapon damage"], ["armor", "armor"], ["power", "power"], ["health", "health"]]
 const STATS := [["str", "Strength"], ["agi", "Agility"], ["int", "Intellect"], ["sta", "Stamina"]]
@@ -13,7 +13,6 @@ var junk_btn: Button
 var chr_box: VBoxContainer
 var vend_box: VBoxContainer
 var loot_box: VBoxContainer
-var potion_btn: Button
 var tip_panel: PanelContainer
 var tip_text: RichTextLabel
 var tip2_panel: PanelContainer
@@ -49,13 +48,6 @@ func setup(hud_ref, items_ref) -> void:
 	loot_box = hud._panel("loot", "Loot", 280, 200)
 	hud._place(hud.panels["loot"], 0.5, 0.5, 0.5, 0.5, -460, -80, -180, 120)
 
-	potion_btn = Button.new()
-	potion_btn.custom_minimum_size = Vector2(56, 56)
-	potion_btn.focus_mode = Control.FOCUS_NONE
-	potion_btn.flat = true
-	potion_btn.pressed.connect(func(): it.drink_potion())
-	potion_btn.draw.connect(_draw_potion)
-	hud.bar_row.add_child(potion_btn)
 	# One tooltip panel for every item slot: name in its rarity colour, damage, stats, price and
 	# a comparison with what is worn in the same slot.
 	tip_panel = PanelContainer.new()
@@ -102,8 +94,7 @@ func refresh() -> void:
 		_fill_vendor(it.vendor_ent)
 	if hud.panels["loot"].visible and it.open_corpse != null:
 		_fill_loot(it.open_corpse)
-	potion_btn.tooltip_text = tip(it.potion_id(), false)
-	potion_btn.queue_redraw()
+	hud.refresh_potion()
 
 
 func toggle_bags() -> void:
@@ -494,10 +485,9 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		b.draw_string(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, Color.WHITE)
 
 
-func _draw_potion() -> void:
-	var b := potion_btn
+## The potion on the action bar: its picture, how many are left and its cooldown.
+func draw_potion(b: Button) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
-	b.draw_style_box(hud._sb(Color(0, 0, 0, 0.5), hud.LINE, 6, 2, 0.0), r)
 	var pid: String = it.potion_id()
 	var n: int = it.count(pid)
 	draw_icon(b, r.grow(-9.0), pid)
@@ -509,8 +499,6 @@ func _draw_potion() -> void:
 		b.draw_rect(Rect2(2, 2 + (r.size.y - 4) * (1.0 - k), r.size.x - 4, (r.size.y - 4) * k), Color(0, 0, 0, 0.6))
 		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
 		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
-	b.draw_string_outline(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
-	b.draw_string(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ffd24a"))
 	b.draw_string_outline(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, 3, Color.BLACK)
 	b.draw_string(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, Color.WHITE)
 

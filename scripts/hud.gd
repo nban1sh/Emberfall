@@ -68,8 +68,10 @@ var tf_lvl: Label
 var tf_bar: Control
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
-var slots := {}
-var slot_flash := {}
+var bar_btns: Array = []   # the action bar's slots, in key order
+var slots := {}            # ability id -> the slot it sits on
+var potion_cd_seen := 0
+var bar_drag := -1         # the bar slot being dragged from
 var combat_ref
 var err_label: Label
 var err_tween: Tween
@@ -572,6 +574,7 @@ func _build_game() -> void:
 	_place(bar_row, 0.5, 1, 0.5, 1, -170, -80, 170, -20)
 	bar_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	game_box.add_child(bar_row)
+	_build_bar()
 
 	err_label = _label("", 20, Color("#ff5040"), true)
 	err_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -652,47 +655,105 @@ func _set_bar(c: Control, v: float, mx: float, txt: String) -> void:
 
 func setup_combat(cb) -> void:
 	combat_ref = cb
-	for old in slots:
-		var ob: Button = slots[old]
-		ob.queue_free()
-	slots = {}
-	slot_flash = {}
 	rage_bar.set_meta("col", cb.res_color())
 	rage_bar.queue_redraw()
-	for i in cb.kit.size():
-		var id := str(cb.kit[i])
-		var a: Dictionary = cb.abil[id]
+	main.bar.sync()
+	refresh_bar()
+
+
+## The twelve slots stay for the whole game; refresh_bar() fills them.
+func _build_bar() -> void:
+	for i in main.bar.SIZE:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(56, 56)
 		b.focus_mode = Control.FOCUS_NONE
-		var need_lv := int(a.get("level", 1))
-		var locked: bool = main.P != null and int(main.P.lv) < need_lv
-		b.tooltip_text = str(a.get("name", id)) + "\n" + _ability_text(a) + ("\nLearned at level " + str(need_lv) if locked else "")
-		b.set_meta("locked", locked)
+		for st in [["normal", LINE], ["hover", GOLD], ["pressed", Color.WHITE]]:
+			b.add_theme_stylebox_override(st[0], _sb(Color(0, 0, 0, 0.5), st[1], 6, 2, 0.0))
+		b.set_meta("k", main.bar.KEY_NAMES[i])
+		b.pressed.connect(main.bar.use.bind(i))
+		b.draw.connect(_draw_slot.bind(b))
+		b.set_drag_forwarding(
+			func(_at): return start_bar_drag(b, main.bar.at(i), i),
+			func(_at, d): return d is Dictionary and d.has("bar_id"),
+			func(_at, d): main.bar.put(str(d["bar_id"]), i))
+		bar_row.add_child(b)
+		bar_btns.append(b)
+
+
+## Shows what the action bar holds now.
+func refresh_bar() -> void:
+	slots = {}
+	for i in bar_btns.size():
+		var b: Button = bar_btns[i]
+		var id: String = main.bar.at(i)
 		b.set_meta("id", id)
-		b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0.5), LINE, 6, 2, 0.0))
-		b.add_theme_stylebox_override("hover", _sb(Color(0, 0, 0, 0.5), GOLD, 6, 2, 0.0))
-		b.add_theme_stylebox_override("pressed", _sb(Color(0, 0, 0, 0.5), Color.WHITE, 6, 2, 0.0))
-		b.pressed.connect(main.use_ability.bind(id))
-		b.set_meta("k", str(i + 1) if i < 5 else str((i + 2) % 10))
+		b.set_meta("locked", false)
 		b.set_meta("cd", 0.0)
 		b.set_meta("cdt", "")
 		b.set_meta("state", 0)
-		b.draw.connect(_draw_slot.bind(b, a))
-		bar_row.add_child(b)
-		slots[id] = b
-		slot_flash[id] = 0.0
-	if main.inv_ui != null:
-		# The potion keeps key 6, so it sits after the first five abilities.
-		bar_row.move_child(main.inv_ui.potion_btn, -1)
-		var kids := bar_row.get_children()
-		var first_slot := -1
-		for c in kids:
-			if c is Button and slots.values().has(c):
-				first_slot = c.get_index()
-				break
-		if first_slot >= 0 and cb.kit.size() > 5:
-			bar_row.move_child(main.inv_ui.potion_btn, first_slot + 5)
+		b.self_modulate = Color.WHITE
+		b.tooltip_text = ""
+		if id == main.bar.POTION:
+			refresh_potion()
+		elif id != "":
+			slots[id] = b
+			_set_slot_lock(b, combat_ref.abil[id], main.P != null and int(main.P.lv) < int(combat_ref.abil[id].get("level", 1)))
+		b.queue_redraw()
+	if main.spellbook_ui != null:
+		main.spellbook_ui.refresh()
+
+
+## The potion's slot: how many are left, the cooldown and the tooltip.
+func refresh_potion() -> void:
+	var i: int = main.bar.slot_of(main.bar.POTION)
+	if i >= 0 and main.inv_ui != null:
+		bar_btns[i].tooltip_text = main.inv_ui.tip(main.items.potion_id(), false)
+		bar_btns[i].queue_redraw()
+
+
+func _set_slot_lock(b: Button, a: Dictionary, locked: bool) -> void:
+	b.set_meta("locked", locked)
+	b.tooltip_text = str(a["name"]) + "\n" + _ability_text(a) + ("\nLearned at level " + str(int(a["level"])) if locked else "")
+
+
+## The picture of an ability or the potion on its own, for the spellbook and under the cursor while dragging.
+func bar_icon(id: String, px: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.size = c.custom_minimum_size
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		if id == main.bar.POTION:
+			main.inv_ui.draw_icon(c, Rect2(Vector2.ZERO, c.size).grow(-6.0), main.items.potion_id())
+		else:
+			draw_glyph(c, combat_ref.abil[id].get("icon", ["sword", 15])))
+	return c
+
+
+## Starts dragging an ability or the potion, from bar slot "from" or from the spellbook (-1).
+## In a fight the bar only moves while the spellbook is open, so a hasty click can't pull it apart.
+func start_bar_drag(src: Control, id: String, from: int):
+	if id == "" or (from >= 0 and combat_ref.in_combat() and not panels["spellbook"].visible):
+		return null
+	var holder := Control.new()
+	var icon := bar_icon(id, 50.0)
+	icon.position = Vector2(-25, -25)
+	holder.add_child(icon)
+	src.set_drag_preview(holder)
+	bar_drag = from
+	return {"bar_id": id}
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_DRAG_END or bar_drag < 0:
+		return
+	var from := bar_drag
+	bar_drag = -1
+	# Let go away from the bar: taken off it. A drag called off with Esc still has the button down.
+	if get_viewport().gui_is_drag_successful() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+		or bar_row.get_global_rect().grow(14.0).has_point(bar_row.get_global_mouse_position()):
+		return
+	main.bar.remove(from)
 
 
 func _ability_text(a: Dictionary) -> String:
@@ -710,8 +771,8 @@ func _ability_text(a: Dictionary) -> String:
 	return " · ".join(parts) + "\n" + str(a.get("desc", ""))
 
 
-## Draws an ability or talent picture over a button: [shape, hue in degrees].
-func draw_glyph(b: Button, ic: Array) -> void:
+## Draws an ability or talent picture over a button or other control: [shape, hue in degrees].
+func draw_glyph(b: Control, ic: Array) -> void:
 	var sz := b.size
 	var hue := float(ic[1]) / 360.0
 	var top := Color.from_hsv(hue, 0.6, 0.62)
@@ -796,8 +857,15 @@ func draw_glyph(b: Button, ic: Array) -> void:
 			L.call([16, 48, 38, 26])
 
 
-func _draw_slot(b: Button, a: Dictionary) -> void:
+func _draw_slot(b: Button) -> void:
 	var sz := b.size
+	var id := str(b.get_meta("id", ""))
+	if id == "" or id == main.bar.POTION:
+		if id != "":
+			main.inv_ui.draw_potion(b)
+		_draw_slot_key(b, DIM if id == "" else GOLD)
+		return
+	var a: Dictionary = combat_ref.abil[id]
 	draw_glyph(b, a.get("icon", ["sword", 15]))
 	if bool(b.get_meta("locked", false)):
 		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.05, 0.05, 0.05, 0.78))
@@ -806,8 +874,7 @@ func _draw_slot(b: Button, a: Dictionary) -> void:
 		var lw := lf.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		b.draw_string_outline(lf, Vector2((sz.x - lw) / 2.0, sz.y / 2.0 + 10), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color.BLACK)
 		b.draw_string(lf, Vector2((sz.x - lw) / 2.0, sz.y / 2.0 + 10), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.85, 0.85, 0.85))
-		b.draw_string_outline(lf, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
-		b.draw_string(lf, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.6, 0.55, 0.4))
+		_draw_slot_key(b, Color(0.6, 0.55, 0.4))
 		return
 	var state: int = b.get_meta("state")
 	if state == 1:
@@ -823,10 +890,13 @@ func _draw_slot(b: Button, a: Dictionary) -> void:
 		var w := f.get_string_size(cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		b.draw_string_outline(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color.BLACK)
 		b.draw_string(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	_draw_slot_key(b, GOLD)
+
+
+func _draw_slot_key(b: Button, col: Color) -> void:
+	var f := ThemeDB.fallback_font
 	b.draw_string_outline(f, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color.BLACK)
-	b.draw_string(f, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
-	if float(slot_flash.get(b.get_meta("id", ""), 0.0)) > 0.0:
-		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(1, 1, 0.8, 0.35))
+	b.draw_string(f, Vector2(6, 17), str(b.get_meta("k")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
 
 
 func flash_slot(id: String) -> void:
@@ -864,13 +934,16 @@ func update_combat(p, t, cb) -> void:
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	else:
 		tf_box.visible = false
+	var pcd := ceili(main.items.potion_cd)
+	if pcd != potion_cd_seen:
+		potion_cd_seen = pcd
+		refresh_potion()
 	for id in slots:
 		var b: Button = slots[id]
 		var a: Dictionary = cb.abil[id]
 		var lock_now: bool = int(p.lv) < int(a.get("level", 1))
 		if lock_now != bool(b.get_meta("locked", false)):
-			b.set_meta("locked", lock_now)
-			b.tooltip_text = str(a.get("name", id)) + "\n" + _ability_text(a) + ("\nLearned at level " + str(int(a.get("level", 1))) if lock_now else "")
+			_set_slot_lock(b, a, lock_now)
 			b.queue_redraw()
 		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute"):
 			# greyed out until it can be used: the right weapon, some Resolve, a weak enough target
@@ -996,11 +1069,12 @@ func _build_help() -> void:
 		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
 		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking. [b]R[/b] or [b]Num Lock[/b] runs forward on its own until you press W or S.\n" + \
 		"[b]F[/b], or click someone, to talk to them.\n" + \
-		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7; [b]9[/b] and [b]0[/b] belong to a specialization), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
+		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. The keys [b]1[/b] to [b]0[/b], [b]-[/b] and [b]=[/b] use what is on your action bar (more abilities are learned at levels 4 and 7). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. Warriors pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
+		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]L[/b] opens your quest log. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
-		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
+		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. A Healing Draught drinks from your bags or the action bar.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell the merchant sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]M[/b] opens the map. There are ten landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \

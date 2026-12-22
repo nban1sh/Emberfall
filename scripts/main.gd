@@ -15,6 +15,8 @@ const InvUI = preload("res://scripts/inventory_ui.gd")
 const Party = preload("res://scripts/party.gd")
 const Talents = preload("res://scripts/talents.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
+const ActionBar = preload("res://scripts/action_bar.gd")
+const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
 
@@ -128,6 +130,8 @@ var inv_ui
 var party
 var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
+var bar            # action_bar.gd: what sits on which key
+var spellbook_ui
 var art_assets
 var p_class := "warrior"
 var pending_loot = null
@@ -204,6 +208,8 @@ func _ready() -> void:
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
+	bar = ActionBar.new()
+	bar.main = self
 	world_root = Node3D.new()
 	world_root.name = "World"
 	add_child(world_root)
@@ -265,6 +271,8 @@ func _ready() -> void:
 	inv_ui.setup(hud, items)
 	talent_ui = TalentUI.new()
 	talent_ui.setup(hud, talents)
+	spellbook_ui = SpellbookUI.new()
+	spellbook_ui.setup(hud, bar)
 	party.setup(self)
 	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
 	crypt = preload("res://scripts/crypt.gd").new()
@@ -676,6 +684,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 	p_class = hud.sel_class
 	talents.reset()
+	bar.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	_create_player(clean)
@@ -701,6 +710,7 @@ func continue_game() -> void:
 	p_beard = int(sv.get("beard", p_beard))
 	p_class = str(sv.get("class", "warrior"))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
+	bar.from_save(sv.get("bar", null))
 	combat.set_class(p_class)
 	items.from_save(sv.get("items", null))
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
@@ -1847,6 +1857,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud.dialog_open() and k.keycode >= KEY_1 and k.keycode <= KEY_9:
 			hud.dialog_pick(k.keycode - KEY_1)
 			return
+		var slot: int = bar.KEYS.find(k.keycode)
+		if slot >= 0:
+			# Pointing at something in the spellbook, its key puts it on the bar.
+			var picked: String = spellbook_ui.pointed_at()
+			if picked != "":
+				bar.put(picked, slot)
+			else:
+				bar.use(slot)
+			return
 		if k.keycode == KEY_M and k.ctrl_pressed:
 			hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
 			_save_settings()
@@ -1876,23 +1895,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				party.toggle()
 			KEY_N:
 				talent_ui.toggle()
+			KEY_P:
+				spellbook_ui.toggle()
 			KEY_C:
 				inv_ui.toggle_character()
-			KEY_6:
-				items.drink_potion()
 			KEY_L:
 				hud.toggle_panel("quests")
 			KEY_TAB:
 				combat.tab_target()
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
-				var i: int = k.keycode - KEY_1
-				if i < combat.kit.size():
-					use_ability(str(combat.kit[i]))
-			KEY_7, KEY_8, KEY_9, KEY_0:
-				# 6 is the potion; 9 and 0 are a specialization's own abilities
-				var j: int = 8 if k.keycode == KEY_0 else k.keycode - KEY_7 + 5
-				if j < combat.kit.size():
-					use_ability(str(combat.kit[j]))
 			KEY_ESCAPE:
 				# Like an MMO: Esc closes open windows first, then clears your target,
 				# then opens the game menu.
@@ -2110,6 +2120,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(),
+		"bar": bar.to_save(),
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
 	# A save cut off half-way (the game killed mid-write) can then never wipe the old one.

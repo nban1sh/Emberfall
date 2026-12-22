@@ -18,7 +18,7 @@ The first open takes a minute while Godot imports the project.
 - **Both mouse buttons**: run forward. **Left click** the ground: walk there.
 - **Click a villager** or press **F** near one: talk.
 - **Space**: jump. **Shift** (hold): walk instead of run. **Mouse wheel**: zoom.
-- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **L**: quest log. **6**: healing draught. **H**: help. **Esc**: close panels. **F11**: full screen.
+- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **L**: quest log. **P**: spellbook. **H**: help. **Esc**: close panels. **F11**: full screen.
 - **Graphics** button (bottom right): cycle Low / Medium / High.
 
 ### Classes
@@ -30,6 +30,15 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
 - Spells with a cast time show a cast bar and stop if you move or jump.
+
+### Spellbook and action bar
+- **P** (or the Spellbook button) lists every ability of your class and specialization, and the healing draught.
+- The bar has twelve places, on **1** to **0**, **-** and **=**. Drag an ability from the spellbook onto one, or point at it
+  in the spellbook and press the key you want. Dropped on a place in use, it takes that place over.
+- Drag things along the bar to move them or trade places; drop one away from the bar to take it off.
+  In a fight the bar only moves while the spellbook is open.
+- **Reset bar** in the spellbook brings the standard layout back (draught on **6**). The layout is saved with the character.
+- A newly learned specialization ability goes on the bar by itself (`scripts/action_bar.gd`).
 
 ### Talents (Warrior so far)
 - **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 5, 7 and 9 you take one of two talents.
@@ -44,7 +53,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 
 ### Combat
 - **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.
-- **1** to **5** use your abilities. **Esc** clears your target.
+- The keys on your action bar use your abilities. **Esc** clears your target.
 - Wolves attack on sight; boars only fight back. The Alpha dens in the far northwest corner.
 - If you die, **Release Spirit** returns you to the chapel with half health.
 
