@@ -117,7 +117,7 @@ func _curse(s: Dictionary) -> void:
 		_ok(st["mobs"].size() == s["waves"][w].size(), id + ": wave %d is short" % (w + 1))
 		for m in st["mobs"]:
 			main.combat.kill(m)
-		_run(2.0)
+		_run(se.BREATH + 0.5)
 	_ok(se.chest_ready(id), id + ": the curse didn't break")
 	_run(0.8)
 

@@ -21,20 +21,21 @@ CLEAR_LEAST = 1.5
 SIZES = [(6, 5), (5, 6), (5, 5), (6, 4), (4, 6), (5, 4), (4, 5), (4, 4)]
 
 # Per floor: the treasure room's name, the cursed room's name, and the waves that guard the cursed
-# chest. The last creature of the last wave is an elite where the game has them.
+# chest. The last creature of the last wave is an elite where the game has them. tests/curse_sim.gd
+# plays these fights with every class, alone.
 FLOORS = {
-    1: ("The Gravedigger's Cache", "The Unquiet Shelf", [["skeleton", "zombie", "skeleton"], ["ghoul", "ghoul", "skeleton"]]),
-    2: ("The Embalmer's Savings", "The Nameless Niche", [["skeleton", "ghoul", "skeleton"], ["ghoul", "ghoul", "warden"]]),
-    3: ("Morcant's Second Hoard", "The Oathless Tomb", [["skeleton", "skeleton", "ghoul"], ["skeleton", "ghoul", "warden"]]),
-    4: ("The Turnkey's Bribes", "The Forgotten Cell", [["starved_prisoner", "gaol_skeleton", "starved_prisoner"], ["gaol_skeleton", "starved_prisoner", "gaol_warden"]]),
-    5: ("The Smuggler's Drain", "The Weeping Wall", [["starved_prisoner", "starved_prisoner", "gaol_skeleton"], ["gaol_skeleton", "gaol_skeleton", "chained_thrall"]]),
-    6: ("The Confiscated Goods", "The Oubliette", [["gaol_skeleton", "starved_prisoner", "gaol_skeleton"], ["starved_prisoner", "chained_thrall", "gaol_warden"]]),
-    7: ("The Lost Miner's Stake", "The Butcher's Larder", [["deep_goblin", "goblin_cutthroat", "deep_goblin"], ["deep_goblin", "deep_goblin", "goblin_brute"]]),
-    8: ("Magpie Hollow", "The Silk Pocket", [["cave_lurker", "cave_lurker", "cave_lurker"], ["cave_lurker", "deep_goblin", "goblin_brute"]]),
-    9: ("Skrag's Private Stash", "The Idol's Mouth", [["deep_goblin", "goblin_cutthroat", "deep_goblin"], ["goblin_cutthroat", "cave_lurker", "goblin_brute"]]),
-    10: ("The Tithe Vault", "The Cinder Cell", [["cinder_ghoul", "ember_dead", "cinder_ghoul"], ["ember_dead", "cinder_ghoul", "ember_brute"]]),
-    11: ("The Founders' Reserve", "The Scorched Reliquary", [["ember_dead", "cinder_ghoul", "ember_dead"], ["cinder_ghoul", "ember_dead", "ember_brute"]]),
-    12: ("Aldmere's Last Coffer", "The Dragon's Leavings", [["cinder_ghoul", "ember_dead", "cinder_ghoul"], ["ember_dead", "ember_dead", "ember_brute"]]),
+    1: ("The Gravedigger's Cache", "The Unquiet Shelf", [["skeleton"], ["skeleton", "ghoul"]]),
+    2: ("The Embalmer's Savings", "The Nameless Niche", [["skeleton", "skeleton"], ["ghoul", "warden"]]),
+    3: ("Morcant's Second Hoard", "The Oathless Tomb", [["skeleton", "ghoul"], ["skeleton", "warden"]]),
+    4: ("The Turnkey's Bribes", "The Forgotten Cell", [["starved_prisoner", "gaol_skeleton"], ["starved_prisoner", "gaol_warden"]]),
+    5: ("The Smuggler's Drain", "The Weeping Wall", [["starved_prisoner", "starved_prisoner"], ["gaol_skeleton", "chained_thrall"]]),
+    6: ("The Confiscated Goods", "The Oubliette", [["gaol_skeleton", "starved_prisoner"], ["chained_thrall", "gaol_warden"]]),
+    7: ("The Lost Miner's Stake", "The Butcher's Larder", [["deep_goblin", "goblin_cutthroat"], ["deep_goblin", "goblin_brute"]]),
+    8: ("Magpie Hollow", "The Silk Pocket", [["cave_lurker", "cave_lurker"], ["cave_lurker", "goblin_brute"]]),
+    9: ("Skrag's Private Stash", "The Idol's Mouth", [["deep_goblin", "goblin_cutthroat"], ["cave_lurker", "goblin_brute"]]),
+    10: ("The Tithe Vault", "The Cinder Cell", [["cinder_ghoul", "ember_dead"], ["cinder_ghoul", "ember_brute"]]),
+    11: ("The Founders' Reserve", "The Scorched Reliquary", [["ember_dead", "cinder_ghoul"], ["ember_dead", "ember_brute"]]),
+    12: ("Aldmere's Last Coffer", "The Dragon's Leavings", [["cinder_ghoul", "ember_dead"], ["ember_dead", "ember_brute"]]),
 }
 
 

@@ -8,6 +8,7 @@ const SEE := 9.0          # metres from which the crack in a hidden wall starts 
 const REACH := 3.4        # how near the player must be to open a wall or break a curse
 const SINK_TIME := 1.9
 const GIVE_UP := 34.0     # leave a cursed chest this far behind and its guards go back to dust
+const BREATH := 4.0       # seconds between the waves of a cursed chest
 const GOLD := Color("#ffbf5a")
 const RED := Color("#ff3a24")
 const CURSED := Color("#ff6a5a")
@@ -426,7 +427,7 @@ func _fight(s: Dictionary, dt: float) -> void:
 	if left > 0:
 		return
 	st["wait"] += dt
-	if st["wait"] < 1.4:
+	if st["wait"] < BREATH:
 		return
 	st["wait"] = 0.0
 	st["wave"] = int(st["wave"]) + 1
