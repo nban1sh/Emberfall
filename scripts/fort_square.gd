@@ -283,7 +283,7 @@ func _stone_wall(w: Dictionary) -> void:
 		var ln := a.distance_to(b)
 		var n := maxi(1, int(round(ln / step)))
 		_soften_line(a, b)
-		_block(a, b, 2.0 if old else 1.9)
+		_block(a, b, 2.2 if old else 2.1)
 		var prof: Array = []                 # per station: [centre, top, bulge]
 		for i in n + 1:
 			var c := a.lerp(b, float(i) / n)
@@ -730,15 +730,25 @@ func _notice_board(t: Array) -> void:
 	wd.add_shape(1, p.x, p.y, 1.02, 0.12, deg_to_rad(float(t[2])))
 
 
-## A stone quoin for the corners of a brick building: long and short blocks in turn. The kit's own
-## corner has 3,102 triangles, and the keep and chapel used three dozen of them.
-func quoin(at: Vector3, yaw: float, h: float, old: bool) -> void:
+## A stone quoin for the corners of a brick building: long and short blocks in turn on both faces,
+## reaching far enough in to cover the end of the wall behind. inward points from the corner into the
+## building, along its own x and z. The kit's own corner has 3,102 triangles, and the keep and chapel
+## used three dozen of them.
+func quoin(at: Vector3, yaw: float, h: float, old: bool, inward: Vector2) -> void:
 	var n := 8
+	var turn := Basis(Vector3.UP, yaw)
 	for i in n:
-		var a := 0.46 if i % 2 == 0 else 0.34
 		var y := (i + 0.5) * h / n
-		_boxat(stone, at + Vector3(0, y, 0), Vector3(a, h / n - 0.03, 0.8 - a),
-			_shade(OLD if old else MID_TRIM, 0.85 + 0.2 * _h(at.x + i, at.z + at.y)), yaw)
+		var col := _shade(OLD if old else MID_TRIM, 0.85 + 0.2 * _h(at.x + i, at.z + at.y))
+		for f in 2:
+			var along := 0.9 if (i + f) % 2 == 0 else 0.68
+			var out := 0.23 if (i + f) % 2 == 0 else 0.2
+			var c := Vector2(along / 2.0 - out, 0.15 - out)
+			var size := Vector3(along, h / n - 0.03, 0.3)
+			if f == 1:
+				c = Vector2(c.y, c.x)
+				size = Vector3(size.z, size.y, size.x)
+			_boxat(stone, at + turn * Vector3(c.x * inward.x, y, c.y * inward.y), size, col, yaw)
 
 
 ## The square's old oak, older than the walls round it.

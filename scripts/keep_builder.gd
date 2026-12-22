@@ -360,7 +360,7 @@ func keep_hall(b: Dictionary) -> void:
 					kit(g, "Window_Thin_Round1", pos, ry)
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				wb.fort.quoin(g.position + Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0, wall_h, true)
+				wb.fort.quoin(g.position + Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0, wall_h, true, Vector2(-sx, -sz))
 	# The entrance: a 2 m gap with stone jambs, a lintel, an arch and two open oak doors.
 	var dz := ld / 2.0
 	for sx in [-1.0, 1.0]:

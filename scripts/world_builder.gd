@@ -1475,7 +1475,7 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
 				if corner == "Corner_Exterior_Brick":
-					fort.quoin(g.transform * Vector3(sx * lw / 2.0, y, sz * ld / 2.0), face, wall_h, false)
+					fort.quoin(g.transform * Vector3(sx * lw / 2.0, y, sz * ld / 2.0), face, wall_h, false, Vector2(-sx, -sz))
 				else:
 					_kit_put(g, corner, Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0)
 	var top := rows * wall_h
@@ -1519,7 +1519,7 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 				_kit_put(g, nm2, tp + Vector3(0, y2, 0) + Basis(Vector3.UP, ry2) * Vector3(0, 0, 1.0), ry2)
 			for sx in [-1.0, 1.0]:
 				for sz in [-1.0, 1.0]:
-					fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false)
+					fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false, Vector2(-sx, -sz))
 		_kit_put(g, "Roof_RoundTiles_4x4", tp + Vector3(0, 4 * wall_h, 0), 0.0, Vector3(0.55, 0.7, 0.55))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, 1.1), 0.0, Vector3(0.55, 0.7, 1.0))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, -1.1), PI, Vector3(0.55, 0.7, 1.0))
