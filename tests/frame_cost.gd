@@ -4,9 +4,11 @@ extends SceneTree
 ## graphics card, so they can be compared before and after a change. Run it with a window:
 ##   xvfb-run -a godot --path . --resolution 1920x1080 --script res://tests/frame_cost.gd
 ## Options after "--": presets to measure (Low Medium High), "parts" to also list what each kind of
-## object adds, "shots" to save user://shot_<spot>_<preset>_<n>.png at full size, "at=fort" for one spot.
+## object adds, "shots" to save user://shot_<spot>_<preset>_<n>.png at full size, "at=fort" for one spot
+## (also crypt waystones: at=barrow, at=gaol, at=deep, at=vault), "tile=120,80" to stand anywhere on the map.
 
 const SPOTS := ["ruins", "woods", "fort"]
+const CRYPT_SPOTS := ["barrow", "gaol", "deep", "vault"]   # measured only when asked for
 var game: Node
 var args: Array = []
 
@@ -32,7 +34,8 @@ func _run() -> void:
 	var presets: Array = game.gfx.order.filter(func(p): return args.has(p))
 	if presets.is_empty():
 		presets = game.gfx.order
-	var spots: Array = SPOTS.filter(func(s): return args.has("at=" + s))
+	var spots: Array = (SPOTS + CRYPT_SPOTS).filter(func(s): return args.has("at=" + s))
+	spots.append_array(args.filter(func(a): return str(a).begins_with("tile=")))
 	if spots.is_empty():
 		spots = SPOTS
 	for pname in presets:
@@ -42,7 +45,7 @@ func _run() -> void:
 			vp.scaling_3d_scale = 0.25   # triangle detail follows the window size, not this
 		for s in spots:
 			_go(s)
-			await _frames(3)
+			await _frames(20 if s in CRYPT_SPOTS else 3)   # a crypt floor is built and filled first
 			var sum := {}
 			for k in 4:
 				game.yaw = k * PI * 0.5
@@ -62,7 +65,14 @@ func _run() -> void:
 
 func _go(spot: String) -> void:
 	var p: Vector3
-	if spot == "ruins":
+	if spot in CRYPT_SPOTS:
+		game.crypt.travel(spot)
+		game.pitch = 0.3
+		return
+	if spot.begins_with("tile="):
+		var t: PackedStringArray = spot.trim_prefix("tile=").split(",")
+		p = game.wd.tw(float(t[0]), float(t[1]))
+	elif spot == "ruins":
 		var o: Array = game.wd.cr["entrance"]["outside_tile"]
 		p = game.wd.tw(float(o[0]), float(o[1]) + 14.0)
 	elif spot == "fort":
