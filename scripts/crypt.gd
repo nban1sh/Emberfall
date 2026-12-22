@@ -142,7 +142,7 @@ func _process(delta: float) -> void:
 	if ambient_t <= 0.0:
 		ambient_t = randf_range(18.0, 40.0)
 		main.sfx("crypt_ambient", randf_range(0.6, 1.0))
-	_light_hud(true)
+	_light_hud(main.fights == null or not main.fights.busy())
 	if pending_beacon != null and Vector2(pending_beacon["pos"].x - P.x, pending_beacon["pos"].z - P.z).length() < 2.8:
 		_light_beacon(pending_beacon)
 		pending_beacon = null
@@ -197,6 +197,8 @@ func _stairs() -> void:
 			tag.text = str(s["label"]) + ("\n(sealed)" if sealed else "")
 		if s.get("seal") != null and is_instance_valid(s["seal"]):
 			(s["seal"] as Node3D).visible = sealed
+		if not sealed and main.fights != null and main.fights.busy():
+			continue   # no slipping out of a boss fight
 		if sealed:
 			if d < 2.2 and seal_msg_t <= 0.0:
 				seal_msg_t = 6.0
@@ -224,9 +226,7 @@ func _seals() -> void:
 			if str(m.mob_type) == by and m.dead:
 				deep["seals"].append(by)
 				_save_deep()
-				var txt: String = {"hollow_king": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
-					"gaoler": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
-					"skrag": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles."}.get(by, "A seal breaks somewhere in the dark.")
+				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
 				main.hud.banner("A way opens below", "")
 				main.hud.chat("sys", txt)
 				break
