@@ -78,8 +78,13 @@ static func furnish(builder, s: Dictionary) -> void:
 		seal.name = "seal"
 		node.add_child(seal)
 		var ring_m := _glow_mat(RED, 0.9)
-		builder._ring(seal, 1.75, 0.05, Vector3(0, 0.03, 0), ring_m)
-		builder._ring(seal, 1.45, 0.03, Vector3(0, 0.03, 0), ring_m)
+		for q in [[1.75, 0.05], [1.45, 0.03]]:
+			var hoop := TorusMesh.new()
+			hoop.outer_radius = q[0]
+			hoop.inner_radius = q[0] - q[1]
+			hoop.rings = 48
+			hoop.ring_segments = 4
+			builder.wb.part(seal, hoop, ring_m, Vector3(0, 0.03, 0), Vector3.ZERO, Vector3.ONE, false)
 		# strokes between the two rings, like letters
 		for k in 14:
 			var a := TAU * k / 14.0

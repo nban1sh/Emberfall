@@ -461,7 +461,7 @@ func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
 		trunk.append([x, h])
 		x += r.randf_range(-0.2, 0.2)
 		h += r.randf_range(0.12, 0.3)
-	lines.append([trunk, 0.035])
+	lines.append([trunk, 0.022])
 	for b in 5:
 		var at: Array = trunk[r.randi_range(1, trunk.size() - 2)]
 		var bx: float = at[0]
@@ -472,12 +472,12 @@ func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
 			bx += side * r.randf_range(0.08, 0.24)
 			bh += r.randf_range(-0.08, 0.2)
 			twig.append([bx, bh])
-		lines.append([twig, 0.02])
+		lines.append([twig, 0.011])
 	for l in lines:
 		var pts: Array = l[0]
 		var last: Array = []
 		for k in pts.size():
-			var w: float = float(l[1]) * (1.0 - 0.85 * absf(2.0 * k / (pts.size() - 1.0) - 1.0)) if l[1] > 0.03 else float(l[1]) * (1.0 - float(k) / pts.size())
+			var w: float = float(l[1]) * (1.0 - 0.85 * absf(2.0 * k / (pts.size() - 1.0) - 1.0)) if l == lines[0] else float(l[1]) * (1.0 - float(k) / pts.size())
 			var a: Array = pts[maxi(k - 1, 0)]
 			var b: Array = pts[mini(k + 1, pts.size() - 1)]
 			var go := Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])).normalized()
