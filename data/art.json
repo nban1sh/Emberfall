@@ -1350,7 +1350,7 @@
     "kinds": {
       "wolf": {
         "file": "monsters/dire-wolf/Dire_Wolf_Lite.glb",
-        "height_m": 1.05,
+        "height_m": 1.03,
         "yaw_deg": 0,
         "clips": {
           "idle": "idle",
@@ -1379,20 +1379,36 @@
           "death_lift": 0.17
         },
         "look": {
-          "detail_blur": 1.6,
-          "normal_depth": 0.3,
-          "saturation": 1.12,
-          "tint": [
-            1.02,
-            0.97,
-            0.9
-          ],
-          "band_strength": 0.45
+          "saturation": 0.95,
+          "rough_min": 0.85,
+          "spec_strength": 0.03
+        },
+        "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
+        "remesh": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark_moves.res"
+        },
+        "retexture": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark.png"
+        },
+        "painted": true,
+        "roughness": 0.9,
+        "gear": [
+          "monsters/dire-wolf/wolf_dark_gear.res"
+        ],
+        "extras": {
+          "briar": "monsters/dire-wolf/wolf_dark_briar.res"
+        },
+        "glow": {
+          "DireWolf_Lite": {
+            "map": "monsters/dire-wolf/wolf_dark_glow.png",
+            "color": "#ffa32a",
+            "energy": 0.9
+          }
         }
       },
       "direwolf": {
         "file": "monsters/dire-wolf/Dire_Wolf_Lite.glb",
-        "height_m": 1.45,
+        "height_m": 1.43,
         "yaw_deg": 0,
         "clips": {
           "idle": "idle",
@@ -1421,15 +1437,31 @@
           "death_lift": 0.17
         },
         "look": {
-          "detail_blur": 1.6,
-          "normal_depth": 0.3,
-          "saturation": 1.12,
-          "tint": [
-            1.02,
-            0.97,
-            0.9
-          ],
-          "band_strength": 0.45
+          "saturation": 0.95,
+          "rough_min": 0.85,
+          "spec_strength": 0.03
+        },
+        "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
+        "remesh": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark_moves.res"
+        },
+        "retexture": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark.png"
+        },
+        "painted": true,
+        "roughness": 0.9,
+        "gear": [
+          "monsters/dire-wolf/wolf_dark_gear.res"
+        ],
+        "extras": {
+          "briar": "monsters/dire-wolf/wolf_dark_briar.res"
+        },
+        "glow": {
+          "DireWolf_Lite": {
+            "map": "monsters/dire-wolf/wolf_dark_glow.png",
+            "color": "#ffa32a",
+            "energy": 0.9
+          }
         }
       },
       "deer": {
@@ -1471,7 +1503,7 @@
       "alpha_note": "Thornwatch Alpha uses direwolf (enemies.json art_kind).",
       "boar": {
         "file": "animals/war-boar/war-boar.glb",
-        "height_m": 1.2,
+        "height_m": 1.26,
         "yaw_deg": 0,
         "clips": {
           "walk": "walk"
@@ -1488,15 +1520,28 @@
         },
         "_note": "War Boar by Almighty, CC0 (animals/war-boar/LICENSE). Only a walk clip comes with it; idle, run, attack, hit and death are made from its skeleton in art_assets.gd _synth_clips.",
         "look": {
-          "saturation": 0.85,
-          "tint": [
-            1.12,
-            1.08,
-            1.0
-          ],
-          "detail_blur": 1.0,
-          "spec_strength": 0.03,
-          "rough_min": 0.85
+          "saturation": 0.95,
+          "rough_min": 0.85,
+          "spec_strength": 0.03
+        },
+        "_note_style": "Saddle and harness pressed back into a bare body, hide, bristles, scars and arrows added by art-src/beasts.",
+        "remesh": {
+          "tripo_node_2475aa89-5099-4e83-8dba-28263ca8383f": "animals/war-boar/boar_wild.res"
+        },
+        "retexture": {
+          "tripo_node_2475aa89-5099-4e83-8dba-28263ca8383f": "animals/war-boar/boar_wild.png"
+        },
+        "painted": true,
+        "roughness": 0.9,
+        "gear": [
+          "animals/war-boar/boar_wild_gear.res"
+        ],
+        "glow": {
+          "tripo_node_2475aa89-5099-4e83-8dba-28263ca8383f": {
+            "map": "animals/war-boar/boar_wild_glow.png",
+            "color": "#ff4a1c",
+            "energy": 0.9
+          }
         }
       },
       "wolf_low": {

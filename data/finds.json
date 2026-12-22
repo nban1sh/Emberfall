@@ -1,0 +1,60 @@
+{
+ "about": "Found gear: every piece a creature or chest drops is rolled by scripts/finds.gd and keeps its own stats. grades: chance is how often a drop is that rarity, props how many bonuses it carries, step how far it lies between the last crypt section's set piece (0) and this section's (1), price against the set piece's. Raw stats must stay below the section's own set, so the sets keep their point (tests/finds_check.gd). props: one bonus each, key is what talents.gd mod() reads, range in percent (or points when flat), text for the tooltip, with slots, stats and classes saying where it can turn up. relics: one power each, written like the enchantments in enchants.json. classes: what suits each class.",
+ "rarities": ["uncommon", "rare", "epic", "relic"],
+ "grades": {
+  "uncommon": {"chance": 0.62, "props": 1, "step": [0, 0.08], "price": 0.4},
+  "rare": {"chance": 0.28, "props": 2, "step": [0.04, 0.15], "price": 0.6},
+  "epic": {"chance": 0.09, "props": 3, "step": [0.06, 0.18], "price": 0.9},
+  "relic": {"chance": 0.01, "props": 2, "step": [0.15, 0.28], "price": 1.6}
+ },
+ "first_section_floor": 0.4,
+ "depth_step": 0.03,
+ "outdoor_relic": 0.004,
+ "elite": [{}, {"count": 1, "min_rarity": "rare", "relic": 0.05}, {"count": 1, "min_rarity": "epic", "relic": 0.12}],
+ "suited": 0.85,
+ "slots": {"mainhand": 2, "offhand": 1, "head": 1, "back": 1, "chest": 1, "wrists": 1, "hands": 1, "legs": 1, "feet": 1, "neck": 1, "ring": 2},
+ "classes": {
+  "warrior": {"stat": "str", "weapons": ["sword", "axe", "mace", "polearm"], "offhand": true},
+  "stalker": {"stat": "agi", "weapons": ["dagger", "sword", "axe"], "one_hand": true},
+  "arcanist": {"stat": "int", "weapons": ["staff"]},
+  "cleric": {"stat": "int", "weapons": ["mace", "staff"], "one_hand": true},
+  "ranger": {"stat": "agi", "weapons": ["bow"], "retired": true}
+ },
+ "props": [
+  {"id": "keen", "prefix": "Keen", "suffix": "of the Hawk", "key": "crit", "range": [1, 2], "text": "+%d%% critical hit chance", "slots": ["mainhand", "hands", "neck", "ring"]},
+  {"id": "cruel", "prefix": "Cruel", "suffix": "of Slaying", "key": "auto_dmg", "range": [3, 5], "text": "+%d%% automatic attack damage", "slots": ["mainhand", "hands", "ring"], "stats": ["str", "agi"]},
+  {"id": "swift", "prefix": "Swift", "suffix": "of Haste", "key": "swing_haste", "range": [2, 4], "text": "+%d%% attack speed", "slots": ["mainhand", "hands", "wrists", "ring"], "stats": ["str", "agi"]},
+  {"id": "smouldering", "prefix": "Smouldering", "suffix": "of Embers", "key": "all_dmg", "range": [2, 3], "text": "+%d%% damage", "slots": ["mainhand", "hands", "wrists", "ring"], "stats": ["int"]},
+  {"id": "merciful", "prefix": "Merciful", "suffix": "of Mercy", "key": "healing", "range": [3, 5], "text": "+%d%% healing done", "slots": ["mainhand", "hands", "head", "neck", "ring"], "classes": ["cleric"]},
+  {"id": "stout", "prefix": "Stout", "suffix": "of the Bear", "key": "max_hp", "range": [1, 2], "text": "+%d%% health", "slots": ["chest", "legs", "back", "neck"]},
+  {"id": "warded", "prefix": "Warded", "suffix": "of Stone", "key": "armor", "range": [2, 4], "text": "+%d%% armor", "slots": ["head", "chest", "legs", "feet", "wrists", "offhand"]},
+  {"id": "sturdy", "prefix": "Sturdy", "suffix": "of the Keep", "key": "hit_dr", "range": [1, 2], "text": "%d%% less damage taken", "slots": ["head", "back", "legs", "offhand"]},
+  {"id": "fleet", "prefix": "Fleet", "suffix": "of the Road", "key": "speed", "range": [3, 5], "text": "+%d%% running speed", "slots": ["feet"]},
+  {"id": "hungry", "prefix": "Hungry", "suffix": "of the Leech", "key": "leech", "range": [1, 2], "text": "%d%% of the damage you do heals you", "slots": ["mainhand", "neck"]},
+  {"id": "reaping", "prefix": "Reaping", "suffix": "of the Grave", "key": "kill_heal", "range": [1, 3], "text": "Each kill heals you for %d%% of your health", "slots": ["head", "hands", "legs", "feet", "ring"]},
+  {"id": "thorned", "prefix": "Thorned", "suffix": "of Thorns", "key": "thorns", "range": [6, 12], "text": "Enemies that hit you take %d%% of the blow", "slots": ["chest", "back", "wrists", "offhand"]},
+  {"id": "defiant", "prefix": "Defiant", "suffix": "of the Last Stand", "key": "low_dr", "range": [4, 8], "text": "%d%% less damage taken below 35%% health", "slots": ["chest", "back", "offhand", "feet"]},
+  {"id": "giantkilling", "prefix": "Giant-Killing", "suffix": "of the Giant-Killer", "key": "boss_dmg", "range": [3, 5], "text": "+%d%% damage to bosses, elites and rares", "slots": ["mainhand", "head", "neck"]},
+  {"id": "clear", "prefix": "Clear", "suffix": "of the Spring", "key": "mana_regen", "range": [5, 10], "text": "+%d%% mana regeneration in a fight", "slots": ["head", "chest", "neck", "back"], "stats": ["int"]},
+  {"id": "tireless", "prefix": "Tireless", "suffix": "of the Hunt", "key": "energy_regen", "range": [2, 4], "text": "+%d%% energy regeneration", "slots": ["head", "legs", "neck", "back"], "classes": ["stalker", "ranger"]},
+  {"id": "furious", "prefix": "Furious", "suffix": "of Fury", "key": "rage_swing", "range": [1, 1], "text": "+%d rage from each swing", "slots": ["head", "legs", "neck", "back"], "classes": ["warrior"], "flat": true},
+  {"id": "gilded", "prefix": "Gilded", "suffix": "of the Merchant", "key": "gold_find", "range": [6, 12], "text": "+%d%% money from what you kill or open", "slots": ["head", "back", "feet", "neck", "ring", "wrists"]}
+ ],
+ "relics": [
+  {"id": "gravedrinker", "name": "Gravedrinker", "slot": "mainhand", "icon": ["drops", 0, "red_haze"], "desc": "Your hits have a 15% chance to drink deep: extra damage, and 3% of your health back.", "proc": {"on": "hit", "chance": 0.15, "cd": 4, "damage": [6, 0.5], "heal_pct": 0.03}},
+  {"id": "stormwake", "name": "Stormwake", "slot": "mainhand", "icon": ["bolt", 210, "lance"], "desc": "Your critical hits crack like thunder and strike every enemy within 5 yards of the target. Once every 4 seconds.", "proc": {"on": "crit", "cd": 4, "damage": [6, 0.45], "radius": 5, "at": "target"}},
+  {"id": "winterbite", "name": "Winterbite", "slot": "mainhand", "icon": ["nova", 200, "nova"], "desc": "Your hits have a 20% chance to bite with frost: extra damage, and the enemy is slowed by half for 3 seconds.", "proc": {"on": "hit", "chance": 0.2, "cd": 5, "damage": [6, 0.45], "slow": [0.5, 3]}},
+  {"id": "last_candle", "name": "The Last Candle", "slot": "neck", "icon": ["sun", 30, "candle"], "desc": "Enemies you kill burst into flame and burn everything within 5 yards of them.", "proc": {"on": "kill", "cd": 1, "damage": [10, 0.8], "radius": 5, "at": "target"}},
+  {"id": "barrow_heart", "name": "Heart of the Barrow", "slot": "neck", "icon": ["heart", 0, "heart_of_embers"], "desc": "Each kill wraps you in a shield worth 8% of your health for 10 seconds.", "proc": {"on": "kill", "absorb_pct": 0.08, "dur": 10}},
+  {"id": "borrowed_time", "name": "Ring of Borrowed Time", "slot": "ring", "icon": ["eye", 270, "battle_rhythm"], "desc": "Your critical hits give back 6% of your rage, mana or energy. Once every 3 seconds.", "proc": {"on": "crit", "cd": 3, "resource_pct": 0.06}},
+  {"id": "answering_blow", "name": "Band of the Answering Blow", "slot": "ring", "icon": ["fist", 20, "thunder"], "desc": "An enemy that hits you has a 25% chance to be struck back. Once every 3 seconds.", "proc": {"on": "hurt", "chance": 0.25, "cd": 3, "damage": [8, 0.6]}},
+  {"id": "watchers_gaze", "name": "The Watcher's Gaze", "slot": "head", "icon": ["eye", 45, "gouge"], "desc": "6% more chance to land a critical hit.", "mods": {"crit": 0.06}},
+  {"id": "second_breath", "name": "Shroud of the Second Breath", "slot": "back", "icon": ["heart", 150, "evasion"], "desc": "When you fall below 35% health, you heal for 20% of it. Once every 90 seconds.", "proc": {"on": "low", "below": 0.35, "cd": 90, "heal_pct": 0.2}},
+  {"id": "cinderhide", "name": "Cinderhide", "slot": "chest", "icon": ["nova", 20, "ember_blood"], "desc": "When you are hit, sparks burst out and burn every enemy within 5 yards. Once every 6 seconds.", "proc": {"on": "hurt", "cd": 6, "damage": [8, 0.55], "radius": 5}},
+  {"id": "shackles", "name": "The Oathbreaker's Shackles", "slot": "wrists", "icon": ["fist", 45, "hamstring"], "desc": "Your critical hits chain the enemy in place for 2 seconds. Once every 10 seconds.", "proc": {"on": "crit", "cd": 10, "root": 2}},
+  {"id": "drowned_grip", "name": "Grip of the Drowned", "slot": "hands", "icon": ["drops", 210, "frosthand"], "desc": "Your hits have a 15% chance to slow every enemy within 4 yards of the target by 40% for 4 seconds. Once every 6 seconds.", "proc": {"on": "hit", "chance": 0.15, "cd": 6, "slow": [0.4, 4], "radius": 4, "at": "target"}},
+  {"id": "buried_king", "name": "Stride of the Buried King", "slot": "legs", "icon": ["ward", 210, "wall"], "desc": "When you are hit, the old king's guard steps in: a shield worth 6% of your health. Once every 15 seconds.", "proc": {"on": "hurt", "cd": 15, "absorb_pct": 0.06, "dur": 8}},
+  {"id": "wraithwalkers", "name": "Wraithwalkers", "slot": "feet", "icon": ["dash", 150, "disengage"], "desc": "You run 10% faster.", "mods": {"speed": 0.1}},
+  {"id": "shut_door", "name": "The Shut Door", "slot": "offhand", "icon": ["shield", 210, "bulwark"], "desc": "When you fall below 40% health, the door shuts: a shield worth 25% of your health. Once every 60 seconds.", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.25, "dur": 12}}
+ ]
+}
