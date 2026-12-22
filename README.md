@@ -84,8 +84,9 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Creatures that drop something show a spinning gold gem. Press **F** near the body or click it to open the loot window.
 - **B** opens your bags (30 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
-- Gear slots: helm, cloak, chest, arms, gloves, legs, boots, necklace, two rings, main hand and off hand.
+- Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
   One set piece over the same piece from the last section is worth about one character level.
+- Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
 - Hilde the blacksmith sells weapons and armour; Pell the merchant sells draughts. While their window is open,

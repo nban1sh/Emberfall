@@ -28,7 +28,7 @@
     "head": "Head",
     "back": "Back",
     "chest": "Chest",
-    "arms": "Arms",
+    "wrists": "Bracers",
     "hands": "Hands",
     "legs": "Legs",
     "feet": "Feet",
@@ -41,7 +41,7 @@
     "head",
     "back",
     "chest",
-    "arms",
+    "wrists",
     "hands",
     "legs",
     "feet",
@@ -5284,9 +5284,9 @@
         "armor_model": "knight"
       }
     },
-    "thanesworn_vambraces": {
-      "name": "Thanesworn Vambraces",
-      "slot": "arms",
+    "thanesworn_bracers": {
+      "name": "Thanesworn Bracers",
+      "slot": "wrists",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5294,7 +5294,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 9,
       "stats": {
         "str": 5,
@@ -5302,7 +5302,7 @@
       },
       "price": 48,
       "icon": [
-        "arms",
+        "wrists",
         "#8a8272"
       ]
     },
@@ -5631,7 +5631,7 @@
     },
     "gravewind_bracers": {
       "name": "Gravewind Bracers",
-      "slot": "arms",
+      "slot": "wrists",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5640,7 +5640,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 6,
       "stats": {
         "agi": 5,
@@ -5648,7 +5648,7 @@
       },
       "price": 48,
       "icon": [
-        "arms",
+        "wrists",
         "#6e6a50"
       ]
     },
@@ -5955,9 +5955,9 @@
         "robe": true
       }
     },
-    "cairnlight_armwraps": {
-      "name": "Cairnlight Armwraps",
-      "slot": "arms",
+    "cairnlight_bracers": {
+      "name": "Cairnlight Bracers",
+      "slot": "wrists",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -5966,7 +5966,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 4,
       "stats": {
         "int": 5,
@@ -5974,7 +5974,7 @@
       },
       "price": 48,
       "icon": [
-        "arms",
+        "wrists",
         "#8a8ab0"
       ]
     },
@@ -6277,9 +6277,9 @@
         "armor_model": "knight"
       }
     },
-    "oathchain_vambraces": {
-      "name": "Oathchain Vambraces",
-      "slot": "arms",
+    "oathchain_bracers": {
+      "name": "Oathchain Bracers",
+      "slot": "wrists",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6287,7 +6287,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 16,
       "stats": {
         "str": 11,
@@ -6295,7 +6295,7 @@
       },
       "price": 128,
       "icon": [
-        "arms",
+        "wrists",
         "#6f7a86"
       ]
     },
@@ -6624,7 +6624,7 @@
     },
     "gaolbreaker_bracers": {
       "name": "Gaolbreaker Bracers",
-      "slot": "arms",
+      "slot": "wrists",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -6633,7 +6633,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 11,
       "stats": {
         "agi": 11,
@@ -6641,7 +6641,7 @@
       },
       "price": 128,
       "icon": [
-        "arms",
+        "wrists",
         "#5a5048"
       ]
     },
@@ -6948,9 +6948,9 @@
         "robe": true
       }
     },
-    "penitent_armwraps": {
-      "name": "Penitent Armwraps",
-      "slot": "arms",
+    "penitent_bracers": {
+      "name": "Penitent Bracers",
+      "slot": "wrists",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -6959,7 +6959,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 7,
       "stats": {
         "int": 10,
@@ -6967,7 +6967,7 @@
       },
       "price": 128,
       "icon": [
-        "arms",
+        "wrists",
         "#a89878"
       ]
     },
@@ -7270,9 +7270,9 @@
         "armor_model": "knight"
       }
     },
-    "deepstone_vambraces": {
-      "name": "Deepstone Vambraces",
-      "slot": "arms",
+    "deepstone_bracers": {
+      "name": "Deepstone Bracers",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -7280,7 +7280,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 25,
       "stats": {
         "str": 18,
@@ -7288,7 +7288,7 @@
       },
       "price": 320,
       "icon": [
-        "arms",
+        "wrists",
         "#7a8a8e"
       ]
     },
@@ -7617,7 +7617,7 @@
     },
     "chitinhide_bracers": {
       "name": "Chitinhide Bracers",
-      "slot": "arms",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -7626,7 +7626,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 17,
       "stats": {
         "agi": 18,
@@ -7634,7 +7634,7 @@
       },
       "price": 320,
       "icon": [
-        "arms",
+        "wrists",
         "#4a5a48"
       ]
     },
@@ -7941,9 +7941,9 @@
         "robe": true
       }
     },
-    "deepglow_armwraps": {
-      "name": "Deepglow Armwraps",
-      "slot": "arms",
+    "deepglow_bracers": {
+      "name": "Deepglow Bracers",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -7952,7 +7952,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 11,
       "stats": {
         "int": 17,
@@ -7960,7 +7960,7 @@
       },
       "price": 320,
       "icon": [
-        "arms",
+        "wrists",
         "#4a9a9a"
       ]
     },
@@ -8263,9 +8263,9 @@
         "armor_model": "knight"
       }
     },
-    "emberforged_vambraces": {
-      "name": "Emberforged Vambraces",
-      "slot": "arms",
+    "emberforged_bracers": {
+      "name": "Emberforged Bracers",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -8273,7 +8273,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 36,
       "stats": {
         "str": 28,
@@ -8281,7 +8281,7 @@
       },
       "price": 720,
       "icon": [
-        "arms",
+        "wrists",
         "#b0583a"
       ]
     },
@@ -8610,7 +8610,7 @@
     },
     "ashstalker_bracers": {
       "name": "Ashstalker Bracers",
-      "slot": "arms",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -8619,7 +8619,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 24,
       "stats": {
         "agi": 28,
@@ -8627,7 +8627,7 @@
       },
       "price": 720,
       "icon": [
-        "arms",
+        "wrists",
         "#5a4440"
       ]
     },
@@ -8934,9 +8934,9 @@
         "robe": true
       }
     },
-    "cinderweave_armwraps": {
-      "name": "Cinderweave Armwraps",
-      "slot": "arms",
+    "cinderweave_bracers": {
+      "name": "Cinderweave Bracers",
+      "slot": "wrists",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -8945,7 +8945,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "arms",
+      "piece": "wrists",
       "armor": 16,
       "stats": {
         "int": 25,
@@ -8953,7 +8953,7 @@
       },
       "price": 720,
       "icon": [
-        "arms",
+        "wrists",
         "#d0703a"
       ]
     },
@@ -9497,7 +9497,7 @@
         "pieces": [
           "feet",
           "hands",
-          "arms",
+          "wrists",
           "ring_a"
         ],
         "count": 1,
@@ -11658,7 +11658,7 @@
         "pieces": [
           "feet",
           "hands",
-          "arms",
+          "wrists",
           "ring_a"
         ],
         "count": 1,
@@ -11891,7 +11891,7 @@
         "pieces": [
           "feet",
           "hands",
-          "arms",
+          "wrists",
           "ring_a"
         ],
         "count": 1,
@@ -12047,7 +12047,7 @@
         "pieces": [
           "feet",
           "hands",
-          "arms",
+          "wrists",
           "ring_a"
         ],
         "count": 1,
