@@ -6267,7 +6267,10 @@
         "parts": {
           "helmet": "01_A_helmet"
         },
-        "helm": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/oathchain/oathchain_%s_helmet.glb"
+        }
       }
     },
     "oathchain_cloak": {
@@ -6323,10 +6326,19 @@
           "body": "01_A_body"
         },
         "colors": {
-          "metal2": "#6f7a86",
-          "cloth2": "#5a2a2a"
+          "metal1": "#94743c",
+          "metal2": "#45464a",
+          "metal3": "#6b6e74",
+          "cloth1": "#35332f",
+          "cloth2": "#7c2124",
+          "leather1": "#4a2a22",
+          "leather2": "#26221f",
+          "leather3": "#17171a"
         },
-        "armor_model": "knight"
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/oathchain/oathchain_%s_body.glb"
+        }
       }
     },
     "oathchain_bracers": {
@@ -6353,6 +6365,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/oathchain/oathchain_%s_bracers.glb"
         }
       }
     },
@@ -6380,6 +6395,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/oathchain/oathchain_%s_gloves.glb"
         }
       }
     },
@@ -6407,6 +6425,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/oathchain/oathchain_%s_legs.glb"
         }
       }
     },
@@ -6434,6 +6455,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/oathchain/oathchain_%s_boots.glb"
         }
       }
     },

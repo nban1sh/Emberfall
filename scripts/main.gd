@@ -590,6 +590,18 @@ func _player_look() -> Dictionary:
 				pa.merge(lk["parts"], true)
 				lk = lk.duplicate()
 				lk["parts"] = pa
+			# Pieces with a detailed model of their own (look.fine: body, helmet, hands, legs, feet or
+			# wrists) use it in place of the light part, which stays for the Low graphics preset.
+			if lk.has("fine") and art_assets.smooth_parts:
+				lk = lk.duplicate(true)
+				if not lk.has("parts"):
+					lk["parts"] = look.get("parts", {}).duplicate()
+				if not lk.has("models"):
+					lk["models"] = {}
+				for k in lk["fine"]:
+					lk["models"][k] = lk["fine"][k]
+					if k != "wrists":
+						lk["parts"][k] = ""
 			if lk.has("models"):
 				var pm: Dictionary = look.get("models", {}).duplicate()
 				pm.merge(lk["models"], true)

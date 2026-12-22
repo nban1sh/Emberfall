@@ -42,6 +42,18 @@ uniform vec3 custom2 = vec3(0.5943, 0.3518, 0.1093);
 uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
 
+// Armour modelled for this game (authoring/armor_kit.py) marks itself with UV2.x over 5. Its vertex
+// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail.
+vec2 mail(vec2 p) {
+	float row = floor(p.y);
+	float seen = clamp(1.6 - 2.2 * max(fwidth(p.x), fwidth(p.y)), 0.0, 1.0);
+	p.x += 0.5 * mod(row, 2.0);
+	vec2 f = fract(p) - 0.5;
+	float ring = 1.0 - smoothstep(0.06, 0.17, abs(length(f * vec2(1.0, 0.88)) - 0.37));
+	// far away the rings melt into one even tone, so they don't flicker
+	return vec2(mix(0.55, mix(0.16, 1.0 + 0.5 * -f.y, ring), seen), ring * seen);
+}
+
 float pick(float ch) {
 	return 1.0 - step(0.1, ch);
 }
@@ -84,6 +96,13 @@ void fragment() {
 	c = mix(c, b * custom1, pick(m.b));
 	c = mix(c, b * custom2, pick(m.g));
 	c = mix(c, b * custom3, pick(m.r));
+	if (UV2.x > 5.0) {
+		if (UV2.x > 9.0) {
+			c *= mail(vec2(UV2.x - 10.0, 1.0 - UV2.y) * 100.0).x;
+		}
+		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
+		c *= mix(0.28, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
+	}
 	ALBEDO = c;
 	// Matte like the other packs: no mirror-smooth parts, metal only half as shiny.
 	ROUGHNESS = max(rough, 0.55);

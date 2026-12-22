@@ -3,7 +3,8 @@ real edges crisp. The game shows these in place of the originals (data/art.json 
   mkdir /tmp/parts /tmp/smooth
   godot --headless --path . --script res://assets/characters/authoring/export_rig_parts.gd -- /tmp/parts
   python3 assets/characters/authoring/refine_parts.py /tmp/parts /tmp/smooth
-Then copy each file to assets/characters/polytope/smooth/ as pt_<sex>_armor_<part>.glb, all lower case."""
+Then copy each file to assets/characters/polytope/smooth/ as pt_<sex>_armor_<part>.glb, all lower case. The cloaks there come from
+build_capes.py instead, so leave those out."""
 import bpy,bmesh,sys,glob,os,math
 from collections import Counter
 CREASE=math.radians(62)   # edges bent more than this stay crisp
