@@ -9,9 +9,13 @@ Bodies are sculpted as distance fields (rounded cones blended together, with hol
 turned into a mesh, thinned, painted by vertex colour and weighted smoothly to the rig. Clothes are
 sheets laid over the body's surface. Coordinates: Blender axes, metres, the body faces -Y, its left is +X.
 """
-import bpy, json, math, os, sys
+import json, math, os, sys
 import numpy as np
-from mathutils import Vector, noise
+try:
+    import bpy
+    from mathutils import Vector, noise
+except ImportError:          # art-src/bosses only borrows the sculpting code, which needs neither
+    bpy = None
 from skimage.measure import marching_cubes
 
 JFILE, OUT = sys.argv[-2], sys.argv[-1]
@@ -752,9 +756,10 @@ def export():
                               export_vertex_color="ACTIVE", export_skins=True, export_morph=False, export_yup=True)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-GAUNT, BULK = sculpt(0.0), sculpt(1.0)
-body("body_gaunt", GAUNT, 12500, 0)
-body("body_bulk", BULK, 11000, 1)
-wear()
-export()
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    GAUNT, BULK = sculpt(0.0), sculpt(1.0)
+    body("body_gaunt", GAUNT, 12500, 0)
+    body("body_bulk", BULK, 11000, 1)
+    wear()
+    export()

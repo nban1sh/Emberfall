@@ -120,6 +120,7 @@
   },
   "hollow_king": {
    "name": "Morcant the Hollow King",
+   "boss_look": "hollow_king",
    "level": [
     12,
     12
@@ -216,15 +217,16 @@
   },
   "bonecaller": {
    "name": "Vurn the Bonecaller",
+   "boss_look": "bonecaller",
    "level": [
     7,
     7
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "dead_soldier",
    "color": "#d9d2bc",
    "weapon": "staff",
-   "scale": 1.15,
+   "scale": 1.3,
    "label_y": 2.4,
    "boss": true,
    "rare": true,
@@ -271,12 +273,13 @@
   },
   "gutmaw": {
    "name": "Gutmaw",
+   "boss_look": "gutmaw",
    "level": [
     9,
     9
    ],
    "model": "skeleton",
-   "art_kind": "dead",
+   "art_kind": "dead_soldier",
    "color": "#8a7a6a",
    "weapon": "axe",
    "scale": 1.45,
@@ -408,17 +411,18 @@
   },
   "keeper_hollis": {
    "name": "Keeper Hollis",
+   "boss_look": "keeper_hollis",
    "level": [
     15,
     15
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "dead_soldier",
    "color": "#c0c4ac",
    "weapon": "greatsword",
    "bone_armor": true,
    "helm": true,
-   "scale": 1.25,
+   "scale": 1.35,
    "label_y": 2.5,
    "rare": true,
    "hp_mult": 1.5,
@@ -435,6 +439,7 @@
   },
   "mother_wrack": {
    "name": "Mother Wrack",
+   "boss_look": "mother_wrack",
    "level": [
     17,
     17
@@ -443,7 +448,7 @@
    "art_kind": "dead_soldier",
    "color": "#a8a0b4",
    "weapon": "sword",
-   "scale": 1.1,
+   "scale": 1.25,
    "label_y": 2.4,
    "rare": true,
    "hp_mult": 1.4,
@@ -466,12 +471,13 @@
   },
   "gaoler": {
    "name": "Brannoc the Gaoler",
+   "boss_look": "gaoler",
    "level": [
     20,
     20
    ],
    "model": "skeleton",
-   "art_kind": "dead",
+   "art_kind": "dead_soldier",
    "color": "#9a9a88",
    "weapon": "axe",
    "helm": true,
@@ -802,6 +808,7 @@
   },
   "ashen_abbot": {
    "name": "The Ashen Abbot",
+   "boss_look": "ashen_abbot",
    "level": [
     30,
     30
@@ -810,7 +817,7 @@
    "art_kind": "dead_soldier",
    "color": "#9a8a80",
    "weapon": "greatsword",
-   "scale": 1.2,
+   "scale": 1.35,
    "label_y": 2.6,
    "rare": true,
    "hp_mult": 1.6,
@@ -838,6 +845,7 @@
   },
   "cinderhulk": {
    "name": "Cinderhulk",
+   "boss_look": "cinderhulk",
    "level": [
     33,
     33
@@ -846,7 +854,7 @@
    "art_kind": "dead",
    "color": "#4a3a32",
    "weapon": "none",
-   "scale": 1.55,
+   "scale": 1.7,
    "label_y": 3.0,
    "rare": true,
    "hp_mult": 1.8,

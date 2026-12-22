@@ -1,6 +1,7 @@
 extends RefCounted
 const DeadModel = preload("res://scripts/dead_model.gd")
 const Rust = preload("res://scripts/rust.gd")
+const BossModel = preload("res://scripts/boss_model.gd")
 ## Procedural placeholder characters (humans, deer, birds).
 ## Each model is a Dictionary of named Node3D parts so code can animate it.
 ## These get replaced by rigged glTF models later; the part names stay the same.
@@ -492,6 +493,13 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 	elif moving:
 		mdl["still_t"] = 0.0
 		var run: bool = fast and art.anim_name("run", mdl) != ""
+		if mdl.get("boss") != null and not (mdl["boss"].pace as Dictionary).is_empty():
+			# A boss's feet keep up with the ground it really covers, whatever its size.
+			var bm = mdl["boss"]
+			run = bm.pace.has("run") and bm.speed > float(bm.pace["walk"]) * bm.size * 1.9
+			_play(mdl, "run" if run else "walk", 0.3)
+			ap.speed_scale = clampf(bm.speed / (float(bm.pace["run" if run else "walk"]) * bm.size), 0.5, 2.0)
+			return
 		_play(mdl, "run" if run else "walk")
 		ap.speed_scale = clampf(amount / (0.8 if run else 0.4), 0.6, 1.5)
 	else:
@@ -557,9 +565,18 @@ func has_strafe(mdl: Dictionary = {}) -> bool:
 	return art != null and art.anim_name("strafe_left", mdl) != "" and art.anim_name("strafe_right", mdl) != ""
 
 
+## What a fight script has a boss doing this frame: act = {"anim", "t", "hit", "len"} or {}, pose = a
+## lasting stance or "". False when neither shows, so the caller goes on with the usual attack pose.
+func act_pose(mdl: Dictionary, act, pose: String = "") -> bool:
+	return art != null and BossModel.act_pose(self, mdl, act, pose)
+
+
 ## A short flinch when struck. Rigged models play a hit clip; others jolt back a little.
 func hit_react(mdl: Dictionary) -> void:
 	if mdl.is_empty():
+		return
+	if mdl.get("boss") != null:       # a boss rocks with the blow but goes on with what it's doing
+		mdl["boss"].hit()
 		return
 	if mdl.get("kind", "") == "rigged":
 		if mdl["act"] != "" or art.anim_name("hit", mdl) == "":
@@ -664,10 +681,18 @@ func animate(mdl: Dictionary, phase: float, moving: bool, amount: float, dt: flo
 ## A walking skeleton: bone limbs, rib cage, glowing eyes, rusted gear. Uses a real model from
 ## assets/monsters when one matches (see data/art.json "monsters").
 func make_skeleton(o: Dictionary) -> Dictionary:
+	var bl: Dictionary = BossModel.look(o)
+	if not bl.is_empty() and art != null:
+		o = o.duplicate()
+		o["_boss"] = bl
+		o.merge(bl.get("held", {}), true)   # the boss's own weapon
 	var proc := _make_skeleton_proc(o)
 	if art != null:
 		var r: Dictionary = art.make_monster(str(_o(o, "art_kind", "skeleton")), o, proc)
 		if not r.is_empty():
+			if not bl.is_empty() and BossModel.dress(r, bl):
+				art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))
+				return r
 			if o.has("dead"):   # the crypt's dead: withered bodies and grave clothes on this rig
 				DeadModel.dress(r["root"], o["dead"])
 			art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))

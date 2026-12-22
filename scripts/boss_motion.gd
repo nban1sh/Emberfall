@@ -1,0 +1,203 @@
+## What makes a boss feel heavy, laid over whatever clip is playing (scripts/boss_model.gd adds it):
+## - blows rock the spine and head back on a spring, so hits show without breaking off its own attack
+## - it leans into its steps and against its turns, and breathes when it stands
+## - each foot that comes down throws dust and shakes the ground for a player close by
+## - its steps match the ground it covers, whatever its size (models.gd reads "pace")
+extends SkeletonModifier3D
+
+const STEP_NEAR := 16.0      # metres within which a footfall is felt
+
+var heft := 1.0
+var stoop := 0.0             # radians the back bends forward (staggered, cracked open)
+var heat := 0.0              # 0 to 1: embers and glow burn brighter
+var speed := 0.0             # metres a second it is really moving
+var pace := {}               # clip role -> metres a second the clip walks at scale 1
+var size := 1.0
+
+var _root: Node3D
+var _spine: Array = []       # [bone, share of the bend]
+var _head := -1
+var _feet: Array = []        # [bone, rest height, was down]
+var _meshes: Array = []
+var _last := Vector3.INF
+var _yaw := 0.0
+var _turn := 0.0
+var _lean := Vector2.ZERO    # sideways, forward
+var _rock := Vector2.ZERO
+var _rock_v := Vector2.ZERO
+var _bend := 0.0
+var _heat := 0.0
+var _t := 0.0
+var _struck := false
+var _step_cd := 0.0
+
+
+func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
+	_root = root
+	heft = float(bl.get("heft", 1.0))
+	pace = bl.get("pace", {})
+	size = root.scale.y
+	var holder := root.get_node_or_null("Holder") as Node3D
+	if holder != null and bl.get("parts", []).size() > 0:
+		size *= holder.scale.y
+	var rig: Dictionary = bl.get("rig", {"spine": ["Spine", "Spine1", "Spine2"], "head": "Head", "feet": ["LeftFoot", "RightFoot"]})
+	for n in rig.get("spine", []):
+		var b := _find(sk, str(n))
+		if b >= 0:
+			_spine.append(b)
+	_head = _find(sk, str(rig.get("head", "Head")))
+	for n in rig.get("feet", []):
+		var b := _find(sk, str(n))
+		if b >= 0:
+			_feet.append([b, sk.get_bone_global_rest(b).origin.y, true])
+	for m in root.find_children("Boss_*", "MeshInstance3D", true, false):
+		_meshes.append(m)
+	_t = randf() * 9.0
+
+
+static func _find(sk: Skeleton3D, n: String) -> int:
+	for i in sk.get_bone_count():
+		var bn := String(sk.get_bone_name(i))
+		if bn == n or bn.ends_with("_" + n) or bn.ends_with(":" + n):
+			return i
+	return -1
+
+
+## A blow lands on it.
+func hit(force: float = 1.0) -> void:
+	_rock_v += Vector2(randf_range(-0.7, 0.7), -1.0) * 1.9 * force / maxf(heft, 0.4)
+
+
+## Called while a move plays: when its blow lands, the ground feels it (force 0 to 1).
+func strike(t: float, at: float, force: float) -> void:
+	if t < at:
+		_struck = false
+	elif not _struck:
+		_struck = true
+		if force > 0.0:
+			_thud(_root.global_position + _root.global_transform.basis.z.normalized() * size * 0.9, force, 1.0 + force)
+
+
+func _process(dt: float) -> void:
+	if _root == null or dt <= 0.0:
+		return
+	_t += dt
+	_step_cd -= dt
+	var at := _root.global_position
+	var yaw := _root.rotation.y
+	if _last.is_finite():
+		var d := Vector2(at.x - _last.x, at.z - _last.z).length()
+		if d < 3.0:
+			speed = lerpf(speed, d / dt, minf(dt * 8.0, 1.0))
+		_turn = lerpf(_turn, clampf(angle_difference(_yaw, yaw) / dt, -4.0, 4.0), minf(dt * 5.0, 1.0))
+	_last = at
+	_yaw = yaw
+	_lean = _lean.lerp(Vector2(-_turn * 0.035, clampf(speed, 0.0, 8.0) * 0.012), minf(dt * 4.0, 1.0))
+	# a stiff, damped spring: heavier bodies swing slower
+	var k := 90.0 / maxf(heft, 0.5)
+	_rock_v += (-_rock * k - _rock_v * 9.0) * dt
+	_rock = (_rock + _rock_v * dt).limit_length(0.4)
+	_bend = lerpf(_bend, stoop, minf(dt * 5.0, 1.0))
+	var h := lerpf(_heat, heat, minf(dt * 3.0, 1.0))
+	if absf(h - _heat) > 0.002:
+		for m in _meshes:
+			(m as MeshInstance3D).set_instance_shader_parameter("heat", h)
+	_heat = h
+
+
+func _process_modification() -> void:
+	var sk := get_skeleton()
+	if sk == null or _spine.is_empty():
+		return
+	var breath := sin(_t * 1.6) * 0.012
+	var fwd := _lean.y + _rock.y + _bend + breath
+	var side := _lean.x + _rock.x
+	# bend about the body's own axes: x to its left, z ahead
+	var q := Quaternion(Vector3.RIGHT, fwd / _spine.size()) * Quaternion(Vector3.BACK, side / _spine.size())
+	for b in _spine:
+		_turn_bone(sk, b, q)
+	if _head >= 0:
+		# the head keeps its eyes up through a stoop, and snaps a little further with a blow
+		_turn_bone(sk, _head, Quaternion(Vector3.RIGHT, _rock.y * 0.5 - _bend * 0.35))
+	for f in _feet:
+		var y: float = sk.get_bone_global_pose(f[0]).origin.y - float(f[1])
+		var down: bool = y < (0.02 if f[2] else 0.012) + 0.03
+		if down and not f[2] and speed > 0.8 and _step_cd <= 0.0:
+			_step_cd = 0.22
+			_thud.call_deferred(sk.global_transform * sk.get_bone_global_pose(f[0]).origin, 0.12 * heft * clampf(speed / 4.0, 0.4, 1.2), 0.5)
+		if down != f[2] and (down or y > 0.07):
+			f[2] = down
+
+
+static func _turn_bone(sk: Skeleton3D, b: int, q: Quaternion) -> void:
+	var p := sk.get_bone_parent(b)
+	var pg := sk.get_bone_global_pose(p).basis.get_rotation_quaternion() if p >= 0 else Quaternion.IDENTITY
+	sk.set_bone_pose_rotation(b, (pg.inverse() * q * pg * sk.get_bone_pose_rotation(b)).normalized())
+
+
+## Dust, and a shake that fades with distance.
+func _thud(at: Vector3, force: float, width: float) -> void:
+	if not is_inside_tree() or not _root.is_visible_in_tree():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var far := cam.global_position.distance_to(at)
+	if far > STEP_NEAR * 1.6:
+		return
+	_dust(at, width * size, clampf(force * 2.0, 0.35, 1.0))
+	var n: Node = _root.get_parent()
+	while n != null and not n.has_method("shake"):
+		n = n.get_parent()
+	if n != null:
+		n.shake(minf(force, 0.3) * clampf(1.0 - (far - 5.0) / STEP_NEAR, 0.0, 1.0))
+
+
+static var _puff: QuadMesh
+
+
+func _dust(at: Vector3, width: float, amount: float) -> void:
+	if _puff == null:
+		var gt := GradientTexture2D.new()
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		gt.width = 32
+		gt.height = 32
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 1, 1, 0.55))
+		gr.set_color(1, Color(1, 1, 1, 0.0))
+		gt.gradient = gr
+		var m := StandardMaterial3D.new()
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.albedo_texture = gt
+		m.roughness = 1.0
+		_puff = QuadMesh.new()
+		_puff.size = Vector2(0.7, 0.7)
+		_puff.material = m
+	var p := CPUParticles3D.new()
+	p.mesh = _puff
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = int(6 + 12 * amount)
+	p.lifetime = 0.9
+	p.direction = Vector3(0, 0.25, 0)
+	p.spread = 85.0
+	p.flatness = 0.7
+	p.initial_velocity_min = width * 0.7
+	p.initial_velocity_max = width * 1.9
+	p.damping_min = width * 1.5
+	p.damping_max = width * 2.5
+	p.gravity = Vector3(0, 0.25, 0)
+	p.scale_amount_min = 0.5 * width
+	p.scale_amount_max = 1.2 * width
+	var g := Gradient.new()
+	g.set_color(0, Color(0.42, 0.38, 0.33, 0.5 * amount))
+	g.set_color(1, Color(0.42, 0.38, 0.33, 0.0))
+	p.color_ramp = g
+	_root.get_parent().add_child(p)
+	p.global_position = at
+	p.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(p.queue_free)
