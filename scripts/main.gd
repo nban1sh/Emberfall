@@ -24,11 +24,13 @@ const ActionBar = preload("res://scripts/action_bar.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
+const BossFights = preload("res://scripts/boss_fights.gd")
 
 const SAVE_PATH := "user://emberfall_save.json"
-const MAP_VERSION := 3            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP_VERSION := 4            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
+const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const PLAYER_R := 0.35
@@ -135,6 +137,7 @@ var quests: Dictionary = {}
 var items
 var inv_ui
 var party
+var fights         # boss_fights.gd: the scripted bosses of the crypt
 var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
 var elites         # elites.gd: monsters with random powers, and who counts as a boss
@@ -302,6 +305,8 @@ func _ready() -> void:
 	crypt.name = "Crypt"
 	add_child(crypt)
 	crypt.setup(self)
+	fights = BossFights.new()
+	fights.setup(self)
 	apply_gfx()
 	sky.update(time_of_day, 0.0, true)
 
@@ -779,13 +784,13 @@ func continue_game() -> void:
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
 	if int(sv.get("map", 1)) < MAP_VERSION:
-		# The crypt's floors have been enlarged since: wake at the foot of the stair on the floor you
-		# were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
+		# The crypt's floors have changed since (enlarged in 3, boss rooms in 4): wake at the foot of the
+		# stair on the floor you were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
 		var old_map := int(sv.get("map", 1))
 		var crypt_x: float = MAP1_CRYPT_X if old_map < 2 else wd.CT0 * wd.C
 		if px >= crypt_x:
 			var infos: Array = wd.cr.get("level_info", [])
-			var n := clampi(int((px - crypt_x) / wd.C / MAP2_FLOOR_PITCH), 0, infos.size() - 1)
+			var n := clampi(int((px - crypt_x) / wd.C / (MAP2_FLOOR_PITCH if old_map < 3 else MAP3_FLOOR_PITCH)), 0, infos.size() - 1)
 			var at: Vector3 = wd.ct(float(infos[n]["start"][0]), float(infos[n]["start"][1]))
 			px = at.x
 			pz = at.z
@@ -1381,6 +1386,7 @@ func _update_ent(e: Ent, dt: float) -> void:
 
 func _place_mob(e: Ent, dt: float, pd: float) -> void:
 	e.y = wd.floor_y(e.x, e.z) if wd.in_crypt(e.x, e.z) else maxf(wd.floor_y(e.x, e.z), WorldData.WATER_Y - 0.5)
+	e.y += float(e.ex.get("lift", 0.0))
 	if pd > gfx.view_distance + 20.0:
 		return
 	_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
@@ -1402,7 +1408,15 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 	else:
 		root.rotation.z = 0.0
 		models.revive(e.m)
-		models.attack_pose(e.m, maxf(e.atk_t, 0.0) / combat.SWING_ANIM)
+		var act: Dictionary = e.ex.get("act", {})
+		if fights.owns(e) and models.has_method("act_pose") and (not act.is_empty() or str(e.ex.get("pose", "")) != "" or e.atk_t <= 0.0):
+			models.act_pose(e.m, act, str(e.ex.get("pose", "")))
+		elif not act.is_empty():
+			# without its own clip the ordinary swing plays so that it lands with the blow
+			var to_hit: float = float(act["hit"]) - float(act["t"])
+			models.attack_pose(e.m, 1.0 if to_hit > 0.0 and to_hit < 0.35 else 0.0)
+		else:
+			models.attack_pose(e.m, maxf(e.atk_t, 0.0) / combat.SWING_ANIM)
 		# Name only, with the level when targeted, and only close by, so packs don't stack labels.
 		var tgt: bool = P != null and P.target == e
 		e.label.visible = tgt or pd < 22.0

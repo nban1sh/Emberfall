@@ -95,7 +95,7 @@
       3
     ]
   ],
-  "starting_money": 30000,
+  "starting_money": 25,
   "potion": {
     "item": "healing_draught",
     "heal_pct": 0.35,
@@ -17282,7 +17282,7 @@
       ]
     }
   },
-  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
+  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
   "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
