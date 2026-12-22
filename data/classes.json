@@ -63,7 +63,8 @@
      "threat": 2,
      "icon": [
       "sword",
-      15
+      15,
+      "strike"
      ],
      "desc": "A heavy blow.",
      "anim": "attack_heavy"
@@ -81,7 +82,8 @@
      "threat": 5,
      "icon": [
       "dash",
-      35
+      35,
+      "charge"
      ],
      "desc": "Rush an enemy 5 to 22 yards away and stun it for 1 second. Builds 15 Rage."
     },
@@ -98,7 +100,8 @@
      "stun": 1.5,
      "icon": [
       "shield",
-      210
+      210,
+      "bash"
      ],
      "desc": "Bash the target and stun it for 1.5 seconds.",
      "vfx": "bash",
@@ -116,7 +119,8 @@
      ],
      "icon": [
       "whirl",
-      40
+      40,
+      "sweep"
      ],
      "desc": "Hit every enemy around you.",
      "vfx": "arc",
@@ -131,7 +135,8 @@
      "heal_pct": 0.3,
      "icon": [
       "heart",
-      0
+      0,
+      "wind"
      ],
      "desc": "Recover 30% of your health."
     },
@@ -152,7 +157,8 @@
      "fx": "#ffe08a",
      "icon": [
       "nova",
-      45
+      45,
+      "thunder"
      ],
      "desc": "Strike the ground: damage every enemy within 6 yards and slow them by half for 6 seconds.",
      "vfx": "shockwave",
@@ -169,7 +175,8 @@
      "dur": 10,
      "icon": [
       "shield",
-      35
+      35,
+      "wall"
      ],
      "desc": "Take half damage for 10 seconds."
     }

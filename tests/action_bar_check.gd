@@ -96,6 +96,7 @@ func _holds() -> Array:
 
 func _run() -> void:
 	await _frames(5)
+	main.hud.sel_class = "warrior"   # not the class of a save left from an earlier run
 	main.start_new("Tester", "#d5a074", "#2a1d14")
 	bar = main.bar
 	await _frames(5)
@@ -173,8 +174,16 @@ func _run() -> void:
 	_ok(bar.at(3) == "pommel" and bar.slot_of("wall") == bar.slot_of("red_haze"), "Pommel Strike takes Shield Bash's place")
 	_ok(bar.slot_of("reave") >= 0 and bar.slot_of("sever") >= 0, "the new abilities find a place")
 	_ok(bar.slot_of("charge") < 0, "what was taken off stays off")
+	for id in main.combat.kit:
+		var ic: Array = main.combat.abil[id]["icon"]
+		_ok(ic.size() == 3 and main.hud.painting(ic[2]) != null, str(id) + " has its painting")
+	_ok(main.hud.painting(main.items.potion_id()) != null, "the potion has its painting")
 	await _frames(4)
 	await _shot("spellbook")
+	main.hud.close_panels()
+	main.talent_ui.toggle()
+	await _shot("talents")
+	main.hud.close_panels()
 	main.items.money = 100000
 	main.talents.respec()
 	_ok(bar.at(3) == "bash" and not _holds().has("reave"), "resetting talents brings the old abilities back")

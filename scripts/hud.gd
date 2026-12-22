@@ -447,6 +447,7 @@ func _build_game() -> void:
 	game_box = Control.new()
 	game_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	game_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game_box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # painted icons are shown small
 	ui_root.add_child(game_box)
 
 	var pf := PanelContainer.new()
@@ -722,11 +723,14 @@ func bar_icon(id: String, px: float) -> Control:
 	c.custom_minimum_size = Vector2(px, px)
 	c.size = c.custom_minimum_size
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # a dragged icon is outside game_box
+	# looked up now: the picture may still be drawn after the ability itself is gone
+	var ic: Array = [] if id == main.bar.POTION else combat_ref.abil[id].get("icon", ["sword", 15])
 	c.draw.connect(func():
 		if id == main.bar.POTION:
-			main.inv_ui.draw_icon(c, Rect2(Vector2.ZERO, c.size).grow(-6.0), main.items.potion_id())
+			main.inv_ui.draw_potion_icon(c)
 		else:
-			draw_glyph(c, combat_ref.abil[id].get("icon", ["sword", 15])))
+			draw_glyph(c, ic))
 	return c
 
 
@@ -771,9 +775,25 @@ func _ability_text(a: Dictionary) -> String:
 	return " · ".join(parts) + "\n" + str(a.get("desc", ""))
 
 
-## Draws an ability or talent picture over a button or other control: [shape, hue in degrees].
+var _paintings: Dictionary = {}   # name -> Texture2D, or null when there is no such file
+
+
+## The painted icon of that name, or null.
+func painting(nm: String) -> Texture2D:
+	if not _paintings.has(nm):
+		var path := "res://assets/icons/abilities/%s.png" % nm
+		_paintings[nm] = load(path) if ResourceLoader.exists(path) else null
+	return _paintings[nm]
+
+
+## Draws an ability or talent picture over a button or other control: [shape, hue in degrees, painting].
+## The painting is a file in assets/icons/abilities; without one the shape is drawn.
 func draw_glyph(b: Control, ic: Array) -> void:
 	var sz := b.size
+	var art: Texture2D = painting(str(ic[2])) if ic.size() > 2 else null
+	if art != null:
+		b.draw_texture_rect(art, Rect2(3, 3, sz.x - 6, sz.y - 6), false)
+		return
 	var hue := float(ic[1]) / 360.0
 	var top := Color.from_hsv(hue, 0.6, 0.62)
 	var bot := Color.from_hsv(hue, 0.7, 0.18)
@@ -878,7 +898,7 @@ func _draw_slot(b: Button) -> void:
 		return
 	var state: int = b.get_meta("state")
 	if state == 1:
-		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.1, 0.15, 0.6, 0.55))
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.1, 0.15, 0.6, 0.38))
 	elif state == 2:
 		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.7, 0.05, 0.05, 0.45))
 	var cdv: float = b.get_meta("cd")

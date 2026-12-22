@@ -8,36 +8,36 @@
     {
      "level": 1,
      "options": [
-      {"id": "thick_skin", "name": "Thick Skin", "icon": ["heart", 120], "desc": "8% more health.", "mods": {"max_hp": 0.08}},
-      {"id": "sharpened_edge", "name": "Sharpened Edge", "icon": ["dagger", 15], "desc": "Your automatic attacks do 8% more damage.", "mods": {"auto_dmg": 0.08}}
+      {"id": "thick_skin", "name": "Thick Skin", "icon": ["heart", 120, "thick_skin"], "desc": "8% more health.", "mods": {"max_hp": 0.08}},
+      {"id": "sharpened_edge", "name": "Sharpened Edge", "icon": ["dagger", 15, "crossed_blades"], "desc": "Your automatic attacks do 8% more damage.", "mods": {"auto_dmg": 0.08}}
      ]
     },
     {
      "level": 3,
      "options": [
-      {"id": "long_charge", "name": "Long Charge", "icon": ["dash", 35], "desc": "Charge is ready 3 seconds sooner and stuns for half a second longer.", "abil": {"charge": {"add": {"cooldown": -3, "stun": 0.5}, "note": "Stuns for half a second longer."}}},
-      {"id": "battle_rhythm", "name": "Battle Rhythm", "icon": ["whirl", 0], "desc": "Your automatic attacks build 2 more Rage.", "mods": {"rage_swing": 2}}
+      {"id": "long_charge", "name": "Long Charge", "icon": ["dash", 35, "charge"], "desc": "Charge is ready 3 seconds sooner and stuns for half a second longer.", "abil": {"charge": {"add": {"cooldown": -3, "stun": 0.5}, "note": "Stuns for half a second longer."}}},
+      {"id": "battle_rhythm", "name": "Battle Rhythm", "icon": ["whirl", 0, "battle_rhythm"], "desc": "Your automatic attacks build 2 more Rage.", "mods": {"rage_swing": 2}}
      ]
     },
     {
      "level": 5,
      "options": [
-      {"id": "braced", "name": "Braced", "icon": ["shield", 120], "desc": "12% more armor.", "mods": {"armor": 0.12}},
-      {"id": "heavy_hand", "name": "Heavy Hand", "icon": ["sword", 15], "desc": "Sundering Strike does 16% more damage.", "abil": {"strike": {"mul": {"damage": 0.16}}}}
+      {"id": "braced", "name": "Braced", "icon": ["shield", 120, "hold_line"], "desc": "12% more armor.", "mods": {"armor": 0.12}},
+      {"id": "heavy_hand", "name": "Heavy Hand", "icon": ["sword", 15, "strike"], "desc": "Sundering Strike does 16% more damage.", "abil": {"strike": {"mul": {"damage": 0.16}}}}
      ]
     },
     {
      "level": 7,
      "options": [
-      {"id": "second_breath", "name": "Second Breath", "icon": ["heart", 0], "desc": "Second Wind is ready 12 seconds sooner.", "abil": {"wind": {"add": {"cooldown": -12}}}},
-      {"id": "wide_arc", "name": "Wide Arc", "icon": ["whirl", 40], "desc": "Sweeping Blow does 20% more damage and reaches 1 yard further.", "abil": {"sweep": {"mul": {"damage": 0.2}, "add": {"radius": 1}}}}
+      {"id": "second_breath", "name": "Second Breath", "icon": ["heart", 0, "wind"], "desc": "Second Wind is ready 12 seconds sooner.", "abil": {"wind": {"add": {"cooldown": -12}}}},
+      {"id": "wide_arc", "name": "Wide Arc", "icon": ["whirl", 40, "sweep"], "desc": "Sweeping Blow does 20% more damage and reaches 1 yard further.", "abil": {"sweep": {"mul": {"damage": 0.2}, "add": {"radius": 1}}}}
      ]
     },
     {
      "level": 9,
      "options": [
-      {"id": "unbroken", "name": "Unbroken", "icon": ["ward", 35], "desc": "You take 15% less damage while below 35% health.", "mods": {"low_dr": 0.15}},
-      {"id": "killing_edge", "name": "Killing Edge", "icon": ["eye", 0], "desc": "5% more chance to land a critical hit.", "mods": {"crit": 0.05}}
+      {"id": "unbroken", "name": "Unbroken", "icon": ["ward", 35, "last_stand"], "desc": "You take 15% less damage while below 35% health.", "mods": {"low_dr": 0.15}},
+      {"id": "killing_edge", "name": "Killing Edge", "icon": ["eye", 0, "war_cry"], "desc": "5% more chance to land a critical hit.", "mods": {"crit": 0.05}}
      ]
     }
    ],
@@ -56,29 +56,29 @@
       {
        "level": 14,
        "options": [
-        {"id": "shield_mastery", "name": "Shield Mastery", "icon": ["shield", 210], "desc": "12% more chance to block.", "mods": {"block": 0.12}},
-        {"id": "weight_of_iron", "name": "Weight of Iron", "icon": ["ward", 210], "desc": "Blocks take off another 16% of the hit.", "mods": {"block_amt": 0.16}}
+        {"id": "shield_mastery", "name": "Shield Mastery", "icon": ["shield", 210, "wall"], "desc": "12% more chance to block.", "mods": {"block": 0.12}},
+        {"id": "weight_of_iron", "name": "Weight of Iron", "icon": ["ward", 210, "bash"], "desc": "Blocks take off another 16% of the hit.", "mods": {"block_amt": 0.16}}
        ]
       },
       {
        "level": 18,
        "options": [
-        {"id": "mending_resolve", "name": "Mending Resolve", "icon": ["heart", 100], "desc": "Retribution heals you for 3% of your health per Resolve spent.", "mods": {"resolve_heal": 0.03}},
-        {"id": "punishing_return", "name": "Punishing Return", "icon": ["sword", 210], "desc": "Retribution does 30% more damage.", "abil": {"retribution": {"mul": {"damage": 0.3}}}}
+        {"id": "mending_resolve", "name": "Mending Resolve", "icon": ["heart", 100, "banner"], "desc": "Retribution heals you for 3% of your health per Resolve spent.", "mods": {"resolve_heal": 0.03}},
+        {"id": "punishing_return", "name": "Punishing Return", "icon": ["sword", 210, "retribution"], "desc": "Retribution does 30% more damage.", "abil": {"retribution": {"mul": {"damage": 0.3}}}}
        ]
       },
       {
        "level": 24,
        "options": [
-        {"id": "deep_resolve", "name": "Deep Resolve", "icon": ["plus", 45], "desc": "Store up to 7 Resolve.", "mods": {"max_resolve": 2}},
-        {"id": "ring_of_iron", "name": "Ring of Iron", "icon": ["nova", 210], "desc": "Retribution also hits every other enemy within 5 yards of the target.", "abil": {"retribution": {"set": {"cleave": [5.0, 1.0]}, "note": "Hits every enemy within 5 yards of the target."}}}
+        {"id": "deep_resolve", "name": "Deep Resolve", "icon": ["plus", 45, "reflect"], "desc": "Store up to 7 Resolve.", "mods": {"max_resolve": 2}},
+        {"id": "ring_of_iron", "name": "Ring of Iron", "icon": ["nova", 210, "thunder"], "desc": "Retribution also hits every other enemy within 5 yards of the target.", "abil": {"retribution": {"set": {"cleave": [5.0, 1.0]}, "note": "Hits every enemy within 5 yards of the target."}}}
        ]
       },
       {
        "level": 30,
        "options": [
-        {"id": "long_watch", "name": "Long Watch", "icon": ["eye", 210], "desc": "Hold the Line lasts 3 seconds longer.", "abil": {"hold_line": {"add": {"dur": 3}}}},
-        {"id": "full_measure", "name": "Full Measure", "icon": ["fist", 210], "desc": "Retribution with 5 or more Resolve stuns the target for 2 seconds.", "mods": {"full_stun": 2}}
+        {"id": "long_watch", "name": "Long Watch", "icon": ["eye", 210, "hold_line"], "desc": "Hold the Line lasts 3 seconds longer.", "abil": {"hold_line": {"add": {"dur": 3}}}},
+        {"id": "full_measure", "name": "Full Measure", "icon": ["fist", 210, "retribution"], "desc": "Retribution with 5 or more Resolve stuns the target for 2 seconds.", "mods": {"full_stun": 2}}
        ]
       }
      ]
@@ -97,41 +97,41 @@
       {
        "level": 14,
        "options": [
-        {"id": "scar_tissue", "name": "Scar Tissue", "icon": ["heart", 0], "desc": "8% more health.", "mods": {"max_hp": 0.08}},
-        {"id": "cruel_steel", "name": "Cruel Steel", "icon": ["sword", 0], "desc": "Your two-handed automatic attacks do 15% more damage.", "mods": {"two_hand_dmg": 0.15}}
+        {"id": "scar_tissue", "name": "Scar Tissue", "icon": ["heart", 0, "thick_skin"], "desc": "8% more health.", "mods": {"max_hp": 0.08}},
+        {"id": "cruel_steel", "name": "Cruel Steel", "icon": ["sword", 0, "leap"], "desc": "Your two-handed automatic attacks do 15% more damage.", "mods": {"two_hand_dmg": 0.15}}
        ]
       },
       {
        "level": 18,
        "options": [
-        {"id": "deep_cuts", "name": "Deep Cuts", "icon": ["drops", 0], "desc": "Reave leaves the target bleeding for 9 seconds.", "abil": {"reave": {"set": {"dot": [12, 0.9, 9, 3]}, "note": "The target bleeds for 9 seconds."}}},
-        {"id": "bitter_edge", "name": "Bitter Edge", "icon": ["dagger", 0], "desc": "Reave does 24% more damage.", "abil": {"reave": {"mul": {"damage": 0.24}}}}
+        {"id": "deep_cuts", "name": "Deep Cuts", "icon": ["drops", 0, "hamstring"], "desc": "Reave leaves the target bleeding for 9 seconds.", "abil": {"reave": {"set": {"dot": [12, 0.9, 9, 3]}, "note": "The target bleeds for 9 seconds."}}},
+        {"id": "bitter_edge", "name": "Bitter Edge", "icon": ["dagger", 0, "reave"], "desc": "Reave does 24% more damage.", "abil": {"reave": {"mul": {"damage": 0.24}}}}
        ]
       },
       {
        "level": 24,
        "options": [
-        {"id": "red_harvest", "name": "Red Harvest", "icon": ["plus", 0], "desc": "Killing an enemy heals you for 10% of your health.", "mods": {"kill_heal": 0.1}},
-        {"id": "wide_reave", "name": "Wide Reave", "icon": ["fan", 0], "desc": "Reave also hits every other enemy within 4 yards of the target for 60% of its damage.", "abil": {"reave": {"set": {"cleave": [4.0, 0.6]}, "note": "Hits other enemies within 4 yards of the target for 60%."}}}
+        {"id": "red_harvest", "name": "Red Harvest", "icon": ["plus", 0, "red_haze"], "desc": "Killing an enemy heals you for 10% of your health.", "mods": {"kill_heal": 0.1}},
+        {"id": "wide_reave", "name": "Wide Reave", "icon": ["fan", 0, "sweep"], "desc": "Reave also hits every other enemy within 4 yards of the target for 60% of its damage.", "abil": {"reave": {"set": {"cleave": [4.0, 0.6]}, "note": "Hits other enemies within 4 yards of the target for 60%."}}}
        ]
       },
       {
        "level": 30,
        "options": [
-        {"id": "early_grave", "name": "Early Grave", "icon": ["eye", 0], "desc": "Sever can be used 10% of the target's health sooner.", "abil": {"sever": {"add": {"execute": 0.1}}}},
-        {"id": "blood_frenzy", "name": "Blood Frenzy", "icon": ["whirl", 0], "desc": "While below half health, you swing 25% faster.", "mods": {"frenzy": 0.25}}
+        {"id": "early_grave", "name": "Early Grave", "icon": ["eye", 0, "sever"], "desc": "Sever can be used 10% of the target's health sooner.", "abil": {"sever": {"add": {"execute": 0.1}}}},
+        {"id": "blood_frenzy", "name": "Blood Frenzy", "icon": ["whirl", 0, "frenzy"], "desc": "While below half health, you swing 25% faster.", "mods": {"frenzy": 0.25}}
        ]
       }
      ]
     }
    },
    "abilities": {
-    "retribution": {"name": "Retribution", "level": 10, "cost": 0, "cooldown": 4, "range": "melee", "needs": "shield", "resolve_cost": true, "damage": [5, 0.55], "threat": 2, "icon": ["shield", 0], "desc": "Spend all your Resolve in one blow. Hits harder for each Resolve spent.", "vfx": "bash", "anim": "attack_heavy"},
-    "hold_line": {"name": "Hold the Line", "level": 20, "cost": 0, "cooldown": 45, "range": "self", "gcd": false, "needs": "shield", "guard": true, "dur": 6, "icon": ["ward", 210], "desc": "Block every hit for a few seconds."},
-    "reave": {"name": "Reave", "level": 10, "cost": 20, "cooldown": 8, "cast": 0.9, "cast_move": true, "range": "melee", "needs": "two_hand", "hp_cost": 0.08, "damage": [20, 2.2], "threat": 1.5, "icon": ["bolt", 0], "desc": "Wind up a huge swing. You can keep moving. Costs 8% of the health you have left.", "vfx": "bash", "anim": "attack_heavy"},
-    "sever": {"name": "Sever", "level": 20, "cost": 15, "cooldown": 6, "range": "melee", "needs": "two_hand", "execute": 0.25, "damage": [24, 2.6], "threat": 1.5, "icon": ["dagger", 350], "desc": "A finishing cut. Only works on an enemy that is nearly dead.", "vfx": "bash", "anim": "attack_heavy"},
-    "pommel": {"name": "Pommel Strike", "base": "bash", "cost": 10, "cooldown": 10, "range": "melee", "needs": "two_hand", "damage": [7, 0.8], "threat": 2, "stun": 1.5, "icon": ["fist", 0], "desc": "Slam the target with the hilt and stun it for 1.5 seconds.", "vfx": "bash", "anim": "attack_kick"},
-    "red_haze": {"name": "Red Haze", "base": "wall", "cost": 0, "cooldown": 90, "range": "self", "gcd": false, "needs": "two_hand", "leech": 0.25, "dur": 10, "icon": ["drops", 0], "desc": "For 10 seconds you are healed for a quarter of the damage you do."}
+    "retribution": {"name": "Retribution", "level": 10, "cost": 0, "cooldown": 4, "range": "melee", "needs": "shield", "resolve_cost": true, "damage": [5, 0.55], "threat": 2, "icon": ["shield", 0, "retribution"], "desc": "Spend all your Resolve in one blow. Hits harder for each Resolve spent.", "vfx": "bash", "anim": "attack_heavy"},
+    "hold_line": {"name": "Hold the Line", "level": 20, "cost": 0, "cooldown": 45, "range": "self", "gcd": false, "needs": "shield", "guard": true, "dur": 6, "icon": ["ward", 210, "hold_line"], "desc": "Block every hit for a few seconds."},
+    "reave": {"name": "Reave", "level": 10, "cost": 20, "cooldown": 8, "cast": 0.9, "cast_move": true, "range": "melee", "needs": "two_hand", "hp_cost": 0.08, "damage": [20, 2.2], "threat": 1.5, "icon": ["bolt", 0, "reave"], "desc": "Wind up a huge swing. You can keep moving. Costs 8% of the health you have left.", "vfx": "bash", "anim": "attack_heavy"},
+    "sever": {"name": "Sever", "level": 20, "cost": 15, "cooldown": 6, "range": "melee", "needs": "two_hand", "execute": 0.25, "damage": [24, 2.6], "threat": 1.5, "icon": ["dagger", 350, "sever"], "desc": "A finishing cut. Only works on an enemy that is nearly dead.", "vfx": "bash", "anim": "attack_heavy"},
+    "pommel": {"name": "Pommel Strike", "base": "bash", "cost": 10, "cooldown": 10, "range": "melee", "needs": "two_hand", "damage": [7, 0.8], "threat": 2, "stun": 1.5, "icon": ["fist", 0, "pommel"], "desc": "Slam the target with the hilt and stun it for 1.5 seconds.", "vfx": "bash", "anim": "attack_kick"},
+    "red_haze": {"name": "Red Haze", "base": "wall", "cost": 0, "cooldown": 90, "range": "self", "gcd": false, "needs": "two_hand", "leech": 0.25, "dur": 10, "icon": ["drops", 0, "red_haze"], "desc": "For 10 seconds you are healed for a quarter of the damage you do."}
    },
    "boss_powers": [
     {
@@ -139,7 +139,7 @@
      "name": "Morcant the Hollow King",
      "where": "The Barrow, floor 3",
      "options": [
-      {"id": "thanes_guard", "name": "Thane's Guard", "icon": ["ward", 190], "desc": "When you fall below half health, a dead king's guard takes the next blows for you: a shield worth 20% of your health. Once every 45 seconds.", "mods": {"thanes_guard": 0.2}},
+      {"id": "thanes_guard", "name": "Thane's Guard", "icon": ["ward", 190, "hold_line"], "desc": "When you fall below half health, a dead king's guard takes the next blows for you: a shield worth 20% of your health. Once every 45 seconds.", "mods": {"thanes_guard": 0.2}},
       {"id": "hollow_crown", "name": "Hollow Crown", "icon": ["sun", 270], "desc": "Every enemy you kill gives you 8% more damage for 15 seconds, up to three times over.", "mods": {"hollow_crown": 0.08}}
      ]
     },
@@ -149,7 +149,7 @@
      "where": "The Gaol of Oaths, floor 6",
      "options": [
       {"id": "shackle", "name": "Shackle", "icon": ["dash", 220], "desc": "Charge throws out chains that hold every enemy within 5 yards of the target in place for 3 seconds.", "mods": {"shackle": 3.0}},
-      {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
+      {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45, "hamstring"], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
      ]
     },
     {
@@ -157,7 +157,7 @@
      "name": "Skrag the Ember-Eater",
      "where": "The Broken Deep, floor 9",
      "options": [
-      {"id": "eat_the_fire", "name": "Eat the Fire", "icon": ["nova", 20], "desc": "Second Wind bursts into flame and burns every enemy within 6 yards.", "abil": {"wind": {"set": {"radius": 6.0, "damage": [16, 1.6], "fx": "#ff7a2a", "threat": 1.5}, "note": "Burns every enemy within 6 yards."}}},
+      {"id": "eat_the_fire", "name": "Eat the Fire", "icon": ["nova", 20, "reflect"], "desc": "Second Wind bursts into flame and burns every enemy within 6 yards.", "abil": {"wind": {"set": {"radius": 6.0, "damage": [16, 1.6], "fx": "#ff7a2a", "threat": 1.5}, "note": "Burns every enemy within 6 yards."}}},
       {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
      ]
     },

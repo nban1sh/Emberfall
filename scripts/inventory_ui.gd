@@ -485,12 +485,22 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		b.draw_string(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, Color.WHITE)
 
 
+## The potion's painting, as it stands among the abilities, or its bag icon without one.
+func draw_potion_icon(c: Control) -> void:
+	var r := Rect2(Vector2.ZERO, c.size)
+	var art: Texture2D = hud.painting(it.potion_id())
+	if art != null:
+		c.draw_texture_rect(art, r.grow(-3.0), false)
+	else:
+		draw_icon(c, r.grow(-9.0), it.potion_id())
+
+
 ## The potion on the action bar: its picture, how many are left and its cooldown.
 func draw_potion(b: Button) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
 	var pid: String = it.potion_id()
 	var n: int = it.count(pid)
-	draw_icon(b, r.grow(-9.0), pid)
+	draw_potion_icon(b)
 	var f := ThemeDB.fallback_font
 	if n <= 0:
 		b.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.55))
