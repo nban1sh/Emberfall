@@ -187,7 +187,7 @@ func _fire(when: String, t) -> void:
 	if _busy and when != "kill":
 		return
 	var was := _busy
-	for e in active():
+	for e in active() + main.tempering.procs():
 		var pr: Dictionary = e.get("proc", {})
 		var id := str(e["id"])
 		if str(pr.get("on", "")) != when or float(cds.get(id, 0.0)) > 0.0:
@@ -246,17 +246,26 @@ func _do(e: Dictionary, pr: Dictionary, t) -> void:
 
 
 # ---------------- the glow ----------------
-## A soft light along the edges of an enchanted weapon, in the enchantment's colour.
+## Light on the weapons and shield: along the edges in the enchantment's colour, and from within in
+## the ember's colour where the piece has been tempered (tempering.gd glow_of).
 func dress_weapon(model: Dictionary) -> void:
-	var e := on_item(str(main.items.equip.get("mainhand", "")))
 	var root: Node3D = model["root"]
-	if e.is_empty() or not root.has_meta("weapon_node"):
-		return
-	var w: Node = root.get_meta("weapon_node")
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://assets/shaders/enchant_glow.gdshader")
-	m.set_shader_parameter("glow", Color(str(e["color"])))
-	m.render_priority = 1   # after the weapon itself: some packs' metal is drawn with the see-through things
-	for mi in [w] + w.find_children("*", "MeshInstance3D", true, false):
-		if mi is MeshInstance3D:
-			mi.material_overlay = m
+	for held in ["weapon_node", "off_weapon_node", "shield_node"]:
+		if not root.has_meta(held):
+			continue
+		var id := str(main.items.equip.get("mainhand" if held == "weapon_node" else "offhand", ""))
+		var e := on_item(id)
+		var heat: Array = main.tempering.glow_of(id)
+		if e.is_empty() and heat.is_empty():
+			continue
+		var w: Node = root.get_meta(held)
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://assets/shaders/enchant_glow.gdshader")
+		m.set_shader_parameter("glow", Color.BLACK if e.is_empty() else Color(str(e["color"])))
+		if not heat.is_empty():
+			m.set_shader_parameter("ember", heat[0])
+			m.set_shader_parameter("heat", heat[1])
+		m.render_priority = 1   # after the weapon itself: some packs' metal is drawn with the see-through things
+		for mi in [w] + w.find_children("*", "MeshInstance3D", true, false):
+			if mi is MeshInstance3D:
+				mi.material_overlay = m
