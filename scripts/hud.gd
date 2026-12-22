@@ -2,6 +2,7 @@ extends CanvasLayer
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
 const JournalUI = preload("res://scripts/journal_ui.gd")
+const UiSkin = preload("res://scripts/ui_skin.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -98,6 +99,7 @@ func setup(main_ref, world, game_data: Dictionary) -> void:
 	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.theme = _make_theme()
+	ui_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # painted frames and icons are shown small
 	add_child(ui_root)
 	_build_title()
 	_build_game()
@@ -116,11 +118,17 @@ func _sb(bg: Color, border: Color, radius: int = 8, bw: int = 1, margin: float =
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
-	th.set_stylebox("panel", "PanelContainer", _sb(Color(0.08, 0.06, 0.04, 0.88), LINE))
-	th.set_stylebox("normal", "Button", _sb(Color("#2b2116"), LINE, 6, 1, 8.0))
-	th.set_stylebox("hover", "Button", _sb(Color("#3a2c1c"), GOLD, 6, 1, 8.0))
-	th.set_stylebox("pressed", "Button", _sb(Color("#4a381f"), GOLD, 6, 1, 8.0))
-	th.set_stylebox("disabled", "Button", _sb(Color(0.12, 0.09, 0.06, 0.6), Color(0.3, 0.24, 0.15), 6, 1, 8.0))
+	th.set_stylebox("panel", "PanelContainer", UiSkin.new("tip"))
+	th.set_stylebox("normal", "Button", UiSkin.new("button"))
+	th.set_stylebox("hover", "Button", UiSkin.new("button_hover"))
+	th.set_stylebox("pressed", "Button", UiSkin.new("button_pressed"))
+	th.set_stylebox("disabled", "Button", UiSkin.new("button_pressed", Color(1, 1, 1, 0.55)))
+	th.set_stylebox("panel", "TooltipPanel", UiSkin.new("tip"))
+	th.set_color("font_color", "TooltipLabel", INK)
+	th.set_stylebox("scroll", "VScrollBar", _sb(Color(0, 0, 0, 0.35), LINE, 4, 0, 4.0))
+	th.set_stylebox("grabber", "VScrollBar", _sb(Color("#7d5a2c"), LINE, 4, 1, 0.0))
+	th.set_stylebox("grabber_highlight", "VScrollBar", _sb(Color("#a87a3c"), GOLD, 4, 1, 0.0))
+	th.set_stylebox("grabber_pressed", "VScrollBar", _sb(Color("#c08c48"), GOLD, 4, 1, 0.0))
 	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	th.set_stylebox("normal", "LineEdit", _sb(Color("#120d08"), LINE, 6, 1, 8.0))
 	th.set_stylebox("focus", "LineEdit", _sb(Color("#120d08"), GOLD, 6, 1, 8.0))
@@ -158,6 +166,57 @@ func _button(text: String, cb: Callable) -> Button:
 	return b
 
 
+## Shows a button as the chosen one, or the one to press.
+func mark(b: Button) -> void:
+	b.add_theme_stylebox_override("normal", UiSkin.new("button_hover"))
+
+
+## A round metal button: "close", "left" or "right".
+func round_button(nm: String, cb: Callable) -> Button:
+	var b := _button("", cb)
+	b.custom_minimum_size = Vector2(38, 38)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.icon = UiSkin.picture(nm)
+	b.expand_icon = true
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.add_theme_color_override("icon_hover_color", Color(1.35, 1.3, 1.2))
+	b.add_theme_color_override("icon_pressed_color", Color(0.7, 0.7, 0.7))
+	return b
+
+
+## A choice with an arrow on each side; "cycle" takes 1 for the next one and -1 for the one before.
+func _chooser(into: Container, cycle: Callable) -> Button:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	into.add_child(row)
+	row.add_child(round_button("left", cycle.bind(-1)))
+	var b := _button("", cycle.bind(1))
+	b.custom_minimum_size = Vector2(130, 36)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b)
+	row.add_child(round_button("right", cycle.bind(1)))
+	return b
+
+
+## The top of a window: its title on a plate in the middle, the X on the right. Gives back the title.
+func window_head(v: Container, title: String, on_close: Callable) -> Label:
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var left := Control.new()   # as wide as the X, so the plate sits in the middle
+	left.custom_minimum_size = Vector2(38, 0)
+	top.add_child(left)
+	var t := _label(title, 21, GOLD, true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	t.add_theme_stylebox_override("normal", UiSkin.new("plate"))
+	top.add_child(t)
+	var x := round_button("close", on_close)
+	x.tooltip_text = "Close"
+	top.add_child(x)
+	return t
+
+
 func _place(c: Control, al: float, at: float, ar: float, ab: float, x0: float, y0: float, x1: float, y1: float) -> void:
 	c.anchor_left = al
 	c.anchor_top = at
@@ -191,12 +250,14 @@ func _make_map_texture() -> void:
 # ---------------- title screen ----------------
 func _build_title() -> void:
 	title_box = PanelContainer.new()
+	title_box.add_theme_stylebox_override("panel", UiSkin.new("window"))
 	# Tall enough for the appearance buttons and Enter without scrolling on a 1080-high screen.
-	_place(title_box, 0, 0.5, 0, 0.5, 24, -420, 624, 420)
+	_place(title_box, 0, 0.5, 0, 0.5, 24, -470, 644, 450)
 	ui_root.add_child(title_box)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	title_box.add_child(scroll)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -224,8 +285,7 @@ func _build_title() -> void:
 			b.custom_minimum_size = Vector2(128, 46)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if playable:
-				b.add_theme_stylebox_override("normal", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
-				b.add_theme_stylebox_override("hover", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+				mark(b)
 			row.add_child(b)
 	v.add_child(_label("Class", 13, DIM))
 	class_row = HBoxContainer.new()
@@ -271,17 +331,14 @@ func _build_title() -> void:
 	var eyes: Array = game.get("eye_colors", ["#526f9d"])
 	sel_eyes = str(eyes[0])
 	_render_eye_swatches()
-	var appearance_row := HBoxContainer.new()
-	appearance_row.add_theme_constant_override("separation", 6)
-	v.add_child(appearance_row)
-	gender_btn = _button("", _cycle_gender)
-	face_btn = _button("", _cycle_face)
-	hair_style_btn = _button("", _cycle_hair_style)
-	beard_btn = _button("", _cycle_beard)
-	for button in [gender_btn, face_btn, hair_style_btn, beard_btn]:
-		button.custom_minimum_size = Vector2(130, 36)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		appearance_row.add_child(button)
+	var looks := GridContainer.new()
+	looks.columns = 2
+	looks.add_theme_constant_override("h_separation", 18)
+	v.add_child(looks)
+	gender_btn = _chooser(looks, _cycle_gender)
+	face_btn = _chooser(looks, _cycle_face)
+	hair_style_btn = _chooser(looks, _cycle_hair_style)
+	beard_btn = _chooser(looks, _cycle_beard)
 	_refresh_appearance()
 	var go := HBoxContainer.new()
 	go.add_theme_constant_override("separation", 10)
@@ -289,9 +346,7 @@ func _build_title() -> void:
 	var start := _button("Enter Thornwatch Woods", _on_start)
 	start.add_theme_font_override("font", serif)
 	start.add_theme_font_size_override("font_size", 18)
-	start.add_theme_stylebox_override("normal", _sb(Color("#24427e"), Color("#c9a34a"), 6, 1, 12.0))
-	start.add_theme_stylebox_override("hover", _sb(Color("#2f529a"), Color("#e6c46a"), 6, 1, 12.0))
-	start.add_theme_stylebox_override("pressed", _sb(Color("#1b2f5c"), Color("#c9a34a"), 6, 1, 12.0))
+	mark(start)
 	go.add_child(start)
 	cont_btn = _button("Continue", func(): main.continue_game())
 	cont_btn.add_theme_font_override("font", serif)
@@ -313,8 +368,7 @@ func set_title_class(id: String) -> void:
 		b.custom_minimum_size = Vector2(108, 36)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if str(cid) == sel_class:
-			b.add_theme_stylebox_override("normal", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
-			b.add_theme_stylebox_override("hover", _sb(Color("#3a2b14"), GOLD, 6, 2, 6.0))
+			mark(b)
 		b.pressed.connect(_pick_class.bind(str(cid)))
 		class_row.add_child(b)
 	var cur: Dictionary = cb.class_data(sel_class)
@@ -393,28 +447,28 @@ func _preview_character() -> void:
 	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
 
 
-func _cycle_gender() -> void:
+func _cycle_gender(_by: int) -> void:
 	sel_female = not sel_female
 	_refresh_appearance()
 	_preview_character()
 
 
-func _cycle_face() -> void:
-	sel_face = (sel_face + 1) % FACE_STYLE_NAMES.size()
+func _cycle_face(by: int) -> void:
+	sel_face = posmod(sel_face + by, FACE_STYLE_NAMES.size())
 	_refresh_appearance()
 	_preview_character()
 
 
-func _cycle_hair_style() -> void:
-	sel_hair_style = (sel_hair_style + 1) % HAIR_STYLE_NAMES.size()
+func _cycle_hair_style(by: int) -> void:
+	sel_hair_style = posmod(sel_hair_style + by, HAIR_STYLE_NAMES.size())
 	_refresh_appearance()
 	_preview_character()
 
 
-func _cycle_beard() -> void:
+func _cycle_beard(by: int) -> void:
 	if sel_female:
 		return
-	sel_beard = (sel_beard + 1) % 3
+	sel_beard = posmod(sel_beard + by, 3)
 	_refresh_appearance()
 	_preview_character()
 
@@ -448,7 +502,6 @@ func _build_game() -> void:
 	game_box = Control.new()
 	game_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	game_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	game_box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # painted icons are shown small
 	ui_root.add_child(game_box)
 
 	var pf := PanelContainer.new()
@@ -599,6 +652,7 @@ func _build_game() -> void:
 	death_tint.visible = false
 	game_box.add_child(death_tint)
 	death_box = PanelContainer.new()
+	death_box.add_theme_stylebox_override("panel", UiSkin.new("window"))
 	_place(death_box, 0.5, 0.35, 0.5, 0.35, -170, -70, 170, 70)
 	death_box.visible = false
 	game_box.add_child(death_box)
@@ -669,8 +723,8 @@ func _build_bar() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(56, 56)
 		b.focus_mode = Control.FOCUS_NONE
-		for st in [["normal", LINE], ["hover", GOLD], ["pressed", Color.WHITE]]:
-			b.add_theme_stylebox_override(st[0], _sb(Color(0, 0, 0, 0.5), st[1], 6, 2, 0.0))
+		for st in [["normal", Color.WHITE], ["hover", Color(1.5, 1.4, 1.2)], ["pressed", Color(0.7, 0.7, 0.7)]]:
+			b.add_theme_stylebox_override(st[0], UiSkin.new("slot", st[1]))
 		b.set_meta("k", main.bar.KEY_NAMES[i])
 		b.pressed.connect(main.bar.use.bind(i))
 		b.draw.connect(_draw_slot.bind(b))
@@ -1031,16 +1085,14 @@ func any_panel_open() -> bool:
 func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
 	var p := PanelContainer.new()
 	_place(p, 0.5, 0.5, 0.5, 0.5, -w / 2.0, -h / 2.0, w / 2.0, h / 2.0)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH   # when there is more in it than fits
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	p.visible = false
+	p.add_theme_stylebox_override("panel", UiSkin.new("window"))
 	game_box.add_child(p)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	var top := HBoxContainer.new()
-	v.add_child(top)
-	var t := _label(title, 21, GOLD, true)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	top.add_child(_button("Close", func(): close_panel(key)))
+	window_head(v, title, func(): close_panel(key))
 	panels[key] = p
 	return v
 
@@ -1089,7 +1141,7 @@ func refresh_menu() -> void:
 
 
 func _build_help() -> void:
-	var v := _panel("help", "Getting around", 640, 660)
+	var v := _panel("help", "Getting around", 700, 820)
 	var txt := RichTextLabel.new()
 	txt.bbcode_enabled = true
 	txt.fit_content = true
@@ -1112,7 +1164,12 @@ func _build_help() -> void:
 		"[b]F11[/b] toggles fullscreen.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
 		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]"
-	v.add_child(txt)
+	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(txt)
+	v.add_child(scroll)
 	del_btn = _button("Delete character", _on_delete)
 	v.add_child(del_btn)
 
@@ -1359,6 +1416,7 @@ func setup_quests(q) -> void:
 	dlg_box = _panel("dialog", "", 440, 470)
 	var dp: Control = panels["dialog"]
 	_place(dp, 0, 0.5, 0, 0.5, 20, -250, 460, 220)
+	dp.grow_horizontal = Control.GROW_DIRECTION_END
 	tracker = VBoxContainer.new()
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.add_theme_constant_override("separation", 1)
@@ -1442,12 +1500,7 @@ func check_dialog_range() -> void:
 
 func _dialog_head(title: String) -> void:
 	_clear(dlg_box)
-	var top := HBoxContainer.new()
-	dlg_box.add_child(top)
-	var t := _label(title, 20, GOLD, true)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	top.add_child(_button("Close", func(): close_dialog()))
+	window_head(dlg_box, title, close_dialog)
 
 
 var dlg_opts: Array = []
