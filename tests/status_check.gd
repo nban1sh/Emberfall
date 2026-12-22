@@ -60,7 +60,7 @@ func _run() -> void:
 	var bare := defs.keys().filter(func(k): return hud.painting(defs[k]["icon"][1], defs[k]["icon"][0]) == null)
 	_ok(bare.is_empty(), "every effect has a painted icon, missing " + str(bare))
 
-	var m = cb.mobs.filter(func(x): return cb.alive(x))[0]
+	var m = cb.mobs.filter(func(x): return cb.alive(x) and x.elite.is_empty())[0]
 	m.max_hp = 100000.0
 	m.hp = m.max_hp
 	P.target = m

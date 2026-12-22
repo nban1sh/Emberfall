@@ -181,7 +181,7 @@ func spawn_all() -> void:
 	var spawns: Dictionary = ed.get("spawns", {})
 	for t in spawns:
 		for pt in spawns[t]:
-			spawn_mob(str(t), pt)
+			main.elites.roll(spawn_mob(str(t), pt))
 	# the Barrow of the Stones: local crypt tiles to world tiles
 	if wd.has_crypt():
 		var cs: Dictionary = wd.cr.get("spawns", {})
@@ -193,7 +193,7 @@ func spawn_all() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				spawn_mob(str(t), q)
+				main.elites.roll(spawn_mob(str(t), q))
 
 
 func spawn_mob(type: String, pt: Array):
@@ -239,9 +239,8 @@ func spawn_mob(type: String, pt: Array):
 		look["variant"] = rng.randi() % 7
 		e.m = models.make_beast(look)
 	var root: Node3D = e.m["root"]
-	var col := Color("#f2d84a") if e.neutral else Color("#ff6a5a")
-	var tag_txt := "" if d.get("object", false) else " Boss" if bool(d.get("boss", false)) else (" Rare" if e.rare else "")
-	e.label = main._tag(e.name + "\nLevel " + str(lv) + tag_txt, float(d.get("label_y", 1.55)), col, 36)
+	var tag_txt: String = "" if d.get("object", false) else (" " + main.elites.rank_text(e)).rstrip(" ")
+	e.label = main._tag(e.name + "\nLevel " + str(lv) + tag_txt, float(d.get("label_y", 1.55)), main.elites.name_color(e), 36)
 	root.add_child(e.label)
 	e.label.set_meta("full", e.label.text)
 	main._add_ent(e)
@@ -269,6 +268,7 @@ func _respawn(m) -> void:
 		return
 	var nm = spawn_mob(str(m.spawn[0]), m.spawn[1])
 	nm.ex["again"] = true
+	main.elites.roll(nm)
 	# A monster that appears where the player can see it grows in out of a puff of dust.
 	if nm != null and _near_player(nm):
 		var nr: Node3D = nm.m["root"]
@@ -657,6 +657,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		amt *= tal.out_mult(t)
 	elif t == P:
 		amt *= tal.in_mult(not _ticking, src)
+	if src.kind == "mob":
+		amt *= main.elites.rally(src)
 	if tal.mod("venom_numb") > 0.0:
 		amt *= 1.0 - tal.mod("venom_numb") * venom_on(src)
 	var absorbed := 0.0
@@ -681,7 +683,13 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		tal.on_hurt()
 		if not _ticking:
 			_riposte(src)
+			if a > 0 and tal.mod("thorns") > 0.0 and alive(src) and src.kind == "mob":
+				_ticking = true   # like a bleed, so it sets nothing else off
+				deal(P, src, a * tal.mod("thorns"))
+				_ticking = false
 	elif src == P and a > 0:
+		if tal.mod("leech") > 0.0 and alive(P):
+			P.hp = minf(P.max_hp, P.hp + a * tal.mod("leech"))   # a trickle, so no number floats up
 		for b in P.buffs:
 			if b.has("leech"):
 				heal(P, maxf(1.0, a * float(b["leech"])))
@@ -722,6 +730,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if t.hp <= 0:
 		kill(t)
 	main.enchants.on_deal(src, t, a, crit, _ticking)
+	if not _ticking:
+		main.elites.on_deal(src, t, a)
 	last_crit = crit   # last, because an enchantment may have dealt a blow of its own above
 	return a
 
@@ -786,6 +796,7 @@ func kill(t) -> void:
 		P.auto = null
 	if t.label != null:
 		t.label.visible = false
+	main.elites.on_kill(t)
 	t.respawn_at = now + (rf("rare_respawn", 120) if t.rare else rng.randf_range(rf("respawn_min", 30), rf("respawn_max", 45)))
 	var td: Dictionary = ed["types"].get(t.mob_type, {})
 	if t.ex.get("add", false):
@@ -798,7 +809,7 @@ func kill(t) -> void:
 	var diff: int = t.lv - P.lv
 	var xp := 0
 	if diff > -int(rules.get("grey_level_gap", 4)):
-		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else 1.0) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
+		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else (float(main.elites.data["xp_mult"]) if not t.elite.is_empty() else 1.0)) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
 	xp = 0 if t.ex.get("no_xp", false) else roundi(xp * section_xp(t.x, t.z))
 	if xp > 0 and P.lv < max_level():
 		P.xp += xp
@@ -1382,6 +1393,7 @@ func tick(dt: float) -> void:
 	_tick_buffs(P, dt)
 	main.talents.tick(dt)
 	_tick_zones(dt)
+	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
@@ -1947,9 +1959,9 @@ func _mob_ai(m, dt: float) -> void:
 			m.evading = false
 			m.hp = m.max_hp
 			m.tag = ""
-			if m.label != null:
-				m.label.modulate = Color.WHITE
 			m.neutral = bool(ed["types"][m.mob_type].get("neutral", false))
+			if m.label != null:
+				m.label.modulate = main.elites.name_color(m)
 			m.dmg = float(m.ex.get("base_dmg", m.dmg))
 			if m.ex.get("add", false):
 				# a summoned guard crumbles once its fight is over
@@ -1957,7 +1969,7 @@ func _mob_ai(m, dt: float) -> void:
 				m.respawn_at = now
 				if m.label != null:
 					m.label.visible = false
-			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false)}
+			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false), "tough": m.ex.get("tough", false)}
 		return
 	for e in m.threat.keys():
 		if e.dead:
@@ -1966,7 +1978,7 @@ func _mob_ai(m, dt: float) -> void:
 		if m.tag != "" and now - m.combat_t > 3.0:
 			m.tag = ""
 			if m.label != null:
-				m.label.modulate = Color.WHITE
+				m.label.modulate = main.elites.name_color(m)
 		if not m.neutral and not P.dead:
 			m.scan -= dt
 			if m.scan <= 0.0:
@@ -2022,6 +2034,8 @@ func _mob_ai(m, dt: float) -> void:
 		if m.ex.has("mv_cur"):
 			_move_end(m)
 		return
+	if not m.elite.is_empty():
+		main.elites.tick(m, tgt, dt)
 	var reach: float = 1.4 + m.r + 0.5
 	var d := dist(m, tgt)
 	if _mob_moves(m, tgt, d, reach, dt):

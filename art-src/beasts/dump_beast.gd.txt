@@ -1,0 +1,38 @@
+extends SceneTree
+## Writes an animal's mesh as Godot imported it, for build_boar.py and build_wolf.py:
+##   godot --headless --script dump_beast.gd -- res://path/model.glb OUT.json   (rename from .txt first)
+func _flat3(a) -> Array:
+	var o := []
+	for p in a:
+		o.append_array([p.x, p.y, p.z])
+	return o
+
+
+func _process(_d) -> bool:
+	var args := OS.get_cmdline_user_args()
+	var s = load(args[0]).instantiate()
+	root.add_child(s)
+	for mi in s.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin == null:
+			continue
+		var sk: Skeleton3D = mi.get_node(mi.skeleton)
+		var a: Array = mi.mesh.surface_get_arrays(0)
+		var uv := []
+		for p in a[Mesh.ARRAY_TEX_UV]:
+			uv.append_array([p.x, p.y])
+		var names := []
+		var rest := {}
+		for i in mi.skin.get_bind_count():
+			var nm := String(mi.skin.get_bind_name(i))
+			if nm == "":
+				nm = sk.get_bone_name(mi.skin.get_bind_bone(i))
+			names.append(nm)
+			var o: Vector3 = mi.skin.get_bind_pose(i).affine_inverse().origin      # the joint, in the mesh's own space
+			rest[nm] = [o.x, o.y, o.z]
+		var f := FileAccess.open(args[1], FileAccess.WRITE)
+		f.store_string(JSON.stringify({"v": _flat3(a[0]), "n": _flat3(a[1]), "uv": uv, "bones": Array(a[10]), "weights": Array(a[11]),
+			"idx": Array(a[12]), "names": names, "rest": rest}))
+		var m = mi.get_active_material(0)
+		print("beast ", mi.name, " verts ", a[0].size(), " per ", a[10].size() / a[0].size(), " tris ", a[12].size() / 3, " surfaces ", mi.mesh.get_surface_count(),
+			" aabb ", mi.mesh.get_aabb(), " xf ", mi.transform, " tex ", m.albedo_texture.get_size(), " cull ", m.cull_mode, " shapes ", mi.mesh.get_blend_shape_count())
+	return true
