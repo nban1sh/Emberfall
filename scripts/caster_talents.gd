@@ -214,7 +214,8 @@ func after_cast(id: String, a: Dictionary, ft) -> void:
 	var cb = tal.main.combat
 	var P = tal.main.P
 	if a.has("rescue"):
-		cb.buff(ft, {"id": id, "dur": float(a["dur"]), "rescue": float(a["rescue"])})
+		cb.buff(ft, {"id": id, "dur": float(a["dur"]), "rescue": float(a["rescue"]),
+			"text": "A killing blow brings them back to %d%% health instead." % roundi(float(a["rescue"]) * 100.0)})
 		cb.fx(ft, Color("#fff0a0"), 2.0)
 	if a.has("heal_all"):
 		for e in _friends(P, float(a["heal_all"])):

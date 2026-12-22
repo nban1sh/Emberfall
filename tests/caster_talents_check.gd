@@ -121,6 +121,26 @@ func _rows() -> void:
 	_be("cleric", 20)
 	_buy("lasting_burn")
 	_ok(main.combat.abil["sear"]["dot"][2] == 15 and is_equal_approx(main.combat.abil["sear"]["dot"][1], 1.3 * 1.25), "Lasting Burn should burn harder, not longer")
+	# what the player reads under the health bars
+	var row = main.hud.tf_status
+	_as("pyre", 30)
+	var m = _tough()
+	t.casters.kindle(m, 3)
+	var s: Array = row.effects(m)
+	_ok(s.size() == 1 and s[0]["name"] == "Kindling" and s[0]["n"] == 3 and not s[0]["good"] and s[0]["tex"] != null, "Kindling should show its stacks")
+	_as("rime", 30)
+	for type in ["gaol_skeleton", "gaoler"]:
+		m = _mob(type, 20)
+		t.casters.chill(m, 2)
+		s = row.effects(m)
+		_ok(s.size() == 1 and s[0]["name"] == "Chill" and s[0]["n"] == 2 and not s[0]["good"], "Chill should show its stacks")
+		t.casters.freeze(m, 3.0)
+		s = row.effects(m)
+		_ok(s.size() == 1 and s[0]["name"] == "Frozen" and not s[0]["good"], "%s: Frozen should show as harmful" % type)
+	_as("vigil", 30)
+	_cast("guardian_light", main.P)
+	s = row.effects(main.P)
+	_ok(s.size() == 1 and s[0]["name"] == "Guardian Light" and s[0]["good"] and s[0]["tex"] != null, "Guardian Light should show")
 	done += 1
 
 

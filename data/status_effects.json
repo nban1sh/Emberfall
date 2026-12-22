@@ -1,0 +1,16 @@
+{
+ "about": "Active effects shown as icons under the player's and the target's health bars (scripts/status_row.gd). Keys are a buff's \"status\", or its \"id\" when it has none. icon: [folder in assets/icons, file]. good: true gives a green edge, false a red one. text: what it does, only needed for something a buff's own keys (dot, slow, dr ...) don't already say. An ability that isn't listed here shows its own icon and name.",
+ "effects": {
+  "stun": {"name": "Stunned", "icon": ["status", "stun"], "good": false},
+  "root": {"name": "Held in place", "icon": ["status", "slow"], "good": false},
+  "frozen": {"name": "Frozen", "icon": ["abilities", "icecomet"], "good": false},
+  "slow": {"name": "Slowed", "icon": ["status", "slow"], "good": false},
+  "bleed": {"name": "Bleeding", "icon": ["status", "bleed"], "good": false},
+  "poison": {"name": "Poisoned", "icon": ["status", "poison"], "good": false},
+  "burn": {"name": "Burning", "icon": ["status", "burn"], "good": false},
+  "strength": {"name": "Strengthened", "icon": ["status", "strength"], "good": true},
+  "enraged": {"name": "Enraged", "icon": ["status", "strength"], "good": true},
+  "thanes_guard": {"name": "Thane's Guard", "icon": ["abilities", "hold_line"], "good": true},
+  "hollow_crown": {"name": "Hollow Crown", "icon": ["abilities", "hollow_crown"], "good": true}
+ }
+}

@@ -508,7 +508,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 12",
      "options": [
-      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
