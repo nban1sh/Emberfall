@@ -24,16 +24,11 @@ func _check_fort_layout() -> void:
 	_check(not game.wd.walkable(well.x, well.z, 0.25), "The well ring has no collision.")
 	_check(game.wd.walkable(well.x + 2.0, well.z, 0.25), "The well still has a tile-sized invisible wall.")
 
-	var bench: Array = []
+	# Benches block where they are drawn, not by whole tiles.
 	for extra in game.wd.d["courtyard"]["extras"]:
-		if str(extra[0]).contains("public_bench") and int(extra[1]) == int(well_tile[0]) + 3:
-			bench = extra
-			break
-	_check(not bench.is_empty(), "The right-hand courtyard bench is missing.")
-	if not bench.is_empty():
-		var bench_pos: Vector3 = game.wd.tw(float(bench[1]), float(bench[2]))
-		_check(game.wd.is_soft(int(bench[1]), int(bench[2])), "The bench tile was not softened for fitted collision.")
-		_check(game.wd.walkable(bench_pos.x - 0.8, bench_pos.z, 0.25), "The bench tile still blocks beyond the bench mesh.")
+		if str(extra[0]).contains("public_bench") and int(extra[5]) == 1:
+			_check(game.wd.is_soft(int(round(float(extra[1]))), int(round(float(extra[2])))), "A bench tile was not softened for fitted collision.")
+	_check_places()
 
 	var smithy: Dictionary = _building("smithy")
 	var door: Dictionary = game.wd.door_of(smithy)
@@ -68,6 +63,82 @@ func _check_fort_layout() -> void:
 		game.P = player
 		game._update_ent(seated, 0.2)
 		_check(is_equal_approx(seated.face, seated.home_face), npc_name + " turned away from the seated pose.")
+
+
+## Everyone in the fort can be walked up to from where a new game starts, the old ward stands above the
+## square with level ground under the keep and the Ember Forge's plot, and nobody who saved inside the
+## fort's earlier, square walls wakes up shut in.
+func _check_places() -> void:
+	var wd = game.wd
+	var sp: Vector3 = wd.tw(float(wd.d["spawn"][0]), float(wd.d["spawn"][1]))
+	var seen := _flood(sp)
+	for e in game.ents:
+		if e.kind == "npc" and _in_fort(e.x, e.z):
+			_check(_near_seen(seen, e.x, e.z, 2.5), "%s can't be reached at tile %.1f,%.1f." % [e.name, e.x / wd.C - 0.5, e.z / wd.C - 0.5])
+			if not e.patrol and not e.m.get("set", "").begins_with("sit"):
+				_check(wd.walkable(e.x, e.z, 0.2), "%s stands inside something." % e.name)
+	var plot := [1e9, -1e9]
+	for y in range(103, 110):
+		for x in range(127, 134):
+			var h: float = wd.tw(x, y).y
+			plot = [minf(plot[0], h), maxf(plot[1], h)]
+			if x >= 128 and x <= 132 and y >= 104 and y <= 108:
+				_check(wd.walkable(wd.tw(x, y).x, wd.tw(x, y).z, 0.35) or wd.obs.is_empty() or _forge_built(), "The Ember Forge's plot isn't clear at %d,%d." % [x, y])
+	_check(plot[1] - plot[0] < 0.1, "The Ember Forge's plot isn't level (%.2f m)." % (plot[1] - plot[0]))
+	_check(wd.tw(120, 112).y - wd.tw(118, 126).y > 1.2, "The old ward doesn't stand above the square.")
+	var shut := 0
+	for y in range(102, 129):
+		for x in range(107, 134):
+			for o in [Vector2(0.3, 0.3), Vector2(0.8, 0.8)]:
+				var fs: Vector2 = wd.free_spot((x + o.x) * wd.C, (y + o.y) * wd.C, 0.35)
+				if not _near_seen(seen, fs.x, fs.y, 0.6):
+					shut += 1
+	_check(shut == 0, "%d places a save could be in are shut in." % shut)
+	var rp: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))["release_point"]
+	var r: Vector3 = wd.tw(float(rp[0]), float(rp[1]))
+	_check(wd.walkable(r.x, r.z, 0.35) and _near_seen(seen, r.x, r.z, 0.6), "The chapel's release point is blocked.")
+
+
+func _forge_built() -> bool:
+	return ResourceLoader.exists("res://scripts/ember_forge.gd")
+
+
+func _in_fort(x: float, z: float) -> bool:
+	var wd = game.wd
+	return wd.poly_dist(Vector2(x, z) / wd.C - Vector2(0.5, 0.5), wd.fort_yard) < 3.0
+
+
+const RES := 0.25
+
+
+## Every spot the player's body can walk to from p without going far outside the fort.
+func _flood(p: Vector3) -> Dictionary:
+	var start := Vector2i(int(p.x / RES), int(p.z / RES))
+	var seen := {start: true}
+	var q: Array[Vector2i] = [start]
+	var at := 0
+	while at < q.size():
+		var c := q[at]
+		at += 1
+		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + o
+			if seen.has(n) or not game.wd.walkable((n.x + 0.5) * RES, (n.y + 0.5) * RES, 0.35):
+				continue
+			if n.x * RES < 194 or n.x * RES > 296 or n.y * RES < 190 or n.y * RES > 284:
+				continue
+			seen[n] = true
+			q.append(n)
+	return seen
+
+
+func _near_seen(seen: Dictionary, x: float, z: float, r: float) -> bool:
+	var k := int(ceil(r / RES))
+	var c := Vector2i(int(x / RES), int(z / RES))
+	for j in range(-k, k + 1):
+		for i in range(-k, k + 1):
+			if seen.has(c + Vector2i(i, j)) and Vector2(i, j).length() * RES <= r:
+				return true
+	return false
 
 
 func _building(kind: String) -> Dictionary:

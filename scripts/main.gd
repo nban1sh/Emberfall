@@ -239,7 +239,9 @@ func _ready() -> void:
 	world_root.add_child(sanctuary)
 	sanctuary.build(wd, wb, sanctuary)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, wb.flames + wb.mills + wb.glows + wb.flags)
+	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags
+	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
+	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
 	_index_canopies()
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
@@ -1021,6 +1023,8 @@ func _animate_props(dt: float) -> void:
 		var fp: Vector3 = f.position
 		var s := 0.85 + 0.3 * _flame(fp, fk * 1.5, gust)
 		f.scale = Vector3(1.0 + (s - 1.0) * 0.3, s, 1.0 + (s - 1.0) * 0.3)
+	if P != null:
+		wb.fort.tick(P.x, P.z)
 	_torch_shadows(dt)
 	for w in wb.mills:
 		var wheel: Node3D = w
