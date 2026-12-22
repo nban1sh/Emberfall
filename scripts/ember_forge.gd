@@ -43,11 +43,14 @@ func build(main_ref) -> void:
 		root.add_child(m)
 		if nm in ["forge", "yard"]:
 			m.material_override = stone
+			if nm == "yard":
+				m.visibility_range_end = SEEN
 			continue
 		var g := ShaderMaterial.new()
 		g.shader = preload("res://assets/shaders/ember_glow.gdshader")
 		m.material_override = g
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visibility_range_end = 45.0
 		moving.append(m)
 		if nm == "coals":
 			_coals = g

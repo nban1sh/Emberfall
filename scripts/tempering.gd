@@ -202,7 +202,7 @@ func apply(d: Dictionary, list: Array) -> void:
 	var own := {}
 	var picks: Array = []
 	for t in list:
-		var c: Dictionary = by_id.get(str(t["pick"]), {})
+		var c: Dictionary = by_id.get(str(t.get("pick", "")), {})
 		if c.is_empty():
 			continue
 		picks.append(c)
@@ -275,7 +275,7 @@ func dropped_by(t, table: Dictionary) -> Array:
 		return []
 	var dr: Dictionary = data["drops"]
 	var big: bool = table.has("set_drop")
-	if main.items.rng.randf() >= float(dr["big" if big else "plain"]):
+	if main.items.rng.randf() >= float(dr["big" if big else ("plain" if t.elite.is_empty() else "elite")]):
 		return []
 	return [[str(ember(sec)["item"]), int(dr["big_count"]) if big else 1]]
 
