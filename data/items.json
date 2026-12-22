@@ -73,6 +73,7 @@
     ],
     "stalker": [
       "rusty_dirks",
+      "rusty_dirks",
       "shadow_jerkin",
       "recruit_trousers",
       "scuffed_boots"
@@ -739,7 +740,7 @@
       }
     },
     "rusty_dirks": {
-      "name": "Pair of Rusty Dirks",
+      "name": "Rusty Dirk",
       "slot": "mainhand",
       "rarity": "common",
       "price": 6,
@@ -947,7 +948,7 @@
       }
     },
     "whisper_blades": {
-      "name": "Whisper Blades",
+      "name": "Whisper Blade",
       "slot": "mainhand",
       "rarity": "uncommon",
       "level": 1,
@@ -1249,7 +1250,7 @@
       }
     },
     "shadowmarrow_knives": {
-      "name": "Shadowmarrow Knives",
+      "name": "Shadowmarrow Knife",
       "slot": "mainhand",
       "rarity": "rare",
       "level": 1,
@@ -5880,7 +5881,7 @@
       }
     },
     "gravewind_knives": {
-      "name": "Gravewind Knives",
+      "name": "Gravewind Dagger",
       "slot": "mainhand",
       "rarity": "uncommon",
       "level": 4,
@@ -5909,7 +5910,48 @@
       "stats": {
         "agi": 6,
         "sta": 7
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ],
+      "pair": true
+    },
+    "gravewind_sword": {
+      "name": "Gravewind Leafblade",
+      "slot": "mainhand",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravewind",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 120,
+      "icon": [
+        "sword",
+        "#6e6a50"
+      ],
+      "look": {
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_4",
+        "weapon_length": 0.85,
+        "weapon_texture": "weapons/medieval/tex_green.png"
+      },
+      "dmg": [
+        19,
+        28
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "specs": [
+        "gladiator"
+      ],
+      "pair": true
     },
     "cairnlight_cowl": {
       "name": "Cairnlight Cowl",
@@ -6964,7 +7006,7 @@
       }
     },
     "gaolbreaker_knives": {
-      "name": "Gaolbreaker Knives",
+      "name": "Gaolbreaker Dagger",
       "slot": "mainhand",
       "rarity": "rare",
       "level": 11,
@@ -6994,7 +7036,47 @@
       "stats": {
         "agi": 14,
         "sta": 10
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ],
+      "pair": true
+    },
+    "gaolbreaker_sword": {
+      "name": "Gaolbreaker Scimitar",
+      "slot": "mainhand",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Gaolbreaker",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 320,
+      "icon": [
+        "sword",
+        "#5a5048"
+      ],
+      "look": {
+        "weapon_model": "weapons/stylized-armory/SFCL_Scimitar_001.fbx",
+        "weapon_length": 0.88
+      },
+      "dmg": [
+        24,
+        36
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "specs": [
+        "gladiator"
+      ],
+      "pair": true
     },
     "penitent_cowl": {
       "name": "Penitent Cowl",
@@ -8322,7 +8404,7 @@
       }
     },
     "chitinhide_knives": {
-      "name": "Chitinhide Knives",
+      "name": "Chitinhide Dagger",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 19,
@@ -8350,7 +8432,47 @@
       "stats": {
         "agi": 23,
         "sta": 15
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ],
+      "pair": true
+    },
+    "chitinhide_sword": {
+      "name": "Chitinhide Sabre",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Chitinhide",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 800,
+      "icon": [
+        "sword",
+        "#4a5a48"
+      ],
+      "look": {
+        "weapon_model": "weapons/rpg-free/PP_Theme_11_Sword_One-Handed_003.fbx",
+        "weapon_length": 0.9
+      },
+      "dmg": [
+        31,
+        47
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "specs": [
+        "gladiator"
+      ],
+      "pair": true
     },
     "deepglow_cowl": {
       "name": "Deepglow Cowl",
@@ -9676,7 +9798,7 @@
       }
     },
     "ashstalker_knives": {
-      "name": "Ashstalker Knives",
+      "name": "Ashstalker Dagger",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
@@ -9704,7 +9826,47 @@
       "stats": {
         "agi": 35,
         "sta": 21
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ],
+      "pair": true
+    },
+    "ashstalker_sword": {
+      "name": "Ashstalker Crossblade",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Ashstalker",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "sword",
+        "#5a4440"
+      ],
+      "look": {
+        "weapon_model": "weapons/halfpucked/sword_08_black.fbx",
+        "weapon_length": 0.92
+      },
+      "dmg": [
+        41,
+        61
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "specs": [
+        "gladiator"
+      ],
+      "pair": true
     },
     "cinderweave_cowl": {
       "name": "Cinderweave Cowl",
@@ -15013,5 +15175,5 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json)."
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers for an Assassin, swords for a Gladiator."
 }

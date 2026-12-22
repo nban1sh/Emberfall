@@ -1483,6 +1483,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		hand.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(rd[0]), deg_to_rad(rd[1]), deg_to_rad(rd[2]))), Vector3(off[0], off[1], off[2]))
 		var gs: float = _xf_to(skel, holder).basis.get_scale().x * s
 		hand.scale = Vector3.ONE / maxf(gs, 0.0001)
+	if str(o.get("off_weapon", "")) != "" and not bool(mx.get("own_weapon", false)):
+		_off_hand_weapon(skel, o, maxf(gsc, 0.0001))
 	# The shield on the left forearm, when the look carries one and the model has no shield of its own.
 	var fb := _forearm_bone(skel, false)
 	if fb != -1 and proc.has("shield") and not bool(mx.get("own_shield", false)):
@@ -1516,6 +1518,43 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	var head := Node3D.new()
 	root.add_child(head)
 	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset}
+
+
+## A second weapon in the left hand (look "off_weapon" and off_weapon_model, _length, _texture, _axis,
+## _flip, _tint), held the way the right hand holds its own.
+func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
+	var lh := _hand_bone(skel, false)
+	var kind := str(o["off_weapon"])
+	var node := weapon_node(kind, str(o.get("off_weapon_model", "")), float(o.get("off_weapon_length", 0.0)), str(o.get("off_weapon_texture", "")), int(o.get("off_weapon_axis", -1)), bool(o.get("off_weapon_flip", false)))
+	if lh == -1 or node == null:
+		return
+	if str(o.get("off_weapon_tint", "")) != "":
+		for tm in [node] + node.find_children("*", "MeshInstance3D", true, false):
+			if tm is MeshInstance3D:
+				_tint(tm, str(o["off_weapon_tint"]))
+	var wc: Dictionary = cfg.get("weapons", {})
+	var wkd: Dictionary = wc.get("kinds", {}).get(kind, {})
+	var gf = _grip_frame(skel, lh, wkd, wc, gk)
+	if gf == null:   # a rig without fingers has nothing to hold it with
+		node.free()
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = skel.get_bone_name(lh)
+	skel.add_child(att)
+	var holder := Node3D.new()
+	att.add_child(holder)
+	holder.add_child(node)
+	var grip: Transform3D = gf
+	holder.transform = grip
+	var aim = null
+	if wc.has("fist_thumb_over_m"):
+		aim = grip.origin + grip.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + grip.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
+	var ttm: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
+	var fist = load("res://scripts/fist_modifier.gd").new()
+	if fist.setup(skel, lh, wc.get("fist_curl_deg", [70, 85, 60]), float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, grip, float(wc.get("fist_tip_gap_m", 0.0)) / gk, Vector2(float(ttm[0]), float(ttm[1])) / gk):
+		skel.add_child(fist)
+	else:
+		fist.free()
 
 
 ## A real weapon model for a weapon kind (sword, bow, staff ...), sized to its length in metres

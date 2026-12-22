@@ -69,7 +69,7 @@ func refresh() -> void:
 	respec_btn.visible = not t.is_empty()
 	if t.is_empty():
 		head.text = ""
-		body.add_child(hud._wrap("The %s has no talents yet. The Warrior's tree comes first." % tal.main.combat.class_name_text(), 17))
+		body.add_child(hud._wrap("The %s has no talents yet." % tal.main.combat.class_name_text(), 17))
 		return
 	var cost: int = tal.respec_cost()
 	respec_btn.text = "Reset talents (%s)" % ("free" if cost == 0 else tal.main.items.money_text(cost))
@@ -184,7 +184,7 @@ func _spec_box(c: Control, id: String, sd: Dictionary, at: Vector2, need_lv: int
 		else:
 			top.add_child(hud._label("Level %d" % need_lv, 13, Color("#c98a4a")))
 	elif mine and not tal.gear_ok():
-		top.add_child(hud._label("Equip a " + tal.needs_text(str(sd["needs"])), 13, Color("#ff6a5a")))
+		top.add_child(hud._label("Needs a " + tal.needs_text(str(sd["needs"])), 13, Color("#ff6a5a")))
 	var names: Array = []
 	var ab: Dictionary = tal.tree()["abilities"]
 	for aid in sd["add"] + sd.get("replace", {}).values():
@@ -260,7 +260,7 @@ func _powers(t: Dictionary) -> void:
 func update_meter() -> void:
 	var now := ""
 	if tal.gear_ok():
-		now = "%d/%d/%d" % [tal.resolve, int(tal.mod("max_resolve")), roundi(tal.blood_bonus() * 100.0)]
+		now = "%d/%d/%d/%d/%d" % [tal.resolve, int(tal.mod("max_resolve")), roundi(tal.blood_bonus() * 100.0), tal.momentum(), tal.main.combat.venom_on(tal.main.P.target)]
 	if now != _meter_seen:
 		_meter_seen = now
 		meter.queue_redraw()
@@ -270,7 +270,6 @@ func _draw_meter() -> void:
 	if not tal.gear_ok():
 		return
 	var col := Color(str(tal.spec_data()["color"]))
-	var f := ThemeDB.fallback_font
 	var w := meter.size.x
 	var mx := int(tal.mod("max_resolve"))
 	if mx > 0:
@@ -284,13 +283,23 @@ func _draw_meter() -> void:
 				meter.draw_rect(r.grow(-1.0), col)
 			meter.draw_rect(r, hud.LINE, false, 1.0)
 	elif tal.mod("blood_price") > 0.0:
-		var k: float = tal.blood_bonus() / tal.mod("blood_price")
-		var r2 := Rect2(65, 2, w - 130, 15)
-		meter.draw_rect(r2, Color(0, 0, 0, 0.6))
-		meter.draw_rect(Rect2(r2.position, Vector2(r2.size.x * k, r2.size.y)), col)
-		meter.draw_rect(r2, hud.LINE, false, 1.0)
-		var txt := "Blood Price +%d%%" % roundi(tal.blood_bonus() * 100.0)
-		var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		var at := Vector2((w - tw) / 2.0, 14)
-		meter.draw_string_outline(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.9))
-		meter.draw_string(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		_meter_bar(tal.blood_bonus() / tal.mod("blood_price"), "Blood Price +%d%%" % roundi(tal.blood_bonus() * 100.0), col)
+	elif tal.mod("max_momentum") > 0.0:
+		_meter_bar(tal.momentum() / tal.mod("max_momentum"), "Momentum %d" % tal.momentum(), col)
+	elif tal.mod("max_venom") > 0.0:
+		var doses: int = tal.main.combat.venom_on(tal.main.P.target)
+		_meter_bar(doses / tal.mod("max_venom"), "Venom on target %d" % doses, col)
+
+
+## A bar filled to k (0 to 1) with txt on it.
+func _meter_bar(k: float, txt: String, col: Color) -> void:
+	var f := ThemeDB.fallback_font
+	var w := meter.size.x
+	var r2 := Rect2(65, 2, w - 130, 15)
+	meter.draw_rect(r2, Color(0, 0, 0, 0.6))
+	meter.draw_rect(Rect2(r2.position, Vector2(r2.size.x * k, r2.size.y)), col)
+	meter.draw_rect(r2, hud.LINE, false, 1.0)
+	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var at := Vector2((w - tw) / 2.0, 14)
+	meter.draw_string_outline(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.9))
+	meter.draw_string(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)

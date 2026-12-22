@@ -259,6 +259,8 @@ func tip_bb(id: String, mode: String = "") -> String:
 		if bool(d.get("two_hand", false)):
 			sl = "Two-Hand"
 		var kind := str(KIND_NAMES.get(str(d.get("wkind", "")), ""))
+		if it.can_off_hand(id):
+			sl = "One-Hand"
 		if kind == "" and slot == "offhand" and d.has("armor"):
 			kind = "Shield"
 		L.append(_c(T_WHITE, sl + ("        " + kind if kind != "" else "")))
@@ -359,6 +361,11 @@ func _fill_character() -> void:
 	var pairs := [["Health", "%d" % int(P.max_hp)], ["Armor", "%d" % int(P.armor)], ["Power", "%d" % int(P.power)],
 			["Weapon damage", "%d - %d" % [int(P.wdmg * sp.x), int(round(P.wdmg * sp.y))]],
 			["Attack speed", "%.1f s" % P.swing_time], ["Damage per second", "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1))]]
+	if P.has_meta("off"):
+		var off: Dictionary = P.get_meta("off")
+		var os: Vector2 = off["spread"]
+		pairs[-1][1] = "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1) + float(off["dmg"]) / maxf(float(off["time"]), 0.1))
+		pairs.insert(4, ["Off-hand damage", "%d - %d" % [int(float(off["dmg"]) * os.x), int(round(float(off["dmg"]) * os.y))]])
 	for k in STATS:
 		pairs.append([str(k[1]), "%d" % int(it.gear_stat(str(k[0])))])
 	pairs.append(["Money", it.money_text(it.money)])
@@ -394,7 +401,7 @@ func _fill_vendor(npc) -> void:
 	gl.custom_minimum_size = Vector2(340, 0)
 	vend_box.add_child(gl)
 	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
-	var goods: Array = v.get("goods", [])
+	var goods: Array = it.for_class(v.get("goods", []))
 	var list: VBoxContainer = vend_box
 	if goods.size() > 10:
 		var tabs := HBoxContainer.new()
