@@ -29,6 +29,8 @@ static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color
 		if not bones.has(need):
 			return false
 	var key := str(sk.get_bone_count()) + "|" + str(sk.get_bone_global_rest(bones["Head"]).origin.snapped(Vector3(0.01, 0.01, 0.01)))
+	if bones.has("RightHandMiddle1"):   # hands can be shortened per kind (art.json hand_scale)
+		key += "|" + str(sk.get_bone_rest(bones["RightHandMiddle1"]).origin.snapped(Vector3(0.01, 0.01, 0.01)))
 	key += "|armor" if armor else ""
 	if not _cache.has(key):
 		var mesh := _fit(sk, bones, armor)
@@ -370,7 +372,7 @@ static func _fit(sk: Skeleton3D, bones: Dictionary, armor: bool = false) -> Arra
 			return null
 	var s: float = (tj["Head"] - tj["Hips"]).length() / maxf((rj["Head"] - rj["Hips"]).length(), 0.001)
 	var maps := {}   # bone -> [ref origin, target origin, turn, unit axis, stretch along it]
-	var _frame := func(n: String, a: String, b: String, stretch: bool) -> void:
+	var _frame := func(n: String, a: String, b: String, stretch: bool, lo: float = 0.6) -> void:
 		if not (rj.has(a) and rj.has(b) and tj.has(a) and tj.has(b)):
 			return
 		var dr: Vector3 = rj[b] - rj[a]
@@ -380,7 +382,7 @@ static func _fit(sk: Skeleton3D, bones: Dictionary, armor: bool = false) -> Arra
 		var q := Quaternion(dr.normalized(), dt.normalized())
 		var k := s
 		if stretch:
-			k = clampf(dt.length() / dr.length(), s * 0.6, s * 1.8)
+			k = clampf(dt.length() / dr.length(), s * lo, s * 1.8)
 		maps[n] = [rj[a], tj[a], q, dr.normalized(), k]
 	for n in rj:
 		if not tj.has(n):
@@ -388,7 +390,8 @@ static func _fit(sk: Skeleton3D, bones: Dictionary, armor: bool = false) -> Arra
 		if _TORSO.has(n):
 			_frame.call(n, "Hips", "Neck", true)
 		elif _FACE.has(n):
-			_frame.call(n, n, _FACE[n] if rj.has(_FACE[n]) else n, false)
+			# hands stretch toward the knuckles, so a rig with short hands gets a short palm
+			_frame.call(n, n, _FACE[n] if rj.has(_FACE[n]) else n, n.ends_with("Hand"), 0.3)
 		elif _NEXT.has(n):
 			_frame.call(n, n, _NEXT[n], true)
 		else:
@@ -396,7 +399,7 @@ static func _fit(sk: Skeleton3D, bones: Dictionary, armor: bool = false) -> Arra
 			var nx: String = ""
 			if n.right(1).is_valid_int():
 				nx = n.left(n.length() - 1) + str(int(n.right(1)) + 1)
-			_frame.call(n, n, nx, true)
+			_frame.call(n, n, nx, true, 0.3)
 		if not maps.has(n):
 			maps[n] = [rj[n], tj[n], Quaternion.IDENTITY, Vector3.UP, s]
 	var mesh := ArrayMesh.new()

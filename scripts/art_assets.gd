@@ -876,6 +876,7 @@ const BASE_HAND_GRIP := Vector3(0.0, -0.13, 0.99)
 func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 	var ib := -1
 	var pb := -1
+	var rb := -1
 	var mb := -1
 	for c in _all_children(skel, hb):
 		var n := skel.get_bone_name(c).to_lower()
@@ -883,8 +884,12 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 			ib = c
 		if pb == -1 and n.contains("pinky"):
 			pb = c
+		if rb == -1 and n.contains("ring") and skel.get_bone_parent(c) == hb:
+			rb = c
 		if mb == -1 and n.contains("middle"):
 			mb = c
+	if pb == -1:
+		pb = rb   # four-fingered rigs (the Mixamo ghoul) end at the ring finger
 	if ib == -1 or pb == -1 or mb == -1:
 		return Basis.IDENTITY
 	var inv := skel.get_bone_global_rest(hb).affine_inverse()
@@ -912,6 +917,7 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: float):
 	var ib := -1
 	var pb := -1
+	var rb := -1
 	var mb := -1
 	var tb := -1
 	for c in _all_children(skel, hb):
@@ -921,10 +927,14 @@ func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: 
 				ib = c
 			if pb == -1 and n.contains("pinky"):
 				pb = c
+			if rb == -1 and n.contains("ring"):
+				rb = c
 			if mb == -1 and n.contains("middle"):
 				mb = c
 		if tb == -1 and n.contains("thumb") and skel.get_bone_parent(c) != hb:
 			tb = c
+	if pb == -1:
+		pb = rb   # four-fingered rigs end at the ring finger
 	if ib == -1 or pb == -1 or mb == -1 or tb == -1:
 		return null
 	var inv := skel.get_bone_global_rest(hb).affine_inverse()
@@ -1211,6 +1221,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	if skel == null:
 		model.free()
 		return {}
+	if o.has("_hand_scale"):
+		_shorten_hands(skel, float(o["_hand_scale"]))
 	var root := Node3D.new()
 	var holder := Node3D.new()
 	holder.name = "Holder"
@@ -2208,6 +2220,21 @@ func _lerp_keys(kfs: Array, tm: float) -> float:
 
 
 ## A monster from assets/monsters (skeleton, lycan ...) on the shared animations, or {} when none fits.
+## Shortens both hands (palm and fingers) to k of their length, by moving the finger joints' rest
+## toward the wrist. The Mixamo ghoul's hands are claws a third of a metre long, too long to close
+## round a sword handle; the moves only turn the finger bones, so they still play.
+func _shorten_hands(skel: Skeleton3D, k: float) -> void:
+	for right in [true, false]:
+		var hb := _hand_bone(skel, right)
+		if hb == -1:
+			continue
+		for c in _all_children(skel, hb):
+			var r := skel.get_bone_rest(c)
+			r.origin *= k
+			skel.set_bone_rest(c, r)
+			skel.set_bone_pose_position(c, r.origin)
+
+
 func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 	var spec: Dictionary = cfg.get("monsters", {}).get("kinds", {}).get(kind, {})
 	if spec.is_empty():
@@ -2219,6 +2246,8 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 		om["_set"] = str(spec.get("set", "base"))
 		if spec.has("weapon"):
 			om["weapon"] = str(spec["weapon"])
+		if spec.has("hand_scale"):
+			om["_hand_scale"] = float(spec["hand_scale"])
 		var mc := make_character(om, proc)
 		# A monster whose textures sit beside it (art.json "material": albedo, normal, orm).
 		var mt := _monster_material(spec.get("material", {}))

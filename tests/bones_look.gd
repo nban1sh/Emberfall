@@ -67,6 +67,51 @@ func _process(_d: float) -> bool:
 			print("[bones] FAIL ", bad, " not dressed")
 	if f == 100:
 		_shot("close")
+	# Sword hand close-up of the Oathbound Gaoler: the fingers should close round the handle.
+	if f > 100 and f <= 160:
+		var r: Node3D = mobs[1].m["root"]
+		var sks := r.find_children("*", "Skeleton3D", true, false)
+		if not sks.is_empty():
+			var sk: Skeleton3D = sks[0]
+			var hb := sk.find_bone("mixamorig:RightHand")
+			if hb == -1:
+				for b in sk.get_bone_count():
+					if sk.get_bone_name(b).ends_with("RightHand"):
+						hb = b
+			if hb != -1:
+				var hx: Transform3D = sk.global_transform * sk.get_bone_global_pose(hb)
+				var hp: Vector3 = hx.origin
+				var mid := -1
+				for b in sk.get_bone_count():
+					if sk.get_bone_name(b).ends_with("RightHandMiddle1"):
+						mid = b
+				if mid != -1:
+					hp = hp.lerp(sk.global_transform * sk.get_bone_global_pose(mid).origin, 1.3)
+				var dir: Vector3 = (hp - hx.origin).normalized()
+				var side: Vector3 = dir.cross(Vector3.UP).normalized() * (1.0 if f <= 130 else -1.0)
+				cam.fov = 30
+				cam.position = hp + side * 0.45 + Vector3(0, 0.1, 0)
+				cam.look_at(hp, Vector3.UP)
+	if f == 130:
+		_shot("hand")
+	if f == 160:
+		_shot("hand2")
+		var rr: Node3D = mobs[1].m["root"]
+		var mods := []
+		for md in rr.find_children("*", "SkeletonModifier3D", true, false):
+			mods.append(str(md.get_script().resource_path if md.get_script() else md.get_class()))
+		print("[bones] modifiers=", mods)
+		var sk2: Skeleton3D = rr.find_children("*", "Skeleton3D", true, false)[0]
+		var gx := sk2.global_transform
+		for bn in ["RightHand", "RightHandMiddle1", "RightHandMiddle4", "RightHandIndex4", "RightHandThumb4"]:
+			var bi := -1
+			for b in sk2.get_bone_count():
+				if sk2.get_bone_name(b).ends_with(bn): bi = b
+			if bi != -1:
+				print("[bones] ", bn, " ", gx * sk2.get_bone_global_pose(bi).origin)
+		if rr.has_meta("weapon_node"):
+			var wn: Node3D = rr.get_meta("weapon_node")
+			print("[bones] weapon ", wn.global_position, " parent ", (wn.get_parent() as Node3D).global_position)
 		print("[bones] DONE")
 		quit(0)
 		return true

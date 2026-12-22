@@ -25,12 +25,16 @@ func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float, thumb_base
 	var pb := -1
 	var mb := -1
 	var tb := -1
+	var rb := -1
 	for c in skel.get_bone_children(hb):
 		var n := skel.get_bone_name(c).to_lower()
 		if n.contains("index"): ib = c
 		elif n.contains("pinky"): pb = c
 		elif n.contains("middle"): mb = c
 		elif n.contains("thumb"): tb = c
+		elif n.contains("ring") and pb == -1: rb = c
+	if pb == -1:
+		pb = rb   # four-fingered rigs (the Mixamo ghoul) end at the ring finger
 	if ib == -1 or pb == -1 or mb == -1 or tb == -1:
 		return false
 	var hrest := skel.get_bone_global_rest(hb).basis
