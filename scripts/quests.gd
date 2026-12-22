@@ -367,6 +367,7 @@ func tick(dt: float) -> void:
 		t_visit = 0.0
 		_check_visit()
 		hud.check_dialog_range()
+		main.temper_ui.check_range()
 
 
 ## Map circles for every open objective (WoW-style quest areas): where its monsters roam, where
@@ -458,6 +459,7 @@ func _clusters(pts: Array, reach: float) -> Array:
 
 
 func refresh_marks() -> void:
+	main.forge.refresh()
 	for e in main.ents:
 		if e.kind != "npc" or e.mark == null:
 			continue

@@ -1,0 +1,95 @@
+{
+ "about": "Ember tempering, done by Ansgar at the Ember Forge in Fort Aldmere (scripts/tempering.gd). A piece of gear is heated up to three times. Each heat costs money and embers of one crypt section and offers two changes from that section's list, of which the player picks one. A piece takes the same ember at most twice. The risky fourth heat costs one ember of every kind and its changes have a flaw. Every change is part of that one item, unlike enchantments (enchants.json), which belong to the class and move about. group: weapon, armor (shields too) or jewel (necklace and rings). own raises the piece's own numbers: dmg, stats, armor. mods and proc are written as in enchants.json, plus the mod healed (healing received). The same mod on several pieces adds up to its cap; the same proc works once however many pieces carry it. word goes in front of the item's name.",
+ "max_heats": 3,
+ "same_ember": 2,
+ "risky": {
+  "quest": "ember_fourth",
+  "color": "#ffd9a0"
+ },
+ "cost": {
+  "_note": "silver = (base + per_level x the item's level) x the heat's step; embers is how many each heat takes",
+  "base": 40,
+  "per_level": 6,
+  "steps": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "embers": [
+   1,
+   1,
+   2,
+   1
+  ]
+ },
+ "drops": {
+  "_note": "chance that a creature killed in the crypt leaves its section's ember, once the player can use it. big is for bosses and minibosses (they drop set pieces).",
+  "plain": 0.08,
+  "big": 1.0,
+  "big_count": 2
+ },
+ "caps": {
+  "leech": 0.06,
+  "crit": 0.05,
+  "speed": 0.05,
+  "max_hp": 0.04,
+  "armor": 0.03,
+  "low_dr": 0.1,
+  "gaolers_due": 0.03
+ },
+ "embers": [
+  {"n": 1, "item": "barrow_ember", "name": "Barrow", "quest": "ember_barrow", "color": "#8fe8ff", "suffix": "of the Barrow", "what": "drains life"},
+  {"n": 2, "item": "gaol_ember", "name": "Gaol", "quest": "ember_gaol", "color": "#8cffc0", "suffix": "of the Gaol", "what": "chains and slows"},
+  {"n": 3, "item": "deep_ember", "name": "Deep", "quest": "ember_deep", "color": "#e0c48a", "suffix": "of the Deep", "what": "hardens like stone"},
+  {"n": 4, "item": "vault_ember", "name": "Vault", "quest": "ember_vault", "color": "#ff8a3a", "suffix": "of the Vault", "what": "burns"}
+ ],
+ "changes": [
+  {"id": "grave_drink", "name": "Grave Drink", "ember": 1, "group": "weapon", "word": "Gravefed", "icon": ["drops", 350, "red_haze"], "desc": "Your blows heal you for 2% of the damage they do.", "mods": {"leech": 0.02}},
+  {"id": "last_breath", "name": "Last Breath", "ember": 1, "group": "weapon", "word": "Breathtaking", "icon": ["skull", 190, "spirit"], "desc": "Killing an enemy heals you for 5% of your health. Once every 4 seconds.", "proc": {"on": "kill", "cd": 4, "heal_pct": 0.05}},
+  {"id": "cold_edge", "name": "Cold Edge", "ember": 1, "group": "weapon", "word": "Coldforged", "icon": ["sword", 190, "cut"], "desc": "This weapon does 4% more damage and its stats are 4% higher.", "own": {"dmg": 0.04, "stats": 0.04}},
+  {"id": "borrowed_warmth", "name": "Borrowed Warmth", "ember": 1, "group": "armor", "word": "Hungering", "icon": ["heart", 350, "mend"], "desc": "When you are hit, there is a 15% chance to steal back 2% of your health. Once every 8 seconds.", "proc": {"on": "hurt", "chance": 0.15, "cd": 8, "heal_pct": 0.02}},
+  {"id": "deathless", "name": "Deathless", "ember": 1, "group": "armor", "word": "Deathless", "icon": ["ward", 190, "thick_skin"], "desc": "You take 2% less damage while below 35% health.", "mods": {"low_dr": 0.02}},
+  {"id": "marrow", "name": "Marrow", "ember": 1, "group": "armor", "word": "Marrowbound", "icon": ["heart", 0, "renew"], "desc": "The stats on this piece are 5% higher.", "own": {"stats": 0.05}},
+  {"id": "grave_sip", "name": "Grave Sip", "ember": 1, "group": "jewel", "word": "Thirsting", "icon": ["drops", 350, "chalice"], "desc": "Your blows heal you for 1% of the damage they do.", "mods": {"leech": 0.01}},
+  {"id": "second_wind", "name": "Dead Man's Wind", "ember": 1, "group": "jewel", "word": "Restless", "icon": ["dash", 190, "wind"], "desc": "Killing an enemy gives back 5% of your resource. Once every 3 seconds.", "proc": {"on": "kill", "cd": 3, "resource_pct": 0.05}},
+  {"id": "grave_gold", "name": "Grave Gift", "ember": 1, "group": "jewel", "word": "Gravegiven", "icon": ["star", 190, "candle"], "desc": "The stats on this piece are 5% higher.", "own": {"stats": 0.05}},
+  {"id": "dragging_chain", "name": "Dragging Chain", "ember": 2, "group": "weapon", "word": "Dragging", "icon": ["fist", 150, "hamstring"], "desc": "Your hits have a 15% chance to slow the enemy by 30% for 4 seconds. Once every 6 seconds.", "proc": {"on": "hit", "chance": 0.15, "cd": 6, "slow": [0.3, 4]}},
+  {"id": "chain_lash", "name": "Chain Lash", "ember": 2, "group": "weapon", "word": "Chainlashed", "icon": ["bolt", 150, "shackle"], "desc": "Your hits lash out along a ghostly chain and strike every enemy within 4 yards of the target. Once every 8 seconds.", "proc": {"on": "hit", "cd": 8, "damage": [3, 0.2], "radius": 4, "at": "target"}},
+  {"id": "shackle_bite", "name": "Shackle Bite", "ember": 2, "group": "weapon", "word": "Shackling", "icon": ["shield", 150, "binding"], "desc": "Your critical hits hold the enemy in place for 1.5 seconds. Once every 15 seconds.", "proc": {"on": "crit", "cd": 15, "root": 1.5}},
+  {"id": "ball_and_chain", "name": "Ball and Chain", "ember": 2, "group": "armor", "word": "Chainbound", "icon": ["fist", 150, "snare"], "desc": "An enemy that hits you is slowed by 30% for 4 seconds. Once every 12 seconds.", "proc": {"on": "hurt", "cd": 12, "slow": [0.3, 4]}},
+  {"id": "locked_plates", "name": "Locked Plates", "ember": 2, "group": "armor", "word": "Locked", "icon": ["shield", 150, "bulwark"], "desc": "This piece has 10% more armor.", "own": {"armor": 0.1}},
+  {"id": "jailbreak", "name": "Jailbreak", "ember": 2, "group": "armor", "word": "Unfettered", "icon": ["dash", 150, "swift_step"], "desc": "You run 1% faster.", "mods": {"speed": 0.01}},
+  {"id": "wardens_eye", "name": "Warden's Eye", "ember": 2, "group": "jewel", "word": "Watchful", "icon": ["eye", 150, "insight"], "desc": "You do 1% more damage to enemies that are slowed, held or stunned.", "mods": {"gaolers_due": 0.01}},
+  {"id": "pit_key", "name": "Pit Key", "ember": 2, "group": "jewel", "word": "Keyholder's", "icon": ["star", 150, "tome"], "desc": "The stats on this piece are 5% higher.", "own": {"stats": 0.05}},
+  {"id": "cruel_link", "name": "Cruel Link", "ember": 2, "group": "jewel", "word": "Cruel", "icon": ["sword", 150, "barbed"], "desc": "0.5% more chance to land a critical hit.", "mods": {"crit": 0.005}},
+  {"id": "stone_heft", "name": "Stone Heft", "ember": 3, "group": "weapon", "word": "Stonehefted", "icon": ["fist", 40, "strike"], "desc": "This weapon does 5% more damage and its stats are 5% higher.", "own": {"dmg": 0.05, "stats": 0.05}},
+  {"id": "rockfall", "name": "Rockfall", "ember": 3, "group": "weapon", "word": "Rockfallen", "icon": ["nova", 40, "thunder"], "desc": "Your critical hits land like falling stone and strike the enemy again. Once every 6 seconds.", "proc": {"on": "crit", "cd": 6, "damage": [6, 0.35]}},
+  {"id": "stone_guard", "name": "Stone Guard", "ember": 3, "group": "weapon", "word": "Stonewarded", "icon": ["ward", 40, "hold_line"], "desc": "Your hits harden the air round you: a shield worth 2% of your health. Once every 12 seconds.", "proc": {"on": "hit", "cd": 12, "absorb_pct": 0.02, "dur": 8}},
+  {"id": "bedrock", "name": "Bedrock", "ember": 3, "group": "armor", "word": "Bedrock", "icon": ["shield", 40, "wall"], "desc": "This piece has 14% more armor.", "own": {"armor": 0.14}},
+  {"id": "stoneskin", "name": "Stoneskin", "ember": 3, "group": "armor", "word": "Stoneskinned", "icon": ["ward", 40, "thick_skin"], "desc": "When you are hit, your skin turns to stone: a shield worth 3% of your health. Once every 25 seconds.", "proc": {"on": "hurt", "cd": 25, "absorb_pct": 0.03, "dur": 10}},
+  {"id": "deep_roots", "name": "Deep Roots", "ember": 3, "group": "armor", "word": "Deeprooted", "icon": ["heart", 40, "last_stand"], "desc": "You have 0.5% more health.", "mods": {"max_hp": 0.005}},
+  {"id": "heartstone", "name": "Heartstone", "ember": 3, "group": "jewel", "word": "Heartstone", "icon": ["star", 40, "orb"], "desc": "The stats on this piece are 6% higher.", "own": {"stats": 0.06}},
+  {"id": "cavern_weight", "name": "Cavern Weight", "ember": 3, "group": "jewel", "word": "Weighty", "icon": ["shield", 40, "bulwark"], "desc": "1% more armor from everything you wear.", "mods": {"armor": 0.01}},
+  {"id": "unmoved", "name": "Unmoved", "ember": 3, "group": "jewel", "word": "Unmoved", "icon": ["ward", 40, "sanctuary"], "desc": "You take 2% less damage while below 35% health.", "mods": {"low_dr": 0.02}},
+  {"id": "kindling_edge", "name": "Kindling Edge", "ember": 4, "group": "weapon", "word": "Kindling", "icon": ["bolt", 20, "scorch"], "desc": "Your hits have a 20% chance to set the enemy alight for 6 seconds. Once every 6 seconds.", "proc": {"on": "hit", "chance": 0.2, "cd": 6, "dot": [8, 0.5, 6, 2]}},
+  {"id": "flare", "name": "Flare", "ember": 4, "group": "weapon", "word": "Flaring", "icon": ["nova", 20, "flamestrike"], "desc": "Your critical hits flare up and burn every enemy within 4 yards of the target. Once every 8 seconds.", "proc": {"on": "crit", "cd": 8, "damage": [5, 0.3], "radius": 4, "at": "target"}},
+  {"id": "white_heat", "name": "White Heat", "ember": 4, "group": "weapon", "word": "Whitehot", "icon": ["sword", 20, "sear"], "desc": "This weapon does 6% more damage and its stats are 6% higher.", "own": {"dmg": 0.06, "stats": 0.06}},
+  {"id": "scald", "name": "Scald", "ember": 4, "group": "armor", "word": "Scalding", "icon": ["fist", 20, "ember_blood"], "desc": "An enemy that hits you is burned. Once every 6 seconds.", "proc": {"on": "hurt", "cd": 6, "damage": [4, 0.25]}},
+  {"id": "banked_coals", "name": "Banked Coals", "ember": 4, "group": "armor", "word": "Smouldering", "icon": ["heart", 20, "heart_of_embers"], "desc": "The stats on this piece are 6% higher.", "own": {"stats": 0.06}},
+  {"id": "pyre", "name": "Pyre", "ember": 4, "group": "armor", "word": "Pyrelit", "icon": ["nova", 20, "nova"], "desc": "An enemy you kill goes up in flames and burns every other enemy within 5 yards. Once every 6 seconds.", "proc": {"on": "kill", "cd": 6, "damage": [6, 0.35], "radius": 5, "at": "target"}},
+  {"id": "spark", "name": "Spark", "ember": 4, "group": "jewel", "word": "Sparking", "icon": ["bolt", 20, "smite"], "desc": "0.5% more chance to land a critical hit.", "mods": {"crit": 0.005}},
+  {"id": "fallen_star", "name": "Fallen Star", "ember": 4, "group": "jewel", "word": "Starfallen", "icon": ["star", 20, "comet"], "desc": "The stats on this piece are 7% higher.", "own": {"stats": 0.07}},
+  {"id": "feed_the_fire", "name": "Feed the Fire", "ember": 4, "group": "jewel", "word": "Ravenous", "icon": ["drops", 20, "dragonfire"], "desc": "Killing an enemy gives back 6% of your resource. Once every 3 seconds.", "proc": {"on": "kill", "cd": 3, "resource_pct": 0.06}},
+  {"id": "kinslayer", "name": "Kinslayer", "ember": 0, "group": "weapon", "icon": ["bolt", 10, "dragonfire"], "desc": "Your hits set enemies on fire for 6 seconds.", "flaw": "Blows do 5% more damage to you.", "mods": {"hit_dr": -0.05}, "proc": {"on": "hit", "cd": 3, "dot": [14, 0.9, 6, 2]}},
+  {"id": "widowmaker", "name": "Widowmaker", "ember": 0, "group": "weapon", "icon": ["sword", 0, "reave"], "desc": "This weapon does 12% more damage and its stats are 8% higher.", "flaw": "Healing on you is 12% weaker.", "mods": {"healed": -0.12}, "own": {"dmg": 0.12, "stats": 0.08}},
+  {"id": "last_word", "name": "Last Word", "ember": 0, "group": "weapon", "icon": ["eye", 0, "evis"], "desc": "5% more chance to land a critical hit.", "flaw": "You have 6% less health.", "mods": {"crit": 0.05, "max_hp": -0.06}},
+  {"id": "cairnbreaker", "name": "Cairnbreaker", "ember": 0, "group": "weapon", "icon": ["nova", 40, "comet"], "desc": "Your hits shake the ground and strike every enemy within 5 yards of the target. Once every 6 seconds.", "flaw": "You run 4% slower.", "mods": {"speed": -0.04}, "proc": {"on": "hit", "cd": 6, "damage": [7, 0.5], "radius": 5, "at": "target"}},
+  {"id": "oathwall", "name": "Oathwall", "ember": 0, "group": "armor", "icon": ["shield", 210, "wall"], "desc": "This piece has 30% more armor.", "flaw": "You run 3% slower.", "mods": {"speed": -0.03}, "own": {"armor": 0.3}},
+  {"id": "martyr", "name": "Martyr", "ember": 0, "group": "armor", "icon": ["ward", 50, "sanctuary"], "desc": "When you fall below 40% health, a shield worth 15% of your health closes round you. Once every 60 seconds.", "flaw": "You do 4% less damage.", "mods": {"all_dmg": -0.04}, "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.15, "dur": 12}},
+  {"id": "pyreheart", "name": "Pyreheart", "ember": 0, "group": "armor", "icon": ["nova", 10, "heart_of_embers"], "desc": "When you are hit, fire bursts out and burns every enemy within 5 yards. Once every 8 seconds.", "flaw": "Blows do 3% more damage to you.", "mods": {"hit_dr": -0.03}, "proc": {"on": "hurt", "cd": 8, "damage": [7, 0.5], "radius": 5}},
+  {"id": "hollow_star", "name": "Hollow Star", "ember": 0, "group": "jewel", "icon": ["star", 280, "orb"], "desc": "2.5% more chance to land a critical hit.", "flaw": "You have 4% less health.", "mods": {"crit": 0.025, "max_hp": -0.04}},
+  {"id": "beggar_king", "name": "Beggar King", "ember": 0, "group": "jewel", "icon": ["star", 50, "hollow_crown"], "desc": "The stats on this piece are 20% higher.", "flaw": "Blows do 3% more damage to you.", "mods": {"hit_dr": -0.03}, "own": {"stats": 0.2}},
+  {"id": "wyrms_eye", "name": "Wyrm's Eye", "ember": 0, "group": "jewel", "icon": ["eye", 20, "insight"], "desc": "You run 5% faster.", "flaw": "Healing on you is 8% weaker.", "mods": {"speed": 0.05, "healed": -0.08}}
+ ]
+}

@@ -19,6 +19,9 @@ const Talents = preload("res://scripts/talents.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
 const Enchants = preload("res://scripts/enchants.gd")
 const EnchantUI = preload("res://scripts/enchant_ui.gd")
+const Tempering = preload("res://scripts/tempering.gd")
+const TemperUI = preload("res://scripts/temper_ui.gd")
+const EmberForge = preload("res://scripts/ember_forge.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
@@ -137,6 +140,9 @@ var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
 var enchants       # enchants.gd: enchantments learned from quests and worn on gear
 var enchant_ui
+var tempering     # tempering.gd: gear heated at the Ember Forge
+var temper_ui
+var forge         # ember_forge.gd
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
 var art_assets
@@ -216,6 +222,9 @@ func _ready() -> void:
 	enchants = Enchants.new()
 	enchants.main = self
 	enchants.load_data()
+	tempering = Tempering.new()
+	tempering.main = self
+	tempering.load_data()
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -238,8 +247,10 @@ func _ready() -> void:
 	var sanctuary := sanctuary_scene.instantiate()
 	world_root.add_child(sanctuary)
 	sanctuary.build(wd, wb, sanctuary)
+	forge = EmberForge.new()
+	forge.build(self)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, wb.flames + wb.mills + wb.glows + wb.flags)
+	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, wb.flames + wb.mills + wb.glows + wb.flags + forge.moving)
 	print("[art] Joined %d still pieces into %d" % joined)
 	_index_canopies()
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
@@ -287,6 +298,8 @@ func _ready() -> void:
 	talent_ui.setup(hud, talents)
 	enchant_ui = EnchantUI.new()
 	enchant_ui.setup(hud, enchants)
+	temper_ui = TemperUI.new()
+	temper_ui.setup(hud, tempering)
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
@@ -1660,7 +1673,8 @@ func _talk(e: Ent) -> void:
 func npc_services(e) -> Array:
 	if e == null or not e.has_meta("services"):
 		return []
-	return e.get_meta("services")
+	# tempering waits until the quests have lit the forge
+	return e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
 
 
 ## Runs one service from the talk window: "ask" answers a question, "rest" heals out of combat.
@@ -1677,6 +1691,9 @@ func use_service(e, sv: Dictionary) -> void:
 			sfx("magic", 0.5)
 			hud.chat("sys", reply)
 			hud.dialog_say(e.name, reply)
+		"temper":
+			hud.close_dialog()
+			temper_ui.open(e)
 		_:
 			hud.dialog_say(e.name, reply)
 

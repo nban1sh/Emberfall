@@ -102,6 +102,10 @@
     "cooldown": 30
   },
   "items": {
+    "barrow_ember": {"name": "Barrow Ember", "rarity": "uncommon", "stack": 50, "sell": 12, "icon": ["ember", "#8fe8ff", "ember_1"], "desc": "Blue and cold to hold. Ansgar can temper gear with it at the Ember Forge: it drains life."},
+    "gaol_ember": {"name": "Gaol Ember", "rarity": "uncommon", "stack": 50, "sell": 20, "icon": ["ember", "#8cffc0", "ember_2"], "desc": "It pulls toward iron. Ansgar can temper gear with it at the Ember Forge: it chains and slows."},
+    "deep_ember": {"name": "Deep Ember", "rarity": "rare", "stack": 50, "sell": 30, "icon": ["ember", "#e0c48a", "ember_3"], "desc": "Far heavier than it looks. Ansgar can temper gear with it at the Ember Forge: it hardens like stone."},
+    "vault_ember": {"name": "Vault Ember", "rarity": "rare", "stack": 50, "sell": 40, "icon": ["ember", "#ff8a3a", "ember_4"], "desc": "It is dreaming. Ansgar can temper gear with it at the Ember Forge: it burns."},
     "worn_sword": {
       "name": "Worn Shortsword",
       "slot": "mainhand",

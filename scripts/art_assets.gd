@@ -1485,6 +1485,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		hand.scale = Vector3.ONE / maxf(gs, 0.0001)
 	if str(o.get("off_weapon", "")) != "" and not bool(mx.get("own_weapon", false)):
 		_off_hand_weapon(skel, o, maxf(gsc, 0.0001))
+		if skel.has_meta("off_weapon_node"):
+			root.set_meta("off_weapon_node", skel.get_meta("off_weapon_node"))
 	# The shield on the left forearm, when the look carries one and the model has no shield of its own.
 	var fb := _forearm_bone(skel, false)
 	if fb != -1 and proc.has("shield") and not bool(mx.get("own_shield", false)):
@@ -1502,6 +1504,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var sr := Node3D.new()
 		satt.add_child(sr)
 		sr.add_child(sh)
+		root.set_meta("shield_node", sh)   # for its glow (enchants.gd)
 		var srd: Array = cc.get("shield_rot_deg", [0, 0, 90])
 		var soff: Array = cc.get("shield_offset", [0.07, 0.14, 0.0])
 		var sg: float = maxf(_xf_to(skel, holder).basis.get_scale().x * s, 0.0001)
@@ -1544,6 +1547,7 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 	var holder := Node3D.new()
 	att.add_child(holder)
 	holder.add_child(node)
+	skel.set_meta("off_weapon_node", node)
 	var grip: Transform3D = gf
 	holder.transform = grip
 	var aim = null

@@ -341,6 +341,7 @@ func gear_stat(key: String) -> float:
 
 
 func apply_stats(p) -> void:
+	main.tempering.refresh()
 	p.max_hp += bonus("health") + gear_stat("sta") * 10.0
 	p.power += bonus("power")
 	p.armor += bonus("armor")
@@ -617,6 +618,9 @@ func reward_text(q: Dictionary) -> String:
 	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
 	if not en.is_empty():
 		parts.append("%s (%s enchantment)" % [en["name"], str(main.enchants.slot_name(en)).to_lower()])
+	var opens: String = main.tempering.opened_by(str(q["id"]))
+	if opens != "":
+		parts.append(opens)
 	return ", ".join(parts)
 
 
@@ -648,6 +652,7 @@ func grant_reward(q: Dictionary) -> void:
 			add(id, 1)
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
 	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
+	main.tempering.quest_done(str(q["id"]))
 	if not en.is_empty():
 		hud.banner(str(en["name"]), "New enchantment")
 		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (C) to place it." % str(en["name"]))
@@ -714,6 +719,7 @@ func on_kill(t) -> void:
 			best = id
 	for id in _set_drop(tb.get("set_drop", {})):
 		got.append([id, 1])
+	got.append_array(main.tempering.dropped_by(t, tb))
 	if m <= 0 and got.is_empty():
 		return
 	var fx := MeshInstance3D.new()
