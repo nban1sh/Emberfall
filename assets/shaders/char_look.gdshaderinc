@@ -23,5 +23,8 @@ void light() {
 	// which would give NaN and paint the pixel black (update 11 guess at the black-on-Low models).
 	vec3 h = normalize(LIGHT + VIEW + vec3(0.0, 0.0001, 0.0));
 	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), 24.0) * clamp(nl, 0.0, 1.0);
+#ifdef DULL_CLOTH
+	s *= 1.0 - 0.9 * smoothstep(0.8, 0.95, ROUGHNESS);   // armour shader: cloth hardly shines, leather and metal do
+#endif
 	SPECULAR_LIGHT += s * spec_strength * att * LIGHT_COLOR;
 }
