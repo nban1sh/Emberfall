@@ -5171,7 +5171,8 @@
       "price": 400,
       "icon": [
         "fang",
-        "#b0a080"
+        "#b0a080",
+        "key"
       ],
       "flavor": "Forty years of locked doors."
     },

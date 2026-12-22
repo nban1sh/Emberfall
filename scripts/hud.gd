@@ -775,15 +775,24 @@ func _ability_text(a: Dictionary) -> String:
 	return " · ".join(parts) + "\n" + str(a.get("desc", ""))
 
 
-var _paintings: Dictionary = {}   # name -> Texture2D, or null when there is no such file
+var _paintings: Dictionary = {}   # path -> Texture2D, or null when there is no such file
 
 
-## The painted icon of that name, or null.
-func painting(nm: String) -> Texture2D:
-	if not _paintings.has(nm):
-		var path := "res://assets/icons/abilities/%s.png" % nm
-		_paintings[nm] = load(path) if ResourceLoader.exists(path) else null
-	return _paintings[nm]
+## The painted icon of that name, or null. The folders in assets/icons: abilities, gear and menu.
+func painting(nm: String, folder: String = "abilities") -> Texture2D:
+	var path := "res://assets/icons/%s/%s.png" % [folder, nm]
+	if not _paintings.has(path):
+		_paintings[path] = load(path) if ResourceLoader.exists(path) else null
+	return _paintings[path]
+
+
+## Puts the painted icons on the bottom-right buttons, once they are all there.
+func dress_menu() -> void:
+	var pics := {"Map": "map", "Bags": "bags", "Character": "character", "Quests": "journal", "Journal": "journal", "Talents": "talents", "Spellbook": "spellbook"}
+	for b in menu_grid.get_children():
+		if b is Button and pics.has(b.text):
+			b.icon = painting(pics[b.text], "menu")
+			b.add_theme_constant_override("icon_max_width", 24)
 
 
 ## Draws an ability or talent picture over a button or other control: [shape, hue in degrees, painting].

@@ -34,6 +34,12 @@ func setup(hud_ref, items_ref) -> void:
 	bag_box.add_child(row)
 	money_label = hud._label("", 16, Color("#ffd24a"))
 	money_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var coins := TextureRect.new()
+	coins.texture = hud.painting("coins", "gear")
+	coins.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coins.custom_minimum_size = Vector2(28, 28)
+	coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(coins)
 	row.add_child(money_label)
 	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
 	row.add_child(junk_btn)
@@ -306,7 +312,10 @@ func _fill_character() -> void:
 		row.custom_minimum_size = Vector2(225, 0)
 		gear.add_child(row)
 		var id := str(it.equip.get(slot, ""))
-		row.add_child(_slot_button(id, it.unequip.bind(str(slot)), 1, "worn"))
+		var sb := _slot_button(id, it.unequip.bind(str(slot)), 1, "worn")
+		var kind: String = it.slot_kind(str(slot))
+		sb.set_meta("ghost", {"feet": "boots", "mainhand": "sword", "offhand": "shield"}.get(kind, kind))   # shown while empty
+		row.add_child(sb)
 		var col := VBoxContainer.new()
 		row.add_child(col)
 		col.add_child(hud._label(str(it.data["slots"].get(it.slot_kind(str(slot)), slot)), 12, hud.DIM))
@@ -477,6 +486,9 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 	var border: Color = Color("#3d2f1c") if id == "" else it.rarity_color(id)
 	b.draw_style_box(hud._sb(Color("#17110b"), border, 6, 2, 0.0), r)
 	if id == "":
+		var ghost: Texture2D = hud.painting(str(b.get_meta("ghost", "")), "gear")
+		if ghost != null:
+			b.draw_texture_rect(ghost, r.grow(-3.0), false, Color(0.45, 0.45, 0.45, 0.45))
 		return
 	draw_icon(b, r.grow(-7.0), id)
 	if n > 1:
@@ -534,9 +546,24 @@ func _icon_texture(kind: String) -> Texture2D:
 
 
 func draw_icon(ci: CanvasItem, r: Rect2, id: String) -> void:
-	var ic: Array = it.item(id).get("icon", ["fur", "#888888"])
+	var d: Dictionary = it.item(id)
+	var ic: Array = d.get("icon", ["fur", "#888888"])
 	var kind := str(ic[0])
 	var c := Color(str(ic[1]))
+	# A painting where there is one: the healing draught, an item that names its own, and worn gear by
+	# kind, washed with the item's colour so two helms still look different.
+	var art: Texture2D = null
+	var wash := Color.WHITE
+	if id == it.potion_id():
+		art = hud.painting(id)
+	elif ic.size() > 2:
+		art = hud.painting(str(ic[2]), "gear")
+	elif d.has("slot"):
+		art = hud.painting(kind, "gear")
+		wash = Color.from_hsv(c.h, c.s * 0.6, 1.0)
+	if art != null:
+		ci.draw_texture_rect(art, r.grow(4.0), false, wash)
+		return
 	var tex := _icon_texture(kind)
 	if tex != null:
 		var sh := r

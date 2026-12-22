@@ -35,7 +35,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Miacat Studios: Mossback Ruins paving textures (assets/ruins/mossback), CC0.
 - Kay Lousberg (KayKit), www.kaylousberg.com: the Ranger's arrow (assets/weapons/kaykit).
 - War Boar by Almighty (almighty.you), CC0.
-- Painted Warrior ability icons (assets/icons/abilities): made by Nick with Gemini.
+- Painted ability, gear and menu icons (assets/icons/abilities, gear and menu): made by Nick with Gemini.
 - Longbow and arrow (assets/weapons/longbow): made for Emberfall, CC0.
 - Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Emberfall, CC0.
 - The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Emberfall, CC0.

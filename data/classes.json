@@ -245,7 +245,8 @@
      "fx": "#ff8a2a",
      "icon": [
       "bolt",
-      22
+      22,
+      "bolt"
      ],
      "desc": "Hurl a bolt of fire."
     },
@@ -263,7 +264,8 @@
      "fx": "#9fe0ff",
      "icon": [
       "frost",
-      200
+      200,
+      "lance"
      ],
      "desc": "Chilling damage that slows the target by half for 6 seconds."
     },
@@ -281,7 +283,8 @@
      "fx": "#bfefff",
      "icon": [
       "nova",
-      190
+      190,
+      "nova"
      ],
      "desc": "Freeze every enemy within 7 yards in place for 5 seconds."
     },
@@ -294,7 +297,8 @@
      "blink": 10,
      "icon": [
       "blink",
-      270
+      270,
+      "blink"
      ],
      "desc": "Teleport 10 yards forward."
     },
@@ -310,7 +314,8 @@
      "dur": 30,
      "icon": [
       "ward",
-      260
+      260,
+      "ward"
      ],
      "desc": "A shield that absorbs damage for 30 seconds."
     },
@@ -327,7 +332,8 @@
      "fx": "#ff6a1a",
      "icon": [
       "sun",
-      15
+      15,
+      "blast"
      ],
      "desc": "An instant burst of flame."
     },
@@ -346,7 +352,8 @@
      "fx": "#ff7a2a",
      "icon": [
       "fan",
-      10
+      10,
+      "flamestrike"
      ],
      "desc": "Fire falls on the target and everything within 6 yards of it."
     }
@@ -412,7 +419,8 @@
      "fx": "#e8d8a8",
      "icon": [
       "arrow",
-      45
+      45,
+      "aimed"
      ],
      "desc": "A careful, heavy shot."
     },
@@ -429,7 +437,8 @@
      "fx": "#e8d8a8",
      "icon": [
       "drops",
-      0
+      0,
+      "barbed"
      ],
      "desc": "The target bleeds for 12 seconds."
     },
@@ -447,7 +456,8 @@
      "fx": "#e8d8a8",
      "icon": [
       "frost",
-      60
+      60,
+      "conc"
      ],
      "desc": "Slows the target by half for 6 seconds."
     },
@@ -463,7 +473,8 @@
      ],
      "icon": [
       "fan",
-      30
+      30,
+      "volley"
      ],
      "desc": "Arrows rain on the target and everything within 5 yards of it."
     },
@@ -476,7 +487,8 @@
      "blink": -10,
      "icon": [
       "blink",
-      100
+      100,
+      "disengage"
      ],
      "desc": "Leap 10 yards backward."
     },
@@ -493,7 +505,8 @@
      "fx": "#e8d8a8",
      "icon": [
       "arrow",
-      90
+      90,
+      "quick"
      ],
      "desc": "A fast, instant shot."
     },
@@ -511,7 +524,8 @@
      "fx": "#c9a7ff",
      "icon": [
       "eye",
-      270
+      270,
+      "binding"
      ],
      "desc": "Pins the target in place, stunned, for 3 seconds."
     }
@@ -575,7 +589,8 @@
      ],
      "icon": [
       "dagger",
-      350
+      350,
+      "cut"
      ],
      "desc": "A vicious slash."
     },
@@ -591,7 +606,8 @@
      ],
      "icon": [
       "drops",
-      340
+      340,
+      "garrote"
      ],
      "desc": "The target bleeds for 12 seconds."
     },
@@ -607,7 +623,8 @@
      "stun": 3,
      "icon": [
       "fist",
-      30
+      30,
+      "jab"
      ],
      "desc": "Stun the target for 3 seconds."
     },
@@ -623,7 +640,8 @@
      ],
      "icon": [
       "fan",
-      300
+      300,
+      "fan"
      ],
      "desc": "Hit every enemy around you.",
      "anim": "attack_spin"
@@ -638,7 +656,8 @@
      "dur": 10,
      "icon": [
       "eye",
-      160
+      160,
+      "evasion"
      ],
      "desc": "Take half damage for 10 seconds."
     },
@@ -654,7 +673,8 @@
      ],
      "icon": [
       "dagger",
-      0
+      0,
+      "evis"
      ],
      "desc": "A brutal finishing strike.",
      "anim": "attack_heavy"
@@ -672,7 +692,8 @@
      "stun": 4,
      "icon": [
       "eye",
-      300
+      300,
+      "gouge"
      ],
      "desc": "Stun the target for 4 seconds."
     }
@@ -732,7 +753,8 @@
      "fx": "#fff0a0",
      "icon": [
       "sun",
-      50
+      50,
+      "smite"
      ],
      "desc": "Holy light burns the target."
     },
@@ -748,7 +770,8 @@
      ],
      "icon": [
       "drops",
-      45
+      45,
+      "sear"
      ],
      "desc": "Burns the target for 15 seconds."
     },
@@ -764,7 +787,8 @@
      ],
      "icon": [
       "plus",
-      120
+      120,
+      "mend"
      ],
      "desc": "Heal your friendly target, or yourself."
     },
@@ -781,7 +805,8 @@
      ],
      "icon": [
       "leaf",
-      100
+      100,
+      "renew"
      ],
      "desc": "Heals your friendly target, or you, over 12 seconds."
     },
@@ -798,7 +823,8 @@
      "dur": 30,
      "icon": [
       "ward",
-      50
+      50,
+      "bulwark"
      ],
      "desc": "Shield your friendly target, or yourself, against damage."
     },
@@ -820,7 +846,8 @@
      "fx": "#fff0a0",
      "icon": [
       "nova",
-      55
+      55,
+      "holynova"
      ],
      "desc": "Burn every enemy within 8 yards and heal yourself."
     },
@@ -834,7 +861,8 @@
      "heal_pct": 0.5,
      "icon": [
       "heart",
-      50
+      50,
+      "sanctuary"
      ],
      "desc": "Recover half of your health."
     }

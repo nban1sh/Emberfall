@@ -140,7 +140,7 @@
      "where": "The Barrow, floor 3",
      "options": [
       {"id": "thanes_guard", "name": "Thane's Guard", "icon": ["ward", 190, "hold_line"], "desc": "When you fall below half health, a dead king's guard takes the next blows for you: a shield worth 20% of your health. Once every 45 seconds.", "mods": {"thanes_guard": 0.2}},
-      {"id": "hollow_crown", "name": "Hollow Crown", "icon": ["sun", 270], "desc": "Every enemy you kill gives you 8% more damage for 15 seconds, up to three times over.", "mods": {"hollow_crown": 0.08}}
+      {"id": "hollow_crown", "name": "Hollow Crown", "icon": ["sun", 270, "hollow_crown"], "desc": "Every enemy you kill gives you 8% more damage for 15 seconds, up to three times over.", "mods": {"hollow_crown": 0.08}}
      ]
     },
     {
@@ -148,7 +148,7 @@
      "name": "Brannoc the Gaoler",
      "where": "The Gaol of Oaths, floor 6",
      "options": [
-      {"id": "shackle", "name": "Shackle", "icon": ["dash", 220], "desc": "Charge throws out chains that hold every enemy within 5 yards of the target in place for 3 seconds.", "mods": {"shackle": 3.0}},
+      {"id": "shackle", "name": "Shackle", "icon": ["dash", 220, "shackle"], "desc": "Charge throws out chains that hold every enemy within 5 yards of the target in place for 3 seconds.", "mods": {"shackle": 3.0}},
       {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45, "hamstring"], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
      ]
     },
@@ -158,7 +158,7 @@
      "where": "The Broken Deep, floor 9",
      "options": [
       {"id": "eat_the_fire", "name": "Eat the Fire", "icon": ["nova", 20, "reflect"], "desc": "Second Wind bursts into flame and burns every enemy within 6 yards.", "abil": {"wind": {"set": {"radius": 6.0, "damage": [16, 1.6], "fx": "#ff7a2a", "threat": 1.5}, "note": "Burns every enemy within 6 yards."}}},
-      {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
+      {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25, "ember_blood"], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
      ]
     },
     {
@@ -166,8 +166,8 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 12",
      "options": [
-      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
-      {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
+      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
    ]

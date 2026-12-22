@@ -273,6 +273,7 @@ func _ready() -> void:
 	talent_ui.setup(hud, talents)
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
+	hud.dress_menu()
 	party.setup(self)
 	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
 	crypt = preload("res://scripts/crypt.gd").new()

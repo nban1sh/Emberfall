@@ -94,6 +94,16 @@ func _holds() -> Array:
 	return range(12).map(func(i): return bar.at(i))
 
 
+## Every ability of the class, and the potion, has a painted icon that is really there.
+func _paintings() -> void:
+	var bare: Array = main.combat.kit.filter(func(id):
+		var ic: Array = main.combat.abil[id]["icon"]
+		return ic.size() < 3 or main.hud.painting(ic[2]) == null)
+	if main.hud.painting(main.items.potion_id()) == null:
+		bare.append("potion")
+	_ok(bare.is_empty(), "%s: painted icons, missing %s" % [main.p_class, bare])
+
+
 func _run() -> void:
 	await _frames(5)
 	main.hud.sel_class = "warrior"   # not the class of a save left from an earlier run
@@ -174,16 +184,26 @@ func _run() -> void:
 	_ok(bar.at(3) == "pommel" and bar.slot_of("wall") == bar.slot_of("red_haze"), "Pommel Strike takes Shield Bash's place")
 	_ok(bar.slot_of("reave") >= 0 and bar.slot_of("sever") >= 0, "the new abilities find a place")
 	_ok(bar.slot_of("charge") < 0, "what was taken off stays off")
-	for id in main.combat.kit:
-		var ic: Array = main.combat.abil[id]["icon"]
-		_ok(ic.size() == 3 and main.hud.painting(ic[2]) != null, str(id) + " has its painting")
-	_ok(main.hud.painting(main.items.potion_id()) != null, "the potion has its painting")
+	_paintings()
+	var plain: Array = []
+	for b in main.talents.tree()["boss_powers"]:
+		plain += b["options"].filter(func(o): return main.hud.painting(str(o["icon"].back())) == null)
+	_ok(plain.size() == 0, "every boss power has a painted icon")
 	await _frames(4)
 	await _shot("spellbook")
 	main.hud.close_panels()
 	main.talent_ui.toggle()
 	await _shot("talents")
 	main.hud.close_panels()
+	if shots != "":
+		var it = main.items
+		var bag := ["healing_draught", "chain_coif", "cairnlight_amulet", "warden_blade", "oaken_kite", "cairnlight_cloak", "barrowbone_staff", "gravewind_band", "yew_longbow", "notched_hatchet", "brannocs_keys", "wolf_fang", "footman_greaves"]
+		for id in bag:
+			it.add(id, 1)
+		main.inv_ui.toggle_bags()
+		main.inv_ui.toggle_character()
+		await _shot("bags")
+		main.hud.close_panels()
 	main.items.money = 100000
 	main.talents.respec()
 	_ok(bar.at(3) == "bash" and not _holds().has("reave"), "resetting talents brings the old abilities back")
@@ -206,7 +226,7 @@ func _run() -> void:
 		main.spellbook_ui.refresh()
 		await _frames(3)
 		_ok(main.spellbook_ui.rows.size() == kit.size() + 1, cls + " has its spellbook")
-		if cls == "arcanist":
-			await _shot("arcanist")
+		_paintings()
+		await _shot(cls)
 	print("[bar] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)
