@@ -895,6 +895,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_player(dt)
+	wb.grass_mat.set_shader_parameter("pusher", Vector3(P.x, P.y, P.z))   # the grass parts round the player's feet
 	_crypt_doors(dt)
 	sky.under = move_toward(sky.under, 1.0 if wd.in_crypt(P.x, P.z) else 0.0, dt * 3.0)
 	combat.tick(dt)

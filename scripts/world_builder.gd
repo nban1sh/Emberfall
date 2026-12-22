@@ -8,60 +8,14 @@ const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
 const TERRAIN_CHUNK := 32   # tiles
-const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "smallrock", "petal", "twig", "litter"]
+const GRASS_MIN := 1.5       # grass clumps on a thin meadow tile
+const GRASS_MAX := 5.0       # and on a deep one
+const SMALL_KINDS := ["grass", "flower", "reed", "lily", "fern", "mushroom", "pebble", "pathrock", "clover", "smallrock", "petal", "twig", "litter"]
 const OFFS := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const TCOL := [
 	Color(0.33, 0.55, 0.19), Color(0.58, 0.46, 0.3), Color(0.3, 0.36, 0.3), Color(0.25, 0.43, 0.15),
 	Color(0.45, 0.43, 0.4), Color(0.5, 0.47, 0.41), Color(0.5, 0.38, 0.25), Color(0.5, 0.45, 0.38),
 	Color(0.66, 0.6, 0.42), Color(0.34, 0.45, 0.24), Color(0.56, 0.5, 0.42)]
-
-## The nature kit's grass clumps (Dec 19, update 10): soft colour from a darker root that matches
-## the ground to a light, sunlit tip, a few drier yellow patches, wind, light through the blades, and
-## normals turned up so a clump shades like the ground it grows from. Clumps shrink into the ground
-## near the grass draw distance (fade_far, set from the graphics preset) instead of popping out.
-const KIT_GRASS_SHADER := """
-shader_type spatial;
-render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
-uniform vec3 root_col : source_color = vec3(0.26, 0.42, 0.13);
-uniform vec3 tip_col : source_color = vec3(0.60, 0.74, 0.30);
-uniform vec3 dry_col : source_color = vec3(0.80, 0.72, 0.38);
-uniform float sway = 0.07;
-uniform float fade_far = 80.0;
-varying float h;
-varying float patch;
-varying float bright;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-void vertex() {
-	h = clamp((0.95 - UV.y) / 0.85, 0.0, 1.0);
-	bright = INSTANCE_CUSTOM.r;
-	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	patch = vnoise(wp.xz * 0.09) * 0.7 + vnoise(wp.xz * 0.35) * 0.3;
-	float s = sway * h * h;
-	VERTEX.x += sin(TIME * 1.7 + wp.x * 0.35 + wp.z * 0.21) * s;
-	VERTEX.z += cos(TIME * 1.3 + wp.x * 0.18 + wp.z * 0.33) * s * 0.6;
-	vec3 base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float d = distance(base, CAMERA_POSITION_WORLD);
-	float k = 1.0 - smoothstep(fade_far * 0.7, fade_far, d);
-	VERTEX.y *= k;
-}
-void fragment() {
-	float t = smoothstep(0.0, 1.0, h);
-	vec3 c = mix(root_col, tip_col, t);
-	float dry = smoothstep(0.55, 0.85, patch);
-	c = mix(c, dry_col, dry * t * 0.7);
-	c *= mix(0.86, 1.0, smoothstep(0.0, 0.25, h));
-	c *= bright;
-	ALBEDO = c;
-	ROUGHNESS = 0.9;
-	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-	NORMAL = normalize(mix(NORMAL, up, 0.8));
-	BACKLIGHT = c * 0.2 * t;
-}
-"""
 
 const FOLIAGE_SHADER := """
 shader_type spatial;
@@ -123,7 +77,7 @@ var _meshes := {}
 var art
 var foliage_mat: ShaderMaterial
 var grass_mat: ShaderMaterial
-var kit_grass_mat: ShaderMaterial
+var _ground_cols := PackedColorArray()   # the terrain's corner colours, read by the grass
 var plain_vc: StandardMaterial3D
 var stone: Material
 var stone_d: Material
@@ -271,7 +225,7 @@ func _bs(sx: float, sy: float, sz: float, ry: float = 0.0, rx: float = 0.0, rz: 
 func _make_shared() -> void:
 	art = Art.new()
 	foliage_mat = art.foliage_mat(0.04)
-	grass_mat = art.grass_mat()
+	grass_mat = art.grass_mat(assets)
 	plain_vc = StandardMaterial3D.new()
 	plain_vc.vertex_color_use_as_albedo = true
 	plain_vc.vertex_color_is_srgb = true
@@ -320,7 +274,7 @@ func _use_real_art() -> void:
 		"birch0": ["birch", 0], "birch1": ["birch", 1],
 		"bush0": ["bush", 0], "bush1": ["flowerbush", 0],
 		"rock": ["rock", 0], "rock1": ["rock", 1], "rock2": ["rock", 2],
-		"grass": ["grass", 0], "flower": ["flower", 0]}
+		"flower": ["flower", 0]}
 	var fallback := {"birch": "oak", "flowerbush": "bush"}
 	for kind in plan:
 		var grp: String = plan[kind][0]
@@ -340,7 +294,7 @@ func _use_real_art() -> void:
 		veg_real[kind] = {"scale": sc, "lift": -bb.position.y * sc}
 	# Extra kinds from the nature kit that have no code-made stand-in: kept at the model's own size
 	# (times "size" in art.json), several variants each (fern0, fern1 ...).
-	for grp in ["tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover", "petal", "deadtree", "oak", "pine", "birch"]:
+	for grp in ["fern", "mushroom", "pebble", "pathrock", "clover", "petal", "deadtree", "oak", "pine", "birch"]:
 		if not sets.has(grp):
 			continue
 		var arr2: Array = sets[grp]
@@ -358,15 +312,6 @@ func _use_real_art() -> void:
 			veg_meshes[key] = r2["mesh"]
 			veg_real[key] = {"scale": sc2, "lift": -bb2.position.y * sc2}
 	_use_made_rocks()
-	if veg_real.has("grass") or veg_real.has("tallgrass0"):
-		kit_grass_mat = ShaderMaterial.new()
-		var sh := Shader.new()
-		sh.code = KIT_GRASS_SHADER
-		kit_grass_mat.shader = sh
-		var gcol: Dictionary = assets.cfg.get("nature", {}).get("grass_colors", {})
-		for k in ["root_col", "tip_col", "dry_col"]:
-			if gcol.has(k):
-				kit_grass_mat.set_shader_parameter(k, Color(str(gcol[k])))
 	veg_meshes["twig0"] = _twig_mesh(5)
 	veg_meshes["twig1"] = _twig_mesh(23)
 	veg_meshes["litter0"] = _litter_mesh(7, false)
@@ -475,6 +420,7 @@ func _terrain() -> void:
 			var jt: float = 0.92 + wd.hash2(i * 7, j * 13) * 0.16
 			cols[k] = Color(r / 4.0 * jt, g / 4.0 * jt, b / 4.0 * jt, 1.0 - cob)
 			uvs[k] = Vector2(path, 0.0)
+	_ground_cols = cols
 	# Drawn in 64 m squares, so the view, the sun's shadow and each torch's shadow only draw the ground
 	# they can see. As one mesh, all 138,000 triangles were drawn again for every side of every torch.
 	var m: ShaderMaterial = art.terrain_mat(assets)
@@ -579,8 +525,11 @@ func _vegetation() -> void:
 					var ux := wx + cos(ua) * ud
 					var uz := wz + sin(ua) * ud
 					var pick := r.randf()
-					var uk := ("fern%d" % (r.randi() % 5)) if pick < 0.5 else (("mushroom%d" % (r.randi() % 2)) if pick < 0.56 else (("smallrock%d" % (r.randi() % 3)) if pick < 0.65 else ("tallgrass%d" % (r.randi() % 4))))
-					_addk(bk, uk, Vector3(ux, wd.ground_y(ux, uz) - 0.03, uz), _bs(0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, r.randf() * TAU))
+					var uk := ("fern%d" % (r.randi() % 5)) if pick < 0.5 else (("mushroom%d" % (r.randi() % 2)) if pick < 0.56 else (("smallrock%d" % (r.randi() % 3)) if pick < 0.65 else "grass"))
+					if uk == "grass":
+						r.randi()   # (was the grass model's number; keeps the trees that follow as they were)
+					var ub := _bs(0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, 0.8 + r.randf() * 0.5, r.randf() * TAU)
+					_addk(bk, uk, Vector3(ux, wd.ground_y(ux, uz) - 0.03, uz), ub, _ground_tint(ux, uz) if uk == "grass" else Color(1, 1, 1, 1))
 				# fallen twigs and leaves under the tree (own random numbers, so the trees stay as they were)
 				for u2 in 2:
 					if gr.randf() < 0.55:
@@ -664,34 +613,36 @@ func _skip_old_meadow(r: RandomNumberGenerator) -> void:
 		r.randf()
 
 
-## One grass tile's ground cover (Dec 19, update 10). Grass grows in tufts: a patch noise makes
-## thick meadow in some places and short, thin cover with clover and pebbles in others, so the floor
-## reads as patches instead of evenly planted spikes. Flowers come in same-colour drifts.
+## The ground's own tint at a spot, as the ground shader works it out: its corner colours measured
+## against the plain grass tile. Grass blades take it so that they match the earth they grow from.
+func _ground_tint(x: float, z: float) -> Color:
+	var fx := clampf(x / C, 0.0, W - 0.001)
+	var fz := clampf(z / C, 0.0, H - 0.001)
+	var i := int(fx)
+	var j := int(fz)
+	var k: int = j * int(wd.VW) + i
+	var VW: int = wd.VW
+	var c := _ground_cols[k].lerp(_ground_cols[k + 1], fx - i).lerp(_ground_cols[k + VW].lerp(_ground_cols[k + VW + 1], fx - i), fz - j)
+	var g: Color = TCOL[0]
+	return Color(clampf(pow(c.r / g.r, 2.2), 0.4, 1.4), clampf(pow(c.g / g.g, 2.2), 0.4, 1.4), clampf(pow(c.b / g.b, 2.2), 0.4, 1.4), 1.0)
+
+
+## One grass tile's ground cover. A patch noise makes deep meadow in some places and short, thin
+## cover with clover and pebbles in others. Clumps are spread over the quarters of the tile, so the
+## meadow is even without looking planted. Flowers come in same-colour drifts.
 func _meadow_tile(bk: Dictionary, gr: RandomNumberGenerator, x: int, y: int, flower_cols: Array) -> void:
 	var n: float = wd.vn(x * 0.17 + 3.1, y * 0.17 + 7.7)
 	var m: float = wd.vn(x * 0.6 + 1.3, y * 0.6 - 2.9)
 	var dens := clampf(n * 1.5 - 0.25 + (m - 0.5) * 0.35, 0.0, 1.0)
-	var tufts := 1 if dens < 0.5 else 2
-	for tf in tufts:
-		var cx := x * C + 0.3 + gr.randf() * (C - 0.6)
-		var cz := y * C + 0.3 + gr.randf() * (C - 0.6)
-		var cnt := int(round(0.6 + dens * 3.2 + gr.randf())) if tufts == 1 else int(round(1.0 + dens * 2.0 + gr.randf()))
-		for j in cnt:
-			var ga := gr.randf() * TAU
-			var gd := sqrt(gr.randf()) * (0.25 + dens * 0.3)
-			var gx := cx + cos(ga) * gd
-			var gz := cz + sin(ga) * gd
-			var s := 0.5 + gr.randf() * 0.45 + dens * 0.4
-			var lean := gr.randf() * 0.18
-			var lb := Basis(Vector3(cos(ga), 0, sin(ga)).cross(Vector3.UP).normalized(), lean) * _bs(s, s * (0.75 + gr.randf() * 0.5), s, gr.randf() * TAU)
-			var br := 0.88 + gr.randf() * 0.2
-			if dens > 0.62 and gr.randf() < 0.22:
-				_addk(bk, "tallgrass%d" % (gr.randi() % 4), Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color(br, br, br, 1))
-			else:
-				# The kit grass shader reads only brightness from this; the code-made grass (no nature kit
-				# loaded) reads it as its colour, so that one gets green, not grey-white.
-				var gcu: Color = Color(br, br, br, 1) if kit_grass_mat != null else (TCOL[0].lerp(Color(0.5, 0.62, 0.2), gr.randf() * 0.5) * br).srgb_to_linear()
-				_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), lb, Color.WHITE, gcu)
+	var cnt := int(round(GRASS_MIN + dens * (GRASS_MAX - GRASS_MIN) + gr.randf() - 0.5))
+	var quarter := gr.randi() % 4
+	for j in cnt:
+		var qk: int = [0, 3, 1, 2][(quarter + j) % 4]
+		var gx := (x + 0.5 * (qk % 2) + gr.randf() * 0.5) * C
+		var gz := (y + 0.5 * (qk / 2) + gr.randf() * 0.5) * C
+		var s := 0.85 + gr.randf() * 0.35
+		var tall := 0.55 + dens * 0.55 + gr.randf() * 0.3
+		_add(bk, "grass", Vector3(gx, wd.ground_y(gx, gz) - 0.03, gz), _bs(s, tall, s, gr.randf() * TAU), Color.WHITE, _ground_tint(gx, gz))
 	var px := x * C + gr.randf() * C
 	var pz := y * C + gr.randf() * C
 	var q := gr.randf()
@@ -824,8 +775,6 @@ func _flush(bk: Dictionary) -> void:
 		var small: bool = SMALL_KINDS.has(kind.rstrip("0123456789"))
 		if kind.begins_with("rock") and rock_mat != null and not made_rocks.has(kind):
 			mmi.material_override = rock_mat
-		elif kit_grass_mat != null and not real.is_empty() and (kind == "grass" or kind.begins_with("tallgrass")):
-			mmi.material_override = kit_grass_mat
 		elif not real.is_empty():
 			pass  # real meshes keep their own materials
 		elif kind == "grass":
@@ -1238,7 +1187,7 @@ func _farm() -> void:
 	var rng2 := RandomNumberGenerator.new()
 	rng2.seed = 77
 	var plant := ""
-	for k in ["fern1", "fern0", "clover1", "clover0", "tallgrass1"]:
+	for k in ["fern1", "fern0", "clover1", "clover0"]:
 		if veg_meshes.has(k):
 			plant = k
 			break
@@ -2319,7 +2268,7 @@ func _barrow_mound() -> void:
 	var c: Vector3 = tw(float(mnd[0]), float(mnd[1]))
 	var earth: Material = mat("#4f6a32")
 	if assets != null and assets.has_tex("ground"):
-		earth = assets.surface_mat("ground", Color("#9aa078"))
+		earth = assets.surface_mat("ground", Color("#8fae4c"))
 	var mound := part(root, sph(1.0, 24, 12), earth, c + Vector3(0, -1.25, 0), Vector3.ZERO, Vector3(float(mnd[2]) * C * 0.95, 2.8, float(mnd[3]) * C * 0.95))
 	# The mound blocks where its slope rises past knee height, not at its tile edge.
 	for ty in range(int(floor(float(mnd[1]) - float(mnd[3]))), int(ceil(float(mnd[1]) + float(mnd[3]))) + 1):

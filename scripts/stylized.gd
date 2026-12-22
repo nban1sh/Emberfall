@@ -55,88 +55,92 @@ void fragment() {
 }
 """
 
-## Terrain with real photo textures (used when the Poly Haven sets are in assets/textures).
-## The painted colour from the zone data still sets the hue; the photo adds the detail.
+## The meadow's colours, shared by the ground and the grass blades so that a blade's foot is exactly
+## the colour of the ground it stands on: broad patches from deep to sunlit green with some straw gold,
+## and gusts of wind that cross the fields as soft bands of light. ground_noise.png holds the patches.
+const MEADOW := """
+uniform sampler2D ground_noise : filter_linear_mipmap, repeat_enable;
+uniform vec3 deep_col : source_color = vec3(0.27, 0.45, 0.16);
+uniform vec3 fresh_col : source_color = vec3(0.45, 0.62, 0.22);
+uniform vec3 gold_col : source_color = vec3(0.66, 0.66, 0.30);
+vec3 meadow_col(vec2 p) {
+	vec2 a = textureLod(ground_noise, p / 170.0, 0.0).rg;
+	float b = textureLod(ground_noise, vec2(p.y, -p.x) / 53.0 + 0.31, 0.0).g;
+	vec3 c = mix(deep_col, fresh_col, smoothstep(0.25, 0.72, a.r * 0.65 + b * 0.35));
+	return mix(c, gold_col, smoothstep(0.52, 0.85, a.g * 0.7 + b * 0.3) * 0.65);
+}
+float gust(vec2 p) {
+	return smoothstep(0.5, 0.85, textureLod(ground_noise, p / 95.0 - vec2(0.040, 0.026) * TIME, 0.0).b);
+}
+"""
+
+## The outdoor ground: brushed meadow and trodden earth (assets/textures/meadow and dirt, painted by
+## art-src/ground/paint_ground.py), and the castle's cobbles. The vertex colour carries the zone's own
+## colour, alpha 0 is cobble, UV.x is path. The meadow and dirt textures hold only variation round mid
+## grey. Costs 5 texture reads on grass and earth; the cobble's reads are skipped where there is none.
 const TERRAIN_TEX_SHADER := """
 shader_type spatial;
-render_mode diffuse_lambert_wrap;
-uniform sampler2D ground_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D ground_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D path_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D path_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+render_mode diffuse_lambert_wrap, specular_disabled;
+uniform sampler2D meadow_a : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D dirt_a : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform bool has_ground = false;
-uniform bool has_path = false;
+uniform sampler2D wall_n : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_wall = false;
-uniform bool has_ground_n = false;
-uniform bool has_path_n = false;
 uniform bool has_wall_n = false;
-uniform float ground_size = 3.0;
-uniform float path_size = 3.2;
+uniform float meadow_size = 4.0;
+uniform float dirt_size = 4.0;
 uniform float wall_size = 2.0;
-uniform float tint_strength = 0.85;
-uniform float path_mix = 0.7;
+uniform float meadow_strength = 1.0;
+uniform float dirt_strength = 1.0;
+uniform vec3 path_col : source_color = vec3(0.62, 0.50, 0.34);
+// The plain grass tile's colour (TCOL[0] in world_builder.gd), linear: other tiles are tinted against it.
+const vec3 GRASS_BASE = vec3(0.0872, 0.2684, 0.0259);
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 %s
-vec3 detail(sampler2D t, vec2 uv) {
-	vec3 c = texture(t, uv).rgb;
-	vec3 a = textureLod(t, uv, 12.0).rgb;
-	return c / max(a, vec3(0.03));
-}
-vec3 two_scale(sampler2D t, vec2 p, float size) {
-	vec3 a = texture(t, p / size).rgb;
-	vec3 b = texture(t, p / (size * 3.7) + vec2(0.37, 0.71)).rgb;
-	return mix(a, b, 0.35);
-}
+%s
 void fragment() {
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	vec2 p = wpos.xz;
-	float n1 = fbm(p * 0.04);
-	float n2 = fbm(p * 0.3 + 7.0);
-	float green = clamp((base.g - max(base.r, base.b)) * 14.0, 0.0, 1.0);
-	float cob = 1.0 - COLOR.a;
 	float path = UV.x;
-	vec3 g = base * (0.8 + 0.4 * n1);
-	g = mix(g, g * vec3(1.25, 1.12, 0.6), smoothstep(0.55, 0.8, n1) * 0.6);
-	vec3 other = base * (0.85 + 0.3 * n2);
-	if (has_ground) {
-		vec3 gt = two_scale(ground_a, p, ground_size);
-		vec3 ga = textureLod(ground_a, p / ground_size, 12.0).rgb;
-		vec3 d = gt / max(ga, vec3(0.03));
-		g = g * mix(vec3(1.0), d, tint_strength);
-		other = other * mix(vec3(1.0), d, tint_strength * 0.8);
+	float cob = 1.0 - COLOR.a;
+	vec3 md = texture(meadow_a, p / meadow_size).rgb;
+	vec3 dd = texture(dirt_a, p / dirt_size).rgb;
+	// Where grass gives way to earth: a ragged edge that follows the brush strokes, not a smooth fade.
+	float rag = (md.g - 0.5) * 1.6 + (dd.g - 0.5) * 0.6;
+	float w = path - rag * 0.5;
+	float green = clamp((base.g - max(base.r, base.b)) * 14.0, 0.0, 1.0);
+	float gw = min(1.0 - smoothstep(0.42, 0.56, w), smoothstep(0.02, 0.3, green + rag * 0.25));
+	vec3 g = meadow_col(p) * clamp(base / GRASS_BASE, vec3(0.4), vec3(1.4));
+	g *= 1.0 + (md - 0.5) * 2.0 * meadow_strength;
+	g *= 1.0 + 0.16 * gust(p);
+	vec3 soil = mix(base, path_col * (0.88 + 0.2 * path), smoothstep(0.0, 0.3, path));
+	soil *= 1.0 + (dd - 0.5) * 2.0 * dirt_strength;
+	// Earth lies a little in the shade of the grass at its edge.
+	soil *= mix(0.72, 1.0, smoothstep(0.42, 0.8, w + (1.0 - green) * 0.2));
+	vec3 col = mix(soil, g, gw);
+	if (cob > 0.004) {
+		vec3 st;
+		if (has_wall) {
+			vec2 uv = p / wall_size;
+			vec2 dx = dFdx(uv);
+			vec2 dy = dFdy(uv);
+			vec3 wt = textureGrad(wall_a, uv, dx, dy).rgb;
+			vec3 wa = textureLod(wall_a, uv, 12.0).rgb;
+			st = base * 1.6 * (wt / max(wa, vec3(0.03))) * 0.75 + wt * 0.25;
+			if (has_wall_n) {
+				vec3 n = textureGrad(wall_n, uv, dx, dy).rgb * 2.0 - 1.0;
+				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, 0.0, -n.y, 0.0)).xyz * cob);
+			}
+		} else {
+			vec3 cv = voronoi(p * 2.4);
+			st = base * (0.8 + 0.36 * cv.y);
+			st = mix(base * 0.42, st, smoothstep(0.025, 0.08, cv.x));
+		}
+		col = mix(col, st, cob);
 	}
-	vec3 col = mix(other, g, green);
-	if (has_path) {
-		vec3 pt = two_scale(path_a, p, path_size);
-		vec3 pa = textureLod(path_a, p / path_size, 12.0).rgb;
-		vec3 tinted = base * (pt / max(pa, vec3(0.03)));
-		col = mix(col, mix(tinted, pt, path_mix), smoothstep(0.1, 0.6, path) * (1.0 - green * 0.5));
-	}
-	vec3 st;
-	if (has_wall) {
-		vec3 wt = texture(wall_a, p / wall_size).rgb;
-		vec3 wa = textureLod(wall_a, p / wall_size, 12.0).rgb;
-		st = base * 1.6 * (wt / max(wa, vec3(0.03))) * 0.75 + wt * 0.25;
-	} else {
-		vec3 cv = voronoi(p * 2.4);
-		st = base * (0.8 + 0.36 * cv.y);
-		st = mix(base * 0.42, st, smoothstep(0.025, 0.08, cv.x));
-	}
-	col = mix(col, st, cob);
-	vec3 nm = vec3(0.5, 0.5, 1.0);
-	float wg = (1.0 - cob) * (1.0 - smoothstep(0.1, 0.6, path) * (has_path ? 1.0 : 0.0));
-	float wp = (1.0 - cob) * smoothstep(0.1, 0.6, path) * (has_path ? 1.0 : 0.0);
-	vec3 n_g = has_ground_n ? texture(ground_n, p / ground_size).rgb : nm;
-	vec3 n_p = has_path_n ? texture(path_n, p / path_size).rgb : nm;
-	vec3 n_w = has_wall_n ? texture(wall_n, p / wall_size).rgb : nm;
-	NORMAL_MAP = normalize(n_g * wg + n_p * wp + n_w * cob + nm * 0.001);
-	NORMAL_MAP_DEPTH = 1.0;
 	ALBEDO = col;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.1;
+	ROUGHNESS = 1.0;
 }
 """
 
@@ -249,31 +253,51 @@ void fragment() {
 }
 """
 
-## Grass blades. UV.y runs 0 at the root to 1 at the tip. INSTANCE_CUSTOM.rgb is the grass colour (linear).
+## Grass blades. UV.y runs 0 at the root to 1 at the tip, UV.x is a random number per blade.
+## INSTANCE_CUSTOM.rgb is the ground's own tint under the clump. A blade starts as the ground's colour
+## and lightens to a sunlit tip; gusts bend it and brighten it as they pass, and it leans away from the
+## player's feet. Clumps sink into the ground near the draw distance (fade_far, set by the graphics
+## preset) instead of popping out. All the work is per corner, so covering the screen with it is cheap.
 const GRASS_SHADER := """
 shader_type spatial;
-render_mode diffuse_lambert_wrap, cull_disabled;
+render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled, skip_vertex_transform;
+uniform vec3 tip_col : source_color = vec3(0.78, 0.86, 0.42);
+uniform float tip_mix = 0.5;
+uniform float root_shade = 0.8;
+uniform float fade_far = 80.0;
+uniform vec3 pusher = vec3(0.0, -1000.0, 0.0);
 varying vec3 tint;
-varying float hgt;
+%s
 void vertex() {
-	hgt = UV.y;
+	float h = UV.y;
+	vec3 root = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float w = sin(TIME * 1.7 + wp.x * 0.33 + wp.z * 0.21) + 0.45 * sin(TIME * 3.3 + wp.x * 1.1 - wp.z * 0.7);
-	float b = hgt * hgt;
-	VERTEX.x += w * 0.09 * b;
-	VERTEX.z += w * 0.05 * b;
-	NORMAL = normalize(vec3(0.0, 1.0, 0.0) + NORMAL * 0.35);
-	tint = INSTANCE_CUSTOM.rgb;
+	float k = 1.0 - smoothstep(fade_far * 0.7, fade_far, distance(root, CAMERA_POSITION_WORLD));
+	wp.y = mix(root.y - 0.08, wp.y, k);
+	float g = gust(root.xz);
+	float bend = h * h;
+	float flutter = sin(TIME * 2.3 + wp.x * 0.7 + wp.z * 0.5 + UV.x * 5.0);
+	wp.xz += vec2(0.84, 0.54) * (0.03 * flutter * (0.6 + g) + 0.17 * g) * bend;
+	wp.y -= 0.06 * g * bend;
+	vec2 away = wp.xz - pusher.xz;
+	float near = (1.0 - smoothstep(0.25, 0.95, length(away))) * step(abs(wp.y - pusher.y), 1.5);
+	wp.xz += normalize(away + vec2(0.001)) * near * 0.32 * h;
+	wp.y -= near * 0.22 * h;
+	vec3 c = meadow_col(root.xz) * INSTANCE_CUSTOM.rgb;
+	vec3 tip = mix(c * 1.35, tip_col, tip_mix * (0.45 + 0.4 * UV.x + 0.35 * g));
+	tint = mix(c * root_shade, tip, h * (0.55 + 0.45 * h)) * (1.0 + 0.16 * g);
+	VERTEX = (VIEW_MATRIX * vec4(wp, 1.0)).xyz;
+	// Lit like the flat ground, so a field reads as one soft surface instead of a thousand spikes.
+	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 }
 void fragment() {
-	vec3 c = tint * mix(0.5, 1.18, hgt);
-	c = mix(c, c * vec3(1.25, 1.12, 0.55), smoothstep(0.65, 1.0, hgt) * 0.45);
-	ALBEDO = c;
+	ALBEDO = tint;
 	ROUGHNESS = 1.0;
-	SPECULAR = 0.05;
-	BACKLIGHT = c * 0.45;
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }
 """
+
+const GROUND_NOISE := "res://assets/textures/ground_noise.png"
 
 var _shaders := {}
 
@@ -288,24 +312,42 @@ func _shader(key: String, code: String) -> Shader:
 
 func terrain_mat(assets = null) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	if assets == null or not (assets.has_tex("ground") or assets.has_tex("path") or assets.has_tex("wall")):
+	if assets == null or not (assets.has_tex("ground") and assets.has_tex("dirt")):
 		m.shader = _shader("terrain", TERRAIN_SHADER % NOISE)
 		return m
-	m.shader = _shader("terrain_tex", TERRAIN_TEX_SHADER % NOISE)
-	for key in ["ground", "path", "wall"]:
-		if not assets.has_tex(key):
-			continue
-		var t: Dictionary = assets.textures[key]
-		var c: Dictionary = assets.tex_cfg(key)
-		m.set_shader_parameter(key + "_a", t["albedo"])
-		m.set_shader_parameter("has_" + key, true)
+	m.shader = _shader("terrain_tex", TERRAIN_TEX_SHADER % [NOISE, MEADOW])
+	var gc: Dictionary = assets.tex_cfg("ground")
+	var dc: Dictionary = assets.tex_cfg("dirt")
+	m.set_shader_parameter("meadow_a", assets.textures["ground"]["albedo"])
+	m.set_shader_parameter("dirt_a", assets.textures["dirt"]["albedo"])
+	m.set_shader_parameter("meadow_size", float(gc.get("size_m", 4.0)))
+	m.set_shader_parameter("dirt_size", float(dc.get("size_m", 4.0)))
+	m.set_shader_parameter("meadow_strength", float(gc.get("strength", 1.0)))
+	m.set_shader_parameter("dirt_strength", float(dc.get("strength", 1.0)))
+	m.set_shader_parameter("path_col", Color(str(dc.get("path_col", "#9e8057"))))
+	if assets.has_tex("wall"):
+		var t: Dictionary = assets.textures["wall"]
+		m.set_shader_parameter("wall_a", t["albedo"])
+		m.set_shader_parameter("has_wall", true)
 		if t.has("normal"):
-			m.set_shader_parameter(key + "_n", t["normal"])
-			m.set_shader_parameter("has_" + key + "_n", true)
-		m.set_shader_parameter(key + "_size", float(c.get("size_m", 3.0)))
-	m.set_shader_parameter("tint_strength", float(assets.tex_cfg("ground").get("tint_strength", 0.85)))
-	m.set_shader_parameter("path_mix", float(assets.tex_cfg("path").get("mix", 0.7)))
+			m.set_shader_parameter("wall_n", t["normal"])
+			m.set_shader_parameter("has_wall_n", true)
+		m.set_shader_parameter("wall_size", float(assets.tex_cfg("wall").get("size_m", 2.0)))
+	_set_meadow(m, assets)
 	return m
+
+
+## The colours and noise the ground and the grass share (data/art.json, nature > grass_colors).
+func _set_meadow(m: ShaderMaterial, assets) -> void:
+	if ResourceLoader.exists(GROUND_NOISE):
+		m.set_shader_parameter("ground_noise", load(GROUND_NOISE))
+	var gc: Dictionary = assets.cfg.get("nature", {}).get("grass_colors", {}) if assets != null else {}
+	for k in ["deep_col", "fresh_col", "gold_col", "tip_col"]:
+		if gc.has(k):
+			m.set_shader_parameter(k, Color(str(gc[k])))
+	for k2 in ["tip_mix", "root_shade"]:
+		if gc.has(k2):
+			m.set_shader_parameter(k2, float(gc[k2]))
 
 
 func paint(col: String, pattern: int = 0, scale: float = 1.0, rough: float = 0.9, use_vc: bool = false) -> ShaderMaterial:
@@ -338,9 +380,10 @@ func foliage_mat(sway: float) -> ShaderMaterial:
 	return m
 
 
-func grass_mat() -> ShaderMaterial:
+func grass_mat(assets = null) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = _shader("grass", GRASS_SHADER)
+	m.shader = _shader("grass", GRASS_SHADER % MEADOW)
+	_set_meadow(m, assets)
 	return m
 
 
@@ -595,33 +638,44 @@ func rock(seed_v: int) -> ArrayMesh:
 	return _end()
 
 
-## A clump of grass blades, about 0.7 units tall.
-func grass_clump(seed_v: int) -> ArrayMesh:
+## A clump of curved, tapering grass blades about 0.6 m across and knee high. Three triangles a blade
+## up close; a built-in far version draws each blade as one triangle.
+func grass_clump(seed_v: int, blades: int = 32, radius: float = 0.55) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	_begin()
-	for i in 9:
-		var a := rng.randf() * TAU
-		var off := Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.0, 0.28)
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var full := PackedInt32Array()
+	var far := PackedInt32Array()
+	for i in blades:
+		# sunflower spread: even cover, no bald middle
+		var a := float(i) * 2.39996 + rng.randf() * 0.7
+		var off := Vector3(cos(a), 0, sin(a)) * radius * sqrt((float(i) + 0.5) / float(blades))
 		var face := rng.randf() * TAU
 		var side := Vector3(cos(face), 0, sin(face))
-		var bend := Vector3(-sin(face), 0, cos(face)) * rng.randf_range(0.1, 0.3)
-		var h := rng.randf_range(0.45, 0.85)
-		var w := rng.randf_range(0.05, 0.08)
-		var segs := 3
-		var n := Vector3(-sin(face), 0.4, cos(face)).normalized()
-		for s in segs:
-			var k0 := float(s) / float(segs)
-			var k1 := float(s + 1) / float(segs)
-			var c0 := off + Vector3(0, h * k0, 0) + bend * k0 * k0
-			var c1 := off + Vector3(0, h * k1, 0) + bend * k1 * k1
-			var w0 := w * (1.0 - k0)
-			var w1 := w * (1.0 - k1)
-			var col := Color.WHITE
-			var q := [[c0 - side * w0, k0], [c0 + side * w0, k0], [c1 + side * w1, k1], [c1 - side * w1, k1]]
-			for idx in [0, 1, 2, 0, 2, 3]:
-				_v(q[idx][0], n, col, Vector2(0.5, q[idx][1]))
-	return _end()
+		var h := rng.randf_range(0.32, 0.62)
+		var lean := Vector3(-sin(face), 0, cos(face)) * h * rng.randf_range(0.2, 0.55)
+		var w := rng.randf_range(0.016, 0.029)
+		var b := vs.size()
+		vs.append_array(PackedVector3Array([off - side * w, off + side * w,
+			off + lean * 0.28 + Vector3(0, h * 0.55, 0) - side * w * 0.8, off + lean * 0.28 + Vector3(0, h * 0.55, 0) + side * w * 0.8,
+			off + lean + Vector3(0, h, 0)]))
+		var rb := rng.randf()
+		for k in [0.0, 0.0, 0.55, 0.55, 1.0]:
+			ns.append(Vector3.UP)
+			uv.append(Vector2(rb, k))
+		full.append_array(PackedInt32Array([b, b + 1, b + 3, b, b + 3, b + 2, b + 2, b + 3, b + 4]))
+		far.append_array(PackedInt32Array([b, b + 1, b + 4]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = ns
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = full
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {0.02: far})
+	return m
 
 
 ## A few wildflowers on stems. Petals are tinted per instance.

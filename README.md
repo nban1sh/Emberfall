@@ -138,6 +138,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 (no shadows, no grass, 75% render scale). Medium is the default for the main PC.
 Edit the numbers there to tune them; no code changes needed.
 
+## Grass and ground
+The meadow's colours are in `data/art.json` under `nature` > `grass_colors`. The ground and the grass share
+them, so changing one changes both. `GRASS_MIN` and `GRASS_MAX` at the top of `scripts/world_builder.gd` set
+how thick the grass grows, and `grass_distance` in the graphics presets sets how far it is drawn.
+
 ## Real art and sound (included)
 This download already has the art and sound in `assets/`, sorted one kind per folder.
 `assets/README.md` lists every folder and what it is used for. The Output panel at the bottom
