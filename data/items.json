@@ -5591,7 +5591,11 @@
           "helmet": "05_C_helmet"
         },
         "hood": true
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_cloak": {
       "name": "Gravewind Cloak",
@@ -5619,7 +5623,11 @@
         "parts": {
           "cape": "05_C_cape"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_jerkin": {
       "name": "Gravewind Jerkin",
@@ -5659,7 +5667,11 @@
         "models": {
           "body": "characters/militia/militia_%s_body.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_bracers": {
       "name": "Gravewind Bracers",
@@ -5687,7 +5699,11 @@
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_gloves": {
       "name": "Gravewind Gloves",
@@ -5718,7 +5734,11 @@
         "models": {
           "hands": "characters/militia/militia_%s_gloves.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_leggings": {
       "name": "Gravewind Leggings",
@@ -5749,7 +5769,11 @@
         "models": {
           "legs": "characters/militia/militia_%s_legs.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_boots": {
       "name": "Gravewind Boots",
@@ -5780,7 +5804,11 @@
         "models": {
           "feet": "characters/militia/militia_%s_boots.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gravewind_pendant": {
       "name": "Gravewind Pendant",
@@ -5802,6 +5830,10 @@
       "icon": [
         "neck",
         "#c8b070"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gravewind_band": {
@@ -5824,6 +5856,10 @@
       "icon": [
         "ring",
         "#c8b070"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gravewind_loop": {
@@ -5846,6 +5882,10 @@
       "icon": [
         "ring",
         "#c8b070"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gravewind_longbow": {
@@ -5917,12 +5957,325 @@
       ],
       "pair": true
     },
+    "gravelink_hood": {
+      "name": "Gravelink Spectacle Helm",
+      "slot": "head",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 8,
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "price": 60,
+      "icon": [
+        "head",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/gravelink/gravelink_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_cloak": {
+      "name": "Gravelink Cloak",
+      "slot": "back",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 8,
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "price": 60,
+      "icon": [
+        "back",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_jerkin": {
+      "name": "Gravelink Hauberk",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 10,
+      "stats": {
+        "agi": 8,
+        "sta": 9
+      },
+      "price": 78,
+      "icon": [
+        "chest",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#a07f4a",
+          "metal2": "#a3a8ae",
+          "metal3": "#868b92",
+          "cloth1": "#8c8052",
+          "cloth2": "#4d5a3c",
+          "cloth3": "#6b6f5a",
+          "leather1": "#7a4d2e",
+          "leather2": "#3f2c20",
+          "leather3": "#1c1917"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/gravelink/gravelink_%s_body.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_bracers": {
+      "name": "Gravelink Splints",
+      "slot": "wrists",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 6,
+      "stats": {
+        "agi": 5,
+        "sta": 5
+      },
+      "price": 48,
+      "icon": [
+        "wrists",
+        "#8b8f94"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/gravelink/gravelink_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_gloves": {
+      "name": "Gravelink Gloves",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 6,
+      "stats": {
+        "agi": 5,
+        "sta": 5
+      },
+      "price": 48,
+      "icon": [
+        "hands",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/gravelink/gravelink_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_leggings": {
+      "name": "Gravelink Chausses",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 9,
+      "stats": {
+        "agi": 8,
+        "sta": 8
+      },
+      "price": 72,
+      "icon": [
+        "legs",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/gravelink/gravelink_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_boots": {
+      "name": "Gravelink Boots",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 7,
+      "stats": {
+        "agi": 6,
+        "sta": 6
+      },
+      "price": 54,
+      "icon": [
+        "boots",
+        "#8b8f94"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/gravelink/gravelink_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_pendant": {
+      "name": "Gravelink Pendant",
+      "slot": "neck",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "price": 60,
+      "icon": [
+        "neck",
+        "#c8b070"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_band": {
+      "name": "Gravelink Band",
+      "slot": "ring",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "price": 60,
+      "icon": [
+        "ring",
+        "#c8b070"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "gravelink_loop": {
+      "name": "Gravelink Loop",
+      "slot": "ring",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Gravelink",
+      "section": 1,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 6,
+        "sta": 7
+      },
+      "price": 60,
+      "icon": [
+        "ring",
+        "#c8b070"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
     "gravewind_sword": {
-      "name": "Gravewind Leafblade",
+      "name": "Gravelink Leafblade",
       "slot": "mainhand",
       "rarity": "uncommon",
       "level": 4,
-      "set": "Gravewind",
+      "set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6710,7 +7063,11 @@
         "fine": {
           "helmet": "characters/gaolbreaker/gaolbreaker_%s_helmet.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_cloak": {
       "name": "Gaolbreaker Cloak",
@@ -6738,7 +7095,11 @@
         "parts": {
           "cape": "05_C_cape"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_jerkin": {
       "name": "Gaolbreaker Jerkin",
@@ -6780,7 +7141,11 @@
         "fine": {
           "body": "characters/gaolbreaker/gaolbreaker_%s_body.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_bracers": {
       "name": "Gaolbreaker Bracers",
@@ -6811,7 +7176,11 @@
         "fine": {
           "wrists": "characters/gaolbreaker/gaolbreaker_%s_bracers.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_gloves": {
       "name": "Gaolbreaker Gloves",
@@ -6842,7 +7211,11 @@
         "fine": {
           "hands": "characters/gaolbreaker/gaolbreaker_%s_gloves.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_leggings": {
       "name": "Gaolbreaker Leggings",
@@ -6873,7 +7246,11 @@
         "fine": {
           "legs": "characters/gaolbreaker/gaolbreaker_%s_legs.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_boots": {
       "name": "Gaolbreaker Boots",
@@ -6904,7 +7281,11 @@
         "fine": {
           "feet": "characters/gaolbreaker/gaolbreaker_%s_boots.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "gaolbreaker_pendant": {
       "name": "Gaolbreaker Pendant",
@@ -6926,6 +7307,10 @@
       "icon": [
         "neck",
         "#c0c8d0"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gaolbreaker_band": {
@@ -6948,6 +7333,10 @@
       "icon": [
         "ring",
         "#c0c8d0"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gaolbreaker_loop": {
@@ -6970,6 +7359,10 @@
       "icon": [
         "ring",
         "#c0c8d0"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "gaolbreaker_longbow": {
@@ -7043,12 +7436,325 @@
       ],
       "pair": true
     },
+    "ironlash_hood": {
+      "name": "Ironlash Crested Helm",
+      "slot": "head",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 13,
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "head",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/ironlash/ironlash_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_cloak": {
+      "name": "Ironlash Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 13,
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "back",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_jerkin": {
+      "name": "Ironlash Hauberk",
+      "slot": "chest",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 17,
+      "stats": {
+        "agi": 18,
+        "sta": 13
+      },
+      "price": 208,
+      "icon": [
+        "chest",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#c99a45",
+          "metal2": "#5c6068",
+          "metal3": "#4a4d55",
+          "cloth1": "#e0d2b0",
+          "cloth2": "#b4531f",
+          "cloth3": "#8a7a58",
+          "leather1": "#54362a",
+          "leather2": "#2e2623",
+          "leather3": "#17161a"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/ironlash/ironlash_%s_body.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_bracers": {
+      "name": "Ironlash Armguards",
+      "slot": "wrists",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 11,
+      "stats": {
+        "agi": 11,
+        "sta": 8
+      },
+      "price": 128,
+      "icon": [
+        "wrists",
+        "#b08a48"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/ironlash/ironlash_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_gloves": {
+      "name": "Ironlash Gauntlets",
+      "slot": "hands",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 11,
+      "stats": {
+        "agi": 11,
+        "sta": 8
+      },
+      "price": 128,
+      "icon": [
+        "hands",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/ironlash/ironlash_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_leggings": {
+      "name": "Ironlash Mail Leggings",
+      "slot": "legs",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 16,
+      "stats": {
+        "agi": 16,
+        "sta": 12
+      },
+      "price": 192,
+      "icon": [
+        "legs",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/ironlash/ironlash_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_boots": {
+      "name": "Ironlash Greaves",
+      "slot": "feet",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 12,
+      "stats": {
+        "agi": 12,
+        "sta": 9
+      },
+      "price": 144,
+      "icon": [
+        "boots",
+        "#b08a48"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/ironlash/ironlash_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_pendant": {
+      "name": "Ironlash Pendant",
+      "slot": "neck",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "neck",
+        "#c0c8d0"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_band": {
+      "name": "Ironlash Band",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "ring",
+        "#c0c8d0"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "ironlash_loop": {
+      "name": "Ironlash Loop",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Ironlash",
+      "section": 2,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 14,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "ring",
+        "#c0c8d0"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
     "gaolbreaker_sword": {
-      "name": "Gaolbreaker Scimitar",
+      "name": "Ironlash Scimitar",
       "slot": "mainhand",
       "rarity": "rare",
       "level": 11,
-      "set": "Gaolbreaker",
+      "set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -8109,7 +8815,11 @@
         "fine": {
           "helmet": "characters/chitinhide/chitinhide_%s_helmet.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_cloak": {
       "name": "Chitinhide Cloak",
@@ -8137,7 +8847,11 @@
         "parts": {
           "cape": "01_A_cape"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_jerkin": {
       "name": "Chitinhide Jerkin",
@@ -8180,7 +8894,11 @@
         "fine": {
           "body": "characters/chitinhide/chitinhide_%s_body.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_bracers": {
       "name": "Chitinhide Bracers",
@@ -8211,7 +8929,11 @@
         "fine": {
           "wrists": "characters/chitinhide/chitinhide_%s_bracers.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_gloves": {
       "name": "Chitinhide Gloves",
@@ -8242,7 +8964,11 @@
         "fine": {
           "hands": "characters/chitinhide/chitinhide_%s_gloves.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_leggings": {
       "name": "Chitinhide Leggings",
@@ -8273,7 +8999,11 @@
         "fine": {
           "legs": "characters/chitinhide/chitinhide_%s_legs.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_boots": {
       "name": "Chitinhide Boots",
@@ -8304,7 +9034,11 @@
         "fine": {
           "feet": "characters/chitinhide/chitinhide_%s_boots.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "chitinhide_pendant": {
       "name": "Chitinhide Pendant",
@@ -8326,6 +9060,10 @@
       "icon": [
         "neck",
         "#5ac8b8"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "chitinhide_band": {
@@ -8348,6 +9086,10 @@
       "icon": [
         "ring",
         "#5ac8b8"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "chitinhide_loop": {
@@ -8370,6 +9112,10 @@
       "icon": [
         "ring",
         "#5ac8b8"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "chitinhide_longbow": {
@@ -8439,12 +9185,325 @@
       ],
       "pair": true
     },
+    "riftscale_hood": {
+      "name": "Riftscale Finned Helm",
+      "slot": "head",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 21,
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "price": 400,
+      "icon": [
+        "head",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/riftscale/riftscale_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_cloak": {
+      "name": "Riftscale Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 21,
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "price": 400,
+      "icon": [
+        "back",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_jerkin": {
+      "name": "Riftscale Scale Hauberk",
+      "slot": "chest",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 27,
+      "stats": {
+        "agi": 30,
+        "sta": 19
+      },
+      "price": 520,
+      "icon": [
+        "chest",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#c9a65a",
+          "metal2": "#8b9aa6",
+          "metal3": "#4f7f86",
+          "cloth1": "#2c5f86",
+          "cloth2": "#1f6e6c",
+          "cloth3": "#8fd4c4",
+          "leather1": "#4a3a34",
+          "leather2": "#2a3438",
+          "leather3": "#141b20"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/riftscale/riftscale_%s_body.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_bracers": {
+      "name": "Riftscale Finguards",
+      "slot": "wrists",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 17,
+      "stats": {
+        "agi": 18,
+        "sta": 12
+      },
+      "price": 320,
+      "icon": [
+        "wrists",
+        "#3f8f8a"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/riftscale/riftscale_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_gloves": {
+      "name": "Riftscale Gauntlets",
+      "slot": "hands",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 17,
+      "stats": {
+        "agi": 18,
+        "sta": 12
+      },
+      "price": 320,
+      "icon": [
+        "hands",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/riftscale/riftscale_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_leggings": {
+      "name": "Riftscale Mail Leggings",
+      "slot": "legs",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 25,
+      "stats": {
+        "agi": 28,
+        "sta": 18
+      },
+      "price": 480,
+      "icon": [
+        "legs",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/riftscale/riftscale_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_boots": {
+      "name": "Riftscale Greaves",
+      "slot": "feet",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 19,
+      "stats": {
+        "agi": 21,
+        "sta": 13
+      },
+      "price": 360,
+      "icon": [
+        "boots",
+        "#3f8f8a"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/riftscale/riftscale_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_pendant": {
+      "name": "Riftscale Pendant",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "price": 400,
+      "icon": [
+        "neck",
+        "#5ac8b8"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_band": {
+      "name": "Riftscale Band",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "price": 400,
+      "icon": [
+        "ring",
+        "#5ac8b8"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "riftscale_loop": {
+      "name": "Riftscale Loop",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Riftscale",
+      "section": 3,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 23,
+        "sta": 15
+      },
+      "price": 400,
+      "icon": [
+        "ring",
+        "#5ac8b8"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
     "chitinhide_sword": {
-      "name": "Chitinhide Sabre",
+      "name": "Riftscale Sabre",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 19,
-      "set": "Chitinhide",
+      "set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9503,7 +10562,11 @@
         "fine": {
           "helmet": "characters/ashstalker/ashstalker_%s_helmet.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_cloak": {
       "name": "Ashstalker Cloak",
@@ -9531,7 +10594,11 @@
         "parts": {
           "cape": "01_A_cape"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_jerkin": {
       "name": "Ashstalker Jerkin",
@@ -9574,7 +10641,11 @@
         "fine": {
           "body": "characters/ashstalker/ashstalker_%s_body.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_bracers": {
       "name": "Ashstalker Bracers",
@@ -9605,7 +10676,11 @@
         "fine": {
           "wrists": "characters/ashstalker/ashstalker_%s_bracers.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_gloves": {
       "name": "Ashstalker Gloves",
@@ -9636,7 +10711,11 @@
         "fine": {
           "hands": "characters/ashstalker/ashstalker_%s_gloves.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_leggings": {
       "name": "Ashstalker Leggings",
@@ -9667,7 +10746,11 @@
         "fine": {
           "legs": "characters/ashstalker/ashstalker_%s_legs.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_boots": {
       "name": "Ashstalker Boots",
@@ -9698,7 +10781,11 @@
         "fine": {
           "feet": "characters/ashstalker/ashstalker_%s_boots.glb"
         }
-      }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
     },
     "ashstalker_pendant": {
       "name": "Ashstalker Pendant",
@@ -9720,6 +10807,10 @@
       "icon": [
         "neck",
         "#ff8a3a"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "ashstalker_band": {
@@ -9742,6 +10833,10 @@
       "icon": [
         "ring",
         "#ff8a3a"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "ashstalker_loop": {
@@ -9764,6 +10859,10 @@
       "icon": [
         "ring",
         "#ff8a3a"
+      ],
+      "specs": [
+        "",
+        "assassin"
       ]
     },
     "ashstalker_longbow": {
@@ -9833,12 +10932,325 @@
       ],
       "pair": true
     },
+    "pyreborn_hood": {
+      "name": "Pyreborn Flame Mask",
+      "slot": "head",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/pyreborn/pyreborn_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_cloak": {
+      "name": "Pyreborn Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_jerkin": {
+      "name": "Pyreborn Hauberk",
+      "slot": "chest",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 40,
+      "stats": {
+        "agi": 46,
+        "sta": 27
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#dba23a",
+          "metal2": "#4a464c",
+          "metal3": "#2f2c32",
+          "cloth1": "#5a1a14",
+          "cloth2": "#7d1f18",
+          "cloth3": "#ff7a22",
+          "leather1": "#4a2a20",
+          "leather2": "#2a2022",
+          "leather3": "#131114"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/pyreborn/pyreborn_%s_body.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_bracers": {
+      "name": "Pyreborn Armguards",
+      "slot": "wrists",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#d8882c"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/pyreborn/pyreborn_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_gloves": {
+      "name": "Pyreborn Gauntlets",
+      "slot": "hands",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pyreborn/pyreborn_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_leggings": {
+      "name": "Pyreborn Mail Leggings",
+      "slot": "legs",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 37,
+      "stats": {
+        "agi": 42,
+        "sta": 25
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pyreborn/pyreborn_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_boots": {
+      "name": "Pyreborn Greaves",
+      "slot": "feet",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 27,
+      "stats": {
+        "agi": 32,
+        "sta": 19
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#d8882c"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pyreborn/pyreborn_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_pendant": {
+      "name": "Pyreborn Pendant",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ff8a3a"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_band": {
+      "name": "Pyreborn Band",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "pyreborn_loop": {
+      "name": "Pyreborn Loop",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Pyreborn",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
     "ashstalker_sword": {
-      "name": "Ashstalker Crossblade",
+      "name": "Pyreborn Crossblade",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
-      "set": "Ashstalker",
+      "set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -15175,5 +16587,5 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers for an Assassin, swords for a Gladiator."
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator."
 }
