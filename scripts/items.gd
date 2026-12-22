@@ -20,6 +20,7 @@ var spark_mat: StandardMaterial3D
 var clock := 0.0
 var dirty := false
 var rng := RandomNumberGenerator.new()
+var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with their own stats
 
 
 func load_data() -> void:
@@ -32,6 +33,7 @@ func load_data() -> void:
 		data = parsed
 	defs = data.get("items", {})
 	rng.randomize()
+	finds.load_data(self)
 	_empty_bags()
 
 
@@ -65,6 +67,7 @@ func bag_size() -> int:
 func reset_new(cls_id: String = "warrior") -> void:
 	_empty_bags()
 	equip = {}
+	finds.reset()
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
 		sg = sg.get(cls_id, sg.get("warrior", []))
@@ -82,7 +85,11 @@ func to_save() -> Dictionary:
 	var b: Array = []
 	for s in bags:
 		b.append(null if s == null else [s["id"], s["n"]])
-	return {"bags": b, "equip": equip, "money": money, "pairs": true}
+	var held: Array = equip.values()
+	for s in bags:
+		if s != null:
+			held.append(s["id"])
+	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next}
 
 
 func from_save(sv) -> void:
@@ -90,18 +97,19 @@ func from_save(sv) -> void:
 		reset_new(main.p_class)
 		return
 	_empty_bags()
+	finds.from_save(sv.get("finds", null), int(sv.get("finds_next", 1)))
 	var b = sv.get("bags", [])
 	if b is Array:
 		for i in mini(b.size(), bag_size()):
 			var s = b[i]
-			if s is Array and s.size() == 2 and defs.has(str(s[0])):
+			if s is Array and s.size() == 2 and known(str(s[0])):
 				bags[i] = {"id": str(s[0]), "n": maxi(1, int(s[1]))}
 	equip = {}
 	var eq = sv.get("equip", {})
 	if eq is Dictionary:
 		for slot in eq:
 			var id := str(eq[slot])
-			if defs.has(id) and (str(defs[id].get("slot", "")) == slot_kind(str(slot)) \
+			if known(id) and (str(item(id).get("slot", "")) == slot_kind(str(slot)) \
 					or (str(slot) == "offhand" and can_off_hand(id))):
 				equip[str(slot)] = id
 	# Before dual wielding, a Stalker's daggers were a pair in one slot: give the second one back.
@@ -124,8 +132,27 @@ func _clear_world() -> void:
 
 
 # ---------------- lookups ----------------
+## An item's details. A rolled piece has an id of its own ("warden_blade~12"), so always ask here
+## and not defs.
 func item(id: String) -> Dictionary:
-	return defs.get(id, {})
+	return finds.item(id) if finds.made.has(id) else defs.get(id, {})
+
+
+func known(id: String) -> bool:
+	return defs.has(id) or finds.made.has(id)
+
+
+## The sum of one bonus over the rolled gear worn (talents.gd mod() adds it to the talents').
+func mod(key: String) -> float:
+	var t := 0.0
+	for slot in equip:
+		t += float(item(str(equip[slot])).get("mods", {}).get(key, 0.0))
+	return t
+
+
+## How far up the crypt's sets a piece stands: its set's section, or what a rolled piece is worth.
+func _worth(d: Dictionary) -> float:
+	return float(d.get("section", d.get("worth", 0.0)))
 
 
 ## The kind of item an equipment slot takes: both ring slots take a "ring".
@@ -187,8 +214,8 @@ func slot_for(id: String) -> String:
 		return "ring1"
 	if not equip.has("ring2"):
 		return "ring2"
-	var a := int(item(str(equip["ring1"])).get("section", 0))
-	var b := int(item(str(equip["ring2"])).get("section", 0))
+	var a := _worth(item(str(equip["ring1"])))
+	var b := _worth(item(str(equip["ring2"])))
 	return "ring2" if b < a else "ring1"
 
 
@@ -201,19 +228,48 @@ func set_worn(set_name: String) -> int:
 	return n
 
 
-## What the worn crypt set pieces are worth in character levels: a piece from section 1 counts
-## one, from section 2 two, and so on. Companions use it to keep up with your gear.
+## What the worn crypt gear is worth in character levels: a set piece from section 1 counts one,
+## from section 2 two, and so on, and a rolled piece something in between. Companions use it to
+## keep up with your gear.
 func gear_levels() -> int:
-	var n := 0
+	var n := 0.0
 	for slot in equip:
 		# a two-handed set weapon stands in for both sword and shield
 		var d := item(str(equip[slot]))
-		n += int(d.get("section", 0)) * (2 if bool(d.get("two_hand", false)) else 1)
-	return n
+		n += _worth(d) * (2 if bool(d.get("two_hand", false)) else 1)
+	return roundi(n)
 
 
 func owns(id: String) -> bool:
 	return owned(id) > 0
+
+
+## How many of a set piece the player has, counting any made their own (make_own).
+func owned_base(id: String) -> int:
+	var n := owned(id)
+	for m in finds.made:
+		if str(finds.made[m]["base"]) == id:
+			n += owned(m)
+	return n
+
+
+## Gives one owned item an id and a record of its own, so that it can carry changes no other copy
+## has, and returns the new id. A rolled piece already has one. Enchantments move along with it.
+func make_own(id: String) -> String:
+	if finds.made.has(id) or not defs.has(id) or not item(id).has("slot") or not owns(id):
+		return id
+	var own: String = finds.add_record({"base": id})
+	var slot = equip.find_key(id)
+	if slot != null:
+		equip[slot] = own
+	else:
+		for s in bags:
+			if s != null and s["id"] == id:
+				s["id"] = own
+				break
+	main.enchants.item_renamed(id, own)
+	_changed()
+	return own
 
 
 ## How many of an item the player has, worn and in the bags.
@@ -344,7 +400,7 @@ func _changed() -> void:
 # ---------------- bags ----------------
 ## Adds items to the bags. Returns how many did not fit.
 func add(id: String, n: int) -> int:
-	if not defs.has(id):
+	if not known(id):
 		return n
 	var mx := stack_max(id)
 	for s in bags:
@@ -616,7 +672,7 @@ func _set_drop(sd: Dictionary) -> Array:
 		if int(d.get("section", 0)) == int(sd["section"]) and str(d.get("piece", "")) in sd["pieces"] \
 				and str(main.p_class) in d.get("classes", []):
 			# a weapon marked "pair" is wanted twice, one for each hand
-			for i in (2 if bool(d.get("pair", false)) else 1) - owned(str(id)):
+			for i in (2 if bool(d.get("pair", false)) else 1) - owned_base(str(id)):
 				pool.append(str(id))
 	var n := int(sd.get("count", 1)) + (1 if rng.randf() < float(sd.get("extra", 0.0)) else 0)
 	while n > 0 and not pool.is_empty():
@@ -638,16 +694,24 @@ func on_kill(t) -> void:
 		return
 	var mr: Array = tb.get("money", [0, 0])
 	var m := roundi((float(mr[0]) + float(mr[1]) * t.lv) * rng.randf_range(0.6, 1.4))
+	m = roundi(m * (1.0 + main.talents.mod("gold_find")))
 	var got: Array = []
 	for j in tb.get("junk", []):
 		if rng.randf() < float(j[1]):
 			got.append([str(j[0]), 1])
+	# the gear: items the table names, each rolled into a piece with its own stats (finds.gd)
+	var picks: Array = []
 	var gear: Array = for_class(tb.get("gear", []))
 	if not gear.is_empty() and rng.randf() < float(tb.get("gear_chance", 0.0)):
-		got.append([str(gear[rng.randi() % gear.size()]), 1])
+		picks.append(str(gear[rng.randi() % gear.size()]))
 	var extra: Array = for_class(tb.get("extra_gear", []))
 	if not extra.is_empty():
-		got.append([str(extra[rng.randi() % extra.size()]), 1])
+		picks.append(str(extra[rng.randi() % extra.size()]))
+	var best := ""
+	for id in finds.drops(t, tb, picks):
+		got.append([id, 1])
+		if str(item(id)["rarity"]) == "relic" or (best == "" and str(item(id)["rarity"]) == "epic"):
+			best = id
 	for id in _set_drop(tb.get("set_drop", {})):
 		got.append([id, 1])
 	if m <= 0 and got.is_empty():
@@ -658,7 +722,30 @@ func on_kill(t) -> void:
 	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	main.world_root.add_child(fx)
 	fx.position = Vector3(t.x, t.y + 1.0, t.z)
+	if best != "":
+		_light_beam(fx, rarity_color(best))
 	corpses.append({"e": t, "money": m, "items": got, "fx": fx})
+
+
+## A shaft of light over a body or chest that holds an epic piece or a relic, in its colour.
+func _light_beam(fx: MeshInstance3D, col: Color) -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.02
+	cyl.bottom_radius = 0.09
+	cyl.height = 3.2
+	cyl.radial_segments = 10
+	cyl.rings = 1
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(col, 0.55)
+	var beam := MeshInstance3D.new()
+	beam.mesh = cyl
+	beam.material_override = mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position.y = 1.4
+	fx.add_child(beam)
 
 
 func corpse_near(maxd: float):
@@ -733,6 +820,9 @@ func take_item(c, idx: int) -> void:
 		hud.error("Your bags are full.")
 		return
 	hud.chat("loot", "You receive loot: " + str(item(id)["name"]) + ".")
+	if item(id).has("relic"):
+		hud.banner(str(item(id)["name"]), "Relic found")
+		main.sfx("magic")
 	if left > 0:
 		it[1] = left
 	else:
