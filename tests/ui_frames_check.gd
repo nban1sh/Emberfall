@@ -1,7 +1,8 @@
 extends SceneTree
 ## Painted frames check: opens every window, and checks that it has its painted frame and stays on
 ## the screen. Prints [ui] lines; exit code 1 if something fails.
-## With "-- shots=<folder>" (needs a display) it also saves a picture of each window.
+## Run it with a display to check at 1920x1080 (headless has another screen shape); there
+## "-- shots=<folder>" also saves a picture of each window.
 const SCREEN := Vector2(1920, 1080)
 var main
 var hud
@@ -45,7 +46,7 @@ func _window(nm: String, p: Control) -> void:
 	var box: StyleBox = p.get_theme_stylebox("panel")
 	_ok(box.get_script() == hud.UiSkin, nm + " has a painted frame")
 	var frame: Rect2 = box._get_draw_rect(p.get_global_rect())
-	_ok(Rect2(Vector2.ZERO, SCREEN).grow(1.0).encloses(frame), "%s is on the screen: %s" % [nm, frame])
+	_ok(Rect2(Vector2.ZERO, hud.ui_root.size).grow(1.0).encloses(frame), "%s is on the screen: %s" % [nm, frame])
 	await _shot(nm)
 
 
