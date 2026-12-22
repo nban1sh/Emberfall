@@ -248,6 +248,7 @@ func _ready() -> void:
 	gfx = Graphics.new()
 	gfx.load_presets("res://data/graphics_presets.json")
 	_load_settings()
+	art_assets.smooth_parts = str(gfx.current) != "Low"
 
 	_spawn_life()
 
@@ -590,6 +591,23 @@ func _player_look() -> Dictionary:
 				pa.merge(lk["parts"], true)
 				lk = lk.duplicate()
 				lk["parts"] = pa
+			# Pieces with a detailed model of their own (look.fine: body, helmet, hands, legs, feet or
+			# wrists) use it in place of the light part, which stays for the Low graphics preset.
+			if lk.has("fine") and art_assets.smooth_parts:
+				lk = lk.duplicate(true)
+				if not lk.has("parts"):
+					lk["parts"] = look.get("parts", {}).duplicate()
+				if not lk.has("models"):
+					lk["models"] = {}
+				for k in lk["fine"]:
+					lk["models"][k] = lk["fine"][k]
+					if k != "wrists":
+						lk["parts"][k] = ""
+			if lk.has("models"):
+				var pm: Dictionary = look.get("models", {}).duplicate()
+				pm.merge(lk["models"], true)
+				lk = lk.duplicate()
+				lk["models"] = pm
 			look.merge(lk, true)
 	# Gear that brings its own colours replaces the colour list, so put the chosen eye colour back.
 	if p_eye_color != "":
@@ -780,6 +798,7 @@ func _apply_ui_scale() -> void:
 func cycle_gfx() -> void:
 	gfx.cycle()
 	apply_gfx()
+	refresh_gear_look()
 	_save_settings()
 	hud.chat("sys", "Graphics: " + str(gfx.current))
 
@@ -787,6 +806,7 @@ func cycle_gfx() -> void:
 func apply_gfx() -> void:
 	gfx.apply(get_viewport(), sky.env, sky.sun, cam, wb.veg_nodes)
 	hud.set_gfx_label(str(gfx.current))
+	art_assets.smooth_parts = str(gfx.current) != "Low"   # characters made from here on
 
 
 # ---------------- main loop ----------------

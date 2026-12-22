@@ -17,6 +17,7 @@ var _anim_lib: AnimationLibrary = null
 var _anim_names: Dictionary = {}   # role -> animation name in our library (the base set)
 var _anim_by_name: Dictionary = {} # clip name -> Animation, from every pack
 var _mod_mats := {}
+var smooth_parts := true   # rounded body and armour pieces; off on the Low graphics preset
 var _set_roles: Dictionary = {}    # set name -> {role: clip name}
 var _anim_ready := false
 var _lib_cache: Dictionary = {}
@@ -823,13 +824,20 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 				parts["hair"] = "hair_01"
 			elif hair_style == 2:
 				parts["hair"] = "hair_30" if is_female else "hair_20"
-			elif hair_style >= 3 and str(parts.get("helmet", "")) == "":
+			elif hair_style >= 3 and str(parts.get("helmet", "")) == "" and not o.get("models", {}).has("helmet"):
 				var hair_models: Array = appearance.get("female_hair_models" if is_female else "male_hair_models", [])
 				if hair_style < hair_models.size() and str(hair_models[hair_style]) != "":
 					parts["hair"] = ""
 					ms["hair_variant"] = str(hair_models[hair_style])
-		if str(parts.get("helmet", "")) != "":
+		if str(parts.get("helmet", "")) != "" or o.get("models", {}).has("helmet"):
 			parts["hair"] = ""
+		# Extra skinned pieces worn over the body (look.models: slot -> file, %s = male or female).
+		var extra: Array = []
+		for k in o.get("models", {}):
+			var ef := str(o["models"][k]) % ("female" if is_female else "male")
+			if ResourceLoader.exists(ROOT + ef):
+				extra.append(ef)
+		ms["extra_models"] = extra
 		ms["parts"] = parts
 		var mc0: Dictionary = cfg.get("characters", {}).get("mixamo", {})
 		var r0 := str(mc0.get("by_role", {}).get(str(o.get("role", "")), ""))
@@ -1251,6 +1259,12 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
 			if mi_p.visible and modular_material != null:
 				mi_p.material_override = modular_material
+			# The rounded version of the same piece (authoring/refine_parts.py) takes its place.
+			var smooth := str(cfg.get("characters", {}).get("modular", {}).get("smooth", ""))
+			if mi_p.visible and smooth_parts and smooth != "":
+				var sf := ROOT + smooth % String(mi_p.name).to_lower()
+				if ResourceLoader.exists(sf) and _attach_outfit(sf, skel, modular_material) > 0:
+					mi_p.visible = false
 		if str(mx["parts"].get("cape", "")) != "":
 			CapeSim.attach(skel)
 		if mx.has("head_variant"):
@@ -1262,6 +1276,9 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			var head_added := _attach_outfit(ROOT + str(mx["head_variant"]), skel, modular_material)
 			if head_added == 0:
 				push_warning("[art] Could not attach face variant: " + str(mx["head_variant"]))
+		for ef in mx.get("extra_models", []):
+			if _attach_outfit(ROOT + str(ef), skel, modular_material) == 0:
+				push_warning("[art] Could not attach armour piece: " + str(ef))
 		if mx.has("hair_variant"):
 			var hair_added := _attach_outfit(ROOT + str(mx["hair_variant"]), skel, _custom_hair_material(o))
 			if hair_added == 0:
@@ -1347,6 +1364,10 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		hb = -1
 	else:
 		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)), bool(o.get("weapon_flip", false)))
+		if wmi != null and str(o.get("weapon_tint", "")) != "":
+			for tm in [wmi] + wmi.find_children("*", "MeshInstance3D", true, false):
+				if tm is MeshInstance3D:
+					_tint(tm, str(o["weapon_tint"]))
 	if hb != -1 and wmi != null:
 		var watt := BoneAttachment3D.new()
 		watt.bone_name = skel.get_bone_name(hb)
@@ -1433,7 +1454,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var sh: Node3D = proc["shield"]
 		sh.get_parent().remove_child(sh)
 		# A shield model named by the item (data/items.json look "shield_model") replaces the code-made one.
-		var smn := shield_model_node(str(o.get("shield_model", "")), float(o.get("shield_size", 0.0)), bool(o.get("shield_flip", false)), str(o.get("shield_texture", "")))
+		var smn := shield_model_node(str(o.get("shield_model", "")), float(o.get("shield_size", 0.0)), bool(o.get("shield_flip", false)), str(o.get("shield_texture", "")), str(o.get("shield_tint", "")))
 		if smn != null:
 			for c0 in sh.get_children():
 				c0.free()
@@ -1558,7 +1579,7 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 ## A shield model for the forearm, in the code-made shield's frame: its face (thinnest side) toward +Y,
 ## its top toward -X (up the forearm, so a kite's point hangs toward the hand), and its longest side
 ## sized to size metres. flip turns it round when the model's front faces the other way.
-func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex: String = "") -> Node3D:
+func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex: String = "", tint: String = "") -> Node3D:
 	if file == "" or not (ResourceLoader.exists(ROOT + file.get_slice("#", 0)) or FileAccess.file_exists(ROOT + file.get_slice("#", 0))):
 		return null
 	var r := static_mesh(ROOT + file)
@@ -1575,6 +1596,7 @@ func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	mi.transform = Transform3D(b.scaled(Vector3(k, k, k)), -(b * bb.get_center()) * k)
 	_tex_override(mi, tex)
+	_tint(mi, tint)
 	var holder := Node3D.new()
 	holder.add_child(mi)
 	return holder
@@ -1634,6 +1656,18 @@ func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
 	res["aabb"] = aabb
 	_aligned_cache[key] = res
 	return res
+
+
+## Darkens or colours a model's own materials: tint is multiplied in, "" leaves them alone.
+func _tint(mi: MeshInstance3D, tint: String) -> void:
+	if tint == "":
+		return
+	for i in mi.mesh.get_surface_count():
+		var m := mi.get_active_material(i) as BaseMaterial3D
+		if m != null:
+			m = m.duplicate()
+			m.albedo_color *= Color(tint)
+			mi.set_surface_override_material(i, m)
 
 
 ## Paints a model with one colour sheet (a pack that ships the same model in several colours).

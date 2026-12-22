@@ -59,7 +59,11 @@ func _build(skel: Skeleton3D, chains: Array) -> void:
 		set_stiffness_damping_curve(i, loose)
 		set_radius(i, 0.025)
 		set_enable_all_child_collisions(i, true)
-	_capsule(skel, "Hips", "Spine3", 0.15, Vector3(0, 0, 0.01))
+	# The back: one wide, shallow curve per spine section, so it leans with the body. They are much
+	# wider than the body and set forward, because a tight round shape lets the cape slip off sideways.
+	_capsule(skel, "Hips", "Spine2", 0.35, Vector3(0, 0, 0.085))
+	_capsule(skel, "Spine2", "Spine3", 0.35, Vector3(0, 0, 0.055))
+	_capsule(skel, "Spine3", "Neck", 0.35, Vector3(0, 0, 0.08))
 	for side in ["Left", "Right"]:
 		_capsule(skel, side + "UpLeg", side + "Leg", 0.09)
 		_capsule(skel, side + "Leg", side + "Foot", 0.075)

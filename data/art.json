@@ -869,6 +869,7 @@
       "file": "characters/polytope/PT_Lowpoly_Armors_Male_Moduar_Free.fbx",
       "texture": "characters/polytope/textures/PT_Armors_Base_Texture.png",
       "shader": "characters/polytope/pt_armor.gdshader",
+      "smooth": "characters/polytope/smooth/%s.glb",
       "masks": {
         "skin_eye_hair_mask": "characters/polytope/textures/PT_Armors_Skin_Eye_Hair_Mask_01.png",
         "lips_scars_mask": "characters/polytope/textures/PT_Armors_Lips_Scars_Mask_01.png",
