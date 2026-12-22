@@ -664,6 +664,8 @@ func make_object(d: Dictionary) -> Dictionary:
 		c.wb.root = keep
 		c.theme = th
 		body.scale = Vector3.ONE * float(d.get("scale", 1.0))
+		for g in body.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return {"root": root, "body": body, "head": body, "legs": [], "kind": "prop"}
 
 
@@ -1160,7 +1162,9 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 				root.add_child(l)
 	root.rotation.y = float(w["face"])
 	var y: float = wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else wd.floor_y(w["x"], w["z"])
-	root.position = Vector3(float(w["x"]), y + (0.05 if pool else 0.09), float(w["z"]))
+	# above the water some rooms stand in, and drawn after it
+	root.position = Vector3(float(w["x"]), y + (0.155 if pool else 0.17), float(w["z"]))
+	mat.render_priority = 1 if pool else 2
 	main.world_root.add_child(root)
 	w["node"] = root
 	w["mat"] = mat
