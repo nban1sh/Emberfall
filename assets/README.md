@@ -9,8 +9,10 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | characters/ | Quaternius Universal Base Character (male), skin, eyes, hair | the hero and all humans |
 | outfits/ | Quaternius Ranger outfit | clothing on the base body |
 | animations/ | Quaternius Universal Animation Library | walk, run, attack, cast, idle, death |
-| nature/ | Quaternius Stylized Nature trees, bushes, rocks, grass | Thornwatch Woods |
-| textures/ground, path, rock, wall | Poly Haven ground, path, rock, castle wall | terrain, roads, cliffs, Thornwatch walls |
+| nature/ | Quaternius Stylized Nature trees, bushes, rocks | Thornwatch Woods |
+| textures/meadow, dirt, ground_noise.png | Painted for Emberfall by `art-src/ground/paint_ground.py` | outdoor grass and earth; the noise places the colour patches and the wind |
+| textures/path, rock, wall | Poly Haven path, rock, castle wall | ploughed field, cliffs, Thornwatch walls and cobbles |
+| textures/ground | Poly Haven leaf litter | not used now (it was the outdoor ground until December 22) |
 | textures/crypt_wall | Poly Haven stone_brick_wall_001 (colour + roughness) | Barrow crypt walls |
 | textures/crypt_floor | Poly Haven stone_tiles_02 (colour) | Barrow crypt floors |
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |

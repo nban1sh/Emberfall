@@ -2,9 +2,16 @@
   "about": "Settings for the real art you drop into res://assets/. Anything missing keeps the code-made art. Change numbers here to tune the look without touching code.",
   "textures": {
     "ground": {
-      "folder": "textures/ground",
-      "size_m": 3.0,
-      "tint_strength": 0.85
+      "folder": "textures/meadow",
+      "size_m": 4.0,
+      "strength": 1.0,
+      "_note": "Painted for Emberfall (art-src/ground/paint_ground.py). Holds variation round mid grey; the colours are in nature > grass_colors."
+    },
+    "dirt": {
+      "folder": "textures/dirt",
+      "size_m": 4.0,
+      "strength": 1.0,
+      "path_col": "#9e8057"
     },
     "path": {
       "folder": "textures/path",
@@ -115,21 +122,6 @@
           "Leaves_TwistedTree": "Leaves_NormalTree_C.png"
         }
       },
-      "grass": {
-        "words": [
-          "grass_common_short",
-          "grass_wispy_short"
-        ],
-        "skip": [
-          "tall"
-        ],
-        "tint": [
-          0.72,
-          0.78,
-          0.6
-        ],
-        "size": 0.9
-      },
       "flower": {
         "words": [
           "flower_3_group",
@@ -138,14 +130,6 @@
           "flower_4_single"
         ],
         "skip": []
-      },
-      "tallgrass": {
-        "words": [
-          "grass_common_tall",
-          "grass_wispy_tall"
-        ],
-        "skip": [],
-        "size": 0.55
       },
       "fern": {
         "words": [
@@ -199,15 +183,18 @@
           "petal"
         ],
         "skip": [],
-        "size": 1.0
+        "size": 0.3
       }
     },
     "_note": "Nick's Stylized Nature Mega Kit (glTF, Dec 17). Trees are scaled up (size) so canopies sit well above the player's head.",
     "grass_colors": {
-      "root_col": "#2e6a1c",
-      "tip_col": "#4f8a24",
-      "dry_col": "#86883a",
-      "_note": "Kit grass shader colours (sRGB): root matches the ground, tip is the sunlit end, dry is the yellow of drier patches."
+      "deep_col": "#45732a",
+      "fresh_col": "#739e38",
+      "gold_col": "#a8a84c",
+      "tip_col": "#c7db6b",
+      "tip_mix": 0.5,
+      "root_shade": 0.8,
+      "_note": "Shared by the ground and the grass (sRGB): deep, fresh and gold are the meadow's patches, tip is the sunlit end of a blade, tip_mix how far it goes there, root_shade how dark its foot is."
     }
   },
   "characters": {

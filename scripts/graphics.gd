@@ -2,7 +2,7 @@ extends RefCounted
 ## Graphics presets (Low, Medium, High) read from data/graphics_presets.json.
 
 const WD = preload("res://scripts/world_data.gd")
-const SMALL_KINDS := ["grass", "flower", "reed", "lily", "tallgrass", "fern", "mushroom", "pebble", "pathrock", "clover"]
+const SMALL_KINDS := ["grass", "flower", "reed", "lily", "fern", "mushroom", "pebble", "pathrock", "clover"]
 ## Specks on the ground that every preset shows, but only as far as they can be made out. They used to
 ## be drawn out to the full view distance, about 500 extra draws for things under a pixel wide.
 const TINY_KINDS := ["petal", "twig", "litter"]
