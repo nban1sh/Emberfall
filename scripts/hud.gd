@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
+const JournalUI = preload("res://scripts/journal_ui.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -79,7 +80,7 @@ var qref
 var dlg_box: VBoxContainer
 var dlg_npc = null
 var tracker: VBoxContainer
-var qlog_box: VBoxContainer
+var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
 
 
@@ -516,7 +517,7 @@ func _build_game() -> void:
 	menu.add_child(_button("Map", func(): toggle_panel("map")))
 	menu.add_child(_button("Bags", func(): main.inv_ui.toggle_bags()))
 	menu.add_child(_button("Character", func(): main.inv_ui.toggle_character()))
-	menu.add_child(_button("Quests", func(): toggle_panel("quests")))
+	menu.add_child(_button("Journal", func(): toggle_panel("quests")))
 	menu.add_child(_button("Group", func(): main.party.toggle()))
 	menu.add_child(_button("Help", func(): toggle_panel("help")))
 	walk_btn = _button("Running", func(): main.toggle_walk())
@@ -531,7 +532,7 @@ func _build_game() -> void:
 	var mbtn := _button("Menu", func(): toggle_panel("menu"))
 	menu.add_child(mbtn)
 	for mb in menu.get_children():
-		(mb as Button).tooltip_text = {"Map": "Map (M)", "Bags": "Bags (B)", "Character": "Character (C)", "Quests": "Quest log (L)", "Group": "Group Finder (G)", "Help": "Help (H)", "Menu": "Game menu (Esc)"}.get((mb as Button).text, "")
+		(mb as Button).tooltip_text = {"Map": "Map (M)", "Bags": "Bags (B)", "Character": "Character (C)", "Journal": "Journal: quests and lore (J)", "Group": "Group Finder (G)", "Help": "Help (H)", "Menu": "Game menu (Esc)"}.get((mb as Button).text, "")
 
 	banner_label = _label("", 44, GOLD, true)
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -999,7 +1000,7 @@ func _build_help() -> void:
 		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7; [b]9[/b] and [b]0[/b] belong to a specialization), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. Warriors pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]L[/b] opens your quest log. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
 		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell the merchant sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
@@ -1114,6 +1115,8 @@ func toggle_panel(key: String) -> void:
 			refresh_map()
 		if key == "menu":
 			refresh_menu()
+		if key == JournalUI.PANEL:
+			journal.refresh()
 
 
 func close_panel(key: String) -> void:
@@ -1258,7 +1261,8 @@ func setup_quests(q) -> void:
 	tracker.add_theme_constant_override("separation", 1)
 	_place(tracker, 1, 0, 1, 0, -260, 262, -12, 620)
 	game_box.add_child(tracker)
-	qlog_box = _panel("quests", "Quest log (L)", 520, 520)
+	journal = JournalUI.new()
+	journal.setup(self, q)
 	cast_bar = _bar(Color("#d9b048"), Vector2(260, 18))
 	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -152, 130, -132)
 	cast_bar.visible = false
@@ -1310,27 +1314,9 @@ func refresh_quests() -> void:
 		tracker.add_child(_label(str(q["title"]) + ("  (Complete)" if ready else ""), 15, GOLD))
 		for line in _obj_lines(q):
 			tracker.add_child(_label("  - " + line, 13, Color("#9fe08a") if ready else INK))
-	_refresh_log()
+	journal.refresh()
 	if panels.has("dialog") and panels["dialog"].visible and dlg_npc != null:
 		_dialog_list()
-
-
-func _refresh_log() -> void:
-	_clear(qlog_box, 1)
-	var act: Array = qref.active()
-	if act.is_empty():
-		qlog_box.add_child(_wrap("You have no quests. Look for a yellow ! over someone's head.", 15, DIM))
-	for q in act:
-		var row := HBoxContainer.new()
-		var t := _label(str(q["title"]), 17, GOLD, true)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		var qid := str(q["id"])
-		row.add_child(_button("Abandon", qref.abandon.bind(qid)))
-		qlog_box.add_child(row)
-		for line in _obj_lines(q):
-			qlog_box.add_child(_label("  - " + line, 14))
-	qlog_box.add_child(_label("Completed: %d of %d" % [qref.done_count(), qref.list.size()], 14, DIM))
 
 
 func open_dialog(npc) -> void:
