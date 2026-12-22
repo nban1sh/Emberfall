@@ -1161,7 +1161,7 @@ func _build_help() -> void:
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]M[/b] opens the map. There are ten landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
 		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger.\n" + \
-		"[b]F11[/b] toggles fullscreen.\n\n" + \
+		"[b]F11[/b] toggles fullscreen. [b]F10[/b] runs a half-minute speed test and copies the result.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
 		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]"
 	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL

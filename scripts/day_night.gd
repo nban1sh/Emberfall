@@ -107,6 +107,9 @@ func setup(parent: Node3D) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 60.0
+	# Tall trees stand further toward the sun than the default 20 m allows for, which cut the shade off
+	# in a bright strip along the bottom of the screen.
+	sun.directional_shadow_pancake_size = 80.0
 	sun.shadow_bias = 0.05
 	sun.shadow_blur = _c("sun_shadow", "blur", 2.0)
 	sun.shadow_opacity = _c("sun_shadow", "opacity", 0.85)
