@@ -649,7 +649,7 @@
     "evasion": {
      "name": "Evasion",
      "cost": 0,
-     "cooldown": 60,
+     "cooldown": 45,
      "range": "self",
      "gcd": false,
      "dr": 0.5,
@@ -676,7 +676,8 @@
       0,
       "evis"
      ],
-     "desc": "A brutal finishing strike.",
+     "heal_pct": 0.06,
+     "desc": "A brutal finishing strike. Drinks back 6% of your health.",
      "anim": "attack_heavy"
     },
     "gouge": {

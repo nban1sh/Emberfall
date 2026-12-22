@@ -101,10 +101,10 @@ func _light() -> void:
 			b = q
 			break
 	if b == null:
-		for q in cr.cb.beacons:
-			if int(q["level"]) == 2:
-				b = q
 		cr._beacons()
+		for q in cr.cb.beacons:   # not the ones in the boss room, which start lit
+			if int(q["level"]) == 2 and not q["lit"]:
+				b = q
 	_ok(b != null and not b["lit"], "floor 2's braziers should start cold")
 	main.P.x = b["pos"].x + 9.0
 	main.P.z = b["pos"].z

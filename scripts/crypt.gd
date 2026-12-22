@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 	if ambient_t <= 0.0:
 		ambient_t = randf_range(18.0, 40.0)
 		main.sfx("crypt_ambient", randf_range(0.6, 1.0))
-	_light_hud(true)
+	_light_hud(main.fights == null or not main.fights.busy())
 	if pending_beacon != null and Vector2(pending_beacon["pos"].x - P.x, pending_beacon["pos"].z - P.z).length() < 2.8:
 		_light_beacon(pending_beacon)
 		pending_beacon = null
@@ -191,6 +191,8 @@ func _stairs() -> void:
 			tag.text = str(s["label"]) + ("\n(sealed)" if sealed else "")
 		if s.get("seal") != null and is_instance_valid(s["seal"]):
 			(s["seal"] as Node3D).visible = sealed
+		if not sealed and main.fights != null and main.fights.busy():
+			continue   # no slipping out of a boss fight
 		if sealed:
 			if d < 2.2 and seal_msg_t <= 0.0:
 				seal_msg_t = 6.0
@@ -218,9 +220,7 @@ func _seals() -> void:
 			if str(m.mob_type) == by and m.dead:
 				deep["seals"].append(by)
 				_save_deep()
-				var txt: String = {"hollow_king": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
-					"gaoler": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
-					"skrag": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles."}.get(by, "A seal breaks somewhere in the dark.")
+				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
 				main.hud.banner("A way opens below", "")
 				main.hud.chat("sys", txt)
 				break
@@ -519,10 +519,42 @@ func _load_deep() -> void:
 					# The floors were enlarged and their braziers moved: a floor lit all through stays
 					# lit (see _beacons), the rest start cold again.
 					deep["lit"] = []
+				if int(d.get("map", 1)) < 4:
+					_open_passed(_deepest_known())
+	# whoever wakes on a floor has been let down to it
+	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
+
+
+## Since map 4 every floor's boss holds the stair down. A character from before that keeps the way
+## open to every floor they had reached: the stairs above floor n lose their seals.
+func _open_passed(n: int) -> void:
+	for s in wd.cr.get("stairs", []):
+		var by := str(s.get("sealed_by", ""))
+		if by != "" and int(s["level"]) < n and not deep["seals"].has(by):
+			deep["seals"].append(by)
+
+
+## The deepest floor the deep save shows the player has been on.
+func _deepest_known() -> int:
+	var n := 0
+	for w in wd.cr.get("waystones", []):
+		if deep["attuned"].has(str(w["id"])):
+			n = maxi(n, int(w["level"]))
+	for l in wd.cr.get("lore", []):
+		if deep["read"].has(str(l["id"])):
+			n = maxi(n, int(l["level"]))
+	for l in deep["lifted"]:
+		n = maxi(n, int(l))
+	for b in deep["lit"]:   # "b<twice the tile's x>_<y>"
+		n = maxi(n, wd.crypt_level(float(str(b).trim_prefix("b").get_slice("_", 0)) / 2.0))
+	for s in wd.cr.get("stairs", []):
+		if deep["seals"].has(str(s.get("sealed_by", ""))):
+			n = maxi(n, int(s["level"]) + 1)
+	return n
 
 
 ## A new character starts with nothing read, lit or opened, even one named like the last.
