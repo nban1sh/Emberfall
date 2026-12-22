@@ -5979,7 +5979,10 @@
         "parts": {
           "helmet": "05_C_helmet"
         },
-        "hood": true
+        "hood": true,
+        "fine": {
+          "helmet": "characters/arcanist_cairnlight/cairnlight_%s_helmet.glb"
+        }
       }
     },
     "cairnlight_cloak": {
@@ -6037,11 +6040,20 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#4a4a6e",
-          "cloth1": "#8a8ab0",
-          "cloth2": "#4a4a6e"
+          "metal1": "#8fd4ff",
+          "metal2": "#7d8590",
+          "metal3": "#b9a878",
+          "cloth2": "#454a70",
+          "cloth1": "#9a9cc6",
+          "cloth3": "#2f3350",
+          "leather1": "#6b5138",
+          "leather2": "#c9c4b4",
+          "leather3": "#23243a"
         },
-        "robe": true
+        "robe": true,
+        "fine": {
+          "body": "characters/arcanist_cairnlight/cairnlight_%s_body.glb"
+        }
       }
     },
     "cairnlight_bracers": {
@@ -6069,6 +6081,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/arcanist_cairnlight/cairnlight_%s_bracers.glb"
         }
       }
     },
@@ -6097,6 +6112,9 @@
       "look": {
         "parts": {
           "hands": "cloth_00_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/arcanist_cairnlight/cairnlight_%s_gloves.glb"
         }
       }
     },
@@ -6125,6 +6143,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/arcanist_cairnlight/cairnlight_%s_legs.glb"
         }
       }
     },
@@ -6153,6 +6174,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/arcanist_cairnlight/cairnlight_%s_boots.glb"
         }
       }
     },
@@ -6239,9 +6263,8 @@
         "#8a8ab0"
       ],
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#staff_2",
-        "weapon_length": 1.7,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/stylized-armory/Staff.fbx",
+        "weapon_length": 1.75
       },
       "dmg": [
         24,
@@ -7063,8 +7086,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "head",
       "armor": 9,
@@ -7079,11 +7101,11 @@
       ],
       "look": {
         "parts": {
-          "helmet": "01_A_helmet"
+          "helmet": "05_C_helmet"
         },
-        "helm": true,
+        "hood": true,
         "fine": {
-          "helmet": "characters/penitent/penitent_%s_helmet.glb"
+          "helmet": "characters/arcanist_penitent/penitent_%s_helmet.glb"
         }
       }
     },
@@ -7095,8 +7117,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "back",
       "armor": 9,
@@ -7111,7 +7132,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "01_A_cape"
+          "cape": "05_C_cape"
         }
       }
     },
@@ -7123,8 +7144,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "chest",
       "armor": 12,
@@ -7139,22 +7159,22 @@
       ],
       "look": {
         "parts": {
-          "body": "01_A_body"
+          "body": "cloth_00_body"
         },
         "colors": {
-          "metal1": "#dba63c",
-          "metal2": "#a3abb6",
-          "metal3": "#7a838f",
-          "cloth1": "#d0a040",
-          "cloth2": "#24508f",
-          "cloth3": "#1f3f78",
-          "leather1": "#5e3a26",
-          "leather2": "#4a4f57",
-          "leather3": "#1b1d22"
+          "metal1": "#b58cff",
+          "metal2": "#5d6068",
+          "metal3": "#8a7a58",
+          "cloth2": "#3d3842",
+          "cloth1": "#7a2430",
+          "cloth3": "#544c5c",
+          "leather1": "#4a382c",
+          "leather2": "#cdbf9c",
+          "leather3": "#1d1a20"
         },
-        "armor_model": "knight",
+        "robe": true,
         "fine": {
-          "body": "characters/penitent/penitent_%s_body.glb"
+          "body": "characters/arcanist_penitent/penitent_%s_body.glb"
         }
       }
     },
@@ -7166,8 +7186,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "wrists",
       "armor": 7,
@@ -7185,7 +7204,7 @@
           "wrists": "characters/militia/militia_%s_bracers.glb"
         },
         "fine": {
-          "wrists": "characters/penitent/penitent_%s_bracers.glb"
+          "wrists": "characters/arcanist_penitent/penitent_%s_bracers.glb"
         }
       }
     },
@@ -7197,8 +7216,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "hands",
       "armor": 7,
@@ -7213,10 +7231,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "01_A_gauntlets"
+          "hands": "cloth_00_gauntlets"
         },
         "fine": {
-          "hands": "characters/penitent/penitent_%s_gloves.glb"
+          "hands": "characters/arcanist_penitent/penitent_%s_gloves.glb"
         }
       }
     },
@@ -7228,8 +7246,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "legs",
       "armor": 11,
@@ -7244,10 +7261,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "01_A_legs"
+          "legs": "cloth_00_legs"
         },
         "fine": {
-          "legs": "characters/penitent/penitent_%s_legs.glb"
+          "legs": "characters/arcanist_penitent/penitent_%s_legs.glb"
         }
       }
     },
@@ -7259,8 +7276,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "feet",
       "armor": 8,
@@ -7275,10 +7291,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "01_A_boots"
+          "feet": "cloth_00_boots"
         },
         "fine": {
-          "feet": "characters/penitent/penitent_%s_boots.glb"
+          "feet": "characters/arcanist_penitent/penitent_%s_boots.glb"
         }
       }
     },
@@ -7290,8 +7306,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "neck",
       "stats": {
@@ -7312,8 +7327,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_a",
       "stats": {
@@ -7334,8 +7348,7 @@
       "set": "Penitent",
       "section": 2,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_b",
       "stats": {
@@ -7379,12 +7392,295 @@
         "sta": 10
       }
     },
-    "penitent_mace": {
-      "name": "Penitent Mace",
+    "oathbound_cowl": {
+      "name": "Oathbound Helm",
+      "slot": "head",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "head",
+      "armor": 9,
+      "stats": {
+        "int": 12,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "head",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/oathbound/oathbound_%s_helmet.glb"
+        }
+      }
+    },
+    "oathbound_cloak": {
+      "name": "Oathbound Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "back",
+      "armor": 9,
+      "stats": {
+        "int": 12,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "back",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
+    },
+    "oathbound_robe": {
+      "name": "Oathbound Tabard",
+      "slot": "chest",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "chest",
+      "armor": 12,
+      "stats": {
+        "int": 16,
+        "sta": 12
+      },
+      "price": 208,
+      "icon": [
+        "chest",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#dba63c",
+          "metal2": "#a3abb6",
+          "metal3": "#7a838f",
+          "cloth1": "#d0a040",
+          "cloth2": "#24508f",
+          "cloth3": "#1f3f78",
+          "leather1": "#5e3a26",
+          "leather2": "#4a4f57",
+          "leather3": "#1b1d22"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/oathbound/oathbound_%s_body.glb"
+        }
+      }
+    },
+    "oathbound_bracers": {
+      "name": "Oathbound Vambraces",
+      "slot": "wrists",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "wrists",
+      "armor": 7,
+      "stats": {
+        "int": 10,
+        "sta": 8
+      },
+      "price": 128,
+      "icon": [
+        "wrists",
+        "#5a86c8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/oathbound/oathbound_%s_bracers.glb"
+        }
+      }
+    },
+    "oathbound_handwraps": {
+      "name": "Oathbound Gauntlets",
+      "slot": "hands",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "hands",
+      "armor": 7,
+      "stats": {
+        "int": 10,
+        "sta": 8
+      },
+      "price": 128,
+      "icon": [
+        "hands",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/oathbound/oathbound_%s_gloves.glb"
+        }
+      }
+    },
+    "oathbound_leggings": {
+      "name": "Oathbound Greaves",
+      "slot": "legs",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "legs",
+      "armor": 11,
+      "stats": {
+        "int": 15,
+        "sta": 11
+      },
+      "price": 192,
+      "icon": [
+        "legs",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/oathbound/oathbound_%s_legs.glb"
+        }
+      }
+    },
+    "oathbound_slippers": {
+      "name": "Oathbound Sabatons",
+      "slot": "feet",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "feet",
+      "armor": 8,
+      "stats": {
+        "int": 11,
+        "sta": 9
+      },
+      "price": 144,
+      "icon": [
+        "boots",
+        "#5a86c8"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/oathbound/oathbound_%s_boots.glb"
+        }
+      }
+    },
+    "oathbound_amulet": {
+      "name": "Oathbound Amulet",
+      "slot": "neck",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "neck",
+      "stats": {
+        "int": 12,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "neck",
+        "#c0c8d0"
+      ]
+    },
+    "oathbound_seal": {
+      "name": "Oathbound Seal",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "int": 12,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "ring",
+        "#c0c8d0"
+      ]
+    },
+    "oathbound_circle": {
+      "name": "Oathbound Circle",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathbound",
+      "section": 2,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "int": 12,
+        "sta": 10
+      },
+      "price": 160,
+      "icon": [
+        "ring",
+        "#c0c8d0"
+      ]
+    },
+    "oathbound_mace": {
+      "name": "Oathbound Mace",
       "slot": "mainhand",
       "rarity": "rare",
       "level": 11,
-      "set": "Penitent",
+      "set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -7393,7 +7689,7 @@
       "price": 320,
       "icon": [
         "mace",
-        "#a89878"
+        "#5a86c8"
       ],
       "look": {
         "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_3",
@@ -8186,8 +8482,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "head",
       "armor": 14,
@@ -8204,9 +8499,9 @@
         "parts": {
           "helmet": "05_C_helmet"
         },
-        "helm": true,
+        "hood": true,
         "fine": {
-          "helmet": "characters/deepglow/deepglow_%s_helmet.glb"
+          "helmet": "characters/arcanist_deepglow/deepglow_%s_helmet.glb"
         }
       }
     },
@@ -8218,8 +8513,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "back",
       "armor": 14,
@@ -8246,8 +8540,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "chest",
       "armor": 18,
@@ -8265,17 +8558,19 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "metal1": "#3f9c96",
-          "metal3": "#141210",
-          "cloth1": "#a87a3c",
-          "cloth2": "#4f3a28",
-          "cloth3": "#c6b68e",
-          "leather1": "#5b3c28",
-          "leather2": "#7f241f",
-          "leather3": "#2b1f18"
+          "metal1": "#5cf2dc",
+          "metal2": "#6b7a78",
+          "metal3": "#a89a6a",
+          "cloth2": "#1d5a5e",
+          "cloth1": "#3f8f86",
+          "cloth3": "#123a44",
+          "leather1": "#5a4430",
+          "leather2": "#d6ccb0",
+          "leather3": "#10262c"
         },
+        "robe": true,
         "fine": {
-          "body": "characters/deepglow/deepglow_%s_body.glb"
+          "body": "characters/arcanist_deepglow/deepglow_%s_body.glb"
         }
       }
     },
@@ -8287,8 +8582,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "wrists",
       "armor": 11,
@@ -8306,7 +8600,7 @@
           "wrists": "characters/militia/militia_%s_bracers.glb"
         },
         "fine": {
-          "wrists": "characters/deepglow/deepglow_%s_bracers.glb"
+          "wrists": "characters/arcanist_deepglow/deepglow_%s_bracers.glb"
         }
       }
     },
@@ -8318,8 +8612,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "hands",
       "armor": 11,
@@ -8337,7 +8630,7 @@
           "hands": "cloth_00_gauntlets"
         },
         "fine": {
-          "hands": "characters/deepglow/deepglow_%s_gloves.glb"
+          "hands": "characters/arcanist_deepglow/deepglow_%s_gloves.glb"
         }
       }
     },
@@ -8349,8 +8642,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "legs",
       "armor": 17,
@@ -8368,7 +8660,7 @@
           "legs": "cloth_00_legs"
         },
         "fine": {
-          "legs": "characters/deepglow/deepglow_%s_legs.glb"
+          "legs": "characters/arcanist_deepglow/deepglow_%s_legs.glb"
         }
       }
     },
@@ -8380,8 +8672,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "feet",
       "armor": 13,
@@ -8399,7 +8690,7 @@
           "feet": "cloth_00_boots"
         },
         "fine": {
-          "feet": "characters/deepglow/deepglow_%s_boots.glb"
+          "feet": "characters/arcanist_deepglow/deepglow_%s_boots.glb"
         }
       }
     },
@@ -8411,8 +8702,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "neck",
       "stats": {
@@ -8433,8 +8723,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_a",
       "stats": {
@@ -8455,8 +8744,7 @@
       "set": "Deepglow",
       "section": 3,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_b",
       "stats": {
@@ -8500,12 +8788,293 @@
         "sta": 14
       }
     },
-    "deepglow_mace": {
-      "name": "Deepglow Mace",
+    "skullshaman_cowl": {
+      "name": "Skull Shaman Horned Skull",
+      "slot": "head",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "head",
+      "armor": 14,
+      "stats": {
+        "int": 21,
+        "sta": 14
+      },
+      "price": 400,
+      "icon": [
+        "head",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "05_C_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/skullshaman/skullshaman_%s_helmet.glb"
+        }
+      }
+    },
+    "skullshaman_cloak": {
+      "name": "Skull Shaman Hide Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "back",
+      "armor": 14,
+      "stats": {
+        "int": 21,
+        "sta": 14
+      },
+      "price": 400,
+      "icon": [
+        "back",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
+    },
+    "skullshaman_robe": {
+      "name": "Skull Shaman Tunic",
+      "slot": "chest",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "chest",
+      "armor": 18,
+      "stats": {
+        "int": 27,
+        "sta": 18
+      },
+      "price": 520,
+      "icon": [
+        "chest",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "metal1": "#3f9c96",
+          "metal3": "#141210",
+          "cloth1": "#a87a3c",
+          "cloth2": "#4f3a28",
+          "cloth3": "#c6b68e",
+          "leather1": "#5b3c28",
+          "leather2": "#7f241f",
+          "leather3": "#2b1f18"
+        },
+        "fine": {
+          "body": "characters/skullshaman/skullshaman_%s_body.glb"
+        }
+      }
+    },
+    "skullshaman_bracers": {
+      "name": "Skull Shaman Wristwraps",
+      "slot": "wrists",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "wrists",
+      "armor": 11,
+      "stats": {
+        "int": 17,
+        "sta": 11
+      },
+      "price": 320,
+      "icon": [
+        "wrists",
+        "#c6b68e"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/skullshaman/skullshaman_%s_bracers.glb"
+        }
+      }
+    },
+    "skullshaman_handwraps": {
+      "name": "Skull Shaman Handwraps",
+      "slot": "hands",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "hands",
+      "armor": 11,
+      "stats": {
+        "int": 17,
+        "sta": 11
+      },
+      "price": 320,
+      "icon": [
+        "hands",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "hands": "cloth_00_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/skullshaman/skullshaman_%s_gloves.glb"
+        }
+      }
+    },
+    "skullshaman_leggings": {
+      "name": "Skull Shaman Leggings",
+      "slot": "legs",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "legs",
+      "armor": 17,
+      "stats": {
+        "int": 25,
+        "sta": 17
+      },
+      "price": 480,
+      "icon": [
+        "legs",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/skullshaman/skullshaman_%s_legs.glb"
+        }
+      }
+    },
+    "skullshaman_slippers": {
+      "name": "Skull Shaman Sandals",
+      "slot": "feet",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "feet",
+      "armor": 13,
+      "stats": {
+        "int": 19,
+        "sta": 13
+      },
+      "price": 360,
+      "icon": [
+        "boots",
+        "#c6b68e"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/skullshaman/skullshaman_%s_boots.glb"
+        }
+      }
+    },
+    "skullshaman_amulet": {
+      "name": "Skull Shaman Fetish",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "neck",
+      "stats": {
+        "int": 21,
+        "sta": 14
+      },
+      "price": 400,
+      "icon": [
+        "neck",
+        "#5ac8b8"
+      ]
+    },
+    "skullshaman_seal": {
+      "name": "Skull Shaman Bone Ring",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "int": 21,
+        "sta": 14
+      },
+      "price": 400,
+      "icon": [
+        "ring",
+        "#5ac8b8"
+      ]
+    },
+    "skullshaman_circle": {
+      "name": "Skull Shaman Tooth Ring",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Skull Shaman",
+      "section": 3,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "int": 21,
+        "sta": 14
+      },
+      "price": 400,
+      "icon": [
+        "ring",
+        "#5ac8b8"
+      ]
+    },
+    "skullshaman_mace": {
+      "name": "Skull Shaman Mace",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 19,
-      "set": "Deepglow",
+      "set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -8514,7 +9083,7 @@
       "price": 800,
       "icon": [
         "mace",
-        "#4a9a9a"
+        "#c6b68e"
       ],
       "look": {
         "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
@@ -9307,8 +9876,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "head",
       "armor": 21,
@@ -9323,11 +9891,11 @@
       ],
       "look": {
         "parts": {
-          "helmet": "01_A_helmet"
+          "helmet": "05_C_helmet"
         },
-        "helm": true,
+        "hood": true,
         "fine": {
-          "helmet": "characters/cinderweave/cinderweave_%s_helmet.glb"
+          "helmet": "characters/arcanist_cinderweave/cinderweave_%s_helmet.glb"
         }
       }
     },
@@ -9339,8 +9907,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "back",
       "armor": 21,
@@ -9355,7 +9922,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "01_A_cape"
+          "cape": "05_C_cape"
         }
       }
     },
@@ -9367,8 +9934,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "chest",
       "armor": 27,
@@ -9383,22 +9949,22 @@
       ],
       "look": {
         "parts": {
-          "body": "01_A_body"
+          "body": "cloth_00_body"
         },
         "colors": {
-          "metal1": "#f2cf72",
-          "metal2": "#cb9836",
-          "metal3": "#8a6422",
-          "cloth1": "#5c1016",
-          "cloth2": "#a81e24",
-          "cloth3": "#7a141a",
-          "leather1": "#5a3826",
-          "leather2": "#3a2f26",
-          "leather3": "#1c1815"
+          "metal1": "#ff7a22",
+          "metal2": "#55525a",
+          "metal3": "#d8a23c",
+          "cloth2": "#2b2428",
+          "cloth1": "#8a2a18",
+          "cloth3": "#4a1512",
+          "leather1": "#4a2c20",
+          "leather2": "#c8b48c",
+          "leather3": "#141114"
         },
-        "armor_model": "knight",
+        "robe": true,
         "fine": {
-          "body": "characters/cinderweave/cinderweave_%s_body.glb"
+          "body": "characters/arcanist_cinderweave/cinderweave_%s_body.glb"
         }
       }
     },
@@ -9410,8 +9976,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "wrists",
       "armor": 16,
@@ -9429,7 +9994,7 @@
           "wrists": "characters/militia/militia_%s_bracers.glb"
         },
         "fine": {
-          "wrists": "characters/cinderweave/cinderweave_%s_bracers.glb"
+          "wrists": "characters/arcanist_cinderweave/cinderweave_%s_bracers.glb"
         }
       }
     },
@@ -9441,8 +10006,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "hands",
       "armor": 16,
@@ -9457,10 +10021,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "01_A_gauntlets"
+          "hands": "cloth_00_gauntlets"
         },
         "fine": {
-          "hands": "characters/cinderweave/cinderweave_%s_gloves.glb"
+          "hands": "characters/arcanist_cinderweave/cinderweave_%s_gloves.glb"
         }
       }
     },
@@ -9472,8 +10036,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "legs",
       "armor": 25,
@@ -9488,10 +10051,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "01_A_legs"
+          "legs": "cloth_00_legs"
         },
         "fine": {
-          "legs": "characters/cinderweave/cinderweave_%s_legs.glb"
+          "legs": "characters/arcanist_cinderweave/cinderweave_%s_legs.glb"
         }
       }
     },
@@ -9503,8 +10066,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "feet",
       "armor": 18,
@@ -9519,10 +10081,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "01_A_boots"
+          "feet": "cloth_00_boots"
         },
         "fine": {
-          "feet": "characters/cinderweave/cinderweave_%s_boots.glb"
+          "feet": "characters/arcanist_cinderweave/cinderweave_%s_boots.glb"
         }
       }
     },
@@ -9534,8 +10096,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "neck",
       "stats": {
@@ -9556,8 +10117,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_a",
       "stats": {
@@ -9578,8 +10138,7 @@
       "set": "Cinderweave",
       "section": 4,
       "classes": [
-        "arcanist",
-        "cleric"
+        "arcanist"
       ],
       "piece": "ring_b",
       "stats": {
@@ -9609,8 +10168,9 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
-        "weapon_length": 1.8
+        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
+        "weapon_length": 1.85,
+        "weapon_tint": "#ffa050"
       },
       "dmg": [
         51,
@@ -9623,12 +10183,295 @@
         "sta": 20
       }
     },
-    "cinderweave_mace": {
-      "name": "Cinderweave Mace",
+    "templar_cowl": {
+      "name": "Gilded Templar Crown",
+      "slot": "head",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "head",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/templar/templar_%s_helmet.glb"
+        }
+      }
+    },
+    "templar_cloak": {
+      "name": "Gilded Templar Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "back",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
+    },
+    "templar_robe": {
+      "name": "Gilded Templar Breastplate",
+      "slot": "chest",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "chest",
+      "armor": 27,
+      "stats": {
+        "int": 41,
+        "sta": 26
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#f2cf72",
+          "metal2": "#cb9836",
+          "metal3": "#8a6422",
+          "cloth1": "#5c1016",
+          "cloth2": "#a81e24",
+          "cloth3": "#7a141a",
+          "leather1": "#5a3826",
+          "leather2": "#3a2f26",
+          "leather3": "#1c1815"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/templar/templar_%s_body.glb"
+        }
+      }
+    },
+    "templar_bracers": {
+      "name": "Gilded Templar Vambraces",
+      "slot": "wrists",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "wrists",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#e0b040"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/templar/templar_%s_bracers.glb"
+        }
+      }
+    },
+    "templar_handwraps": {
+      "name": "Gilded Templar Gauntlets",
+      "slot": "hands",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "hands",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/templar/templar_%s_gloves.glb"
+        }
+      }
+    },
+    "templar_leggings": {
+      "name": "Gilded Templar Greaves",
+      "slot": "legs",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "legs",
+      "armor": 25,
+      "stats": {
+        "int": 38,
+        "sta": 24
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/templar/templar_%s_legs.glb"
+        }
+      }
+    },
+    "templar_slippers": {
+      "name": "Gilded Templar Sabatons",
+      "slot": "feet",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "feet",
+      "armor": 18,
+      "stats": {
+        "int": 28,
+        "sta": 18
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#e0b040"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/templar/templar_%s_boots.glb"
+        }
+      }
+    },
+    "templar_amulet": {
+      "name": "Gilded Templar Amulet",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "neck",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ff8a3a"
+      ]
+    },
+    "templar_seal": {
+      "name": "Gilded Templar Seal",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ]
+    },
+    "templar_circle": {
+      "name": "Gilded Templar Circle",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Gilded Templar",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ]
+    },
+    "templar_mace": {
+      "name": "Gilded Templar Mace",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
-      "set": "Cinderweave",
+      "set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -9637,7 +10480,7 @@
       "price": 1800,
       "icon": [
         "mace",
-        "#d0703a"
+        "#e0b040"
       ],
       "look": {
         "weapon_model": "weapons/paladins_mace_low.glb",
@@ -14332,5 +15175,5 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers for an Assassin, swords for a Gladiator."
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers for an Assassin, swords for a Gladiator."
 }
