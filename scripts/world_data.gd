@@ -374,6 +374,11 @@ func _build_heights() -> void:
 				var fcy := (float(fmd["y0"]) + float(fmd["y1"])) / 2.0
 				var fl: float = clampf(1.6 - Vector2((x - fcx) / 22.0, (y - fcy) / 18.0).length(), 0.0, 1.0)
 				h = h * (1.0 - fl) + 2.6 * fl
+			# The land settles to bank_h by the bridge, so the road meets the deck instead of burying its ends.
+			var bdg: Dictionary = d["bridge"]
+			if bdg.has("bank_h"):
+				var bl: float = clampf(1.8 - Vector2(x - float(bdg["deck_center"][0]), y - float(bdg["deck_center"][1])).length() / 9.0, 0.0, 1.0)
+				h = lerpf(h, float(bdg["bank_h"]), bl)
 			var hs: float = clampf(1.0 - Vector2(x - hx, y - hy).length() / hr, 0.0, 1.0)
 			h += hs * hs * hh
 			if t == WA:

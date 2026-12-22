@@ -110,8 +110,8 @@
    "class": "warrior",
    "level": 2,
    "home": [
-    44,
-    56
+    70,
+    89
    ],
    "look": {
     "skin": "#c98e62",
@@ -129,8 +129,8 @@
    "class": "cleric",
    "level": 2,
    "home": [
-    64,
-    48
+    106,
+    85
    ],
    "look": {
     "skin": "#f0c8a0",
@@ -148,8 +148,8 @@
    "class": "ranger",
    "level": 3,
    "home": [
-    97,
-    57
+    145,
+    98
    ],
    "look": {
     "skin": "#d5a074",
@@ -165,8 +165,8 @@
    "class": "arcanist",
    "level": 2,
    "home": [
-    31,
-    49
+    49,
+    73
    ],
    "look": {
     "skin": "#e8b890",
@@ -183,8 +183,8 @@
    "class": "stalker",
    "level": 3,
    "home": [
-    92,
-    99
+    137,
+    142
    ],
    "look": {
     "skin": "#a87050",
@@ -201,8 +201,8 @@
    "class": "cleric",
    "level": 3,
    "home": [
-    52,
-    101
+    84,
+    158
    ],
    "look": {
     "skin": "#8a5a3a",
@@ -220,8 +220,8 @@
    "class": "arcanist",
    "level": 4,
    "home": [
-    125,
-    71
+    209,
+    113
    ],
    "look": {
     "skin": "#f2d0b0",
@@ -239,8 +239,8 @@
    "class": "warrior",
    "level": 4,
    "home": [
-    104,
-    41
+    166,
+    57
    ],
    "look": {
     "skin": "#d5a074",

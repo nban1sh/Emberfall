@@ -13,10 +13,14 @@ const Quests = preload("res://scripts/quests.gd")
 const Items = preload("res://scripts/items.gd")
 const InvUI = preload("res://scripts/inventory_ui.gd")
 const Party = preload("res://scripts/party.gd")
+const Talents = preload("res://scripts/talents.gd")
+const TalentUI = preload("res://scripts/talent_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
 
 const SAVE_PATH := "user://emberfall_save.json"
+const MAP_VERSION := 2            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const PLAYER_R := 0.35
@@ -121,6 +125,8 @@ var quests: Dictionary = {}
 var items
 var inv_ui
 var party
+var talents        # talents.gd: talent points, specialization, boss powers
+var talent_ui
 var art_assets
 var p_class := "warrior"
 var pending_loot = null
@@ -194,6 +200,9 @@ func _ready() -> void:
 	items.load_data()
 	party = Party.new()
 	party.load_data()
+	talents = Talents.new()
+	talents.main = self
+	talents.load_data()
 	world_root = Node3D.new()
 	world_root.name = "World"
 	add_child(world_root)
@@ -252,6 +261,8 @@ func _ready() -> void:
 	items.setup(self)
 	inv_ui = InvUI.new()
 	inv_ui.setup(hud, items)
+	talent_ui = TalentUI.new()
+	talent_ui.setup(hud, talents)
 	party.setup(self)
 	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
 	crypt = preload("res://scripts/crypt.gd").new()
@@ -494,7 +505,7 @@ func _spawn_life() -> void:
 		var b: Dictionary = models.make_bird()
 		var root: Node3D = b["root"]
 		world_root.add_child(root)
-		var bc: Vector3 = wd.tw(rng.randf_range(20.0, 130.0), rng.randf_range(20.0, 130.0))
+		var bc: Vector3 = wd.tw(rng.randf_range(20.0, wd.W - 20.0), rng.randf_range(20.0, wd.H - 20.0))
 		b["cx"] = bc.x
 		b["cz"] = bc.z
 		b["r"] = rng.randf_range(10.0, 22.0)
@@ -645,6 +656,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	quests = {}
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 	p_class = hud.sel_class
+	talents.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	_create_player(clean)
@@ -669,11 +681,20 @@ func continue_game() -> void:
 	p_hair_style = clampi(int(sv.get("hair_style", p_hair_style)), 0, 8)
 	p_beard = int(sv.get("beard", p_beard))
 	p_class = str(sv.get("class", "warrior"))
+	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	combat.set_class(p_class)
 	items.from_save(sv.get("items", null))
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
+	if int(sv.get("map", 1)) < MAP_VERSION:
+		# Saved before the woods were spread out: the crypt only slid east, so a spot in there still
+		# works; anywhere else wakes up in the fort's courtyard.
+		if px >= MAP1_CRYPT_X:
+			px += wd.CT0 * wd.C - MAP1_CRYPT_X
+		else:
+			px = P.x
+			pz = P.z
 	# A save made inside a wall or building is moved to the nearest open ground.
 	var fs: Vector2 = wd.free_spot(px, pz, PLAYER_R)
 	if wd.walkable(fs.x, fs.y, PLAYER_R):
@@ -716,6 +737,7 @@ func _begin() -> void:
 	qs.refresh_marks()
 	hud.refresh_quests()
 	inv_ui.refresh()
+	talent_ui.refresh()
 	sky.update(time_of_day, 0.0, true)
 
 
@@ -1825,6 +1847,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				inv_ui.toggle_bags()
 			KEY_G:
 				party.toggle()
+			KEY_N:
+				talent_ui.toggle()
 			KEY_C:
 				inv_ui.toggle_character()
 			KEY_6:
@@ -1837,8 +1861,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				var i: int = k.keycode - KEY_1
 				if i < combat.kit.size():
 					use_ability(str(combat.kit[i]))
-			KEY_7, KEY_8:
-				var j: int = k.keycode - KEY_7 + 5
+			KEY_7, KEY_8, KEY_9, KEY_0:
+				# 6 is the potion; 9 and 0 are a specialization's own abilities
+				var j: int = 8 if k.keycode == KEY_0 else k.keycode - KEY_7 + 5
 				if j < combat.kit.size():
 					use_ability(str(combat.kit[j]))
 			KEY_ESCAPE:
@@ -2052,11 +2077,12 @@ func _save() -> void:
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
 		"hair_style": p_hair_style, "beard": p_beard,
-		"x": P.x, "z": P.z, "face": P.face,
+		"x": P.x, "z": P.z, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
 		"quests": quests,
 		"items": items.to_save(),
+		"talents": talents.to_save(),
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
 	# A save cut off half-way (the game killed mid-write) can then never wipe the old one.

@@ -15,15 +15,17 @@ func _initialize() -> void:
 	var outside: Array = entrance["outside_tile"]
 	var passed := true
 	# JSON gives floats (96.0), so compare the numbers, not the arrays.
-	if not (is_equal_approx(float(door[0]), 96.0) and is_equal_approx(float(door[1]), 18.0) \
-			and is_equal_approx(float(outside[0]), 96.0) and is_equal_approx(float(outside[1]), 20.5)):
+	var ring: Dictionary = world_data.d["stone_ring"]
+	var cx := int(ring["x"])
+	if not (is_equal_approx(float(door[0]), float(ring["x"])) and is_equal_approx(float(door[1]), float(ring["y"])) \
+			and is_equal_approx(float(outside[0]), float(ring["x"])) and is_equal_approx(float(outside[1]), float(ring["y"]) + 2.5)):
 		_fail("The Barrow approach was not shifted to the sanctuary site.")
 		passed = false
 	for y in range(3):
-		if world_data.gt(96, y) != WorldData.TR:
-			_fail("The forest boundary at tile 96,%d was cleared." % y)
+		if world_data.gt(cx, y) != WorldData.TR:
+			_fail("The forest boundary at tile %d,%d was cleared." % [cx, y])
 			passed = false
-	if world_data.gt(96, int(door[1])) != WorldData.CY:
+	if world_data.gt(cx, int(door[1])) != WorldData.CY:
 		_fail("The crypt doorway is not on the cleared sanctuary courtyard.")
 		passed = false
 	var gate_ground: Vector3 = world_data.tw(float(door[0]), float(door[1]))

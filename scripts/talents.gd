@@ -1,0 +1,403 @@
+extends RefCounted
+## Talents: the class trunk, the specialization it splits into and the powers taken from the crypt's section bosses.
+## Everything a talent does is described in data/talents.json. This keeps what the player has picked,
+## works out the abilities and bonuses that follow from it, and saves it. talent_ui.gd draws it.
+
+var main
+var data: Dictionary = {}
+var picks: Dictionary = {}     # ids of the talents picked, one a row
+var spec := ""
+var powers: Dictionary = {}    # boss creature type -> chosen power id
+var slain: Dictionary = {}     # boss creature types killed so far
+var mods: Dictionary = {}      # the summed mods of everything picked
+# in-fight state
+var resolve := 0
+var resolve_t := 0.0
+var crown := 0
+var crown_t := 0.0
+var guard_cd := 0.0
+var ember_cd := 0.0
+
+
+func load_data() -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/talents.json"))
+	if parsed is Dictionary:
+		data = parsed
+	else:
+		push_error("talents.json missing or broken")
+
+
+# ---------------- lookups ----------------
+## The talent data of the player's class, or empty when it has no tree yet.
+func tree() -> Dictionary:
+	return data.get("trees", {}).get(str(main.p_class), {})
+
+
+func spec_data() -> Dictionary:
+	return tree().get("specs", {}).get(spec, {})
+
+
+## The rows the player walks down: the trunk, then those of the chosen specialization.
+func rows() -> Array:
+	return tree().get("trunk", []) + spec_data().get("rows", [])
+
+
+## The talent picked on a row, or "".
+func picked_on(row: Dictionary) -> String:
+	for o in row["options"]:
+		if picks.has(str(o["id"])):
+			return str(o["id"])
+	return ""
+
+
+func mod(key: String) -> float:
+	return float(mods.get(key, 0.0))
+
+
+func _lv() -> int:
+	return int(main.P.lv) if main.P != null else 1
+
+
+## Everything still waiting to be picked: rows, the specialization and boss powers.
+func waiting() -> int:
+	var t := tree()
+	if t.is_empty():
+		return 0
+	var n := 0
+	for r in rows():
+		if _lv() >= int(r["level"]) and picked_on(r) == "":
+			n += 1
+	if spec == "" and _lv() >= int(t["spec_level"]):
+		n += 1
+	for b in t["boss_powers"]:
+		if slain.has(b["boss"]) and not powers.has(b["boss"]):
+			n += 1
+	return n
+
+
+func respec_cost() -> int:
+	var r: Dictionary = data["respec"]
+	return 0 if _lv() < int(r["free_below"]) else _lv() * int(r["silver_per_level"])
+
+
+# ---------------- picking ----------------
+func _blocked() -> bool:
+	if main.P == null or main.P.dead:
+		return true
+	if main.combat.in_combat():
+		main.hud.error("Not while you're fighting")
+		return true
+	return false
+
+
+func pick(row: Dictionary, id: String) -> void:
+	if picks.has(id):
+		return
+	if picked_on(row) != "":
+		main.hud.error("You already chose on this row")
+		return
+	if _lv() < int(row["level"]):
+		main.hud.error("Opens at level %d" % int(row["level"]))
+		return
+	if _blocked():
+		return
+	picks[id] = true
+	_changed()
+
+
+func choose_spec(id: String) -> void:
+	if spec != "" or not tree().get("specs", {}).has(id) or _lv() < int(tree()["spec_level"]) or _blocked():
+		return
+	spec = id
+	_changed()
+	var sd := spec_data()
+	main.hud.banner(str(sd["name"]), "Your path is chosen.")
+	main.sfx("level_up")
+	for aid in sd["add"]:
+		var a: Dictionary = main.combat.abil[aid]
+		if int(a.get("level", 1)) <= _lv():
+			main.hud.chat("sys", "You have learned a new ability: " + str(a["name"]) + ".")
+	if not gear_ok():
+		main.hud.chat("sys", "A %s fights with a %s. Equip one to use your new skills." % [sd["name"], needs_text(str(sd["needs"]))])
+
+
+func choose_power(boss: String, id: String) -> void:
+	if powers.has(boss) or not slain.has(boss) or power(boss, id).is_empty() or _blocked():
+		return
+	powers[boss] = id
+	_changed()
+	main.hud.chat("sys", "You take a power from the crypt: " + str(power(boss, id)["name"]) + ".")
+
+
+func power(boss: String, id: String) -> Dictionary:
+	for b in tree().get("boss_powers", []):
+		if str(b["boss"]) == boss:
+			for o in b["options"]:
+				if str(o["id"]) == id:
+					return o
+	return {}
+
+
+## Takes every talent, the specialization and the boss powers back, to be picked again.
+func respec() -> void:
+	if _blocked() or (picks.is_empty() and spec == "" and powers.is_empty()):
+		return
+	var cost := respec_cost()
+	if main.items.money < cost:
+		main.hud.error("You need " + main.items.money_text(cost) + " to reset your talents")
+		return
+	main.items.money -= cost
+	main.items.dirty = true
+	picks = {}
+	spec = ""
+	powers = {}
+	_changed()
+	main.hud.chat("sys", "Your talents are reset." + (" You pay " + main.items.money_text(cost) + "." if cost > 0 else ""))
+
+
+func _changed() -> void:
+	rebuild()
+	main.items._refresh_stats()
+	main.sfx("ui_open")
+	if main.talent_ui != null:
+		main.talent_ui.refresh()
+	main._save()
+
+
+# ---------------- state ----------------
+func reset() -> void:
+	picks = {}
+	spec = ""
+	powers = {}
+	slain = {}
+
+
+func to_save() -> Dictionary:
+	return {"picks": picks.keys(), "spec": spec, "powers": powers, "slain": slain.keys()}
+
+
+## Reads a save, keeping only what the character's level and class still allow.
+func from_save(sv, lv: int) -> void:
+	reset()
+	if not (sv is Dictionary) or tree().is_empty():
+		return
+	var sp := str(sv.get("spec", ""))
+	if tree()["specs"].has(sp) and lv >= int(tree()["spec_level"]):
+		spec = sp
+	var old = sv.get("picks", [])
+	if old is Array:
+		for r in rows():
+			for o in r["options"]:
+				if old.has(o["id"]) and lv >= int(r["level"]) and picked_on(r) == "":
+					picks[str(o["id"])] = true
+	var sl = sv.get("slain", [])
+	var pw = sv.get("powers", {})
+	for b in tree()["boss_powers"]:
+		var boss := str(b["boss"])
+		if sl is Array and sl.has(boss):
+			slain[boss] = true
+			if pw is Dictionary and not power(boss, str(pw.get(boss, ""))).is_empty():
+				powers[boss] = str(pw[boss])
+
+
+# ---------------- what the picks do ----------------
+## Works out the player's abilities, action bar and bonuses from the class and what is picked.
+func rebuild() -> void:
+	var cb = main.combat
+	mods = {}
+	resolve = 0
+	crown = 0
+	cb.abil = (cb.cls["abilities"] as Dictionary).duplicate(true)
+	cb.kit = (cb.cls["kit"] as Array).duplicate()
+	var t := tree()
+	if not t.is_empty():
+		var sd := spec_data()
+		if not sd.is_empty():
+			var swap: Dictionary = sd.get("replace", {})
+			for i in cb.kit.size():
+				cb.kit[i] = str(swap.get(cb.kit[i], cb.kit[i]))
+			cb.kit.append_array(sd.get("add", []))
+			for id in cb.kit:
+				if t["abilities"].has(id):
+					var a: Dictionary = t["abilities"][id].duplicate(true)
+					# a replacement is learned when the ability it replaces was
+					if a.has("base"):
+						a["level"] = int(cb.abil[a["base"]].get("level", 1))
+					cb.abil[id] = a
+			_apply(sd)
+		for r in rows():
+			for o in r["options"]:
+				if picks.has(str(o["id"])):
+					_apply(o)
+		for boss in powers:
+			_apply(power(boss, str(powers[boss])))
+	if main.P != null and main.P.cast != null:
+		main.P.cast = null
+		main.hud.set_cast(-1.0, "")
+	if main.hud != null:
+		main.hud.setup_combat(cb)
+
+
+func _apply(src: Dictionary) -> void:
+	for k in src.get("mods", {}):
+		mods[k] = mod(str(k)) + float(src["mods"][k])
+	var ab: Dictionary = src.get("abil", {})
+	var all: Dictionary = main.combat.abil
+	for base in ab:   # an ability id
+		if all.has(base):
+			_change(all[base], ab[base])
+
+
+func _change(a: Dictionary, ch: Dictionary) -> void:
+	for k in ch.get("set", {}):
+		a[k] = ch["set"][k]
+	for k in ch.get("add", {}):
+		a[k] = float(a.get(k, 0.0)) + float(ch["add"][k])
+	for k in ch.get("mul", {}):
+		var f := 1.0 + float(ch["mul"][k])
+		if a[k] is Array:
+			a[k] = (a[k] as Array).map(func(v): return float(v) * f)
+		else:
+			a[k] = float(a[k]) * f
+	if ch.has("note"):
+		a["desc"] = str(a.get("desc", "")) + " " + str(ch["note"])
+
+
+## Whether the player holds what an ability or specialization asks for ("shield" or "two_hand").
+func has_gear(needs: String) -> bool:
+	var it = main.items
+	match needs:
+		"shield":
+			return it.equip.has("offhand") and float(it.item(str(it.equip["offhand"])).get("armor", 0)) > 0.0
+		"two_hand":
+			return bool(it.item(str(it.equip.get("mainhand", ""))).get("two_hand", false))
+	return true
+
+
+func gear_ok() -> bool:
+	return spec != "" and has_gear(str(spec_data().get("needs", "")))
+
+
+func needs_text(needs: String) -> String:
+	return {"shield": "shield", "two_hand": "two-handed weapon"}.get(needs, needs)
+
+
+## Whether crypt bosses should drop this player two-handed set weapons instead of sword and shield.
+func wants_two_hand() -> bool:
+	return str(spec_data().get("needs", "")) == "two_hand"
+
+
+func apply_stats(p) -> void:
+	p.max_hp = roundf(p.max_hp * (1.0 + mod("max_hp")))
+	p.armor *= 1.0 + mod("armor")
+	var k := 1.0 + mod("auto_dmg")
+	if has_gear("two_hand"):
+		k += mod("two_hand_dmg")
+	p.wdmg *= k
+
+
+## Blood Price: the share of extra damage the player's lost health gives right now.
+func blood_bonus() -> float:
+	if mod("blood_price") <= 0.0 or not gear_ok():
+		return 0.0
+	var P = main.P
+	return mod("blood_price") * clampf((1.0 - P.hp / maxf(P.max_hp, 1.0)) / 0.8, 0.0, 1.0)
+
+
+## What the player's hit on t is multiplied by.
+func out_mult(t) -> float:
+	var k := 1.0 + blood_bonus() + mod("hollow_crown") * crown
+	if mod("gaolers_due") > 0.0:
+		for b in t.buffs:
+			if b.get("stun", false) or b.get("root", false) or b.has("slow"):
+				k += mod("gaolers_due")
+				break
+	return k
+
+
+## A creature's blow on the player: rolls a block and returns what the damage is multiplied by.
+func in_mult(can_block: bool) -> float:
+	var P = main.P
+	var k := 1.0
+	if mod("low_dr") > 0.0 and P.hp < P.max_hp * 0.35:
+		k -= mod("low_dr")
+	if can_block and mod("block") > 0.0 and gear_ok():
+		var sure := false
+		for b in P.buffs:
+			sure = sure or bool(b.get("guard", false))
+		if sure or main.combat.rng.randf() < mod("block"):
+			k *= 1.0 - mod("block_amt")
+			gain_resolve(1)
+			main.combat.float_text(P, "Blocked", Color("#9fc8ff"))
+	return k
+
+
+func gain_resolve(n: int) -> void:
+	if mod("max_resolve") > 0.0 and gear_ok():
+		resolve = mini(int(mod("max_resolve")), resolve + n)
+		resolve_t = 0.0
+
+
+## After the player lost health: the powers that catch a falling hero.
+func on_hurt() -> void:
+	var P = main.P
+	if P.hp <= 0.0 and mod("heart_of_embers") > 0.0 and ember_cd <= 0.0:
+		ember_cd = 180.0
+		P.hp = roundf(P.max_hp * mod("heart_of_embers"))
+		main.combat.fx(P, Color("#ff7a2a"), 4.0)
+		main.combat.float_text(P, "Heart of Embers", Color("#ffb35a"), true)
+	if P.hp > 0.0 and P.hp < P.max_hp * 0.5 and mod("thanes_guard") > 0.0 and guard_cd <= 0.0:
+		guard_cd = 45.0
+		main.combat.buff(P, {"id": "thanes_guard", "dur": 15.0, "absorb": P.max_hp * mod("thanes_guard")})
+		main.combat.fx(P, Color("#8fe8ff"), 1.6)
+		main.combat.float_text(P, "Thane's Guard", Color("#8fe8ff"))
+
+
+## A creature the player's side has the credit for has died.
+func on_kill(t) -> void:
+	if mod("kill_heal") > 0.0 and alive_player():
+		main.combat.heal(main.P, main.P.max_hp * mod("kill_heal"))
+	if mod("hollow_crown") > 0.0:
+		crown = mini(3, crown + 1)
+		crown_t = 15.0
+	for b in tree().get("boss_powers", []):
+		if str(b["boss"]) == str(t.mob_type) and not slain.has(b["boss"]):
+			slain[str(b["boss"])] = true
+			main.hud.chat("sys", "%s's power is yours to take. Press N to choose it." % str(b["name"]))
+			if main.talent_ui != null:
+				main.talent_ui.refresh()
+
+
+func alive_player() -> bool:
+	return main.P != null and not main.P.dead
+
+
+func on_level() -> void:
+	var t := tree()
+	if t.is_empty():
+		return
+	if _lv() == int(t["spec_level"]) and spec == "":
+		main.hud.chat("sys", "You can choose a specialization now. Press N.")
+	else:
+		for r in rows():
+			if int(r["level"]) == _lv():
+				main.hud.chat("sys", "You can pick a new talent. Press N.")
+	if main.talent_ui != null:
+		main.talent_ui.refresh()
+
+
+func tick(dt: float) -> void:
+	guard_cd = maxf(0.0, guard_cd - dt)
+	ember_cd = maxf(0.0, ember_cd - dt)
+	if crown > 0:
+		crown_t -= dt
+		if crown_t <= 0.0:
+			crown = 0
+	if resolve > 0:
+		if main.P.dead or not gear_ok():
+			resolve = 0
+		elif not main.combat.in_combat():
+			resolve_t += dt
+			if resolve_t >= 2.0:
+				resolve_t = 0.0
+				resolve -= 1
