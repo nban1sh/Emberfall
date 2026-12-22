@@ -34,10 +34,11 @@ const SWING := {
 	"charm": [0.05, 0.2, 9.0, 0.015, false], "plate": [1.4, 0.4, 7.0, 0.04, true], "tongue": [0.5, 0.25, 8.0, 0.03, false],
 	"censer": [0.0, 0.1, 10.0, 0.05, false], "flesh": [6.0, 0.16, 2.0, 0.0, false]}
 ## Grain channel, tiles a metre, depth, roughness, metalness, per kind of surface.
+# Metal is mostly painted: the crypt has nothing for real metal to mirror, so it would go black.
 const SURFACE := {
 	"skin": [Vector4(1, 0, 0, 0), 2.6, 0.010, 0.88, 0.0], "bone": [Vector4(0, 1, 0, 0), 2.6, 0.007, 0.78, 0.0],
-	"cloth": [Vector4(0, 0, 1, 0), 3.2, 0.0025, 1.0, 0.0], "iron": [Vector4(0, 0, 0, 1), 2.4, 0.006, 0.5, 0.45],
-	"gold": [Vector4(0, 0, 0, 1), 3.0, 0.005, 0.42, 0.5], "hide": [Vector4(1, 0, 0, 0), 3.0, 0.006, 0.8, 0.0]}
+	"cloth": [Vector4(0, 0, 1, 0), 3.2, 0.0025, 1.0, 0.0], "iron": [Vector4(0, 0, 0, 1), 2.4, 0.006, 0.5, 0.2],
+	"gold": [Vector4(0, 0, 0, 1), 3.0, 0.005, 0.42, 0.25], "hide": [Vector4(1, 0, 0, 0), 3.0, 0.006, 0.8, 0.0]}
 
 static var _looks := {}
 static var _files := {}      # .glb -> {"parts": name -> {"mesh", "kinds", "binds"}, "joints", "chains"}
@@ -104,7 +105,7 @@ static func _load(file: String, chains: String) -> Dictionary:
 
 
 ## Dresses a rigged body as the boss bl describes and gives it its physics. False, leaving the body as it
-## was, when the files or a usable rig are missing. light: on Low it goes over to its simpler versions sooner.
+## was, when the files or a usable rig are missing. light: on Low, and for the copies a boss hides among, it goes over to its simpler versions sooner.
 static func dress(mdl: Dictionary, bl: Dictionary, light: bool = false) -> bool:
 	var root: Node3D = mdl["root"]
 	if root.has_meta("boss_dressed"):

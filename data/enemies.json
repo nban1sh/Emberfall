@@ -844,6 +844,7 @@
   "wrack_echo": {
    "echo": true,
    "name": "Mother Wrack",
+   "boss_look": "mother_wrack",
    "level": [
     17,
     17
@@ -852,8 +853,8 @@
    "art_kind": "dead_soldier",
    "color": "#a8a0b4",
    "weapon": "sword",
-   "scale": 1.1,
-   "label_y": 2.4,
+   "scale": 1.25,
+   "label_y": 2.67,
    "rare": false,
    "hp_mult": 0.5,
    "speed": 1.1,

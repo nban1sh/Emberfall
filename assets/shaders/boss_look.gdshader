@@ -20,7 +20,7 @@ uniform float glow_energy = 2.2;
 uniform float glow_beat = 0.25;       // how much the glow swells and sinks
 uniform vec3 rim_color : source_color = vec3(0.6, 0.7, 0.9);
 uniform float rim_energy = 1.1;      // light along its edges, so its shape shows in a dark crypt
-uniform float fill = 0.05;             // keeps its dark side from going black
+uniform float fill = 0.14;             // keeps its dark side from going black
 instance uniform float heat = 0.0;    // 0 to 1: the whole boss burns brighter (rage, or cracked open)
 
 varying vec3 at;

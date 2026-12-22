@@ -48,7 +48,8 @@
      "speed": 0.35
     }
    },
-   "cloth": "#b0a292"
+   "cloth": "#b0a292",
+   "lamp": 5
   },
   "gutmaw": {
    "parts": [
@@ -162,7 +163,8 @@
    },
    "iron": "#7d7b7c",
    "gold": "#c9b08a",
-   "cloth": "#b89a96"
+   "cloth": "#b89a96",
+   "lamp": 9
   },
   "keeper_hollis": {
    "parts": [
@@ -215,7 +217,8 @@
    },
    "poses": {},
    "iron": "#8a8580",
-   "cloth": "#a5a59a"
+   "cloth": "#a5a59a",
+   "lamp": 5
   },
   "mother_wrack": {
    "parts": [
@@ -363,7 +366,8 @@
     }
    },
    "cloth": "#a08e88",
-   "gold": "#c9ab80"
+   "gold": "#c9ab80",
+   "lamp": 6
   },
   "cinderhulk": {
    "parts": [
@@ -658,7 +662,8 @@
      "clip": "Fly Flap",
      "hold": 0.78
     }
-   }
+   },
+   "lamp": 9
   }
  }
 }
