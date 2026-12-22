@@ -1,0 +1,34 @@
+{
+ "about": "Words for the journal's Lore pages. world: known from the start. places: one text per landmark id (thornwatch_woods.json and barrow.json), shown once the player has found the place. The writings found in the crypt are in barrow.json under lore.",
+ "world": [
+  {
+   "id": "allied",
+   "title": "The Allied Powers",
+   "text": "Humans, halflings, dwarves and elves: kingdoms of the valley, bound by oath and old roads.\n\nEach keeps its own crown and its own quarrels, but when a warning fire is lit on one border, the others are sworn to answer it. Fort Aldmere is one of the outposts that keep that promise."
+  },
+  {
+   "id": "wild",
+   "title": "The Wild Tribes",
+   "text": "Orcs, trolls, minotaurs and imps: warbands of the high wilds who answer to no crown.\n\nCaptain Vane says they test the border every season. Nobody in the fort can say what they want, and few have thought to ask."
+  },
+  {
+   "id": "woods",
+   "title": "Thornwatch Woods",
+   "text": "The woods around Fort Aldmere, crossed by the Mossbrook and one good road. The south road to the Kingsvale is closed by order of the capital, so for now this is all the world there is.\n\nThe valley is green, even in lean years. The farmers call it luck."
+  }
+ ],
+ "places": {
+  "fort": "Fort Aldmere guards the Thornwatch road for the Allied Powers. Captain Elsbeth Vane commands it and Steward Orrin counts its grain, and between them forty people are fed, armed and kept inside the walls after dark.\n\nThree nights ago the chapel bells rang with no hand on the rope.",
+  "bridge": "The east road crosses the Mossbrook here on its way to the farms. The bridge is older than the fort, and no one has ever had to mend it.\n\nWat Fenner, who crosses it every week, says to keep to the road and keep your blade loose.",
+  "pond": "Deer come here at dawn and dusk, and the wolves know it. The water hardly moves, even in wind.",
+  "mill": "Old Garrick has run the mill on the Mossbrook for forty years. He grinds the farmstead's barley and argues with anyone who comes to collect the flour.",
+  "lodge": "Ranger Maeve keeps this cabin in the northwest woods and watches the packs from it. Her scouts used to report to the fort every few days, until the wolves grew bold.",
+  "stones": "Three temples once stood around this court, and nobody at the fort can say who prayed in them. Watchman Corin swears he has heard the stones hum at night.\n\nA stair among the ruins goes down into the hill.",
+  "tower": "From the top you can see half the woods: treetops all the way to the hills. The rangers built it to watch for smoke from the south.",
+  "camp": "Logs are stacked and the axes left where they fell, but the campfire has been cold for some time. The older cutters won't work this deep in the Thornwatch now.",
+  "shrine": "Brother Aldous knows of this shrine in the southeast woods, but not who it was built for. Moss has taken the arches, and whatever name was carved here is gone.",
+  "way": "The waystone marks the Kingsroad south to the Kingsvale. The road is closed past this point, by order of the capital. The order gives no reason.",
+  "farm": "Harl Aldmere built the barn with his own hands, and his family still works the land around it. The farm feeds the fort, and the fort keeps the wolves off the farm.\n\nThe family shares its name with the old lords of this valley. Harl doesn't like to talk about it.",
+  "barrow": "Old songs say a thane named Morcant was buried under these stones with his sworn guard, and that he swore never to yield his hill.\n\nThe seal on the stair is broken now, and there are lights below. The dead left writings behind them. Look for carvings, tablets and loose pages on every floor."
+ }
+}

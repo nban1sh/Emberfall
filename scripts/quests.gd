@@ -170,7 +170,7 @@ func prog(id: String, i: int, n: int) -> void:
 	if v == int(p[i]):
 		return
 	p[i] = v
-	hud.chat("sys", str(o["label"]) + ": " + str(v) + "/" + str(o["count"]))
+	hud.chat("sys", str(o["label"]) + ": " + str(v) + "/" + str(int(o["count"])))
 	if is_ready(q):
 		hud.chat("sys", str(q["title"]) + " (Complete)")
 		hud.banner(str(q["title"]), "Objective complete")
