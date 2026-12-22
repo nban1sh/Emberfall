@@ -2034,9 +2034,21 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 			(hn as Node3D).visible = true
 	var shapes: Dictionary = spec.get("blend_shapes", {})
 	var retex: Dictionary = spec.get("retexture", {})
+	var remesh: Dictionary = spec.get("remesh", {})
 	for mi0 in all:
 		var mi: MeshInstance3D = mi0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if remesh.has(String(mi.name)) and ResourceLoader.exists(ROOT + str(remesh[String(mi.name)])):   # the model's own mesh, resculpted
+			var old_mat := mi.get_active_material(0)
+			mi.mesh = load(ROOT + str(remesh[String(mi.name)]))
+			mi.set_surface_override_material(0, old_mat)
+			# Its rig is stored at 1/100 size, which would make Godot draw the far version up close.
+			mi.lod_bias = clampf(1.0 / maxf(_xf_to(mi, holder).basis.get_scale().x, 0.001), 1.0, 100.0)
+			_wear_gear(mi, spec, o)
+		if spec.get("part_tint", {}).has(String(mi.name)):   # e.g. the goblin's dagger, dulled and stained
+			var pm := _tint_mat(kind, mi, Color(str(spec["part_tint"][String(mi.name)])))
+			if pm != null:
+				mi.set_surface_override_material(0, pm)
 		if retex.has(String(mi.name)):   # e.g. the goblin's colour map, re-graded to sit with the rest of the art
 			var rm := _retex_mat(kind, mi, ROOT + str(retex[String(mi.name)]), spec)
 			if rm != null:
@@ -2065,7 +2077,51 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": kind}
 
 
+var _gear_mat: StandardMaterial3D
+
+
+## Gear made for a "remesh" body, moved by the same bones: every piece in the kind's "gear", plus the
+## "extras" a creature asks for by name in data/enemies.json ("wear": ["crown"]).
+func _wear_gear(body: MeshInstance3D, spec: Dictionary, o: Dictionary) -> void:
+	var files: Array = spec.get("gear", []).duplicate()
+	for w in o.get("wear", []):
+		if spec.get("extras", {}).has(w):
+			files.append(spec["extras"][w])
+	if _gear_mat == null:
+		_gear_mat = StandardMaterial3D.new()
+		_gear_mat.vertex_color_use_as_albedo = true
+		_gear_mat.roughness = 0.9
+		_gear_mat.cull_mode = BaseMaterial3D.CULL_DISABLED   # torn cloth shows both sides
+	for f in files:
+		var m = load(ROOT + str(f)) if ResourceLoader.exists(ROOT + str(f)) else null
+		if m == null:
+			continue
+		var g := MeshInstance3D.new()
+		g.name = str(f).get_file().get_basename()
+		g.mesh = m
+		g.skin = body.skin
+		g.lod_bias = body.lod_bias
+		g.transform = body.transform
+		g.set_surface_override_material(0, _gear_mat)
+		body.get_parent().add_child(g)
+		g.skeleton = body.skeleton
+
+
 var _retex_cache := {}
+
+
+## The part's own material multiplied by a colour and made rough, one shared copy per kind.
+func _tint_mat(kind: String, mi: MeshInstance3D, c: Color) -> Material:
+	var key := kind + ":tint:" + String(mi.name)
+	if not _retex_cache.has(key):
+		var nm: BaseMaterial3D = null
+		if mi.get_active_material(0) is BaseMaterial3D:
+			nm = mi.get_active_material(0).duplicate()
+			nm.albedo_color *= c
+			nm.metallic *= 0.4
+			nm.roughness = maxf(nm.roughness, 0.8)
+		_retex_cache[key] = nm
+	return _retex_cache[key]
 
 
 ## One shared material per kind for a "retexture" entry: the model's own material with its colour
@@ -2082,6 +2138,13 @@ func _retex_mat(kind: String, mi: MeshInstance3D, path: String, spec: Dictionary
 		nm.albedo_texture = t
 		if spec.has("roughness"):
 			nm.roughness = float(spec["roughness"])
+		var glow: Dictionary = spec.get("glow", {}).get(String(mi.name), {})   # e.g. the goblin's eyes
+		if not glow.is_empty():
+			nm.emission_enabled = true
+			nm.emission_texture = _texture(ROOT + str(glow["map"]))
+			nm.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			nm.emission = Color(str(glow["color"]))
+			nm.emission_energy_multiplier = float(glow.get("energy", 1.0))
 		out = nm
 	_retex_cache[key] = out
 	return out

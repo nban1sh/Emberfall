@@ -1551,7 +1551,7 @@
       },
       "goblin": {
         "file": "monsters/goblin-skirmisher/GoblinSkirmisher.scn",
-        "height_m": 1.18,
+        "height_m": 1.13,
         "yaw_deg": 0,
         "clips": {
           "idle": "A000_Idle",
@@ -1569,18 +1569,31 @@
         ],
         "_note": "Goblin Skirmisher by G4G Assets (sent by Nick Dec 18). Ships inside the game only, never as a standalone art bundle; no credit needed. WeaponGrip closes the hand round the dagger (green-area thread).",
         "retexture": {
-          "char1": "monsters/goblin-skirmisher/goblin_albedo_tuned.png"
+          "char1": "monsters/goblin-skirmisher/goblin_dark.png"
+        },
+        "remesh": {
+          "char1": "monsters/goblin-skirmisher/goblin_dark.res"
+        },
+        "gear": [
+          "monsters/goblin-skirmisher/goblin_gear.res"
+        ],
+        "extras": {
+          "crown": "monsters/goblin-skirmisher/goblin_crown.res"
+        },
+        "glow": {
+          "char1": {
+            "map": "monsters/goblin-skirmisher/goblin_dark_glow.png",
+            "color": "#ff8a1c",
+            "energy": 1.1
+          }
+        },
+        "part_tint": {
+          "output_unwrapped": "#94705a"
         },
         "roughness": 0.9,
-        "_note_style": "goblin_albedo_tuned.png = the pack's own colour map with skin nudged greener and saturation +15% (source-art/STYLE-FIT.md). In-game use only, like the model.",
+        "_note_style": "The pack's goblin resculpted, repainted and dressed by art-src/goblin (goblin_albedo_tuned.png is the paint it starts from). In-game use only, like the model.",
         "look": {
-          "saturation": 0.8,
-          "tint": [
-            0.98,
-            0.86,
-            0.6
-          ],
-          "detail_blur": 1.0,
+          "saturation": 0.95,
           "rough_min": 0.85,
           "spec_strength": 0.03
         }
@@ -1626,11 +1639,11 @@
         },
         "_note": "Deep crypt (deep-crypt thread, Dec 19). Orc Cook by Almighty, CC0. Orc slavers in the goblin caves; no death clip, so the body rolls over.",
         "look": {
-          "saturation": 0.85,
+          "saturation": 0.55,
           "tint": [
-            0.94,
-            0.95,
-            0.86
+            0.66,
+            0.62,
+            0.52
           ]
         }
       }

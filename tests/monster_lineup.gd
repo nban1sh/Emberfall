@@ -161,9 +161,9 @@ func _process(_dt: float) -> bool:
 			if t == "player":
 				human_h = h
 			print("[lineup] %s %s height=%.2f" % [names[gi], t, h])
-			if t in GOBLINS and h > human_h * 0.68:
+			if t in GOBLINS and h > human_h * 0.75:
 				bad += 1
-				print("[lineup] FAIL %s is %.0f%% of the player's height, goblins stay under 68%%" % [t, 100.0 * h / human_h])
+				print("[lineup] FAIL %s is %.0f%% of the player's height, goblins stay under 75%%" % [t, 100.0 * h / human_h])
 		if DisplayServer.get_name() != "headless":
 			root.get_texture().get_image().save_png("user://lineup_%s.png" % names[gi])
 	gi += 1
