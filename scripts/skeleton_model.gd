@@ -92,8 +92,9 @@ static func _iron_mat() -> StandardMaterial3D:
 	if _iron == null:
 		_iron = StandardMaterial3D.new()
 		_iron.vertex_color_use_as_albedo = true
-		_iron.metallic = 0.55
-		_iron.roughness = 0.5
+		_iron.albedo_color = Color(0.8, 0.78, 0.76)
+		_iron.metallic = 0.3
+		_iron.roughness = 0.62
 		_iron.rim_enabled = true
 		_iron.rim = 0.2
 	return _iron

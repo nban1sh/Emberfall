@@ -558,7 +558,7 @@ for i in range(10):
 # breastplate: front and back plates round the rib cage, a ridge down the front, a flared skirt
 cx_y = y_sp - 0.09 * U
 ztop_f = z_top + 0.0 * U
-zbot = z_bot + 0.03 * U
+zbot = z_bot - 0.025 * U
 
 
 CAGE = [ob for ob, bn, kd in PIECES if bn in ("Spine1", "Spine2") and kd == "bone"]
@@ -637,8 +637,8 @@ BONE = Vector((0.93, 0.9, 0.84))
 GRIME = Vector((0.2, 0.15, 0.11))
 TOOTH = Vector((0.96, 0.9, 0.72))
 EYE = Vector((1, 1, 1))
-IRON = Vector((0.42, 0.43, 0.45))
-RUST = Vector((0.36, 0.2, 0.1))
+IRON = Vector((0.33, 0.33, 0.34))
+RUST = Vector((0.3, 0.16, 0.08))
 
 
 def cavity(ob):
