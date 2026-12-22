@@ -1,0 +1,282 @@
+extends "res://tests/caster_talents_check.gd"
+## Plays every scripted boss fight with every class and branch, alone or with companions, through the
+## real combat code: a made-up player who steps out of marked attacks (not always), breaks what has
+## to be broken, heals and drinks potions. Prints one line a boss; this is what data/bosses.json
+## "hp" and "dmg" are set with.
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc
+const STK := preload("res://tests/stalker_talents_check.gd")
+const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
+	"ashen_abbot": 29, "cinderhulk": 32, "vhalgrath": 34}
+const SPECS := {"bulwark": "warrior", "reaver": "warrior", "pyre": "arcanist", "rime": "arcanist", "gladiator": "stalker", "assassin": "stalker", "vigil": "cleric", "reckoning": "cleric"}
+const PRESS := {
+	"warrior": ["charge", "sweep", "strike"], "bulwark": ["charge", "retribution", "bash", "sweep", "strike"], "reaver": ["charge", "sever", "reave", "sweep", "strike"],
+	"arcanist": ["ward", "flamestrike", "blast", "bolt"], "pyre": ["ward", "flashover", "cinderfall", "flamestrike", "blast", "bolt"], "rime": ["ward", "shatter", "deep_winter", "hailstorm", "splinter", "rimebolt"],
+	"stalker": ["fan", "evis", "garrote", "cut"], "gladiator": ["crossguard", "thumbs_down", "twinstrike", "fan", "evis", "cut"], "assassin": ["rouse", "fan", "evis", "garrote", "cut"],
+	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}
+const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
+const DT := 0.05
+var arg := {"boss": "", "spec": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": ""}
+var potions := 0
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f == 5:
+		main.start_new("Tester", "#d5a074", "#2a1d14")
+	if f == 20:
+		main.set_process(false)
+		for a in OS.get_cmdline_user_args():
+			arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
+		for b in LV:
+			if arg["boss"] == "" or b in arg["boss"].split(","):
+				_boss(b)
+		quit(0)
+	return false
+
+
+func _boss(b: String) -> void:
+	var line := "[sim] %-13s" % b
+	for sp in SPECS:
+		if arg["spec"] != "" and not sp in arg["spec"].split(","):
+			continue
+		_ready_up(sp, b)
+		var won := 0
+		var secs := 0.0
+		var low := 0.0
+		var left := 0.0
+		for i in int(arg["runs"]):
+			var r := _play(sp, b)
+			won += int(r[0])
+			secs += r[1]
+			low += r[2]
+			left += r[3]
+		var n := float(arg["runs"])
+		line += " %s %d/%d %3.0fs low%3d%%%s |" % [sp.left(5), won, int(n), secs / n, low / n * 100, "" if won == int(n) else " left%2d%%" % (left / maxf(1.0, n - won) * 100)]
+	print(line)
+
+
+## Level, talents and gear someone would have at this boss: the last section's set, with the pieces
+## the floors above in this section have dropped ("half"), none of those ("last"), or the whole set ("full").
+func _ready_up(sp: String, b: String) -> void:
+	var lv: int = LV[b]
+	var cls: String = SPECS[sp]
+	main.P.xp = 0
+	_be(cls, lv)
+	if lv >= 10:
+		main.talents.choose_spec(sp)
+	for id in (FULL.get(sp, []) + STK.FULL.get(sp, []) + BUILD.get(sp, [])):
+		_buy(id)
+	var it = main.items
+	var fl: int = main.fights.arenas[b]["level"]
+	var sec: int = (fl - 1) / 3
+	it._empty_bags()
+	it.equip = {}
+	if sec == 0:
+		it.reset_new(cls)
+	for s in [sec, sec + 1]:
+		var pieces: Array = []
+		if s == sec or arg["gear"] == "full":
+			pieces = ["feet", "hands", "wrists", "ring_a", "legs", "back", "head", "ring_b", "chest", "neck", "weapon", "shield", "great", "arms", "off"]
+		elif arg["gear"] == "half":
+			if fl % 3 != 1:
+				pieces += ["feet", "hands", "wrists"]
+			if fl % 3 == 0:
+				pieces += ["legs", "head", "back"]
+		if s == 0:
+			continue
+		for id in it.defs:
+			var d: Dictionary = it.defs[id]
+			if int(d.get("section", 0)) != s or not cls in d["classes"] or (d.has("specs") and not sp in d["specs"]) or (s != sec and not d["piece"] in pieces):
+				continue
+			if str(d["piece"]) in (["weapon", "shield"] if sp == "reaver" and lv >= 10 else ["great"]):
+				continue
+			for i in 2 if d.get("pair", false) else 1:
+				it.equip[it.slot_for(id)] = id
+	it._refresh_stats()
+
+
+## One fight. Returns [won, seconds, the player's lowest health, the boss's health left].
+func _play(sp: String, b: String) -> Array:
+	var cb = main.combat
+	var P = main.P
+	var fights = main.fights
+	_clear()
+	for c in main.items.corpses.duplicate():
+		main.items._drop_corpse(c)
+	fights._wipe_t = 0.0
+	var ar: Dictionary = fights.arenas[b]
+	main.crypt.level = int(ar["level"])
+	var at: Vector3 = main.wd.ct(float(ar["inside"][0]), float(ar["inside"][1]) - 1.0)
+	P.x = at.x
+	P.z = at.z
+	P.dead = false
+	_fresh()
+	P.hp = P.max_hp
+	P.rage = 0.0 if cb.res_kind() == "rage" else cb.rage_max()
+	P.buffs = []
+	P.xp = 0
+	potions = 3
+	main.items.potion_cd = 0.0
+	main.talents.resolve = 0
+	main.talents.crown = 0
+	main.talents.slain = {}
+	var names: Array = arg["mates"].split(",").slice(0, int(arg["party"]))
+	for e in main.party.advs:
+		e.in_party = e.adv_id in names
+		e.dead = false
+		e.lv = P.lv
+		main.party._restat(e)
+		e.hp = e.max_hp
+		e.foe = null
+		e.buffs = []
+		if e.in_party:
+			main.party._bring(e)
+	var pt: Array = main.wd.cr["spawns"][b][0]
+	var m = cb.spawn_mob(b, [float(main.wd.CT0) + float(pt[0]), float(main.wd.CZ0) + float(pt[1]), int(pt[2]), int(pt[3])])
+	var t := 0.0
+	var low := 1.0
+	var said := ""
+	while t < 420.0 and not P.dead and not m.dead:
+		main.items.potion_cd = maxf(0.0, main.items.potion_cd - DT)
+		_think(sp, m)
+		var h0: float = P.hp
+		cb.tick(DT)
+		if int(arg["party"]) > 0:
+			main.party.tick(DT)
+		if arg["log"] != "":
+			var st: Dictionary = m.ex.get("st", {})
+			var now := "phase %s, %s %s" % [st.get("phase", "-"), str(st.get("cur", {}).get("mv", {}).get("name", "")), st.get("name", "")]
+			if now != said or h0 - P.hp > P.max_hp * 0.1:
+				said = now
+				print("   %5.1f s  %s  me %d%%  boss %d%%  adds %d things %d  hit %d%%" % [t, now, P.hp / P.max_hp * 100, m.hp / m.max_hp * 100, st.get("adds", []).filter(func(a): return not a.dead).size(), st.get("objects", []).size(), (h0 - P.hp) / P.max_hp * 100])
+		t += DT
+		low = minf(low, P.hp / P.max_hp)
+	var out := [m.dead, t, maxf(low, 0.0), m.hp / m.max_hp]
+	if not m.dead and fights.active.has(m):
+		fights.reset(m)
+	P.dead = false
+	main.hud.show_death(false)
+	P.lv = LV[b]
+	return out
+
+
+## What the player does this instant.
+func _think(sp: String, m) -> void:
+	var cb = main.combat
+	var P = main.P
+	var fights = main.fights
+	P.moving = false
+	if P.dead or cb.stunned(P):
+		return
+	var st: Dictionary = m.ex.get("st", {})
+	var melee: bool = SPECS[sp] in ["warrior", "stalker"] or sp == "reckoning" and P.lv >= 10
+	# whom to hit
+	var t = null
+	if not m.dead and not m.evading:
+		t = m
+	var adds: Array = st.get("adds", []).filter(func(a): return not a.dead)
+	var things: Array = st.get("objects", []).filter(func(a): return not a.dead and not a.ex.get("echo", false))
+	var walled: bool = m.buffs.any(func(x): return x["id"] == "guard" and float(x.get("dr", 0.0)) > 0.3)
+	var pick: Array = things if not things.is_empty() else (adds if walled or m.evading or adds.size() > 1 else [])
+	if not pick.is_empty():
+		pick.sort_custom(func(x, y): return cb.dist(P, x) < cb.dist(P, y))
+		t = pick[0]
+	P.target = t
+	P.auto = t if t != null and P.auto != null else P.auto
+	# step out of the marks it has noticed
+	if arg["skill"] != "none" and _noticed(P) and fights.dodge(P, DT, 0.45 if arg["skill"] == "good" else 0.75):
+		P.moving = true
+		return
+	# stay healthy
+	if P.hp < P.max_hp * 0.35 and potions > 0 and main.items.potion_cd <= 0.0:
+		potions -= 1
+		main.items.potion_cd = 30.0
+		cb.heal(P, P.max_hp * 0.35)
+	var frac: float = P.hp / P.max_hp
+	for k: String in SAVERS:
+		if cb.abil.has(k) and frac < float(SAVERS[k]):
+			_try(k)
+	if SPECS[sp] == "cleric" and P.cast == null:
+		P.target = P
+		if frac < 0.75 and not P.buffs.any(func(x): return x["id"] == "renew"):
+			_try("renew")
+		if frac < 0.55:
+			_try("mend")
+		P.target = t
+	if t == null:
+		return
+	# get into reach, but not into fire
+	var reach: float = (2.2 + t.r) if melee else 20.0
+	var d: float = cb.dist(P, t)
+	if d > reach and P.cast == null and not cb.rooted(P):
+		var sp_now: float = 7.5 * cb.speed_mult(P)
+		var nx: float = P.x + (t.x - P.x) / d * 1.2
+		var nz: float = P.z + (t.z - P.z) / d * 1.2
+		if arg["skill"] == "none" or not fights.danger(nx, nz, 1.35):
+			main._move_toward(P, t.x, t.z, sp_now, DT)
+			P.moving = true
+			if melee:
+				return
+	if not cb.alive(t):
+		return
+	P.auto = t
+	var foes: Array = cb.mobs.filter(func(x): return not x.dead and not x.evading and cb.dist(x, t) < 5.0)
+	for k: String in PRESS[sp if P.lv >= 10 else SPECS[sp]]:
+		if P.cast != null:
+			break
+		if not cb.alive(t) or not cb.abil.has(k):
+			continue
+		if not _worth(k, t, foes):
+			continue
+		if str(cb.abil[k].get("target", "")) == "ally":
+			P.target = P
+		_try(k)
+		P.target = t if cb.alive(t) else null
+
+
+func _try(k: String) -> void:
+	var cb = main.combat
+	var P = main.P
+	var a: Dictionary = cb.abil.get(k, {})
+	if a.is_empty() or (P.gcd > 0.0 and bool(a.get("gcd", true))) or float(P.cds.get(k, 0.0)) > 0.0 or P.rage < float(a.get("cost", 0)) or P.lv < int(a.get("level", 1)) or (P.moving and a.has("cast")):
+		return
+	cb.use_ability(k)
+
+
+func _worth(k: String, t, foes: Array) -> bool:
+	var a: Dictionary = main.combat.abil[k]
+	var P = main.P
+	if a.has("execute") and t.hp > t.max_hp * float(a["execute"]):
+		return false
+	if a.get("resolve_cost", false) and main.talents.resolve < 3:
+		return false
+	if a.has("venom_burst") and main.combat.venom_on(t) < 5:
+		return false
+	if a.has("min_range") and main.combat.dist(P, t) < float(a["min_range"]):
+		return false
+	match k:
+		"sweep", "fan":
+			return foes.size() > 1 and main.combat.dist(P, t) < 3.5
+		"crossguard":
+			return P.hp < P.max_hp * 0.8
+		"garrote":
+			return not t.buffs.any(func(x): return x["id"] == "garrote")
+		"charge":
+			return main.combat.dist(P, t) > 6.0
+	if SPECS.values().has(main.p_class) and main.p_class in ["arcanist", "cleric"]:
+		P.target = t
+		return _sensible(k, foes)
+	return true
+
+
+## A person misses some marks: "good" about one in eight, "fair" one in three.
+func _noticed(P) -> bool:
+	var miss: float = {"good": 0.12, "fair": 0.33}[arg["skill"]]
+	var any := false
+	for m in main.fights.active:
+		for w in m.ex["st"]["marks"] + m.ex["st"]["pools"]:
+			if not w.has("roll"):
+				w["roll"] = randf() < miss
+			if main.fights.inside(w, P.x, P.z) and not w["roll"]:
+				any = true
+	return any
