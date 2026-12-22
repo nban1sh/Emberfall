@@ -67,8 +67,10 @@ func _wear(section: int) -> void:
 	it.equip = {}
 	for id in it.defs:
 		var d: Dictionary = it.defs[id]
-		if int(d.get("section", 0)) == section and main.p_class in d["classes"] and d["piece"] != "great":
-			it.equip[it.slot_for(id)] = id
+		if int(d.get("section", 0)) == section and main.p_class in d["classes"] and d["piece"] != "great" \
+				and (not d.has("specs") or main.talents.spec in d["specs"]):
+			for i in 2 if d.get("pair", false) else 1:   # a weapon for each hand
+				it.equip[it.slot_for(id)] = id
 	it._refresh_stats()
 
 

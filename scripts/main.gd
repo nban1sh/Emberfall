@@ -84,6 +84,7 @@ class Ent:
 	var dmg := 0.0
 	var swing_time := 2.0
 	var swing := 0.0
+	var swing_off := 0.0          # the off hand's own swing timer
 	var gcd := 0.0
 	var atk_t := 0.0
 	var cds: Dictionary = {}
@@ -625,6 +626,15 @@ func _player_look() -> Dictionary:
 				look["cloth"] = str(ic[1])
 			"legs":
 				look["legs"] = str(ic[1])
+			"offhand" when d.has("dmg"):
+				# a second weapon, drawn by art_assets.gd _off_hand_weapon; its look must not replace the main one
+				var ol: Dictionary = d.get("look", {})
+				look["off_weapon"] = str(ic[0])
+				for k in ["model", "length", "texture", "axis", "flip", "tint"]:
+					if ol.has("weapon_" + k):
+						look["off_weapon_" + k] = ol["weapon_" + k]
+				look["shield"] = false
+				continue
 			"offhand":
 				look["shield"] = true
 				look["shield_color"] = str(ic[1])
@@ -679,6 +689,8 @@ func _player_look() -> Dictionary:
 		look["_set"] = "bow"
 	elif wk2 == "staff" and p_class not in ["arcanist", "cleric"]:
 		look["_set"] = "magic"
+	if look.has("off_weapon"):
+		look["_set"] = "dual"
 	# Two-handed melee weapons use the great sword moves (Mixamo Great Sword Pack).
 	if bool(look.get("two_hand", false)) and wk2 in ["sword", "axe", "hammer", "mace", "spear"]:
 		look["_set"] = "great"

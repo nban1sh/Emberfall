@@ -25,8 +25,8 @@ The first open takes a minute while Godot imports the project.
 Pick a class on the title screen. Hover an action-bar button to read what it does.
 - **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Shield Bash, Sweeping Blow, Second Wind. Has a talent tree (below).
 - **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
-- **Ranger** (Mana, shoots from range): Aimed Shot, Barbed Shot (bleed), Concussive Shot (slows), Volley, Disengage.
-- **Stalker** (Energy, refills fast): Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion.
+- **Stalker** (Energy, refills fast): a one-handed weapon in each hand, the off hand swinging for half damage.
+  Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion. Has a talent tree (below).
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
 - Spells with a cast time show a cast bar and stop if you move or jump.
@@ -41,24 +41,36 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - A newly learned specialization ability goes on the bar by itself (`scripts/action_bar.gd`).
 
 ### Talents
-- The Warrior, Arcanist and Cleric each have a tree.
+- Every class has its own tree.
 - **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 5, 7 and 9 you take one of two talents.
-- At level 10 it splits, and you choose a branch with its own rows at 14, 18, 24 and 30:
+- At level 10 it splits, and you choose a branch with its own rows at 14, 18, 24 and 30.
+- Warrior:
   - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
   - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
     Pommel Strike and Red Haze take the places of Shield Bash and Shield Wall.
-  - **Pyre** (Arcanist): fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
+- Arcanist:
+  - **Pyre**: fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
     and spreads it, Cinderfall (**0**, level 20) drops a burning rock. Scorch takes the place of Frost Lance.
-  - **Rime** (Arcanist): frost spells stack Chill until the enemy freezes solid, and Shatter (**9**) breaks it for big damage.
+  - **Rime**: frost spells stack Chill until the enemy freezes solid, and Shatter (**9**) breaks it for big damage.
     Deep Winter (**0**, level 20) freezes everyone near. Ice spells take the places of the fire ones.
-  - **Vigil** (Cleric): heals and Smite store Radiance, and Daybreak (**9**) spends it to heal friends and burn enemies at once.
+- Cleric:
+  - **Vigil**: heals and Smite store Radiance, and Daybreak (**9**) spends it to heal friends and burn enemies at once.
     Guardian Light (**0**, level 20) saves its bearer from one killing blow.
-  - **Reckoning** (Cleric): a mace fighter. Swings store Zeal, and Hammerfall (**9**) spends it. Wings of Dawn (**0**, level 20)
+  - **Reckoning**: a mace fighter. Swings store Zeal, and Hammerfall (**9**) spends it. Wings of Dawn (**0**, level 20)
     makes you swing faster and heal as you hit. Hallowed Strike takes the place of Smite.
+- Stalker:
+  - **Gladiator** (needs a weapon in each hand): every automatic hit builds Momentum, which makes you swing faster and
+    take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 20) finishes
+    weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Evasion and Gouge.
+  - **Assassin** (needs a dagger in each hand): automatic attacks, Sinister Cut and Fan of Knives stack doses of venom.
+    Rouse Venom sets them all off at once, Snare Trap (level 20) holds the first enemy to step on it and poisons the
+    rest. Caltrops (slow and hurt whoever stands on them) take the place of Gouge.
 - Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
 - **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
-- It is all in `data/talents.json`: names, levels, numbers and boss powers. The spell effects are in `scripts/caster_talents.gd`.
+- The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise.
+- It is all in `data/talents.json`: names, levels, numbers and boss powers. The Arcanist's and Cleric's
+  spell effects are in `scripts/caster_talents.gd`.
 
 ### Combat
 - **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.
@@ -119,7 +131,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
 - Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
   One set piece over the same piece from the last section is worth about one character level.
-  Each section's sets have their own weapon and shield models. Section 1 warriors, rangers and
+  Each section's sets have their own weapon and shield models. Section 1 warriors and
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
   `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
@@ -157,7 +169,8 @@ the "Blender" download gives EXR maps that Godot can't open.
   read. The colour maps (and the wall's roughness JPG) are used.
 - The FBX and Unreal/Unity duplicates of the props kit: the same props as the .obj files used.
 - Arcade "bounce", "jump", "laser" and "explosion" sounds: they don't fit a fantasy game.
-- No bow model came in the pack, so the Ranger keeps the code-made bow.
+- The Ranger class is retired: it is off the title screen, and bows no longer drop or sell. Its data stays, so old Ranger
+  characters still load. Adding "ranger" to `order` in `data/classes.json` brings it back.
 
 ## Folder layout
 - `data/` game content as plain JSON: the zone layout, villagers, game settings, graphics presets,
