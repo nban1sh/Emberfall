@@ -1,0 +1,24 @@
+{
+ "about": "Elite monsters: ordinary creatures that sometimes come back tougher, with random powers (scripts/elites.gd). chance: how often a spawn point holds one, outdoors and in the crypt. apart: no two elites closer than this many metres. clear: none this close to where a crypt floor starts. powers_by_section: [fewest, most] powers for the outdoors (0) and crypt sections 1 to 4. Bosses, rares and summoned creatures never turn elite; a type in enemies.json can opt out with \"no_elite\": true.",
+ "chance": {"outdoors": 0.05, "crypt": 0.09},
+ "min_level": 2,
+ "apart": 18,
+ "clear": 14,
+ "powers_by_section": [[1, 1], [1, 1], [1, 2], [1, 2], [2, 2]],
+ "hp_mult": 2.2,
+ "dmg_mult": 1.15,
+ "xp_mult": 3,
+ "money_mult": 4,
+ "scale": 1.15,
+ "never_together": [["vampiric", "swift"], ["vampiric", "shielded"]],
+ "order": ["commanding", "volatile", "burning", "freezing", "shielded", "vampiric", "swift"],
+ "powers": {
+  "swift": {"name": "Swift", "color": "#ffe066", "icon": ["abilities", "swift_step"], "text": "Runs and strikes much faster.", "speed": 1.35, "swing": 0.75},
+  "burning": {"name": "Burning", "color": "#ff6a1c", "icon": ["status", "burn"], "text": "Its hits set you on fire.", "dot": 0.12, "tick": 2.0, "dur": 6.0},
+  "shielded": {"name": "Warded", "color": "#6fb8ff", "icon": ["abilities", "ward"], "text": "Raises a ward that soaks up damage. Break it, or wait it out.", "first": 3.0, "every": 16.0, "absorb": 0.16, "dur": 8.0},
+  "vampiric": {"name": "Vampiric", "color": "#d01838", "icon": ["abilities", "reave"], "text": "Heals itself with every hit it lands.", "leech": 0.5},
+  "volatile": {"name": "Volatile", "color": "#b6ff3a", "icon": ["abilities", "blast"], "text": "Bursts a moment after it dies. Step out of the circle.", "fuse": 1.8, "radius": 4.5, "mult": 2.2},
+  "freezing": {"name": "Freezing", "color": "#9fe8ff", "icon": ["abilities", "frosthand"], "text": "Its hits slow you, and it freezes the ground around it. Step out of the circle.", "slow": 0.3, "slow_dur": 3.0, "first": 5.0, "every": 13.0, "fuse": 1.4, "radius": 4.5, "mult": 0.8, "root": 2.0},
+  "commanding": {"name": "Commanding", "color": "#ffb347", "icon": ["abilities", "war_cry"], "text": "Creatures fighting beside it hit harder. Kill it first.", "radius": 12.0, "more": 0.25}
+ }
+}
