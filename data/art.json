@@ -1171,7 +1171,8 @@
         "height_m": 1.95,
         "weapon": "sword",
         "hand_scale": 0.45,
-        "_note": "The ghoul's body on the sword moves, for the armoured skeletons of the deeper crypt (Gaol of Oaths, Ember Vault): they hold their swords like soldiers. crypt.gd dresses it in bones."
+        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": 0.075, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
+        "_note": "The ghoul's body on the sword moves, for the armoured skeletons of the deeper crypt (Gaol of Oaths, Ember Vault): they hold their swords like soldiers. crypt.gd dresses it in bones. grip (read by art_assets.gd over the weapon kind's own values): the handle sits mid-grip (grip_slide_m) a handle's width in front of the knuckles (grip_palm_m), and the fingers bend by fixed angles that lay each joint on the handle's surface, fitted with tests/grip_film.gd."
       },
       "warrok": {
         "file": "characters/mixamo/warrok.fbx",
@@ -1212,6 +1213,7 @@
         "set": "sword",
         "height_m": 2.2,
         "hand_scale": 0.45,
+        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": 0.075, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
         "weapon": "sword",
         "_note": "The same dead on the sword moves, for those that hold a blade.",
         "look": {

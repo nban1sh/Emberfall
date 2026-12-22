@@ -1,5 +1,6 @@
 extends RefCounted
 const DeadModel = preload("res://scripts/dead_model.gd")
+const Rust = preload("res://scripts/rust.gd")
 ## Procedural placeholder characters (humans, deer, birds).
 ## Each model is a Dictionary of named Node3D parts so code can animate it.
 ## These get replaced by rigged glTF models later; the part names stay the same.
@@ -670,6 +671,10 @@ func make_skeleton(o: Dictionary) -> Dictionary:
 			if o.has("dead"):   # the crypt's dead: withered bodies and grave clothes on this rig
 				DeadModel.dress(r["root"], o["dead"])
 			art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))
+			# The undead's blades have lain in the crypt for centuries: rust them.
+			var rr: Node3D = r.get("root")
+			if rr != null and rr.has_meta("weapon_node"):
+				Rust.apply(rr.get_meta("weapon_node"))
 			return r
 	return proc
 
