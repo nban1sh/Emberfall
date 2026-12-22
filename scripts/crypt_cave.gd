@@ -437,20 +437,29 @@ func _hidden_wall(s: Dictionary) -> Array:
 	# one mesh, so it can sink in one piece. (Joining finished meshes instead would ask the renderer
 	# for them back, which freezes the game when this runs on a worker thread the main thread waits for.)
 	whole = true
-	var wall: Dictionary = _commit(_outline(Rect2i(lo, hi - lo), open_f), "hidden_wall")[0]
+	var chunks := _outline(Rect2i(lo, hi - lo), open_f)
 	whole = false
+	var tris: PackedVector3Array = (chunks[Vector2i.ZERO] as SurfaceTool).commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	var wall: Dictionary = _commit(chunks, "hidden_wall")[0]
 	wall["id"] = str(s["id"])
 	var out: Array = [wall,
-		{"kind": "crack", "id": str(s["id"]), "mesh": _crack(mouth - into, -into, hash(str(s["id"])))}]
+		{"kind": "crack", "id": str(s["id"]), "mesh": _crack(tris, mouth, -into, hash(str(s["id"])))}]
 	f = open_f
 	return out
 
 
-## A jagged crack up the wall behind the point `from`, with a few branches: ribbons facing `out`.
-func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
+## A jagged crack up the wall made of these triangles, near the point `at`, with a few branches:
+## ribbons facing `out`, laid on the rock itself, which in the caves is far from flat.
+func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
+	var out3 := Vector3(out.x, 0, out.y)
+	var along := Vector2(-out.y, out.x)
+	var near := PackedVector3Array()      # the triangles it can lie on
+	for t in range(0, tris.size(), 3):
+		var u := (Vector2(tris[t].x, tris[t].z) - at).dot(along)
+		if absf(u) < 2.4 and tris[t].y < y0 + 4.2:
+			near.append_array(tris.slice(t, t + 3))
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_n
-	var along := Vector2(-out.y, out.x)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lines: Array = []
@@ -463,9 +472,9 @@ func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
 		h += r.randf_range(0.12, 0.3)
 	lines.append([trunk, 0.022])
 	for b in 5:
-		var at: Array = trunk[r.randi_range(1, trunk.size() - 2)]
-		var bx: float = at[0]
-		var bh: float = at[1]
+		var knot: Array = trunk[r.randi_range(1, trunk.size() - 2)]
+		var bx: float = knot[0]
+		var bh: float = knot[1]
 		var side := 1.0 if b % 2 == 0 else -1.0
 		var twig: Array = [[bx, bh]]
 		for k in r.randi_range(3, 5):
@@ -486,8 +495,14 @@ func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
 			for sg in [-1.0, 1.0]:
 				var px: float = float(pts[k][0]) + nrm.x * sg
 				var ph: float = float(pts[k][1]) + nrm.y * sg
-				var face := wall_at(from + along * px, out, ph) + out * 0.07
-				pair.append(Vector3(face.x, y0 + ph, face.y))
+				var flat := at + along * px
+				var eye := Vector3(flat.x, y0 + ph, flat.y) + out3 * 6.0
+				var best := 99.0
+				for t in range(0, near.size(), 3):
+					var hit = Geometry3D.ray_intersects_triangle(eye, -out3, near[t], near[t + 1], near[t + 2])
+					if hit != null:
+						best = minf(best, eye.distance_to(hit))
+				pair.append(eye - out3 * ((best if best < 99.0 else 6.0) - 0.06))
 			if not last.is_empty():
 				for v in [last[0], last[1], pair[0], last[1], pair[1], pair[0]]:
 					st.add_vertex(v)

@@ -66,6 +66,7 @@ func _room(s: Dictionary) -> void:
 	_ok(cr.level == int(s["level"]), id + ": the player isn't on its floor")
 	_ok(not se.use(), id + ": opened from 7 m off")
 	var h: Dictionary = cr.cb.hidden[id]
+	_ok(h["parts"].size() == 3 and h["parts"].all(func(n): return not n.visible), id + ": the room is drawn behind its wall")
 	var box: AABB = (h["wall"].mesh as ArrayMesh).get_aabb()
 	_ok(h["wall"].visible and box.size.y > 5.0 and maxf(box.size.x, box.size.z) > 3.5, id + ": its wall is only %s" % str(box.size))
 	_ok(not main.wd.walkable(mouth.x - out.x * 2.0, mouth.z - out.z * 2.0, 0.3), id + ": the wall can be walked through")
@@ -73,11 +74,15 @@ func _room(s: Dictionary) -> void:
 	_ok(main.wd.walkable(main.P.x, main.P.z, 0.4), id + ": nowhere to stand before the wall")
 	_run(0.2)
 	_ok(h["crack"].visible and "[T] Push" in se.hud_text(), id + ": no crack or prompt")
+	# the crack lies on the face of the rock, not inside it
+	var reach: AABB = (h["crack"].mesh as ArrayMesh).get_aabb()
+	_ok(reach.size.y > 2.0 and box.grow(0.1).encloses(reach), id + ": its crack is off the wall")
 	cr.light_key()
 	_ok(se.is_open(id), id + ": T didn't open it")
 	main.wd.open_secret(s)      # the tween that does this needs real frames
 	h["sinking"] = false
 	_run(0.2)
+	_ok(h["parts"].all(func(n): return n.visible), id + ": the open room isn't drawn")
 	var chest: Vector3 = se._chest(s)
 	_go(chest + out * 1.4)
 	_ok(main.wd.walkable(main.P.x, main.P.z, 0.4), id + ": nowhere to stand by the chest")

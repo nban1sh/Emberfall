@@ -61,7 +61,14 @@ static func _glow_mat(c: Color, energy: float) -> StandardMaterial3D:
 static func furnish(builder, s: Dictionary) -> void:
 	var node := Node3D.new()
 	node.name = "Hidden_" + str(s["id"])
+	node.visible = false      # nothing in here is drawn until the wall opens (reveal)
 	builder.root.add_child(node)
+	# what decor.place() sets down goes in here, to be hidden along with the rest
+	var things := Node3D.new()
+	things.visible = false
+	builder.root.add_child(things)
+	var keep: Node3D = builder.wb.root
+	builder.wb.root = things
 	var at: Vector3 = builder.wd.ct(float(s["chest"][0]), float(s["chest"][1]))
 	var out := Vector3(-float(s["dir"][0]), 0, -float(s["dir"][1]))   # toward the door
 	var side := Vector3(out.z, 0, -out.x)
@@ -95,17 +102,24 @@ static func furnish(builder, s: Dictionary) -> void:
 		for d in DRESS.get(builder.theme, DRESS["barrow"]):
 			builder.decor.place(str(d[0]), at + side * float(d[1]) + out * float(d[2]), turn + 0.25 * signf(float(d[1])), float(d[3]))
 		node.add_child(_coins(hash(str(s["id"]))))
+	builder.wb.root = keep
+	var parts: Array = [node, things]
+	for c in builder.chests:
+		if str(c["secret"]) == str(s["id"]):
+			c["node"].visible = false
+			parts.append(c["node"])
 	var l := OmniLight3D.new()
 	l.name = "light"
 	l.light_color = RED if cursed else GOLD
 	l.light_energy = 1.7
 	l.omni_range = 8.5
 	l.position = Vector3(0, 2.1, 0.5)
-	l.visible = false      # it has no shadows, so it would shine through the wall and give the room away
 	node.add_child(l)
 	if not builder.hidden.has(str(s["id"])):
 		builder.hidden[str(s["id"])] = {}
 	builder.hidden[str(s["id"])]["room"] = node
+	builder.hidden[str(s["id"])]["parts"] = parts
+	builder.hidden[str(s["id"])]["shown"] = false
 
 
 ## Coins spilled round the foot of the chest.
@@ -177,6 +191,15 @@ static func _chains(builder) -> MultiMeshInstance3D:
 	mi.multimesh = mm
 	mi.visibility_range_end = 30.0
 	return mi
+
+
+## Draws what is in a hidden room, now that it can be seen into.
+static func reveal(h: Dictionary) -> void:
+	if h.get("shown", true):
+		return
+	h["shown"] = true
+	for n in h["parts"]:
+		n.visible = true
 
 
 # ---------------- state ----------------
@@ -319,8 +342,7 @@ func open(s: Dictionary) -> void:
 		str(s["name"]), all.filter(func(q): return is_open(str(q["id"]))).size(), all.size()])
 	main.hud.map_tiles(wd.secret_tiles(s))
 	var h: Dictionary = cb.hidden.get(id, {})
-	if h.has("room"):
-		h["room"].get_node("light").visible = true
+	reveal(h)
 	if not h.has("wall"):
 		wd.open_secret(s)
 		return
@@ -484,10 +506,10 @@ func tick(dt: float) -> void:
 				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
 				main.sfx("crypt_ambient", 0.7)
 		else:
+			reveal(h)
 			if not h.get("sinking", false):
 				h["wall"].visible = false
 				h["crack"].visible = false
-				h["room"].get_node("light").visible = true
 			if cursed:
 				var broken: bool = crypt.deep["uncursed"].has(id)
 				var seal: Node3D = h["room"].get_node("seal")
