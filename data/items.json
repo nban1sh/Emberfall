@@ -6997,9 +6997,12 @@
       ],
       "look": {
         "parts": {
-          "helmet": "05_C_helmet"
+          "helmet": "01_A_helmet"
         },
-        "hood": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/penitent/penitent_%s_helmet.glb"
+        }
       }
     },
     "penitent_cloak": {
@@ -7026,7 +7029,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "05_C_cape"
+          "cape": "01_A_cape"
         }
       }
     },
@@ -7054,14 +7057,23 @@
       ],
       "look": {
         "parts": {
-          "body": "cloth_00_body"
+          "body": "01_A_body"
         },
         "colors": {
-          "cloth3": "#5e5444",
-          "cloth1": "#a89878",
-          "cloth2": "#5e5444"
+          "metal1": "#dba63c",
+          "metal2": "#a3abb6",
+          "metal3": "#7a838f",
+          "cloth1": "#d0a040",
+          "cloth2": "#24508f",
+          "cloth3": "#1f3f78",
+          "leather1": "#5e3a26",
+          "leather2": "#4a4f57",
+          "leather3": "#1b1d22"
         },
-        "robe": true
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/penitent/penitent_%s_body.glb"
+        }
       }
     },
     "penitent_bracers": {
@@ -7089,6 +7101,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/penitent/penitent_%s_bracers.glb"
         }
       }
     },
@@ -7116,7 +7131,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "cloth_00_gauntlets"
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/penitent/penitent_%s_gloves.glb"
         }
       }
     },
@@ -7144,7 +7162,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "cloth_00_legs"
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/penitent/penitent_%s_legs.glb"
         }
       }
     },
@@ -7172,7 +7193,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "cloth_00_boots"
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/penitent/penitent_%s_boots.glb"
         }
       }
     },
@@ -7701,9 +7725,12 @@
       ],
       "look": {
         "parts": {
-          "helmet": "05_C_helmet"
+          "helmet": "01_A_helmet"
         },
-        "hood": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/chitinhide/chitinhide_%s_helmet.glb"
+        }
       }
     },
     "chitinhide_cloak": {
@@ -7730,7 +7757,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "05_C_cape"
+          "cape": "01_A_cape"
         }
       }
     },
@@ -7758,12 +7785,22 @@
       ],
       "look": {
         "parts": {
-          "body": "05_C_body"
+          "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#26382c",
-          "leather1": "#4a5a48",
-          "leather2": "#26382c"
+          "metal1": "#a98348",
+          "metal2": "#8a6640",
+          "metal3": "#6d6c66",
+          "cloth1": "#4c382a",
+          "cloth2": "#6e5341",
+          "cloth3": "#557f60",
+          "leather1": "#5a3524",
+          "leather2": "#5d5d59",
+          "leather3": "#1b1a18"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/chitinhide/chitinhide_%s_body.glb"
         }
       }
     },
@@ -7792,6 +7829,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/chitinhide/chitinhide_%s_bracers.glb"
         }
       }
     },
@@ -7819,7 +7859,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "05_C_gauntlets"
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/chitinhide/chitinhide_%s_gloves.glb"
         }
       }
     },
@@ -7847,7 +7890,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "05_C_legs"
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/chitinhide/chitinhide_%s_legs.glb"
         }
       }
     },
@@ -7875,7 +7921,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "05_C_boots"
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/chitinhide/chitinhide_%s_boots.glb"
         }
       }
     },
@@ -8033,7 +8082,10 @@
         "parts": {
           "helmet": "05_C_helmet"
         },
-        "hood": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/deepglow/deepglow_%s_helmet.glb"
+        }
       }
     },
     "deepglow_cloak": {
@@ -8091,11 +8143,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#1e4e56",
-          "cloth1": "#4a9a9a",
-          "cloth2": "#1e4e56"
+          "metal1": "#3f9c96",
+          "metal3": "#141210",
+          "cloth1": "#a87a3c",
+          "cloth2": "#4f3a28",
+          "cloth3": "#c6b68e",
+          "leather1": "#5b3c28",
+          "leather2": "#7f241f",
+          "leather3": "#2b1f18"
         },
-        "robe": true
+        "fine": {
+          "body": "characters/deepglow/deepglow_%s_body.glb"
+        }
       }
     },
     "deepglow_bracers": {
@@ -8123,6 +8182,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/deepglow/deepglow_%s_bracers.glb"
         }
       }
     },
@@ -8151,6 +8213,9 @@
       "look": {
         "parts": {
           "hands": "cloth_00_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/deepglow/deepglow_%s_gloves.glb"
         }
       }
     },
@@ -8179,6 +8244,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/deepglow/deepglow_%s_legs.glb"
         }
       }
     },
@@ -8207,6 +8275,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/deepglow/deepglow_%s_boots.glb"
         }
       }
     },
@@ -8735,9 +8806,12 @@
       ],
       "look": {
         "parts": {
-          "helmet": "05_C_helmet"
+          "helmet": "01_A_helmet"
         },
-        "hood": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/ashstalker/ashstalker_%s_helmet.glb"
+        }
       }
     },
     "ashstalker_cloak": {
@@ -8764,7 +8838,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "05_C_cape"
+          "cape": "01_A_cape"
         }
       }
     },
@@ -8792,12 +8866,22 @@
       ],
       "look": {
         "parts": {
-          "body": "05_C_body"
+          "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#6a2418",
-          "leather1": "#5a4440",
-          "leather2": "#6a2418"
+          "metal1": "#dba43a",
+          "metal2": "#7d1f26",
+          "metal3": "#571419",
+          "cloth1": "#7a1f14",
+          "cloth2": "#c24a1c",
+          "cloth3": "#c99a35",
+          "leather1": "#4a2a20",
+          "leather2": "#2a2426",
+          "leather3": "#19171a"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/ashstalker/ashstalker_%s_body.glb"
         }
       }
     },
@@ -8826,6 +8910,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/ashstalker/ashstalker_%s_bracers.glb"
         }
       }
     },
@@ -8853,7 +8940,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "05_C_gauntlets"
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/ashstalker/ashstalker_%s_gloves.glb"
         }
       }
     },
@@ -8881,7 +8971,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "05_C_legs"
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/ashstalker/ashstalker_%s_legs.glb"
         }
       }
     },
@@ -8909,7 +9002,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "05_C_boots"
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/ashstalker/ashstalker_%s_boots.glb"
         }
       }
     },
@@ -9065,9 +9161,12 @@
       ],
       "look": {
         "parts": {
-          "helmet": "05_C_helmet"
+          "helmet": "01_A_helmet"
         },
-        "hood": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/cinderweave/cinderweave_%s_helmet.glb"
+        }
       }
     },
     "cinderweave_cloak": {
@@ -9094,7 +9193,7 @@
       ],
       "look": {
         "parts": {
-          "cape": "05_C_cape"
+          "cape": "01_A_cape"
         }
       }
     },
@@ -9122,14 +9221,23 @@
       ],
       "look": {
         "parts": {
-          "body": "cloth_00_body"
+          "body": "01_A_body"
         },
         "colors": {
-          "cloth3": "#7a2a16",
-          "cloth1": "#d0703a",
-          "cloth2": "#7a2a16"
+          "metal1": "#f2cf72",
+          "metal2": "#cb9836",
+          "metal3": "#8a6422",
+          "cloth1": "#5c1016",
+          "cloth2": "#a81e24",
+          "cloth3": "#7a141a",
+          "leather1": "#5a3826",
+          "leather2": "#3a2f26",
+          "leather3": "#1c1815"
         },
-        "robe": true
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/cinderweave/cinderweave_%s_body.glb"
+        }
       }
     },
     "cinderweave_bracers": {
@@ -9157,6 +9265,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/cinderweave/cinderweave_%s_bracers.glb"
         }
       }
     },
@@ -9184,7 +9295,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "cloth_00_gauntlets"
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/cinderweave/cinderweave_%s_gloves.glb"
         }
       }
     },
@@ -9212,7 +9326,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "cloth_00_legs"
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/cinderweave/cinderweave_%s_legs.glb"
         }
       }
     },
@@ -9240,7 +9357,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "cloth_00_boots"
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/cinderweave/cinderweave_%s_boots.glb"
         }
       }
     },
@@ -9327,8 +9447,8 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_04_Scythe_001.fbx",
-        "weapon_length": 1.75
+        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
+        "weapon_length": 1.8
       },
       "dmg": [
         51,
@@ -9358,7 +9478,7 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Mallet.004.fbx",
+        "weapon_model": "weapons/paladins_mace_low.glb",
         "weapon_length": 0.85
       },
       "dmg": [
