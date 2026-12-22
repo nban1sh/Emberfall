@@ -165,7 +165,10 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 		P.gcd = 0.0
 		P.rage = cb.rage_max() if cb.res_kind() != "rage" else 0.0
 		var full: float = P.max_hp
-		P.hp = full * 100.0   # never dies, so the loss can be over one whole health bar
+		# Kept at full health after every step, so it never dies and the loss can be over one whole bar.
+		# (Health far over the maximum, as before, broke as soon as a heal clamped it back down.)
+		P.hp = full
+		var taken := 0.0
 		var lv := int(round((float(li["mob_levels"][0]) + float(li["mob_levels"][1])) / 2.0))
 		var m = cb.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 0.8, lv, lv])
 		main.crypt._floor_toughness(m)
@@ -182,11 +185,13 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 					break
 			var h0: float = P.hp
 			cb.tick(0.05)
-			if P.hp > h0:
-				P.hp = h0
+			if P.hp < h0:
+				taken += h0 - P.hp
+			P.hp = full
+			P.dead = false
 			t += 0.05
 		_ok(m.dead, "a floor %d duel never ended" % floor_n)
-		lost += (full * 100.0 - P.hp) / full
+		lost += taken / full
 		secs += t
 	return [lost / DUELS, secs / DUELS]
 
