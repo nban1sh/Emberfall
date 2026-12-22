@@ -1,0 +1,319 @@
+## What lies about on the crypt's floors. The models are assets/crypt/decor/crypt_decor.glb (made by
+## art-src/crypt-decor/build_decor.py); this file loads them, paints them for each part of the crypt and
+## scatters them: things that belong against a wall, flat litter underfoot, things that hang from the
+## roof. Where they go comes from the cave's own shape, so nothing floats off a wall or blocks a path.
+## Everything is instanced and fades out of the draw list with distance, for old graphics cards.
+extends RefCounted
+
+const FILE := "res://assets/crypt/decor/crypt_decor.glb"
+const DECOR_SHADER := preload("res://assets/shaders/crypt_decor.gdshader")
+const CHUNK := 16.0
+
+# Paint over the models for each part of the crypt, and the stone whose grain they take.
+const PAINT := {
+	"barrow": {"tint": Color(0.78, 0.71, 0.64), "grain": "stone2"},
+	"gaol": {"tint": Color(0.66, 0.7, 0.63), "grain": "stone2"},
+	"deep": {"tint": Color(0.7, 0.66, 0.62), "grain": "stone2"},
+	"vault": {"tint": Color(1.1, 0.98, 0.9), "grain": "stone4"},
+}
+
+# [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
+const WALL := {
+	"barrow": [["rubble_a", 5, 0.9, 0.7, 1.1], ["rubble_b", 4, 0.9, 0.7, 1.0], ["rubble_c", 3, 0.8, 0.7, 1.1],
+		["bones_a", 4, 0.9, 0.9, 1.1], ["bones_b", 3, 0.9, 0.9, 1.1], ["bone_heap", 3, 1.1, 0.8, 1.1], ["remains", 2, 1.2, 0.95, 1.05],
+		["urn_a", 3, 0.75, 0.9, 1.2], ["urn_b", 3, 0.75, 0.9, 1.2], ["urn_c", 3, 0.7, 0.9, 1.2], ["urn_broken", 3, 0.9, 0.9, 1.1],
+		["candles_a", 3, 0.8, 1.0, 1.3], ["candles_b", 3, 0.85, 1.0, 1.3], ["grave_goods", 2, 0.75, 1.1, 1.3], ["stele", 2, 0.9, 0.9, 1.15],
+		["candelabra", 1, 0.8, 1.0, 1.1], ["grave_a", 3, 0.9, 0.9, 1.1], ["grave_b", 3, 0.9, 0.9, 1.1], ["grave_c", 2, 1.0, 0.9, 1.1],
+		["grave_d", 3, 0.9, 0.9, 1.1], ["coffin_wood", 2, 1.3, 1.0, 1.05], ["coffin_open", 2, 1.4, 1.0, 1.05], ["chair_broken", 1, 1.0, 0.95, 1.05]],
+	"gaol": [["rubble_a", 3, 0.85, 0.6, 0.9], ["rubble_b", 2, 0.85, 0.6, 0.9], ["straw_b", 5, 0.95, 0.9, 1.3], ["bucket", 3, 0.6, 1.0, 1.2],
+		["ball_chain", 3, 0.7, 0.9, 1.1], ["cot", 2, 0.85, 1.0, 1.05], ["barrel", 3, 0.7, 0.9, 1.0], ["barrel_broken", 2, 0.95, 0.9, 1.0],
+		["crate", 2, 0.7, 0.9, 1.1], ["crates", 1, 0.95, 0.9, 1.0], ["sacks", 2, 0.75, 0.9, 1.1], ["bones_a", 3, 0.8, 0.8, 1.0],
+		["remains", 3, 1.1, 0.95, 1.05], ["moss", 6, 0.5, 0.8, 1.4], ["candles_a", 2, 0.7, 1.0, 1.2],
+		["chair", 2, 0.65, 0.95, 1.05], ["chair_broken", 2, 0.95, 0.95, 1.05], ["stool", 2, 0.6, 1.0, 1.1], ["bench", 2, 0.6, 1.0, 1.05]],
+	"deep": [["flowstone_a", 4, 0.9, 0.8, 1.3], ["flowstone_b", 5, 0.9, 0.7, 1.2], ["flowstone_c", 2, 1.0, 0.9, 1.3],
+		["boulder_a", 4, 0.9, 0.7, 1.2], ["boulder_b", 4, 1.0, 0.7, 1.2], ["boulder_c", 4, 0.85, 0.7, 1.2], ["rubble_a", 4, 0.9, 0.8, 1.2],
+		["shrooms_a", 4, 0.8, 0.8, 1.5], ["shrooms_b", 5, 0.8, 0.8, 1.4], ["crystals", 2, 0.8, 0.8, 1.4], ["moss", 3, 0.6, 0.9, 1.5],
+		["bones_b", 2, 0.9, 0.9, 1.1]],
+	"vault": [["basalt_a", 5, 0.85, 0.8, 1.3], ["basalt_b", 6, 0.85, 0.8, 1.3], ["basalt_c", 2, 1.0, 0.9, 1.2],
+		["obsidian_a", 4, 0.8, 0.9, 1.4], ["obsidian_b", 4, 0.8, 0.9, 1.4], ["vault_rubble", 6, 0.9, 0.7, 1.2], ["ember_rocks", 5, 0.95, 0.8, 1.2],
+		["remains", 1, 1.1, 0.95, 1.05]],
+}
+# Underfoot, all of it low enough to walk over.
+const GROUND := {
+	"barrow": [["pebbles_a", 5, 0.8, 1.3], ["pebbles_b", 5, 0.8, 1.3], ["slabs_a", 3, 0.8, 1.1], ["slabs_b", 3, 0.8, 1.1], ["bones_a", 1, 0.8, 1.0], ["skull", 1, 1.0, 1.1]],
+	"gaol": [["straw_a", 5, 0.8, 1.3], ["pebbles_a", 3, 0.7, 1.1], ["slabs_a", 2, 0.8, 1.0], ["drain", 1, 0.9, 1.0], ["moss", 2, 0.7, 1.1], ["skull", 1, 1.0, 1.1]],
+	"deep": [["pebbles_a", 6, 0.9, 1.7], ["pebbles_b", 6, 0.9, 1.7], ["moss", 2, 0.7, 1.2], ["bones_a", 1, 0.8, 1.0]],
+	"vault": [["pebbles_a", 3, 0.8, 1.3], ["slabs_a", 3, 0.9, 1.2], ["slabs_b", 3, 0.9, 1.2], ["pebbles_b", 3, 0.8, 1.3]],
+}
+# From the roof: [model, how often, scale]
+const HANG := {
+	"barrow": [["roots_a", 1, 0.9, 1.5], ["roots_b", 1, 0.9, 1.5]],
+	"gaol": [["chains_hang", 1, 0.9, 1.3]],
+	"deep": [["stalactites_a", 2, 0.9, 1.9], ["stalactites_b", 3, 0.9, 1.7]],
+	"vault": [["stalactites_b", 2, 1.0, 1.8], ["chains_hang", 1, 1.2, 1.6]],
+}
+const WALL_EVERY := 0.62       # share of wall-side spots that hold something
+const GROUND_EVERY := {"barrow": 0.16, "gaol": 0.15, "deep": 0.18, "vault": 0.13}
+const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05}
+# Models in the vault are cut from black stone, whatever they are elsewhere.
+const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactites_a", "stalactites_b", "rubble_a", "rubble_b", "rubble_c"]
+
+var cb                       # crypt_builder.gd
+var _raw := {}               # model name -> ArrayMesh as loaded
+var _made := {}              # "theme/name" -> the mesh with that part's materials on it
+var _mats := {}
+
+
+func _load() -> void:
+	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
+		return
+	var sc: Node = (load(FILE) as PackedScene).instantiate()
+	for n in sc.find_children("*", "MeshInstance3D", true, false):
+		_raw[String(n.name)] = (n as MeshInstance3D).mesh
+	sc.free()
+
+
+func _mat(theme: String, dark: bool) -> ShaderMaterial:
+	var key := theme + ("/dark" if dark else "")
+	if _mats.has(key):
+		return _mats[key]
+	var p: Dictionary = PAINT.get(theme, PAINT["barrow"])
+	var m := ShaderMaterial.new()
+	m.shader = DECOR_SHADER
+	var t: Color = p["tint"]
+	m.set_shader_parameter("tint", t.darkened(0.55) if dark else t)
+	m.set_shader_parameter("grain_tex", load("res://assets/crypt/textures/" + str(p["grain"]) + ".jpg"))
+	_mats[key] = m
+	return m
+
+
+func _glow() -> StandardMaterial3D:
+	if _mats.has("glow"):
+		return _mats["glow"]
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1.5, 1.5, 1.5)
+	_mats["glow"] = m
+	return m
+
+
+## A model by name, painted for a part of the crypt, or null if the file is missing.
+func mesh(name: String, theme: String) -> Mesh:
+	_load()
+	if not _raw.has(name):
+		return null
+	var key := theme + "/" + name
+	if not _made.has(key):
+		var m: ArrayMesh = (_raw[name] as ArrayMesh).duplicate()
+		for s in m.get_surface_count():
+			var src: Material = m.surface_get_material(s)
+			var glows := src != null and src.resource_name.begins_with("glow")
+			m.surface_set_material(s, _glow() if glows else _mat(theme, theme == "vault" and VAULT_DARK.has(name)))
+		_made[key] = m
+	return _made[key]
+
+
+## One model standing on its own (a coffin, a boulder, an urn to break), or null.
+func place(name: String, pos: Vector3, ry: float, sc := 1.0) -> MeshInstance3D:
+	var m := mesh(name, cb.theme)
+	if m == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.position = pos
+	mi.rotation.y = ry
+	mi.scale = Vector3.ONE * sc
+	cb.wb.root.add_child(mi)
+	return mi
+
+
+func _pick(list: Array, r: RandomNumberGenerator) -> Array:
+	var tot := 0
+	for e in list:
+		tot += int(e[1])
+	var k := r.randi_range(1, tot)
+	for e in list:
+		k -= int(e[1])
+		if k <= 0:
+			return e
+	return list[0]
+
+
+## Everything already standing on this floor that litter must keep clear of: [Vector2, metres].
+func _kept_clear() -> Array:
+	var wd = cb.wd
+	var cr: Dictionary = wd.cr
+	var out: Array = []
+	var add := func(at: Array, r: float) -> void:
+		if cb._in(float(at[0])):
+			var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
+			out.append([Vector2(p.x, p.z), r])
+	for s in cr.get("stairs", []):
+		add.call(s["at"], 3.6)
+	var e: Dictionary = cr.get("entrance", {})
+	if e.has("exit_tile"):
+		add.call(e["exit_tile"], 3.6)
+	for k in ["chests", "lore", "waystones", "traps"]:
+		for d in cr.get(k, []):
+			add.call(d["at"], 2.0)
+	for d in cr.get("corpses", []):
+		add.call(d["at"], 2.0)
+	for b in cr.get("braziers", []):
+		add.call(b, 1.5)
+	for p in cr.get("props", []):
+		add.call(p["at"], 2.2 if str(p["kind"]) in ["tent", "chain_pit", "ember_heart", "model"] else 1.3)
+	for d in cr.get("decor", []):
+		if not d.has("y"):
+			add.call(d["at"], 0.8)
+	for b in cr.get("bones", []):
+		add.call(b, 1.0)
+	if not cr.get("throne", []).is_empty():
+		add.call(cr["throne"], 5.5)
+	return out
+
+
+func scatter(cave) -> void:
+	_load()
+	if _raw.is_empty() or cave == null:
+		return
+	var wd = cb.wd
+	var C: float = cb.C
+	var theme: String = cb.theme
+	var r := RandomNumberGenerator.new()
+	r.seed = 8800 + cb.lv * 53
+	var clear := {}              # tile -> what is near it, so each spot checks a handful and not hundreds
+	for q in _kept_clear():
+		_note(clear, q[0], q[1])
+	var out := {}                # model -> transforms
+	for y in wd.CH:
+		for x in range(cb.lx0, cb.lx1):
+			if not wd.crypt_floor(x, y) or wd.cmap[y * wd.CW + x] == wd.RO:
+				continue
+			var c: Vector3 = wd.ct(x, y)
+			var walled: bool = not (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y) and wd.crypt_floor(x, y - 1) and wd.crypt_floor(x, y + 1))
+			for go in 2 if walled else 0:
+				if r.randf() > WALL_EVERY:
+					continue
+				var e := _pick(WALL[theme], r)
+				var p := Vector2(c.x + r.randf_range(-0.9, 0.9), c.z + r.randf_range(-0.9, 0.9))
+				var sc := r.randf_range(float(e[3]), float(e[4]))
+				var want := float(e[2]) * maxf(sc, 0.85) + 0.15 + float(cave.look["sweep"]) * 0.5   # clear of the ground banked against the rock
+				# slide it along the cave's slope until it stands the right way off the rock
+				var g := Vector2.ZERO
+				for step in 3:
+					g = (cave._field(p)[1] as Vector2).normalized()
+					p += g * clampf(want - cave._dist_at(p), -0.8, 0.8)
+				var off: float = cave._dist_at(p)
+				if absf(off - want) < 0.35 and _open(p) and _free(clear, p, 0.55 * sc):
+					# the model's front looks out into the room, give or take
+					var a := atan2(g.x, g.y) + r.randf_range(-0.35, 0.35)
+					_add(out, str(e[0]), p, 0.0, a, sc)
+					_note(clear, p, 0.75 * sc)
+			if r.randf() < float(GROUND_EVERY[theme]):
+				var e2 := _pick(GROUND[theme], r)
+				var p2 := Vector2(c.x + r.randf_range(-1.0, 1.0), c.z + r.randf_range(-1.0, 1.0))
+				if cave._dist_at(p2) > 1.0 and _open(p2) and _free(clear, p2, 0.4):
+					_add(out, str(e2[0]), p2, 0.0, r.randf() * TAU, r.randf_range(float(e2[2]), float(e2[3])))
+					_note(clear, p2, 0.8)
+			if r.randf() < float(HANG_EVERY[theme]):
+				var e3 := _pick(HANG[theme], r)
+				var p3 := Vector2(c.x + r.randf_range(-1.0, 1.0), c.z + r.randf_range(-1.0, 1.0))
+				if cave._dist_at(p3) > 1.2:
+					_add(out, str(e3[0]), p3, cave.ceil_h(p3), r.randf() * TAU, r.randf_range(float(e3[2]), float(e3[3])))
+	_cells(out, r)
+	for name in out:
+		_flush(str(name), out[name])
+
+
+## Every cell in the gaol was somebody's: straw to lie on, and what is left of them.
+func _cells(out: Dictionary, r: RandomNumberGenerator) -> void:
+	for q in cb.wd.cr.get("rooms", []):
+		if int(q.get("level", 0)) != cb.lv or str(q.get("kind", "")) != "cell":
+			continue
+		var c: Vector3 = cb.wd.ct(float(q["x"]) + (float(q["w"]) - 1.0) * 0.5, float(q["y"]) + (float(q["h"]) - 1.0) * 0.5)
+		var m := Vector2(c.x, c.z)
+		var side := 1.0 if r.randf() < 0.5 else -1.0
+		_add(out, "straw_b", m + Vector2(side * 0.9, r.randf_range(-0.6, 0.6)), 0.0, r.randf() * TAU, r.randf_range(1.0, 1.4))
+		var k := r.randf()
+		if k < 0.35:
+			_add(out, "cot", m + Vector2(-side * 1.2, 0.0), 0.0, 0.0 if r.randf() < 0.5 else PI, 1.0)
+		elif k < 0.75:
+			_add(out, "remains", m + Vector2(side * 0.7, 0.0), 0.0, r.randf() * TAU, 1.0)
+		if r.randf() < 0.6:
+			_add(out, "ball_chain", m + Vector2(-side * 0.4, r.randf_range(-0.9, 0.9)), 0.0, r.randf() * TAU, 1.0)
+		if r.randf() < 0.5:
+			_add(out, "bucket", m + Vector2(side * 1.6, r.randf_range(-1.2, 1.2)), 0.0, r.randf() * TAU, 1.1)
+
+
+## Is this spot on floor the player could stand on (not lava, a coffin or a barred cell)?
+func _open(p: Vector2) -> bool:
+	var wd = cb.wd
+	var x := int(floor(p.x / cb.C)) - int(wd.CT0)
+	var y := int(floor(p.y / cb.C)) - int(wd.CZ0)
+	return not wd.crypt_floor(x, y) or wd.cmap[y * wd.CW + x] != wd.RO
+
+
+func _note(clear: Dictionary, p: Vector2, rad: float) -> void:
+	var k := Vector2i((p / 4.0).floor())
+	if not clear.has(k):
+		clear[k] = []
+	clear[k].append([p, rad])
+
+
+func _free(clear: Dictionary, p: Vector2, rad: float) -> bool:
+	var k := Vector2i((p / 4.0).floor())
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			for q in clear.get(k + Vector2i(dx, dy), []):
+				if (q[0] as Vector2).distance_to(p) < float(q[1]) + rad:
+					return false
+	return true
+
+
+func _add(out: Dictionary, name: String, p: Vector2, h: float, a: float, sc: float) -> void:
+	if not out.has(name):
+		out[name] = []
+	out[name].append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * sc), Vector3(p.x, cb.y0 + h, p.y)))
+
+
+## Instances of one model, a batch for each 16 m of floor, dropped from view when too far to make out.
+func _flush(name: String, xfs: Array) -> void:
+	var m := mesh(name, cb.theme)
+	if m == null:
+		return
+	var big := m.get_aabb().size[m.get_aabb().size.max_axis_index()]
+	var tall := m.get_aabb().size.y
+	var groups := {}
+	for x0 in xfs:
+		var k := Vector2i(int(floor(x0.origin.x / CHUNK)), int(floor(x0.origin.z / CHUNK)))
+		if not groups.has(k):
+			groups[k] = []
+		groups[k].append(x0)
+	for k in groups:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = m
+		mm.instance_count = groups[k].size()
+		for i in groups[k].size():
+			mm.set_instance_transform(i, groups[k][i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tall > 0.35 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = reach(big) + CHUNK * 0.5
+		cb.wb.root.add_child(mi)
+
+
+## How far off a thing this size is still worth drawing.
+static func reach(size_m: float) -> float:
+	return 30.0 if size_m < 0.7 else (50.0 if size_m < 1.8 else 70.0)
+
+
+## The same cut-off for everything built from single parts (bars, chains, tents, lanterns).
+func trim(root: Node3D) -> void:
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if mi.mesh == null or mi.visibility_range_end > 0.0 or mi.has_meta("shell"):
+			continue
+		var s := mi.mesh.get_aabb().size * mi.scale
+		mi.visibility_range_end = reach(s[s.max_axis_index()])

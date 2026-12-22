@@ -98,7 +98,13 @@ func _mat(key: String) -> Material:
 		"rock_dark":
 			m = cb.theme_mat("stone2", Color(0.34, 0.32, 0.3), 2.5)
 		"brick":
-			m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
+			# the same stained masonry as the walls these stand between
+			var wm: Material = cb._wall_mat() if cb.theme == "gaol" else null
+			if wm != null:
+				m = wm.duplicate()
+				(m as ShaderMaterial).set_shader_parameter("broken", 0.0)
+			else:
+				m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
 		"blackstone":
 			m = cb.theme_mat("stone4", Color(0.13, 0.11, 0.11), 2.0)
 		"cap":
@@ -224,6 +230,9 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 	var wb = _wb()
 	var C: float = cb.C
 	match kind:
+		"model":
+			# a big piece from crypt_decor.gd on a tile of its own (barrow.json "model" names it)
+			cb.decor.place(str(d["model"]), pos, ry, sc)
 		"bars", "bars_broken":
 			_bars(pos, ry, float(d.get("w", 2)) * C, kind == "bars_broken")
 		"cage":
@@ -250,11 +259,15 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"campfire":
 			_campfire(pos)
 		"crate", "barrel":
-			if kind == "barrel":
+			if cb.decor.place(kind, pos, ry) != null:
+				pass
+			elif kind == "barrel":
 				cb.crypt_barrel(pos, ry)
 			elif wb._prop(kind, 0.8, pos, ry) == null:
 				_part(_holder(pos, ry), wb.box(0.8, 0.8, 0.8), "wood", Vector3(0, 0.4, 0))
 		"sack_pile":
+			if cb.decor.place("sacks", pos, ry) != null:
+				return
 			var h := _holder(pos, ry)
 			for k in 3:
 				var s := SphereMesh.new()
@@ -266,7 +279,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"egg_sac":
 			_eggs(pos, ry)
 		"timber":
-			_timber(pos, ry)
+			_timber(pos, ry, float(d.get("half", 0.95)))
 		"pick_pile":
 			_picks(pos)
 		"broken_wall":
@@ -293,6 +306,14 @@ func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
 	var wb = _wb()
 	var h := _holder(pos, ry)
 	var bh := 3.2
+	var iron: Mesh = cb.decor.mesh("cell_bars_broken" if broken else "cell_bars", cb.theme)
+	if iron != null:
+		_part(h, wb.box(width + 0.2, cb.ch - bh + 0.3, 0.55), "brick", Vector3(0, bh + (cb.ch - bh) * 0.5, 0))
+		var mi := MeshInstance3D.new()
+		mi.mesh = iron                  # made 6 m wide
+		mi.scale = Vector3(width / 6.0, 1, 1)
+		h.add_child(mi)
+		return
 	var n := int(width / 0.17)
 	for i in n + 1:
 		var x := -width * 0.5 + i * width / n
@@ -318,6 +339,11 @@ func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
 
 ## A round iron cage, standing or hung from a chain, with bones inside.
 func _cage(pos: Vector3, ry: float, hang: bool) -> void:
+	# the model hangs from its origin on a chain, or stands on it
+	if cb.decor.place("cage_hang" if hang else "cage", pos + Vector3(0, 6.3 if hang else 0.0, 0), ry) != null:
+		if hang:
+			_chain_up(pos, 6.3)
+		return
 	var wb = _wb()
 	var base_y := 2.0 if hang else 0.0
 	var h := _holder(pos + Vector3(0, base_y, 0), ry)
@@ -353,8 +379,18 @@ func _cage(pos: Vector3, ry: float, hang: bool) -> void:
 		_part(h, wb.cyl(0.02, 0.02, top - ht, 5), "iron", Vector3(0, ht + (top - ht) * 0.5, 0), Vector3.ZERO, false)
 
 
+## Chain from height h to the cave's roof.
+func _chain_up(pos: Vector3, h: float) -> void:
+	var roof: float = cb.cave.ceil_h(Vector2(pos.x, pos.z)) if cb.cave != null else cb.ch
+	while h < roof:
+		cb.decor.place("chain_run", pos + Vector3(0, h, 0), 0.0)
+		h += 2.6
+
+
 ## A stretching rack: a heavy table with rollers at both ends and rope.
 func _rack(pos: Vector3, ry: float) -> void:
+	if cb.decor.place("rack", pos, ry) != null:
+		return
 	var wb = _wb()
 	var h := _holder(pos, ry)
 	for sx in [-0.95, 0.95]:
@@ -369,6 +405,29 @@ func _rack(pos: Vector3, ry: float) -> void:
 
 ## The Chain Pit's middle: a round iron grate over a red-lit drop, chains hanging from the dark above.
 func _chain_pit(pos: Vector3) -> void:
+	if cb.decor.place("chain_pit", pos, 0.0) != null:
+		var glow := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = 2.4
+		disc.bottom_radius = 2.4
+		disc.height = 0.02
+		disc.radial_segments = 24
+		var red := StandardMaterial3D.new()
+		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		red.albedo_color = Color("#3a0a04")
+		glow.mesh = disc
+		glow.material_override = red
+		glow.position = pos + Vector3(0, 0.03, 0)
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_root().add_child(glow)
+		for k in 6:
+			var a := k / 6.0 * TAU
+			var at := pos + Vector3(cos(a) * 3.2, 0, sin(a) * 3.2)
+			var top := rng.randf_range(5.9, 6.9)
+			cb.decor.place("chain_hook", at + Vector3(0, top, 0), rng.randf() * TAU)
+			_chain_up(at, top)
+		_light(_holder(pos, 0.0), Vector3(0, 0.6, 0), "#ff3a14", 9.0, 1.8, false)
+		return
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
 	var t := TorusMesh.new()
@@ -424,6 +483,12 @@ func _water(rect: Array) -> void:
 # ---------------- the caves ----------------
 func _stalagmite(pos: Vector3, ry: float, sc: float, hanging: bool) -> void:
 	var wb = _wb()
+	if hanging:
+		var top: float = cb.cave.ceil_h(Vector2(pos.x, pos.z)) if cb.cave != null else cb.ch
+		if cb.decor.place("stalactites_a" if rng.randf() < 0.6 else "stalactites_b", pos + Vector3(0, top, 0), ry, sc * rng.randf_range(1.2, 1.9)) != null:
+			return
+	elif cb.decor.place(["flowstone_a", "flowstone_b", "flowstone_c"][rng.randi() % 3], pos, ry, sc * rng.randf_range(1.0, 1.35)) != null:
+		return
 	var h := _holder(pos, ry, sc)
 	var n := 1 + rng.randi_range(0, 2)
 	for k in n:
@@ -461,6 +526,8 @@ func _rock_meshes() -> void:
 
 
 func _rock(pos: Vector3, ry: float, sc: float) -> void:
+	if cb.decor.place(["boulder_a", "boulder_b", "boulder_c"][rng.randi() % 3], pos, ry, sc * rng.randf_range(1.0, 1.4)) != null:
+		return
 	_rock_meshes()
 	if _rocks.is_empty():
 		var s := SphereMesh.new()
@@ -481,6 +548,8 @@ func _rock(pos: Vector3, ry: float, sc: float) -> void:
 
 func _mushrooms(pos: Vector3, ry: float, sc: float) -> void:
 	var wb = _wb()
+	if cb.decor.place("shrooms_a" if rng.randf() < 0.5 else "shrooms_b", pos, ry, sc * rng.randf_range(1.2, 1.9)) != null:
+		return
 	var h := _holder(pos, ry, sc)
 	for k in rng.randi_range(3, 6):
 		var hh := rng.randf_range(0.15, 0.55)
@@ -496,6 +565,8 @@ func _mushrooms(pos: Vector3, ry: float, sc: float) -> void:
 ## A goblin hide tent: a stitched A-frame of hides over poles, a dark doorway, a skull on a stake.
 func _tent(pos: Vector3, ry: float) -> void:
 	var wb = _wb()
+	if cb.decor.place("tent", pos, ry) != null:
+		return
 	var h := _holder(pos, ry)
 	if not _m.has("tenthide"):
 		var c: StandardMaterial3D = wb.tex_mat("#5e4a34", 9.0, 0.6, 0.6)
@@ -523,6 +594,11 @@ func _tent(pos: Vector3, ry: float) -> void:
 
 
 func _campfire(pos: Vector3) -> void:
+	if cb.decor.place("campfire", pos, rng.randf() * TAU) != null:
+		var fire := _holder(pos, 0.0)
+		_flame(fire, Vector3(0, 0.15, 0), 1.3)
+		_light(fire, Vector3(0, 1.3, 0), "#ff8a3a", 11.0, 2.2)
+		return
 	var wb = _wb()
 	var h := _holder(pos, rng.randf() * TAU)
 	for k in 8:
@@ -600,10 +676,21 @@ func _eggs(pos: Vector3, ry: float) -> void:
 
 
 ## Mine timbers: two posts and a beam across the tunnel.
-func _timber(pos: Vector3, ry: float) -> void:
+func _timber(pos: Vector3, ry: float, span: float) -> void:
+	var reach: float = cb.C * span
+	if cb.decor.mesh("mine_post", cb.theme) != null:
+		var turn := ry + PI * 0.5
+		var side := Vector3(cos(turn), 0, -sin(turn))
+		for sx in [-1.0, 1.0]:
+			cb.decor.place("mine_post", pos + side * sx * reach, turn)
+			if sx < 0.0 or rng.randf() < 0.5:
+				cb.decor.place("mine_brace", pos + side * sx * reach + Vector3(0, 3.35, 0), turn if sx < 0.0 else turn + PI)
+		var over: MeshInstance3D = cb.decor.place("mine_beam", pos + Vector3(0, 3.6, 0), turn)
+		over.scale = Vector3(reach * 2.0 + 0.7, 1, 1)
+		return
 	var wb = _wb()
 	var h := _holder(pos, ry + PI * 0.5)
-	var half: float = cb.C * 0.95
+	var half: float = cb.C * span
 	for sx in [-1.0, 1.0]:
 		_part(h, wb.box(0.24, 3.4, 0.24), "darkwood", Vector3(sx * half, 1.7, 0))
 	_part(h, wb.box(half * 2.0 + 0.5, 0.28, 0.3), "darkwood", Vector3(0, 3.45, 0))
@@ -613,6 +700,8 @@ func _timber(pos: Vector3, ry: float) -> void:
 
 
 func _picks(pos: Vector3) -> void:
+	if cb.decor.place("picks", pos, rng.randf() * TAU) != null:
+		return
 	var wb = _wb()
 	var h := _holder(pos, rng.randf() * TAU)
 	for k in 3:
@@ -622,11 +711,14 @@ func _picks(pos: Vector3) -> void:
 		h.add_child(hn)
 		_part(hn, wb.cyl(0.025, 0.025, 1.0, 5), "wood", Vector3.ZERO)
 		_part(hn, wb.box(0.55, 0.06, 0.06), "iron", Vector3(0, 0.48, 0), Vector3(0, 0, 0.15))
-	wb._prop("crate", 0.7, pos + Vector3(0.9, 0, 0.3), 0.4)
+	if cb.decor.place("crate", pos + Vector3(0.9, 0, 0.3), 0.4) == null:
+		wb._prop("crate", 0.7, pos + Vector3(0.9, 0, 0.3), 0.4)
 
 
 ## Fallen masonry where the gaol's lowest wall broke into the caves.
 func _broken_wall(pos: Vector3) -> void:
+	if cb.decor.place("wall_fall", pos, rng.randf() * TAU) != null:
+		return
 	var wb = _wb()
 	var h := _holder(pos, rng.randf() * TAU)
 	for k in 9:
@@ -637,6 +729,8 @@ func _broken_wall(pos: Vector3) -> void:
 
 
 func _totem(pos: Vector3, ry: float) -> void:
+	if cb.decor.place("totem", pos, ry) != null:
+		return
 	var wb = _wb()
 	var h := _holder(pos, ry)
 	_part(h, wb.cyl(0.06, 0.08, 2.4, 6), "darkwood", Vector3(0, 1.2, 0))
@@ -657,6 +751,9 @@ func _totem(pos: Vector3, ry: float) -> void:
 
 
 func _ember_altar(pos: Vector3) -> void:
+	if cb.decor.place("ember_altar", pos, facing(pos)) != null:
+		_light(_holder(pos, 0.0), Vector3(0, 2.0, 0.6), "#ff4a1a", 14.0, 2.6)
+		return
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
 	_part(h, wb.box(2.4, 0.9, 1.4), "rock_dark", Vector3(0, 0.45, 0))
@@ -686,6 +783,11 @@ func _ember_altar(pos: Vector3) -> void:
 
 # ---------------- the vault ----------------
 func _ember_bowl(pos: Vector3) -> void:
+	if cb.decor.place("ember_bowl", pos, rng.randf() * TAU) != null:
+		var fire := _holder(pos, 0.0)
+		_flame(fire, Vector3(0, 1.12, 0), 1.2)
+		_light(fire, Vector3(0, 2.0, 0), "#ff5a20", 10.0, 2.0)
+		return
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
 	_part(h, wb.cyl(0.18, 0.3, 0.9, 8), "blackstone", Vector3(0, 0.45, 0))
@@ -697,6 +799,8 @@ func _ember_bowl(pos: Vector3) -> void:
 
 
 func _obelisk(pos: Vector3, sc: float) -> void:
+	if cb.decor.place("obelisk", pos, PI * 0.5 * rng.randi_range(0, 3), sc) != null:
+		return
 	var wb = _wb()
 	var h := _holder(pos, PI * 0.25, sc)
 	var cm := CylinderMesh.new()
@@ -724,6 +828,9 @@ func _obelisk(pos: Vector3, sc: float) -> void:
 
 
 func _altar(pos: Vector3) -> void:
+	if cb.decor.place("altar", pos, facing(pos)) != null:
+		_light(_holder(pos, 0.0), Vector3(0, 1.6, 0), "#ff4a1a", 6.0, 1.0)
+		return
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
 	_part(h, wb.box(2.0, 1.0, 1.2), "blackstone", Vector3(0, 0.5, 0))
@@ -782,6 +889,9 @@ func _crack(pos: Vector3, ry: float) -> void:
 
 
 func _ember_heart(pos: Vector3) -> void:
+	if cb.decor.place("ember_heart", pos, 0.0) != null:
+		_light(_holder(pos, 0.0), Vector3(0, 3.0, 2.0), "#ff3a0a", 24.0, 3.5)
+		return
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
 	_part(h, wb.cyl(1.6, 2.2, 1.0, 8), "blackstone", Vector3(0, 0.5, 0))
@@ -870,6 +980,38 @@ func fire_vent(p: Vector3) -> Node3D:
 
 
 # ---------------- marks on every level ----------------
+## Which way a thing at pos should look: away from the nearest rock, or toward +z out in the open.
+func facing(pos: Vector3) -> float:
+	if cb.cave == null:
+		return 0.0
+	var p := Vector2(pos.x, pos.z)
+	if cb.cave._dist_at(p) > 6.0:
+		return 0.0
+	var best := Vector2.ZERO               # the way that runs clear of rock for longest
+	var far := -1.0
+	for k in 16:
+		var d := Vector2.from_angle(k * TAU / 16.0)
+		var clear := 0.0
+		while clear < 12.0 and cb.cave._field(p + d * (clear + 0.5))[0] > 0.0:
+			clear += 0.5
+		if clear > far + 0.01:
+			far = clear
+			best = d
+	return atan2(best.x, best.y)
+
+
+## A model from crypt_decor.gd as part of a holder; false if the file is missing.
+func _set_in(h: Node3D, name: String, sc: float) -> bool:
+	var m: Mesh = cb.decor.mesh(name, cb.theme)
+	if m == null:
+		return false
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.scale = Vector3.ONE * sc
+	h.add_child(mi)
+	return true
+
+
 func _waystone(pos: Vector3) -> Node3D:
 	var wb = _wb()
 	var h := _holder(pos, 0.0)
@@ -929,17 +1071,15 @@ func _waystone(pos: Vector3) -> Node3D:
 ## gold glow so it can be found in the dark.
 func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 	var wb = _wb()
-	var h := _holder(pos, 0.0)
+	var h := _holder(pos, facing(pos))
 	match kind:
 		"journal":
-			_part(h, wb.box(0.5, 0.75, 0.4), "darkwood", Vector3(0, 0.37, 0))
-			_part(h, wb.box(0.55, 0.05, 0.42), "wood", Vector3(0, 0.78, 0), Vector3(-0.3, 0, 0))
-			var pg := StandardMaterial3D.new()
-			pg.albedo_color = Color("#d8ccaa")
-			wb.part(h, wb.box(0.46, 0.02, 0.34), pg, Vector3(0, 0.82, 0), Vector3(-0.3, 0, 0))
+			if not _set_in(h, "lectern", 1.1):
+				_part(h, wb.box(0.5, 0.75, 0.4), "darkwood", Vector3(0, 0.37, 0))
+				_part(h, wb.box(0.55, 0.05, 0.42), "wood", Vector3(0, 0.78, 0), Vector3(-0.3, 0, 0))
 		"carving":
-			var runestone := false
-			if wb.assets != null:
+			var runestone := _set_in(h, "carving_stone", 1.0)
+			if not runestone and wb.assets != null:
 				var r: Dictionary = wb.assets.static_mesh("res://assets/props/stylized-armory/SFNP_Runestone_001.fbx")
 				if not r.is_empty():
 					var bb: AABB = r["aabb"]
@@ -964,10 +1104,11 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 				_part(h, wb.box(0.48, 0.045, 0.018), "rune_gold", Vector3(0, 1.12, 0.50), Vector3(0, 0.08, deg_to_rad(8.0)), false)
 				_part(h, wb.box(0.32, 0.045, 0.018), "rune_gold", Vector3(0, 0.92, 0.52), Vector3(0, 0.08, deg_to_rad(-12.0)), false)
 		_:
-			var m: Material = cb.theme_mat("stone4", Color(0.3, 0.29, 0.28), 2.0)
-			wb.part(h, wb.box(1.0, 1.5, 0.25), m, Vector3(0, 0.75, 0), Vector3(-0.08, 0, 0))
-			for j in 5:
-				_part(h, wb.box(0.65, 0.03, 0.02), "rune_gold", Vector3(0, 1.25 - j * 0.18, 0.15), Vector3(-0.08, 0, 0), false)
+			if not _set_in(h, "tablet", 1.0):
+				var m: Material = cb.theme_mat("stone4", Color(0.3, 0.29, 0.28), 2.0)
+				wb.part(h, wb.box(1.0, 1.5, 0.25), m, Vector3(0, 0.75, 0), Vector3(-0.08, 0, 0))
+				for j in 5:
+					_part(h, wb.box(0.65, 0.03, 0.02), "rune_gold", Vector3(0, 1.25 - j * 0.18, 0.15), Vector3(-0.08, 0, 0), false)
 	_light(h, Vector3(0, 1.4, 0.7), "#ffd690", 4.0, 1.0, false)
 	var tag := Label3D.new()
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED

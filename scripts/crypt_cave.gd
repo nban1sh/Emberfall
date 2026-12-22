@@ -15,12 +15,12 @@ const PAD := 3          # tiles of rock kept round the level
 const ROW := 0.32       # metres between rows of a wall
 
 # Per look: blur (m), outline threshold, wall height above the floor (m), how high the dome rises,
-# how far it takes to rise, wall roughness, outline wobble.
+# how far it takes to rise, wall roughness, outline wobble, how far the ground sweeps up into the rock (m).
 const LOOKS := {
-	"barrow": {"big": 0.55, "sigma": 1.05, "iso": 0.42, "wall_h": 5.8, "dome": 3.6, "dome_r": 8.0, "amp": 0.42, "wobble": 0.16, "freq": 0.32},
-	"gaol": {"big": 0.15, "sigma": 0.62, "iso": 0.45, "wall_h": 5.7, "dome": 2.4, "dome_r": 6.0, "amp": 0.16, "wobble": 0.06, "freq": 0.5},
-	"deep": {"big": 1.1, "sigma": 1.35, "iso": 0.40, "wall_h": 5.9, "dome": 6.5, "dome_r": 11.0, "amp": 0.7, "wobble": 0.22, "freq": 0.26},
-	"vault": {"big": 0.7, "sigma": 1.0, "iso": 0.42, "wall_h": 6.0, "dome": 5.5, "dome_r": 10.0, "amp": 0.3, "wobble": 0.14, "freq": 0.2},
+	"barrow": {"big": 0.3, "sigma": 1.05, "iso": 0.42, "wall_h": 5.8, "dome": 3.6, "dome_r": 8.0, "amp": 0.32, "wobble": 0.16, "freq": 0.32, "sweep": 0.5},
+	"gaol": {"big": 0.15, "sigma": 0.62, "iso": 0.45, "wall_h": 5.7, "dome": 2.4, "dome_r": 6.0, "amp": 0.16, "wobble": 0.06, "freq": 0.5, "sweep": 0.28},
+	"deep": {"big": 1.1, "sigma": 1.35, "iso": 0.40, "wall_h": 5.9, "dome": 6.5, "dome_r": 11.0, "amp": 0.7, "wobble": 0.22, "freq": 0.26, "sweep": 0.55},
+	"vault": {"big": 0.7, "sigma": 1.0, "iso": 0.42, "wall_h": 6.0, "dome": 5.5, "dome_r": 10.0, "amp": 0.3, "wobble": 0.14, "freq": 0.2, "sweep": 0.4},
 }
 
 var wd
@@ -35,6 +35,7 @@ var tx0 := 0            # crypt tile at fine cell (0, 0)
 var mask := PackedFloat32Array()     # 1 floor (or small rock island), 0 rock
 var f := PackedFloat32Array()        # blurred mask - threshold: > 0 open, < 0 rock
 var dist := PackedFloat32Array()     # metres to the nearest rock
+var foot := PackedFloat32Array()     # metres to the nearest rock or column: what the ground is shaded by
 var island := PackedByteArray()      # 1 where a small island of rock stands (drawn as a column)
 var calm: Array = []                  # [Vector2 world xz, radius]: keep walls plain here (stairs, portal)
 var nz: FastNoiseLite                 # wall roughness
@@ -61,10 +62,13 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	_grid(x_from, x_to)
 	_blur()
 	_distance()
+	_foot_distance()
 	var out: Array = []
 	out += _walls()
 	out += _ceiling_and_floor()
 	out += _columns()
+	# the worked-out shape itself, so crypt_decor.gd can stand things against the rock
+	out.append({"kind": "cave", "cave": self})
 	return out
 
 
@@ -250,6 +254,33 @@ func _distance() -> void:
 			dist[q] = v
 
 
+## dist, but falling to nothing at the rock columns too, so dirt gathers round their feet as well.
+func _foot_distance() -> void:
+	foot = dist.duplicate()
+	for t in _column_tiles():
+		var c := _tile_mid(t)
+		var ci := int((c.x - ox) / R)
+		var cj := int((c.y - oz) / R)
+		for j in range(maxi(cj - 9, 0), mini(cj + 10, ny)):
+			for i in range(maxi(ci - 9, 0), mini(ci + 10, nx)):
+				var q := _idx(i, j)
+				foot[q] = minf(foot[q], maxf(_pt(i, j).distance_to(c) - 1.0, 0.0))
+
+
+## The crypt tiles (in the fine grid's tiles) that hold a small island of rock.
+func _column_tiles() -> Array:
+	var out: Array = []
+	for tj in ny / SUB:
+		for ti in nx / SUB:
+			if island[_idx(ti * SUB, tj * SUB)] != 0:
+				out.append(Vector2i(ti, tj))
+	return out
+
+
+func _tile_mid(t: Vector2i) -> Vector2:
+	return Vector2(ox + (t.x + 0.5) * SUB * R, oz + (t.y + 0.5) * SUB * R)
+
+
 func _pt(i: int, j: int) -> Vector2:
 	return Vector2(ox + (float(i) + 0.5) * R, oz + (float(j) + 0.5) * R)
 
@@ -283,13 +314,34 @@ func _field(p: Vector2) -> Array:
 
 
 func _dist_at(p: Vector2) -> float:
+	return _sample(dist, p)
+
+
+func _sample(arr: PackedFloat32Array, p: Vector2) -> float:
 	var gx := (p.x - ox) / R - 0.5
 	var gz := (p.y - oz) / R - 0.5
 	var i := clampi(int(floor(gx)), 0, nx - 2)
 	var j := clampi(int(floor(gz)), 0, ny - 2)
 	var u := clampf(gx - i, 0.0, 1.0)
 	var v := clampf(gz - j, 0.0, 1.0)
-	return lerpf(lerpf(dist[_idx(i, j)], dist[_idx(i + 1, j)], u), lerpf(dist[_idx(i, j + 1)], dist[_idx(i + 1, j + 1)], u), v)
+	return lerpf(lerpf(arr[_idx(i, j)], arr[_idx(i + 1, j)], u), lerpf(arr[_idx(i, j + 1)], arr[_idx(i + 1, j + 1)], u), v)
+
+
+## Vertex colour of the ground at a point. rgb: darker against the rock. a: 0 at the foot of the rock,
+## 1 out in the open (crypt_ground.gdshaderinc drifts dirt by it). The foot of a wall takes the same.
+func _ground_col(p: Vector2, fv: float, away_m: float) -> Color:
+	var sh := clampf(0.8 + nw.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.3, 0.5, 1.0) * lerpf(0.6, 1.0, clampf((fv + 0.1) / 0.25, 0.0, 1.0))
+	return Color(sh, sh * 0.97, sh * 0.94, clampf((away_m - 0.3) / 2.4, 0.0, 1.0))
+
+
+## Heights of the rows of a wall that ends at top: close together at the foot, where the ground
+## sweeps up into it, and ROW apart above.
+func _heights(top: float) -> Array:
+	var hs: Array = [-0.08, 0.0, 0.04, 0.11, 0.22, 0.4, 0.65, 0.95]
+	var n := int(ceil((top - 0.95) / ROW))
+	for r in range(1, n + 1):
+		hs.append(0.95 + float(r) / n * (top - 0.95))
+	return hs
 
 
 ## Ceiling height above the floor at a world point.
@@ -311,7 +363,7 @@ func _walls() -> Array:
 	var chunks := {}
 	var wall_h := float(look["wall_h"])
 	var top := wall_h + 2.0
-	var rows := int(ceil((top + 0.3) / ROW))
+	var hs := _heights(top)
 	for j in ny - 1:
 		for i in nx - 1:
 			var a := f[_idx(i, j)]
@@ -344,19 +396,37 @@ func _walls() -> Array:
 					else:
 						segs = [[e0, e3], [e1, e2]]
 			for s in segs:
-				_strip(chunks, s[0], s[1], rows, top)
+				_strip(chunks, s[0], s[1], hs)
 	return _commit(chunks, "wall")
 
 
 ## Into the room, at height h: the talus at the foot and the cove curling over at the top.
 func _lean(h: float, wall_h: float) -> float:
-	var foot := 0.45 * (1.0 - smoothstep(0.0, 1.4, h))
+	var talus := 0.45 * (1.0 - smoothstep(0.0, 1.4, h)) + _sweep(h)
 	var t := clampf((h - (wall_h - 0.8)) / 2.8, 0.0, 1.0)
 	var cove := 1.7 * t * t
-	return foot + cove
+	return talus + cove
 
 
-func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, rows: int, top: float) -> void:
+## Where the rock's face stands at height h, straight back (against `out`) from a point in the room.
+func wall_at(from: Vector2, out: Vector2, h: float) -> Vector2:
+	var p := from + out * 1.0
+	for k in 60:
+		if _field(p)[0] <= 0.0:
+			break
+		p -= out * 0.05
+	var cm := _calm(p)
+	var w := Vector3(p.x, y0 + h, p.y)
+	var bulge := (float(look["amp"]) * (nz.get_noise_3dv(w) * 0.5 + 0.5) + float(look["big"]) * nb.get_noise_3d(w.x, w.y * 0.6, w.z)) * cm
+	return p + out * (_lean(h, float(look["wall_h"])) + bulge)
+
+
+## The last of the ground's sweep up into the rock: nearly level where it leaves the floor.
+func _sweep(h: float) -> float:
+	return float(look["sweep"]) * pow(1.0 - clampf(h / 0.6, 0.0, 1.0), 2.4)
+
+
+func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, hs: Array) -> void:
 	var ck := Vector2i(int(floor(p0.x / 16.0)), int(floor(p0.y / 16.0)))
 	if not chunks.has(ck):
 		var st0 := SurfaceTool.new()
@@ -372,8 +442,7 @@ func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, rows: int, top: float)
 		var n2 := g.normalized() if g.length() > 1e-5 else Vector2(1, 0)
 		var cm := _calm(p)
 		var col: Array = []
-		for r in rows + 1:
-			var h := -0.3 + float(r) / rows * (top + 0.3)
+		for h: float in hs:
 			var w := Vector3(p.x, y0 + h, p.y)
 			var into := _lean(h, wall_h)
 			var rough := nz.get_noise_3dv(w)
@@ -384,13 +453,16 @@ func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, rows: int, top: float)
 			# crevices dark, faces light, grime toward the floor and smoke-dark toward the top
 			var shade := clampf(0.8 + rough * 0.45, 0.45, 1.0)
 			shade *= lerpf(0.65, 1.0, clampf(h / 1.5, 0.0, 1.0)) * lerpf(1.0, 0.7, clampf((h - wall_h + 1.0) / 3.0, 0.0, 1.0))
-			col.append([q, Color(shade, shade * 0.97, shade * 0.93)])
+			var at := Vector2(q.x, q.z)
+			var gc := _ground_col(at, _field(at)[0], _sample(foot, at)) if h < 1.0 else Color(1, 1, 1, 1)
+			var wc := Color(shade, shade * 0.97, shade * 0.93, gc.a)
+			col.append([q, gc.lerp(wc, smoothstep(0.1, 0.9, h))])
 		cols.append([col, n2])
 	var c0: Array = cols[0][0]
 	var c1: Array = cols[1][0]
 	var n_room: Vector2 = (cols[0][1] + cols[1][1]).normalized()
 	var flip := Vector3(p1.x - p0.x, 0, p1.y - p0.y).cross(Vector3.UP).dot(Vector3(n_room.x, 0, n_room.y)) < 0.0
-	for r in rows:
+	for r in hs.size() - 1:
 		var v00: Array = c0[r]
 		var v01: Array = c0[r + 1]
 		var v10: Array = c1[r]
@@ -447,9 +519,7 @@ func _ceiling_and_floor() -> Array:
 				for k in 4:
 					var p: Vector2 = ps[k]
 					var fv: float = f[qs[k]]
-					var dk := lerpf(0.6, 1.0, clampf((fv + 0.1) / 0.25, 0.0, 1.0))
-					var sh := clampf(0.8 + nw.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.3, 0.5, 1.0) * dk
-					vs2.append([Vector3(p.x, y0, p.y), Color(sh, sh * 0.97, sh * 0.94)])
+					vs2.append([Vector3(p.x, y0, p.y), _ground_col(p, fv, foot[qs[k]])])
 				for k in [0, 1, 2, 0, 2, 3]:   # seen from above
 					st2.set_color(vs2[k][1])
 					st2.add_vertex(vs2[k][0])
@@ -461,34 +531,24 @@ func _ceiling_and_floor() -> Array:
 ## wide at the foot and the head like stone grown together.
 func _columns() -> Array:
 	var chunks := {}
-	var done := {}
-	var tw := nx / SUB
-	for j in ny:
-		for i in nx:
-			if island[_idx(i, j)] == 0:
-				continue
-			var t := Vector2i(i / SUB, j / SUB)
-			if done.has(t):
-				continue
-			done[t] = true
-			var c := Vector2(ox + (t.x + 0.5) * SUB * R, oz + (t.y + 0.5) * SUB * R)
-			var ck := Vector2i(int(floor(c.x / 16.0)), int(floor(c.y / 16.0)))
-			if not chunks.has(ck):
-				chunks[ck] = SurfaceTool.new()
-				(chunks[ck] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
-			_column(chunks[ck], c)
+	for t in _column_tiles():
+		var c := _tile_mid(t)
+		var ck := Vector2i(int(floor(c.x / 16.0)), int(floor(c.y / 16.0)))
+		if not chunks.has(ck):
+			chunks[ck] = SurfaceTool.new()
+			(chunks[ck] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+		_column(chunks[ck], c)
 	return _commit(chunks, "wall")
 
 
 func _column(st: SurfaceTool, c: Vector2) -> void:
 	var seg := 14
 	var hgt := ceil_h(c) + 0.6
-	var rows := int(ceil((hgt + 0.3) / ROW))
+	var hs := _heights(hgt)
 	var amp := float(look["amp"])
 	var ring: Array = []
-	for r in rows + 1:
-		var h := -0.3 + float(r) / rows * (hgt + 0.3)
-		var flare := 0.55 * (1.0 - smoothstep(0.0, 1.6, h)) + 1.1 * smoothstep(hgt - 2.4, hgt, h)
+	for h: float in hs:
+		var flare := 0.55 * (1.0 - smoothstep(0.0, 1.6, h)) + _sweep(h) + 1.1 * smoothstep(hgt - 2.4, hgt, h)
 		var row: Array = []
 		for s in seg:
 			var a := TAU * s / seg
@@ -497,9 +557,12 @@ func _column(st: SurfaceTool, c: Vector2) -> void:
 			var rough := nz.get_noise_3dv(w)
 			var rr := 0.95 + flare + amp * (rough * 0.5 + 0.5)
 			var sh := clampf(0.8 + rough * 0.45, 0.45, 1.0) * lerpf(0.65, 1.0, clampf(h / 1.5, 0.0, 1.0))
-			row.append([Vector3(c.x, y0 + h, c.y) + dirv * rr, Color(sh, sh * 0.97, sh * 0.93)])
+			var q := Vector3(c.x, y0 + h, c.y) + dirv * rr
+			var at := Vector2(q.x, q.z)
+			var gc := _ground_col(at, _field(at)[0], _sample(foot, at)) if h < 1.0 else Color(1, 1, 1, 1)
+			row.append([q, gc.lerp(Color(sh, sh * 0.97, sh * 0.93, gc.a), smoothstep(0.1, 0.9, h))])
 		ring.append(row)
-	for r in rows:
+	for r in hs.size() - 1:
 		for s in seg:
 			var s1 := (s + 1) % seg
 			var v00: Array = ring[r][s]
