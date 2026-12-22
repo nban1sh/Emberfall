@@ -829,6 +829,7 @@
    "_note": "A thing to break in a boss fight (boss_fights.gd). It never moves or strikes."
   },
   "wrack_echo": {
+   "echo": true,
    "name": "Mother Wrack",
    "level": [
     17,

@@ -147,8 +147,8 @@
   },
   "brood_queen": {
    "color": "#9fe06a",
-   "hp": 1.6,
-   "dmg": 0.85,
+   "hp": 1.5,
+   "dmg": 0.78,
    "intro": "The webs along the walls begin to tremble, all at once.",
    "opens": "The web across the stair goes slack and tears under its own weight.",
    "moves": {

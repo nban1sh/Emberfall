@@ -123,8 +123,11 @@ func tick(dt: float) -> void:
 			else:
 				_wait(m, dt)
 	for m in active.duplicate():
-		if not cb.mobs.has(m):
-			_close(m)
+		if not cb.mobs.has(m):   # the player is on another floor
+			if m.dead:
+				_close(m)
+			else:
+				reset(m)
 	_shove(dt)
 	if bar != null:
 		bar.show_for(active[0] if busy() else null)
@@ -475,6 +478,12 @@ func _decoys(m, st: Dictionary, s: Dictionary, tgt, t: float, fresh: bool) -> bo
 		for uv in at:
 			var e = _summon(m, st, str(s["decoys"]), _spot(m, uv), true)
 			e.ex["echo"] = true
+			# nothing on the echo may give it away: same words over its head, same level, same share of health
+			e.lv = m.lv
+			e.max_hp = roundf(e.hp / maxf(0.05, m.hp / m.max_hp))
+			e.label.text = m.label.text
+			e.label.set_meta("full", m.label.get_meta("full", m.label.text))
+			e.label.modulate = m.label.modulate
 			e.ex["pose"] = str(s["pose"])
 			e.face = rng.randf() * TAU
 		_glow(m, true)
