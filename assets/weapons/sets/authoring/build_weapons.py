@@ -1,0 +1,760 @@
+"""Models the crypt set weapons and shields, one family per armour set, in the armour's own colours.
+  python3 assets/weapons/sets/authoring/build_weapons.py assets/weapons/sets [name ...]
+Needs bpy (pip install bpy). data/items.json names the files in look.weapon_model and look.shield_model."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from weapon_kit import *
+
+OUT = sys.argv[1]
+ONLY = sys.argv[2:]
+MADE = {}
+
+
+def model(fn):
+    MADE[fn.__name__] = fn
+    return fn
+
+
+def tube_guard(m, pts, r, mat, flat=0.8, n=15, ends=None, taper=0.0):
+    """A cross-guard bent through pts (x, y)."""
+    P = curve([(x, y, 0) for x, y in pts], n)
+    t = np.linspace(-1, 1, n)
+    m.tube(P, [r * (1 - taper * abs(q)) for q in t], mat, 8, flat=flat, side=Y)
+    if ends:
+        for p in (P[0], P[-1]):
+            m.turned([(0.002, -ends), (ends * 0.75, -ends * 0.7), (ends, 0), (ends * 0.75, ends * 0.7), (0.002, ends)], mat, 9, xf=shift(p))
+
+
+def pommel(m, y, r, mat, flat=0.7, seg=12):
+    m.turned([(r * 0.45, y + r * 0.95), (r * 0.9, y + r * 0.55), (r, y), (r * 0.8, y - r * 0.6), (r * 0.35, y - r * 0.95)], mat, seg, flat)
+
+
+def collar(m, y, r, mat, h=0.010, flat=0.86, seg=12):
+    m.turned([(r * 0.9, y - h / 2), (r, y - h * 0.2), (r, y + h * 0.2), (r * 0.9, y + h / 2)], mat, seg, flat)
+
+
+def leaf(n0, n1, w):
+    """Width of a strip that starts and ends in a point."""
+    return [w * math.sin(math.pi * lerp(n0, n1, t)) ** 0.8 for t in np.linspace(0, 1, 13)]
+
+
+def star(points, r0, r1, twist=0.0):
+    return [((r0 if i % 2 else r1) * math.sin(TAU * i / (2 * points) + twist), (r0 if i % 2 else r1) * math.cos(TAU * i / (2 * points) + twist)) for i in range(2 * points)]
+
+
+def circle(r, n=20):
+    return [(r * math.sin(a), r * math.cos(a)) for a in np.linspace(0, TAU, n, endpoint=False)]
+
+
+def superround(w, h, p=2.0):
+    """reach() of a rounded shape: p 2 is an ellipse, higher is squarer."""
+    return lambda a: (abs(math.sin(a) / w) ** p + abs(math.cos(a) / h) ** p) ** (-1 / p)
+
+
+def reach_of(outline):
+    """reach() of any outline seen from the middle, given as (x, y) corners."""
+    P = np.asarray(outline, float)
+    def f(a):
+        d = np.array([math.sin(a), math.cos(a)])
+        best = 0.0
+        for i in range(len(P)):
+            u, v = P[i], P[(i + 1) % len(P)]
+            e = v - u
+            D = d[0] * e[1] - d[1] * e[0]
+            if abs(D) < 1e-9:
+                continue
+            r = (u[0] * e[1] - u[1] * e[0]) / D
+            q = (u[0] * d[1] - u[1] * d[0]) / D
+            if r > 0 and -1e-6 <= q <= 1 + 1e-6:
+                best = max(best, r)
+        return best
+    return f
+
+
+# ================================================================ Warrior 1: Thanesworn (militia)
+IRON, DIM, EDGE = steel('#878d94'), steel('#5d636b'), steel('#c3c9cf')
+BROWN, HIDE, BLUE, CREAM = leather('#7a4a30'), leather('#4b2f22'), paint('#4f7da6'), paint('#c9bb9c')
+
+
+@model
+def thanesworn_longsword(m):
+    m.blade([(0.07, 0.027, 0.027), (0.30, 0.026, 0.026), (0.62, 0.022, 0.022), (0.78, 0.016, 0.016), (0.86, 0.0, 0.0)], 0.012, IRON, EDGE, DIM, 0.32, 0.30, 0.66)
+    tube_guard(m, [(-0.105, 0.078), (-0.05, 0.063), (0, 0.060), (0.05, 0.063), (0.105, 0.078)], 0.0105, DIM, ends=0.0145)
+    m.turned([(0.018, 0.048), (0.024, 0.055), (0.024, 0.070), (0.014, 0.080)], IRON, 10, 0.62)
+    m.grip(-0.062, 0.050, 0.0145, BROWN, HIDE)
+    collar(m, -0.060, 0.0175, DIM)
+    m.turned([(0.006, -0.012), (0.024, -0.010), (0.027, 0), (0.024, 0.010), (0.006, 0.012)], IRON, 14, xf=lambda p: np.array([p[0], p[2] - 0.088, p[1]]))
+    for z in (1, -1):
+        m.turned([(0.012, 0), (0.012, 0.0025), (0.006, 0.005)], BLUE, 10, xf=lambda p, z=z: np.array([p[0], p[2] - 0.088, z * (0.011 + p[1])]))
+
+
+@model
+def thanesworn_greatsword(m):
+    m.blade([(0.30, 0.030, 0.030), (0.46, 0.029, 0.029), (0.90, 0.027, 0.027), (1.14, 0.020, 0.020), (1.27, 0.0, 0.0)], 0.014, IRON, EDGE, DIM, 0.30, 0.28, 0.72, 0.16, rows=26)
+    m.tube([(0, 0.305, 0), (0, 0.41, 0)], [0.028, 0.027], HIDE, 8, flat=0.42, side=X)
+    for y in (0.33, 0.36, 0.39):
+        m.tube([(0, y - 0.004, 0), (0, y + 0.004, 0)], 0.0295, BROWN, 8, flat=0.45, side=X)
+    for k in (1, -1):   # lugs over the leather
+        m.plate([(k * 0.020, 0.415), (k * 0.052, 0.452), (k * 0.030, 0.448), (k * 0.020, 0.462)], 0.011, DIM, 0.002)
+    tube_guard(m, [(-0.155, 0.318), (-0.07, 0.296), (0, 0.290), (0.07, 0.296), (0.155, 0.318)], 0.0125, DIM, ends=0.0175, n=17)
+    m.turned([(0.019, 0.272), (0.028, 0.282), (0.028, 0.302), (0.016, 0.314)], IRON, 10, 0.62)
+    m.grip(-0.060, 0.275, 0.0150, BROWN, HIDE, turns=13)
+    collar(m, 0.110, 0.0185, DIM, 0.012)
+    collar(m, -0.060, 0.0185, DIM)
+    pommel(m, -0.088, 0.028, IRON)
+    m.gem((0, -0.088, 0.019), Z, 0.011, 0.011, 0.004, BLUE)
+    m.gem((0, -0.088, -0.019), -Z, 0.011, 0.011, 0.004, BLUE)
+
+
+@model
+def thanesworn_shield(m):
+    dome = lambda x, y: 0.075 - 0.26 * (x * x + y * y)
+    m.shell(lambda a: 0.42, dome, lambda q, a: BLUE if int(a / (math.pi / 2)) % 2 == 0 else CREAM, HIDE, DIM, 0.017, rings=6, seg=44)
+    for x in (-1, 1):   # iron straps over the painted boards
+        m.band([(x * t, 0) for t in np.linspace(0.07, 0.405, 8)], [0.020 - 0.008 * t for t in np.linspace(0, 1, 8)], dome, IRON)
+        m.band([(0, x * t) for t in np.linspace(0.07, 0.405, 8)], [0.020 - 0.008 * t for t in np.linspace(0, 1, 8)], dome, IRON)
+        for t in (0.17, 0.27, 0.36):
+            m.dot(x * t, 0, lambda a, b: dome(a, b) + 0.005, 0.0075, EDGE)
+            m.dot(0, x * t, lambda a, b: dome(a, b) + 0.005, 0.0075, EDGE)
+    m.turned([(0.105, 0.0), (0.105, 0.008), (0.078, 0.012), (0.068, 0.035), (0.045, 0.054), (0.012, 0.062)], [DIM, IRON, IRON, IRON, IRON], 20, xf=lambda p: np.array([p[0], p[2], 0.068 + p[1]]))
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        m.dot(0.091 * math.sin(a), 0.091 * math.cos(a), lambda x, y: 0.077, 0.006, EDGE)
+    m.straps(dome, BROWN, DIM)
+
+
+# ================================================================ Warrior 2: Oathchain (the Gaoler)
+COAL, ASH, COALE = steel('#474a51'), steel('#73777f'), steel('#a3a8b0')
+RED, REDM, WINE, BLACK = leather('#8c2226'), steel('#8f2327'), leather('#4a1a1c'), leather('#1f1e21')
+
+
+def thorn_guard(m, y, w, r):
+    tube_guard(m, [(-w, y + 0.035), (-w * 0.55, y + 0.004), (0, y), (w * 0.55, y + 0.004), (w, y + 0.035)], r, COAL, taper=0.35, n=17)
+    for k in (1, -1):
+        m.spike((k * w * 0.97, y + 0.030, 0), (k * w * 1.12, y + 0.082, 0), r * 0.85, REDM, (k * 0.007, -0.004, 0))
+        m.spike((k * w * 0.60, y + 0.004, 0), (k * w * 0.72, y - 0.038, 0), r * 0.72, REDM, (k * 0.004, 0, 0))
+
+
+@model
+def oathchain_longsword(m):
+    m.blade([(0.07, 0.030, 0.030), (0.12, 0.024, 0.024), (0.60, 0.027, 0.027), (0.72, 0.024, 0.024), (0.86, 0.0, 0.0)], 0.013, COAL, COALE, RED, 0.30, 0.20, 0.80, rows=24, smooth=False)
+    for k in (1, -1):
+        m.spike((k * 0.024, 0.135, 0), (k * 0.050, 0.175, 0), 0.007, REDM, (k * 0.004, -0.004, 0))
+    thorn_guard(m, 0.062, 0.100, 0.0115)
+    m.gem((0, 0.064, 0.011), Z, 0.015, 0.015, 0.007, REDM, diamond=True)
+    m.gem((0, 0.064, -0.011), -Z, 0.015, 0.015, 0.007, REDM, diamond=True)
+    m.grip(-0.062, 0.052, 0.0145, RED, BLACK)
+    collar(m, -0.060, 0.0180, ASH)
+    m.ring((0, -0.090, 0), Z, 0.022, 0.0065, COAL, 14)      # a shackle for a pommel, with a bit of its chain
+    m.chain([(0.0, -0.108, 0.0), (0.004, -0.135, 0.0), (0.0, -0.165, 0.004)], ASH, 0.019, 0.0028)
+
+
+@model
+def oathchain_greatsword(m):
+    # a headsman's sword: broad, square ended, with a cell door's bars let into the blade
+    m.blade([(0.30, 0.036, 0.036), (0.40, 0.031, 0.031), (0.95, 0.040, 0.040), (1.16, 0.044, 0.044), (1.22, 0.026, 0.026), (1.235, 0.004, 0.004)], 0.015, COAL, COALE, None, 0.24, rows=24, smooth=False, tip_thick=0.6)
+    for z in (1, -1):
+        m.plate([(-0.021, 0.93), (0.021, 0.93), (0.023, 1.12), (0, 1.145), (-0.023, 1.12)], 0.002, BLACK, 0.0005, xf=shift((0, 0, z * 0.0060)))
+        for x in (-0.0125, 0, 0.0125):
+            m.tube([(x, 0.93, z * 0.0072), (x, 1.128, z * 0.0062)], 0.0026, REDM, 5)
+        for y in (0.93, 1.03, 1.12):
+            m.tube([(-0.023, y, z * 0.0076), (0.023, y, z * 0.0076)], 0.0032, ASH, 5)
+        m.band([(0, y) for y in np.linspace(0.40, 0.88, 6)], leaf(0.12, 0.9, 0.0065)[::2][:6], lambda x, y, z=z: 0.0066, REDM, 0.0012) if z > 0 else m.tube([(0, 0.42, -0.0070), (0, 0.65, -0.0068), (0, 0.86, -0.0066)], [0.002, 0.006, 0.001], REDM, 6, flat=0.25, side=X)
+    thorn_guard(m, 0.292, 0.145, 0.0140)
+    m.turned([(0.019, 0.272), (0.030, 0.284), (0.030, 0.302), (0.018, 0.316)], COAL, 8, 0.65)
+    m.grip(-0.060, 0.275, 0.0150, RED, BLACK, turns=13)
+    s = [(0.021 * math.cos(a), 0.118 + 0.020 * a / TAU, 0.0185 * math.sin(a)) for a in np.linspace(0, 2 * TAU, 34)]
+    m.chain(s, ASH, 0.017, 0.0023, 8)
+    collar(m, -0.060, 0.0185, ASH)
+    pommel(m, -0.086, 0.026, COAL, 0.8, 8)
+    m.spike((0, -0.106, 0), (0, -0.150, 0), 0.010, REDM)
+
+
+@model
+def oathchain_shield(m):
+    # a cell door: iron plate, a barred window and thorns along the rim
+    out = [(-0.27, 0.36), (-0.13, 0.415), (0, 0.44), (0.13, 0.415), (0.27, 0.36), (0.295, 0.10), (0.25, -0.17), (0.14, -0.38), (0, -0.50), (-0.14, -0.38), (-0.25, -0.17), (-0.295, 0.10)]
+    dome = lambda x, y: 0.070 - 0.75 * x * x - 0.10 * y * y
+    r = reach_of(out)
+    m.shell(r, dome, lambda q, a: COAL if q < 0.80 else RED, BLACK, ASH, 0.014, rings=7, seg=48)
+    win = lambda x, y: dome(x, y) + 0.001
+    for i in range(7):   # the window's dark back
+        x = -0.12 + 0.04 * i
+        m.band([(x, y) for y in np.linspace(0.02, 0.27, 5)], 0.0205, win, BLACK, 0.002)
+    for x in (-0.105, -0.0525, 0, 0.0525, 0.105):
+        m.band([(x, y) for y in np.linspace(0.01, 0.28, 6)], 0.0095, dome, ASH, 0.017)
+    for y in (0.005, 0.285):
+        m.band([(x, y) for x in np.linspace(-0.155, 0.155, 9)], 0.017, dome, COAL, 0.021, ASH)
+    for x in (-0.150, 0.150):
+        m.band([(x, y) for y in np.linspace(-0.008, 0.298, 6)], 0.015, dome, COAL, 0.019, ASH)
+    m.band([(x, 0.145) for x in np.linspace(-0.145, 0.145, 9)], 0.010, dome, COAL, 0.020)
+    # the lock
+    m.turned([(0.070, 0), (0.070, 0.012), (0.060, 0.020), (0.012, 0.024)], [ASH, REDM, REDM], 8, xf=lambda p: np.array([p[0], p[2] - 0.145, 0.060 + p[1]]))
+    m.plate(circle(0.016, 12), 0.006, BLACK, 0.001, xf=shift((0, -0.132, 0.084)))
+    m.plate([(-0.008, -0.135), (0.008, -0.135), (0.015, -0.178), (-0.015, -0.178)], 0.006, BLACK, 0.001, xf=shift((0, 0, 0.084)))
+    for k in (1, -1):
+        for a in (0.62, 1.22, 1.85, 2.45):
+            d = np.array([k * math.sin(a), math.cos(a)]) * r(a)
+            m.spike((d[0], d[1], dome(*d)), (d[0] * 1.19, d[1] * 1.13, dome(*d) + 0.030), 0.014, REDM, (0, 0, -0.004), 6)
+        for y in (-0.28, -0.36):
+            m.dot(k * 0.055, y, dome, 0.010, ASH)
+    m.chain([(-0.215, -0.05, 0.042), (-0.12, -0.115, 0.066), (-0.06, -0.135, 0.080)], ASH, 0.030, 0.0046)
+    m.chain([(0.215, -0.05, 0.042), (0.12, -0.115, 0.066), (0.06, -0.135, 0.080)], ASH, 0.030, 0.0046)
+    m.straps(dome, WINE, ASH)
+
+
+# ================================================================ Warrior 3: Deepstone (the Deepdelver)
+STONE, STONEE, BRASS, BRASSL = steel('#544d45'), steel('#a59a86'), steel('#a27d3d'), steel('#c49a52')
+HORN, HORNT, RUST, DBROWN, GREEN = paint('#8a5a34', 0, .6), paint('#c79a62', 0, .55), leather('#6d452b'), leather('#3a2a20'), paint('#2f5a50')
+
+
+def horn_guard(m, y, w, r, up=0.05):
+    for k in (1, -1):
+        P = curve([(0, y, 0), (k * w * 0.55, y - 0.012, 0), (k * w, y + up * 0.35, 0), (k * w * 1.06, y + up, 0)], 11)
+        t = np.linspace(0, 1, 11)
+        m.tube(P, [r * (1 - 0.92 * q ** 1.6) + 0.0006 for q in t], lambda i, j: HORNT if i > 6 else HORN, 8, side=Z)
+        m.tube(P[3:5], [r * 1.08, r * 1.02], BRASSL, 8, side=Z)
+
+
+@model
+def deepstone_longsword(m):
+    # broad and heavy towards the point, like a pick's blade
+    m.blade([(0.07, 0.026, 0.026), (0.25, 0.024, 0.024), (0.58, 0.033, 0.033), (0.70, 0.032, 0.032), (0.84, 0.0, 0.0)], 0.014, STONE, STONEE, BRASS, 0.27, 0.17, 0.70, rows=24)
+    for z in (1, -1):
+        for y in (0.13, 0.15):
+            m.plate([(-0.018, y), (0, y + 0.014), (0.018, y), (0, y + 0.007)], 0.003, BRASSL, 0.0008, xf=shift((0, 0, z * 0.0068)))
+    horn_guard(m, 0.064, 0.092, 0.0155)
+    m.turned([(0.019, 0.044), (0.027, 0.054), (0.027, 0.074), (0.020, 0.086)], BRASS, 8, 0.66)
+    m.grip(-0.062, 0.048, 0.0145, RUST, DBROWN, turns=6)
+    collar(m, -0.060, 0.0185, BRASSL)
+    m.turned([(0.012, -0.066), (0.024, -0.076), (0.027, -0.090), (0.018, -0.106), (0.006, -0.110)], [BRASS, STONE, STONE, BRASS], 8, 0.8)
+
+
+@model
+def deepstone_greatsword(m):
+    m.blade([(0.30, 0.036, 0.036), (0.42, 0.032, 0.032), (0.85, 0.046, 0.046), (1.05, 0.050, 0.050), (1.14, 0.040, 0.040), (1.25, 0.0, 0.0)], 0.017, STONE, STONEE, BRASS, 0.24, 0.13, 0.80, rows=26, smooth=False)
+    for z in (1, -1):
+        for y in (0.42, 0.60, 0.78, 0.96):   # brass bands riveted over the groove
+            w = np.interp(y, [0.42, 0.85, 1.05], [0.022, 0.032, 0.035])
+            m.plate([(-w, y - 0.004), (0, y + 0.012), (w, y - 0.004), (w, y + 0.010), (0, y + 0.028), (-w, y + 0.010)], 0.0036, BRASSL, 0.001, xf=shift((0, 0, z * 0.0078)))
+    horn_guard(m, 0.292, 0.150, 0.0210, 0.085)
+    m.turned([(0.020, 0.268), (0.032, 0.280), (0.032, 0.306), (0.022, 0.324)], BRASS, 8, 0.68)
+    m.gem((0, 0.293, 0.021), Z, 0.012, 0.014, 0.006, GREEN)
+    m.gem((0, 0.293, -0.021), -Z, 0.012, 0.014, 0.006, GREEN)
+    m.grip(-0.060, 0.272, 0.0152, RUST, DBROWN, turns=12)
+    collar(m, 0.110, 0.0190, BRASSL, 0.012)
+    collar(m, -0.060, 0.0190, BRASSL)
+    m.turned([(0.013, -0.066), (0.028, -0.078), (0.031, -0.094), (0.020, -0.114), (0.006, -0.118)], [BRASS, STONE, STONE, BRASS], 8, 0.8)
+
+
+@model
+def deepstone_shield(m):
+    dome = lambda x, y: 0.085 - 0.30 * (x * x + y * y)
+    m.shell(lambda a: 0.42, dome, lambda q, a: STONE if q > 0.80 else (RUST if int((a / TAU) * 16) % 2 else leather('#5f3b26')), DBROWN, BRASS, 0.017, rings=7, seg=48)
+    m.band([(0.335 * math.sin(a), 0.335 * math.cos(a)) for a in np.linspace(0, TAU, 45)], 0.0085, dome, BRASSL, 0.007)
+    for i in range(8):
+        a = TAU * i / 8
+        d = np.array([math.sin(a), math.cos(a)])
+        m.band([d * t for t in np.linspace(0.10, 0.33, 7)], [0.016 - 0.006 * t for t in np.linspace(0, 1, 7)], dome, BRASS, 0.008)
+        e = np.array([math.sin(a + TAU / 16), math.cos(a + TAU / 16)])
+        m.dot(*(e * 0.375), dome, 0.012, BRASSL)
+        m.dot(*(d * 0.375), dome, 0.012, BRASSL)
+        m.dot(*(e * 0.23), dome, 0.009, STONEE)
+    m.turned([(0.115, 0.0), (0.115, 0.012), (0.090, 0.018), (0.078, 0.045), (0.045, 0.062)], [BRASSL, STONE, STONE, STONE], 16, xf=lambda p: np.array([p[0], p[2], 0.074 + p[1]]))
+    m.turned([(0.034, 0), (0.034, 0.012), (0.026, 0.016)], BRASSL, 12, xf=lambda p: np.array([p[0], p[2], 0.132 + p[1]]))
+    m.spike((0, 0, 0.140), (0, 0.020, 0.225), 0.024, HORN, (0, -0.010, 0), 8, 7)
+    for i in range(4):
+        a = TAU * (i + 0.5) / 4
+        d = np.array([math.sin(a), math.cos(a)])
+        m.spike((d[0] * 0.085, d[1] * 0.085, 0.100), (d[0] * 0.130, d[1] * 0.130, 0.165), 0.013, HORNT, (d[0] * 0.012, d[1] * 0.012, 0), 7)
+    m.straps(dome, RUST, BRASS)
+
+
+# ================================================================ Warrior 4: Emberforged (the Vault Warden)
+NIGHT, NIGHTE, GOLD, GOLDL = steel('#33363d'), steel('#6f747d'), steel('#b98a34'), steel('#e0b04a')
+EMBER, FLAME, CRIM, DARK = light('#f2560f', 1.4), light('#ff9a20', 1.4), paint('#8e1c23'), leather('#1c1c21')
+
+
+def wing_guard(m, y, w, h, thick, mat=None, trim=None):
+    for k in (1, -1):
+        m.plate([(0, y - h * 0.32), (k * w * 0.55, y - h * 0.18), (k * w, y + h * 0.62), (k * w * 0.80, y + h * 0.42), (k * w * 0.78, y + h * 0.80), (k * w * 0.55, y + h * 0.42), (k * w * 0.42, y + h * 0.60), (k * w * 0.25, y + h * 0.30), (0, y + h * 0.34)], thick, mat or GOLD, 0.0028, trim or GOLDL)
+
+
+@model
+def emberforged_longsword(m):
+    m.blade([(0.07, 0.032, 0.032), (0.13, 0.026, 0.026), (0.60, 0.027, 0.027), (0.75, 0.023, 0.023), (0.88, 0.0, 0.0)], 0.014, NIGHT, GOLDL, EMBER, 0.22, 0.17, 0.74, rows=26, smooth=False)
+    wing_guard(m, 0.066, 0.112, 0.062, 0.020)
+    m.gem((0, 0.070, 0.010), Z, 0.014, 0.018, 0.008, CRIM)
+    m.gem((0, 0.070, -0.010), -Z, 0.014, 0.018, 0.008, CRIM)
+    m.grip(-0.062, 0.050, 0.0145, DARK, GOLD, turns=6)
+    collar(m, -0.060, 0.0185, GOLDL)
+    pommel(m, -0.087, 0.025, NIGHT, 0.75, 10)
+    m.ring((0, -0.087, 0), Y, 0.0255, 0.0035, GOLDL, 14, 5, xf=lambda p: np.array([p[0], p[1], p[2] * 0.75]))
+    m.spike((0, -0.106, 0), (0, -0.130, 0), 0.008, GOLDL)
+
+
+@model
+def emberforged_greatsword(m):
+    # a flame-bladed sword, black with gold edges and embers down the middle
+    ys = np.linspace(0.30, 1.30, 41)
+    def side(y, ph):
+        t = (y - 0.30) / 1.0
+        w = np.interp(t, [0, 0.08, 0.75, 0.90, 1.0], [0.040, 0.034, 0.036, 0.024, 0.0])
+        return w + 0.0085 * math.sin(t * TAU * 5.0 + ph) * ease(t / 0.15) * (1 - ease((t - 0.82) / 0.18))
+    m.blade([(y, side(y, 0), side(y, 0)) for y in ys], 0.016, NIGHT, GOLDL, EMBER, 0.22, 0.15, 0.80, rows=41, smooth=False)
+    for z in (1, -1):
+        for y in (0.44, 0.62, 0.80, 0.98):
+            m.plate([(-0.011, y), (0, y + 0.020), (0.011, y), (0, y - 0.020)], 0.003, GOLDL, 0.0008, xf=shift((0, 0, z * 0.0072)))
+    wing_guard(m, 0.298, 0.175, 0.095, 0.024)
+    m.gem((0, 0.306, 0.012), Z, 0.018, 0.025, 0.010, CRIM)
+    m.gem((0, 0.306, -0.012), -Z, 0.018, 0.025, 0.010, CRIM)
+    m.grip(-0.060, 0.270, 0.0150, DARK, GOLD, turns=11)
+    collar(m, 0.110, 0.0190, GOLDL, 0.012)
+    collar(m, -0.060, 0.0190, GOLDL)
+    pommel(m, -0.090, 0.029, NIGHT, 0.75, 10)
+    m.ring((0, -0.090, 0), Y, 0.0295, 0.004, GOLDL, 14, 5, xf=lambda p: np.array([p[0], p[1], p[2] * 0.75]))
+    m.spike((0, -0.112, 0), (0, -0.142, 0), 0.010, GOLDL)
+
+
+@model
+def emberforged_shield(m):
+    out = [(-0.29, 0.34), (-0.15, 0.36), (0, 0.45), (0.15, 0.36), (0.29, 0.34), (0.305, 0.08), (0.25, -0.18), (0.13, -0.38), (0, -0.52), (-0.13, -0.38), (-0.25, -0.18), (-0.305, 0.08)]
+    r = reach_of(out)
+    dome = lambda x, y: 0.080 - 0.42 * abs(x) ** 1.5 - 0.10 * y * y
+    m.shell(r, dome, lambda q, a: NIGHT if q > 0.70 or abs(math.sin(a)) * q * r(a) < 0.0 else CRIM, DARK, GOLDL, 0.015, rings=8, seg=48)
+    m.band([(math.sin(a) * r(a) * 0.72, math.cos(a) * r(a) * 0.72) for a in np.linspace(0, TAU, 49)], 0.0075, dome, GOLD, 0.008)
+    # the vault's keyhole, with the fire behind it
+    m.turned([(0.118, 0), (0.118, 0.014), (0.100, 0.022), (0.060, 0.024)], [GOLDL, NIGHT, NIGHT], 20, xf=lambda p: np.array([p[0], p[2] + 0.06, 0.066 + p[1]]))
+    m.plate(circle(0.034, 14), 0.006, FLAME, 0.001, xf=shift((0, 0.078, 0.090)))
+    m.plate([(-0.016, 0.066), (0.016, 0.066), (0.030, -0.012), (-0.030, -0.012)], 0.006, EMBER, 0.001, xf=shift((0, 0, 0.090)))
+    m.ring((0, 0.06, 0.089), Z, 0.080, 0.006, GOLDL, 24, 5)
+    for i in range(8):   # flames round the lock
+        a = TAU * i / 8 + TAU / 16
+        d = np.array([math.sin(a), math.cos(a)])
+        s = np.array([d[1], -d[0]])
+        L = 0.115 if i not in (3, 4) else 0.155
+        m.band([d * (0.122 + L * t) + s * 0.016 * math.sin(t * 5) + (0, 0.06) for t in np.linspace(0, 1, 9)], [0.017 * (1 - t) ** 0.8 for t in np.linspace(0, 1, 9)], dome, GOLD, 0.008, GOLDL)
+    for k in (1, -1):
+        for x, y in ((0.235, 0.285), (0.262, 0.08), (0.215, -0.16), (0.11, -0.345)):
+            m.dot(k * x, y, dome, 0.011, GOLDL)
+    m.dot(0, 0.385, dome, 0.012, GOLDL)
+    m.straps(dome, DARK, GOLD)
+
+
+# ================================================================ Stalker 1: Gravewind dagger, Gravelink leafblade
+MOSS, OLDB, OLDBL, WOOD = leather('#57683f'), steel('#9a7a47'), steel('#bd9a5e'), paint('#5a4632', 0, .85)
+
+
+@model
+def gravewind_dagger(m):
+    m.blade([(0.052, 0.016, 0.013), (0.10, 0.021, 0.014), (0.20, 0.023, 0.014), (0.29, 0.012, 0.010), (0.33, 0.0, 0.0)], 0.009, IRON, EDGE, None, 0.45, spine=True, rows=16, bend=lambda y: 0.03 * max(0, (y - 0.16) / 0.17) ** 2)
+    m.plate([(-0.040, 0.036), (0.030, 0.042), (0.034, 0.053), (0, 0.056), (-0.034, 0.053), (-0.050, 0.047)], 0.018, DIM, 0.003)
+    m.grip(-0.050, 0.042, 0.0135, MOSS, HIDE, turns=5)
+    m.turned([(0.012, -0.050), (0.018, -0.056), (0.019, -0.068), (0.010, -0.080)], [DIM, WOOD, WOOD], 10, 0.8)
+    for z in (1, -1):
+        m.turned([(0.005, 0), (0.005, 0.002), (0.002, 0.003)], EDGE, 6, xf=lambda p, z=z: np.array([p[0], p[2] - 0.066, z * (0.0145 + p[1])]))
+
+
+@model
+def gravelink_leafblade(m):
+    m.blade([(0.065, 0.027, 0.027), (0.18, 0.021, 0.021), (0.42, 0.036, 0.036), (0.54, 0.032, 0.032), (0.70, 0.0, 0.0)], 0.013, IRON, EDGE, OLDB, 0.30, 0.15, 0.86, rows=26)
+    m.plate([(-0.052, 0.046), (0.052, 0.046), (0.062, 0.060), (0.045, 0.072), (0.022, 0.066), (0, 0.078), (-0.022, 0.066), (-0.045, 0.072), (-0.062, 0.060)], 0.024, OLDB, 0.0035, OLDBL)
+    m.gem((0, 0.060, 0.012), Z, 0.008, 0.008, 0.004, IRON)
+    m.gem((0, 0.060, -0.012), -Z, 0.008, 0.008, 0.004, IRON)
+    m.grip(-0.058, 0.048, 0.0142, MOSS, BROWN, turns=6)
+    collar(m, -0.056, 0.0175, OLDBL)
+    pommel(m, -0.082, 0.024, OLDB, 0.85, 12)
+    m.ring((0, -0.082, 0), Y, 0.0242, 0.003, IRON, 14, 5, xf=lambda p: np.array([p[0], p[1], p[2] * 0.85]))
+
+
+# ================================================================ Stalker 2: Gaolbreaker dagger, Ironlash scimitar
+SHADE, SHADEE, VIO, VIOD, VIOG = steel('#2f2c38'), steel('#8d7fc0'), steel('#6e60a0'), leather('#453668'), light('#a98cff', 0.9)
+IDARK, IBRASS, IBRASSL, ORANGE, IVORY = steel('#4a4d55'), steel('#c39343'), steel('#e2b45c'), paint('#c45a20'), paint('#e0d2b0')
+
+
+@model
+def gaolbreaker_dagger(m):
+    m.blade([(0.050, 0.017, 0.012), (0.10, 0.018, 0.010), (0.22, 0.016, 0.009), (0.31, 0.010, 0.006), (0.37, 0.0, 0.0)], 0.009, SHADE, SHADEE, None, 0.36, spine=True, rows=18, bend=lambda y: -0.055 * (max(0, y - 0.05) / 0.32) ** 2 + 0.012 * math.sin((y - 0.05) / 0.32 * math.pi))
+    for y, L in ((0.105, 0.020), (0.135, 0.017)):   # barbs on the back
+        m.spike((0.012, y, 0), (0.012 + L, y - 0.014, 0), 0.0055, VIO, seg=5)
+    for k, t in ((1, (0.052, 0.040)), (-1, (0.046, 0.082))):
+        P = curve([(0, 0.045, 0), (k * 0.026, 0.046, 0), (k * t[0], t[1], 0)], 8)
+        m.tube(P, [0.0082 * (1 - 0.85 * q) + 0.0006 for q in np.linspace(0, 1, 8)], VIO, 7, side=Z, flat=0.9)
+    m.turned([(0.012, 0.034), (0.017, 0.040), (0.017, 0.050), (0.011, 0.058)], SHADE, 8, 0.7)
+    m.gem((0, 0.046, 0.011), Z, 0.007, 0.009, 0.004, VIOG, diamond=True)
+    m.gem((0, 0.046, -0.011), -Z, 0.007, 0.009, 0.004, VIOG, diamond=True)
+    m.grip(-0.050, 0.038, 0.0132, VIOD, SHADE, turns=6)
+    collar(m, -0.050, 0.0160, VIO, 0.008)
+    m.spike((0, -0.052, 0), (0, -0.090, 0), 0.012, SHADE, seg=6)
+
+
+@model
+def ironlash_scimitar(m):
+    b = lambda y: 0.105 * (max(0, y - 0.20) / 0.62) ** 1.9 - 0.012 * math.sin(min(max(y - 0.07, 0) / 0.4, 1) * math.pi)
+    m.blade([(0.07, 0.022, 0.016), (0.30, 0.024, 0.016), (0.55, 0.036, 0.018), (0.66, 0.034, 0.016), (0.80, 0.0, 0.0)], 0.011, IDARK, steel('#b6bac2'), None, 0.42, spine=True, rows=26, bend=b)
+    for z in (1, -1):   # brass inlay along the back
+        P = [(0.004 + b(y), y, z * 0.0052) for y in np.linspace(0.12, 0.58, 12)]
+        m.tube(P, [0.0036 * (1 - 0.9 * t ** 2) for t in np.linspace(0, 1, 12)], IBRASS, 5, flat=0.4, side=X)
+    P = curve([(-0.052, 0.052, 0), (-0.03, 0.060, 0), (0, 0.062, 0), (0.05, 0.060, 0), (0.078, 0.078, 0)], 12)
+    m.tube(P, [0.009] * 10 + [0.006, 0.002], IBRASS, 8, side=Z)
+    m.tube(curve([(-0.050, 0.053, 0), (-0.066, 0.02, 0), (-0.056, -0.045, 0), (-0.020, -0.072, 0)], 12), 0.0058, IBRASSL, 7, side=Z)   # knuckle bow
+    m.turned([(0.016, 0.046), (0.022, 0.054), (0.022, 0.068), (0.014, 0.080)], IBRASSL, 10, 0.62)
+    m.grip(-0.056, 0.048, 0.0142, leather('#54362a'), IDARK, turns=6)
+    m.turned([(0.016, -0.056), (0.022, -0.066), (0.021, -0.080), (0.008, -0.090)], [IBRASSL, IBRASS, IBRASS], 10, 0.85, xf=lambda p: p + np.array([0.004 * (-p[1] - 0.05) / 0.04, 0, 0]))
+    m.turned([(0.0035, 0.0), (0.0075, -0.008), (0.0095, -0.050), (0.0070, -0.078)], [IVORY, ORANGE, ORANGE], 8, xf=shift((0.004, -0.092, 0)))   # tassel
+
+
+# ================================================================ Stalker 3: Chitinhide dagger, Riftscale sabre
+BRONZE, BRONZEE, PATINA, OLIVE = steel('#8a6640'), steel('#c19a62'), paint('#55806a', 0.2, 0.8), leather('#4c382a')
+SEA, SEAL, FIN, FINL, PGOLD, SILVER = steel('#1f6e6c'), steel('#5fb0a2'), paint('#2c6496', 0, .7), paint('#5d9cc4', 0, .7), steel('#c9a65a'), steel('#8b9aa6')
+
+
+@model
+def chitinhide_dagger(m):
+    # a warden's broad bronze dagger, green in the grooves
+    m.blade([(0.050, 0.030, 0.030), (0.14, 0.025, 0.025), (0.26, 0.015, 0.015), (0.35, 0.0, 0.0)], 0.011, BRONZE, BRONZEE, PATINA, 0.26, 0.30, 0.80, rows=16)
+    m.plate([(-0.048, 0.026), (-0.030, 0.040), (0.030, 0.040), (0.048, 0.026), (0.052, 0.036), (0.034, 0.056), (0, 0.062), (-0.034, 0.056), (-0.052, 0.036)], 0.020, BRONZE, 0.003, BRONZEE)
+    m.grip(-0.050, 0.040, 0.0135, OLIVE, BRONZE, turns=5)
+    m.turned([(0.014, -0.048), (0.024, -0.054), (0.026, -0.062), (0.020, -0.072), (0.006, -0.077)], [BRONZEE, BRONZE, PATINA, BRONZE], 12, 0.85)
+    for z in (1, -1):
+        for x in (-0.026, 0.026):
+            m.gem((x, 0.046, z * 0.010), Z * z, 0.005, 0.005, 0.0035, PATINA, seg=7)
+
+
+@model
+def riftscale_sabre(m):
+    b = lambda y: 0.060 * (max(0, y - 0.15) / 0.68) ** 2
+    m.blade([(0.07, 0.023, 0.017), (0.30, 0.024, 0.017), (0.60, 0.022, 0.015), (0.74, 0.016, 0.010), (0.84, 0.0, 0.0)], 0.011, SEA, SILVER, None, 0.42, spine=True, rows=24, bend=b)
+    # a fish's fin along the back
+    n = 8
+    root = [(b(y) + 0.008, y) for y in np.linspace(0.12, 0.47, n)]
+    tips = [(x + 0.004 + 0.046 * math.sin(math.pi * (i + 1.3) / (n + 1.0)), y + 0.040) for i, (x, y) in enumerate(root)]
+    edge = []
+    for i in range(n):
+        edge.append(tips[i])
+        if i < n - 1:   # the skin sags between the spines
+            edge.append((lerp((tips[i][0] + tips[i + 1][0]) / 2, root[i + 1][0], 0.28), (tips[i][1] + tips[i + 1][1]) / 2 - 0.004))
+    m.plate([root[0]] + edge + [(root[-1][0], root[-1][1] + 0.03)] + root[:0:-1], 0.0045, FIN, 0.0012, FINL)
+    for (x, y), t in zip(root, tips):
+        m.tube([(x, y, 0), ((x + t[0]) / 2 + 0.002, (y + t[1]) / 2 - 0.003, 0), (t[0] + 0.003, t[1] + 0.004, 0)], [0.0042, 0.0034, 0.0010], PGOLD, 5)
+    for z in (1, -1):   # scales near the guard
+        for i in range(5):
+            for x in ((-0.008, 0.006) if i % 2 else (-0.0015,)):
+                y = 0.095 + 0.017 * i
+                m.gem((x + b(y), y, z * 0.0050), Z * z, 0.0075, 0.0105, 0.0022, SEAL if (i + (x > 0)) % 2 else SEA, seg=7)
+    m.plate([(0.0, 0.048), (0.040, 0.044), (0.078, 0.066), (0.050, 0.066), (0.030, 0.074), (0, 0.076), (-0.030, 0.074), (-0.056, 0.060), (-0.040, 0.046)], 0.022, SEA, 0.003, PGOLD)
+    P = curve([(-0.046, 0.056, 0), (-0.068, 0.015, 0), (-0.056, -0.046, 0), (-0.018, -0.072, 0)], 12)
+    m.tube(P, 0.0055, PGOLD, 7, side=Z)
+    for i in range(3):
+        a, c = P[2 + 2 * i], P[4 + 2 * i]
+        m.plate([(a[0], a[1]), ((a[0] + c[0]) / 2 - 0.024, (a[1] + c[1]) / 2 - 0.012), (c[0], c[1])], 0.004, FIN, 0.001)
+    m.grip(-0.056, 0.048, 0.0142, leather('#2a3438'), PGOLD, turns=6)
+    m.turned([(0.016, -0.056), (0.021, -0.066), (0.019, -0.080), (0.006, -0.090)], [PGOLD, SEA, SEA], 10, 0.85)
+    for k in (-1, 0, 1):
+        m.spike((k * 0.007, -0.080, 0), (k * 0.026, -0.112 + abs(k) * 0.008, 0), 0.0055, FIN, seg=5)
+
+
+# ================================================================ Stalker 4: Ashstalker dagger, Pyreborn crossblade
+BLOOD, BLOODD, AGOLD, AGOLDL = steel('#84222a'), steel('#4e1519'), steel('#c8922f'), steel('#eab84c')
+PBLACK, PGREY = steel('#37333a'), steel('#5a555d')
+
+
+@model
+def ashstalker_dagger(m):
+    # a fang: crimson, gold along the cutting edge, with gold thorns on its back
+    b = lambda y: -0.040 * (max(0, y - 0.05) / 0.33) ** 2 + 0.014 * math.sin((y - 0.05) / 0.33 * math.pi)
+    m.blade([(0.050, 0.018, 0.014), (0.12, 0.024, 0.013), (0.20, 0.022, 0.011), (0.30, 0.013, 0.007), (0.38, 0.0, 0.0)], 0.011, BLOOD, AGOLDL, EMBER, 0.30, 0.16, 0.66, spine=True, rows=20, bend=b)
+    for y, L in ((0.10, 0.026), (0.145, 0.022), (0.19, 0.018)):
+        m.spike((b(y) + 0.009, y, 0), (b(y) + 0.011 + L, y + 0.024, 0), 0.0065, AGOLDL, (0.003, -0.003, 0), 6)
+    for k in (1, -1):
+        m.spike((0, 0.050, 0), (k * 0.062, 0.080, 0), 0.0105, AGOLD, (k * 0.006, -0.012, 0), 8, 8)
+    m.turned([(0.012, 0.032), (0.019, 0.040), (0.019, 0.050), (0.012, 0.060)], BLOODD, 8, 0.75)
+    m.gem((0, 0.045, 0.013), Z, 0.008, 0.010, 0.005, FLAME, diamond=True)
+    m.gem((0, 0.045, -0.013), -Z, 0.008, 0.010, 0.005, FLAME, diamond=True)
+    m.grip(-0.050, 0.036, 0.0134, DARK, BLOOD, turns=6)
+    collar(m, -0.050, 0.0165, AGOLDL, 0.008)
+    for k in (1, -1):
+        m.spike((k * 0.004, -0.050, 0), (k * 0.016, -0.090, 0), 0.0085, AGOLD, (k * 0.007, 0, 0), 6)
+
+
+@model
+def pyreborn_crossblade(m):
+    m.blade([(0.07, 0.030, 0.030), (0.14, 0.024, 0.024), (0.52, 0.029, 0.029), (0.64, 0.027, 0.027), (0.78, 0.0, 0.0)], 0.013, PBLACK, AGOLDL, EMBER, 0.22, 0.20, 0.80, rows=24, smooth=False)
+    # the sun from the breastplate, for a guard
+    for z in (1, -1):
+        m.plate(star(10, 0.021, 0.036), 0.006, AGOLDL, 0.0015, xf=shift((0, 0.066, z * 0.012)))
+        m.gem((0, 0.066, z * 0.014), Z * z, 0.014, 0.014, 0.007, AGOLD, seg=12)
+    tube_guard(m, [(-0.100, 0.066), (-0.05, 0.066), (0, 0.066), (0.05, 0.066), (0.100, 0.066)], 0.0110, PBLACK)
+    for k in (1, -1):
+        m.turned([(0.012, -0.004), (0.0145, 0.0), (0.012, 0.004)], AGOLDL, 10, xf=lambda p, k=k: np.array([k * 0.062 + p[1], 0.066 + p[0], p[2]]))
+        for dy, L in ((0.018, 0.024), (0, 0.030), (-0.018, 0.024)):
+            m.spike((k * 0.094, 0.066 + dy * 0.3, 0), (k * (0.100 + L), 0.066 + dy * 1.5, 0), 0.0070, light('#ff9a30', 0.7), seg=6)
+    m.grip(-0.060, 0.056, 0.0145, DARK, AGOLD, turns=6)
+    collar(m, -0.058, 0.0185, AGOLDL)
+    pommel(m, -0.083, 0.023, PBLACK, 0.8, 10)
+    m.gem((0, -0.083, 0.017), Z, 0.011, 0.011, 0.005, EMBER)
+    m.gem((0, -0.083, -0.017), -Z, 0.011, 0.011, 0.005, EMBER)
+
+
+# ================================================================ Arcanist staves
+PALE, INDIGO, LILAC, TIMBER, TIMBERL, ROPE, RUNES = light('#62b8f0', 1.1), paint('#454a70'), paint('#9a9cc6'), paint('#6b4e38', 0, .85), paint('#8a6a4c', 0, .85), paint('#9a7a4e', 0, .9), paint('#8b919a', 0, .8)
+
+
+def shaft(m, y0, y1, r, mat, wob=0.0, mat2=None, n=33, seg=8):
+    """A staff's pole, a little crooked, but straight and thinner where the wound grip covers it."""
+    P, R = [], []
+    for y in np.linspace(y0, y1, n):
+        away = ease((abs(y) - 0.10) / 0.12)
+        P.append((wob * away * math.sin(y * 6), y, wob * away * math.cos(y * 5)))
+        R.append(r * (0.86 + 0.14 * away) * (1 - 0.10 * abs(y)) * (1 + (0.06 * away * math.sin(y * 27) if wob else 0)))
+    m.tube(P, R, (lambda i, j: mat2 if j % 4 == 0 else mat) if mat2 else mat, seg)
+    return np.array(P)
+
+
+@model
+def cairnlight_staff(m):
+    P = shaft(m, -0.72, 0.72, 0.0165, TIMBER, 0.006, TIMBERL)
+    e = P[-1]
+    # a crook that carries a grave light
+    C = curve([e - (0, 0.02, 0), e + (0.030, 0.10, 0), e + (0.020, 0.235, 0), e + (-0.075, 0.300, 0), e + (-0.155, 0.225, 0), e + (-0.140, 0.140, 0)], 24)
+    m.tube(C, [0.0165 * (1 - 0.72 * t ** 1.5) for t in np.linspace(0, 1, 24)], lambda i, j: TIMBERL if j % 4 == 0 else TIMBER, 8, side=Z)
+    c = e + (-0.062, 0.170, 0)
+    m.turned([(0.004, -0.056), (0.030, -0.026), (0.039, 0.004), (0.028, 0.034), (0.004, 0.058)], PALE, 6, xf=shift(c))
+    for a in (0, TAU / 3, 2 * TAU / 3):
+        q = lambda p, a=a: turn_y(a)(p) + c
+        m.tube(curve([(0.006, -0.075, 0), (0.044, -0.030, 0), (0.049, 0.020, 0), (0.030, 0.052, 0)], 9), [0.0065, 0.006, 0.0055, 0.005, 0.0045, 0.004, 0.0035, 0.0028, 0.001], TIMBER, 6, xf=q)
+    m.tube(curve([e + (0.026, 0.085, 0), e + (-0.02, 0.078, 0), c + (0, -0.070, 0)], 7), 0.009, TIMBER, 7)
+    for y in (0.60, 0.635, 0.67):
+        m.turned([(0.0185, -0.011), (0.0215, 0), (0.0185, 0.011)], LILAC if y != 0.635 else INDIGO, 9, xf=shift((P[-2][0], y, P[-2][2])))
+    for k, (x, y, L) in enumerate(((0.030, 0.60, 0.10), (-0.026, 0.60, 0.14), (0.004, 0.60, 0.17))):   # rune stones on cords
+        z = 0.018 if k == 2 else 0.0
+        m.tube([(x * 0.7, y, z), (x, y - L * 0.5, z + 0.004), (x, y - L, z + 0.004)], 0.0020, ROPE, 5)
+        m.plate([(q[0] * 0.8, q[1]) for q in circle(0.019, 9)], 0.010, RUNES, 0.003, xf=shift((x, y - L - 0.015, z + 0.004)))
+        for s in (1, -1):
+            m.plate([(-0.0015, -0.010), (0.0015, -0.010), (0.0015, 0.000), (0.007, 0.008), (0.005, 0.010), (0, 0.004), (-0.005, 0.010), (-0.007, 0.008), (-0.0015, 0.000)], 0.002, PALE, 0.0004, xf=shift((x, y - L - 0.015, z + 0.004 + s * 0.0055)))
+    m.grip(-0.090, 0.090, 0.0168, INDIGO, LILAC, turns=8, flat=1.0, swell=0.04)
+    m.turned([(0.017, -0.70), (0.020, -0.71), (0.019, -0.75), (0.006, -0.775)], RUNES, 8, xf=shift((P[0][0], 0, P[0][2])))
+
+
+PIRON, PIRONL, PRED, PPAPER, PVIO, WAX = steel('#4d5058'), steel('#7d818a'), paint('#7a2430'), paint('#d8caa6'), light('#9462f0', 1.2), paint('#e4d8ba', 0, .7)
+
+
+@model
+def penitent_staff(m):
+    m.tube([(0, -0.74, 0), (0, 0.76, 0)], 0.0125, PIRON, 8)
+    for y in (-0.60, -0.36, 0.30, 0.52):
+        m.turned([(0.0135, -0.014), (0.0195, -0.006), (0.0195, 0.006), (0.0135, 0.014)], PIRONL, 8, xf=shift((0, y, 0)))
+    m.grip(-0.11, 0.11, 0.0150, PRED, PIRON, turns=10, flat=1.0, swell=0.03)
+    # a thorned halo with a soul light in a cage
+    c = np.array([0, 0.915, 0])
+    m.ring(c, Z, 0.150, 0.0095, PIRONL, 32, 7)
+    m.ring(c, Z, 0.128, 0.0045, PRED, 28, 5)
+    for i in range(9):
+        a = math.radians(-120 + 30 * i)
+        d = np.array([math.sin(a), math.cos(a), 0])
+        m.spike(c + d * 0.150, c + d * (0.215 if i % 2 == 0 else 0.190), 0.0095, PIRON, seg=6)
+    m.turned([(0.0135, 0.70), (0.026, 0.725), (0.026, 0.745), (0.016, 0.775)], PIRONL, 8)
+    m.turned([(0.004, 0.850), (0.030, 0.880), (0.038, 0.915), (0.028, 0.950), (0.004, 0.980)], PVIO, 8)
+    for i in range(6):
+        m.tube(curve([(0.010, 0.795, 0), (0.046, 0.860, 0), (0.052, 0.915, 0), (0.040, 0.970, 0), (0.006, 1.015, 0)], 11), 0.0040, PIRON, 5, xf=turn_y(TAU * i / 6))
+    m.ring((0, 0.915, 0), Y, 0.052, 0.0045, PIRONL, 18, 5)
+    m.turned([(0.012, 0.770), (0.020, 0.790), (0.012, 0.806)], PIRONL, 8)
+    m.tube([(0, 1.005, 0), (0, 1.068, 0)], 0.0055, PIRON, 6)
+    for k in (1, -1):   # candles and prayer strips
+        x = k * 0.082
+        m.turned([(0.006, 0.735), (0.022, 0.742), (0.022, 0.750), (0.013, 0.752)], PIRONL, 8, xf=shift((x, 0, 0)))
+        m.tube(curve([(0, 0.715, 0), (k * 0.05, 0.712, 0), (x, 0.738, 0)], 7), 0.0055, PIRON, 6)
+        m.turned([(0.0115, 0.750), (0.0120, 0.775 + 0.012 * k), (0.0095, 0.782 + 0.012 * k)], WAX, 8, xf=shift((x, 0, 0)))
+        m.turned([(0.002, 0.783 + 0.012 * k), (0.0055, 0.793 + 0.012 * k), (0.001, 0.812 + 0.012 * k)], light('#ffc56a', 1.4), 6, xf=shift((x, 0, 0)))
+    for x, y, L, z in ((0.014, 0.51, 0.17, 0.012), (-0.016, 0.51, 0.13, 0.010), (0.0, 0.51, 0.21, -0.018)):
+        P = [(x * (1 + t), y - L * t, z + 0.010 * math.sin(t * 5)) for t in np.linspace(0, 1, 7)]
+        m.tube(P, 0.0125, PPAPER, square=True, flat=0.10, side=X)
+        m.plate(circle(0.0075, 8), 0.006, PRED, 0.0015, xf=shift((x * 1.12, y - L * 0.12, z + 0.0055)))
+    m.spike((0, -0.735, 0), (0, -0.80, 0), 0.0125, PIRONL)
+
+
+TEAL, TEALL, TEALD, GLOWT, BARK, BARKL, GILL = paint('#1f6468', 0, .8), paint('#3f8f86', 0, .8), paint('#123a44', 0, .85), light('#30d8c0', 1.0), paint('#4f3a2a', 0, .88), paint('#6d523a', 0, .88), paint('#b9d6c0', 0, .8)
+
+
+@model
+def deepglow_staff(m):
+    P = shaft(m, -0.72, 0.74, 0.0180, BARK, 0.007, BARKL)
+    e = P[-1]
+    def cap(c, r, h, tilt=0.0, spots=7, seed=0):
+        """A glowing mushroom."""
+        ca, sa = math.cos(tilt), math.sin(tilt)
+        X_ = lambda p: np.array([p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca, p[2]]) + c
+        m.turned([(r * 0.18, -h * 0.12), (r * 0.80, -h * 0.20), (r, -h * 0.06), (r * 0.97, h * 0.10), (r * 0.80, h * 0.50), (r * 0.50, h * 0.84), (r * 0.18, h)], [GILL, GLOWT, TEALL, TEAL, TEAL, TEAL], 18 if r > 0.06 else 10, xf=X_)
+        for i in range(spots):
+            a, q = i * 2.4 + seed, 0.35 + 0.55 * ((i * 0.618 + 0.4) % 1)
+            y = np.interp(q, [0.18, 0.50, 0.80, 0.97], [1, 0.84, 0.50, 0.10]) * h
+            n = unit((math.cos(a) * 1.5 * q * q, 1.15 - q, math.sin(a) * 1.5 * q * q))
+            s = r * (0.13 if i % 2 else 0.09)
+            m.gem(np.array([math.cos(a) * r * q, y, math.sin(a) * r * q]) + n * r * 0.02, n, s, s, s * 0.45, GLOWT, up=(0.3, 0.2, 0.9), seg=7, xf=X_)
+    top = e + (0, 0.20, 0)
+    m.tube(curve([e - (0, 0.03, 0), e + (0.012, 0.08, 0), top], 8), [0.019, 0.018, 0.017, 0.017, 0.018, 0.020, 0.022, 0.024], paint('#a9b79a', 0, .85), 9)
+    cap(top, 0.130, 0.120, 0.08, 14, 0.5)
+    m.turned([(0.030, 0.10), (0.044, 0.085), (0.026, 0.115)], GILL, 12, xf=shift(e))
+    for (x, y, z, r, h, t, s) in ((-0.075, 0.075, 0.015, 0.050, 0.045, 0.45, 1), (0.066, 0.020, -0.012, 0.040, 0.038, -0.45, 3)):
+        m.tube(curve([e + (0, y - 0.09, 0), e + (x * 0.7, y - 0.06, z), e + (x, y, z)], 7), 0.0085, paint('#a9b79a', 0, .85), 7)
+        cap(e + (x, y, z), r, h, t, 5, s)
+    for i, (y, a, L) in enumerate(((0.58, 0.4, 0.060), (0.55, 2.6, 0.048), (0.61, 4.4, 0.052), (-0.62, 1.2, 0.045), (-0.60, 3.8, 0.040))):   # crystals growing out of the wood
+        d = np.array([math.cos(a), 0.9, math.sin(a)])
+        q = P[np.argmin(abs(P[:, 1] - y))]
+        m.tube([q, q + unit(d) * L * 0.65, q + unit(d) * L], [0.0085, 0.0090, 0.0008], GLOWT if i % 2 == 0 else TEALL, 5)
+    R = [(0.0215 * math.cos(a), lerp(0.16, 0.50, a / (3 * TAU)), 0.0215 * math.sin(a)) for a in np.linspace(0, 3 * TAU, 40)]   # a root wound round the shaft
+    m.tube(np.array(R) + np.array([[np.interp(p[1], P[:, 1], P[:, 0]), 0, np.interp(p[1], P[:, 1], P[:, 2])] for p in R]), 0.0060, TEALD, 6)
+    m.grip(-0.095, 0.095, 0.0175, TEALD, TEALL, turns=8, flat=1.0, swell=0.03)
+    m.turned([(0.018, -0.69), (0.021, -0.71), (0.018, -0.75), (0.005, -0.775)], BARKL, 8, xf=shift((P[0][0], 0, P[0][2])))
+
+
+CHAR, CHARL, CGOLD, CGOLDL = paint('#2c272b', 0, .85), paint('#453d42', 0, .85), steel('#c8902f'), steel('#eab650')
+
+
+@model
+def cinderweave_staff(m):
+    P = shaft(m, -0.72, 0.74, 0.0160, CHAR, 0.004, CHARL)
+    for i, t in enumerate(np.linspace(0.06, 0.94, 9)):      # fire in the cracks of the charred wood
+        if 0.42 < t < 0.60:
+            continue
+        a = i * 2.2
+        q = [P[int(t * 32)] + (math.cos(a + 5 * s) * 0.0155, 0.055 * s, math.sin(a + 5 * s) * 0.0155) for s in np.linspace(-0.5, 0.5, 6)]
+        m.tube(q, [0.0008, 0.0030, 0.0038, 0.0034, 0.0026, 0.0008], EMBER, 5)
+    m.turned([(0.017, 0.66), (0.024, 0.675), (0.020, 0.690), (0.020, 0.715), (0.036, 0.742), (0.040, 0.760), (0.022, 0.772)], [CGOLD, CGOLD, CGOLDL, CGOLD, CGOLDL, CGOLD], 12)
+    # a crown of gold flames round a burning heart
+    c = np.array([0, 0.885, 0])
+    m.turned([(0.004, -0.085), (0.036, -0.045), (0.050, 0.000), (0.036, 0.048), (0.016, 0.090), (0.002, 0.125)], [EMBER, EMBER, FLAME, FLAME, FLAME], 7, xf=shift(c))
+    for i in range(6):
+        big = i % 2 == 0
+        h = 0.265 if big else 0.185
+        C = curve([(0.030, 0.750, 0), (0.078, 0.800, 0), (0.092, 0.750 + h * 0.55, 0), (0.060 if big else 0.080, 0.750 + h * 0.80, 0), (0.078 if big else 0.108, 0.750 + h, 0)], 13)
+        w = [0.0145 * (1 - t) ** 0.7 + 0.0008 for t in np.linspace(0, 1, 13)]
+        m.tube(C, w, CGOLDL if big else CGOLD, 7, flat=0.55, side=None, xf=turn_y(TAU * i / 6))
+    m.ring((0, 0.805, 0), Y, 0.079, 0.0060, CGOLD, 24, 6)
+    for i in range(6):
+        m.gem(turn_y(TAU * (i + 0.5) / 6)((0.083, 0.805, 0)), turn_y(TAU * (i + 0.5) / 6)(X), 0.0085, 0.0085, 0.006, EMBER, diamond=True)
+    m.grip(-0.095, 0.095, 0.0165, paint('#6e2018', 0, .85), CGOLD, turns=7, flat=1.0, swell=0.03)
+    for y in (-0.105, 0.105):
+        collar(m, y, 0.0215, CGOLDL, 0.012, 1.0)
+    m.turned([(0.017, -0.66), (0.024, -0.675), (0.022, -0.72), (0.004, -0.79)], [CGOLDL, CGOLD, CGOLD], 8)
+
+
+# ================================================================ Cleric maces
+def haft(m, y0, y1, r, mat, cap_mat):
+    m.tube([(0, y0, 0), (0, y1, 0)], r, mat, 9)
+    collar(m, 0.075, r * 1.45, cap_mat, 0.012, 1.0)
+
+
+@model
+def cairnlight_mace(m):
+    CAIRN, CAIRNL, BRZ = paint('#767b86', 0, .85), paint('#9aa0ab', 0, .85), steel('#a8925c')
+    haft(m, -0.10, 0.44, 0.0135, TIMBER, BRZ)
+    # a carved stone from the barrow, bound to the haft
+    A = lambda r, y, s=0.0: [(r * (1 + 0.05 * math.sin(3 * a + y * 40)) * math.cos(a + s), y, r * (1 + 0.05 * math.sin(3 * a + y * 40)) * math.sin(a + s)) for a in np.linspace(0, TAU, 9, endpoint=False)]
+    m.loft([A(0.034, 0.445), A(0.058, 0.468), A(0.064, 0.515), A(0.060, 0.560), A(0.036, 0.590)], CAIRN)
+    for y, r in ((0.466, 0.061), (0.566, 0.060)):
+        m.ring((0, y, 0), Y, r, 0.0065, BRZ, 20, 6)
+    for i in range(4):
+        q = turn_y(TAU * i / 4)
+        m.tube([(0.061, 0.462, 0), (0.0685, 0.515, 0), (0.060, 0.572, 0)], 0.0062, BRZ, 5, xf=q)
+        t = turn_y(TAU * (i + 0.5) / 4)
+        rune = [(-0.003, -0.026), (0.003, -0.026), (0.003, -0.002), (0.018, 0.016), (0.013, 0.021), (0, 0.007), (-0.013, 0.021), (-0.018, 0.016), (-0.003, -0.002)]
+        m.plate(rune, 0.006, PALE, 0.001, xf=lambda p, t=t: t((p[0], p[1] + 0.515, 0.0635 + p[2])))
+    m.turned([(0.030, 0.585), (0.024, 0.602), (0.010, 0.610)], BRZ, 9)
+    m.turned([(0.015, 0.405), (0.024, 0.418), (0.024, 0.436), (0.036, 0.448)], BRZ, 9)
+    m.grip(-0.080, 0.068, 0.0142, INDIGO, LILAC, turns=8, flat=1.0, swell=0.06)
+    m.turned([(0.015, -0.080), (0.022, -0.090), (0.022, -0.104), (0.010, -0.116)], BRZ, 9)
+
+
+@model
+def oathbound_mace(m):
+    SILV, SILVE, OGOLD, OGOLDL, OBLUE = steel('#98a1ad'), steel('#cdd4dc'), steel('#c8963a'), steel('#e8bd58'), paint('#24508f')
+    haft(m, -0.10, 0.44, 0.0125, SILV, OGOLDL)
+    fl = [(0.010, 0.425), (0.034, 0.440), (0.066, 0.490), (0.072, 0.512), (0.060, 0.532), (0.040, 0.566), (0.010, 0.585)]
+    for i in range(7):   # seven flanges
+        q = turn_y(TAU * i / 7)
+        m.plate(fl, 0.0095, SILV, 0.0032, SILVE, xf=q)
+    m.turned([(0.020, 0.420), (0.028, 0.430), (0.026, 0.505), (0.028, 0.580), (0.018, 0.592)], OBLUE, 14)
+    for y in (0.426, 0.585):
+        m.ring((0, y, 0), Y, 0.028, 0.0055, OGOLDL, 18, 6)
+    # the crescent and orb of the breastplate on top
+    c = np.array([0, 0.655, 0])
+    m.turned([(0.016, 0.590), (0.011, 0.604), (0.012, 0.612)], OGOLD, 10)
+    n = 17
+    T = np.linspace(-0.40 * TAU, 0.40 * TAU, n)
+    m.tube([c + (0.044 * math.sin(t), -0.044 * math.cos(t), 0) for t in T], [0.0125 * math.cos(t / 0.40 / TAU * math.pi / 2) ** 0.8 + 0.0008 for t in T], OGOLDL, 8, side=Z, flat=1.1)
+    m.turned([(0.002, -0.018), (0.013, -0.012), (0.018, 0), (0.013, 0.012), (0.002, 0.018)], OGOLDL, 10, xf=shift(c + (0, 0.004, 0)))
+    m.grip(-0.080, 0.068, 0.0140, OBLUE, OGOLD, turns=8, flat=1.0, swell=0.06)
+    m.turned([(0.014, -0.080), (0.022, -0.088), (0.024, -0.102), (0.014, -0.116), (0.005, -0.122)], [OGOLDL, SILV, SILV, OGOLDL], 10)
+
+
+@model
+def skullshaman_mace(m):
+    BONE, BONED, SHORN, STEALC, SRED, FUR, SOCK = paint('#d9cba4', 0, .75), paint('#a8946c', 0, .8), paint('#5b3c28', 0, .6), light('#3fb0a8', 0.6), paint('#8a2822'), paint('#2b1f18'), paint('#17120f')
+    P = [(0.004 * math.sin(t * 5) * ease((t - 0.35) * 4), lerp(-0.10, 0.45, t), 0) for t in np.linspace(0, 1, 14)]
+    m.tube(P, [0.0130, 0.0130, 0.0130, 0.0130, 0.013, 0.013, 0.013, 0.013, 0.013, 0.0132, 0.0138, 0.0145, 0.016, 0.019], BONED, 9)
+    # a horned beast's skull looks out over the striking side
+    top = np.array([0, 0.505, 0])
+    def head(p):   # a skull shaped from a ball: heavy brow, muzzle towards -X
+        x, y, z = p
+        f = max(0.0, -x)
+        return top + np.array([x * 0.060 - 0.050 * f ** 1.5, y * 0.055 - 0.022 * f * f + 0.010 * (1 - f), z * 0.048 * (1 - 0.42 * f ** 1.5)])
+    A = np.linspace(0, TAU, 16, endpoint=False)
+    m.loft([[head((math.sin(e) * math.cos(a), -math.cos(e), math.sin(e) * math.sin(a))) for a in A] for e in np.linspace(0.12, math.pi - 0.12, 11)], BONE)
+    for k in (1, -1):
+        m.gem(head((-0.52, 0.30, k * 0.80)) + (0, 0, k * 0.001), (-0.55, 0.15, k), 0.0155, 0.0150, 0.0045, SOCK, seg=10)
+        m.gem(head((-0.52, 0.30, k * 0.80)) + (-0.002, 0, k * 0.004), (-0.55, 0.15, k), 0.0062, 0.0062, 0.0035, STEALC, seg=7)
+        m.gem(head((-0.985, -0.02, k * 0.17)), (-1, 0.2, k * 0.6), 0.0055, 0.0075, 0.002, SOCK, seg=6)
+        m.tube(curve([top + (0.010, 0.035, k * 0.030), top + (0.022, 0.066, k * 0.072), top + (0.004, 0.115, k * 0.092), top + (-0.030, 0.150, k * 0.078)], 12), [0.0150 * (1 - t) ** 0.75 + 0.0008 for t in np.linspace(0, 1, 12)], lambda i, j: BONE if i > 8 else SHORN, 8)
+        m.tube([head((-0.35, 0.62, k * 0.62)), head((-0.72, 0.52, k * 0.50))], [0.009, 0.006], BONE, 7)   # brow
+        for i, f in enumerate((0.95, 0.78, 0.60, 0.42)):
+            b = head((-f, -0.42, k * 0.36))
+            m.spike(b + (0, 0.006, 0), b + (-0.003, -0.026 if i == 0 else -0.017, 0), 0.0058, BONE, seg=5, n=4)
+    for i in range(3):   # spikes down the back of the skull
+        b = head((0.55 + 0.35 * (i > 0), 0.70 - 0.62 * i, 0))
+        m.spike(b, b + (0.034, 0.012 - 0.010 * i, 0), 0.0095, STEALC if i == 1 else BONED, seg=6)
+    m.turned([(0.020, 0.425), (0.034, 0.438), (0.032, 0.452), (0.022, 0.462)], FUR, 12)
+    for i in range(12):
+        q = turn_y(TAU * i / 12)
+        m.spike((0.024, 0.446, 0), (0.047, 0.405 - 0.010 * (i % 2), 0), 0.009, FUR, (0.006, 0.004, 0), 5, 4, xf=q)
+    for i, (x, z, L) in enumerate(((0.020, 0.010, 0.13), (-0.014, 0.018, 0.10), (0.006, -0.022, 0.12))):   # red cloth and beads
+        m.tube([(x * (1 + t), 0.425 - L * t, z * (1 + t) + 0.006 * math.sin(6 * t)) for t in np.linspace(0, 1, 6)], [0.011, 0.012, 0.012, 0.011, 0.009, 0.004], SRED, square=True, flat=0.12, side=unit((z, 0, -x)))
+    for y in (0.16, 0.18, 0.20):
+        m.turned([(0.0140, -0.008), (0.0185, 0), (0.0140, 0.008)], (SRED, BONE, SRED)[round((y - 0.16) / 0.02)], 9, xf=shift((0.002, y, 0)))
+    m.grip(-0.080, 0.078, 0.0142, SHORN, FUR, turns=8, flat=1.0, swell=0.06)
+    m.turned([(0.015, -0.080), (0.023, -0.092), (0.021, -0.108), (0.008, -0.118)], BONE, 9)
+
+
+@model
+def templar_mace(m):
+    TGOLD, TGOLDL, TDARK, TRED, RUBY = steel('#c08c30'), steel('#efc868'), steel('#8a6422'), paint('#a81e24'), light('#d8202c', 0.45)
+    haft(m, -0.10, 0.44, 0.0130, TDARK, TGOLDL)
+    fl = [(0.012, 0.415), (0.040, 0.428), (0.050, 0.462), (0.082, 0.500), (0.060, 0.520), (0.058, 0.556), (0.038, 0.578), (0.012, 0.590)]
+    for i in range(6):
+        m.plate(fl, 0.0110, TGOLD, 0.0034, TGOLDL, xf=turn_y(TAU * i / 6))
+    m.turned([(0.020, 0.410), (0.032, 0.424), (0.028, 0.440), (0.030, 0.500), (0.028, 0.565), (0.032, 0.580), (0.024, 0.594)], [TGOLDL, TGOLD, TRED, TRED, TGOLD, TGOLDL], 12)
+    for i in range(6):
+        n = turn_y(TAU * (i + 0.5) / 6)
+        m.gem(n((0.030, 0.500, 0)), n(X), 0.0085, 0.0150, 0.007, RUBY, diamond=True)
+    # a crown with a ruby in it
+    m.turned([(0.026, 0.590), (0.034, 0.600), (0.034, 0.614), (0.028, 0.618)], [TGOLDL, TGOLD, TGOLDL], 12)
+    for i in range(6):
+        m.spike((0.031, 0.610, 0), (0.040, 0.655 if i % 2 else 0.642, 0), 0.0078, TGOLDL, (-0.001, 0, 0), 6, 4, xf=turn_y(TAU * i / 6))
+    m.turned([(0.012, 0.610), (0.023, 0.622), (0.022, 0.636), (0.008, 0.656)], RUBY, 8)
+    for y in (0.20, 0.30):
+        m.turned([(0.0135, -0.012), (0.0195, -0.004), (0.0195, 0.004), (0.0135, 0.012)], TGOLDL, 10, xf=shift((0, y, 0)))
+    m.grip(-0.080, 0.068, 0.0142, TRED, TGOLDL, turns=7, flat=1.0, swell=0.06)
+    m.turned([(0.015, -0.080), (0.025, -0.090), (0.026, -0.102), (0.014, -0.116)], [TGOLDL, TGOLD, TGOLD], 10)
+    m.gem((0, -0.114, 0), -Y, 0.011, 0.011, 0.008, RUBY, up=Z)
+
+
+for name, fn in MADE.items():
+    if ONLY and name not in ONLY:
+        continue
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    m = Model()
+    fn(m)
+    if name.endswith('_shield'):
+        m.forward(0.03)   # clear of the shoulder plates
+    m.write(os.path.join(OUT, name + '.glb'), 1.0)

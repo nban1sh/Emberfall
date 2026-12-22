@@ -110,6 +110,8 @@ func refresh() -> void:
 	hud.refresh_potion()
 	if it.main.enchant_ui != null:
 		it.main.enchant_ui.refresh()
+	if it.main.temper_ui != null:
+		it.main.temper_ui.refresh()
 
 
 func toggle_bags() -> void:
@@ -297,6 +299,11 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(T_GREEN, str(line)))
 	if d.has("relic"):
 		L.append(_c(it.rarity_color(id), _fold(str(d["relic"]["desc"]))))
+	for c in d.get("tempers", []):
+		L.append(_c(Color(str(c["color"])), "Tempered: " + str(c["name"])))
+		L.append(_c(T_GREEN, _fold(str(c["desc"]))))
+		if c.has("flaw"):
+			L.append(_c(T_RED, _fold(str(c["flaw"]))))
 	if d.has("set"):
 		L.append(_c(T_GOLD, "%s set (%d worn)" % [str(d["set"]), it.set_worn(str(d["set"]))]))
 	var en: Dictionary = it.main.enchants.on_item(id)
@@ -304,7 +311,7 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(Color(str(en["color"])), "Enchanted: " + str(en["name"])))
 		L.append(_c(T_GREEN, _fold(str(en["desc"]))))
 	if d.has("desc"):
-		L.append(_c(T_GREEN, str(d["desc"])))
+		L.append(_c(T_GREEN, _fold(str(d["desc"]))))
 	if d.has("flavor"):
 		L.append(_c(T_GOLD, "\"" + str(d["flavor"]) + "\""))
 	var lvl := int(d.get("level", 1))
@@ -555,6 +562,11 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		b.draw_circle(gem, 6.0, Color.BLACK)
 		b.draw_circle(gem, 4.5, Color(str(en["color"])))
 		b.draw_circle(gem - Vector2(1.5, 1.5), 1.4, Color.WHITE)
+	var ts: Array = it.item(id).get("tempers", [])
+	for i in ts.size():   # a small ember along the bottom for each heat
+		var at := Vector2(10.0 + i * 9.0, r.size.y - 10.0)
+		b.draw_circle(at, 4.5, Color.BLACK)
+		b.draw_circle(at, 3.2, Color(str(ts[i]["color"])))
 	if n > 1:
 		var f := ThemeDB.fallback_font
 		b.draw_string_outline(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, 3, Color.BLACK)

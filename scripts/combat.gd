@@ -737,6 +737,8 @@ func heal(t, amt: float, src = null) -> void:
 		return
 	if src == main.P:
 		amt *= 1.0 + main.talents.mod("healing")
+	if t == main.P:
+		amt *= 1.0 + main.talents.mod("healed")
 	var a := roundi(amt)
 	if src != null and src == main.P:
 		main.talents.casters.overheal(t, t.hp + a - t.max_hp)
