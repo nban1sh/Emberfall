@@ -189,6 +189,9 @@ func _run() -> void:
 	for b in main.talents.tree()["boss_powers"]:
 		plain += b["options"].filter(func(o): return main.hud.painting(str(o["icon"].back())) == null)
 	_ok(plain.size() == 0, "every boss power has a painted icon")
+	var defs: Dictionary = main.items.defs
+	plain = defs.keys().filter(func(id): return defs[id].has("slot") and main.hud.painting(str(defs[id]["icon"][0]), "gear") == null)
+	_ok(plain.is_empty(), "all worn gear has a painted icon, missing " + str(plain))
 	await _frames(4)
 	await _shot("spellbook")
 	main.hud.close_panels()
@@ -197,7 +200,7 @@ func _run() -> void:
 	main.hud.close_panels()
 	if shots != "":
 		var it = main.items
-		var bag := ["healing_draught", "chain_coif", "cairnlight_amulet", "warden_blade", "oaken_kite", "cairnlight_cloak", "barrowbone_staff", "gravewind_band", "yew_longbow", "notched_hatchet", "brannocs_keys", "wolf_fang", "footman_greaves"]
+		var bag := ["healing_draught", "chain_coif", "cairnlight_amulet", "warden_blade", "oaken_kite", "cairnlight_cloak", "barrowbone_staff", "gravewind_band", "yew_longbow", "notched_hatchet", "ash_spear", "smiths_hammer", "acolyte_mace", "rusty_dirks", "brannocs_keys", "wolf_fang", "footman_greaves"]
 		for id in bag:
 			it.add(id, 1)
 		main.inv_ui.toggle_bags()
