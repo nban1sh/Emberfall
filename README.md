@@ -75,6 +75,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
+  the further its dark draws back, and lighting them all is worth experience.
+- What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
+  section. Its models come from `art-src/crypt-decor/build_decor.py`. Each section's ground is set in `FLOORS` in
+  `scripts/crypt_builder.gd`.
 - Two quests: The Restless Dead (Brother Aldous) and The Hollow King (Captain Vane).
 - If you die down there, you come back to life by the barrow door.
 - Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.

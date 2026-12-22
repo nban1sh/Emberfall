@@ -26,6 +26,9 @@ var void_mat: StandardMaterial3D
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
 const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
+const CryptDecor = preload("res://scripts/crypt_decor.gd")
+const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
+const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
 var levels := {}           # n -> Node3D, the levels built so far
 var lv := 0                # level being built
@@ -33,6 +36,8 @@ var lx0 := 0               # its first and last+1 crypt-grid column
 var lx1 := 0
 var theme := "barrow"      # barrow, gaol, deep or vault (barrow.json level_info "theme")
 var props                  # crypt_props.gd helper
+var decor                  # crypt_decor.gd: the models lying about
+var cave                   # crypt_cave.gd as worked out for the level being built
 var waystones: Array = []  # {"id", "name", "level", "pos", "to", "node"}
 var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "node"}
 var _theme_mats := {}
@@ -52,31 +57,16 @@ func build(builder) -> void:
 	void_mat.albedo_color = Color("#020202")
 	props = CryptProps.new()
 	props.cb = self
+	decor = CryptDecor.new()
+	decor.cb = self
 	# Stairs, chests, waystones and story pieces are known for every level from the start (crypt.gd
 	# needs them); their models come with their level.
 	_stairs_data()
 	_chests_data()
 	_marks_data()
-	# The barrow itself (levels 1 to 3) is built now, as before. Their cave shells are worked out
-	# side by side on worker threads first, so loading waits for one level's worth, not three.
-	if bool(wd.cr.get("caverns", true)):
-		var jobs := {}
-		var infos: Array = wd.cr.get("level_info", [])
-		for n in [1, 2, 3]:
-			if n > infos.size():
-				continue
-			var li: Dictionary = infos[n - 1]
-			var job := {"meshes": []}
-			var x0 := int(li["x"])
-			var x1 := int(li["x"]) + int(li["w"])
-			var th := str(li.get("theme", "barrow"))
-			job["task"] = WorkerThreadPool.add_task(func(): job["meshes"] = _rough_compute(x0, x1, th))
-			jobs[n] = job
-		for n in jobs:
-			WorkerThreadPool.wait_for_task_completion(int(jobs[n]["task"]))
-			_pre_done[n] = jobs[n]["meshes"]
-	for n in [1, 2, 3]:
-		build_level(n)
+	# Only the first floor is built now. The floor below is worked out on a worker thread while the
+	# player is on the one above (prebuild), so loading the game waits for one floor.
+	build_level(1)
 
 
 ## Builds level n into its own node, once. Returns that node.
@@ -118,6 +108,9 @@ func build_level(n: int) -> Node3D:
 	_dressing()
 	times["dress"] = Time.get_ticks_msec() - tm
 	props.build_level(n)
+	decor.scatter(cave)
+	decor.trim(node)
+	cave = null
 	times["props"] = Time.get_ticks_msec() - tm
 	if OS.has_environment("EF_PROFILE"):
 		print("build ", n, " ", times)
@@ -148,7 +141,11 @@ func theme_mat(tex: String, tint: Color, size_m: float, use_vc := false) -> Mate
 	if wb.assets != null and wb.assets.has_tex("rock") and ResourceLoader.exists(path):
 		var sm: ShaderMaterial = wb.assets.surface_mat("rock", tint, use_vc)
 		sm.set_shader_parameter("albedo_tex", load(path))
-		sm.set_shader_parameter("has_normal", false)
+		var bumps := "res://assets/crypt/textures/" + tex + "_n.jpg"
+		sm.set_shader_parameter("has_normal", ResourceLoader.exists(bumps))
+		if ResourceLoader.exists(bumps):
+			sm.set_shader_parameter("normal_tex", load(bumps))
+			sm.set_shader_parameter("normal_depth", 1.0)
 		sm.set_shader_parameter("has_rough", false)
 		sm.set_shader_parameter("rough_val", 0.92)
 		sm.set_shader_parameter("tex_scale", 1.0 / size_m)
@@ -210,20 +207,27 @@ func _shell() -> void:
 			# Raw rock and packed earth.
 			floor_m = theme_mat("dirt1", Color(0.34, 0.32, 0.3), 3.5)
 			wall_m = theme_mat("stone2", Color(0.46, 0.45, 0.44), 3.0)
-			rough_m = theme_mat("stone2", Color(0.6, 0.58, 0.56), 3.0, true)
+			rough_m = theme_mat("stone2", Color(0.72, 0.68, 0.63), 3.0, true)
 			ceil_m = theme_mat("stone2", Color(0.2, 0.19, 0.18), 4.0)
 		"vault":
 			# Black stone, older than anything above it.
 			floor_m = theme_mat("bricks4", Color(0.16, 0.13, 0.12), 4.0)
 			wall_m = theme_mat("stone4", Color(0.15, 0.13, 0.13), 3.0)
-			rough_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0, true)
+			rough_m = theme_mat("stone4", Color(0.42, 0.36, 0.33), 3.0, true)
 			ceil_m = theme_mat("stone4", Color(0.07, 0.06, 0.06), 3.0)
 	# Deep-crypt thread, Dec 20: one organic cavern per level (crypt_cave.gd) in place of tile boxes,
 	# so no wall runs straight along the 2 m grid. barrow.json "caverns": false brings the boxes back.
 	if bool(wd.cr.get("caverns", true)):
-		var wmat: Material = rough_m if rough_m != null else _vc_mat("crypt_wall", Color(0.62, 0.58, 0.54))
+		var wmat: Material = rough_m if rough_m != null else _vc_mat("crypt_wall", Color(1.0, 0.94, 0.87))
+		var rock_wall := _wall_mat()
+		if rock_wall != null:
+			wmat = rock_wall
+			# overhead the masonry has given way to the rock it was cut from
+			ceil_m = theme_mat("stone2", WALLS[theme]["ceil"], 4.0)
 		var cmat: Material = _vc_variant(ceil_m, Color(0.42, 0.4, 0.38))
-		var fmat: Material = _vc_variant(floor_m, Color(1, 1, 1))
+		var fmat: Material = _floor_mat()
+		if fmat == null:
+			fmat = _vc_variant(floor_m, Color(1, 1, 1))
 		_cave_shell(wmat, cmat, fmat)
 		return
 	var floors: Array = []
@@ -253,6 +257,124 @@ func _shell() -> void:
 			rmat = wb.assets.surface_mat("rock", Color(0.6, 0.58, 0.56), true)
 		_rough_walls(rmat)
 	wb._mm(wb.box(C, ch + 0.5, C), wall_m, walls, true)
+
+
+# What each part of the crypt is floored with: the paving, what has drifted over it, damp and embers.
+const FLOORS := {
+	"barrow": {"pave": "", "pave_tint": Color(0.74, 0.69, 0.63), "pave_size": 6.0,
+		"drift": "dirt1", "drift_tint": Color(0.52, 0.44, 0.35), "drift_size": 3.0, "dirt": 0.3, "wet": 0.2},
+	"gaol": {"pave": "bricks4", "pave_tint": Color(0.5, 0.53, 0.48), "pave_size": 3.6, "light_joints": true,
+		"drift": "dirt1", "drift_tint": Color(0.38, 0.38, 0.29), "drift_size": 2.8, "dirt": 0.2, "wet": 0.6},
+	"deep": {"pave": "rocks2", "pave_tint": Color(0.62, 0.57, 0.5), "pave_size": 2.4,
+		"drift": "dirt1", "drift_tint": Color(0.68, 0.6, 0.5), "drift_size": 3.6, "dirt": 0.62, "wet": 0.35},
+	"vault": {"pave": "bricks4", "pave_tint": Color(0.42, 0.37, 0.35), "pave_size": 5.0, "light_joints": true,
+		"drift": "ash", "drift_tint": Color(0.72, 0.65, 0.62), "drift_size": 2.6, "dirt": 0.12, "ember": 1.2},
+}
+var _floor_noise: NoiseTexture2D
+# And what it is walled with: the masonry, how much has fallen to show the rock, damp and moss.
+const WALLS := {
+	"barrow": {"face": "", "tint": Color(1.65, 1.58, 1.48), "size": 3.2, "grey": 0.45, "broken": 0.14,
+		"rock": Color(0.86, 0.79, 0.7), "stain": Color(0.42, 0.39, 0.34), "bank": 0.4, "ceil": Color(0.24, 0.22, 0.2)},
+	"gaol": {"face": "bricks2", "tint": Color(0.58, 0.6, 0.55), "size": 2.6, "grey": 0.3, "broken": 0.16,
+		"rock": Color(0.6, 0.62, 0.56), "stain": Color(0.33, 0.37, 0.3), "moss": Color(0.13, 0.19, 0.07, 0.6), "bank": 0.4,
+		"ceil": Color(0.2, 0.21, 0.19)},
+	"deep": {"face": "stone2", "tint": Color(0.74, 0.68, 0.61), "size": 4.2, "broken": 0.0,
+		"rock": Color(1, 1, 1), "stain": Color(0.3, 0.29, 0.26), "moss": Color(0.12, 0.17, 0.08, 0.35), "bank": 0.55,
+		"ceil": Color(0.2, 0.19, 0.18)},
+	"vault": {"face": "bricks4", "tint": Color(0.72, 0.64, 0.6), "size": 5.0, "light_joints": true, "broken": 0.3,
+		"rock": Color(0.62, 0.54, 0.5), "stain": Color(0.3, 0.26, 0.25), "bank": 0.35, "ceil": Color(0.1, 0.085, 0.08)},
+}
+
+
+## The ground of the part being built (assets/shaders/crypt_floor.gdshader), or null without its textures.
+func _floor_mat() -> Material:
+	var key := "floor/" + theme
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var f: Dictionary = FLOORS.get(theme, FLOORS["barrow"])
+	var dir := "res://assets/crypt/textures/"
+	var pave := str(f["pave"])
+	if wb.assets == null or not ResourceLoader.exists(dir + str(f["drift"]) + "_n.jpg"):
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = FLOOR_SHADER
+	if pave == "":
+		var t: Dictionary = wb.assets.textures.get("crypt_floor", {})
+		if not t.has("albedo") or not t.has("normal"):
+			return null
+		m.set_shader_parameter("pave_tex", t["albedo"])
+		m.set_shader_parameter("pave_n", t["normal"])
+		m.set_shader_parameter("pave_n_flip", -1.0)
+	else:
+		m.set_shader_parameter("pave_tex", load(dir + pave + ".jpg"))
+		m.set_shader_parameter("pave_n", load(dir + pave + "_n.jpg"))
+	m.set_shader_parameter("dirt_tex", load(dir + str(f["drift"]) + ".jpg"))
+	m.set_shader_parameter("dirt_n", load(dir + str(f["drift"]) + "_n.jpg"))
+	if _floor_noise == null:
+		var n := FastNoiseLite.new()
+		n.seed = 611
+		n.frequency = 0.02
+		n.fractal_octaves = 4
+		_floor_noise = NoiseTexture2D.new()
+		_floor_noise.width = 256
+		_floor_noise.height = 256
+		_floor_noise.seamless = true
+		_floor_noise.generate_mipmaps = true
+		_floor_noise.noise = n
+	m.set_shader_parameter("noise_tex", _floor_noise)
+	m.set_shader_parameter("pave_tint", f["pave_tint"])
+	m.set_shader_parameter("dirt_tint", f["drift_tint"])
+	m.set_shader_parameter("pave_size", f["pave_size"])
+	m.set_shader_parameter("dirt_size", f["drift_size"])
+	m.set_shader_parameter("light_joints", f.get("light_joints", false))
+	m.set_shader_parameter("dirt", f["dirt"])
+	m.set_shader_parameter("wet", f.get("wet", 0.0))
+	m.set_shader_parameter("ember", f.get("ember", 0.0))
+	_theme_mats[key] = m
+	return m
+
+
+## The walls of the part being built (assets/shaders/crypt_wall.gdshader), or null without its textures.
+## It carries the floor's own settings, so the ground can run up the foot of the rock.
+func _wall_mat() -> Material:
+	var key := "walls/" + theme
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var fm := _floor_mat() as ShaderMaterial
+	var dir := "res://assets/crypt/textures/"
+	if fm == null or not WALLS.has(theme):
+		return null
+	var w: Dictionary = WALLS[theme]
+	var m := ShaderMaterial.new()
+	m.shader = WALL_SHADER
+	for u in FLOOR_SHADER.get_shader_uniform_list():
+		var un := str(u["name"])
+		m.set_shader_parameter(un, fm.get_shader_parameter(un))
+	var face := str(w["face"])
+	if face == "":
+		var t: Dictionary = wb.assets.textures.get("crypt_wall", {})
+		if not t.has("albedo") or not t.has("normal"):
+			return null
+		m.set_shader_parameter("wall_tex", t["albedo"])
+		m.set_shader_parameter("wall_n", t["normal"])
+		m.set_shader_parameter("wall_n_flip", -1.0)
+	else:
+		m.set_shader_parameter("wall_tex", load(dir + face + ".jpg"))
+		m.set_shader_parameter("wall_n", load(dir + face + "_n.jpg"))
+	m.set_shader_parameter("rock_tex", load(dir + "stone2.jpg"))
+	m.set_shader_parameter("rock_n", load(dir + "stone2_n.jpg"))
+	m.set_shader_parameter("wall_tint", w["tint"])
+	m.set_shader_parameter("rock_tint", w["rock"])
+	m.set_shader_parameter("stain", w["stain"])
+	m.set_shader_parameter("moss", w.get("moss", Color(0, 0, 0, 0)))
+	m.set_shader_parameter("wall_size", w["size"])
+	m.set_shader_parameter("grey", w.get("grey", 0.0))
+	m.set_shader_parameter("broken", w["broken"])
+	m.set_shader_parameter("wall_light_joints", w.get("light_joints", false))
+	m.set_shader_parameter("floor_y", y0)
+	m.set_shader_parameter("bank", w["bank"])
+	_theme_mats[key] = m
+	return m
 
 
 ## The barrow's own stone, painted by the cave's vertex shading.
@@ -321,7 +443,11 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 	else:
 		pieces = _rough_compute(lx0, lx1, theme)
 	for pc in pieces:
+		if str(pc["kind"]) == "cave":
+			cave = pc["cave"]
+			continue
 		var mi := MeshInstance3D.new()
+		mi.set_meta("shell", true)
 		mi.mesh = pc["mesh"]
 		match str(pc["kind"]):
 			"wall":
@@ -552,7 +678,7 @@ func _furniture() -> void:
 			continue
 		var p: Vector3 = wd.ct(float(cp[0]), float(cp[1]))
 		var ry := deg_to_rad(float(cp[2]) if cp.size() > 2 else 0.0)
-		if wb._prop("coffin", 1.0, p, ry) == null:
+		if decor.place("sarcophagus_open" if (int(cp[0]) + int(cp[1])) % 3 == 0 else "sarcophagus", p, ry, 0.9) == null and wb._prop("coffin", 1.0, p, ry) == null:
 			var holder := Node3D.new()
 			holder.position = p
 			holder.rotation.y = ry
@@ -570,6 +696,9 @@ func _furniture() -> void:
 			continue
 		var p: Vector3 = wd.ct(float(bp[0]), float(bp[1]))
 		p += Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
+		var kind: String = ["bones_a", "bones_b", "bones_a", "bone_heap", "remains"][rng.randi() % 5]
+		if decor.place(kind, p, rng.randf() * TAU) != null:
+			continue
 		if wb._prop("bones", 0.45, p, rng.randf() * TAU) == null:
 			wb._prop("big_bone", 0.3, p, rng.randf() * TAU)
 		for i in rng.randi_range(1, 3):
@@ -839,22 +968,6 @@ func _ring(parent: Node3D, radius: float, thickness: float, pos: Vector3, materi
 	wb.part(parent, mesh, material, pos, Vector3.ZERO, Vector3.ONE, false)
 
 
-func _pole_torch(parent: Node3D) -> Node3D:
-	var wood: Material = wb.mat("#49301f", "", 0.92)
-	var wrap: Material = wb.mat("#35221b", "", 0.95)
-	var iron: Material = wb.mat("#292724", "", 0.58)
-	var brass: Material = wb.mat("#765334", "", 0.62)
-	wb.part(parent, wb.cyl(0.045, 0.075, 1.42, 9), wood, Vector3(0, 0.79, 0))
-	wb.part(parent, wb.cyl(0.13, 0.19, 0.09, 12), iron, Vector3(0, 0.055, 0))
-	_ring(parent, 0.17, 0.018, Vector3(0, 0.105, 0), brass)
-	wb.part(parent, wb.cyl(0.12, 0.15, 0.11, 10), wood, Vector3(0, 1.36, 0))
-	wb.part(parent, wb.cyl(0.13, 0.12, 0.30, 9), wrap, Vector3(0, 1.53, 0))
-	for i in 4:
-		_ring(parent, 0.12 - i * 0.006, 0.022, Vector3(0, 1.42 + i * 0.075, 0), brass if i == 0 else wrap)
-	wb.part(parent, wb.cyl(0.12, 0.085, 0.06, 9), iron, Vector3(0, 1.69, 0))
-	return _add_flame(parent, Vector3(0, 1.68, 0), 0.72)
-
-
 func _wall_sconce(pos: Vector3, yaw: float, parent: Node3D = null) -> void:
 	var h := Node3D.new()
 	h.position = pos
@@ -890,6 +1003,8 @@ func _brazier_stand(pos: Vector3) -> Node3D:
 	var h := Node3D.new()
 	h.position = pos
 	root.add_child(h)
+	if props._set_in(h, "brazier", 1.0):
+		return h
 	var iron: Material = wb.mat("#282725", "", 0.58)
 	var stone: Material = wb.mat("#4b4137", "", 0.95)
 	var bronze: Material = wb.mat("#63442d", "", 0.68)
@@ -984,7 +1099,9 @@ func _splat_tex(seed_n: int, stretch: bool) -> ImageTexture:
 			var v := 1.0 - r + n.get_noise_2d(x, y) * 0.55
 			# A few droplets round the edge.
 			v = maxf(v, (n.get_noise_2d(x * 3.1, y * 3.1) - 0.55) * 4.0 * (1.0 - r * 0.6))
-			var a := smoothstep(0.08, 0.2, v)
+			# fade out before the edge of the picture, or the splat is cut off in a straight line
+			var rim := maxf(absf(x - 63.5), absf(y - 63.5)) / 64.0
+			var a := smoothstep(0.08, 0.2, v) * (1.0 - smoothstep(0.72, 0.95, rim))
 			var dark := clampf(0.6 + v * 0.5, 0.0, 1.0)
 			img.set_pixel(x, y, Color(dark, dark, dark, a))
 	return ImageTexture.create_from_image(img)
@@ -1183,12 +1300,7 @@ func _traps() -> void:
 		var spikes := Node3D.new()
 		spikes.position = p + Vector3(0, -0.9, 0)
 		root.add_child(spikes)
-		var mi := _named_prop(["spike_trap"], 0.7, Vector3.ZERO, 0.0)
-		if mi != null:
-			root.remove_child(mi)
-			spikes.add_child(mi)
-			mi.position = Vector3(0, mi.position.y, 0)
-		else:
+		if not props._set_in(spikes, "trap_spikes", 1.0):
 			var iron: Material = wb.mat("#4a4540", "", 0.35)
 			for i in 4:
 				for j in 4:
@@ -1273,57 +1385,47 @@ func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
 	return holder
 
 
-# ---------------- clutter, wall chains, urns and wall lights ----------------
-## Barrels, crates, jars and bones tucked into room corners, and chains on some walls, from the
-## modular dungeon pack. Placed by a fixed seed so the crypt looks the same each visit.
-func _corner_clutter() -> void:
-	var dc: Dictionary = wb.assets.cfg.get("dungeon", {})
-	var cc: Dictionary = dc.get("corner_clutter", {})
-	var kinds: Array = cc.get("kinds", [])
-	var chance := float(cc.get("chance", 0.0))
-	var hs: Dictionary = cc.get("heights", {})
-	var wcc: Dictionary = dc.get("wall_chains", {})
+# ---------------- wall chains, urns and wall lights ----------------
+## Chains on some of the barrow's and the gaol's walls, by a fixed seed so they stay put.
+func _wall_chains() -> void:
+	if theme == "deep" or theme == "vault":
+		return
+	var wcc: Dictionary = wb.assets.cfg.get("dungeon", {}).get("wall_chains", {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4177 + lv * 31
-	if theme == "deep" or theme == "vault":
-		return   # caves and the vault get their own dressing (crypt_props.gd)
 	for y in wd.CH:
 		for x in range(lx0, lx1):
 			if not wd.crypt_floor(x, y) or wd.cmap[y * wd.CW + x] == wd.RO:
 				continue
-			var c: Vector3 = wd.ct(x, y)
-			var wx := 0 if (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y)) else (-1 if not wd.crypt_floor(x - 1, y) else 1)
-			var wz := 0 if (wd.crypt_floor(x, y - 1) and wd.crypt_floor(x, y + 1)) else (-1 if not wd.crypt_floor(x, y - 1) else 1)
-			if (not wd.crypt_floor(x - 1, y) and not wd.crypt_floor(x + 1, y)) or (not wd.crypt_floor(x, y - 1) and not wd.crypt_floor(x, y + 1)):
+			var wx := int(not wd.crypt_floor(x + 1, y)) - int(not wd.crypt_floor(x - 1, y))
+			var wz := int(not wd.crypt_floor(x, y + 1)) - int(not wd.crypt_floor(x, y - 1))
+			if (wx != 0) == (wz != 0) or rng.randf() >= float(wcc.get("chance", 0.0)):
 				continue
-			if wx != 0 and wz != 0 and not kinds.is_empty() and rng.randf() < chance:
-				var kind := str(kinds[rng.randi() % kinds.size()])
-				var pos := c + Vector3(wx * C * 0.26, 0, wz * C * 0.26)
-				pos.y = y0
-				if kind == "barrel":
-					crypt_barrel(pos, rng.randf() * TAU, float(hs.get(kind, 0.8)) / 0.95)
-				else:
-					wb._prop(kind, float(hs.get(kind, 0.8)), pos, rng.randf() * TAU)
-				if rng.randf() < 0.5:
-					var k2 := str(kinds[rng.randi() % kinds.size()])
-					var p2 := pos + Vector3(-wx * 0.75, 0, rng.randf_range(-0.2, 0.2) * wz)
-					if k2 == "barrel":
-						crypt_barrel(p2, rng.randf() * TAU, float(hs.get(k2, 0.8)) * 0.85 / 0.95)
-					else:
-						wb._prop(k2, float(hs.get(k2, 0.8)) * 0.85, p2, rng.randf() * TAU)
-			elif (wx != 0) != (wz != 0) and rng.randf() < float(wcc.get("chance", 0.0)):
-				var n := Vector3(-wx, 0, -wz)
-				var wp := c - n * (C * 0.5 - 0.12)
-				wp.y = y0 + float(wcc.get("height", 1.6))
-				var mi: Node3D = wb._prop("wall_chain", 0.9, wp, atan2(n.x, n.z))
-				if mi != null:
-					mi.position.y = wp.y
+			var n := Vector3(-wx, 0, -wz)
+			var wp: Vector3 = wd.ct(x, y) - n * (C * 0.5 - 0.12)
+			wp.y = y0 + float(wcc.get("height", 1.6))
+			var mi: Node3D = decor.place("wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b", wp, atan2(n.x, n.z))
+			if mi != null:
+				mi.position = _on_wall(wp, n, 1.95 if theme == "gaol" else 2.1)
+				continue
+			mi = wb._prop("wall_chain", 0.9, wp, atan2(n.x, n.z))
+			if mi != null:
+				mi.position.y = wp.y
+
+
+## The point on the cave's rock behind p, h metres up. n points out of the wall into the room.
+func _on_wall(p: Vector3, n: Vector3, h: float) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	var into := Vector2(n.x, n.z)
+	if cave != null:
+		q = cave.wall_at(q, into, h)
+	return Vector3(q.x, y0 + h, q.y)
 
 
 func _dressing() -> void:
 	if wb.assets == null:
 		return
-	_corner_clutter()
+	_wall_chains()
 	for dd in wd.cr.get("decor", []):
 		var d: Dictionary = dd
 		var at: Array = d["at"]
@@ -1331,7 +1433,16 @@ func _dressing() -> void:
 			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		p.y = y0 + float(d.get("y", 0.0))
-		var n: Node3D = wb._decor(str(d["kind"]), p, deg_to_rad(float(d.get("rot", 0.0))), float(d.get("scale", 1.0)), not d.has("y"))
+		var urn: String = {"vase": "urn_a", "pot": "urn_b", "vase_small": "urn_c"}.get(str(d["kind"]), "")
+		if str(d["kind"]) == "wall_chain":
+			var a := deg_to_rad(float(d.get("rot", 0.0)))
+			var irons: Node3D = decor.place("wall_irons_a" if (int(at[0]) + int(at[1])) % 2 == 0 else "wall_irons_b", p, a)
+			if irons != null:
+				irons.position = _on_wall(p, Vector3(sin(a), 0, cos(a)), 2.0)
+				continue
+		var n: Node3D = decor.place(urn, p, deg_to_rad(float(d.get("rot", 0.0))), 1.15) if urn != "" else null
+		if n == null:
+			n = wb._decor(str(d["kind"]), p, deg_to_rad(float(d.get("rot", 0.0))), float(d.get("scale", 1.0)), not d.has("y"))
 		if n != null and bool(d.get("breakable", false)):
 			urns.append({"node": n, "pos": p})
 	_wall_lights()

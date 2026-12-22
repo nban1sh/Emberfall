@@ -1,2 +1,3 @@
 WRAD Textures by wriks (CC0 1.0), seamless colour maps: bricks2, bricks4, stone2, stone4, ash, dirt1, rocks2.
 Copied from source-art/wrad-textures/seamless (PNG saved as JPG, quality 90) for the deep crypt floors (deep-crypt thread, Dec 19).
+The *_n.jpg normal maps were worked out from the colour maps for this game (x and y point the way the picture's u and v do).
