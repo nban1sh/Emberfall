@@ -1,0 +1,83 @@
+extends SceneTree
+## Turns build_boar.py's / build_wolf.py's json into the files the game loads:
+##   godot --headless --script save_beast.gd -- IN.json res://path/model.glb OUTDIR   (rename from .txt first)
+## NAME.res is the new body, or for a model whose changed copy may not be passed on, only its moves:
+## how far each point goes, the new normals, and the simpler versions for a distance.
+func _v3(a: Array) -> PackedVector3Array:
+	var o := PackedVector3Array()
+	for i in range(0, a.size(), 3):
+		o.append(Vector3(a[i], a[i + 1], a[i + 2]))
+	return o
+
+
+func _with_lods(full: ArrayMesh) -> ImporterMesh:
+	var im := ImporterMesh.from_mesh(full)
+	im.generate_lods(60.0, 25.0, [])
+	return im
+
+
+func _save(m: ArrayMesh, path: String) -> void:
+	print("saved ", path.get_file(), " ", m.surface_get_array_index_len(0) / 3, " tris, height ", m.get_aabb().size.y, " error ", ResourceSaver.save(m, path, ResourceSaver.FLAG_COMPRESS))
+
+
+func _process(_d) -> bool:
+	var args := OS.get_cmdline_user_args()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var base := args[2].path_join(args[0].get_file().get_basename())
+	var old: Mesh
+	for mi in load(args[1]).instantiate().find_children("*", "MeshInstance3D", true, false):
+		if mi.skin != null:
+			old = mi.mesh
+	var a := old.surface_get_arrays(0)
+	var was: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var now := _v3(d["v"])
+	a[Mesh.ARRAY_VERTEX] = now
+	a[Mesh.ARRAY_NORMAL] = _v3(d["n"])
+	a[Mesh.ARRAY_TANGENT] = null
+	a[Mesh.ARRAY_INDEX] = PackedInt32Array(d["idx"])
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var im := _with_lods(m)
+	print("saved body height was ", old.get_aabb().size.y, " now ", m.get_aabb().size.y)
+	if d["only_moves"]:
+		var mv := []
+		mv.resize(Mesh.ARRAY_MAX)
+		var off := PackedVector3Array()
+		var sum := Vector3.ZERO
+		for i in was.size():
+			off.append(now[i] - was[i])
+			sum += was[i] * float(i % 97)
+		mv[Mesh.ARRAY_VERTEX] = off
+		mv[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
+		var moves := ArrayMesh.new()
+		moves.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, mv)
+		var lods := {}
+		for i in im.get_surface_lod_count(0):
+			lods[im.get_surface_lod_size(0, i)] = im.get_surface_lod_indices(0, i)
+		moves.set_meta("lods", lods)
+		moves.set_meta("check", sum)      # so moves are never put on a mesh whose points are in another order
+		print("saved moves, error ", ResourceSaver.save(moves, base + "_moves.res", ResourceSaver.FLAG_COMPRESS), " far versions ", lods.values().map(func(q): return q.size() / 3))
+	else:
+		_save(im.get_mesh(), base + ".res")
+	for part in d["gear"]:
+		var g: Dictionary = d["gear"][part]
+		var b := []
+		b.resize(Mesh.ARRAY_MAX)
+		b[Mesh.ARRAY_VERTEX] = _v3(g["v"])
+		b[Mesh.ARRAY_NORMAL] = _v3(g["n"])
+		var c := PackedColorArray()
+		for i in range(0, g["c"].size(), 4):
+			c.append(Color(g["c"][i], g["c"][i + 1], g["c"][i + 2]).srgb_to_linear())
+		b[Mesh.ARRAY_COLOR] = c
+		b[Mesh.ARRAY_BONES] = PackedInt32Array(g["b"])
+		b[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(g["w"])
+		var idx := PackedInt32Array(g["i"])
+		for i in range(0, idx.size(), 3):          # Godot winds triangles the other way round
+			var t := idx[i + 1]
+			idx[i + 1] = idx[i + 2]
+			idx[i + 2] = t
+		b[Mesh.ARRAY_INDEX] = idx
+		var gm := ArrayMesh.new()
+		gm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+		_save(_with_lods(gm).get_mesh(), base + "_%s.res" % part)
+	return true
