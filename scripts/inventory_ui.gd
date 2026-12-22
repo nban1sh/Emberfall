@@ -73,6 +73,7 @@ func setup(hud_ref, items_ref) -> void:
 	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip_text.add_theme_font_size_override("normal_font_size", 14)
 	tip_panel.add_child(tip_text)
+	tip_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(tip_panel)
 	# The second tooltip beside the first, WoW style: the item you wear in that slot now.
 	tip2_panel = PanelContainer.new()
@@ -87,6 +88,7 @@ func setup(hud_ref, items_ref) -> void:
 	tip2_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip2_text.add_theme_font_size_override("normal_font_size", 14)
 	tip2_panel.add_child(tip2_text)
+	tip2_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(tip2_panel)
 	refresh()
 

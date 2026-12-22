@@ -5,7 +5,7 @@
 The sheets are painted on flat magenta. Everything that isn't magenta is a piece; pieces are named in
 reading order. If a frame's shape changes, its
 measurements in scripts/ui_skin.gd (FRAMES) have to follow; this prints the new sizes.
-Needs numpy, scipy and Pillow.
+The sheets are in the project files, ui-frames/. Needs numpy, scipy and Pillow.
 """
 import sys
 from pathlib import Path
@@ -40,7 +40,9 @@ def key_out(img):
     clean = np.where(outside[..., None], (rgb - (1.0 - a) * back) / a, rgb)
     # the last few pixels of a piece still glow pink: bronze and iron are never bluer than they are green
     rim = ndimage.binary_dilation(outside, iterations=5)
+    clean = np.clip(clean, 0, 255)
     clean[..., 2] = np.where(rim, np.minimum(clean[..., 2], clean[..., 1] + 4), clean[..., 2])
+    clean[..., 1] = np.where(rim, np.minimum(clean[..., 1], clean[..., 0]), clean[..., 1])   # nor greener than red
     clean[..., 0] = np.where(rim, np.minimum(clean[..., 0], clean[..., 1] * 1.7 + 6), clean[..., 0])
     return np.dstack([np.clip(clean, 0, 255), alpha * 255.0])
 

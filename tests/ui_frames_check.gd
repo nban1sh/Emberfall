@@ -105,6 +105,8 @@ func _run() -> void:
 	main.inv_ui.toggle_bags()
 	await _frames()   # the old slots hide the tooltip as they go
 	main.inv_ui._show_tip("warden_blade", "")
+	await _frames(1)
+	_ok(main.inv_ui.tip_panel.visible and main.inv_ui.tip2_panel.visible, "the two item tooltips show")
 	await _shot("tooltip")
 	hud.close_panels()
 	hud.show_death(true)
