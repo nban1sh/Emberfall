@@ -8336,7 +8336,10 @@
         "parts": {
           "helmet": "01_A_helmet"
         },
-        "helm": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/emberforged/emberforged_%s_helmet.glb"
+        }
       }
     },
     "emberforged_cloak": {
@@ -8392,10 +8395,19 @@
           "body": "01_A_body"
         },
         "colors": {
-          "metal2": "#b0583a",
-          "cloth2": "#5a1a12"
+          "metal1": "#b88a36",
+          "metal2": "#33363c",
+          "metal3": "#5c6068",
+          "cloth1": "#4c0f14",
+          "cloth2": "#8c1b22",
+          "leather1": "#5e3724",
+          "leather2": "#33343a",
+          "leather3": "#17181b"
         },
-        "armor_model": "knight"
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/emberforged/emberforged_%s_body.glb"
+        }
       }
     },
     "emberforged_bracers": {
@@ -8422,6 +8434,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/emberforged/emberforged_%s_bracers.glb"
         }
       }
     },
@@ -8449,6 +8464,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/emberforged/emberforged_%s_gloves.glb"
         }
       }
     },
@@ -8476,6 +8494,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/emberforged/emberforged_%s_legs.glb"
         }
       }
     },
@@ -8503,6 +8524,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/emberforged/emberforged_%s_boots.glb"
         }
       }
     },
@@ -8586,8 +8610,9 @@
         "#b0583a"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_08_yellow.fbx",
-        "weapon_length": 1.0
+        "weapon_model": "weapons/halfpucked/sword_04_yellow.fbx",
+        "weapon_length": 1.0,
+        "weapon_tint": "#c4b294"
       },
       "dmg": [
         41,
@@ -8619,7 +8644,8 @@
       ],
       "look": {
         "shield_model": "weapons/stylized-armory/IronShieldRed.004.fbx",
-        "shield_size": 0.85
+        "shield_size": 0.85,
+        "shield_tint": "#64595a"
       },
       "stats": {
         "str": 35,

@@ -9,18 +9,6 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from armor_kit import *
 PT,UVF,OUT=sys.argv[1:4]; UV=json.load(open(UVF))
 IRON,STUD,BRASS,HORN,BROWN,DARK,BLACK='metal2','metal3','metal1','cloth1','leather1','leather2','leather3'
-bump=lambda x,w: math.exp(-(x/w)**2)
-lerp=lambda a,b,t:a+(b-a)*t
-step=lambda x:(lambda t:t*t*(3-2*t))(min(max(x,0.),1.))
-def wrap(a): return(a+math.pi)%(2*math.pi)-math.pi
-def horn(sh,P,R,col,w,seg=10,flat=1.):
-    """a tapering, curving horn along P with radii R"""
-    P=np.asarray(P,float); T=np.gradient(P,axis=0); n=unit(np.cross(T[0],[.31,.52,.79])); G=[]
-    for p,t,r in zip(P,T,R): t=unit(t); a=unit(n-t*(n@t)); n=a; b=np.cross(t,a); G.append([p+a*r*math.cos(q)+b*r*flat*math.sin(q) for q in np.linspace(0,2*np.pi,seg,endpoint=False)])
-    sh.grid(G,col,w,True); sh.cap(G[-1],col,w)
-def hook(sh,c,d,up,r,L,col,w,seg=7):
-    """a short thorn that bends towards up"""
-    d=unit(d); up=unit(up); t=np.linspace(0,1,6); horn(sh,[c-d*.005+d*L*x*(1-.25*x)+up*L*.55*x*x for x in t],[r*(1-x)**.8+.0008 for x in t],col,w,seg)
 def thorns(sh,P,line,inn,n,w,L,col,wt,g=.0045,seed=0):
     """A flat edging that lies on a surface P(x,y,lift) along line(t), with thorns of length L pointing along inn(t)."""
     cols=[]; k_=lambda k:.62+.38*abs(math.sin(k*2.4+seed))
@@ -32,10 +20,6 @@ def thorns(sh,P,line,inn,n,w,L,col,wt,g=.0045,seed=0):
         for t,l in cols: x,y=line(t); dx,dy=inn(t); r.append(P(x+dx*l*q,y+dy*l*q,g*h))
         G.append(r)
     sh.grid(G,col,wt)
-def ribbon(sh,P,ref,w,t,col,wt,closed=False):
-    P=np.asarray(P); T=np.gradient(P,axis=0) if not closed else np.roll(P,-1,0)-np.roll(P,1,0); U=[];Sd=[]
-    for p,q in zip(P,T): q=unit(q); u=unit(p-ref(p)); u=unit(u-q*(u@q)); U.append(u); Sd.append(np.cross(u,q))
-    sh.sweep(P,Sd,U,strap(w,t),col,wt,closed)
 def boss(sh,p,n,r,wt):
     n=unit(n); a=unit(np.cross(n,[.3,.5,.8])); b=np.cross(n,a); sh.tube([p+n*.002+(a*math.cos(t)+b*math.sin(t))*r for t in np.linspace(0,2*np.pi,14,endpoint=False)],r*.24,BRASS,wt,5); sh.stud(p,n,r*.72,STUD,wt,.75,9)
 def run(sex):

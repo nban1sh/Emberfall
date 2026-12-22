@@ -1364,6 +1364,10 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		hb = -1
 	else:
 		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)), bool(o.get("weapon_flip", false)))
+		if wmi != null and str(o.get("weapon_tint", "")) != "":
+			for tm in [wmi] + wmi.find_children("*", "MeshInstance3D", true, false):
+				if tm is MeshInstance3D:
+					_tint(tm, str(o["weapon_tint"]))
 	if hb != -1 and wmi != null:
 		var watt := BoneAttachment3D.new()
 		watt.bone_name = skel.get_bone_name(hb)
