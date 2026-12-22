@@ -708,12 +708,15 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 			float_text(t, str(a) + ("!" if crit else ""), col, crit)
 	if t.hp <= 0:
 		kill(t)
+	main.enchants.on_deal(src, t, a, crit, _ticking)
 	return a
 
 
 func heal(t, amt: float, src = null) -> void:
 	if not alive(t):
 		return
+	if src == main.P:
+		amt *= 1.0 + main.talents.mod("healing")
 	var a := roundi(amt)
 	t.hp = minf(t.max_hp, t.hp + a)
 	if _near_player(t):
@@ -723,6 +726,8 @@ func heal(t, amt: float, src = null) -> void:
 		for m in mobs:
 			if alive(m) and m.threat.has(t):
 				add_threat(m, src, a * 0.5)
+	if src == main.P:
+		main.enchants.on_heal(t)
 
 
 func kill(t) -> void:
@@ -785,6 +790,7 @@ func kill(t) -> void:
 		hud.chat("xp", t.name + " dies.")
 	P.kills += 1
 	main.talents.on_kill(t)
+	main.enchants.on_kill(t)
 	var d: Dictionary = ed["types"][t.mob_type]
 	if d.has("slain_text"):
 		hud.banner(t.name + " slain", str(d["slain_text"]))
@@ -798,10 +804,14 @@ func section_xp(x: float, z: float) -> float:
 	if not wd.has_crypt() or not wd.in_crypt(x, z):
 		return 1.0
 	var floor_n: int = wd.crypt_level(x / wd.C - wd.CT0)
+	return section_share(int(wd.cr["level_info"][floor_n - 1].get("section", 1))) if floor_n > 0 else 1.0
+
+
+## The same share for a section by its number (1 to 4); a crypt quest's experience falls off with it too.
+func section_share(sec: int) -> float:
 	var xs: Dictionary = wd.cr.get("xp_sections", {})
-	if floor_n < 1 or xs.is_empty():
+	if sec < 1 or xs.is_empty():
 		return 1.0
-	var sec := int(wd.cr["level_info"][floor_n - 1].get("section", 1))
 	var over: int = main.P.lv - (int(xs["soft_cap"][sec - 1]) - 1)
 	var fall: Array = xs["falloff"]
 	if over < 0:
@@ -1290,6 +1300,7 @@ func tick(dt: float) -> void:
 			P.cds[k] = float(P.cds[k]) - dt
 	_tick_buffs(P, dt)
 	main.talents.tick(dt)
+	main.enchants.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)

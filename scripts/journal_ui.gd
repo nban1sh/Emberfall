@@ -209,6 +209,8 @@ func _quest_page(q: Dictionary) -> void:
 	var giver := _npc_name(str(q["giver"]))
 	var taker := _npc_name(qs.turn_in_of(q))
 	_text("Given by %s.%s" % [giver, "" if taker == giver else (" Handed in to %s." if done else " Hand it in to %s.") % taker], 14, hud.DIM)
+	if q.has("chain"):
+		_text(qs.chain_text(q), 14, hud.DIM)
 	_text(str(q["text"]))
 	if done:
 		_head(taker)
