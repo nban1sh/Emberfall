@@ -4,6 +4,8 @@ extends Node3D
 
 const WorldData = preload("res://scripts/world_data.gd")
 const WorldBuilder = preload("res://scripts/world_builder.gd")
+const SpeedTest = preload("res://scripts/speed_test.gd")
+const StaticMerge = preload("res://scripts/static_merge.gd")
 const Models = preload("res://scripts/models.gd")
 const DayNight = preload("res://scripts/day_night.gd")
 const Graphics = preload("res://scripts/graphics.gd")
@@ -133,6 +135,7 @@ var talent_ui
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
 var art_assets
+var speed_test     # speed_test.gd, made the first time F10 is pressed
 var p_class := "warrior"
 var pending_loot = null
 var approach = null
@@ -227,6 +230,9 @@ func _ready() -> void:
 	var sanctuary := sanctuary_scene.instantiate()
 	world_root.add_child(sanctuary)
 	sanctuary.build(wd, wb, sanctuary)
+	# Hundreds of small still pieces become a few big ones, which draw much faster.
+	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, wb.flames + wb.mills + wb.glows + wb.flags)
+	print("[art] Joined %d still pieces into %d" % joined)
 	_index_canopies()
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
 	if ff:
@@ -1915,6 +1921,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					hud.toggle_panel("menu")
 				click_target = false
+			KEY_F10:
+				if speed_test == null:
+					speed_test = SpeedTest.new()
+					speed_test.main = self
+					add_child(speed_test)
+				speed_test.run()
 			KEY_F11:
 				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
 					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
