@@ -96,6 +96,8 @@ func _mob(type: String = "gaol_skeleton", lv: int = 20, off: float = -0.8):
 	main.P.z = at.z
 	var m = main.combat.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) + off, lv, lv])
 	main.crypt._floor_toughness(m)
+	m.x = m.hx   # spawning shifts it by up to half a yard, which would make the reach checks a matter of luck
+	m.z = m.hz
 	return m
 
 
