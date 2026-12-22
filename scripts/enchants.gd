@@ -52,12 +52,19 @@ func on_item(item_id: String) -> Dictionary:
 	return {}
 
 
-## The enchantments at work: those on something the player wears.
+## The enchantments at work: those on something the player wears, and the powers of worn relics
+## (finds.gd), which are written the same way. Two of the same relic count once.
 func active() -> Array:
 	var out: Array = []
 	for id in placed:
 		if main.items.equip.values().has(placed[id]):
 			out.append(by_id[id])
+	var seen := {}
+	for slot in main.items.equip:
+		var rel: Dictionary = main.items.item(str(main.items.equip[slot])).get("relic", {})
+		if not rel.is_empty() and not seen.has(rel["id"]):
+			seen[rel["id"]] = true
+			out.append(rel)
 	return out
 
 
@@ -112,6 +119,13 @@ func item_gone(item_id: String) -> void:
 	if not e.is_empty():
 		placed.erase(str(e["id"]))
 		main.hud.chat("sys", "%s comes back to you. Place it on another piece." % str(e["name"]))
+
+
+## A piece has been given an id of its own (items.gd make_own).
+func item_renamed(old: String, now: String) -> void:
+	for id in placed:
+		if placed[id] == old:
+			placed[id] = now
 
 
 func _changed() -> void:

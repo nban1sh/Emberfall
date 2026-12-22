@@ -69,7 +69,9 @@ func effects(e) -> Array:
 		if a["good"] != b["good"]:
 			return b["good"]
 		return (a["left"] if a["left"] >= 0.0 else INF) < (b["left"] if b["left"] >= 0.0 else INF))
-	return out.slice(0, MOST)
+	# an elite's powers come last and always fit
+	var own: Array = main.elites.shown(e)
+	return out.slice(0, MOST - own.size()) + own
 
 
 func describe(b: Dictionary) -> Dictionary:

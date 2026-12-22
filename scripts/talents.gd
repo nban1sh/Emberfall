@@ -55,7 +55,7 @@ func picked_on(row: Dictionary) -> String:
 
 ## One bonus, from the talents picked and the enchantments worn.
 func mod(key: String) -> float:
-	return float(mods.get(key, 0.0)) + main.enchants.mod(key)
+	return float(mods.get(key, 0.0)) + main.enchants.mod(key) + main.items.mod(key)
 
 
 func _lv() -> int:
@@ -343,7 +343,9 @@ func crit(t) -> float:
 
 ## What the player's hit on t is multiplied by.
 func out_mult(t) -> float:
-	var k := 1.0 + blood_bonus() + mod("hollow_crown") * crown
+	var k := 1.0 + blood_bonus() + mod("hollow_crown") * crown + mod("all_dmg")
+	if t.kind == "mob" and (t.rare or t.get("elite") or main.combat.ed["types"].get(t.mob_type, {}).get("boss", false)):
+		k += mod("boss_dmg")
 	if mod("gaolers_due") > 0.0:
 		for b in t.buffs:
 			if b.get("stun", false) or b.get("root", false) or b.has("slow"):
@@ -358,7 +360,7 @@ func in_mult(can_block: bool, src = null) -> float:
 	var k := 1.0
 	if mod("low_dr") > 0.0 and P.hp < P.max_hp * 0.35:
 		k -= mod("low_dr")
-	k -= mod("momentum_dr") * momentum()
+	k -= mod("momentum_dr") * momentum() + (mod("hit_dr") if can_block else 0.0)
 	if can_block and mod("block") > 0.0 and gear_ok():
 		var sure := false
 		for b in P.buffs:
@@ -379,7 +381,7 @@ func store() -> Dictionary:
 # ---------------- the Stalker's branches ----------------
 ## How much faster than normal the player swings, as a multiplier (Blood Frenzy, Momentum, Wings of Dawn).
 func haste() -> float:
-	var k := 1.0 + mod("momentum_haste") * momentum()
+	var k := 1.0 + mod("momentum_haste") * momentum() + mod("swing_haste")
 	if mod("frenzy") > 0.0 and main.P.hp < main.P.max_hp * 0.5 and gear_ok():
 		k += mod("frenzy")
 	return k * casters.haste()
