@@ -44,7 +44,11 @@ void fragment() {
 	float det = dot(dx, r1);
 	vec3 slope = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * grain_depth;
 	float near = smoothstep(14.0, 5.0, -VERTEX.z);
-	NORMAL = normalize(abs(det) * n - slope * near);
+	// A zero-length bumped normal (det 0 on a sliver triangle) would normalize to NaN (black on Low,
+	// a white blob with glow on), so keep the plain normal there.
+	vec3 bumped = abs(det) * n - slope * near;
+	float blen = length(bumped);
+	NORMAL = blen > 1e-6 ? bumped / blen : n;
 	vec3 c = COLOR.rgb * tint * mix(1.0, h * 1.75, grain_shade);
 	c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, saturation);
 	float g = COLOR.a;

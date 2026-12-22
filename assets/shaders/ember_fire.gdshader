@@ -20,13 +20,19 @@ float noise(vec2 p) {
 void vertex() {
 	vec3 to = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
 	vec3 z = normalize(vec3(to.x, 0.001, to.z));
-	vec3 x = normalize(cross(vec3(0.0, 1.0, 0.0), z));
+	// Straight above the flame z is vertical and the cross is zero; normalizing that gives NaN
+	// (black on Low, a white blob with glow on), so fall back to world x there.
+	vec3 side = cross(vec3(0.0, 1.0, 0.0), z);
+	float side_len = length(side);
+	vec3 x = side_len > 1e-6 ? side / side_len : vec3(1.0, 0.0, 0.0);
 	float s = length(MODEL_MATRIX[1].xyz);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(MODEL_MATRIX[3].xyz + (x * VERTEX.x + vec3(0.0, VERTEX.y, 0.0)) * s, 1.0)).xyz;
 }
 
 void fragment() {
-	float up = 1.0 - UV.y;
+	// max(): MSAA can extrapolate UV.y a hair past 1, and pow(up, 0.8) of a negative up gives NaN
+	// (black on Low, a white blob with glow on). The flame is 0 below up = 0 anyway.
+	float up = max(1.0 - UV.y, 0.0);
 	float t = TIME * 1.5 + seed;
 	float n = noise(vec2(UV.x * 4.0 + seed, UV.y * 3.0 + t * 1.6)) * 0.65 + noise(vec2(UV.x * 9.0 - seed, UV.y * 7.0 + t * 2.7)) * 0.35;
 	float x = (UV.x - 0.5) * 2.0 + (n - 0.5) * 0.9 * up;
