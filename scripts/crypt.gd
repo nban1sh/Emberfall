@@ -525,6 +525,12 @@ func _load_deep() -> void:
 		deep["attuned"].append("barrow")
 
 
+## A new character starts with nothing read, lit or opened, even one named like the last.
+func forget_deep() -> void:
+	if FileAccess.file_exists(DEEP_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DEEP_SAVE))
+
+
 func _save_deep() -> void:
 	var f := FileAccess.open(DEEP_SAVE, FileAccess.WRITE)
 	if f != null:
@@ -698,7 +704,8 @@ func read_lore(l: Dictionary) -> void:
 	if not deep["read"].has(l["id"]):
 		deep["read"].append(l["id"])
 		_save_deep()
-		main.hud.chat("sys", "You read: " + str(l["title"]) + ".")
+		main.hud.chat("sys", "You read: " + str(l["title"]) + ". It is in your journal (J).")
+		main.hud.journal.refresh()
 
 
 func _dress_deep(m) -> void:

@@ -678,6 +678,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	talents.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
+	crypt.forget_deep()
 	_create_player(clean)
 	party.from_save([])
 	yaw = 0.0
@@ -1880,7 +1881,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				inv_ui.toggle_character()
 			KEY_6:
 				items.drink_potion()
-			KEY_L:
+			KEY_J, KEY_L:
 				hud.toggle_panel("quests")
 			KEY_TAB:
 				combat.tab_target()
