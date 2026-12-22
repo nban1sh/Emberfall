@@ -18,6 +18,9 @@ uniform float metal = 0.0;
 uniform vec3 glow_color : source_color = vec3(1.0, 0.35, 0.08);
 uniform float glow_energy = 2.2;
 uniform float glow_beat = 0.25;       // how much the glow swells and sinks
+uniform vec3 rim_color : source_color = vec3(0.6, 0.7, 0.9);
+uniform float rim_energy = 1.1;      // light along its edges, so its shape shows in a dark crypt
+uniform float fill = 0.05;             // keeps its dark side from going black
 instance uniform float heat = 0.0;    // 0 to 1: the whole boss burns brighter (rage, or cracked open)
 
 varying vec3 at;
@@ -50,4 +53,7 @@ void fragment() {
 	METALLIC = metal;
 	float beat = 1.0 + glow_beat * sin(TIME * 2.3 + at.y * 4.0) + heat * 1.6;
 	EMISSION = glow_color * g * glow_energy * beat + c * glow_color * heat * 0.5;
+	float edge = pow(1.0 - clamp(abs(dot(n, normalize(VIEW))), 0.0, 1.0), 3.0);
+	float above = 0.35 + 0.65 * clamp((INV_VIEW_MATRIX * vec4(n, 0.0)).y, 0.0, 1.0);
+	EMISSION += rim_color * (c + 0.12) * edge * above * rim_energy + c * fill;
 }

@@ -5,6 +5,7 @@
 ## - its steps match the ground it covers, whatever its size (models.gd reads "pace")
 extends SkeletonModifier3D
 
+const LAYER := 1 << 18       # what the boss's own lamp shines on: the boss and nothing else
 const STEP_NEAR := 16.0      # metres within which a footfall is felt
 
 var heft := 1.0
@@ -17,6 +18,8 @@ var pace := {}               # clip role -> metres a second the clip walks at sc
 var size := 1.0
 
 var _root: Node3D
+var _lamp: OmniLight3D       # a crypt is too dark to see a boss by (no shadow, so it costs little)
+var _tall := 2.0             # metres, or half its width where that is more
 var _spine: Array = []       # [bone, share of the bend]
 var _head := -1
 var _tail: Array = []
@@ -73,6 +76,30 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 	for m in root.find_children("Boss_*", "MeshInstance3D", true, false):
 		_meshes.append(m)
 	_t = randf() * 9.0
+	_lamp = OmniLight3D.new()
+	_lamp.name = "BossLamp"
+	_lamp.top_level = true
+	_lamp.light_cull_mask = LAYER
+	_lamp.light_color = Color(str(bl.get("glow", "#ffd0a0"))).lerp(Color("#fff0dc"), 0.6)
+	_lamp.light_energy = 0.0
+	_lamp.light_specular = 0.6
+	_lamp.omni_attenuation = 0.5
+	_lamp.shadow_enabled = false
+	_lamp.set_meta("energy", float(bl.get("lamp", 4.0)))
+	add_child(_lamp)
+
+
+## Sets the lamp up once the boss stands in the world: its weapon and glow are on by then.
+func _light_up() -> void:
+	var sk := get_skeleton()
+	var box := AABB(sk.global_transform * sk.get_bone_global_rest(0).origin, Vector3.ZERO)
+	for b in sk.get_bone_count():
+		box = box.expand(sk.global_transform * sk.get_bone_global_rest(b).origin)
+	_tall = clampf(maxf(box.size.y, maxf(box.size.x, box.size.z) * 0.5), 1.5, 7.0)
+	for v in _root.find_children("*", "MeshInstance3D", true, false):
+		v.layers |= LAYER
+	_lamp.omni_range = _tall * 3.0
+	_lamp.light_energy = float(_lamp.get_meta("energy"))
 
 
 static func _find(sk: Skeleton3D, n: String) -> int:
@@ -104,6 +131,9 @@ func _process(dt: float) -> void:
 	_t += dt
 	_step_cd -= dt
 	var at := _root.global_position
+	if _lamp.light_energy == 0.0:
+		_light_up()
+	_lamp.global_position = at + _root.global_basis.orthonormalized() * Vector3(-0.55, 1.15, 1.1) * _tall
 	if _sparks != null and _sparks_at >= 0:
 		_sparks.global_position = get_skeleton().global_transform * get_skeleton().get_bone_global_pose(_sparks_at).origin
 	var yaw := _root.rotation.y

@@ -376,6 +376,7 @@ static func surface(kind: String, bl: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter("rough_min", 0.95 if kind == "cloth" else 0.0)
 		m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		m.set_shader_parameter("glow_color", glow)
+		m.set_shader_parameter("rim_color", glow.lerp(Color("#9fb4d8"), 0.5))
 		_mats[k] = m
 	return _mats[k]
 
