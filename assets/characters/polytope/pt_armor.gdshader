@@ -44,7 +44,7 @@ uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
 
 // Armour modelled for this game (authoring/armor_kit.py) marks itself with UV2.x over 5. Its vertex
-// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, 6 is bronze with green patches.
+// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, 6 is bronze with green patches, 5.5 glows.
 vec2 mail(vec2 p) {
 	float row = floor(p.y);
 	float seen = clamp(1.6 - 2.2 * max(fwidth(p.x), fwidth(p.y)), 0.0, 1.0);
@@ -101,7 +101,11 @@ void fragment() {
 		if (UV2.x > 9.0) {
 			c *= mail(vec2(UV2.x - 10.0, 1.0 - UV2.y) * 100.0).x;
 		}
-		if (UV2.x < 7.0) {   // old bronze: green patches, colour cloth3
+		if (UV2.x < 5.8) {   // crystals, runes and embers shine by themselves
+			met = 0.0;
+			rough = 1.0;
+			EMISSION = c * 0.7;
+		} else if (UV2.x < 7.0) {   // old bronze: green patches, colour cloth3
 			c = mix(c, b * cloth3, 0.75 * smoothstep(0.60, 0.86, COLOR.b));
 		}
 		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
