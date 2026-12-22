@@ -7560,7 +7560,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "shield_model": "weapons/rpg-free/PP_Theme_01_Shield_005.fbx",
+        "shield_model": "weapons/stylized-armory/IronShield.004.fbx",
         "shield_size": 0.85
       },
       "stats": {
@@ -8568,7 +8568,7 @@
         "#b0583a"
       ],
       "look": {
-        "shield_model": "weapons/rpg-free/PP_Theme_06_Shield_002.fbx",
+        "shield_model": "weapons/stylized-armory/IronShieldRed.004.fbx",
         "shield_size": 0.85
       },
       "stats": {

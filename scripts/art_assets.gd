@@ -17,6 +17,7 @@ var _anim_lib: AnimationLibrary = null
 var _anim_names: Dictionary = {}   # role -> animation name in our library (the base set)
 var _anim_by_name: Dictionary = {} # clip name -> Animation, from every pack
 var _mod_mats := {}
+var smooth_parts := true   # rounded body and armour pieces; off on the Low graphics preset
 var _set_roles: Dictionary = {}    # set name -> {role: clip name}
 var _anim_ready := false
 var _lib_cache: Dictionary = {}
@@ -1258,6 +1259,12 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
 			if mi_p.visible and modular_material != null:
 				mi_p.material_override = modular_material
+			# The rounded version of the same piece (authoring/refine_parts.py) takes its place.
+			var smooth := str(cfg.get("characters", {}).get("modular", {}).get("smooth", ""))
+			if mi_p.visible and smooth_parts and smooth != "":
+				var sf := ROOT + smooth % String(mi_p.name).to_lower()
+				if ResourceLoader.exists(sf) and _attach_outfit(sf, skel, modular_material) > 0:
+					mi_p.visible = false
 		if str(mx["parts"].get("cape", "")) != "":
 			CapeSim.attach(skel)
 		if mx.has("head_variant"):

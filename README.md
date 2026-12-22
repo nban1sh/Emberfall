@@ -88,8 +88,9 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   One set piece over the same piece from the last section is worth about one character level.
   Each section's sets have their own weapon and shield models. Section 1 warriors, rangers and
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
-  `look.models` names a skinned .glb per slot; `assets/characters/authoring/fit_militia.py` makes
-  them from `militia_armor.blend`.
+  `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models
+  the Militia ones. The other body and armour pieces are rounded versions of Polytope's, made by
+  `refine_parts.py` in the same folder.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.

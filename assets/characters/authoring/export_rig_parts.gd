@@ -1,8 +1,8 @@
 extends SceneTree
-## Writes the Polytope body parts that fit_militia.py measures against as .glb files.
+## Writes every Polytope body and armour part as .glb, for refine_parts.py and build_militia.py.
 ## Run: godot --headless --path . --script res://assets/characters/authoring/export_rig_parts.gd -- <out dir>
 
-const PARTS := ["cloth_00_body", "cloth_00_legs", "cloth_00_boots", "cloth_00_gauntlets", "head_01"]
+const PARTS := "res://assets/characters/polytope/parts/"
 
 
 func _initialize() -> void:
@@ -11,13 +11,17 @@ func _initialize() -> void:
 		print("Give an output folder after --")
 		quit(1)
 		return
-	for sex in ["Male", "Female"]:
-		for part in PARTS:
-			var scene: Node = load("res://assets/characters/polytope/parts/PT_%s_Armor_%s.fbx" % [sex, part]).instantiate()
-			var doc := GLTFDocument.new()
-			var state := GLTFState.new()
-			doc.append_from_scene(scene, state)
-			var err := doc.write_to_filesystem(state, "%s/%s_%s.glb" % [args[0], sex, part])
-			print("%s %s: %s" % [sex, part, error_string(err)])
-			scene.free()
+	var names := {}
+	for f in DirAccess.get_files_at(PARTS):
+		names[f.trim_suffix(".import").trim_suffix(".remap")] = true
+	for f in names:
+		if not str(f).ends_with(".fbx"):
+			continue
+		var scene: Node = load(PARTS + str(f)).instantiate()
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		doc.append_from_scene(scene, state)
+		var out := str(f).trim_prefix("PT_").replace("_Armor_", "_").replace(".fbx", ".glb")
+		print("%s: %s" % [out, error_string(doc.write_to_filesystem(state, args[0].path_join(out)))])
+		scene.free()
 	quit()

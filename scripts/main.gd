@@ -247,6 +247,7 @@ func _ready() -> void:
 	gfx = Graphics.new()
 	gfx.load_presets("res://data/graphics_presets.json")
 	_load_settings()
+	art_assets.smooth_parts = str(gfx.current) != "Low"
 
 	_spawn_life()
 
@@ -778,6 +779,7 @@ func _apply_ui_scale() -> void:
 func cycle_gfx() -> void:
 	gfx.cycle()
 	apply_gfx()
+	refresh_gear_look()
 	_save_settings()
 	hud.chat("sys", "Graphics: " + str(gfx.current))
 
@@ -785,6 +787,7 @@ func cycle_gfx() -> void:
 func apply_gfx() -> void:
 	gfx.apply(get_viewport(), sky.env, sky.sun, cam, wb.veg_nodes)
 	hud.set_gfx_label(str(gfx.current))
+	art_assets.smooth_parts = str(gfx.current) != "Low"   # characters made from here on
 
 
 # ---------------- main loop ----------------
