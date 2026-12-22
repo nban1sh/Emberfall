@@ -435,7 +435,7 @@ func _fill_vendor(npc) -> void:
 	gl.custom_minimum_size = Vector2(340, 0)
 	vend_box.add_child(gl)
 	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
-	var goods: Array = it.for_class(v.get("goods", []))
+	var goods: Array = it.for_class(it.vendor_goods(v))
 	var list: VBoxContainer = vend_box
 	if goods.size() > 10:
 		var tabs := HBoxContainer.new()
