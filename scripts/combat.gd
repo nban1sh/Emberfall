@@ -315,6 +315,8 @@ func speed_mult(e) -> float:
 	return k
 
 
+## Puts an effect on e; the same id again starts it over. It shows under e's health bar by itself:
+## status_row.gd says how to give it a name and an icon ("status", "from", "stacks").
 func buff(e, b: Dictionary) -> void:
 	var keep: Array = []
 	for x in e.buffs:
@@ -1111,12 +1113,13 @@ func _resolve(id: String, t) -> void:
 		buff(ft, {"id": id, "dur": dur, "hot": _power_amount([h[0], h[1]]) / (dur / float(h[3])), "tick": float(h[3]), "acc": 0.0, "src": P})
 		fx(ft, Color("#8fff8f"), 1.2)
 	if a.has("absorb"):
-		buff(ft, {"id": "absorb", "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
+		buff(ft, {"id": "absorb", "from": id, "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
 		fx(ft, Color("#9fd8ff"), 1.4)
 	if a.has("dr"):
 		var guard := {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])}
 		if a.has("riposte"):
 			guard["riposte"] = a["riposte"]
+			guard["text"] = "Strikes back at whoever hits up close."
 		buff(P, guard)
 		fx(P, Color("#d0d0ff"), 1.4)
 	if a.has("guard"):
@@ -1224,17 +1227,17 @@ func _debuff(id: String, a: Dictionary, m, thr: float) -> void:
 	if not alive(m):
 		return
 	if a.has("stun") and not a.get("charge", false):
-		buff(m, {"id": "stun", "dur": float(a["stun"]), "stun": true})
+		buff(m, {"id": "stun", "from": id, "dur": float(a["stun"]), "stun": true})
 		float_text(m, "Stunned", Color("#ffd36b"))
 	if a.has("root"):
 		buff(m, {"id": "root", "dur": float(a["root"]), "root": true, "from": id})
 		float_text(m, str(a.get("root_text", "Frozen")), Color(str(a.get("fx", "#bfefff"))) if a.has("root_text") else Color("#bfefff"))
 	if a.has("slow"):
-		buff(m, {"id": "slow", "dur": float(a.get("dur", 6)), "slow": float(a["slow"])})
+		buff(m, {"id": "slow", "from": id, "dur": float(a.get("dur", 6)), "slow": float(a["slow"])})
 	if a.has("dot"):
 		var dv: Array = a["dot"]
 		var dur := float(dv[2])
-		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) * (1.0 + float(a.get("dot_bonus", 0.0))) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
+		buff(m, {"id": id, "status": str(a.get("status", "bleed")), "dur": dur, "dot": _power_amount([dv[0], dv[1]]) * (1.0 + float(a.get("dot_bonus", 0.0))) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
 		add_threat(m, P, 2.0 * thr)
 	if a.has("doses") and main.talents.gear_ok():
 		add_venom(m, int(a["doses"]))
@@ -1756,7 +1759,7 @@ func _ember_blood(t) -> void:
 	for b in t.buffs:
 		if b["id"] == "ember_blood":
 			acc = float(b["acc"])   # hitting again keeps the burn going without skipping a tick
-	buff(t, {"id": "ember_blood", "dur": 6.0, "dot": _power_amount([2.5, 0.22]), "tick": 2.0, "acc": acc, "src": main.P, "thr": 1.0})
+	buff(t, {"id": "ember_blood", "status": "burn", "dur": 6.0, "dot": _power_amount([2.5, 0.22]), "tick": 2.0, "acc": acc, "src": main.P, "thr": 1.0})
 
 
 ## Shackle (the Gaoler's power): a landing Charge holds everyone round the target in place.
@@ -2092,7 +2095,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			var hit := deal(m, tgt, m.dmg * float(mv.get("mult", 1.2)))
 			if hit > 0 and alive(tgt):
 				var dur := float(mv.get("dur", 6.0))
-				buff(tgt, {"id": "bleed_" + str(m.mob_type), "dur": dur, "dot": m.dmg * float(mv.get("bleed", 0.25)), "tick": 2.0, "acc": 0.0, "src": m, "thr": 0.0})
+				buff(tgt, {"id": "bleed_" + str(m.mob_type), "status": "bleed", "dur": dur, "dot": m.dmg * float(mv.get("bleed", 0.25)), "tick": 2.0, "acc": 0.0, "src": m, "thr": 0.0})
 				if tgt == main.P:
 					hud.chat("sys", m.name + "'s bite leaves you bleeding.")
 			m.swing = m.swing_time

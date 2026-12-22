@@ -101,6 +101,12 @@ func _mob(type: String = "gaol_skeleton", lv: int = 20, off: float = -0.8):
 	return m
 
 
+## The icon under e's health bar with this name must be there, painted, of the right kind and number.
+func _icon(e, nm: String, good: bool, n: int = 1, words: String = "") -> void:
+	var got: Array = main.hud.pf_status.effects(e).filter(func(s): return s["name"] == nm)
+	_ok(got.size() == 1 and got[0]["tex"] != null and got[0]["good"] == good and got[0]["n"] == n and (words == "" or words in got[0]["text"]), "%s (%s) should show as an icon: %s" % [nm, words, got])
+
+
 func _clear() -> void:
 	for m in main.combat.mobs.duplicate():
 		main.ents.erase(m)
@@ -232,6 +238,7 @@ func _gladiator() -> void:
 	for i in 12:
 		t.on_auto(m)
 	_ok(t.momentum() == 10 and is_equal_approx(t.haste(), 1.2) and is_equal_approx(t.in_mult(true), 0.9), "Momentum should stop at 10 (haste %.2f, taken %.2f)" % [t.haste(), t.in_mult(true)])
+	_icon(P, "Momentum", true, 10, "20% faster")
 	cb._tick_buffs(P, 6.1)
 	_ok(t.momentum() == 0, "Momentum should fade")
 	var h: float = m.hp
@@ -239,6 +246,7 @@ func _gladiator() -> void:
 	_ok(m.hp < h and t.momentum() == 3, "Twinstrike should hit and build 3 Momentum")
 	_use("net")
 	_ok(cb.rooted(m) and not cb.stunned(m) and not cb.rooted(m2), "Net should hold the target only")
+	_icon(m, "Held in place", false, 1, str(cb.abil["net"]["name"]))
 	m.buffs = []
 	_buy("wide_net")
 	_use("net")
@@ -246,6 +254,7 @@ func _gladiator() -> void:
 	# crossguard: half damage, and a blow back
 	P.buffs = []
 	_use("crossguard")
+	_icon(P, str(cb.abil["crossguard"]["name"]), true, 1, "Strikes back")
 	h = m.hp
 	P.hp = P.max_hp
 	cb.deal(m, P, 10.0)
@@ -303,6 +312,7 @@ func _assassin() -> void:
 	for i in 7:
 		t.on_auto(m)
 	_ok(cb.venom_on(m) == 5, "venom should stop at 5 doses, not %d" % cb.venom_on(m))
+	_icon(m, "Poisoned", false, 5)
 	var h: float = m.hp
 	for i in 45:
 		cb._tick_buffs(m, 0.05)
@@ -320,6 +330,7 @@ func _assassin() -> void:
 	for i in 45:
 		cb._tick_zones(0.05)
 	_ok(m.hp < h and m2.hp < 1.0e6 and cb.speed_mult(m) == 0.5 and cb.venom_on(m) == 1, "caltrops should slow, hurt and poison")
+	_icon(m, "Slowed", false, 1, str(cb.abil["caltrops"]["name"]))
 	for i in 200:
 		cb._tick_zones(0.05)
 	_ok(cb.zones.is_empty(), "caltrops should run out")
@@ -334,6 +345,8 @@ func _assassin() -> void:
 	m2 = _mob("gaol_skeleton", 20, -1.6)
 	cb._tick_zones(0.05)
 	_ok(cb.zones.is_empty() and cb.rooted(m) and not cb.rooted(m2) and cb.venom_on(m) == 3 and cb.venom_on(m2) == 3, "the trap should hold one and poison both")
+	_icon(m, "Held in place", false, 1, str(cb.abil["snare"]["name"]))
+	_icon(m, "Poisoned", false, 3)
 	# numbing and contagion
 	_buy("numbing_brew")
 	P.hp = 1.0e7
