@@ -1377,7 +1377,7 @@ func _no_glass(m: Mesh) -> Mesh:
 	return _unglazed[m]
 
 
-func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3 = Vector3.ONE) -> void:
+func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3 = Vector3.ONE, shadow: bool = true) -> void:
 	var m = _kit_mesh(nm)
 	if m == null:
 		return
@@ -1386,6 +1386,8 @@ func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3
 	mi.position = pos
 	mi.rotation.y = ry
 	mi.scale = scl
+	if not shadow:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.add_child(mi)
 
 
@@ -1492,7 +1494,10 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	var sa := across / float(best[0])
 	var sl := along / float(best[1])
 	var rry := 0.0 if ld >= lw else PI / 2.0
-	_kit_put(g, "Roof_RoundTiles_%dx%d" % [best[0], best[1]], Vector3(0, top, 0), rry, Vector3(sa, sa, sl))
+	_kit_put(g, "Roof_RoundTiles_%dx%d" % [best[0], best[1]], Vector3(0, top, 0), rry, Vector3(sa, sa, sl), false)
+	var small: bool = best[0] == 6
+	fort.roof_shade(g.transform * Transform3D(Basis(Vector3.UP, rry), Vector3(0, top, 0)),
+		Vector2((4.12 if small else 4.98) * sa, (float(best[1]) / 2.0 + 0.85) * sl), (4.7 if small else 5.8) * sa)
 	var gable := "Roof_Front_Brick%d" % best[0]
 	var ge := Basis(Vector3.UP, rry) * Vector3(0, 0, along / 2.0)
 	_kit_put(g, gable, Vector3(0, top, 0) + ge, rry, Vector3(sa, sa, 1.0))

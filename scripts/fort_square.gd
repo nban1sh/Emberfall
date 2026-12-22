@@ -8,6 +8,7 @@ extends RefCounted
 ## (_box, _tri and the rest only collect triangles; _flush makes the meshes). The insides of the
 ## walk-in buildings are only shown while someone could see them (tick).
 
+const StaticMerge = preload("res://scripts/static_merge.gd")
 const CELL := 24.0
 const KIT := "res://assets/buildings/village/"
 
@@ -22,7 +23,8 @@ var paint_vc: Material   # cloth, iron, leaves
 var _bins := {}          # [material, cell, casts shadow] -> [vertices, normals, colours]
 var _rng := RandomNumberGenerator.new()
 
-const OLD := Color("#a39a86")
+const STONE_LIFT := Color(1.62, 1.74, 1.95)
+const OLD := Color("#a39c8c")
 const OLD_DARK := Color("#7d7566")
 const MOSS := Color("#6f8048")
 const MID := Color("#dccfb6")
@@ -38,7 +40,7 @@ func setup(builder) -> void:
 	C = wd.C
 	_rng.seed = 1187
 	if wb.assets != null and wb.assets.has_tex("wall"):
-		stone = wb.assets.surface_mat("wall", Color(1.75, 1.72, 1.68), true)   # the photo is dark; the vertex colours only darken
+		stone = wb.assets.surface_mat("wall", STONE_LIFT, true)   # the photo is dark; the vertex colours only darken
 	else:
 		stone = wb.art.paint("#ffffff", 1, 1.0, 0.92, true)
 	timber = wb.art.paint("#ffffff", 3, 2.0, 0.9, true)
@@ -60,8 +62,15 @@ func build_walls() -> void:
 	_old_gate(fo)
 	var gate: Array = fo["gate"]
 	var gz: float = float(wd.G1) * C + C / 2.0
+	# The gatehouse is made of the wall material without vertex colours, so it gets the bailey's colour.
+	var keep: Array = [wb.stone, wb.stone_d]
+	if wb.assets != null and wb.assets.has_tex("wall"):
+		wb.stone = wb.assets.surface_mat("wall", STONE_LIFT * MID)
+		wb.stone_d = wb.assets.surface_mat("wall", STONE_LIFT * MID_TRIM)
 	wb._gatehouse(wd.FX * C + C / 2.0, gz, wd.fort_y - 1.5, 6.0,
 		(float(gate[0]) - 2.0) * C + C / 2.0, (float(gate[1]) + 2.0) * C + C / 2.0)
+	wb.stone = keep[0]
+	wb.stone_d = keep[1]
 
 
 ## The paving, the square and the town houses. Called after the buildings.
@@ -168,9 +177,16 @@ func _smooth(b: Array, p: Vector3, q: Vector3, r: Vector3, np: Vector3, nq: Vect
 
 
 func _flush() -> void:
+	var shade := {}
 	for k in _bins:
 		var b: Array = _bins[k]
 		if b[0].is_empty():
+			continue
+		if k[2]:
+			if not shade.has(k[1]):
+				shade[k[1]] = PackedVector3Array()
+			shade[k[1]].append_array(b[0])
+		if k[0] == null:
 			continue
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
@@ -183,9 +199,33 @@ func _flush() -> void:
 		mi.name = "Fort"
 		mi.mesh = am
 		mi.material_override = k[0]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if k[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wb.root.add_child(mi)
+	# One mesh per cell throws the shadow of everything in it, whatever it is made of.
+	for c in shade:
+		wb.root.add_child(StaticMerge.shadow_mesh(shade[c], PackedInt32Array()))
 	_bins.clear()
+
+
+## A kit roof's shadow: a plain gable just inside the drawn tiles, a few triangles for thousands.
+## xf stands at the roof's middle on top of the walls with the ridge along local z; half is half the
+## roof's width and length, up its ridge.
+func roof_shade(xf: Transform3D, half: Vector2, up: float) -> void:
+	var b: Array = _shade_bin(xf.origin)
+	var x := half.x - 0.12
+	var z := half.y - 0.1
+	var lo := -0.6
+	for sx in [-1.0, 1.0]:
+		var n := (xf.basis * Vector3(sx * (up - lo), x, 0)).normalized()
+		_quad(b, xf * Vector3(sx * x, lo, -z), xf * Vector3(sx * x, lo, z), xf * Vector3(0, up, z), xf * Vector3(0, up, -z), n, OLD, OLD, OLD, OLD)
+	for sz in [-1.0, 1.0]:
+		_tri(b, xf * Vector3(-x, lo, sz * z), xf * Vector3(x, lo, sz * z), xf * Vector3(0, up, sz * z), xf.basis * Vector3(0, 0, sz), OLD, OLD, OLD)
+	_quad(b, xf * Vector3(-x, lo, -z), xf * Vector3(x, lo, -z), xf * Vector3(x, lo, z), xf * Vector3(-x, lo, z), Vector3.DOWN, OLD, OLD, OLD, OLD)
+
+
+## Triangles that only throw a shadow.
+func _shade_bin(at: Vector3) -> Array:
+	return _bin(null, at, true)
 
 
 # ---------------- small helpers ----------------
@@ -479,6 +519,12 @@ func _tower(t: Dictionary) -> void:
 		return
 	var slate := Color("#4a5f86") if not old else Color("#59627a").lerp(MOSS, 0.25)
 	_drum(roof, Transform3D(Basis(), Vector3(p.x, top + 0.6, p.y)), r + 0.75, r * 0.45, 2.6, 16, _shade(slate, 0.85), slate, true, false)
+	var under := _bin(roof, Vector3(p.x, 0, p.y), true)
+	for i in 16:                      # the underside of the eaves
+		var d := Vector3(cos(TAU * i / 16.0), 0, sin(TAU * i / 16.0)) * (r + 0.75)
+		var d2 := Vector3(cos(TAU * (i + 1) / 16.0), 0, sin(TAU * (i + 1) / 16.0)) * (r + 0.75)
+		var mid := Vector3(p.x, top + 0.6, p.y)
+		_tri(under, mid, mid + d, mid + d2, Vector3.DOWN, DARK_WOOD, DARK_WOOD, DARK_WOOD)
 	_drum(roof, Transform3D(Basis(), Vector3(p.x, top + 3.2, p.y)), r * 0.45, 0.0, 2.2, 16, slate, _shade(slate, 1.15))
 	_drum(timber, Transform3D(Basis(), Vector3(p.x, top + 5.0, p.y)), 0.06, 0.05, 2.8, 5, DARK_WOOD, DARK_WOOD, false)
 	wb.flags.append(wb.banner(p.x + 0.6, top + 6.7, p.y, 0.0, 0.6))
@@ -597,7 +643,9 @@ func _pave_col(x: float, y: float) -> Color:
 	var old := 1.0 - smoothstep(-0.5, 1.5, wd.poly_dist(Vector2(x, y), wd.fort_ward))
 	var c := Color("#6a6152").lerp(Color("#8a8070"), wear * 0.7 + n * 0.3)
 	c = c.lerp(Color("#6c6a60"), old * 0.7)
-	return c.lerp(MOSS, clampf((0.75 - wear) * (n - 0.35) * 1.6, 0.0, 0.45) + old * 0.14 * n)
+	c = c.lerp(MOSS, clampf((0.7 - wear) * (n - 0.4) * 1.3, 0.0, 0.3) + old * 0.06 * n)
+	# Earth trodden over the outermost stones hides where the paving stops.
+	return c.lerp(Color("#8f7350"), 0.85 * (1.0 - smoothstep(-0.3, 0.45, wd.fort_paving(x, y))))
 
 
 # ---------------- the square ----------------
@@ -687,9 +735,9 @@ func _notice_board(t: Array) -> void:
 func quoin(at: Vector3, yaw: float, h: float, old: bool) -> void:
 	var n := 8
 	for i in n:
-		var a := 0.62 if i % 2 == 0 else 0.46
+		var a := 0.46 if i % 2 == 0 else 0.34
 		var y := (i + 0.5) * h / n
-		_boxat(stone, at + Vector3(0, y, 0), Vector3(a, h / n - 0.03, 1.08 - a),
+		_boxat(stone, at + Vector3(0, y, 0), Vector3(a, h / n - 0.03, 0.8 - a),
 			_shade(OLD if old else MID_TRIM, 0.85 + 0.2 * _h(at.x + i, at.z + at.y)), yaw)
 
 
@@ -760,6 +808,11 @@ func _house(h: Dictionary) -> void:
 	for sg in [0.0, PI]:
 		wb._kit_put(g, "Roof_Front_Brick6", Vector3(0, top, 0) + Basis(Vector3.UP, rry + sg) * Vector3(0, 0, along / 2.0), rry + sg, Vector3(across / 6.0, across / 6.0 * 0.9, 1.0))
 	wb._kit_put(g, "Prop_Chimney2", Vector3(lw / 2.0 - 1.3, top + 0.8, -ld / 2.0 + 1.6))
+	# The house throws the shadow of a plain box and gable, not of every tile and beam.
+	for c in g.get_children():
+		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	roof_shade(xf * Transform3D(Basis(Vector3.UP, rry), Vector3(0, top, 0)), Vector2(4.12 * across / 6.0, 4.85 * along / 8.0), 4.7 * across / 6.0 * 0.9)
+	_box(null, xf * Transform3D(Basis(), Vector3(0, top / 2.0, 0)), Vector3(lw, top, ld), OLD)
 	_box(stone, xf * Transform3D(Basis(), Vector3(-lw / 2.0 + C * (door_i + 0.5), -0.05, ld / 2.0 + 0.5)), Vector3(1.6, 0.2, 0.9), MID_TRIM, false)
 	if bool(h.get("jetty", false)):
 		for i in nw:
