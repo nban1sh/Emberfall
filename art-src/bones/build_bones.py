@@ -413,13 +413,27 @@ for side, sx in (("Left", 1), ("Right", -1)):
     hand_bone = side + "Hand"
     fingers = [f for f in ("Index", "Middle", "Ring", "Pinky") if has(side + "Hand" + f + "1")]
     hb = Blob(0.004 * U)
-    hb.ball(H + d * 0.018 * U, (0.024 * U, 0.02 * U, 0.014 * U), rot=d.to_track_quat("Z", "Y"))
-    add_piece(hb.mesh(120), hand_bone)
+    hb.ball(H + d * 0.006 * U, (0.024 * U, 0.022 * U, 0.02 * U), rot=d.to_track_quat("Z", "Y"))  # carpal knot
+    hb.ball(H + d * 0.03 * U, (0.036 * U, 0.03 * U, 0.017 * U), rot=d.to_track_quat("Z", "Y"))  # solid palm
+    # a solid palm plate out to the knuckles, so the long Mixamo hands read as a bony fist, not spokes
+    if fingers:
+        pk_ks = [P(side + "Hand" + f + "1") for f in fingers]
+        pk_kc = sum(pk_ks, Vector((0, 0, 0))) / len(pk_ks)
+        pk_w = max((pk_ks[0] - pk_ks[-1]).length * 0.5, 0.02 * U)
+        pk_ax = (pk_kc - H).normalized()
+        pk_q = pk_ax.to_track_quat("Z", "Y")
+        pk_n = 4
+        for i in range(pk_n):
+            pk_t = 0.2 + 0.75 * i / (pk_n - 1)
+            pk_c = H.lerp(pk_kc, pk_t)
+            hb.ball(pk_c, (pk_w * (0.6 + 0.3 * pk_t), 0.008 * U, (pk_kc - H).length / pk_n * 0.85), rot=pk_q)
+    add_piece(hb.mesh(200), hand_bone)
     for f in fingers:
         f1 = P(side + "Hand" + f + "1")
-        mr = max(0.0065 * U, (f1 - H).length * 0.045)
-        add_piece(tube([H + d * 0.025 * U, f1 - d * 0.004 * U], [mr, mr * 0.9], 5), hand_bone)
-        add_piece(bead(f1, (0.0075 * U,) * 3, 5, 3), hand_bone)
+        mr = max(0.0105 * U, (f1 - H).length * 0.05)
+        a0 = H + d * 0.025 * U
+        add_piece(tube([a0, a0.lerp(f1, 0.15), a0.lerp(f1, 0.55), f1 - d * 0.004 * U], [mr * 1.25, mr * 0.95, mr * 0.8, mr * 1.1], 6), hand_bone)
+        add_piece(bead(f1, (0.012 * U,) * 3, 6, 4), hand_bone)  # knuckle
     for f in ["Thumb"] + fingers:
         prev = hand_bone if f != "Thumb" else hand_bone
         for i in (1, 2, 3):
@@ -427,14 +441,14 @@ for side, sx in (("Left", 1), ("Right", -1)):
             if not (has(a) and has(b)):
                 continue
             pa, pb_ = P(a), P(b)
-            r = max((0.0062 if f != "Pinky" else 0.0052) * U, (pb_ - pa).length * 0.09) * (1.0 - 0.12 * (i - 1))
+            r = max((0.0095 if f != "Pinky" else 0.008) * U, (pb_ - pa).length * 0.13) * (1.0 - 0.1 * (i - 1))
             tip = i == 3
             if f == "Thumb" and i == 1:
                 pa = H + (pa - H) * 0.4
             add_piece(tube([pa, pa.lerp(pb_, 0.5), pb_ if not tip else pb_ - (pb_ - pa) * 0.1],
                            [r * 1.05, r * 0.85, r * (0.95 if not tip else 0.5)], 5), a)
             if not tip:
-                add_piece(bead(pb_, (r * 1.15,) * 3, 5, 3), a)
+                add_piece(bead(pb_, (r * 1.3,) * 3, 5, 3), a)
 
     # legs
     UL, LG, FT = P(side + "UpLeg"), P(side + "Leg"), P(side + "Foot")
