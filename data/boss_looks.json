@@ -1,0 +1,671 @@
+{
+ "about": "How each crypt boss looks and moves (scripts/boss_model.gd lists the fields). What its attacks do, and when, is in data/bosses.json; the names under moves and poses are the ones used there.",
+ "bosses": {
+  "bonecaller": {
+   "parts": [
+    "vurn"
+   ],
+   "under": "bones",
+   "bone": "#c9bb98",
+   "eyes": "#73d8ff",
+   "glow": "#73d8ff",
+   "heft": 0.8,
+   "girth": 1.0,
+   "held": {
+    "weapon": "staff",
+    "weapon_model": "weapons/bosses/vurn_staff.glb",
+    "weapon_length": 2.14
+   },
+   "anims": {
+    "idle": "mag_standing_idle",
+    "walk": "mag_standing_walk_forward",
+    "run": "mag_standing_run_forward",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "mag_standing_react_death_backward",
+    "attack": "mag_standing_1h_magic_attack_02",
+    "cast": "mag_standing_2h_cast_spell_01"
+   },
+   "pace": {
+    "walk": 1.51,
+    "run": 2.88
+   },
+   "moves": {
+    "point": {
+     "clip": "mag_standing_1h_magic_attack_01",
+     "at": 0.8
+    },
+    "raise": {
+     "clip": "mag_standing_2h_cast_spell_01",
+     "at": 1.47,
+     "from": 0.3
+    }
+   },
+   "poses": {
+    "channel": {
+     "clip": "mag_standing_2h_cast_spell_01",
+     "from": 1.2,
+     "to": 1.7,
+     "speed": 0.35
+    }
+   },
+   "cloth": "#b0a292",
+   "lamp": 5
+  },
+  "gutmaw": {
+   "parts": [
+    "gutmaw"
+   ],
+   "under": "none",
+   "eyes": "#ffb040",
+   "glow": "#ff5a14",
+   "heft": 1.5,
+   "girth": 2.2,
+   "held": {
+    "weapon": "axe",
+    "weapon_model": "weapons/bosses/gutmaw_cleaver.glb",
+    "weapon_length": 0.93
+   },
+   "anims": {
+    "attack": "ss_slash",
+    "attack_2": "zom_attack"
+   },
+   "pace": {
+    "walk": 0.45,
+    "run": 2.33
+   },
+   "moves": {
+    "cleave": {
+     "clip": "ss_slash",
+     "at": 0.6,
+     "to": 1.4,
+     "force": 0.15
+    },
+    "charge": {
+     "clip": "zom_scream",
+     "at": 1.0,
+     "to": 1.8
+    }
+   },
+   "poses": {
+    "run": {
+     "clip": "zom_run",
+     "speed": 1.25
+    },
+    "eat": {
+     "clip": "zom_biting",
+     "from": 2.0,
+     "to": 4.6
+    },
+    "stagger": {
+     "clip": "ss_impact_2",
+     "from": 0.12,
+     "to": 0.5,
+     "speed": 0.3,
+     "stoop": 0.35
+    }
+   },
+   "skin": "#a69a7c",
+   "iron": "#8a8580"
+  },
+  "hollow_king": {
+   "parts": [
+    "morcant"
+   ],
+   "under": "bones",
+   "bone": "#c4b48e",
+   "eyes": "#ff5a3a",
+   "glow": "#ff3a1c",
+   "heft": 1.2,
+   "girth": 1.15,
+   "held": {
+    "weapon": "sword",
+    "weapon_model": "weapons/bosses/morcant_sword.glb",
+    "weapon_length": 1.5
+   },
+   "anims": {
+    "idle": "gs_idle",
+    "idle_2": "gs_idle_2",
+    "idle_3": "gs_idle_3",
+    "idle_4": "gs_idle_4",
+    "walk": "gs_walk",
+    "run": "gs_run_2",
+    "attack": "gs_slash",
+    "attack_2": "gs_attack",
+    "attack_3": "gs_slash_5",
+    "hit": "gs_impact",
+    "death": "gs_death"
+   },
+   "pace": {
+    "walk": 1.03,
+    "run": 3.0
+   },
+   "moves": {
+    "cleave": {
+     "clip": "gs_slash_3",
+     "at": 0.83,
+     "force": 0.1
+    },
+    "overhead": {
+     "clip": "gs_slash",
+     "at": 0.7,
+     "force": 0.25
+    },
+    "wave": {
+     "clip": "gs_jump_attack",
+     "at": 1.2,
+     "force": 0.3
+    }
+   },
+   "poses": {
+    "throne": {
+     "clip": "Sitting_Idle"
+    }
+   },
+   "iron": "#b8b2b2",
+   "gold": "#c9b08a",
+   "cloth": "#ead0cc",
+   "lamp": 12
+  },
+  "keeper_hollis": {
+   "parts": [
+    "hollis"
+   ],
+   "under": "bones",
+   "bone": "#a7a68c",
+   "eyes": "#80ffb0",
+   "glow": "#80ffb0",
+   "heft": 1.0,
+   "girth": 1.2,
+   "held": {
+    "weapon": "sword",
+    "weapon_model": "weapons/bosses/hollis_sword.glb",
+    "weapon_length": 1.36
+   },
+   "anims": {
+    "idle": "gs_idle",
+    "idle_2": "gs_idle_2",
+    "idle_3": "gs_idle_3",
+    "idle_4": "gs_idle_4",
+    "walk": "gs_walk",
+    "run": "gs_run_2",
+    "attack": "gs_slash",
+    "attack_2": "gs_attack",
+    "attack_3": "gs_slash_5",
+    "hit": "gs_impact",
+    "death": "gs_death"
+   },
+   "pace": {
+    "walk": 1.03,
+    "run": 3.0
+   },
+   "moves": {
+    "cleave": {
+     "clip": "gs_slash_5",
+     "at": 0.62,
+     "force": 0.1
+    },
+    "throw": {
+     "clip": "OverhandThrow",
+     "at": 0.34,
+     "to": 0.75
+    },
+    "slam": {
+     "clip": "gs_slash",
+     "at": 0.7,
+     "force": 0.25
+    }
+   },
+   "poses": {},
+   "iron": "#d2cdc4",
+   "cloth": "#eceadc",
+   "lamp": 11
+  },
+  "mother_wrack": {
+   "parts": [
+    "wrack"
+   ],
+   "under": "body_gaunt",
+   "skin": "#93a596",
+   "eyes": "#a8ffd0",
+   "glow": "#90ffc0",
+   "heft": 0.6,
+   "girth": 1.0,
+   "held": {
+    "weapon": "none"
+   },
+   "anims": {
+    "idle": "mag_standing_idle",
+    "walk": "mag_standing_walk_forward",
+    "run": "mag_standing_run_forward",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "mag_standing_react_death_backward",
+    "attack": "Zombie_Scratch",
+    "cast": "mag_standing_2h_cast_spell_01",
+    "attack_2": "mag_standing_1h_magic_attack_02"
+   },
+   "pace": {
+    "walk": 1.51,
+    "run": 2.88
+   },
+   "moves": {
+    "slash": {
+     "clip": "Zombie_Scratch",
+     "at": 0.57,
+     "to": 1.3
+    },
+    "wail": {
+     "clip": "zom_scream",
+     "at": 1.05
+    }
+   },
+   "poses": {
+    "weep": {
+     "clip": "Fixing_Kneeling",
+     "from": 1.0,
+     "to": 2.4,
+     "speed": 0.35,
+     "stoop": 0.25
+    }
+   },
+   "cloth": "#a3ada2"
+  },
+  "gaoler": {
+   "parts": [
+    "brannoc"
+   ],
+   "under": "none",
+   "eyes": "#80ffb0",
+   "glow": "#80ffb0",
+   "heft": 1.7,
+   "girth": 1.9,
+   "held": {
+    "weapon": "axe",
+    "weapon_model": "weapons/bosses/brannoc_hook.glb",
+    "weapon_length": 1.5
+   },
+   "anims": {
+    "idle": "ss_idle",
+    "walk": "zom_walk",
+    "run": "ss_run",
+    "attack": "ss_slash",
+    "attack_2": "ss_attack_4",
+    "hit": "ss_impact_2",
+    "death": "ss_death"
+   },
+   "pace": {
+    "walk": 0.6,
+    "run": 3.28
+   },
+   "moves": {
+    "pull": {
+     "clip": "OverhandThrow",
+     "at": 0.34,
+     "to": 0.75
+    },
+    "slam": {
+     "clip": "ss_slash_4",
+     "at": 1.55,
+     "force": 0.3,
+     "from": 0.6
+    },
+    "spin": {
+     "clip": "gs_high_spin_attack",
+     "at": 1.12,
+     "force": 0.15
+    }
+   },
+   "poses": {},
+   "skin": "#94a08c",
+   "iron": "#86847f"
+  },
+  "ashen_abbot": {
+   "parts": [
+    "abbot"
+   ],
+   "under": "bones",
+   "bone": "#6a5a50",
+   "eyes": "#ff7a28",
+   "glow": "#ff5210",
+   "heft": 0.9,
+   "girth": 1.0,
+   "held": {
+    "weapon": "staff",
+    "weapon_model": "weapons/bosses/abbot_crozier.glb",
+    "weapon_length": 1.93
+   },
+   "anims": {
+    "idle": "mag_standing_idle",
+    "walk": "mag_standing_walk_forward",
+    "run": "mag_standing_run_forward",
+    "hit": "mag_standing_react_small_from_front",
+    "death": "mag_standing_react_death_backward",
+    "attack": "mag_standing_1h_magic_attack_02",
+    "cast": "mag_standing_2h_cast_spell_01"
+   },
+   "pace": {
+    "walk": 1.51,
+    "run": 2.88
+   },
+   "moves": {
+    "point": {
+     "clip": "mag_standing_1h_magic_attack_01",
+     "at": 0.8
+    },
+    "litany": {
+     "clip": "mag_standing_2h_cast_spell_01",
+     "at": 1.47
+    }
+   },
+   "poses": {
+    "channel": {
+     "clip": "mag_standing_2h_cast_spell_01",
+     "from": 1.2,
+     "to": 1.7,
+     "speed": 0.35,
+     "heat": 0.4
+    }
+   },
+   "cloth": "#a08e88",
+   "gold": "#c9ab80",
+   "lamp": 6
+  },
+  "cinderhulk": {
+   "parts": [
+    "cinderhulk"
+   ],
+   "under": "none",
+   "eyes": "#ffd070",
+   "glow": "#ff5210",
+   "heft": 2.0,
+   "girth": 2.1,
+   "held": {
+    "weapon": "none"
+   },
+   "anims": {
+    "attack": "zom_attack",
+    "attack_2": "Zombie_Scratch"
+   },
+   "pace": {
+    "walk": 0.45,
+    "run": 2.33
+   },
+   "moves": {
+    "slam": {
+     "clip": "mag_standing_2h_magic_area_attack_01",
+     "at": 1.35,
+     "force": 0.35
+    },
+    "cleave": {
+     "clip": "zom_attack",
+     "at": 1.0,
+     "force": 0.12
+    }
+   },
+   "poses": {
+    "cracked": {
+     "clip": "zom_idle",
+     "speed": 0.6,
+     "stoop": 0.6,
+     "heat": 1.0
+    }
+   },
+   "iron": "#8a8580",
+   "skin": "#968d88",
+   "embers": [
+    "Spine2",
+    0.5
+   ]
+  },
+  "gorrak": {
+   "parts": [
+    "gorrak"
+   ],
+   "under": "none",
+   "skin": "#b4b09a",
+   "cloth": "#b0a298",
+   "iron": "#8a8580",
+   "eyes": "#ffc040",
+   "glow": "#ff5a14",
+   "heft": 1.6,
+   "girth": 1.9,
+   "held": {
+    "weapon": "axe",
+    "weapon_model": "weapons/bosses/gorrak_cleaver.glb",
+    "weapon_length": 1.3
+   },
+   "anims": {
+    "idle": "ss_idle",
+    "walk": "ss_walk",
+    "run": "ss_run",
+    "attack": "ss_slash",
+    "attack_2": "ss_attack_4",
+    "hit": "ss_impact_2",
+    "death": "ss_death"
+   },
+   "pace": {
+    "walk": 1.39,
+    "run": 3.28
+   },
+   "moves": {
+    "cleave": {
+     "clip": "ss_slash",
+     "at": 0.6,
+     "to": 1.4,
+     "force": 0.12
+    },
+    "throw": {
+     "clip": "OverhandThrow",
+     "at": 0.34,
+     "to": 0.75
+    },
+    "kick": {
+     "clip": "gs_kick",
+     "at": 0.53,
+     "force": 0.1
+    },
+    "charge": {
+     "clip": "zom_scream",
+     "at": 1.0,
+     "to": 1.8
+    }
+   },
+   "poses": {
+    "run": {
+     "clip": "ss_run",
+     "speed": 1.2,
+     "stoop": 0.2
+    },
+    "stagger": {
+     "clip": "ss_impact_2",
+     "from": 0.12,
+     "to": 0.5,
+     "speed": 0.3,
+     "stoop": 0.35
+    }
+   }
+  },
+  "brood_queen": {
+   "body": "crypt/deep/bosses/brood_queen",
+   "eyes": "#ff9a30",
+   "glow": "#ff9a3a",
+   "skin": "#e6dcd0",
+   "grain": 2.4,
+   "heft": 1.4,
+   "rig": {
+    "spine": [
+     "spine_2"
+    ],
+    "head": "head",
+    "feet": [
+     "leg_a_tip_l",
+     "leg_c_tip_r"
+    ],
+    "tail": [
+     "tail_1",
+     "tail_2"
+    ],
+    "hips": "hips"
+   },
+   "solid": [
+    [
+     "tail_1",
+     "tail_tip",
+     0.3
+    ]
+   ],
+   "anims": {},
+   "pace": {},
+   "moves": {
+    "spray": {
+     "clip": "Attack",
+     "at": 0.6
+    },
+    "leap": {
+     "clip": "Jump",
+     "at": 1.2,
+     "force": 0.3,
+     "hold": 0.6
+    },
+    "web": {
+     "clip": "Threat",
+     "at": 1.4
+    }
+   },
+   "poses": {},
+   "lamp": 10
+  },
+  "skrag": {
+   "body": "crypt/deep/bosses/skrag",
+   "keep": true,
+   "unit": 100.0,
+   "eyes": "#ffb040",
+   "glow": "#ff6a18",
+   "heft": 0.8,
+   "embers": [
+    "Spine",
+    0.3
+   ],
+   "grain": 1.5,
+   "rig": {
+    "spine": [
+     "Spine02",
+     "Spine01",
+     "Spine"
+    ],
+    "head": "Head",
+    "feet": [
+     "LeftFoot",
+     "RightFoot"
+    ]
+   },
+   "solid": [
+    [
+     "Spine02",
+     "neck",
+     0.12
+    ]
+   ],
+   "anims": {},
+   "pace": {},
+   "moves": {
+    "spit": {
+     "clip": "A051_Shouting_Angrily",
+     "at": 2.0,
+     "from": 1.0,
+     "to": 3.0,
+     "heat": 1.0
+    },
+    "raise": {
+     "clip": "A412_Victory",
+     "at": 2.0
+    }
+   },
+   "poses": {
+    "eat": {
+     "clip": "A284_Collect_Object",
+     "from": 1.5,
+     "to": 3.5,
+     "heat": 0.5
+    }
+   },
+   "iron": "#8a8580",
+   "lamp": 6
+  },
+  "vhalgrath": {
+   "body": "crypt/deep/bosses/vhalgrath",
+   "eyes": "#ffc040",
+   "glow": "#ff5210",
+   "skin": "#b8aca6",
+   "grain": 2.4,
+   "heft": 2.4,
+   "embers": [
+    "spine_2",
+    1.2
+   ],
+   "rig": {
+    "spine": [
+     "spine_2",
+     "spine_3",
+     "spine_4"
+    ],
+    "head": "head",
+    "feet": [
+     "front_toes_l",
+     "front_toes_r",
+     "back_toes_l",
+     "back_toes_r"
+    ],
+    "tail": [
+     "tail_1",
+     "tail_2",
+     "tail_3",
+     "tail_4",
+     "tail_5",
+     "tail_6"
+    ],
+    "hips": "hips"
+   },
+   "solid": [
+    [
+     "spine_2",
+     "head",
+     0.17
+    ]
+   ],
+   "anims": {},
+   "pace": {},
+   "moves": {
+    "breath": {
+     "clip": "Fire_Breath",
+     "at": 1.2,
+     "heat": 1.0
+    },
+    "tail": {
+     "clip": "Idle",
+     "at": 0.9,
+     "sweep": 2.2,
+     "force": 0.2
+    },
+    "buffet": {
+     "clip": "Fly Flap",
+     "at": 0.6,
+     "force": 0.25,
+     "hold": 1.0
+    },
+    "roar": {
+     "clip": "Roar",
+     "at": 1.6,
+     "force": 0.2,
+     "heat": 0.6
+    }
+   },
+   "poses": {
+    "fly": {
+     "clip": "Fly Flap",
+     "hold": 0.78
+    }
+   },
+   "lamp": 12
+  }
+ }
+}

@@ -123,6 +123,7 @@
   },
   "hollow_king": {
    "name": "Morcant the Hollow King",
+   "boss_look": "hollow_king",
    "level": [
     12,
     12
@@ -134,7 +135,7 @@
    "crown": true,
    "eyes": "#ff5a3a",
    "scale": 1.45,
-   "label_y": 2.25,
+   "label_y": 3.25,
    "boss": true,
    "rare": true,
    "hp_mult": 2.2,
@@ -208,16 +209,17 @@
   },
   "bonecaller": {
    "name": "Vurn the Bonecaller",
+   "boss_look": "bonecaller",
    "level": [
     7,
     7
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "dead_soldier",
    "color": "#d9d2bc",
    "weapon": "staff",
-   "scale": 1.15,
-   "label_y": 2.4,
+   "scale": 1.3,
+   "label_y": 3.33,
    "boss": true,
    "rare": true,
    "hp_mult": 1.4,
@@ -257,16 +259,17 @@
   },
   "gutmaw": {
    "name": "Gutmaw",
+   "boss_look": "gutmaw",
    "level": [
     9,
     9
    ],
    "model": "skeleton",
-   "art_kind": "dead",
+   "art_kind": "dead_soldier",
    "color": "#8a7a6a",
    "weapon": "axe",
    "scale": 1.45,
-   "label_y": 2.9,
+   "label_y": 2.96,
    "boss": true,
    "rare": true,
    "hp_mult": 2.0,
@@ -389,18 +392,19 @@
   },
   "keeper_hollis": {
    "name": "Keeper Hollis",
+   "boss_look": "keeper_hollis",
    "level": [
     15,
     15
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "dead_soldier",
    "color": "#c0c4ac",
    "weapon": "greatsword",
    "bone_armor": true,
    "helm": true,
-   "scale": 1.25,
-   "label_y": 2.5,
+   "scale": 1.35,
+   "label_y": 2.86,
    "rare": true,
    "hp_mult": 1.5,
    "respawn": 900,
@@ -411,6 +415,7 @@
   },
   "mother_wrack": {
    "name": "Mother Wrack",
+   "boss_look": "mother_wrack",
    "level": [
     17,
     17
@@ -419,8 +424,8 @@
    "art_kind": "dead_soldier",
    "color": "#a8a0b4",
    "weapon": "sword",
-   "scale": 1.1,
-   "label_y": 2.4,
+   "scale": 1.25,
+   "label_y": 2.67,
    "rare": true,
    "hp_mult": 1.4,
    "speed": 1.1,
@@ -443,17 +448,18 @@
   },
   "gaoler": {
    "name": "Brannoc the Gaoler",
+   "boss_look": "gaoler",
    "level": [
     20,
     20
    ],
    "model": "skeleton",
-   "art_kind": "dead",
+   "art_kind": "dead_soldier",
    "color": "#9a9a88",
    "weapon": "axe",
    "helm": true,
    "scale": 1.6,
-   "label_y": 3.1,
+   "label_y": 3.46,
    "boss": true,
    "rare": true,
    "hp_mult": 2.4,
@@ -571,10 +577,12 @@
     23,
     23
    ],
-   "model": "orc",
+   "boss_look": "gorrak",
+      "model": "skeleton",
+      "art_kind": "dead_soldier",
    "color": "#5a7a34",
-   "scale": 1.3,
-   "label_y": 3.1,
+   "scale": 1.5,
+   "label_y": 3.08,
    "rare": true,
    "hp_mult": 1.6,
    "swing_time": 2.4,
@@ -590,10 +598,11 @@
     25,
     25
    ],
-   "model": "spider",
+   "boss_look": "brood_queen",
+      "model": "spider",
    "color": "#2a201c",
    "scale": 2.2,
-   "label_y": 2.6,
+   "label_y": 1.37,
    "rare": true,
    "hp_mult": 1.6,
    "swing_time": 1.8,
@@ -608,13 +617,14 @@
     28,
     28
    ],
-   "model": "goblin",
+   "boss_look": "skrag",
+      "model": "goblin",
    "color": "#8a5a30",
    "scale": 1.6,
    "wear": [
     "crown"
    ],
-   "label_y": 1.55,
+   "label_y": 1.4,
    "boss": true,
    "rare": true,
    "hp_mult": 2.4,
@@ -709,6 +719,7 @@
   },
   "ashen_abbot": {
    "name": "The Ashen Abbot",
+   "boss_look": "ashen_abbot",
    "level": [
     30,
     30
@@ -717,8 +728,8 @@
    "art_kind": "dead_soldier",
    "color": "#9a8a80",
    "weapon": "greatsword",
-   "scale": 1.2,
-   "label_y": 2.6,
+   "scale": 1.35,
+   "label_y": 3.21,
    "rare": true,
    "hp_mult": 1.6,
    "respawn": 900,
@@ -740,6 +751,7 @@
   },
   "cinderhulk": {
    "name": "Cinderhulk",
+   "boss_look": "cinderhulk",
    "level": [
     33,
     33
@@ -748,8 +760,8 @@
    "art_kind": "dead",
    "color": "#4a3a32",
    "weapon": "none",
-   "scale": 1.55,
-   "label_y": 3.0,
+   "scale": 1.7,
+   "label_y": 3.67,
    "rare": true,
    "hp_mult": 1.8,
    "speed": 0.85,
@@ -774,10 +786,11 @@
     35,
     35
    ],
-   "model": "dragon",
+   "boss_look": "vhalgrath",
+      "model": "dragon",
    "color": "#2a1a18",
    "scale": 1.05,
-   "label_y": 4.8,
+   "label_y": 3.9,
    "boss": true,
    "rare": true,
    "hp_mult": 6.0,
@@ -831,6 +844,7 @@
   "wrack_echo": {
    "echo": true,
    "name": "Mother Wrack",
+   "boss_look": "mother_wrack",
    "level": [
     17,
     17
@@ -839,8 +853,8 @@
    "art_kind": "dead_soldier",
    "color": "#a8a0b4",
    "weapon": "sword",
-   "scale": 1.1,
-   "label_y": 2.4,
+   "scale": 1.25,
+   "label_y": 2.67,
    "rare": false,
    "hp_mult": 0.5,
    "speed": 1.1,
