@@ -221,7 +221,8 @@ void fragment() {
 		vec3 wx = vec3(tx.xy + n.zy, abs(tx.z) * n.x).zyx;
 		vec3 wy = vec3(ty.xy + n.xz, abs(ty.z) * n.y).xzy;
 		vec3 wz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-		vec3 wn = normalize(wx * w.x + wy * w.y + wz * w.z);
+		vec3 wn = wx * w.x + wy * w.y + wz * w.z;
+		wn = dot(wn, wn) > 1e-10 ? normalize(wn) : n;   // a zero blend would normalize to NaN
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	}
 }
