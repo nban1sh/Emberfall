@@ -39,15 +39,13 @@ func _tile(at: Array) -> Vector2i:
 
 func _open(t: Vector2i) -> bool:
 	var wd = main.wd
-	return wd.crypt_floor(t.x, t.y) and wd.cmap[t.y * wd.CW + t.x] != wd.RO
+	return wd.crypt_floor(t.x, t.y) and not wd.cmap[t.y * wd.CW + t.x] in [wd.RO, wd.WL]
 
 
-func _floor(li: Dictionary) -> void:
-	var wd = main.wd
-	var n := int(li["n"])
+## Every tile that can be walked to from a floor's stair.
+func _reach(li: Dictionary) -> Dictionary:
 	var seen := {}
 	var todo: Array = [_tile(li["start"])]
-	_ok(_open(todo[0]), "floor %d starts inside rock" % n)
 	seen[todo[0]] = true
 	while not todo.is_empty():
 		var t: Vector2i = todo.pop_back()
@@ -55,6 +53,29 @@ func _floor(li: Dictionary) -> void:
 			if _open(t + d) and not seen.has(t + d):
 				seen[t + d] = true
 				todo.append(t + d)
+	return seen
+
+
+func _floor(li: Dictionary) -> void:
+	var wd = main.wd
+	var n := int(li["n"])
+	_ok(_open(_tile(li["start"])), "floor %d starts inside rock" % n)
+	# hidden rooms: shut off until opened, and then they add themselves and nothing else
+	var shut := _reach(li)
+	var extra := 0
+	var rooms := 0
+	for s in wd.secrets:
+		if int(s["level"]) == n:
+			rooms += 1
+			for t in wd.secret_tiles(s):
+				_ok(not shut.has(t) and wd.crypt_level(t.x) == n, "floor %d: %s isn't shut off" % [n, s["id"]])
+			extra += wd.secret_tiles(s).size()
+			wd.open_secret(s)
+	_ok(rooms == 2, "floor %d has %d hidden rooms" % [n, rooms])
+	var seen := _reach(li)
+	_ok(seen.size() == shut.size() + extra, "floor %d: hidden rooms opened %d tiles, not %d" % [n, seen.size() - shut.size(), extra])
+	for s in wd.secrets:
+		wd.open_secret(s, false)
 	var on := func(at: Array) -> bool: return wd.crypt_level(float(at[0])) == n
 	var near := func(at: Array) -> bool:
 		for dy in range(-1, 2):
@@ -101,10 +122,10 @@ func _light() -> void:
 			b = q
 			break
 	if b == null:
-		for q in cr.cb.beacons:
-			if int(q["level"]) == 2:
-				b = q
 		cr._beacons()
+		for q in cr.cb.beacons:   # not the ones in the boss room, which start lit
+			if int(q["level"]) == 2 and not q["lit"]:
+				b = q
 	_ok(b != null and not b["lit"], "floor 2's braziers should start cold")
 	main.P.x = b["pos"].x + 9.0
 	main.P.z = b["pos"].z

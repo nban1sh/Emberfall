@@ -849,6 +849,38 @@ func load_crypt(path: String) -> void:
 		_cset(int(p[0]), int(p[1]), WL)
 	for p in cr.get("coffins", []):
 		_cset(int(p[0]), int(p[1]), RO)
+	_hollow_secrets(load_json("res://data/secrets.json").get("secrets", []))
+
+
+# Hidden rooms (data/secrets.json, run by crypt_secrets.gd). They are hollow from the start, so each
+# floor's cave is built with them in it, but stay rock to walk on, see and map until they are opened.
+var secrets: Array = []
+var hollow := {}          # crypt tile index -> id of the hidden room it belongs to
+
+
+func _hollow_secrets(list: Array) -> void:
+	secrets = list
+	for s in secrets:
+		for t in secret_tiles(s):
+			hollow[t.y * CW + t.x] = str(s["id"])
+		var d: Array = s["dir"]
+		cr["chests"].append({"at": s["chest"], "table": str(s["table"]), "big": true, "secret": str(s["id"]),
+			"rot": rad_to_deg(atan2(-float(d[0]), -float(d[1])))})
+
+
+## The crypt tiles of a hidden room and the neck that leads to it.
+func secret_tiles(s: Dictionary) -> Array:
+	var out: Array = []
+	for r in [s["neck"], s["room"]]:
+		for y in range(int(r[1]), int(r[1]) + int(r[3])):
+			for x in range(int(r[0]), int(r[0]) + int(r[2])):
+				out.append(Vector2i(x, y))
+	return out
+
+
+func open_secret(s: Dictionary, on := true) -> void:
+	for t in secret_tiles(s):
+		_cset(t.x, t.y, ST if on else WL)
 
 
 func _shift_barrow_surface_into_forest() -> void:
@@ -896,7 +928,7 @@ func crypt_level(lx: float) -> int:
 
 
 func crypt_floor(x: int, y: int) -> bool:
-	return x >= 0 and y >= 0 and x < CW and y < CH and cmap[y * CW + x] != WL
+	return x >= 0 and y >= 0 and x < CW and y < CH and (cmap[y * CW + x] != WL or hollow.has(y * CW + x))
 
 
 func _barrow_surface() -> void:

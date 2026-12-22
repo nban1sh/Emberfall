@@ -27,6 +27,7 @@ var void_mat: StandardMaterial3D
 const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
+const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
 const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
@@ -41,6 +42,7 @@ var cave                   # crypt_cave.gd as worked out for the level being bui
 var waystones: Array = []  # {"id", "name", "level", "pos", "to", "node"}
 var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "node"}
 var _theme_mats := {}
+var hidden := {}           # hidden room id -> {"wall", "crack", "room"}: its nodes (crypt_secrets.gd)
 var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "lit"}: braziers the player lights (crypt.gd)
 
 
@@ -109,6 +111,9 @@ func build_level(n: int) -> Node3D:
 	times["dress"] = Time.get_ticks_msec() - tm
 	props.build_level(n)
 	decor.scatter(cave)
+	for s in wd.secrets:
+		if int(s["level"]) == n:
+			CryptSecrets.furnish(self, s)
 	decor.trim(node)
 	cave = null
 	times["props"] = Time.get_ticks_msec() - tm
@@ -428,6 +433,10 @@ func calm_points(x_from: int, x_to: int) -> Array:
 	for l in cr.get("lore", []):
 		if str(l.get("kind", "")) == "carving" and inside.call(float(l["at"][0])):
 			out.append(wd.ct(float(l["at"][0]), float(l["at"][1])))
+	for s in wd.secrets:
+		var k: Array = s["neck"]
+		if inside.call(float(k[0])):
+			out.append(wd.ct(float(k[0]) + (float(k[2]) - 1.0) * 0.5, float(k[1]) + (float(k[3]) - 1.0) * 0.5))
 	return out
 
 
@@ -449,9 +458,17 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 		var mi := MeshInstance3D.new()
 		mi.set_meta("shell", true)
 		mi.mesh = pc["mesh"]
+		if pc.has("id"):
+			if not hidden.has(pc["id"]):
+				hidden[pc["id"]] = {}
+			hidden[pc["id"]]["crack" if str(pc["kind"]) == "crack" else "wall"] = mi
 		match str(pc["kind"]):
-			"wall":
+			"wall", "hidden_wall":
 				mi.material_override = wmat
+			"crack":
+				mi.material_override = CryptSecrets.crack_mat()
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visible = false
 			"ceil":
 				mi.material_override = cmat
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1318,7 +1335,7 @@ func _chests_data() -> void:
 		var at: Array = c["at"]
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		chests.append({"node": null, "pos": p, "table": str(c.get("table", "chest_1")), "big": bool(c.get("big", false)),
-			"rot": deg_to_rad(float(c.get("rot", 0.0))), "level": wd.crypt_level(float(at[0]))})
+			"rot": deg_to_rad(float(c.get("rot", 0.0))), "level": wd.crypt_level(float(at[0])), "secret": str(c.get("secret", ""))})
 
 
 func _chests() -> void:

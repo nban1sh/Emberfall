@@ -4,6 +4,7 @@
 extends Node
 
 const SkeletonModel = preload("res://scripts/skeleton_model.gd")
+const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 
 var main
 var wd
@@ -17,6 +18,7 @@ var trap_cd := 0.0
 var ambient_t := 12.0      # seconds to the next distant whisper, chain or groan
 var pending_urn = null
 var events := {}          # id -> {"armed": bool, "mobs": Array, "t": float}
+var secrets               # crypt_secrets.gd: the hidden rooms
 var chest_state: Array = []   # per chest: {"c": corpse dict or null, "looted": bool}
 var cfg := {}
 
@@ -39,7 +41,8 @@ const PART_TEXT := {
 	"gaol": "Older stone. Iron. The smell of the damp and the long dead. This was a prison before it was a tomb.",
 	"deep": "The masonry ends in broken rock. These caves were never dug by men, and something has been digging in them since.",
 	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here."}
-var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": []}
+var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
+	"found": [], "uncursed": [], "looted": []}     # hidden rooms opened, their curses broken, their chests emptied
 var deep_loaded := false
 var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
@@ -72,6 +75,8 @@ func setup(main_ref) -> void:
 	if cb != null:
 		for i in cb.chests.size():
 			chest_state.append({"c": null, "looted": false})
+	secrets = CryptSecrets.new()
+	secrets.setup(self)
 
 
 func _process(delta: float) -> void:
@@ -131,12 +136,13 @@ func _process(delta: float) -> void:
 	_lore_tags()
 	_events(dt)
 	_traps(dt)
+	secrets.tick(dt)
 	# Now and then something stirs out in the dark.
 	ambient_t -= dt
 	if ambient_t <= 0.0:
 		ambient_t = randf_range(18.0, 40.0)
 		main.sfx("crypt_ambient", randf_range(0.6, 1.0))
-	_light_hud(true)
+	_light_hud(main.fights == null or not main.fights.busy())
 	if pending_beacon != null and Vector2(pending_beacon["pos"].x - P.x, pending_beacon["pos"].z - P.z).length() < 2.8:
 		_light_beacon(pending_beacon)
 		pending_beacon = null
@@ -191,6 +197,8 @@ func _stairs() -> void:
 			tag.text = str(s["label"]) + ("\n(sealed)" if sealed else "")
 		if s.get("seal") != null and is_instance_valid(s["seal"]):
 			(s["seal"] as Node3D).visible = sealed
+		if not sealed and main.fights != null and main.fights.busy():
+			continue   # no slipping out of a boss fight
 		if sealed:
 			if d < 2.2 and seal_msg_t <= 0.0:
 				seal_msg_t = 6.0
@@ -218,9 +226,7 @@ func _seals() -> void:
 			if str(m.mob_type) == by and m.dead:
 				deep["seals"].append(by)
 				_save_deep()
-				var txt: String = {"hollow_king": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
-					"gaoler": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
-					"skrag": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles."}.get(by, "A seal breaks somewhere in the dark.")
+				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
 				main.hud.banner("A way opens below", "")
 				main.hud.chat("sys", txt)
 				break
@@ -323,20 +329,32 @@ func _chests() -> void:
 		var s: Dictionary = chest_state[i]
 		if s["looted"] or cb.chests[i]["node"] == null:
 			continue
+		var sid := str(cb.chests[i]["secret"])
+		if sid != "" and not secrets.chest_ready(sid):
+			if deep["looted"].has(sid):
+				s["looted"] = true
+				_open_lid(cb.chests[i])
+			continue
 		var c = s["c"]
 		if c != null and it.corpses.has(c):
 			if it.open_corpse == c and not s.get("heard", false):
 				s["heard"] = true
 				_open_lid(cb.chests[i])
 				main.sfx("chest_open")
+			if sid != "" and [int(c["money"]), c["items"].size()] != s["full"]:
+				secrets.looted(sid)
 			continue
 		if c != null and int(c["money"]) <= 0 and c["items"].is_empty():
 			s["looted"] = true
 			_open_lid(cb.chests[i])
+			if sid != "":
+				secrets.looted(sid)
 			continue
 		s["c"] = _fill(cb.chests[i]["table"], cb.chests[i]["pos"], float(cb.chests[i]["rot"]), "Chest")
 		if s["c"] == null:
 			s["looted"] = true
+		else:
+			s["full"] = [int(s["c"]["money"]), s["c"]["items"].size()]
 
 
 ## A lootable spot: a dead stand-in entity that items.gd lists among the bodies to loot.
@@ -402,6 +420,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cam: Camera3D = main.cam
 	var mp: Vector2 = event.position
 	if panel != null and panel.visible:
+		return
+	if secrets.click(mp, cam):
+		get_viewport().set_input_as_handled()
 		return
 	# a story piece under the cursor: read it (walk over first if it's far)
 	for l in cb.lore:
@@ -502,6 +523,13 @@ func _cull() -> void:
 
 
 # ---------------- deep-crypt save ----------------
+## Opens the hidden rooms a saved character has found, before the player is placed. The deep save is
+## read in full once they stand where they were (_process), because it looks at which floor that is.
+func open_found() -> void:
+	_load_deep()
+	deep_loaded = false
+
+
 func _load_deep() -> void:
 	if main.P == null:
 		return
@@ -511,7 +539,7 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted"]:
 					deep[k] = d.get(k, [])
 				# read back from the file as floats
 				deep["lifted"] = deep["lifted"].map(func(n): return int(n))
@@ -519,16 +547,56 @@ func _load_deep() -> void:
 					# The floors were enlarged and their braziers moved: a floor lit all through stays
 					# lit (see _beacons), the rest start cold again.
 					deep["lit"] = []
+				if int(d.get("map", 1)) < 4:
+					_open_passed(_deepest_known())
+	# whoever wakes on a floor has been let down to it
+	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
+	secrets.restore()
+
+
+## Since map 4 every floor's boss holds the stair down. A character from before that keeps the way
+## open to every floor they had reached: the stairs above floor n lose their seals.
+func _open_passed(n: int) -> void:
+	for s in wd.cr.get("stairs", []):
+		var by := str(s.get("sealed_by", ""))
+		if by != "" and int(s["level"]) < n and not deep["seals"].has(by):
+			deep["seals"].append(by)
+
+
+## The deepest floor the deep save shows the player has been on.
+func _deepest_known() -> int:
+	var n := 0
+	for w in wd.cr.get("waystones", []):
+		if deep["attuned"].has(str(w["id"])):
+			n = maxi(n, int(w["level"]))
+	for l in wd.cr.get("lore", []):
+		if deep["read"].has(str(l["id"])):
+			n = maxi(n, int(l["level"]))
+	for l in deep["lifted"]:
+		n = maxi(n, int(l))
+	for b in deep["lit"]:   # "b<twice the tile's x>_<y>"
+		n = maxi(n, wd.crypt_level(float(str(b).trim_prefix("b").get_slice("_", 0)) / 2.0))
+	for s in wd.cr.get("stairs", []):
+		if deep["seals"].has(str(s.get("sealed_by", ""))):
+			n = maxi(n, int(s["level"]) + 1)
+	return n
 
 
 ## A new character starts with nothing read, lit or opened, even one named like the last.
 func forget_deep() -> void:
 	if FileAccess.file_exists(DEEP_SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DEEP_SAVE))
+	for k in deep:
+		if deep[k] is Array:
+			deep[k] = []
+	deep_loaded = false
+	for i in chest_state.size():
+		if str(cb.chests[i]["secret"]) != "":
+			chest_state[i] = {"c": null, "looted": false}
 
 
 func _save_deep() -> void:
@@ -869,8 +937,10 @@ func _cold_brazier():
 	return nb
 
 
-## T: light the cold brazier beside you.
+## T: open the hidden wall, break the curse or light the cold brazier beside you.
 func light_key() -> void:
+	if secrets.use():
+		return
 	var b = _cold_brazier()
 	if b != null:
 		_light_beacon(b)
@@ -912,3 +982,4 @@ func _light_hud(show: bool) -> void:
 	lit_label.text = "Braziers lit %d / %d" % [lit, total]
 	if _cold_brazier() != null:
 		lit_label.text += "    [T] Light the brazier"
+	lit_label.text += secrets.hud_text()

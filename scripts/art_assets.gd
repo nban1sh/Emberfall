@@ -5,6 +5,7 @@ extends RefCounted
 ## Settings live in data/art.json.
 
 const ROOT := "res://assets/"
+const BossModel = preload("res://scripts/boss_model.gd")
 
 var cfg: Dictionary = {}
 var report: Array = []
@@ -768,7 +769,7 @@ func _apply_loops(lib: AnimationLibrary, roles: Dictionary) -> void:
 	for role in roles:
 		var nm := StringName(str(roles[role]))
 		if lib.has_animation(nm):
-			lib.get_animation(nm).loop_mode = Animation.LOOP_LINEAR if role in LOOP_ROLES else Animation.LOOP_NONE
+			lib.get_animation(nm).loop_mode = Animation.LOOP_LINEAR if role in LOOP_ROLES or str(role).begins_with("pose_") else Animation.LOOP_NONE
 
 
 ## The clip for each role in a named set from data/art.json "anim_sets", keeping only clips that exist.
@@ -2091,6 +2092,15 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 			if low.get_slice("|", low.get_slice_count("|") - 1) == want:
 				roles[role] = String(n)
 				break
+	if ap != null and o.has("_boss"):   # a boss's moves and poses from the same clips (scripts/boss_model.gd)
+		var br := BossModel.roles({}, o["_boss"])
+		for role in br:
+			for n in ap.get_animation_list():
+				if String(n).get_slice("|", String(n).get_slice_count("|") - 1).to_lower() == str(br[role]).to_lower():
+					roles[role] = String(n)
+					if String(role).begins_with("pose_"):
+						ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+					break
 	# A model with only a walk clip (the war boar) gets idle, run, attack, hit and death made here.
 	if ap != null and spec.has("synth"):
 		_synth_clips(ap, model, spec, kind, roles)
@@ -2507,6 +2517,12 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 		om["_set"] = str(spec.get("set", "base"))
 		if spec.has("weapon"):
 			om["weapon"] = str(spec["weapon"])
+		if o.has("_boss"):   # a boss's own clips, moves and poses over the kind's (scripts/boss_model.gd)
+			var bs := "boss:" + str(o.get("boss_look", ""))
+			if not _set_roles.has(bs):
+				_set_roles[bs] = BossModel.roles(_roles_for(om["_set"]), o["_boss"])
+			om["_set"] = bs
+			om["weapon"] = str(o["_boss"].get("held", {}).get("weapon", om.get("weapon", "")))
 		if spec.has("hand_scale"):
 			om["_hand_scale"] = float(spec["hand_scale"])
 		if spec.has("grip"):

@@ -1,0 +1,268 @@
+{
+ "about": "The twelve scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. party_hp: extra health for each companion.",
+ "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, lights, move.",
+ "rules": {
+  "gap": [2.2, 3.4],
+  "party_hp": 0.3,
+  "swing": 0.7,
+  "marks": 1.6,
+  "stun_max": 1.5,
+  "stun_every": 14,
+  "thing": [0.35, 1],
+  "adds": [0.5, 0.55],
+  "intro": 2.6
+ },
+ "bosses": {
+  "bonecaller": {
+   "color": "#8fe8ff",
+   "hp": 1.2,
+   "dmg": 0.72,
+   "adds": [0.4, 0.45],
+   "intro": "The bones along the walls turn to face you.",
+   "opens": "Vurn's song stops in the middle of a word, and the bones across the stair fall apart.",
+   "moves": {
+    "spikes": {"name": "Bone Spikes", "anim": "point", "windup": 1.2, "cooldown": 7, "marks": [{"shape": "circle", "at": "target", "radius": 2.6, "n": 3, "every": 0.55, "mult": 1.7}], "first": 3, "range": [0, 30]},
+    "scatter": {"name": "Splintering Song", "anim": "point", "windup": 1.4, "cooldown": 13, "marks": [{"shape": "line", "at": "self", "length": 18, "width": 2.2, "turn": [-30, 0, 30], "mult": 1.8}], "first": 8, "range": [0, 18]}
+   },
+   "phases": [
+    {"at": 1, "moves": ["spikes"]},
+    {
+     "at": 0.65,
+     "say": "Up, up! Your master calls!",
+     "do": [{"go": [0.5, 0.2]}, {"object": "bone_heap", "at": [[0.2, 0.35], [0.8, 0.35], [0.5, 0.8]], "every": {"secs": 8, "first": 2, "type": "skeleton", "max": 2}}, {"hold": "channel", "name": "Raising the Dead", "until": "objects", "time": 40, "guard": 0.8, "moves": ["spikes"], "hint": "Break the bone heaps!"}],
+     "moves": ["spikes", "scatter"]
+    },
+    {"at": 0.25, "say": "You will make such fine bones!", "moves": ["spikes", "scatter"], "haste": 1.25}
+   ]
+  },
+  "gutmaw": {
+   "color": "#ffb040",
+   "hp": 1.5,
+   "dmg": 1.1,
+   "intro": "Something enormous stops chewing.",
+   "opens": "The heap of the dead slides away from the stair now that nothing is guarding it.",
+   "moves": {
+    "cleave": {"name": "Meat Hook", "anim": "cleave", "windup": 1.1, "cooldown": 7, "marks": [{"shape": "cone", "at": "self", "angle": 110, "length": 6, "mult": 1.9}], "first": 3, "range": [0, 5.5]},
+    "charge": {"name": "Hungry Rush", "anim": "charge", "windup": 1.0, "cooldown": 15, "kind": "charge", "length": 26, "width": 3, "mult": 2.2, "knock": 5, "stagger": 5, "first": 8, "range": [5, 40], "hint": "Put a pillar between you and him!"},
+    "feast": {"name": "Feast", "anim": "eat", "windup": 0.6, "cooldown": 28, "kind": "eat", "spots": [[0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]], "heal": 0.02, "time": 9, "break": 0.05, "hint": "Hit him hard to stop him eating!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["cleave", "charge"]},
+    {"at": 0.6, "say": "Hungry... HUNGRY!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"]},
+    {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
+   ]
+  },
+  "hollow_king": {
+   "color": "#ff5a3a",
+   "hp": 1.8,
+   "dmg": 1.1,
+   "intro": "A crowned head lifts. Cold blue light runs down the length of a sword.",
+   "pose": "throne",
+   "opens": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
+   "moves": {
+    "cleave": {"name": "Thane's Sweep", "anim": "cleave", "windup": 1.1, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 140, "length": 6.5, "mult": 1.9}], "first": 3, "range": [0, 6]},
+    "overhead": {"name": "Barrow Cleaver", "anim": "overhead", "windup": 1.4, "cooldown": 11, "marks": [{"shape": "line", "at": "self", "length": 16, "width": 3, "mult": 2.4, "color": "#9fc8ff"}], "first": 6, "range": [0, 16]},
+    "wave": {"name": "Hollow Wave", "anim": "wave", "windup": 1.8, "cooldown": 16, "marks": [{"shape": "ring", "at": "self", "inner": 4.5, "radius": 9, "delay": 0, "mult": 1.8, "color": "#6f9dff"}, {"shape": "ring", "at": "self", "inner": 9, "radius": 14, "delay": 0.7, "mult": 1.8, "color": "#6f9dff"}], "first": 5, "range": [0, 14], "hint": "Stand close to him!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["cleave", "overhead"]},
+    {
+     "at": 0.6,
+     "say": "Rise, my sworn! Defend your thane!",
+     "do": [{"go": [0.5, 0.15]}, {"summon": "warden", "n": 1, "at": [[0.5, 0.5]]}, {"summon": "skeleton", "at": [[0.3, 0.4], [0.7, 0.4]]}, {"hold": "throne", "name": "The King Waits", "until": "adds", "time": 45, "guard": 0.99, "hint": "His sworn guard shields him. Kill them!"}],
+     "moves": ["cleave", "overhead", "wave"]
+    },
+    {"at": 0.25, "say": "You will not leave this barrow!", "do": [{"lights": "out"}], "moves": ["cleave", "overhead", "wave"], "haste": 1.15, "power": 1.15}
+   ]
+  },
+  "keeper_hollis": {
+   "color": "#8fffc0",
+   "hp": 2.3,
+   "dmg": 0.95,
+   "intro": "A ring of keys turns over in a dead hand.",
+   "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
+   "moves": {
+    "cleave": {"name": "Turnkey's Swing", "anim": "cleave", "windup": 1.0, "cooldown": 7, "marks": [{"shape": "cone", "at": "self", "angle": 110, "length": 6, "mult": 1.8}], "first": 3, "range": [0, 5.5]},
+    "shackle": {"name": "Shackles", "anim": "throw", "windup": 1.2, "cooldown": 11, "marks": [{"shape": "circle", "at": "each", "radius": 2.2, "mult": 0.8, "status": {"status": "root", "dur": 3.5, "root": true}, "color": "#a8c0b0"}], "first": 5, "range": [0, 30]},
+    "slam": {"name": "Lock Down", "anim": "slam", "windup": 1.6, "cooldown": 14, "marks": [{"shape": "rows", "at": "arena", "width": 4, "phase": 0, "mult": 2.0, "color": "#a8c0b0"}, {"shape": "rows", "at": "arena", "width": 4, "phase": 1, "delay": 1.3, "mult": 2.0, "color": "#a8c0b0"}], "first": 9, "range": [0, 30], "hint": "Step into the row that has already fallen!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["cleave", "shackle"]},
+    {"at": 0.55, "say": "Turnkeys! To me!", "do": [{"summon": "gaol_skeleton", "at": [[0.2, 0.5], [0.8, 0.5]]}], "moves": ["cleave", "shackle", "slam"]},
+    {"at": 0.25, "say": "No names! No faces! No doors!", "moves": ["cleave", "shackle", "slam"], "haste": 1.25}
+   ]
+  },
+  "mother_wrack": {
+   "color": "#a0ffd0",
+   "hp": 2.5,
+   "dmg": 1.1,
+   "intro": "Somewhere under the water, a woman is counting.",
+   "pose": "weep",
+   "opens": "The black water drains away with a long breath, and the stair stands clear.",
+   "moves": {
+    "slash": {"name": "Tally Marks", "anim": "slash", "windup": 0.8, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 80, "length": 5, "mult": 1.4, "status": {"status": "bleed", "dur": 6, "dot": 0.15}}], "first": 3, "range": [0, 5]},
+    "drown": {"name": "Rising Water", "anim": "wail", "windup": 1.3, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.8, "mult": 1.2, "leave": {"radius": 2.8, "dur": 12, "dps": 0.35, "status": "slow", "color": "#3a8a90"}}], "first": 6, "range": [0, 30]},
+    "wail": {"name": "The Weeping", "anim": "wail", "windup": 2.2, "cooldown": 18, "marks": [{"shape": "ring", "at": "self", "inner": 5, "radius": 40, "delay": 0, "mult": 2.0, "color": "#a0ffd0"}], "first": 10, "range": [0, 40], "hint": "Run to her!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["slash", "drown"]},
+    {"at": 0.7, "say": "Which of us counted you?", "do": [{"decoys": "wrack_echo", "at": [[0.2, 0.5], [0.5, 0.25], [0.8, 0.5]], "pose": "weep", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail"]},
+    {"at": 0.35, "say": "Hush now. Hush. The stair is hungry.", "do": [{"decoys": "wrack_echo", "at": [[0.15, 0.3], [0.5, 0.8], [0.85, 0.3], [0.5, 0.25]], "pose": "weep", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail"], "haste": 1.2}
+   ]
+  },
+  "gaoler": {
+   "color": "#80ffb0",
+   "hp": 1.6,
+   "dmg": 0.7,
+   "intro": "Chains go taut all over the pit.",
+   "opens": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
+   "moves": {
+    "pull": {"name": "Haul In", "anim": "pull", "windup": 1.2, "cooldown": 16, "marks": [{"shape": "circle", "at": "self", "radius": 22, "mult": 0.4, "color": "#90a898", "faint": true}], "kind": "pull", "then": "slam", "first": 5, "range": [0, 22], "hint": "Get away from him the moment you land!"},
+    "slam": {"name": "Bonebreaker", "anim": "slam", "windup": 1.5, "cooldown": 13, "marks": [{"shape": "circle", "at": "self", "radius": 6, "mult": 2.3}], "first": 9, "range": [0, 8]},
+    "spin": {"name": "Chain Storm", "anim": "spin", "windup": 1.6, "cooldown": 15, "marks": [{"shape": "ring", "at": "self", "inner": 4, "radius": 8.5, "delay": 0, "mult": 1.8}, {"shape": "ring", "at": "self", "inner": 8.5, "radius": 13, "delay": 0.8, "mult": 1.8}], "first": 7, "range": [0, 13], "hint": "Stay close, inside the chains!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["pull", "slam"]},
+    {"at": 0.6, "say": "Up, you dogs! Earn your chains!", "do": [{"summon": "chained_thrall", "at": [[0.2, 0.5], [0.5, 0.8], [0.8, 0.5]]}], "moves": ["pull", "slam", "spin"]},
+    {"at": 0.25, "say": "I kept it fed for forty years! I'll feed it you!", "moves": ["pull", "slam", "spin"], "haste": 1.25, "power": 1.2}
+   ]
+  },
+  "gorrak": {
+   "color": "#ff7a4a",
+   "hp": 2.4,
+   "dmg": 0.9,
+   "intro": "A cleaver comes out of a chopping block with a crack.",
+   "opens": "Without Gorrak shouting at it, the wall of stakes across the stair leans over and falls.",
+   "moves": {
+    "cleave": {"name": "Butcher's Rhythm", "anim": "cleave", "windup": 0.9, "cooldown": 9, "marks": [{"shape": "cone", "at": "self", "angle": 100, "length": 6, "turn": [0], "mult": 1.3}, {"shape": "cone", "at": "self", "angle": 100, "length": 6, "turn": [90], "delay": 0.75, "mult": 1.3}, {"shape": "cone", "at": "self", "angle": 100, "length": 6, "turn": [180], "delay": 1.5, "mult": 1.6}], "first": 3, "range": [0, 5.5], "recover": 1.7},
+    "throw": {"name": "Flying Cleaver", "anim": "throw", "windup": 1.1, "cooldown": 10, "marks": [{"shape": "line", "at": "self", "length": 24, "width": 2.2, "mult": 1.9}], "first": 5, "range": [6, 30]},
+    "kick": {"name": "Boiling Pot", "anim": "kick", "windup": 1.2, "cooldown": 14, "marks": [{"shape": "circle", "at": "each", "radius": 3.2, "mult": 1.3, "status": {"status": "burn", "dur": 6, "dot": 0.12}, "leave": {"radius": 3.2, "dur": 10, "dps": 0.35, "status": "burn", "color": "#ff8a3a"}}], "first": 8, "range": [0, 30]},
+    "charge": {"name": "Bull Rush", "anim": "charge", "windup": 1.0, "cooldown": 17, "kind": "charge", "length": 26, "width": 3, "mult": 2.2, "knock": 5, "stagger": 5, "first": 11, "range": [5, 40], "hint": "Put a pillar between you and him!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["cleave", "throw", "charge"]},
+    {"at": 0.6, "say": "Into the pot with you!", "do": [{"summon": "deep_goblin", "at": [[0.2, 0.8], [0.8, 0.8]]}], "moves": ["cleave", "throw", "kick", "charge"]},
+    {"at": 0.25, "say": "Gorrak chop small! Gorrak chop SMALL!", "moves": ["cleave", "kick", "charge"], "haste": 1.3}
+   ]
+  },
+  "brood_queen": {
+   "color": "#9fe06a",
+   "hp": 1.5,
+   "dmg": 0.78,
+   "intro": "The webs along the walls begin to tremble, all at once.",
+   "opens": "The web across the stair goes slack and tears under its own weight.",
+   "moves": {
+    "spray": {"name": "Venom Spray", "anim": "spray", "windup": 1.2, "cooldown": 9, "marks": [{"shape": "cone", "at": "self", "angle": 70, "length": 10, "mult": 1.4, "status": {"status": "poison", "dur": 8, "dot": 0.14}}], "first": 3, "range": [0, 9]},
+    "web": {"name": "Snaring Web", "anim": "web", "windup": 1.0, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.4, "mult": 0.5, "status": {"status": "root", "dur": 3, "root": true}, "color": "#e0e0d0"}], "first": 6, "range": [0, 30]},
+    "leap": {"name": "Pounce", "anim": "leap", "windup": 1.1, "cooldown": 13, "marks": [{"shape": "circle", "at": "target", "radius": 4.5, "mult": 2.2}], "kind": "leap", "first": 9, "range": [4, 30]}
+   },
+   "phases": [
+    {"at": 1, "moves": ["spray", "leap"], "do": [{"object": "boss_egg", "at": [[0.12, 0.25], [0.88, 0.25]], "hatch": {"after": 22, "type": "cave_lurker", "n": 1}}], "hint": "Break the eggs before they hatch!"},
+    {"at": 0.65, "say": "The egg sacs along the wall split and swell!", "tell": true, "do": [{"object": "boss_egg", "at": [[0.12, 0.75], [0.88, 0.75], [0.5, 0.9]], "hatch": {"after": 16, "type": "cave_lurker", "n": 1}}], "moves": ["spray", "leap", "web"]},
+    {"at": 0.3, "say": "The Brood Queen shrieks for her young!", "tell": true, "do": [{"object": "boss_egg", "at": [[0.12, 0.25], [0.88, 0.25], [0.5, 0.9]], "hatch": {"after": 16, "type": "cave_lurker", "n": 1}}], "moves": ["spray", "leap", "web"], "haste": 1.25}
+   ]
+  },
+  "skrag": {
+   "color": "#ff7a2a",
+   "hp": 1.35,
+   "dmg": 0.64,
+   "intro": "Skrag licks something bright off his fingers, and his eyes catch.",
+   "opens": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles.",
+   "moves": {
+    "spit": {"name": "Gout of Fire", "anim": "spit", "windup": 1.1, "cooldown": 8, "marks": [{"shape": "line", "at": "self", "length": 18, "width": 2.6, "turn": [-22, 0, 22], "mult": 1.7, "status": {"status": "burn", "dur": 4, "dot": 0.1}}], "first": 3, "range": [0, 18]},
+    "rain": {"name": "Ember Rain", "anim": "raise", "windup": 1.4, "cooldown": 13, "marks": [{"shape": "circle", "at": "target", "radius": 2.8, "n": 2, "every": 0.6, "mult": 1.6}, {"shape": "circle", "at": "random", "radius": 2.8, "n": 5, "every": 0.25, "mult": 1.6, "leave": {"radius": 2.4, "dur": 8, "dps": 0.35, "status": "burn", "color": "#ff6a20"}}], "first": 7, "range": [0, 30]}
+   },
+   "phases": [
+    {"at": 1, "moves": ["spit", "rain"]},
+    {
+     "at": 0.65,
+     "say": "Diggers! Feed Skrag! Feed the Ember!",
+     "do": [{"go": [0.5, 0.3]}, {"object": "ember_shard", "at": [[0.2, 0.3], [0.8, 0.3], [0.5, 0.75]]}, {"hold": "eat", "name": "Eating the Fire", "until": "objects", "time": 14, "guard": 0.6, "feed": {"power": 0.12, "heal": 0.05}, "hint": "Smash the burning shards before he eats them!"}],
+     "moves": ["spit", "rain"]
+    },
+    {
+     "at": 0.3,
+     "say": "Skrag eats the fire! Skrag IS the fire!",
+     "do": [{"summon": "deep_goblin", "at": [[0.3, 0.7], [0.7, 0.7]]}, {"object": "ember_shard", "at": [[0.2, 0.5], [0.8, 0.5]]}, {"hold": "eat", "name": "Eating the Fire", "until": "objects", "time": 12, "guard": 0.6, "feed": {"power": 0.12, "heal": 0.05}, "hint": "Smash the burning shards before he eats them!"}],
+     "moves": ["spit", "rain"],
+     "haste": 1.25
+    }
+   ]
+  },
+  "ashen_abbot": {
+   "color": "#ff8a40",
+   "hp": 2.2,
+   "dmg": 0.77,
+   "intro": "Every flame in the choir bows toward him.",
+   "opens": "The rune on the stair gutters out with the last word of the abbot's prayer.",
+   "moves": {
+    "lances": {"name": "Lances of the First Flame", "anim": "point", "windup": 1.2, "cooldown": 9, "marks": [{"shape": "line", "at": "self", "length": 22, "width": 2.4, "turn": [0, 90, 180, 270], "mult": 1.7}, {"shape": "line", "at": "self", "length": 22, "width": 2.4, "turn": [45, 135, 225, 315], "delay": 0.9, "mult": 1.7}], "first": 3, "range": [0, 22]},
+    "cinders": {"name": "Falling Cinders", "anim": "point", "windup": 1.2, "cooldown": 11, "marks": [{"shape": "circle", "at": "each", "radius": 2.8, "n": 3, "every": 0.6, "mult": 1.4}], "first": 6, "range": [0, 30]},
+    "litany": {"name": "Litany of Ash", "anim": "litany", "windup": 4.0, "cooldown": 24, "marks": [{"shape": "safe", "at": "spots", "spots": [[0.2, 0.3], [0.8, 0.3], [0.2, 0.8], [0.8, 0.8], [0.5, 0.65]], "n": 2, "radius": 3.2, "mult": 3.2, "color": "#ffd070"}], "first": 2, "range": [0, 60], "stand": true, "hint": "Stand in the light!"}
+   },
+   "phases": [
+    {"at": 1, "moves": ["lances", "cinders"]},
+    {
+     "at": 0.7,
+     "say": "Kneel, and hear the litany!",
+     "do": [{"go": [0.5, 0.3]}, {"move": "litany"}],
+     "moves": ["lances", "cinders", "litany"]
+    },
+    {
+     "at": 0.35,
+     "say": "Rise, brothers, and burn!",
+     "do": [{"summon": "ember_dead", "at": [[0.25, 0.6], [0.75, 0.6]]}, {"move": "litany"}],
+     "moves": ["lances", "cinders", "litany"],
+     "haste": 1.2
+    }
+   ]
+  },
+  "cinderhulk": {
+   "color": "#ff5a10",
+   "hp": 2.3,
+   "dmg": 1.12,
+   "intro": "Forty men breathe in with one chest.",
+   "opens": "The slab of slag across the stair cracks down the middle and goes dark.",
+   "moves": {
+    "slam": {"name": "Burning Floor", "anim": "slam", "windup": 1.5, "cooldown": 11, "marks": [{"shape": "circle", "at": "self", "radius": 5, "mult": 2.0}, {"shape": "ring", "at": "self", "inner": 5, "radius": 9.5, "delay": 0.75, "mult": 1.7}, {"shape": "ring", "at": "self", "inner": 9.5, "radius": 14, "delay": 1.5, "mult": 1.5}], "first": 4, "range": [0, 10], "hint": "Follow the fire inward!"},
+    "cleave": {"name": "Molten Fist", "anim": "cleave", "windup": 1.1, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 100, "length": 6.5, "mult": 1.8, "status": {"status": "burn", "dur": 4, "dot": 0.1}}], "first": 3, "range": [0, 6]},
+    "shed": {"name": "Shedding Slag", "anim": "slam", "windup": 1.2, "cooldown": 14, "marks": [{"shape": "circle", "at": "random", "radius": 3, "n": 4, "every": 0.2, "mult": 1.4, "leave": {"radius": 3, "dur": 14, "dps": 0.4, "status": "burn", "color": "#ff5a10"}}], "first": 8, "range": [0, 30]}
+   },
+   "phases": [
+    {"at": 1, "moves": ["slam", "cleave"]},
+    {"at": 0.6, "say": "The slag on Cinderhulk's back splits, and the fire looks out.", "tell": true, "do": [{"hold": "cracked", "name": "Cracked Open", "until": "time", "time": 7, "guard": -0.5, "hint": "Its shell is open. Hit it now!"}], "moves": ["slam", "cleave", "shed"]},
+    {"at": 0.3, "say": "Cinderhulk tries to salute.", "tell": true, "do": [{"hold": "cracked", "name": "Cracked Open", "until": "time", "time": 7, "guard": -0.5, "hint": "Its shell is open. Hit it now!"}], "moves": ["slam", "cleave", "shed"], "haste": 1.25, "power": 1.1}
+   ]
+  },
+  "vhalgrath": {
+   "color": "#ff5a20",
+   "hp": 1.1,
+   "dmg": 0.7,
+   "intro": "The Heart of Embers beats once, and the thing sleeping round it opens an eye.",
+   "opens": "The Heart of Embers dims, and the mountain is quiet.",
+   "moves": {
+    "breath": {"name": "Dragonfire", "anim": "breath", "windup": 1.8, "cooldown": 12, "marks": [{"shape": "cone", "at": "self", "angle": 75, "length": 20, "mult": 2.2, "status": {"status": "burn", "dur": 6, "dot": 0.12}}], "first": 4, "range": [0, 20], "recover": 0.9},
+    "tail": {"name": "Tail Sweep", "anim": "tail", "windup": 1.2, "cooldown": 10, "marks": [{"shape": "cone", "at": "self", "angle": 130, "length": 9, "turn": [180], "mult": 1.7, "knock": 7}], "first": 7, "range": [0, 12]},
+    "buffet": {"name": "Wing Buffet", "anim": "buffet", "windup": 1.4, "cooldown": 17, "marks": [{"shape": "circle", "at": "self", "radius": 9, "mult": 1.3, "knock": 10}], "first": 10, "range": [0, 9]},
+    "roar": {"name": "Emberfall", "anim": "roar", "windup": 2.0, "cooldown": 20, "marks": [{"shape": "circle", "at": "each", "radius": 3.2, "n": 3, "every": 0.8, "mult": 1.6, "leave": {"radius": 3, "dur": 10, "dps": 0.35, "status": "burn", "color": "#ff6a20"}}, {"shape": "circle", "at": "random", "radius": 3.2, "n": 6, "every": 0.4, "mult": 1.6}], "first": 9, "range": [0, 40]},
+    "rain": {"name": "Rain of Embers", "anim": "fly", "windup": 1.4, "cooldown": 3.4, "marks": [{"shape": "circle", "at": "each", "radius": 3.4, "n": 2, "every": 0.7, "mult": 1.5}, {"shape": "circle", "at": "random", "radius": 3.4, "n": 6, "every": 0.2, "mult": 1.5}], "first": 1, "range": [0, 99]}
+   },
+   "phases": [
+    {"at": 1, "moves": ["breath", "tail", "buffet"]},
+    {
+     "at": 0.7,
+     "say": "The bones of my keepers rise from the fire!",
+     "do": [{"summon": "ember_dead", "at": [[0.35, 0.5], [0.65, 0.5]]}, {"fly": 13, "name": "On the Wing", "moves": ["rain"], "hint": "Keep moving. It must land."}],
+     "moves": ["breath", "tail", "buffet", "roar"]
+    },
+    {
+     "at": 0.4,
+     "say": "YOUR KINGS PAID ME IN CHILDREN. WHAT DO YOU BRING?",
+     "do": [{"summon": "ember_dead", "at": [[0.3, 0.6], [0.7, 0.6]]}, {"fly": 13, "name": "On the Wing", "moves": ["rain"], "hint": "Keep moving. It must land."}],
+     "moves": ["breath", "tail", "buffet", "roar"]
+    },
+    {"at": 0.2, "say": "I WILL BURN ALDMERE TO THE ROOTS!", "moves": ["breath", "tail", "buffet", "roar"], "haste": 1.25, "power": 1.15}
+   ]
+  }
+ }
+}
