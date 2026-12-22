@@ -26,7 +26,7 @@ def run(sex):
     for name,hem,point,flare in(('01_a_cape',.545,.035,.245),('05_c_cape',.250,.11,.250)):
         def cloth(u,v):
             x=lerp(-1,1,u); d=1-v; f=1-abs(x); zt=ztop-.055*(1-x*x)**1.5; z=lerp(zt,hem-point*f+.02*abs(x),d); w=lerp(.155,flare,d**.8)
-            y=.262+.040*step(min(d*2.6,1))-.030*x*x*(1-.4*d)-.085*max(0,1-d*8)**2; y+=(.004+.011*d)*math.cos(x*math.pi*2.5)*min(d*6,1)
+            y=.270+.040*step(min(d*2.6,1))-.030*x*x*(1-.4*d)-.093*max(0,1-d*11)**2; y+=(.004+.011*d)*math.cos(x*math.pi*2.5)*min(d*6,1)
             return np.array([x*w,y,z])
         sh=Shape(); sh.sign=lambda p: p-Y*np.array([0,1,0]); sh.plate(cloth,wt,15,18,'cloth2','cloth1',rim=.022,lift=.0012,thick=.005,solid=True); B.write({name:sh},UV,f'{OUT}/pt_{sex.lower()}_armor_{{}}.glb',wear=0)
 for s in(sys.argv[4:] or['Male','Female']): run(s)

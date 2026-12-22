@@ -152,7 +152,7 @@ def run(sex):
         for k in range(n)[::-1]:
             y0,y1=.90*Lf*k/n-.004,.90*Lf*(k+1)/n+.010; bo.plate(lambda u,v,y0=y0,y1=y1,k=k:(lambda q:np.array([q[0],q[1],max(q[2],.012)]))(fl(math.radians(lerp(-84,84,u)),min(max(lerp(y0,y1,v),0),Lf),.012+.004*v+.006*bump(math.radians(lerp(-84,84,u)),.2))),wo,10,1,STEEL,STEEL,rim=.008,lift=.003,thick=.004,only='top',edges='v')
     # ---- helm: rounded skull, comb, and a barred window
-    H=S['helmet']; wh={'PT_Head':1.}; up=head[head[:,2]>head[:,2].max()-.15]; c=(up.min(0)+up.max(0))/2; hr=(up.max(0)-up.min(0))/2+np.array([.028,.024,0]); zt=head[:,2].max()+.024; ze=J['Head'][2]+.098; zb0=J['Head'][2]-.022
+    H=S['helmet']; wh={'PT_Head':1.}; up=head[head[:,2]>head[:,2].max()-.15]; c=(up.min(0)+up.max(0))/2; hr=(up.max(0)-up.min(0))/2+np.array([.028,.024,0]); zt=head[:,2].max()+.008; ze=J['Head'][2]+.098; zb0=J['Head'][2]-.010
     H.sign=lambda p: np.array([c[0],c[1],p[2]]); M=B.A[::2]
     def pot(a,z,g):   # a barrel, narrower at the top, with a ridge down the face
         k=lerp(1.0,.90,np.clip((z-ze)/(zt-ze),0,1)); f=bump(wrap(a),.42)*np.clip((zt-.01-z)/.05,0,1); x,y=math.sin(a),-math.cos(a); e=(abs(x)**2.3+abs(y)**2.3)**(-1/2.3); return np.array([c[0]+x*e*(hr[0]*k+g),c[1]+y*e*(hr[1]*k+g)-.026*f,z])

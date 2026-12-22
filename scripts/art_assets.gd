@@ -1450,7 +1450,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var sh: Node3D = proc["shield"]
 		sh.get_parent().remove_child(sh)
 		# A shield model named by the item (data/items.json look "shield_model") replaces the code-made one.
-		var smn := shield_model_node(str(o.get("shield_model", "")), float(o.get("shield_size", 0.0)), bool(o.get("shield_flip", false)), str(o.get("shield_texture", "")))
+		var smn := shield_model_node(str(o.get("shield_model", "")), float(o.get("shield_size", 0.0)), bool(o.get("shield_flip", false)), str(o.get("shield_texture", "")), str(o.get("shield_tint", "")))
 		if smn != null:
 			for c0 in sh.get_children():
 				c0.free()
@@ -1575,7 +1575,7 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 ## A shield model for the forearm, in the code-made shield's frame: its face (thinnest side) toward +Y,
 ## its top toward -X (up the forearm, so a kite's point hangs toward the hand), and its longest side
 ## sized to size metres. flip turns it round when the model's front faces the other way.
-func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex: String = "") -> Node3D:
+func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex: String = "", tint: String = "") -> Node3D:
 	if file == "" or not (ResourceLoader.exists(ROOT + file.get_slice("#", 0)) or FileAccess.file_exists(ROOT + file.get_slice("#", 0))):
 		return null
 	var r := static_mesh(ROOT + file)
@@ -1592,6 +1592,7 @@ func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	mi.transform = Transform3D(b.scaled(Vector3(k, k, k)), -(b * bb.get_center()) * k)
 	_tex_override(mi, tex)
+	_tint(mi, tint)
 	var holder := Node3D.new()
 	holder.add_child(mi)
 	return holder
@@ -1651,6 +1652,18 @@ func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
 	res["aabb"] = aabb
 	_aligned_cache[key] = res
 	return res
+
+
+## Darkens or colours a model's own materials: tint is multiplied in, "" leaves them alone.
+func _tint(mi: MeshInstance3D, tint: String) -> void:
+	if tint == "":
+		return
+	for i in mi.mesh.get_surface_count():
+		var m := mi.get_active_material(i) as BaseMaterial3D
+		if m != null:
+			m = m.duplicate()
+			m.albedo_color *= Color(tint)
+			mi.set_surface_override_material(i, m)
 
 
 ## Paints a model with one colour sheet (a pack that ships the same model in several colours).

@@ -95,7 +95,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
   `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
-  graphics preset, such as Oathchain (`build_oathchain.py`, with shared tools in `armor_kit.py`). The other body and armour pieces are rounded versions of Polytope's, made by
+  graphics preset, such as Oathchain and Deepstone (`build_oathchain.py`, `build_deepstone.py`, with shared tools in `armor_kit.py`). `look.shield_tint` darkens a pack shield. The other body and armour pieces are rounded versions of Polytope's, made by
   `refine_parts.py` in the same folder.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.

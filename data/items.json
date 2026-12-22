@@ -6573,8 +6573,9 @@
         "#6f7a86"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShieldBlack.004.fbx",
-        "shield_size": 0.85
+        "shield_model": "weapons/stylized-armory/IronShieldRed.001.fbx",
+        "shield_size": 0.85,
+        "shield_tint": "#5a585c"
       },
       "stats": {
         "str": 14,
@@ -7302,7 +7303,10 @@
         "parts": {
           "helmet": "01_A_helmet"
         },
-        "helm": true
+        "helm": true,
+        "fine": {
+          "helmet": "characters/deepstone/deepstone_%s_helmet.glb"
+        }
       }
     },
     "deepstone_cloak": {
@@ -7358,10 +7362,19 @@
           "body": "01_A_body"
         },
         "colors": {
-          "metal2": "#7a8a8e",
-          "cloth2": "#2a4a4a"
+          "metal1": "#a07c3c",
+          "metal2": "#4c463f",
+          "metal3": "#8b8270",
+          "cloth1": "#7f5a34",
+          "cloth2": "#33413d",
+          "leather1": "#5c3d26",
+          "leather2": "#3a2c22",
+          "leather3": "#1f1a17"
         },
-        "armor_model": "knight"
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/deepstone/deepstone_%s_body.glb"
+        }
       }
     },
     "deepstone_bracers": {
@@ -7388,6 +7401,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/deepstone/deepstone_%s_bracers.glb"
         }
       }
     },
@@ -7415,6 +7431,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/deepstone/deepstone_%s_gloves.glb"
         }
       }
     },
@@ -7442,6 +7461,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/deepstone/deepstone_%s_legs.glb"
         }
       }
     },
@@ -7469,6 +7491,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/deepstone/deepstone_%s_boots.glb"
         }
       }
     },
@@ -7584,8 +7609,9 @@
         "#7a8a8e"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShield.004.fbx",
-        "shield_size": 0.85
+        "shield_model": "weapons/stylized-armory/WoodenShield.003.fbx",
+        "shield_size": 0.85,
+        "shield_tint": "#8a7460"
       },
       "stats": {
         "str": 23,
