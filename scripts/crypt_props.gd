@@ -98,7 +98,13 @@ func _mat(key: String) -> Material:
 		"rock_dark":
 			m = cb.theme_mat("stone2", Color(0.34, 0.32, 0.3), 2.5)
 		"brick":
-			m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
+			# the same stained masonry as the walls these stand between
+			var wm: Material = cb._wall_mat() if cb.theme == "gaol" else null
+			if wm != null:
+				m = wm.duplicate()
+				(m as ShaderMaterial).set_shader_parameter("broken", 0.0)
+			else:
+				m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
 		"blackstone":
 			m = cb.theme_mat("stone4", Color(0.13, 0.11, 0.11), 2.0)
 		"cap":

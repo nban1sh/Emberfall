@@ -28,6 +28,7 @@ const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
 const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
+const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
 var levels := {}           # n -> Node3D, the levels built so far
 var lv := 0                # level being built
@@ -218,6 +219,11 @@ func _shell() -> void:
 	# so no wall runs straight along the 2 m grid. barrow.json "caverns": false brings the boxes back.
 	if bool(wd.cr.get("caverns", true)):
 		var wmat: Material = rough_m if rough_m != null else _vc_mat("crypt_wall", Color(1.0, 0.94, 0.87))
+		var rock_wall := _wall_mat()
+		if rock_wall != null:
+			wmat = rock_wall
+			# overhead the masonry has given way to the rock it was cut from
+			ceil_m = theme_mat("stone2", WALLS[theme]["ceil"], 4.0)
 		var cmat: Material = _vc_variant(ceil_m, Color(0.42, 0.4, 0.38))
 		var fmat: Material = _floor_mat()
 		if fmat == null:
@@ -265,6 +271,19 @@ const FLOORS := {
 		"drift": "ash", "drift_tint": Color(0.72, 0.65, 0.62), "drift_size": 2.6, "dirt": 0.12, "ember": 1.2},
 }
 var _floor_noise: NoiseTexture2D
+# And what it is walled with: the masonry, how much has fallen to show the rock, damp and moss.
+const WALLS := {
+	"barrow": {"face": "", "tint": Color(1.65, 1.58, 1.48), "size": 3.2, "grey": 0.45, "broken": 0.14,
+		"rock": Color(0.86, 0.79, 0.7), "stain": Color(0.42, 0.39, 0.34), "bank": 0.4, "ceil": Color(0.24, 0.22, 0.2)},
+	"gaol": {"face": "bricks2", "tint": Color(0.58, 0.6, 0.55), "size": 2.6, "grey": 0.3, "broken": 0.16,
+		"rock": Color(0.6, 0.62, 0.56), "stain": Color(0.33, 0.37, 0.3), "moss": Color(0.13, 0.19, 0.07, 0.6), "bank": 0.4,
+		"ceil": Color(0.2, 0.21, 0.19)},
+	"deep": {"face": "stone2", "tint": Color(0.74, 0.68, 0.61), "size": 4.2, "broken": 0.0,
+		"rock": Color(1, 1, 1), "stain": Color(0.3, 0.29, 0.26), "moss": Color(0.12, 0.17, 0.08, 0.35), "bank": 0.55,
+		"ceil": Color(0.2, 0.19, 0.18)},
+	"vault": {"face": "bricks4", "tint": Color(0.72, 0.64, 0.6), "size": 5.0, "light_joints": true, "broken": 0.3,
+		"rock": Color(0.62, 0.54, 0.5), "stain": Color(0.3, 0.26, 0.25), "bank": 0.35, "ceil": Color(0.1, 0.085, 0.08)},
+}
 
 
 ## The ground of the part being built (assets/shaders/crypt_floor.gdshader), or null without its textures.
@@ -311,6 +330,49 @@ func _floor_mat() -> Material:
 	m.set_shader_parameter("dirt", f["dirt"])
 	m.set_shader_parameter("wet", f.get("wet", 0.0))
 	m.set_shader_parameter("ember", f.get("ember", 0.0))
+	_theme_mats[key] = m
+	return m
+
+
+## The walls of the part being built (assets/shaders/crypt_wall.gdshader), or null without its textures.
+## It carries the floor's own settings, so the ground can run up the foot of the rock.
+func _wall_mat() -> Material:
+	var key := "walls/" + theme
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var fm := _floor_mat() as ShaderMaterial
+	var dir := "res://assets/crypt/textures/"
+	if fm == null or not WALLS.has(theme):
+		return null
+	var w: Dictionary = WALLS[theme]
+	var m := ShaderMaterial.new()
+	m.shader = WALL_SHADER
+	for u in FLOOR_SHADER.get_shader_uniform_list():
+		var un := str(u["name"])
+		m.set_shader_parameter(un, fm.get_shader_parameter(un))
+	var face := str(w["face"])
+	if face == "":
+		var t: Dictionary = wb.assets.textures.get("crypt_wall", {})
+		if not t.has("albedo") or not t.has("normal"):
+			return null
+		m.set_shader_parameter("wall_tex", t["albedo"])
+		m.set_shader_parameter("wall_n", t["normal"])
+		m.set_shader_parameter("wall_n_flip", -1.0)
+	else:
+		m.set_shader_parameter("wall_tex", load(dir + face + ".jpg"))
+		m.set_shader_parameter("wall_n", load(dir + face + "_n.jpg"))
+	m.set_shader_parameter("rock_tex", load(dir + "stone2.jpg"))
+	m.set_shader_parameter("rock_n", load(dir + "stone2_n.jpg"))
+	m.set_shader_parameter("wall_tint", w["tint"])
+	m.set_shader_parameter("rock_tint", w["rock"])
+	m.set_shader_parameter("stain", w["stain"])
+	m.set_shader_parameter("moss", w.get("moss", Color(0, 0, 0, 0)))
+	m.set_shader_parameter("wall_size", w["size"])
+	m.set_shader_parameter("grey", w.get("grey", 0.0))
+	m.set_shader_parameter("broken", w["broken"])
+	m.set_shader_parameter("wall_light_joints", w.get("light_joints", false))
+	m.set_shader_parameter("floor_y", y0)
+	m.set_shader_parameter("bank", w["bank"])
 	_theme_mats[key] = m
 	return m
 

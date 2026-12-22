@@ -196,7 +196,7 @@ func scatter(cave) -> void:
 				var e := _pick(WALL[theme], r)
 				var p := Vector2(c.x + r.randf_range(-0.9, 0.9), c.z + r.randf_range(-0.9, 0.9))
 				var sc := r.randf_range(float(e[3]), float(e[4]))
-				var want := float(e[2]) * maxf(sc, 0.85) + 0.15
+				var want := float(e[2]) * maxf(sc, 0.85) + 0.15 + float(cave.look["sweep"]) * 0.5   # clear of the ground banked against the rock
 				# slide it along the cave's slope until it stands the right way off the rock
 				var g := Vector2.ZERO
 				for step in 3:
