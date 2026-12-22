@@ -760,6 +760,7 @@
     },
     "sear": {
      "name": "Searing Word",
+     "status": "burn",
      "cost": 10,
      "range": 30,
      "dot": [
