@@ -1,0 +1,68 @@
+extends SceneTree
+## Turns build_goblin.py's goblin_dark.json into the meshes the game loads (goblin_dark.res,
+## goblin_gear.res, goblin_crown.res):
+##   godot --headless --script save_goblin.gd -- IN.json OUTDIR   (rename from .txt first)
+func _v3(a: Array) -> PackedVector3Array:
+	var o := PackedVector3Array()
+	for i in range(0, a.size(), 3):
+		o.append(Vector3(a[i], a[i + 1], a[i + 2]))
+	return o
+
+
+## Saves with simpler versions for a distance (the pack's own mesh has none).
+func _save(full: ArrayMesh, path: String) -> void:
+	var im := ImporterMesh.from_mesh(full)
+	im.generate_lods(60.0, 25.0, [])
+	var m := im.get_mesh()
+	assert(m.get_blend_shape_count() == full.get_blend_shape_count())
+	m.blend_shape_mode = full.blend_shape_mode
+	var lods := []
+	for i in im.get_surface_lod_count(0):
+		lods.append(im.get_surface_lod_indices(0, i).size() / 3)
+	print("  far versions: ", lods, " shapes ", m.get_blend_shape_count())
+	var e := ResourceSaver.save(m, path, ResourceSaver.FLAG_COMPRESS)
+	print(path.get_file(), " ", m.surface_get_array_index_len(0) / 3, " tris, height ", m.get_aabb().size.y, " error ", e)
+
+
+func _process(_d) -> bool:
+	var args := OS.get_cmdline_user_args()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var s = load("res://assets/monsters/goblin-skirmisher/GoblinSkirmisher.scn").instantiate()
+	var old: ArrayMesh = s.find_child("char1", true, false).mesh
+	# Same points, UVs, weights and grip shape as the pack's mesh, with new places and normals.
+	var a := old.surface_get_arrays(0)
+	a[Mesh.ARRAY_VERTEX] = _v3(d["v"])
+	a[Mesh.ARRAY_NORMAL] = _v3(d["n"])
+	a[Mesh.ARRAY_TANGENT] = null
+	a[Mesh.ARRAY_INDEX] = PackedInt32Array(d["idx"])
+	var shape := []
+	shape.resize(3)
+	shape[0] = _v3(d["grip"])
+	shape[1] = _v3(d["grip_n"])
+	var m := ArrayMesh.new()
+	m.blend_shape_mode = old.blend_shape_mode
+	m.add_blend_shape(old.get_blend_shape_name(0))
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [shape])
+	_save(m, args[1].path_join("goblin_dark.res"))
+	for part in d["gear"]:
+		var g: Dictionary = d["gear"][part]
+		var b := []
+		b.resize(Mesh.ARRAY_MAX)
+		b[Mesh.ARRAY_VERTEX] = _v3(g["v"])
+		b[Mesh.ARRAY_NORMAL] = _v3(g["n"])
+		var c := PackedColorArray()
+		for i in range(0, g["c"].size(), 4):
+			c.append(Color(g["c"][i], g["c"][i + 1], g["c"][i + 2]).srgb_to_linear())
+		b[Mesh.ARRAY_COLOR] = c
+		b[Mesh.ARRAY_BONES] = PackedInt32Array(g["b"])
+		b[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(g["w"])
+		var idx := PackedInt32Array(g["i"])
+		for i in range(0, idx.size(), 3):          # Godot winds triangles the other way round
+			var t := idx[i + 1]
+			idx[i + 1] = idx[i + 2]
+			idx[i + 2] = t
+		b[Mesh.ARRAY_INDEX] = idx
+		var gm := ArrayMesh.new()
+		gm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+		_save(gm, args[1].path_join("goblin_%s.res" % part))
+	return true

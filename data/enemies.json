@@ -682,6 +682,9 @@
    "model": "goblin",
    "color": "#8a5a30",
    "scale": 1.6,
+   "wear": [
+    "crown"
+   ],
    "label_y": 1.55,
    "boss": true,
    "rare": true,
