@@ -699,6 +699,8 @@ func on_kill(t) -> void:
 		return
 	var mr: Array = tb.get("money", [0, 0])
 	var m := roundi((float(mr[0]) + float(mr[1]) * t.lv) * rng.randf_range(0.6, 1.4))
+	if not t.elite.is_empty():
+		m = roundi(m * float(main.elites.data["money_mult"]))
 	m = roundi(m * (1.0 + main.talents.mod("gold_find")))
 	var got: Array = []
 	for j in tb.get("junk", []):

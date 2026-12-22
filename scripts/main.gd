@@ -18,6 +18,7 @@ const Party = preload("res://scripts/party.gd")
 const Talents = preload("res://scripts/talents.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
 const Enchants = preload("res://scripts/enchants.gd")
+const Elites = preload("res://scripts/elites.gd")
 const EnchantUI = preload("res://scripts/enchant_ui.gd")
 const Tempering = preload("res://scripts/tempering.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
@@ -101,6 +102,7 @@ class Ent:
 	var mob_type := ""
 	var neutral := false
 	var rare := false
+	var elite: Array = []         # the powers of an elite monster, see elites.gd
 	var r := 0.5
 	var evading := false
 	var respawn_at := 0.0
@@ -138,6 +140,7 @@ var inv_ui
 var party
 var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
+var elites         # elites.gd: monsters with random powers, and who counts as a boss
 var enchants       # enchants.gd: enchantments learned from quests and worn on gear
 var enchant_ui
 var tempering     # tempering.gd: gear heated at the Ember Forge
@@ -225,6 +228,9 @@ func _ready() -> void:
 	tempering = Tempering.new()
 	tempering.main = self
 	tempering.load_data()
+	elites = Elites.new()
+	elites.main = self
+	elites.load_data()
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -1164,11 +1170,13 @@ func _update_player(dt: float) -> void:
 		elif fwd == 0.0:
 			mv = "right" if side > 0.0 else "left"
 	P.m["move"] = mv
+	if combat.rooted(P):
+		dir = Vector2.ZERO   # held in place: can turn the camera and fight, but not walk
 	if dir != Vector2.ZERO:
 		var spd: float = float(game.get("walk_speed", 3.0)) if slow else float(game.get("run_speed", 7.5))
 		if mv == "back":
 			spd = minf(spd, float(game.get("backpedal_speed", 4.0)))
-		spd *= 1.0 + talents.mod("speed")
+		spd *= (1.0 + talents.mod("speed")) * combat.speed_mult(P)
 		if wd.tile_at(P.x, P.z) == WorldData.WA:
 			spd *= 0.55
 		var want := atan2(dir.x, dir.y)
