@@ -52,7 +52,7 @@ func _wear(section: int) -> void:
 	if section > 0:
 		for id in it.defs:
 			var d: Dictionary = it.defs[id]
-			if int(d.get("section", 0)) == section and main.p_class in d["classes"]:
+			if int(d.get("section", 0)) == section and main.p_class in d["classes"] and d["piece"] != "great":
 				it.equip[it.slot_for(id)] = id
 	else:
 		it.reset_new(main.p_class)

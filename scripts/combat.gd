@@ -81,7 +81,9 @@ func set_class(id: String) -> void:
 	cls = all[id]
 	abil = cls["abilities"]
 	kit = cls["kit"]
-	if hud != null and hud.has_method("setup_combat"):
+	if main != null and main.talents != null:
+		main.talents.rebuild()
+	elif hud != null and hud.has_method("setup_combat"):
 		hud.setup_combat(self)
 
 
@@ -153,6 +155,8 @@ func _player_stats(p) -> void:
 	p.swing_time = stat("swing_time", p.lv)
 	if main != null and main.items != null:
 		main.items.apply_stats(p)
+	if main != null and main.talents != null:
+		main.talents.apply_stats(p)
 
 
 ## The size of the player's resource pool (Rage, Mana or Energy).
@@ -628,14 +632,22 @@ func cfg_fx(key: String, def):
 
 
 # ---------------- damage ----------------
+var _ticking := false   # true while a bleed or burn does its damage: that can't be blocked
+
+
 func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if not alive(t) or t.evading:
 		return 0
 	var P = main.P
-	var crit := rng.randf() < (cf("crit_chance", 0.1) if src == P else 0.05)
+	var tal = main.talents
+	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.mod("crit") if src == P else 0.05)
 	if crit:
 		amt *= cf("crit_mult", 1.6)
 	amt *= 1.0 - t.armor / (t.armor + 60.0 + src.lv * 18.0)
+	if src == P:
+		amt *= tal.out_mult(t)
+	elif t == P:
+		amt *= tal.in_mult(not _ticking)
 	var absorbed := 0.0
 	for b in t.buffs:
 		if b.has("dr"):
@@ -652,6 +664,12 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if a < 1 and absorbed <= 0.0:
 		a = 1
 	t.hp -= a
+	if t == P:
+		tal.on_hurt()
+	elif src == P and a > 0:
+		for b in P.buffs:
+			if b.has("leech"):
+				heal(P, maxf(1.0, a * float(b["leech"])))
 	if a > 0 and t.hp > 0.0 and rng.randf() < 0.6:
 		main.models.hit_react(t.m)
 	# Weight on the blow: sparks for the player's melee hits, a small camera shake for crits and big hits taken.
@@ -764,6 +782,7 @@ func kill(t) -> void:
 	else:
 		hud.chat("xp", t.name + " dies.")
 	P.kills += 1
+	main.talents.on_kill(t)
 	var d: Dictionary = ed["types"][t.mob_type]
 	if d.has("slain_text"):
 		hud.banner(t.name + " slain", str(d["slain_text"]))
@@ -809,6 +828,7 @@ func level_check() -> void:
 			if int(ka.get("level", 1)) == P.lv:
 				hud.chat("sys", "You have learned a new ability: " + str(ka.get("name", kid)) + ".")
 				learned = true
+		main.talents.on_level()
 		if learned and hud.has_method("setup_combat"):
 			hud.setup_combat(self)
 	if P.lv >= max_level():
@@ -934,6 +954,12 @@ func use_ability(id: String) -> void:
 	if float(P.cds.get(id, 0.0)) > 0.0:
 		hud.error("That ability isn't ready yet")
 		return
+	if a.has("needs") and not main.talents.has_gear(str(a["needs"])):
+		hud.error("You need a " + main.talents.needs_text(str(a["needs"])))
+		return
+	if a.get("resolve_cost", false) and main.talents.resolve < 1:
+		hud.error("You have no Resolve. Block a blow first")
+		return
 	var uses_gcd := bool(a.get("gcd", true))
 	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
 		return
@@ -941,7 +967,7 @@ func use_ability(id: String) -> void:
 		hud.error("Not enough " + res_name().to_lower())
 		return
 	var cast_t := float(a.get("cast", 0.0))
-	if cast_t > 0.0 and (P.moving or P.air):
+	if cast_t > 0.0 and (P.moving or P.air) and not a.get("cast_move", false):
 		hud.error("You can't do that while moving")
 		return
 	var t = null
@@ -961,6 +987,9 @@ func use_ability(id: String) -> void:
 			return
 		if a.has("min_range") and d < float(a["min_range"]):
 			hud.error("Too close")
+			return
+		if a.has("execute") and t.hp > t.max_hp * float(a["execute"]):
+			hud.error("Only below %d%% health" % roundi(float(a["execute"]) * 100.0))
 			return
 		P.face = atan2(t.x - P.x, t.z - P.z)
 		P.auto = t
@@ -984,7 +1013,21 @@ func _resolve(id: String, t) -> void:
 	var hostile := str(a.get("range", "melee")) != "self" and str(a.get("target", "")) != "ally"
 	if hostile and (not alive(t) or t.evading):
 		return
+	# A wind-up that lets you move can end with the target out of reach: it misses and costs nothing.
+	if a.get("cast_move", false) and dist(P, t) > range_of(a, t) + 1.0:
+		hud.error("Out of range")
+		return
 	P.rage -= cost
+	if a.has("hp_cost"):
+		P.hp = maxf(1.0, P.hp - roundf(P.hp * float(a["hp_cost"])))
+	var spent := 0
+	if a.get("resolve_cost", false):
+		spent = main.talents.resolve
+		main.talents.resolve = 0
+		a = a.duplicate()
+		a["damage"] = [float(a["damage"][0]) * spent, float(a["damage"][1]) * spent]
+		if main.talents.mod("full_stun") > 0.0 and spent >= 5:
+			a["stun"] = main.talents.mod("full_stun")
 	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
@@ -1023,6 +1066,12 @@ func _resolve(id: String, t) -> void:
 		if a.has("damage"):
 			_hit(a, t, thr)
 		_debuff(id, a, t, thr)
+		if a.has("cleave"):
+			_cleave(a, t, thr)
+		if a.has("resolve_gain"):
+			main.talents.gain_resolve(int(a["resolve_gain"]))
+		if spent > 0 and main.talents.mod("resolve_heal") > 0.0:
+			heal(P, P.max_hp * main.talents.mod("resolve_heal") * spent)
 	if a.has("heal_pct"):
 		heal(P, P.max_hp * float(a["heal_pct"]))
 		fx(P, Color("#8fff8f"), 1.6)
@@ -1041,6 +1090,12 @@ func _resolve(id: String, t) -> void:
 	if a.has("dr"):
 		buff(P, {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])})
 		fx(P, Color("#d0d0ff"), 1.4)
+	if a.has("guard"):
+		buff(P, {"id": id, "dur": float(a["dur"]), "guard": true})
+		fx(P, Color("#7fb2e6"), 1.8)
+	if a.has("leech"):
+		buff(P, {"id": id, "dur": float(a["dur"]), "leech": float(a["leech"])})
+		fx(P, Color("#e0654f"), 1.8)
 	if a.has("blink"):
 		_blink(float(a["blink"]))
 	_ability_vfx(str(a.get("vfx", "")), a, t)
@@ -1147,6 +1202,15 @@ func _debuff(id: String, a: Dictionary, m, thr: float) -> void:
 		add_threat(m, P, 2.0 * thr)
 
 
+## The rest of a cleaving blow: [yards round the target, share of the damage] on everyone else there.
+func _cleave(a: Dictionary, t, thr: float) -> void:
+	var r := float(a["cleave"][0])
+	for m in mobs.duplicate():
+		if m != t and alive(m) and dist(t, m) < r:
+			deal(main.P, m, _power_amount(a["damage"]) * float(a["cleave"][1]), thr)
+	fx(t, Color("#ffd7a0"), r)
+
+
 func _hit(a: Dictionary, t, thr: float) -> void:
 	deal(main.P, t, _power_amount(a["damage"]), thr)
 
@@ -1223,6 +1287,7 @@ func tick(dt: float) -> void:
 		if P.cds[k] > 0.0:
 			P.cds[k] = float(P.cds[k]) - dt
 	_tick_buffs(P, dt)
+	main.talents.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
@@ -1247,6 +1312,8 @@ func tick(dt: float) -> void:
 			var ranged := cls.has("auto_range")
 			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
 				P.swing = P.swing_time
+				if main.talents.mod("frenzy") > 0.0 and P.hp < P.max_hp * 0.5 and main.talents.gear_ok():
+					P.swing /= 1.0 + main.talents.mod("frenzy")
 				P.atk_t = SWING_ANIM
 				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
@@ -1255,7 +1322,9 @@ func tick(dt: float) -> void:
 				var spread: Vector2 = P.get_meta("wspread", Vector2(0.9, 1.1))
 				deal(P, t, P.wdmg * rng.randf_range(spread.x, spread.y))
 				if res_kind() == "rage":
-					P.rage = minf(rage_max(), P.rage + float(cls.get("rage_per_swing", 8)))
+					P.rage = minf(rage_max(), P.rage + float(cls.get("rage_per_swing", 8)) + main.talents.mod("rage_swing"))
+				if main.talents.mod("ember_blood") > 0.0 and alive(t):
+					_ember_blood(t)
 		else:
 			P.auto = null
 			P.swing = minf(P.swing, 0.4)
@@ -1278,6 +1347,7 @@ func tick(dt: float) -> void:
 					main.shake(float(cfg_fx("ability_shake", 0.1)))
 					float_text(c, "Stunned", Color("#ffd36b"))
 					fx(P, Color("#c8b090"), 1.6)
+					_shackle(c)
 				else:
 					var step := minf(32.0 * dt, d - 2.0)
 					var ux: float = (c.x - P.x) / d
@@ -1311,13 +1381,36 @@ func tick(dt: float) -> void:
 	hud.update_combat(P, P.target, self)
 
 
+## Ember Blood (Skrag's power): the player's automatic attacks set the target alight.
+func _ember_blood(t) -> void:
+	var acc := 0.0
+	for b in t.buffs:
+		if b["id"] == "ember_blood":
+			acc = float(b["acc"])   # hitting again keeps the burn going without skipping a tick
+	buff(t, {"id": "ember_blood", "dur": 6.0, "dot": _power_amount([2.5, 0.22]), "tick": 2.0, "acc": acc, "src": main.P, "thr": 1.0})
+
+
+## Shackle (the Gaoler's power): a landing Charge holds everyone round the target in place.
+func _shackle(c) -> void:
+	var secs: float = main.talents.mod("shackle")
+	if secs <= 0.0:
+		return
+	for m in mobs:
+		if alive(m) and dist(c, m) < 5.0:
+			buff(m, {"id": "root", "dur": secs, "root": true})
+			float_text(m, "Shackled", Color("#c9c9d6"))
+			add_threat(m, main.P, 1.0)
+	fx(c, Color("#c9c9d6"), 5.0)
+
+
 func _tick_cast(dt: float) -> void:
 	var P = main.P
 	if P.cast == null:
 		return
 	var a: Dictionary = abil[P.cast["id"]]
 	var tgt = P.cast["target"]
-	if P.moving or P.air or stunned(P) or (tgt != null and not alive(tgt)):
+	var walk_ok: bool = a.get("cast_move", false)
+	if ((P.moving or P.air) and not walk_ok) or stunned(P) or (tgt != null and not alive(tgt)):
 		P.cast = null
 		hud.set_cast(-1.0, "")
 		hud.error("Interrupted")
@@ -1350,7 +1443,9 @@ func _tick_buffs(e, dt: float) -> void:
 				var src = b["src"]
 				if b.has("dot"):
 					if src != null and not src.dead:
+						_ticking = true
 						deal(src, e, float(b["dot"]), float(b.get("thr", 1.0)))
+						_ticking = false
 				else:
 					heal(e, float(b["hot"]), src)
 		if b["t"] > 0.0:

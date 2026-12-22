@@ -5507,6 +5507,38 @@
         "sta": 8
       }
     },
+    "thanesworn_greatsword": {
+      "name": "Thanesworn Greatsword",
+      "slot": "mainhand",
+      "rarity": "uncommon",
+      "level": 4,
+      "set": "Thanesworn",
+      "section": 1,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "great",
+      "price": 180,
+      "icon": [
+        "sword",
+        "#8a8272"
+      ],
+      "look": {
+        "weapon_model": "weapons/stylized-armory/Broadsword.003.fbx",
+        "weapon_length": 1.35
+      },
+      "dmg": [
+        29,
+        43
+      ],
+      "speed": 3.3,
+      "wkind": "sword",
+      "stats": {
+        "str": 12,
+        "sta": 16
+      },
+      "two_hand": true
+    },
     "gravewind_hood": {
       "name": "Gravewind Hood",
       "slot": "head",
@@ -6467,6 +6499,38 @@
         "str": 14,
         "sta": 12
       }
+    },
+    "oathchain_greatsword": {
+      "name": "Oathchain Greatsword",
+      "slot": "mainhand",
+      "rarity": "rare",
+      "level": 11,
+      "set": "Oathchain",
+      "section": 2,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "great",
+      "price": 480,
+      "icon": [
+        "sword",
+        "#6f7a86"
+      ],
+      "look": {
+        "weapon_model": "weapons/stylized-armory/Broadsword.003.fbx",
+        "weapon_length": 1.35
+      },
+      "dmg": [
+        37,
+        55
+      ],
+      "speed": 3.3,
+      "wkind": "sword",
+      "stats": {
+        "str": 28,
+        "sta": 24
+      },
+      "two_hand": true
     },
     "gaolbreaker_hood": {
       "name": "Gaolbreaker Hood",
@@ -7429,6 +7493,38 @@
         "sta": 18
       }
     },
+    "deepstone_greatsword": {
+      "name": "Deepstone Greatsword",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 19,
+      "set": "Deepstone",
+      "section": 3,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "great",
+      "price": 1200,
+      "icon": [
+        "sword",
+        "#7a8a8e"
+      ],
+      "look": {
+        "weapon_model": "weapons/stylized-armory/Broadsword.004.fbx",
+        "weapon_length": 1.35
+      },
+      "dmg": [
+        48,
+        72
+      ],
+      "speed": 3.3,
+      "wkind": "sword",
+      "stats": {
+        "str": 46,
+        "sta": 36
+      },
+      "two_hand": true
+    },
     "chitinhide_hood": {
       "name": "Chitinhide Hood",
       "slot": "head",
@@ -8390,6 +8486,38 @@
         "sta": 25
       }
     },
+    "emberforged_greatsword": {
+      "name": "Emberforged Greatsword",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Emberforged",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "great",
+      "price": 2700,
+      "icon": [
+        "sword",
+        "#b0583a"
+      ],
+      "look": {
+        "weapon_model": "weapons/rpg-free/PP_Theme_06_Sword_Two-Handed_001.fbx",
+        "weapon_length": 1.4
+      },
+      "dmg": [
+        63,
+        94
+      ],
+      "speed": 3.3,
+      "wkind": "sword",
+      "stats": {
+        "str": 70,
+        "sta": 50
+      },
+      "two_hand": true
+    },
     "ashstalker_hood": {
       "name": "Ashstalker Hood",
       "slot": "head",
@@ -9233,7 +9361,8 @@
           "chest",
           "neck",
           "weapon",
-          "shield"
+          "shield",
+          "great"
         ],
         "count": 2,
         "extra": 0
@@ -12124,7 +12253,8 @@
           "chest",
           "neck",
           "weapon",
-          "shield"
+          "shield",
+          "great"
         ],
         "count": 2,
         "extra": 0
@@ -12260,7 +12390,8 @@
           "chest",
           "neck",
           "weapon",
-          "shield"
+          "shield",
+          "great"
         ],
         "count": 2,
         "extra": 0
@@ -12353,7 +12484,8 @@
           "chest",
           "neck",
           "weapon",
-          "shield"
+          "shield",
+          "great"
         ],
         "count": 3,
         "extra": 0
@@ -13744,5 +13876,5 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level."
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json)."
 }

@@ -67,6 +67,7 @@ var tf_name: Label
 var tf_lvl: Label
 var tf_bar: Control
 var bar_row: HBoxContainer
+var menu_grid: GridContainer
 var slots := {}
 var slot_flash := {}
 var combat_ref
@@ -511,6 +512,7 @@ func _build_game() -> void:
 	_place(menu, 1, 1, 1, 1, -10, -10, -10, -10)
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(menu)
+	menu_grid = menu
 	menu.add_child(_button("Map", func(): toggle_panel("map")))
 	menu.add_child(_button("Bags", func(): main.inv_ui.toggle_bags()))
 	menu.add_child(_button("Character", func(): main.inv_ui.toggle_character()))
@@ -568,6 +570,7 @@ func _build_game() -> void:
 	bar_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar_row.add_theme_constant_override("separation", 6)
 	_place(bar_row, 0.5, 1, 0.5, 1, -170, -80, 170, -20)
+	bar_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	game_box.add_child(bar_row)
 
 	err_label = _label("", 20, Color("#ff5040"), true)
@@ -671,7 +674,7 @@ func setup_combat(cb) -> void:
 		b.add_theme_stylebox_override("hover", _sb(Color(0, 0, 0, 0.5), GOLD, 6, 2, 0.0))
 		b.add_theme_stylebox_override("pressed", _sb(Color(0, 0, 0, 0.5), Color.WHITE, 6, 2, 0.0))
 		b.pressed.connect(main.use_ability.bind(id))
-		b.set_meta("k", str(i + 1) if i < 5 else str(i + 2))
+		b.set_meta("k", str(i + 1) if i < 5 else str((i + 2) % 10))
 		b.set_meta("cd", 0.0)
 		b.set_meta("cdt", "")
 		b.set_meta("state", 0)
@@ -707,9 +710,9 @@ func _ability_text(a: Dictionary) -> String:
 	return " · ".join(parts) + "\n" + str(a.get("desc", ""))
 
 
-func _draw_slot(b: Button, a: Dictionary) -> void:
+## Draws an ability or talent picture over a button: [shape, hue in degrees].
+func draw_glyph(b: Button, ic: Array) -> void:
 	var sz := b.size
-	var ic: Array = a.get("icon", ["sword", 15])
 	var hue := float(ic[1]) / 360.0
 	var top := Color.from_hsv(hue, 0.6, 0.62)
 	var bot := Color.from_hsv(hue, 0.7, 0.18)
@@ -791,6 +794,11 @@ func _draw_slot(b: Button, a: Dictionary) -> void:
 		"leaf":
 			L.call([16, 48, 26, 24, 48, 14, 44, 38, 16, 48])
 			L.call([16, 48, 38, 26])
+
+
+func _draw_slot(b: Button, a: Dictionary) -> void:
+	var sz := b.size
+	draw_glyph(b, a.get("icon", ["sword", 15]))
 	if bool(b.get_meta("locked", false)):
 		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.05, 0.05, 0.05, 0.78))
 		var lf := ThemeDB.fallback_font
@@ -831,6 +839,8 @@ func flash_slot(id: String) -> void:
 
 func update_combat(p, t, cb) -> void:
 	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)])
+	if main.talent_ui != null:
+		main.talent_ui.update_meter()
 	if cb.res_kind() == "mana":
 		_set_bar(rage_bar, p.rage, cb.rage_max(), "Mana %d / %d" % [int(p.rage), int(cb.rage_max())])
 	else:
@@ -862,6 +872,11 @@ func update_combat(p, t, cb) -> void:
 			b.set_meta("locked", lock_now)
 			b.tooltip_text = str(a.get("name", id)) + "\n" + _ability_text(a) + ("\nLearned at level " + str(int(a.get("level", 1))) if lock_now else "")
 			b.queue_redraw()
+		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute"):
+			# greyed out until it can be used: the right weapon, some Resolve, a weak enough target
+			var ok: bool = main.talents.has_gear(str(a.get("needs", ""))) and (not a.get("resolve_cost", false) or main.talents.resolve > 0) \
+				and (not a.has("execute") or (t != null and t.kind == "mob" and not t.dead and t.hp <= t.max_hp * float(a["execute"])))
+			b.self_modulate = Color.WHITE if ok else Color(0.45, 0.45, 0.45)
 		var cdl := float(p.cds.get(id, 0.0))
 		var g: float = p.gcd if bool(a.get("gcd", true)) else 0.0
 		var rem := maxf(cdl, g)
@@ -981,8 +996,9 @@ func _build_help() -> void:
 		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
 		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking. [b]R[/b] or [b]Num Lock[/b] runs forward on its own until you press W or S.\n" + \
 		"[b]F[/b], or click someone, to talk to them.\n" + \
-		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
+		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. [b]1[/b] to [b]5[/b], [b]7[/b] and [b]8[/b] use your abilities (two more are learned at levels 4 and 7; [b]9[/b] and [b]0[/b] belong to a specialization), and [b]6[/b] drinks a potion. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists, Rangers and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
+		"[b]Talents:[/b] [b]N[/b] opens them. Warriors pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]L[/b] opens your quest log. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
 		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. [b]6[/b] drinks a Healing Draught.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell the merchant sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
@@ -1244,7 +1260,7 @@ func setup_quests(q) -> void:
 	game_box.add_child(tracker)
 	qlog_box = _panel("quests", "Quest log (L)", 520, 520)
 	cast_bar = _bar(Color("#d9b048"), Vector2(260, 18))
-	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -140, 130, -120)
+	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -152, 130, -132)
 	cast_bar.visible = false
 	game_box.add_child(cast_bar)
 
