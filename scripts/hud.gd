@@ -4,6 +4,7 @@ extends CanvasLayer
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
+const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -72,6 +73,7 @@ var tf_bar: Control
 var pf_box: PanelContainer
 var pf_status: StatusRow     # active effects under the player's frame, and under the target's
 var tf_status: StatusRow
+var tf_portrait: TargetPortrait   # the round picture beside the target's frame
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
@@ -608,27 +610,34 @@ func _build_game() -> void:
 
 	# target frame
 	tf_box = PanelContainer.new()
-	_place(tf_box, 0, 0, 0, 0, 270, 10, 500, 86)
+	_place(tf_box, 0, 0, 0, 0, 270, 24, 526, 100)
 	tf_box.visible = false
 	tf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(tf_box)
 	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 2)
-	tf_box.add_child(tv)
-	var th := HBoxContainer.new()
-	tv.add_child(th)
+	tv.add_theme_constant_override("separation", 0)
+	var tr := HBoxContainer.new()   # the text, and room for the edge of the portrait
+	tr.add_theme_constant_override("separation", 0)
+	tf_box.add_child(tr)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.add_child(tv)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(26, 0)
+	tr.add_child(gap)
 	tf_name = _label("", 16, INK, true)
-	tf_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tf_name.clip_text = true
-	th.add_child(tf_name)
+	tv.add_child(tf_name)
 	tf_lvl = _label("", 13, DIM)
-	th.add_child(tf_lvl)
+	tv.add_child(tf_lvl)
 	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
 	tv.add_child(tf_bar)
 	pf_status = StatusRow.new(main)
 	game_box.add_child(pf_status)
 	tf_status = StatusRow.new(main)
 	game_box.add_child(tf_status)
+	tf_portrait = TargetPortrait.new(main)
+	tf_portrait.position = Vector2(542, 62)
+	game_box.add_child(tf_portrait)
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
@@ -1017,20 +1026,21 @@ func update_combat(p, t, cb) -> void:
 		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
 	if t != null and cb.friendly(t):
 		tf_box.visible = true
-		tf_name.text = t.name
+		_fit_name(t.name)
 		tf_name.add_theme_color_override("font_color", Color("#7fff7f"))
 		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + " " + (cb.class_name_text() if t == p else t.title))
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	elif t != null and t.kind == "mob":
 		tf_box.visible = true
-		tf_name.text = t.name
-		tf_name.add_theme_color_override("font_color", Color("#f2d84a") if t.neutral else Color("#ff6a5a"))
-		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + (" Rare" if t.rare else ""))
+		_fit_name(t.name)
+		tf_name.add_theme_color_override("font_color", main.elites.name_color(t))
+		tf_lvl.text = "Dead" if t.dead else ("Level %d %s" % [t.lv, main.elites.rank_text(t)]).rstrip(" ")
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	else:
 		tf_box.visible = false
 	pf_status.show_for(p, pf_box)
 	tf_status.show_for(t if tf_box.visible else null, tf_box)
+	tf_portrait.show_for(t if tf_box.visible else null)
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
@@ -1064,6 +1074,17 @@ func update_combat(p, t, cb) -> void:
 			b.set_meta("cdt", cdt)
 			b.set_meta("state", state)
 			b.queue_redraw()
+
+
+## The target's name, smaller if it is too long to end before the portrait.
+func _fit_name(nm: String) -> void:
+	if tf_name.text == nm:
+		return
+	tf_name.text = nm
+	var fs := 16
+	while fs > 11 and tf_name.get_theme_font("font").get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 196.0:
+		fs -= 1
+	tf_name.add_theme_font_size_override("font_size", fs)
 
 
 func set_level(lv: int, cls_name: String) -> void:
@@ -1167,6 +1188,7 @@ func _build_help() -> void:
 		"[b]F[/b], or click someone, to talk to them.\n" + \
 		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. The keys [b]1[/b] to [b]0[/b], [b]-[/b] and [b]=[/b] use what is on your action bar (more abilities are learned at levels 4 and 7). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
+		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. You pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
 		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]C[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
 		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
@@ -1371,7 +1393,11 @@ func _draw_minimap() -> void:
 				mini.draw_string(ThemeDB.fallback_font, p + Vector2(-4, -4), e.mark.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, e.mark.modulate)
 		elif e.kind == "mob":
 			if not e.dead:
-				mini.draw_circle(p, 2.0, Color("#f2d84a") if e.neutral else Color("#e33333"))
+				var rk: String = main.elites.rank(e)
+				if rk == "boss" or rk == "elite":
+					_diamond(mini, p, 6.0 if rk == "boss" else 4.5, main.elites.name_color(e))
+				else:
+					mini.draw_circle(p, 2.0, Color("#f2d84a") if e.neutral else Color("#e33333"))
 		else:
 			mini.draw_circle(p, 1.8, Color("#d9b38a"))
 	for l in wd.landmarks:

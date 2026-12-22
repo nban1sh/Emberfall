@@ -2117,11 +2117,12 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	for mi0 in all:
 		var mi: MeshInstance3D = mi0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if remesh.has(String(mi.name)) and ResourceLoader.exists(ROOT + str(remesh[String(mi.name)])):   # the model's own mesh, resculpted
+		var new_mesh := _new_body(mi, remesh)
+		if new_mesh != null:   # the model's own mesh, resculpted
 			var old_mat := mi.get_active_material(0)
-			mi.mesh = load(ROOT + str(remesh[String(mi.name)]))
+			mi.mesh = new_mesh
 			mi.set_surface_override_material(0, old_mat)
-			# Its rig is stored at 1/100 size, which would make Godot draw the far version up close.
+			# A rig stored at 1/100 size (the goblin's) would make Godot draw the far version up close.
 			mi.lod_bias = clampf(1.0 / maxf(_xf_to(mi, holder).basis.get_scale().x, 0.001), 1.0, 100.0)
 			_wear_gear(mi, spec, o)
 		if spec.get("part_tint", {}).has(String(mi.name)):   # e.g. the goblin's dagger, dulled and stained
@@ -2154,6 +2155,42 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	if ap == null:
 		return {"root": root, "body": holder, "head": neck, "kind": "prop"}
 	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": kind}
+
+
+var _moved := {}
+
+
+## A "remesh" entry's body for this mesh: a whole new mesh, or for "..._moves.res" (models whose licence
+## doesn't let a changed copy be passed on) the model's own mesh with every point moved. null keeps the old one.
+func _new_body(mi: MeshInstance3D, remesh: Dictionary) -> Mesh:
+	var file := str(remesh.get(String(mi.name), ""))
+	if file == "" or not ResourceLoader.exists(ROOT + file):
+		return null
+	if not file.ends_with("_moves.res"):
+		return load(ROOT + file)
+	if _moved.has(file):
+		return _moved[file]
+	_moved[file] = null
+	var moves: ArrayMesh = load(ROOT + file)
+	var a := mi.mesh.surface_get_arrays(0)
+	var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var m := moves.surface_get_arrays(0)
+	var off: PackedVector3Array = m[Mesh.ARRAY_VERTEX]
+	var sum := Vector3.ZERO
+	for i in pts.size():
+		sum += pts[i] * float(i % 97)
+	if off.size() != pts.size() or sum.distance_to(moves.get_meta("check", Vector3.INF)) > 1.0:
+		push_warning("%s was made for another import of its model; run art-src/beasts again" % file)
+		return null
+	for i in pts.size():
+		pts[i] += off[i]
+	a[Mesh.ARRAY_VERTEX] = pts
+	a[Mesh.ARRAY_NORMAL] = m[Mesh.ARRAY_NORMAL]
+	a[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], moves.get_meta("lods", {}))
+	_moved[file] = out
+	return out
 
 
 var _gear_mat: StandardMaterial3D
@@ -2217,6 +2254,12 @@ func _retex_mat(kind: String, mi: MeshInstance3D, path: String, spec: Dictionary
 		nm.albedo_texture = t
 		if spec.has("roughness"):
 			nm.roughness = float(spec["roughness"])
+		if spec.get("painted", false):   # the new colour map holds all the detail; the old bump and shine maps don't fit it
+			nm.normal_enabled = false
+			nm.roughness_texture = null
+			nm.metallic_texture = null
+			nm.metallic = 0.0
+			nm.ao_enabled = false
 		var glow: Dictionary = spec.get("glow", {}).get(String(mi.name), {})   # e.g. the goblin's eyes
 		if not glow.is_empty():
 			nm.emission_enabled = true
