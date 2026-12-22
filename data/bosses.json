@@ -113,7 +113,7 @@
   "gaoler": {
    "color": "#80ffb0",
    "hp": 1.6,
-   "dmg": 0.74,
+   "dmg": 0.7,
    "intro": "Chains go taut all over the pit.",
    "opens": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
    "moves": {

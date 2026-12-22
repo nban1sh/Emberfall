@@ -49288,6 +49288,210 @@
    ],
    "rot": 310,
    "level": 11
+  },
+  {
+   "kind": "glow",
+   "at": [
+    34.2,
+    6
+   ],
+   "rot": 0,
+   "level": 1,
+   "color": "#8fe8ff",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    46.8,
+    6
+   ],
+   "rot": 0,
+   "level": 1,
+   "color": "#8fe8ff",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    136.2,
+    6
+   ],
+   "rot": 0,
+   "level": 2,
+   "color": "#ffb040",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    148.8,
+    6
+   ],
+   "rot": 0,
+   "level": 2,
+   "color": "#ffb040",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    337.2,
+    6
+   ],
+   "rot": 0,
+   "level": 4,
+   "color": "#8fffc0",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    349.8,
+    6
+   ],
+   "rot": 0,
+   "level": 4,
+   "color": "#8fffc0",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    434.2,
+    6
+   ],
+   "rot": 0,
+   "level": 5,
+   "color": "#a0ffd0",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    446.8,
+    6
+   ],
+   "rot": 0,
+   "level": 5,
+   "color": "#a0ffd0",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    634.2,
+    6
+   ],
+   "rot": 0,
+   "level": 7,
+   "color": "#ff7a4a",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    646.8,
+    6
+   ],
+   "rot": 0,
+   "level": 7,
+   "color": "#ff7a4a",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    933.2,
+    6
+   ],
+   "rot": 0,
+   "level": 10,
+   "color": "#ff8a40",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    945.8,
+    6
+   ],
+   "rot": 0,
+   "level": 10,
+   "color": "#ff8a40",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    1033.2,
+    6
+   ],
+   "rot": 0,
+   "level": 11,
+   "color": "#ff5a10",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    1045.8,
+    6
+   ],
+   "rot": 0,
+   "level": 11,
+   "color": "#ff5a10",
+   "range": 14,
+   "energy": 2.2
+  },
+  {
+   "kind": "glow",
+   "at": [
+    231.0,
+    9.3
+   ],
+   "rot": 0,
+   "level": 3,
+   "color": "#8fb0ff",
+   "range": 16,
+   "energy": 1.8
+  },
+  {
+   "kind": "glow",
+   "at": [
+    247.0,
+    9.3
+   ],
+   "rot": 0,
+   "level": 3,
+   "color": "#8fb0ff",
+   "range": 16,
+   "energy": 1.8
+  },
+  {
+   "kind": "glow",
+   "at": [
+    239.0,
+    19.2
+   ],
+   "rot": 0,
+   "level": 3,
+   "color": "#8fb0ff",
+   "range": 16,
+   "energy": 1.8
   }
  ],
  "water": [
@@ -54491,7 +54695,8 @@
    "boss7",
    "boss8",
    "boss10",
-   "boss11"
+   "boss11",
+   "throne"
   ],
   "brazier_range": 18.0,
   "brazier_energy": 3.6,

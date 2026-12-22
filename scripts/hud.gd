@@ -54,6 +54,7 @@ var menu_ui: Button
 var menu_music: Button
 var menu_loot: Button
 var banner_label: Label
+var death_text: Label
 var banner_tween: Tween
 var panels := {}
 var big_map: Control
@@ -605,7 +606,8 @@ func _build_game() -> void:
 	banner_label.add_theme_constant_override("outline_size", 8)
 	banner_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(banner_label, 0, 0.13, 1, 0.13, 0, 0, 0, 120)
+	banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a boss can have a lot to say
+	_place(banner_label, 0.12, 0.17, 0.88, 0.17, 0, 0, 0, 120)
 	banner_label.modulate.a = 0.0
 	game_box.add_child(banner_label)
 
@@ -687,6 +689,7 @@ func _build_game() -> void:
 	dl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(dl2)
+	death_text = dl2
 	dv.add_child(_button("Release Spirit", func(): main.release_spirit()))
 
 	_build_help()
@@ -1105,6 +1108,8 @@ func error(msg: String) -> void:
 
 
 func show_death(on: bool) -> void:
+	if on:
+		death_text.text = "Your spirit can return to the start of this floor, for another try." if main.combat._boss_room(main.P.x, main.P.z) > 0 else "Your spirit can return to the chapel at Fort Aldmere."
 	death_box.visible = on
 	if death_tint != null:
 		death_tint.visible = on

@@ -108,6 +108,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- Each floor's boss waits in a closed room of its own in front of the stair down. Walk in and the gate shuts; the stair
+  opens when the boss falls. Attacks are drawn on the ground before they land, so step out of them, and every boss
+  changes how it fights as its health drops (the marks on the bar at the top of the screen). Fall in there and you wake
+  at the start of that floor. The fights are written in `data/bosses.json` and run by `scripts/boss_fights.gd`;
+  `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
@@ -138,7 +143,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
   `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
-  graphics preset, such as every crypt set from section 2 on (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
+  graphics preset, such as every crypt set but the Militia (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
   `refine_parts.py` in the same folder.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.

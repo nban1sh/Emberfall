@@ -5597,7 +5597,10 @@
         "parts": {
           "helmet": "05_C_helmet"
         },
-        "hood": true
+        "hood": true,
+        "fine": {
+          "helmet": "characters/gravewind/gravewind_%s_helmet.glb"
+        }
       },
       "specs": [
         "",
@@ -5660,19 +5663,21 @@
       ],
       "look": {
         "parts": {
-          "body": ""
+          "body": "05_C_body"
         },
         "colors": {
-          "cloth1": "#39412f",
-          "cloth2": "#56614a",
-          "cloth3": "#8f8468",
-          "leather1": "#5a4632",
-          "leather2": "#3b2f24",
-          "leather3": "#4b4638",
-          "metal2": "#777b78"
+          "metal1": "#a8874e",
+          "metal2": "#8b9094",
+          "metal3": "#cfc6a8",
+          "cloth1": "#3a4630",
+          "cloth2": "#66705a",
+          "cloth3": "#8c4f30",
+          "leather1": "#6e4c32",
+          "leather2": "#3d2d21",
+          "leather3": "#1f1c1a"
         },
-        "models": {
-          "body": "characters/militia/militia_%s_body.glb"
+        "fine": {
+          "body": "characters/gravewind/gravewind_%s_body.glb"
         }
       },
       "specs": [
@@ -5705,6 +5710,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/gravewind/gravewind_%s_bracers.glb"
         }
       },
       "specs": [
@@ -5736,10 +5744,10 @@
       ],
       "look": {
         "parts": {
-          "hands": ""
+          "hands": "05_C_gauntlets"
         },
-        "models": {
-          "hands": "characters/militia/militia_%s_gloves.glb"
+        "fine": {
+          "hands": "characters/gravewind/gravewind_%s_gloves.glb"
         }
       },
       "specs": [
@@ -5771,10 +5779,10 @@
       ],
       "look": {
         "parts": {
-          "legs": ""
+          "legs": "05_C_legs"
         },
-        "models": {
-          "legs": "characters/militia/militia_%s_legs.glb"
+        "fine": {
+          "legs": "characters/gravewind/gravewind_%s_legs.glb"
         }
       },
       "specs": [
@@ -5806,10 +5814,10 @@
       ],
       "look": {
         "parts": {
-          "feet": ""
+          "feet": "05_C_boots"
         },
-        "models": {
-          "feet": "characters/militia/militia_%s_boots.glb"
+        "fine": {
+          "feet": "characters/gravewind/gravewind_%s_boots.glb"
         }
       },
       "specs": [

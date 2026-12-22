@@ -984,6 +984,8 @@ func _torch_shadows(dt: float) -> void:
 	var want := int(lighting.get("torch", {}).get("shadows_nearest", 4))
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
+	if fights != null and fights.busy():   # a boss room has four braziers and a crowd in it: one light throws shapes
+		want = mini(want, 1)
 	var pp := Vector3(P.x, P.y, P.z)
 	var all: Array = []
 	for l in wb.torch_lights + wb.crypt_lights:
