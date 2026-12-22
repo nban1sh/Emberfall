@@ -2,3 +2,4 @@ Deep crypt creatures (deep-crypt thread, Dec 19). All CC0 1.0, no credit require
 - spider.glb: Mesh2Motion giant spider with all clips merged (source-art/mesh2motion-spider-fox/spider-all-clips.glb). github.com/Mesh2Motion/mesh2motion-app
 - dragon.glb: Mesh2Motion dragon (source-art/mesh2motion-creatures/dragon.glb). github.com/scottpetrovic/mesh2motion-app
 - orc.glb: Orc Cook by Almighty (source-art/war-boar-orc/orc-cook/orc-cook.glb). github.com/founden-bot/free-rigged-game-characters
+- bosses/brood_queen.glb and bosses/vhalgrath.glb: rebuilt by art-src/bosses from spider.glb and dragon.glb above, on the same bones. bosses/skrag.glb: own work, worn by the goblin.

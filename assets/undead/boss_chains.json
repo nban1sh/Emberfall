@@ -1,0 +1,747 @@
+{
+ "VuSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "VuTA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "VuTB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "VuTC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "VuAR": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "charm"
+ },
+ "VuAL": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "charm"
+ },
+ "VuBA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "charm"
+ },
+ "VuBB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "charm"
+ },
+ "VuBC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "charm"
+ },
+ "VuBD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "charm"
+ },
+ "GuT": {
+  "parent": "Spine",
+  "n": 5,
+  "kind": "tongue"
+ },
+ "GuSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GuKA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuKB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuKC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuKD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuKE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuKF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GuHA": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "GuHB": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "GuHC": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "MoTL": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "plate"
+ },
+ "MoTR": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "plate"
+ },
+ "MoSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "MoFA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "MoCA": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "MoCB": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "MoCC": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "MoCD": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "MoHA": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "MoHB": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "MoHC": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "MoHD": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "MoB": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "hair"
+ },
+ "HoSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HoK": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "HoL": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "WrSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSI": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrSJ": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrOF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrLL": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrWLA": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrWLB": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrWLC": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrLR": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "WrWRA": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrWRB": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrWRC": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "hair"
+ },
+ "WrHA": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrHB": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrHC": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrHD": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrHE": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrHF": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "WrVA": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrVB": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrVC": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrVD": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrVE": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrVF": {
+  "parent": "Head",
+  "n": 4,
+  "kind": "veil"
+ },
+ "WrRA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "heavy"
+ },
+ "WrRB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "heavy"
+ },
+ "BrAL": {
+  "parent": "LeftForeArm",
+  "n": 7,
+  "kind": "heavy"
+ },
+ "BrAR": {
+  "parent": "RightForeArm",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "BrSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "BrKA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrKI": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "BrQA": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "BrQB": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "GoHA": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "GoHB": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "GoHC": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "GoSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "GoAA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GoAB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GoAC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "GoCA": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "GoCB": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "GoCC": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "AbSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbSI": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbLL": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbLR": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "AbTR": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "cloth"
+ },
+ "AbTL": {
+  "parent": "Hips",
+  "n": 5,
+  "kind": "cloth"
+ },
+ "AbC": {
+  "parent": "LeftHand",
+  "n": 7,
+  "kind": "censer"
+ },
+ "CiAL": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "heavy"
+ },
+ "CiAR": {
+  "parent": "RightForeArm",
+  "n": 6,
+  "kind": "heavy"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "BqEA": {
+  "parent": "tail_2",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEB": {
+  "parent": "tail_2",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEC": {
+  "parent": "tail_3",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqED": {
+  "parent": "tail_3",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEE": {
+  "parent": "tail_2",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEF": {
+  "parent": "tail_3",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEG": {
+  "parent": "tail_3",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEH": {
+  "parent": "tail_2",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEI": {
+  "parent": "tail_2",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqEJ": {
+  "parent": "tail_3",
+  "n": 2,
+  "kind": "flesh"
+ },
+ "BqWA": {
+  "parent": "tail_3",
+  "n": 4,
+  "kind": "charm"
+ },
+ "BqWB": {
+  "parent": "tail_3",
+  "n": 4,
+  "kind": "charm"
+ },
+ "BqWC": {
+  "parent": "tail_2",
+  "n": 4,
+  "kind": "charm"
+ },
+ "BqSA": {
+  "parent": "tail_3",
+  "n": 4,
+  "kind": "veil"
+ },
+ "BqSB": {
+  "parent": "tail_3",
+  "n": 4,
+  "kind": "veil"
+ },
+ "BqSC": {
+  "parent": "tail_3",
+  "n": 4,
+  "kind": "veil"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "SkFA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "SkFB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "SkFC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "SkCA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "heavy"
+ },
+ "SkCB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "heavy"
+ },
+ "SkCC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "heavy"
+ }
+}

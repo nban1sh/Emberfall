@@ -1,0 +1,151 @@
+"""What the bosses hold: one small glTF each, handle along +Y, no rig."""
+from forms import *
+
+WOOD = (0.13, 0.08, 0.045)
+
+
+def blade(P, pts, th, col, edge, kind="Iron", seed=0):
+    """A flat blade from an outline of (spine x, edge x, height), thick in the middle, ground to an edge."""
+    rows = []
+    for a, b, h in pts:
+        rows.append([V(lerp(a, b, u), s, h) for u, s in ((0, 0), (0.04, th), (0.45, th * 0.95), (0.8, th * 0.6), (1, 0), (0.8, -th * 0.6), (0.45, -th * 0.95), (0.04, -th))])
+    g = np.array(rows)
+    v = g.reshape(-1, 3)
+    c = painted(col, rust=0.55, seed=seed)(v * V(1, 6, 1))
+    ed = np.tile([0.1, 0, 0, 0.55, 1, 0.55, 0, 0], len(pts))
+    c = lerp(c, np.array(edge) * (1 + 0.4 * noise(v, 60))[:, None], ed[:, None] * 0.85)
+    grid(P, g, lambda q: c, kind, "Hips", True, out=(np.mean([p[0] for p in pts]) * 0.5 + np.mean([p[1] for p in pts]) * 0.5, 0, np.mean([p[2] for p in pts])))
+    split_edges(P, 22)
+
+
+def grip(P, z0, z1, r, col=LEATHER, wrap=True):
+    n = int((z1 - z0) / 0.012)
+    tube(P, [V(0, 0, z) for z in np.linspace(z0, z1, n)], [r * (1 + (0.09 if wrap and i % 2 else 0)) for i in range(n)], lambda v: np.array(col) * (1 + 0.4 * noise(v, 50))[:, None], "Cloth", "Hips", 9)
+
+
+def cleaver():
+    P = "gutmaw_cleaver"
+    grip(P, 0.0, 0.3, 0.021)
+    orb(P, (0, 0, -0.01), 0.032, IRON, "Iron", "Hips")
+    blade(P, [(-0.025, 0.03, 0.29), (-0.035, 0.07, 0.34), (-0.05, 0.2, 0.4), (-0.052, 0.225, 0.52), (-0.052, 0.232, 0.66), (-0.05, 0.23, 0.8), (-0.03, 0.205, 0.88), (0.02, 0.17, 0.905)], 0.017, (0.15, 0.14, 0.135), (0.42, 0.4, 0.38))
+    for z in (0.34, 0.42):
+        orb(P, (0.0, 0, z), (0.014, 0.026, 0.014), BRASS, "Iron", "Hips", 8, 6)
+    tube(P, [V(0.13 + 0.026 * math.cos(a), 0, 0.8 + 0.026 * math.sin(a)) for a in np.linspace(0, 6.3, 14)], 0.012, (0.05, 0.02, 0.02), "Iron", "Hips", 6, cap=False)
+
+
+def bone_staff():
+    P = "vurn_staff"
+    k = 30
+    z = np.linspace(0, 1.75, k)
+    tube(P, [V(0.012 * math.sin(q * 5), 0.01 * math.cos(q * 4), q) for q in z], [0.02 + 0.007 * abs(math.sin(q * 9)) for q in z], lambda v: np.array(BONE) * 0.75 * (1 + 0.35 * fbm(v, 18))[:, None], "Bone", "Hips", 9)
+    grip(P, 0.62, 0.95, 0.026)
+    for h in (0.3, 1.2, 1.5):
+        orb(P, (0, 0, h), (0.034, 0.034, 0.028), BONE, "Bone", "Hips", 10, 7, bump=0.2)
+    skull(P, V(0, -0.015, 1.88), 0.125, "Hips")
+    for x in (-1, 1):
+        horn(P, [V(x * 0.03, 0, 1.72), V(x * 0.16, 0, 1.78), V(x * 0.2, -0.01, 1.98), V(x * 0.09, -0.02, 2.14)], 0.024, BONE, "Hips", n=16, ridges=0.05)
+        orb(P, V(x * 0.036, -0.096, 1.877), (0.016, 0.014, 0.015), (0.45, 0.85, 1.0), "Eye", "Hips", 8, 6)
+    for i in range(5):
+        a = 2.4 * i
+        p = V(math.cos(a) * 0.03, math.sin(a) * 0.03, 1.66)
+        tube(P, [p, p + V(math.cos(a) * 0.05, math.sin(a) * 0.05, -0.1), p + V(math.cos(a) * 0.045, math.sin(a) * 0.045, -0.24 - 0.03 * i)], [0.016, 0.013, 0.002], np.array(HIDE) * (0.7 + 0.15 * i), "Cloth", "Hips", 5, 0.3)
+
+
+def king_sword():
+    P = "morcant_sword"
+    grip(P, 0.03, 0.33, 0.019, (0.12, 0.03, 0.03))
+    orb(P, (0, 0, 0.0), (0.042, 0.026, 0.042), GOLD, "Gold", "Hips", 14, 9)
+    orb(P, (0, -0.02, 0.0), (0.017, 0.012, 0.017), (1.0, 0.16, 0.06), "Gold", "Hips", 8, 6, glow=0.9)
+    for x in (-1, 1):
+        tube(P, curve([V(0, 0, 0.345), V(x * 0.09, 0, 0.35), V(x * 0.17, 0, 0.385), V(x * 0.2, 0, 0.44)], 12), np.linspace(0.024, 0.01, 12), painted(GOLD, rust=0.35), "Gold", "Hips", 8, 0.75)
+    orb(P, (0, 0, 0.35), (0.045, 0.034, 0.036), GOLD, "Gold", "Hips", 12, 8)
+    n = 16
+    for s in (1, -1):
+        pts = []
+        for t in np.linspace(0, 1, n):
+            w = 0.052 * (1 - 0.28 * t) * (1 if t < 0.88 else (1 - t) / 0.12 * 0.9 + 0.02) + 0.012 * math.exp(-((t - 0.02) / 0.05) ** 2)
+            nick = 0.012 * (math.sin(t * 61 + s) > 0.86)
+            pts.append((0.0, s * max(0.001, w - nick), 0.36 + 1.12 * t))
+        rows = [[V(a, 0.011, h), V(lerp(a, b, 0.25), 0.0085, h), V(lerp(a, b, 0.65), 0.0095, h), V(b, 0, h), V(lerp(a, b, 0.65), -0.0095, h), V(lerp(a, b, 0.25), -0.0085, h), V(a, -0.011, h)] for a, b, h in pts]
+        v = np.array(rows).reshape(-1, 3)
+        c = painted((0.2, 0.195, 0.2), rust=0.4, seed=3)(v * V(1, 5, 1))
+        c = lerp(c, V(0.5, 0.49, 0.47), np.tile([0, 0, 0.1, 0.9, 0.1, 0, 0], n)[:, None])
+        run = np.tile([1, 1, 0, 0, 0, 1, 1], n) * np.repeat((np.sin(np.linspace(0, 1, n) * 40) > -0.2) * (np.linspace(0, 1, n) < 0.7), 7) * 0.0
+        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 0.9), glow=run)
+        split_edges(P, 14)
+    for k in range(8):      # runes in the fuller, cold red
+        h = 0.47 + 0.075 * k
+        r = np.random.default_rng(k)
+        for y in (0.0105, -0.0105):
+            for j in range(2):
+                a, b = r.uniform(-0.011, 0.011, 2)
+                tube(P, [V(a, y, h + 0.018 * j), V(b, y, h + 0.018 * (j + 1))], 0.0024, (1.0, 0.18, 0.07), "Iron", "Hips", 4, glow=1.0)
+
+
+def gaol_blade():
+    """Hollis's headsman's sword: square-ended, for work rather than war."""
+    P = "hollis_sword"
+    grip(P, 0.03, 0.34, 0.018)
+    orb(P, (0, 0, 0.0), (0.034, 0.03, 0.034), IRON, "Iron", "Hips", 8, 6)
+    tube(P, [V(-0.13, 0, 0.355), V(-0.06, 0, 0.35), V(0.06, 0, 0.35), V(0.13, 0, 0.355)], [0.019, 0.015, 0.015, 0.019], painted(IRON, rust=0.7), "Iron", "Hips", 6)
+    for s in (1, -1):
+        rows = []
+        for t in np.linspace(0, 1, 14):
+            w = 0.06 + 0.012 * t if t < 0.97 else 0.045
+            w -= 0.014 * (math.sin(t * 47 + 2 * s) > 0.9)
+            h = 0.36 + 0.98 * t
+            rows.append([V(0, 0.01, h), V(s * w * 0.3, 0.007, h), V(s * w * 0.7, 0.008, h), V(s * w, 0, h), V(s * w * 0.7, -0.008, h), V(s * w * 0.3, -0.007, h), V(0, -0.01, h)])
+        v = np.array(rows).reshape(-1, 3)
+        c = painted((0.16, 0.155, 0.15), rust=0.85, seed=s + 5)(v * V(1, 5, 1))
+        c = lerp(c, V(0.4, 0.38, 0.35), np.tile([0, 0, 0.1, 0.9, 0.1, 0, 0], 14)[:, None])
+        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 0.9))
+        split_edges(P, 14)
+    grid(P, [[V(x, y, 1.34) for x in (-0.045, 0, 0.045)] for y in (-0.009, 0.009)], IRON, "Iron", "Hips", out=(0, 0, 1))
+
+
+def hook():
+    """Brannoc's hook: a cell door's worth of iron on a pole."""
+    P = "brannoc_hook"
+    tube(P, [V(0, 0, z) for z in np.linspace(0, 1.15, 16)], 0.024, lambda v: np.array(WOOD) * (1 + 0.5 * noise(v * V(1, 1, 0.15), 60))[:, None], "Cloth", "Hips", 9)
+    grip(P, 0.08, 0.42, 0.027)
+    for z in (0.02, 0.6, 0.98):
+        tube(P, [V(0, 0, z), V(0, 0, z + 0.05)], 0.034, painted(IRON, rust=0.7), "Iron", "Hips", 10)
+    p = curve([V(0, 0, 1.02), V(0.05, 0, 1.2), V(0.24, 0, 1.28), V(0.38, 0, 1.14), V(0.35, 0, 0.95), V(0.22, 0, 0.9)], 26)
+    t = np.linspace(0, 1, 26)
+    tube(P, p, 0.042 * (1 - t ** 3 * 0.93), painted((0.17, 0.16, 0.155), rust=0.6), "Iron", "Hips", 9, 0.5, up=(0, 1, 0))
+    blade(P, [(0.03, -0.05, 1.02), (0.03, -0.16, 1.05), (0.02, -0.22, 1.13), (0.02, -0.2, 1.23), (0.03, -0.08, 1.27)], 0.016, (0.16, 0.15, 0.145), (0.42, 0.4, 0.38), seed=2)
+    horn(P, [V(0.02, 0, 1.24), V(0.01, 0, 1.36), V(0.0, 0, 1.5)], 0.03, (0.17, 0.16, 0.155), "Hips", n=9, seg=6, ridges=0, kind="Iron", tip=(0.4, 0.38, 0.36))
+
+
+def crozier():
+    """The Abbot's staff of office, the crook grown round a coal."""
+    P = "abbot_crozier"
+    tube(P, [V(0, 0, z) for z in np.linspace(0, 1.55, 22)], 0.017, lambda v: V(0.06, 0.05, 0.048) * (1 + 0.5 * fbm(v, 20))[:, None], "Iron", "Hips", 9, glow=lambda v: smooth(0.5, 0.75, fbm(v, 16, 3)) * smooth(0.9, 1.5, v[:, 2]) * 0.8)
+    grip(P, 0.6, 0.92, 0.023, (0.16, 0.05, 0.035))
+    for z in (0.02, 0.55, 0.96, 1.5):
+        orb(P, (0, 0, z), (0.034, 0.034, 0.024), GOLD, "Gold", "Hips", 12, 7)
+    pts = [V(0.0, 0, 1.52)] + [V(0.13 + (0.15 - 0.075 * t) * math.cos(math.pi - t * 5.6), 0, 1.72 + (0.17 - 0.08 * t) * math.sin(math.pi - t * 5.6)) for t in np.linspace(0, 1, 12)]
+    c = curve(pts, 40)
+    tube(P, c, np.linspace(0.026, 0.012, 40), painted(GOLD, rust=0.4), "Gold", "Hips", 9, 0.8, up=(0, 1, 0))
+    for i in range(5, 26, 4):
+        d = c[i] - V(0.13, 0, 1.72); d /= np.linalg.norm(d)
+        horn(P, [c[i], c[i] + d * 0.04, c[i] + d * 0.075 + V(0, 0, 0.02)], 0.013, (0.45, 0.26, 0.07), "Hips", n=7, seg=6, ridges=0, kind="Gold")
+    orb(P, (0.13, 0, 1.72), 0.045, (1.0, 0.33, 0.06), "Gold", "Hips", 14, 10, bump=0.2, glow=1.0)
+
+
+def great_cleaver():
+    """Gorrak's: a slab off a cave door, saw-backed, on a thigh bone."""
+    P = "gorrak_cleaver"
+    tube(P, [V(0, 0, z) for z in np.linspace(-0.05, 0.62, 20)], [0.025 + 0.004 * math.sin(i * 1.3) for i in range(20)], lambda v: np.array(BONE) * 0.7 * (1 + 0.35 * fbm(v, 18))[:, None], "Bone", "Hips", 9)
+    grip(P, 0.0, 0.36, 0.03)
+    for x in (-0.02, 0.02):
+        orb(P, (x, 0, -0.07), (0.034, 0.03, 0.036), BONE, "Bone", "Hips", 9, 7, bump=0.15)
+    back = [(-0.05 - 0.035 * (i % 2), z) for i, z in enumerate(np.linspace(0.46, 1.24, 13))]
+    blade(P, [(b, lerp(0.2, 0.33, min(1, (z - 0.46) / 0.5)) - (0.05 if abs(z - 0.92) < 0.04 else 0) - max(0, z - 1.12) * 0.9, z) for b, z in back], 0.021, (0.13, 0.125, 0.12), (0.4, 0.37, 0.34), seed=3)
+    for z in (0.5, 0.58, 0.66):
+        orb(P, (0.0, 0, z), (0.018, 0.034, 0.018), IRON, "Iron", "Hips", 8, 6)
+    for z in (0.47, 0.6):
+        tube(P, [V(0.045 * math.cos(a), 0.034 * math.sin(a), z + 0.01 * math.sin(a * 2)) for a in np.linspace(0, 6.3, 16)], 0.009, LEATHER, "Cloth", "Hips", 6, cap=False)
+
+
+ALL = (great_cleaver, cleaver, bone_staff, king_sword, gaol_blade, hook, crozier)
