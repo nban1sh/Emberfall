@@ -84,6 +84,8 @@ func _run() -> void:
 			if ["hot", "absorb", "dr", "guard", "leech"].any(func(k): return a.has(k)):
 				var b := {"id": id, "from": id, "t": 5.0, "dur": 10.0, "tick": 3.0}
 				b.merge(a)
+				if b.has("absorb"):
+					b["absorb"] = 40.0
 				var s: Dictionary = hud.pf_status.describe(b)
 				_ok(s["name"] == a["name"] and s["good"] and s["tex"] != null, "%s: %s shows with its own icon" % [cls, a["name"]])
 	main.p_class = "warrior"
@@ -93,7 +95,7 @@ func _run() -> void:
 	# running game: order, time left, stacks, tooltips
 	P.buffs = []
 	cb.buff(P, {"id": "wall", "dur": 10.0, "dr": 0.5})
-	cb.buff(P, {"id": "absorb", "from": "ward", "dur": 30.0, "absorb": 50.0})
+	cb.buff(P, {"id": "thanes_guard", "dur": 30.0, "absorb": 50.0})
 	cb.buff(P, {"id": "bleed_wolf", "status": "bleed", "dur": 6.0, "dot": 1.0, "tick": 2.0, "acc": 0.0, "src": m, "thr": 0.0})
 	main.talents.crown = 2
 	main.talents.crown_t = 14.0
@@ -105,7 +107,7 @@ func _run() -> void:
 	m.dmg = float(m.ex["base_dmg"]) * 1.4
 	m.ex["enraged"] = true
 	await _frames(3)
-	_ok(_names(hud.pf_status) == ["Bleeding", "Shield Wall", "Hollow Crown", "Absorb"], "on the player, harmful first, then what ends soonest: %s" % [_names(hud.pf_status)])
+	_ok(_names(hud.pf_status) == ["Bleeding", "Shield Wall", "Hollow Crown", "Thane's Guard"], "on the player, harmful first, then what ends soonest: %s" % [_names(hud.pf_status)])
 	_ok(_names(hud.tf_status) == ["Stunned", "Slowed", "Burning", "Poisoned", "Bleeding", "Enraged"] or _names(hud.tf_status) == ["Stunned", "Burning", "Slowed", "Poisoned", "Bleeding", "Enraged"], "on the target: %s" % [_names(hud.tf_status)])
 	_ok(hud.tf_status.shown[3]["n"] == 3 and hud.tf_status.shown[5]["left"] < 0.0, "stacks, and a rage without an end")
 	var own: Dictionary = hud.pf_status.describe({"id": "ench_x", "name": "Frostbite", "icon": ["frost", 200, "lance"], "text": "Cold.", "t": 3.0, "dur": 3.0, "slow": 0.2})
@@ -114,6 +116,7 @@ func _run() -> void:
 	for r in [[hud.pf_status, hud.pf_box], [hud.tf_status, hud.tf_box]]:
 		_ok(r[0].visible and not r[0].get_rect().intersects(r[1].get_rect()) and r[0].position.y < r[1].get_rect().end.y + 10.0, "the row is just under its frame")
 	_ok(hud.pf_status.get_rect().end.y <= 146.0 and hud.pf_status.get_rect().end.x < hud.tf_box.position.x, "and clear of the party's and target's frames")
+	hud.set_fps(60)
 	await _shot("status")
 
 	# and they go away

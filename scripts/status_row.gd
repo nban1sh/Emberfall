@@ -10,7 +10,7 @@ extends Control
 ## An ability in classes.json or talents.json can carry "status" too; its dot then shows as that.
 ## A new kind of effect is a new entry in the json and, if it needs one, a painting in assets/icons/status.
 const WD = preload("res://scripts/world_data.gd")
-const ICON := 28.0
+const ICON := 30.0
 const GAP := 4.0
 const MOST := 7   # as many as fit under a frame
 const BAD := Color("#d8412f")
@@ -143,7 +143,7 @@ func _draw() -> void:
 		draw_rect(r.grow(-1.0), col, false, 2.0)
 		if s["left"] >= 0.0:
 			var secs := ceili(s["left"])
-			_text(f, str(secs) if secs < 100 else "%dm" % ceili(secs / 60.0), r.position + Vector2(ICON / 2.0, ICON - 4), 13, Color.WHITE)
+			_text(f, str(secs) if secs < 100 else "%dm" % ceili(secs / 60.0), r.position + Vector2(ICON / 2.0, ICON - 3), 12, Color.WHITE)
 		if s["n"] > 1:
 			_text(f, str(s["n"]), r.position + Vector2(ICON - 6, 11), 12, Color("#ffe08a"))
 
