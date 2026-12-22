@@ -179,7 +179,7 @@ func _line(e: Dictionary) -> Control:
 	b.add_theme_font_size_override("font_size", 15)
 	b.add_theme_color_override("font_color", e["col"])
 	if e["id"] == chosen[tab]:
-		b.add_theme_stylebox_override("normal", hud._sb(Color("#3a2b14"), hud.GOLD, 6, 2, 8.0))
+		hud.mark(b)
 	return b
 
 

@@ -13,6 +13,7 @@ var junk_btn: Button
 var chr_box: VBoxContainer
 var vend_box: VBoxContainer
 var loot_box: VBoxContainer
+var slot_art: StyleBox
 var tip_panel: PanelContainer
 var tip_text: RichTextLabel
 var tip2_panel: PanelContainer
@@ -23,8 +24,11 @@ func setup(hud_ref, items_ref) -> void:
 	hud = hud_ref
 	it = items_ref
 	it.ui = self
+	slot_art = hud.UiSkin.new("slot")
 	bag_box = hud._panel("bags", "Bags (B)", 300, 380)
-	hud._place(hud.panels["bags"], 1, 1, 1, 1, -312, -660, -12, -150)
+	hud._place(hud.panels["bags"], 1, 1, 1, 1, -340, -740, -20, -210)   # clear of the menu buttons
+	hud.panels["bags"].grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hud.panels["bags"].grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bag_grid = GridContainer.new()
 	bag_grid.columns = 5
 	bag_grid.add_theme_constant_override("h_separation", 4)
@@ -49,6 +53,7 @@ func setup(hud_ref, items_ref) -> void:
 
 	chr_box = hud._panel("character", "Character (C)", 490, 470)
 	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -290, 510, 180)
+	hud.panels["character"].grow_horizontal = Control.GROW_DIRECTION_END
 	vend_box = hud._panel("vendor", "", 380, 470)
 	hud._place(hud.panels["vendor"], 0.5, 0.5, 0.5, 0.5, -420, -260, -40, 210)
 	loot_box = hud._panel("loot", "Loot", 280, 200)
@@ -57,7 +62,7 @@ func setup(hud_ref, items_ref) -> void:
 	# One tooltip panel for every item slot: name in its rarity colour, damage, stats, price and
 	# a comparison with what is worn in the same slot.
 	tip_panel = PanelContainer.new()
-	tip_panel.add_theme_stylebox_override("panel", hud._sb(Color(0.05, 0.04, 0.07, 0.96), Color("#8a6d3b"), 6, 1, 10.0))
+	tip_panel.add_theme_stylebox_override("panel", hud.UiSkin.new("tip"))
 	tip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip_panel.visible = false
 	tip_text = RichTextLabel.new()
@@ -68,10 +73,11 @@ func setup(hud_ref, items_ref) -> void:
 	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip_text.add_theme_font_size_override("normal_font_size", 14)
 	tip_panel.add_child(tip_text)
+	tip_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(tip_panel)
 	# The second tooltip beside the first, WoW style: the item you wear in that slot now.
 	tip2_panel = PanelContainer.new()
-	tip2_panel.add_theme_stylebox_override("panel", hud._sb(Color(0.05, 0.04, 0.07, 0.96), Color("#5a5a5a"), 6, 1, 10.0))
+	tip2_panel.add_theme_stylebox_override("panel", hud.UiSkin.new("tip", Color(0.75, 0.75, 0.75)))
 	tip2_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip2_panel.visible = false
 	tip2_text = RichTextLabel.new()
@@ -82,6 +88,7 @@ func setup(hud_ref, items_ref) -> void:
 	tip2_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip2_text.add_theme_font_size_override("normal_font_size", 14)
 	tip2_panel.add_child(tip2_text)
+	tip2_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(tip2_panel)
 	refresh()
 
@@ -359,12 +366,7 @@ var vend_tab := "mainhand"
 
 func _fill_vendor(npc) -> void:
 	hud._clear(vend_box)
-	var top := HBoxContainer.new()
-	vend_box.add_child(top)
-	var t: Label = hud._label(npc.name, 20, hud.GOLD, true)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	top.add_child(hud._button("Close", func(): close_vendor()))
+	hud.window_head(vend_box, npc.name, close_vendor)
 	var v: Dictionary = it.vendor()
 	var gl: Label = hud._wrap(str(v.get("greeting", "")), 14, hud.DIM)
 	gl.custom_minimum_size = Vector2(340, 0)
@@ -483,14 +485,14 @@ func tip(id: String, compare: bool = true) -> String:
 # ---------------- drawing ----------------
 func _draw_slot(b: Button, id: String, n: int) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
-	var border: Color = Color("#3d2f1c") if id == "" else it.rarity_color(id)
-	b.draw_style_box(hud._sb(Color("#17110b"), border, 6, 2, 0.0), r)
+	b.draw_style_box(slot_art, r)
 	if id == "":
 		var ghost: Texture2D = hud.painting(str(b.get_meta("ghost", "")), "gear")
 		if ghost != null:
-			b.draw_texture_rect(ghost, r.grow(-3.0), false, Color(0.45, 0.45, 0.45, 0.45))
+			b.draw_texture_rect(ghost, r.grow(-6.0), false, Color(0.45, 0.45, 0.45, 0.45))
 		return
-	draw_icon(b, r.grow(-7.0), id)
+	draw_icon(b, r.grow(-9.0), id)
+	b.draw_rect(r.grow(-4.0), it.rarity_color(id), false, 2.0)
 	if n > 1:
 		var f := ThemeDB.fallback_font
 		b.draw_string_outline(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, 3, Color.BLACK)

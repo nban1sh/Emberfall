@@ -606,6 +606,7 @@ func _panel() -> PanelContainer:
 	if panel != null:
 		return panel
 	panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", main.hud.UiSkin.new("window"))
 	panel.custom_minimum_size = Vector2(420, 0)
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
@@ -627,7 +628,7 @@ func _clear_panel() -> VBoxContainer:
 		c.queue_free()
 	var mg := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		mg.add_theme_constant_override("margin_" + side, 14)
+		mg.add_theme_constant_override("margin_" + side, 4)
 	p.add_child(mg)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
@@ -638,10 +639,7 @@ func _clear_panel() -> VBoxContainer:
 func _open_waystone(here: String) -> void:
 	var vb := _clear_panel()
 	panel.set_meta("kind", "way")
-	var t := Label.new()
-	t.text = "Waystone"
-	t.add_theme_font_size_override("font_size", 22)
-	vb.add_child(t)
+	main.hud.window_head(vb, "Waystone", func(): panel.visible = false)
 	var sub := Label.new()
 	sub.text = "Travel to a waystone you have touched:"
 	vb.add_child(sub)
@@ -656,10 +654,6 @@ func _open_waystone(here: String) -> void:
 	if vb.get_child_count() == 2:
 		sub.text = "No other waystone is attuned yet. Touch the waystones deeper down to travel between them."
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var close := Button.new()
-	close.text = "Close"
-	close.pressed.connect(func(): panel.visible = false)
-	vb.add_child(close)
 	panel.visible = true
 
 
@@ -686,20 +680,12 @@ func read_lore(l: Dictionary) -> void:
 	main.click_target = false
 	var vb := _clear_panel()
 	panel.set_meta("kind", "lore")
-	var t := Label.new()
-	t.text = str(l["title"])
-	t.add_theme_font_size_override("font_size", 22)
-	t.add_theme_color_override("font_color", Color("#ffe2a8"))
-	vb.add_child(t)
+	main.hud.window_head(vb, str(l["title"]), func(): panel.visible = false)
 	var body := Label.new()
 	body.text = str(l["text"])
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(390, 0)
 	vb.add_child(body)
-	var close := Button.new()
-	close.text = "Close"
-	close.pressed.connect(func(): panel.visible = false)
-	vb.add_child(close)
 	panel.visible = true
 	if not deep["read"].has(l["id"]):
 		deep["read"].append(l["id"])
