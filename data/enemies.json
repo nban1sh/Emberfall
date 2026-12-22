@@ -96,7 +96,7 @@
    "model": "skeleton",
    "art_kind": "ghoul",
    "color": "#d9d2bc",
-   "weapon": "sword",
+   "weapon": "none",
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Crypt spawns set their own levels in barrow.json; this level is for skeletons a boss summons. Wears the bone model from scripts/skeleton_model.gd (crypt thread)."
@@ -111,6 +111,7 @@
    "art_kind": "warrok",
    "color": "#c9c1aa",
    "weapon": "axe",
+   "bone_armor": true,
    "helm": true,
    "shield": true,
    "scale": 1.12,
@@ -291,9 +292,10 @@
     9
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "bone_soldier",
    "color": "#c4c8b0",
    "weapon": "sword",
+   "bone_armor": true,
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -308,6 +310,7 @@
    "art_kind": "warrok",
    "color": "#b8bca4",
    "weapon": "axe",
+   "bone_armor": true,
    "helm": true,
    "shield": true,
    "scale": 1.15,
@@ -360,6 +363,7 @@
    "art_kind": "warrok",
    "color": "#c0c4ac",
    "weapon": "greatsword",
+   "bone_armor": true,
    "helm": true,
    "scale": 1.25,
    "label_y": 2.5,
@@ -643,9 +647,10 @@
     16
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "bone_soldier",
    "color": "#6a5a50",
    "weapon": "sword",
+   "bone_armor": true,
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."

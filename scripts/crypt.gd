@@ -476,7 +476,9 @@ func _dress_undead() -> void:
 		if root.has_meta("bones_dressed") or root.has_meta("bones_failed"):
 			continue
 		var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
-		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint):
+		# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
+		var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
+		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor):
 			root.set_meta("bones_failed", true)
 
 

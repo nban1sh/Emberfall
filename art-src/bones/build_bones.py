@@ -199,48 +199,85 @@ def L(x, y, z):
     return c + Vector((x, y, z)) * k
 
 
-sk = Blob(0.0055 * k)
-sk.ball(L(0, -0.005, 0.03), (0.088, 0.108, 0.092))          # cranium
-sk.ball(L(0, -0.045, 0.045), (0.08, 0.06, 0.07))            # forehead
-sk.ball(L(0, -0.06, -0.04), (0.058, 0.045, 0.05))           # face / upper jaw
-sk.ball(L(0, -0.085, -0.06), (0.04, 0.03, 0.025))           # muzzle under the nose
+sk = Blob(0.0042 * k)
+# vault: narrow sides, a high forehead and a heavy back
+sk.ball(L(0, 0.012, 0.035), (0.076, 0.1, 0.086))                    # cranium
+sk.ball(L(0, -0.05, 0.05), (0.066, 0.05, 0.058))                    # forehead
+sk.ball(L(0, 0.072, -0.012), (0.056, 0.04, 0.05))                   # back of the skull
 for sx in (1, -1):
-    sk.ball(L(sx * 0.055, -0.06, -0.025), (0.026, 0.028, 0.02))   # cheek bone
-    sk.rod(L(sx * 0.06, -0.05, -0.03), L(sx * 0.075, 0.0, -0.025), 0.011)  # zygomatic arch
-    sk.ball(L(sx * 0.07, 0.01, -0.02), (0.018, 0.03, 0.03))        # temple / ear
-    sk.ball(L(sx * 0.034, -0.088, 0.004), (0.029, 0.04, 0.027), neg=True, stiff=3.0)  # eye socket
-sk.rod(L(-0.05, -0.088, 0.03), L(0.05, -0.088, 0.03), 0.017)         # brow ridge
-sk.ball(L(0, -0.1, -0.033), (0.012, 0.035, 0.022), neg=True)          # nose hole
-sk.ball(L(0, 0.05, -0.02), (0.06, 0.05, 0.06))                         # back of the skull
-skull = sk.mesh(1500, smooth=2)
+    sk.ball(L(sx * 0.118, 0.0, 0.025), (0.04, 0.075, 0.06), neg=True)          # flat sides
+    sk.ball(L(sx * 0.082, -0.04, -0.008), (0.022, 0.028, 0.03), neg=True)      # sunken temple
+    sk.ball(L(sx * 0.06, 0.035, -0.048), 0.012)                                # bump behind the ear
+    # brow: a hard ledge over each eye
+    sk.ball(L(sx * 0.034, -0.094, 0.029), (0.03, 0.012, 0.011))
+    # eye socket: a deep hole with a sharp rim
+    sk.ball(L(sx * 0.033, -0.1, 0.002), (0.025, 0.034, 0.025), neg=True, stiff=3.0)
+    sk.ball(L(sx * 0.03, -0.07, 0.0), (0.019, 0.03, 0.019), neg=True, stiff=3.0)
+    # cheek bone and the thin arch running back to the ear, with a gap behind it
+    sk.ball(L(sx * 0.052, -0.076, -0.024), (0.021, 0.019, 0.017))
+    sk.rod(L(sx * 0.058, -0.06, -0.026), L(sx * 0.074, -0.012, -0.026), 0.0085)
+    sk.ball(L(sx * 0.058, -0.03, -0.032), (0.011, 0.02, 0.014), neg=True)
+    # hollow cheeks under the cheek bones
+    sk.ball(L(sx * 0.046, -0.086, -0.052), (0.014, 0.02, 0.017), neg=True)
+sk.ball(L(0, -0.098, 0.022), (0.013, 0.01, 0.012))                  # bridge between the brows
+sk.ball(L(0, -0.076, -0.048), (0.038, 0.034, 0.034))                # upper jaw
+sk.ball(L(0, -0.086, -0.066), (0.034, 0.024, 0.014))                # tooth ridge
+skull = sk.mesh(6000, smooth=1)
+
+
+def cut(ob, cutters):
+    """Boolean-subtract ellipsoid cutters [(centre, radii)], for crisp holes."""
+    for cp, cr in cutters:
+        cu = bead(cp, cr, 16, 10)
+        md = ob.modifiers.new("cut", "BOOLEAN")
+        md.operation = "DIFFERENCE"
+        md.solver = "EXACT"
+        md.object = cu
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.modifier_apply(modifier="cut")
+        bpy.data.objects.remove(cu)
+
+
+cut(skull, [(L(sx * 0.033, -0.105, 0.003), (0.024 * k, 0.03 * k, 0.023 * k)) for sx in (1, -1)]
+    + [(L(sx * 0.0085, -0.112, -0.034), (0.0095 * k, 0.03 * k, 0.017 * k)) for sx in (1, -1)]
+    + [(L(0, -0.112, -0.02), (0.0065 * k, 0.03 * k, 0.011 * k))])
+dec = skull.modifiers.new("dec", "DECIMATE")
+dec.ratio = min(1.0, 2600 / max(1, len(skull.data.polygons) * 2))
+bpy.context.view_layer.objects.active = skull
+bpy.ops.object.modifier_apply(modifier="dec")
 add_piece(skull, "Head")
 
-# jaw: U-shaped, hanging a little open
-jw = Blob(0.005 * k)
-gape = -0.012
+# jaw: U-shaped with a square chin and hard corners, hanging a little open
+jw = Blob(0.0042 * k)
+gape = -0.016
 for sx in (1, -1):
-    jw.rod(L(sx * 0.062, -0.005, -0.035), L(sx * 0.058, -0.015, -0.09 + gape), 0.013)   # ramus
-    jw.rod(L(sx * 0.058, -0.015, -0.09 + gape), L(sx * 0.03, -0.075, -0.105 + gape), 0.013)  # body
-    jw.rod(L(sx * 0.03, -0.075, -0.105 + gape), L(0, -0.088, -0.108 + gape), 0.014)
-jw.ball(L(0, -0.088, -0.112 + gape), (0.022, 0.016, 0.017))  # chin
-jaw = jw.mesh(320, smooth=2)
+    jw.rod(L(sx * 0.062, -0.008, -0.036), L(sx * 0.058, -0.014, -0.092 + gape), 0.0105)    # ramus
+    jw.ball(L(sx * 0.064, -0.005, -0.034), (0.008, 0.011, 0.007))                           # hinge knob
+    jw.ball(L(sx * 0.057, -0.016, -0.094 + gape), 0.012)                                    # corner
+    jw.rod(L(sx * 0.057, -0.016, -0.094 + gape), L(sx * 0.028, -0.078, -0.104 + gape), 0.0115)  # body
+    jw.rod(L(sx * 0.028, -0.078, -0.104 + gape), L(sx * 0.012, -0.09, -0.108 + gape), 0.012)
+    jw.ball(L(sx * 0.015, -0.093, -0.112 + gape), (0.012, 0.01, 0.011))                     # chin corner
+jw.ball(L(0, -0.092, -0.11 + gape), (0.014, 0.011, 0.014))
+jaw = jw.mesh(500, smooth=1)
 add_piece(jaw, "Head")
 
-# teeth: two rows along an arc
-for row, (zt, yb, n) in enumerate(((-0.074, -0.083, 8), (-0.092 + gape, -0.078, 8))):
+# teeth: two rows along an arc, a couple missing
+for row, (zt, yb, n) in enumerate(((-0.077, -0.091, 9), (-0.093 + gape, -0.084, 9))):
     for i in range(n):
+        if (row, i) in ((0, 2), (1, 6)):
+            continue
         t = (i + 0.5) / n
-        a = (t - 0.5) * 2.3
-        x = math.sin(a) * 0.04
-        y = yb - math.cos(a) * 0.012
-        w = 0.0065 if abs(t - 0.5) < 0.25 else 0.0075
-        ln = 0.011 if abs(t - 0.5) < 0.25 else 0.009
+        a = (t - 0.5) * 2.4
+        x = math.sin(a) * 0.036
+        y = yb - math.cos(a) * 0.012 + abs(t - 0.5) * 0.02
+        w = 0.0062 if abs(t - 0.5) < 0.25 else 0.0075
+        ln = 0.013 if abs(t - 0.5) < 0.25 else 0.01
         p = L(x, y, zt + (-ln * 0.5 if row == 0 else ln * 0.5))
-        add_piece(bead(p, (w * k, 0.006 * k, ln * k), 5, 3), "Head", "tooth")
+        add_piece(bead(p, (w * k * 0.75, 0.0055 * k, ln * k * 0.7), 6, 4), "Head", "tooth")
 
 # glowing eyes deep in the sockets
 for sx in (1, -1):
-    add_piece(bead(L(sx * 0.033, -0.068, 0.004), (0.011 * k, 0.008 * k, 0.01 * k), 8, 5), "Head", "eye")
+    add_piece(bead(L(sx * 0.032, -0.072, 0.002), (0.01 * k, 0.007 * k, 0.009 * k), 8, 5), "Head", "eye")
 
 # ------------------------------------------------------------------ spine
 spine_chain = [n for n in ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head") if has(n)]
@@ -441,11 +478,167 @@ for side, sx in (("Left", 1), ("Right", -1)):
         tip.z = 0.007 * U
         add_piece(tube([kn, kn.lerp(tip, 0.5) + UP * 0.003 * U, tip], [r * 0.9, r * 0.75, r * 0.45], 5), tb)
 
+# ------------------------------------------------------------------ armour (worn by the later undead)
+def shell(fn, nu, nv, thick, close_u=True):
+    """Grid surface fn(u, v) -> Vector, u around (0..1), v down (0..1); made solid with thickness."""
+    bm = bmesh.new()
+    rows = []
+    for j in range(nv + 1):
+        row = []
+        for i in range(nu if close_u else nu + 1):
+            row.append(bm.verts.new(fn(i / nu, j / nv)))
+        rows.append(row)
+    for j in range(nv):
+        for i in range(nu if close_u else nu):
+            i2 = (i + 1) % nu if close_u else i + 1
+            bm.faces.new((rows[j][i], rows[j][i2], rows[j + 1][i2], rows[j + 1][i]))
+    me = bpy.data.meshes.new("shell")
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new("shell", me))
+    so = ob.modifiers.new("so", "SOLIDIFY")
+    so.thickness = thick
+    so.offset = 1.0
+    so.use_even_offset = True
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.modifier_apply(modifier="so")
+    return ob
+
+
+# helm: an iron cap over the vault with a rim, a crest and a nose guard
+HC = L(0, 0.012, 0.03)
+HR = Vector((0.088, 0.112, 0.098)) * k
+
+
+def rim_h(u):
+    """how far down the helm comes at angle u (0 = front): low at the back, above the brow at the front."""
+    a = 2 * math.pi * u
+    y = -math.cos(a)                    # -1 front .. +1 back
+    return (0.03 - 0.062 * (y + 1) / 2) * k
+
+
+def outer(objs, origin, d, far):
+    """Outermost surface point of objs along direction d from origin (cast inward from far out)."""
+    best = None
+    for ob in objs:
+        o = origin + d * far
+        hit, loc, nrm, _ = ob.ray_cast(o, -d)
+        if hit:
+            dist = (loc - origin).dot(d)
+            if best is None or dist > best:
+                best = dist
+    return best
+
+
+def helm_pt(u, v):
+    a = 2 * math.pi * u
+    lo = rim_h(u) / HR.z
+    el = math.asin(max(-0.95, min(0.95, lo)))
+    phi = el + (math.pi / 2 - el) * (1 - v)
+    r = math.cos(phi)
+    d = Vector((math.sin(a) * r * HR.x, -math.cos(a) * r * HR.y, math.sin(phi) * HR.z)).normalized()
+    dist = outer([skull], HC, d, 0.4 * k) or HR.length * 0.55
+    return HC + d * (dist + 0.004 * k)
+
+
+helm = shell(helm_pt, 28, 9, 0.006 * k)
+add_piece(helm, "Head", "iron")
+rim = [helm_pt(i / 28, 1.0) for i in range(29)]
+add_piece(tube([HC + (p - HC) * 1.04 for p in rim], [0.0065 * k] * 29, 6, cap=False), "Head", "iron")
+crest = [helm_pt(0.0, v) for v in (0.6, 0.3)] + [HC + Vector((0, 0, HR.z))] + [helm_pt(0.5, v) for v in (0.3, 0.6, 0.95)]
+add_piece(tube([HC + (p - HC) * 1.03 for p in crest], [0.006 * k] * len(crest), 6), "Head", "iron")
+nt = helm_pt(0.0, 1.0)
+add_piece(tube([nt + Vector((0, -0.004, 0.006)) * k, nt + Vector((0, -0.012, -0.03)) * k, nt + Vector((0, -0.01, -0.052)) * k],
+               [0.009 * k, 0.008 * k, 0.006 * k], 6, flat=0.45, up=Vector((0, 1, 0))), "Head", "iron")
+for i in range(10):
+    u = (i + 0.5) / 10
+    add_piece(bead(HC + (helm_pt(u, 0.88) - HC) * 1.06, (0.0045 * k,) * 3, 5, 3), "Head", "iron")
+
+# breastplate: front and back plates round the rib cage, a ridge down the front, a flared skirt
+cx_y = y_sp - 0.09 * U
+ztop_f = z_top + 0.0 * U
+zbot = z_bot + 0.03 * U
+
+
+CAGE = [ob for ob, bn, kd in PIECES if bn in ("Spine1", "Spine2") and kd == "bone"]
+ztop_b = z_top + 0.02 * U
+NU, NV = 32, 10
+RAD = {(i, j): 0.0 for i in range(NU) for j in range(NV + 1)}
+for ob in CAGE:
+    for vt in ob.data.vertices:
+        q = ob.matrix_world @ vt.co
+        a = math.atan2(q.x, -(q.y - cx_y))
+        i = int(round(a / (2 * math.pi) * NU)) % NU
+        front = max(0.0, -math.cos(a))
+        zt = ztop_b - 0.07 * U * front
+        jf = (q.z - zt) / (zbot - zt) * NV
+        r = math.hypot(q.x, q.y - cx_y)
+        for j in range(int(math.floor(jf)) - 1, int(math.ceil(jf)) + 2):
+            if 0 <= j <= NV:
+                for di in (-1, 0, 1):
+                    key = ((i + di) % NU, j)
+                    RAD[key] = max(RAD[key], r)
+for key in RAD:
+    if RAD[key] < 0.06 * U:
+        RAD[key] = 0.06 * U
+# smooth the radii so the plate doesn't follow every rib
+for it in range(4):
+    R2 = {}
+    for (i, j), r in RAD.items():
+        nb = [RAD[(i - 1) % NU, j], RAD[(i + 1) % NU, j]] + [RAD[i, jj] for jj in (j - 1, j + 1) if 0 <= jj <= NV]
+        R2[i, j] = max(r, sum(nb) / len(nb)) if it < 2 else (r + sum(nb) / len(nb)) / 2
+    RAD = R2
+
+
+SECT = [max(RAD[i, j] for j in range(NV + 1)) for i in range(NU)]
+
+
+def cuirass_pt(u, v):
+    i = int(round(u * NU)) % NU
+    a = 2 * math.pi * u
+    front = max(0.0, -math.cos(a))
+    side = abs(math.sin(a))
+    zt = ztop_b - 0.075 * U * front ** 2 - 0.06 * U * side ** 6       # neckline and arm holes
+    zb = zbot - 0.035 * U * front ** 3                                 # a point at the front
+    z = zt + (zb - zt) * v
+    r = SECT[i] + 0.016 * U
+    r *= 0.92 + 0.08 * math.sin(min(1.0, v / 0.3) * math.pi / 2)       # rounded over the top
+    r += (0.022 * U * math.sin(math.pi * min(1.0, v * 1.1)) + 0.014 * U * front ** 12) * front   # chest and ridge
+    d = Vector((math.sin(a), -math.cos(a), 0))
+    taper = 1.0 - 0.16 * smooth(0.3, 0.95, v)                          # narrower at the waist
+    return Vector((d.x * r * taper, cx_y + d.y * r, z))
+
+
+def smooth(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+cu = shell(cuirass_pt, 32, 10, 0.008 * U)
+add_piece(cu, "Spine2", "iron")
+edge = [cuirass_pt(i / 32, 0.0) for i in range(33)]
+add_piece(tube(edge, [0.006 * U] * 33, 6, cap=False), "Spine2", "iron")
+for vb in (0.62, 0.8):
+    band = [cuirass_pt(i / 32, vb) for i in range(33)]
+    band = [p + (p - Vector((0, cx_y, p.z))).normalized() * 0.006 * U for p in band]
+    add_piece(tube(band, [0.0055 * U] * 33, 6, cap=False), "Spine2", "iron")
+edge = [cuirass_pt(i / 32, 1.0) + Vector((0, 0, 0.002)) for i in range(33)]
+add_piece(tube(edge, [0.007 * U] * 33, 6, cap=False), "Spine2", "iron")
+# shoulder straps
+for sx in (1, -1):
+    f0 = cuirass_pt(0.5 - sx * 0.39, 0.02)
+    b0 = cuirass_pt(sx * 0.11, 0.02)
+    mid = (f0 + b0) / 2 + UP * 0.035 * U + LEFT * sx * 0.01 * U
+    add_piece(tube(bez(f0, mid, b0, 7), [0.012 * U] * 7, 6, flat=0.35), "Spine2", "iron")
+
 # ------------------------------------------------------------------ colour
 BONE = Vector((0.93, 0.9, 0.84))
 GRIME = Vector((0.2, 0.15, 0.11))
 TOOTH = Vector((0.96, 0.9, 0.72))
 EYE = Vector((1, 1, 1))
+IRON = Vector((0.42, 0.43, 0.45))
+RUST = Vector((0.36, 0.2, 0.1))
 
 
 def cavity(ob):
@@ -473,20 +666,25 @@ def cavity(ob):
     return out
 
 
-HOLES = [(L(0.034, -0.088, 0.004), 0.036 * k), (L(-0.034, -0.088, 0.004), 0.036 * k), (L(0, -0.1, -0.033), 0.025 * k)]
+HOLES = [(L(0.033, -0.088, 0.002), 0.03 * k), (L(-0.033, -0.088, 0.002), 0.03 * k), (L(0, -0.095, -0.028), 0.022 * k)]
 for ob, bone, kind in PIECES:
     me = ob.data
     col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    cav = cavity(ob) if kind == "bone" else [0.0] * len(me.vertices)
+    cav = cavity(ob) if kind in ("bone", "iron") else [0.0] * len(me.vertices)
     for v in me.vertices:
         p = ob.matrix_world @ v.co
         if kind == "eye":
             c = EYE
+        elif kind == "iron":
+            n = noise.noise(p * 11.0) * 0.6 + noise.noise(p * 37.0) * 0.4
+            c = IRON * (1.0 + 0.12 * n)
+            rust = max(0.0, n + 0.15) * 1.3 + min(1.0, cav[v.index] * 6.0) * 0.6
+            c = c.lerp(RUST, min(0.75, rust))
         else:
             base = TOOTH if kind == "tooth" else BONE
             n = noise.noise(p * 14.0) * 0.6 + noise.noise(p * 47.0) * 0.4
             c = base * (1.0 + 0.07 * n)
-            g = min(1.0, cav[v.index] * 5.0) * 0.7 + max(0.0, -n) * 0.12
+            g = min(1.0, cav[v.index] * (8.0 if bone == "Head" else 5.0)) * 0.75 + max(0.0, -n) * 0.12
             g += max(0.0, 0.18 - p.z / U) * 1.5   # soil on the feet
             if bone == "Head":
                 for hole, rad in HOLES:
@@ -543,14 +741,20 @@ def make_mat(name, emit=None):
     bsdf.inputs["Roughness"].default_value = 0.75
     if emit:
         bsdf.inputs["Emission Color"].default_value = emit
-        bsdf.inputs["Emission Strength"].default_value = 4.0
+        bsdf.inputs["Emission Strength"].default_value = 1.5
     return m
 
 
 m_bone = make_mat("Bone")
 m_eye = make_mat("Eye", (1.0, 0.45, 0.15, 1.0))
+m_iron = make_mat("Iron")
+m_iron.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.6
+m_iron.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.5
 for ob, bone, kind in PIECES:
-    ob.data.materials.append(m_eye if kind == "eye" else m_bone)
+    ob.data.materials.clear()
+    ob.data.materials.append(m_eye if kind == "eye" else (m_iron if kind == "iron" else m_bone))
+    for p in ob.data.polygons:
+        p.material_index = 0
 bpy.ops.object.select_all(action="DESELECT")
 for ob, _, _ in PIECES:
     ob.select_set(True)
@@ -558,6 +762,11 @@ body = PIECES[0][0]
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 body.name = "BarrowBones"
+for ca in list(body.data.color_attributes):
+    if ca.name != "Col":
+        body.data.color_attributes.remove(ca)
+body.data.color_attributes.active_color = body.data.color_attributes["Col"]
+body.data.color_attributes.render_color_index = 0
 mod = body.modifiers.new("rig", "ARMATURE")
 mod.object = arm
 body.parent = arm

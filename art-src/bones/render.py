@@ -29,7 +29,7 @@ def look(pos, tgt, lens):
     cam.location = Vector(pos); cam.rotation_euler = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = lens
 V = {"full": ((-1.9, -3.9, 1.4), (0, 0, 1.0), 40, 700, 900), "head": ((-0.4, -0.85, 1.9), (0, -0.1, 1.8), 60, 600, 600),
      "torso": ((-0.7, -1.7, 1.5), (0, 0, 1.3), 50, 700, 700), "hand": ((1.05, -0.55, 1.75), (1.05, 0, 1.56), 60, 500, 500),
-     "back": ((1.4, 3.2, 1.4), (0, 0, 0.95), 40, 700, 900), "feet": ((-0.7, -1.0, 0.45), (0, -0.05, 0.12), 50, 600, 500), "side": ((-3.6, 0, 1.0), (0, 0, 1.0), 40, 600, 900)}
+     "back": ((1.4, 3.2, 1.4), (0, 0, 0.95), 40, 700, 900), "feet": ((-0.7, -1.0, 0.45), (0, -0.05, 0.12), 50, 600, 500), "face": ((-0.12, -0.75, 1.86), (0, -0.1, 1.8), 60, 600, 600), "side": ((-3.6, 0, 1.0), (0, 0, 1.0), 40, 600, 900)}
 pos, tgt, lens, rx, ry = V[view]
 look(pos, tgt, lens); scn.render.resolution_x, scn.render.resolution_y = rx, ry
 scn.render.filepath = out; bpy.ops.render.render(write_still=True)

@@ -15,8 +15,9 @@ static var _eye_mats := {}
 
 
 ## Hides the body meshes under root and adds bones on its Skeleton3D. eye is the glow in the
-## sockets; tint shades the bone. Returns false when root has no usable rig.
-static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color = Color(1, 1, 1)) -> bool:
+## sockets; tint shades the bone; armor adds the iron helm and breastplate (sculpted bones only).
+## Returns false when root has no usable rig.
+static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color = Color(1, 1, 1), armor: bool = false) -> bool:
 	if root.has_meta("bones_dressed"):
 		return true
 	var sks := root.find_children("*", "Skeleton3D", true, false)
@@ -28,8 +29,9 @@ static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color
 		if not bones.has(need):
 			return false
 	var key := str(sk.get_bone_count()) + "|" + str(sk.get_bone_global_rest(bones["Head"]).origin.snapped(Vector3(0.01, 0.01, 0.01)))
+	key += "|armor" if armor else ""
 	if not _cache.has(key):
-		var mesh := _fit(sk, bones)
+		var mesh := _fit(sk, bones, armor)
 		if mesh == null:
 			mesh = _build(sk, bones)
 		_cache[key] = {"mesh": mesh, "skin": sk.create_skin_from_rest_transforms()}
@@ -46,6 +48,8 @@ static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color
 	mi.skeleton = mi.get_path_to(sk)
 	mi.set_surface_override_material(0, _bone_mat(tint))
 	mi.set_surface_override_material(1, _eye_mat(eye))
+	if mi.mesh.get_surface_count() > 2:
+		mi.set_surface_override_material(2, _iron_mat())
 	root.set_meta("bones_dressed", true)
 	return true
 
@@ -78,6 +82,21 @@ static func _bone_mat(tint: Color) -> StandardMaterial3D:
 	var m: StandardMaterial3D = _mat.duplicate()
 	m.albedo_color = Color("#d8cfb4") * tint
 	return m
+
+
+static var _iron: StandardMaterial3D
+
+
+## Worn iron for the helm and breastplate; rust is painted into the vertex colours.
+static func _iron_mat() -> StandardMaterial3D:
+	if _iron == null:
+		_iron = StandardMaterial3D.new()
+		_iron.vertex_color_use_as_albedo = true
+		_iron.metallic = 0.55
+		_iron.roughness = 0.5
+		_iron.rim_enabled = true
+		_iron.rim = 0.2
+	return _iron
 
 
 static func _eye_mat(c: Color) -> StandardMaterial3D:
@@ -293,7 +312,8 @@ static func _load_ref() -> Dictionary:
 	for si in mi.mesh.get_surface_count():
 		var a: Array = mi.mesh.surface_get_arrays(si)
 		var m := mi.mesh.surface_get_material(si)
-		var eye := m != null and String(m.resource_name).to_lower().contains("eye")
+		var mname := String(m.resource_name).to_lower() if m != null else ""
+		var kind := "eye" if mname.contains("eye") else ("iron" if mname.contains("iron") else "bone")
 		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 		var cs: PackedColorArray = a[Mesh.ARRAY_COLOR] if a[Mesh.ARRAY_COLOR] != null else PackedColorArray()
@@ -315,7 +335,7 @@ static func _load_ref() -> Dictionary:
 			pos.append(xf * vs[v])
 			nrm.append((xf.basis * ns[v]).normalized())
 			who.append(bind_name[bi])
-		surfs.append({"eye": eye, "pos": pos, "nrm": nrm, "col": cs, "who": who, "idx": a[Mesh.ARRAY_INDEX]})
+		surfs.append({"kind": kind, "pos": pos, "nrm": nrm, "col": cs, "who": who, "idx": a[Mesh.ARRAY_INDEX]})
 	sc.free()
 	_ref = {"ok": true, "joints": joints, "surfs": surfs}
 	return _ref
@@ -334,8 +354,9 @@ const _TORSO := ["Hips", "Spine", "Spine1", "Spine2"]
 
 ## The sculpted bones moved onto this rig: each piece follows its bone from the sculpt's joints to
 ## this body's joints, turned to the new bone direction, stretched along long bones, and sized with
-## the body. The rib cage and pelvis move as one, between the hips and the neck. Null without the file.
-static func _fit(sk: Skeleton3D, bones: Dictionary) -> ArrayMesh:
+## the body. The rib cage and pelvis move as one, between the hips and the neck. armor keeps the
+## helm and breastplate. Surfaces come out bone, eye glow, then iron. Null without the file.
+static func _fit(sk: Skeleton3D, bones: Dictionary, armor: bool = false) -> ArrayMesh:
 	var ref := _load_ref()
 	if not bool(ref.get("ok", false)):
 		return null
@@ -378,7 +399,14 @@ static func _fit(sk: Skeleton3D, bones: Dictionary) -> ArrayMesh:
 		if not maps.has(n):
 			maps[n] = [rj[n], tj[n], Quaternion.IDENTITY, Vector3.UP, s]
 	var mesh := ArrayMesh.new()
-	for sf in ref["surfs"]:
+	var order: Array = []
+	for want in ["bone", "eye", "iron"]:
+		if want == "iron" and not armor:
+			continue
+		for sf in ref["surfs"]:
+			if sf["kind"] == want:
+				order.append(sf)
+	for sf in order:
 		var pos: PackedVector3Array = sf["pos"]
 		var nrm: PackedVector3Array = sf["nrm"]
 		var who: PackedStringArray = sf["who"]
@@ -414,10 +442,4 @@ static func _fit(sk: Skeleton3D, bones: Dictionary) -> ArrayMesh:
 		arr[Mesh.ARRAY_WEIGHTS] = wo
 		arr[Mesh.ARRAY_INDEX] = sf["idx"]
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	# dress() puts the bone material on surface 0 and the eye glow on surface 1.
-	if mesh.get_surface_count() == 2 and bool(ref["surfs"][0]["eye"]):
-		var m2 := ArrayMesh.new()
-		for si in [1, 0]:
-			m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(si))
-		mesh = m2
 	return mesh

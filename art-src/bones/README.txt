@@ -1,7 +1,7 @@
 Barrow bones: the sculpted skeleton the crypt undead wear (scripts/skeleton_model.gd).
 Godot skips this folder (art-src has a .gdignore).
 
-barrow_bones.blend   Blender file: one mesh (about 10.6k triangles, materials Bone and Eye, vertex
+barrow_bones.blend   Blender file: one mesh (about 11k triangles, materials Bone and Eye, vertex
                      colours for grime) on a Mixamo-named rig in the Barrow Ghoul's T-pose.
 build_bones.py       Rebuilds it from scratch (Blender 4.2+, or "pip install bpy"):
                          python build_bones.py ghoul_joints.json OUTDIR
