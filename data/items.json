@@ -1,6 +1,6 @@
 {
   "about": "Items, loot tables and vendors. Money is in copper: 100 copper = 1 silver, 100 silver = 1 gold. Gear stats: armor, power (adds to every hit), health, damage (added to weapon damage). 'level' is the level needed to equip. Sell price is a quarter of 'price' unless 'sell' is given.",
-  "bag_slots": 30,
+  "bag_slots": 50,
   "sell_fraction": 0.25,
   "rarity": {
     "poor": {
@@ -22,6 +22,10 @@
     "epic": {
       "name": "Epic",
       "color": "#b46cff"
+    },
+    "relic": {
+      "name": "Relic",
+      "color": "#ff8a3a"
     }
   },
   "slots": {
@@ -1166,7 +1170,8 @@
       "stats": {
         "str": 6,
         "sta": 9
-      }
+      },
+      "flavor": "It still bows to no one."
     },
     "barrowbone_staff": {
       "name": "Barrowbone Staff",
@@ -1295,7 +1300,8 @@
       "stats": {
         "str": 5,
         "sta": 6
-      }
+      },
+      "flavor": "Raised once against a king, and never lowered."
     },
     "soldiers_arming_sword": {
       "name": "Soldier's Arming Sword",
@@ -11916,6 +11922,560 @@
         "int": 32,
         "sta": 20
       }
+    },
+    "iron_torc": {
+      "name": "Iron Torc",
+      "slot": "neck",
+      "rarity": "uncommon",
+      "level": 1,
+      "price": 24,
+      "icon": [
+        "neck",
+        "#9aa0a8"
+      ],
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "bone_pendant": {
+      "name": "Bone Pendant",
+      "slot": "neck",
+      "rarity": "uncommon",
+      "level": 1,
+      "price": 24,
+      "icon": [
+        "neck",
+        "#d8ccaa"
+      ],
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "amber_amulet": {
+      "name": "Amber Amulet",
+      "slot": "neck",
+      "rarity": "rare",
+      "level": 1,
+      "price": 60,
+      "icon": [
+        "neck",
+        "#e0983a"
+      ],
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "moonstone_locket": {
+      "name": "Moonstone Locket",
+      "slot": "neck",
+      "rarity": "rare",
+      "level": 1,
+      "price": 60,
+      "icon": [
+        "neck",
+        "#a8c8f0"
+      ],
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "copper_band": {
+      "name": "Copper Band",
+      "slot": "ring",
+      "rarity": "uncommon",
+      "level": 1,
+      "price": 24,
+      "icon": [
+        "ring",
+        "#c87a4a"
+      ],
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "jet_signet": {
+      "name": "Jet Signet",
+      "slot": "ring",
+      "rarity": "uncommon",
+      "level": 1,
+      "price": 24,
+      "icon": [
+        "ring",
+        "#6a6474"
+      ],
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "garnet_ring": {
+      "name": "Garnet Ring",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 1,
+      "price": 60,
+      "icon": [
+        "ring",
+        "#c83a4a"
+      ],
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "moonstone_loop": {
+      "name": "Moonstone Loop",
+      "slot": "ring",
+      "rarity": "rare",
+      "level": 1,
+      "price": 60,
+      "icon": [
+        "ring",
+        "#a8c8f0"
+      ],
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "travellers_cloak": {
+      "name": "Traveller's Cloak",
+      "slot": "back",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 5,
+      "price": 24,
+      "icon": [
+        "back",
+        "#6a5a40"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "pallbearers_cloak": {
+      "name": "Pallbearer's Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 7,
+      "price": 60,
+      "icon": [
+        "back",
+        "#4a4654"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "standard_bearers_cape": {
+      "name": "Standard-Bearer's Cape",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 7,
+      "price": 60,
+      "icon": [
+        "back",
+        "#8a3a34"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "strapped_bracers": {
+      "name": "Strapped Bracers",
+      "slot": "wrists",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 4,
+      "price": 24,
+      "icon": [
+        "wrists",
+        "#7a5a3a"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "sta": 4
+      }
+    },
+    "etched_bracers": {
+      "name": "Etched Bracers",
+      "slot": "wrists",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 6,
+      "price": 60,
+      "icon": [
+        "wrists",
+        "#a8a8b8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "sta": 5
+      }
+    },
+    "candlelit_robe": {
+      "name": "Candlelit Robe",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 4,
+      "price": 24,
+      "icon": [
+        "chest",
+        "#6a4a7a"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#5e4a72",
+          "cloth1": "#c8a860"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "int": 3,
+        "sta": 3
+      }
+    },
+    "starcharters_robe": {
+      "name": "Star-Charter's Robe",
+      "slot": "chest",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 6,
+      "price": 60,
+      "icon": [
+        "chest",
+        "#2e4468"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#2e4468",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      }
+    },
+    "wayfarers_cowl": {
+      "name": "Wayfarer's Cowl",
+      "slot": "head",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 3,
+      "price": 24,
+      "icon": [
+        "head",
+        "#5a5a78"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "int": 3,
+        "sta": 3
+      }
+    },
+    "scribes_gloves": {
+      "name": "Scribe's Gloves",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 3,
+      "price": 24,
+      "icon": [
+        "hands",
+        "#6a5a72"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "int": 3,
+        "sta": 3
+      }
+    },
+    "pilgrims_leggings": {
+      "name": "Pilgrim's Leggings",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 4,
+      "price": 24,
+      "icon": [
+        "legs",
+        "#6a6458"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "int": 3,
+        "sta": 3
+      }
+    },
+    "felt_shoes": {
+      "name": "Felt Shoes",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 2,
+      "price": 24,
+      "icon": [
+        "boots",
+        "#5a4a5a"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "int": 3,
+        "sta": 3
+      }
+    },
+    "scouts_leathers": {
+      "name": "Scout's Leathers",
+      "slot": "chest",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 11,
+      "price": 60,
+      "icon": [
+        "chest",
+        "#5a4a36"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#3f4a3a"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      }
+    },
+    "banded_hauberk": {
+      "name": "Banded Hauberk",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 10,
+      "price": 24,
+      "icon": [
+        "chest",
+        "#8a8a92"
+      ],
+      "look": {
+        "armor_model": "paladin",
+        "parts": {
+          "body": "01_A_body"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "str": 3,
+        "sta": 3
+      }
+    },
+    "ridged_breastplate": {
+      "name": "Ridged Breastplate",
+      "slot": "chest",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 14,
+      "price": 60,
+      "icon": [
+        "chest",
+        "#6e7a8a"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#5a2e2a"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "str": 4,
+        "sta": 4
+      }
+    },
+    "crested_helm": {
+      "name": "Crested Helm",
+      "slot": "head",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 9,
+      "price": 60,
+      "icon": [
+        "head",
+        "#a8a090"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "str": 4,
+        "sta": 4
+      }
+    },
+    "plated_gauntlets": {
+      "name": "Plated Gauntlets",
+      "slot": "hands",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 7,
+      "price": 60,
+      "icon": [
+        "hands",
+        "#8a909a"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "str": 4,
+        "sta": 4
+      }
+    },
+    "nightrunners_hood": {
+      "name": "Nightrunner's Hood",
+      "slot": "head",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 6,
+      "price": 60,
+      "icon": [
+        "head",
+        "#3a3a4a"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      }
+    },
+    "lampblack_gloves": {
+      "name": "Lampblack Gloves",
+      "slot": "hands",
+      "rarity": "rare",
+      "level": 1,
+      "armor": 5,
+      "price": 60,
+      "icon": [
+        "hands",
+        "#3e3a40"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "tier": 3,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      }
+    },
+    "riveted_sabatons": {
+      "name": "Riveted Sabatons",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "level": 1,
+      "armor": 5,
+      "price": 24,
+      "icon": [
+        "boots",
+        "#7a7a84"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "tier": 2,
+      "stats": {
+        "str": 3,
+        "sta": 3
+      }
     }
   },
   "loot": {
@@ -12021,7 +12581,12 @@
         "yew_longbow",
         "whisper_blades",
         "dawn_mace"
-      ]
+      ],
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.04
+      }
     },
     "skeleton": {
       "money": [
@@ -12114,6 +12679,11 @@
         ],
         "count": 2,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.12
       }
     },
     "zombie": {
@@ -12250,6 +12820,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "gravewife": {
@@ -12327,6 +12902,11 @@
         ],
         "count": 1,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "gutmaw": {
@@ -12483,6 +13063,11 @@
         ],
         "count": 1,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "chest_1": {
@@ -12580,7 +13165,11 @@
         "wolfhide_jerkin",
         "yew_longbow"
       ],
-      "_note": "crypt thread: Barrow chests. chest_1 level 1 (uncommon), chest_2 level 2 (uncommon plus a rare), chest_3 level 3 (rare), chest_king by the throne (rare plus an epic)."
+      "_note": "crypt thread: Barrow chests. chest_1 level 1 (uncommon), chest_2 level 2 (uncommon plus a rare), chest_3 level 3 (rare), chest_king by the throne (rare plus an epic).",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_2": {
       "money": [
@@ -12721,7 +13310,11 @@
         "verdant_kite",
         "wardens_double_axe",
         "willow_wand"
-      ]
+      ],
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_3": {
       "money": [
@@ -12783,7 +13376,11 @@
         "verdant_kite",
         "wardens_double_axe",
         "willow_wand"
-      ]
+      ],
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_king": {
       "money": [
@@ -12859,7 +13456,12 @@
         "moonsilver_sabre",
         "starlit_greatblade",
         "tidecaller_trident"
-      ]
+      ],
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.06
+      }
     },
     "urn": {
       "money": [
@@ -14382,6 +14984,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "mother_wrack": {
@@ -14537,6 +15144,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "gorrak": {
@@ -14615,6 +15227,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "brood_queen": {
@@ -14693,6 +15310,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "ashen_abbot": {
@@ -14771,6 +15393,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "cinderhulk": {
@@ -14849,6 +15476,11 @@
         ],
         "count": 1,
         "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
       }
     },
     "gaoler": {
@@ -14977,6 +15609,11 @@
         ],
         "count": 2,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.12
       }
     },
     "skrag": {
@@ -15114,6 +15751,11 @@
         ],
         "count": 2,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.12
       }
     },
     "vhalgrath": {
@@ -15208,6 +15850,11 @@
         ],
         "count": 3,
         "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.12
       }
     },
     "chest_4": {
@@ -15348,7 +15995,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 4."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 4.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_5": {
       "money": [
@@ -15488,7 +16139,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 5."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 5.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_6": {
       "money": [
@@ -15628,7 +16283,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 6."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 6.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_7": {
       "money": [
@@ -15691,7 +16350,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 7."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 7.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_8": {
       "money": [
@@ -15754,7 +16417,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 8."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 8.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_9": {
       "money": [
@@ -15817,7 +16484,11 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 9."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 9.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_10": {
       "money": [
@@ -15893,7 +16564,11 @@
         "gilded_crossblade",
         "stormglass_staff"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 10."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 10.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_11": {
       "money": [
@@ -15969,7 +16644,11 @@
         "gilded_crossblade",
         "stormglass_staff"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 11."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 11.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_12": {
       "money": [
@@ -16045,7 +16724,11 @@
         "gilded_crossblade",
         "stormglass_staff"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 12."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 12.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
     },
     "chest_gaoler": {
       "money": [
@@ -16157,7 +16840,12 @@
         "bloodgroove_longsword",
         "ebon_crossblade"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.06
+      }
     },
     "chest_skrag": {
       "money": [
@@ -16282,7 +16970,12 @@
         "gilded_crossblade",
         "stormglass_staff"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.06
+      }
     },
     "chest_vhalgrath": {
       "money": [
@@ -16369,7 +17062,12 @@
         "gilded_crossblade",
         "stormglass_staff"
       ],
-      "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+      "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.06
+      }
     }
   },
   "vendors": {
@@ -16595,5 +17293,6 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. starting_money 30000 (300g) is for testing; lower it for real play.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator."
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
+  "_finds_note": "Dropped gear is rolled by scripts/finds.gd (data/finds.json): the crypt picks a base for the player's class, and everywhere else the table's own gear list is used. A loot table can carry \"varied\": {\"count\": extra rolled pieces, \"min_rarity\": the least rarity of all its gear, \"relic\": the chance of a relic, 0 to 1}."
 }
