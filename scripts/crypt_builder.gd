@@ -1003,6 +1003,8 @@ func _brazier_stand(pos: Vector3) -> Node3D:
 	var h := Node3D.new()
 	h.position = pos
 	root.add_child(h)
+	if props._set_in(h, "brazier", 1.0):
+		return h
 	var iron: Material = wb.mat("#282725", "", 0.58)
 	var stone: Material = wb.mat("#4b4137", "", 0.95)
 	var bronze: Material = wb.mat("#63442d", "", 0.68)
@@ -1298,12 +1300,7 @@ func _traps() -> void:
 		var spikes := Node3D.new()
 		spikes.position = p + Vector3(0, -0.9, 0)
 		root.add_child(spikes)
-		var mi := _named_prop(["spike_trap"], 0.7, Vector3.ZERO, 0.0)
-		if mi != null:
-			root.remove_child(mi)
-			spikes.add_child(mi)
-			mi.position = Vector3(0, mi.position.y, 0)
-		else:
+		if not props._set_in(spikes, "trap_spikes", 1.0):
 			var iron: Material = wb.mat("#4a4540", "", 0.35)
 			for i in 4:
 				for j in 4:
@@ -1407,9 +1404,22 @@ func _wall_chains() -> void:
 			var n := Vector3(-wx, 0, -wz)
 			var wp: Vector3 = wd.ct(x, y) - n * (C * 0.5 - 0.12)
 			wp.y = y0 + float(wcc.get("height", 1.6))
-			var mi: Node3D = wb._prop("wall_chain", 0.9, wp, atan2(n.x, n.z))
+			var mi: Node3D = decor.place("wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b", wp, atan2(n.x, n.z))
+			if mi != null:
+				mi.position = _on_wall(wp, n, 1.95 if theme == "gaol" else 2.1)
+				continue
+			mi = wb._prop("wall_chain", 0.9, wp, atan2(n.x, n.z))
 			if mi != null:
 				mi.position.y = wp.y
+
+
+## The point on the cave's rock behind p, h metres up. n points out of the wall into the room.
+func _on_wall(p: Vector3, n: Vector3, h: float) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	var into := Vector2(n.x, n.z)
+	if cave != null:
+		q = cave.wall_at(q, into, h)
+	return Vector3(q.x, y0 + h, q.y)
 
 
 func _dressing() -> void:
@@ -1424,6 +1434,12 @@ func _dressing() -> void:
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		p.y = y0 + float(d.get("y", 0.0))
 		var urn: String = {"vase": "urn_a", "pot": "urn_b", "vase_small": "urn_c"}.get(str(d["kind"]), "")
+		if str(d["kind"]) == "wall_chain":
+			var a := deg_to_rad(float(d.get("rot", 0.0)))
+			var irons: Node3D = decor.place("wall_irons_a" if (int(at[0]) + int(at[1])) % 2 == 0 else "wall_irons_b", p, a)
+			if irons != null:
+				irons.position = _on_wall(p, Vector3(sin(a), 0, cos(a)), 2.0)
+				continue
 		var n: Node3D = decor.place(urn, p, deg_to_rad(float(d.get("rot", 0.0))), 1.15) if urn != "" else null
 		if n == null:
 			n = wb._decor(str(d["kind"]), p, deg_to_rad(float(d.get("rot", 0.0))), float(d.get("scale", 1.0)), not d.has("y"))

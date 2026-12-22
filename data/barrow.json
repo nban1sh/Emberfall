@@ -29683,6 +29683,252 @@
    72,
    0,
    "blocked"
+  ],
+  [
+   70,
+   56,
+   0,
+   "blocked"
+  ],
+  [
+   60,
+   56,
+   0,
+   "blocked"
+  ],
+  [
+   68,
+   23,
+   0,
+   "blocked"
+  ],
+  [
+   70,
+   20,
+   0,
+   "blocked"
+  ],
+  [
+   7,
+   54,
+   0,
+   "blocked"
+  ],
+  [
+   12,
+   54,
+   0,
+   "blocked"
+  ],
+  [
+   9,
+   22,
+   0,
+   "blocked"
+  ],
+  [
+   7,
+   18,
+   0,
+   "blocked"
+  ],
+  [
+   7,
+   20,
+   0,
+   "blocked"
+  ],
+  [
+   321,
+   17,
+   0,
+   "blocked"
+  ],
+  [
+   317,
+   75,
+   0,
+   "blocked"
+  ],
+  [
+   325,
+   75,
+   0,
+   "blocked"
+  ],
+  [
+   317,
+   73,
+   0,
+   "blocked"
+  ],
+  [
+   314,
+   34,
+   0,
+   "blocked"
+  ],
+  [
+   312,
+   34,
+   0,
+   "blocked"
+  ],
+  [
+   354,
+   68,
+   0,
+   "blocked"
+  ],
+  [
+   357,
+   68,
+   0,
+   "blocked"
+  ],
+  [
+   359,
+   72,
+   0,
+   "blocked"
+  ],
+  [
+   329,
+   37,
+   0,
+   "blocked"
+  ],
+  [
+   342,
+   50,
+   0,
+   "blocked"
+  ],
+  [
+   347,
+   44,
+   0,
+   "blocked"
+  ],
+  [
+   344,
+   50,
+   0,
+   "blocked"
+  ],
+  [
+   418,
+   74,
+   0,
+   "blocked"
+  ],
+  [
+   420,
+   52,
+   0,
+   "blocked"
+  ],
+  [
+   417,
+   45,
+   0,
+   "blocked"
+  ],
+  [
+   434,
+   45,
+   0,
+   "blocked"
+  ],
+  [
+   443,
+   49,
+   0,
+   "blocked"
+  ],
+  [
+   441,
+   52,
+   0,
+   "blocked"
+  ],
+  [
+   443,
+   46,
+   0,
+   "blocked"
+  ],
+  [
+   436,
+   45,
+   0,
+   "blocked"
+  ],
+  [
+   435,
+   17,
+   0,
+   "blocked"
+  ],
+  [
+   433,
+   27,
+   0,
+   "blocked"
+  ],
+  [
+   431,
+   18,
+   0,
+   "blocked"
+  ],
+  [
+   431,
+   26,
+   0,
+   "blocked"
+  ],
+  [
+   511,
+   43,
+   0,
+   "blocked"
+  ],
+  [
+   511,
+   56,
+   0,
+   "blocked"
+  ],
+  [
+   566,
+   22,
+   0,
+   "blocked"
+  ],
+  [
+   571,
+   16,
+   0,
+   "blocked"
+  ],
+  [
+   564,
+   11,
+   0,
+   "blocked"
+  ],
+  [
+   562,
+   12,
+   0,
+   "blocked"
+  ],
+  [
+   550,
+   56,
+   0,
+   "blocked"
   ]
  ],
  "braziers": [
@@ -48176,13 +48422,13 @@
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     54,
     53
    ],
    "rot": 90,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 1
   },
   {
@@ -48198,13 +48444,13 @@
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     36,
     19
    ],
    "rot": 180,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 1
   },
   {
@@ -48297,13 +48543,13 @@
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     176,
     24
    ],
    "rot": 270,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 2
   },
   {
@@ -48330,13 +48576,13 @@
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     223,
     22
    ],
    "rot": 90,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 3
   },
   {
@@ -48385,24 +48631,24 @@
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     268,
     13
    ],
    "rot": 0,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 3
   },
   {
    "kind": "model",
-   "model": "stele",
+   "model": "grave_plot",
    "at": [
     273,
     67
    ],
    "rot": 180,
-   "scale": 1.25,
+   "scale": 1.0,
    "level": 3
   },
   {
@@ -48440,7 +48686,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "bookshelf",
    "at": [
     359,
     74
@@ -48451,7 +48697,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "torture_chair",
    "at": [
     320,
     77
@@ -48462,7 +48708,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "table_mess",
    "at": [
     314,
     22
@@ -48473,13 +48719,13 @@
   },
   {
    "kind": "model",
-   "model": "sacks",
+   "model": "desk",
    "at": [
     354,
     76
    ],
    "rot": 180,
-   "scale": 1.2,
+   "scale": 1.1,
    "level": 4
   },
   {
@@ -48495,7 +48741,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "weapon_rack",
    "at": [
     322,
     20
@@ -48506,7 +48752,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "pillory",
    "at": [
     328,
     44
@@ -48517,7 +48763,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "weapon_rack",
    "at": [
     322,
     44
@@ -48561,13 +48807,13 @@
   },
   {
    "kind": "model",
-   "model": "sacks",
+   "model": "wheel_breaking",
    "at": [
     420,
     71
    ],
    "rot": 0,
-   "scale": 1.2,
+   "scale": 1.1,
    "level": 5
   },
   {
@@ -48616,7 +48862,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "weapon_rack",
    "at": [
     467,
     19
@@ -48627,7 +48873,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "pillory",
    "at": [
     426,
     77
@@ -48638,7 +48884,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "table_mess",
    "at": [
     466,
     25
@@ -48660,7 +48906,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "wheel_breaking",
    "at": [
     557,
     22
@@ -48671,7 +48917,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "torture_chair",
    "at": [
     555,
     4
@@ -48682,7 +48928,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "table_mess",
    "at": [
     515,
     43
@@ -48693,7 +48939,7 @@
   },
   {
    "kind": "model",
-   "model": "barrel_broken",
+   "model": "weapon_rack",
    "at": [
     555,
     50
@@ -48737,7 +48983,7 @@
   },
   {
    "kind": "model",
-   "model": "crates",
+   "model": "weapon_rack",
    "at": [
     545,
     53
@@ -49372,6 +49618,457 @@
    "rot": 90,
    "scale": 0.95,
    "level": 12
+  },
+  {
+   "kind": "model",
+   "model": "tool_table",
+   "at": [
+    70,
+    56
+   ],
+   "rot": 180,
+   "scale": 1.05,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "coffin_open",
+   "at": [
+    60,
+    56
+   ],
+   "rot": 180,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "coffin_wood",
+   "at": [
+    68,
+    23
+   ],
+   "rot": 180,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "coffin_open",
+   "at": [
+    70,
+    20
+   ],
+   "rot": 270,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "grave_plot",
+   "at": [
+    7,
+    54
+   ],
+   "rot": 0,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "grave_plot",
+   "at": [
+    12,
+    54
+   ],
+   "rot": 0,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "grave_plot",
+   "at": [
+    9,
+    22
+   ],
+   "rot": 180,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "coffin_wood",
+   "at": [
+    7,
+    18
+   ],
+   "rot": 90,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "coffin_open",
+   "at": [
+    7,
+    20
+   ],
+   "rot": 90,
+   "scale": 1.0,
+   "level": 1
+  },
+  {
+   "kind": "model",
+   "model": "cauldron",
+   "at": [
+    321,
+    17
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "tool_table",
+   "at": [
+    317,
+    75
+   ],
+   "rot": 90,
+   "scale": 1.05,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "irons_brazier",
+   "at": [
+    325,
+    75
+   ],
+   "rot": 270,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "wheel_breaking",
+   "at": [
+    317,
+    73
+   ],
+   "rot": 90,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "table_mess",
+   "at": [
+    314,
+    34
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "weapon_rack",
+   "at": [
+    312,
+    34
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    354,
+    68
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    357,
+    68
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "desk",
+   "at": [
+    359,
+    72
+   ],
+   "rot": 270,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "pillory",
+   "at": [
+    329,
+    37
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "table_mess",
+   "at": [
+    342,
+    50
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "cauldron",
+   "at": [
+    347,
+    44
+   ],
+   "rot": 270,
+   "scale": 1.15,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "table_mess",
+   "at": [
+    344,
+    50
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 4
+  },
+  {
+   "kind": "model",
+   "model": "tool_table",
+   "at": [
+    418,
+    74
+   ],
+   "rot": 90,
+   "scale": 1.05,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "pillory",
+   "at": [
+    420,
+    52
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "wheel_breaking",
+   "at": [
+    417,
+    45
+   ],
+   "rot": 90,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    434,
+    45
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "desk",
+   "at": [
+    443,
+    49
+   ],
+   "rot": 270,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    441,
+    52
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    443,
+    46
+   ],
+   "rot": 270,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    436,
+    45
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "irons_brazier",
+   "at": [
+    435,
+    17
+   ],
+   "rot": 0,
+   "scale": 1.15,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "torture_chair",
+   "at": [
+    433,
+    27
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "tool_table",
+   "at": [
+    431,
+    18
+   ],
+   "rot": 90,
+   "scale": 1.05,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "irons_brazier",
+   "at": [
+    431,
+    26
+   ],
+   "rot": 90,
+   "scale": 1.15,
+   "level": 5
+  },
+  {
+   "kind": "model",
+   "model": "weapon_rack",
+   "at": [
+    511,
+    43
+   ],
+   "rot": 0,
+   "scale": 1.1,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "bookshelf",
+   "at": [
+    511,
+    56
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "iron_maiden",
+   "at": [
+    566,
+    22
+   ],
+   "rot": 180,
+   "scale": 1.2,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "iron_maiden",
+   "at": [
+    571,
+    16
+   ],
+   "rot": 270,
+   "scale": 1.2,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "iron_maiden",
+   "at": [
+    564,
+    11
+   ],
+   "rot": 0,
+   "scale": 1.2,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "tool_table",
+   "at": [
+    562,
+    12
+   ],
+   "rot": 90,
+   "scale": 1.05,
+   "level": 6
+  },
+  {
+   "kind": "model",
+   "model": "weapon_rack",
+   "at": [
+    550,
+    56
+   ],
+   "rot": 180,
+   "scale": 1.1,
+   "level": 6
   }
  ],
  "water": [

@@ -408,6 +408,19 @@ func _lean(h: float, wall_h: float) -> float:
 	return talus + cove
 
 
+## Where the rock's face stands at height h, straight back (against `out`) from a point in the room.
+func wall_at(from: Vector2, out: Vector2, h: float) -> Vector2:
+	var p := from + out * 1.0
+	for k in 60:
+		if _field(p)[0] <= 0.0:
+			break
+		p -= out * 0.05
+	var cm := _calm(p)
+	var w := Vector3(p.x, y0 + h, p.y)
+	var bulge := (float(look["amp"]) * (nz.get_noise_3dv(w) * 0.5 + 0.5) + float(look["big"]) * nb.get_noise_3d(w.x, w.y * 0.6, w.z)) * cm
+	return p + out * (_lean(h, float(look["wall_h"])) + bulge)
+
+
 ## The last of the ground's sweep up into the rock: nearly level where it leaves the floor.
 func _sweep(h: float) -> float:
 	return float(look["sweep"]) * pow(1.0 - clampf(h / 0.6, 0.0, 1.0), 2.4)
