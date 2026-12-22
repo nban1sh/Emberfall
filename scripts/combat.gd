@@ -645,7 +645,6 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	var P = main.P
 	var tal = main.talents
 	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) if src == P else 0.05)
-	last_crit = crit
 	if crit:
 		amt *= cf("crit_mult", 1.6)
 	amt *= 1.0 - t.armor / (t.armor + 60.0 + src.lv * 18.0)
@@ -714,6 +713,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if t.hp <= 0:
 		kill(t)
 	main.enchants.on_deal(src, t, a, crit, _ticking)
+	last_crit = crit   # last, because an enchantment may have dealt a blow of its own above
 	return a
 
 
