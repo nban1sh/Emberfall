@@ -589,6 +589,11 @@ func _player_look() -> Dictionary:
 				pa.merge(lk["parts"], true)
 				lk = lk.duplicate()
 				lk["parts"] = pa
+			if lk.has("models"):
+				var pm: Dictionary = look.get("models", {}).duplicate()
+				pm.merge(lk["models"], true)
+				lk = lk.duplicate()
+				lk["models"] = pm
 			look.merge(lk, true)
 	# Gear that brings its own colours replaces the colour list, so put the chosen eye colour back.
 	if p_eye_color != "":

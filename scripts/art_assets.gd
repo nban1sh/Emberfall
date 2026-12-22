@@ -823,13 +823,20 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 				parts["hair"] = "hair_01"
 			elif hair_style == 2:
 				parts["hair"] = "hair_30" if is_female else "hair_20"
-			elif hair_style >= 3 and str(parts.get("helmet", "")) == "":
+			elif hair_style >= 3 and str(parts.get("helmet", "")) == "" and not o.get("models", {}).has("helmet"):
 				var hair_models: Array = appearance.get("female_hair_models" if is_female else "male_hair_models", [])
 				if hair_style < hair_models.size() and str(hair_models[hair_style]) != "":
 					parts["hair"] = ""
 					ms["hair_variant"] = str(hair_models[hair_style])
-		if str(parts.get("helmet", "")) != "":
+		if str(parts.get("helmet", "")) != "" or o.get("models", {}).has("helmet"):
 			parts["hair"] = ""
+		# Extra skinned pieces worn over the body (look.models: slot -> file, %s = male or female).
+		var extra: Array = []
+		for k in o.get("models", {}):
+			var ef := str(o["models"][k]) % ("female" if is_female else "male")
+			if ResourceLoader.exists(ROOT + ef):
+				extra.append(ef)
+		ms["extra_models"] = extra
 		ms["parts"] = parts
 		var mc0: Dictionary = cfg.get("characters", {}).get("mixamo", {})
 		var r0 := str(mc0.get("by_role", {}).get(str(o.get("role", "")), ""))
@@ -1262,6 +1269,9 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			var head_added := _attach_outfit(ROOT + str(mx["head_variant"]), skel, modular_material)
 			if head_added == 0:
 				push_warning("[art] Could not attach face variant: " + str(mx["head_variant"]))
+		for ef in mx.get("extra_models", []):
+			if _attach_outfit(ROOT + str(ef), skel, modular_material) == 0:
+				push_warning("[art] Could not attach armour piece: " + str(ef))
 		if mx.has("hair_variant"):
 			var hair_added := _attach_outfit(ROOT + str(mx["hair_variant"]), skel, _custom_hair_material(o))
 			if hair_added == 0:

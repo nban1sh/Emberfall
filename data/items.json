@@ -5219,10 +5219,10 @@
         "#8a8272"
       ],
       "look": {
-        "parts": {
-          "helmet": "01_A_helmet"
-        },
-        "helm": true
+        "helm": true,
+        "models": {
+          "helmet": "characters/militia/militia_%s_helmet.glb"
+        }
       }
     },
     "thanesworn_cloak": {
@@ -5275,13 +5275,22 @@
       ],
       "look": {
         "parts": {
-          "body": "01_A_body"
+          "body": ""
         },
         "colors": {
-          "metal2": "#8a8272",
-          "cloth2": "#4a3a5a"
+          "cloth1": "#486380",
+          "cloth2": "#5c82a3",
+          "cloth3": "#bcab90",
+          "leather1": "#765540",
+          "leather2": "#573c2b",
+          "leather3": "#7d7861",
+          "metal2": "#8a8f94"
         },
-        "armor_model": "knight"
+        "armor_model": "knight",
+        "models": {
+          "body": "characters/militia/militia_%s_body.glb",
+          "shoulders": "characters/militia/militia_%s_shoulders.glb"
+        }
       }
     },
     "thanesworn_bracers": {
@@ -5304,7 +5313,12 @@
       "icon": [
         "wrists",
         "#8a8272"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "thanesworn_gauntlets": {
       "name": "Thanesworn Gauntlets",
@@ -5329,7 +5343,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "01_A_gauntlets"
+          "hands": ""
+        },
+        "models": {
+          "hands": "characters/militia/militia_%s_gloves.glb"
         }
       }
     },
@@ -5356,7 +5373,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "01_A_legs"
+          "legs": ""
+        },
+        "models": {
+          "legs": "characters/militia/militia_%s_legs.glb"
         }
       }
     },
@@ -5383,7 +5403,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "01_A_boots"
+          "feet": ""
+        },
+        "models": {
+          "feet": "characters/militia/militia_%s_boots.glb"
         }
       }
     },
@@ -5467,7 +5490,7 @@
         "#8a8272"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/BT_Longsword.fbx",
+        "weapon_model": "weapons/halfpucked/sword_07_grey.fbx",
         "weapon_length": 1.0
       },
       "dmg": [
@@ -5620,12 +5643,19 @@
       ],
       "look": {
         "parts": {
-          "body": "05_C_body"
+          "body": ""
         },
         "colors": {
-          "cloth2": "#4a4a3a",
-          "leather1": "#6e6a50",
-          "leather2": "#4a4a3a"
+          "cloth1": "#39412f",
+          "cloth2": "#56614a",
+          "cloth3": "#8f8468",
+          "leather1": "#5a4632",
+          "leather2": "#3b2f24",
+          "leather3": "#4b4638",
+          "metal2": "#777b78"
+        },
+        "models": {
+          "body": "characters/militia/militia_%s_body.glb"
         }
       }
     },
@@ -5650,7 +5680,12 @@
       "icon": [
         "wrists",
         "#6e6a50"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "gravewind_gloves": {
       "name": "Gravewind Gloves",
@@ -5676,7 +5711,10 @@
       ],
       "look": {
         "parts": {
-          "hands": "05_C_gauntlets"
+          "hands": ""
+        },
+        "models": {
+          "hands": "characters/militia/militia_%s_gloves.glb"
         }
       }
     },
@@ -5704,7 +5742,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "05_C_legs"
+          "legs": ""
+        },
+        "models": {
+          "legs": "characters/militia/militia_%s_legs.glb"
         }
       }
     },
@@ -5732,7 +5773,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "05_C_boots"
+          "feet": ""
+        },
+        "models": {
+          "feet": "characters/militia/militia_%s_boots.glb"
         }
       }
     },
@@ -5819,8 +5863,9 @@
         "#6e6a50"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_02_Bow_001.fbx",
-        "weapon_length": 1.45
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_1_1",
+        "weapon_length": 1.2,
+        "weapon_texture": "weapons/medieval/tex_green.png"
       },
       "dmg": [
         22,
@@ -5850,8 +5895,9 @@
         "#6e6a50"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx",
-        "weapon_length": 0.45
+        "weapon_model": "weapons/stylized-armory/Knife.fbx",
+        "weapon_length": 0.42,
+        "weapon_flip": true
       },
       "dmg": [
         14,
@@ -5976,7 +6022,12 @@
       "icon": [
         "wrists",
         "#8a8ab0"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "cairnlight_handwraps": {
       "name": "Cairnlight Handwraps",
@@ -6145,8 +6196,9 @@
         "#8a8ab0"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
-        "weapon_length": 1.75
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#staff_2",
+        "weapon_length": 1.7,
+        "weapon_texture": "weapons/medieval/tex_red.png"
       },
       "dmg": [
         24,
@@ -6176,8 +6228,8 @@
         "#8a8ab0"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
-        "weapon_length": 0.85
+        "weapon_model": "weapons/stylized-armory/Mallet.003.fbx",
+        "weapon_length": 0.8
       },
       "dmg": [
         19,
@@ -6297,7 +6349,12 @@
       "icon": [
         "wrists",
         "#6f7a86"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "oathchain_gauntlets": {
       "name": "Oathchain Gauntlets",
@@ -6460,7 +6517,7 @@
         "#6f7a86"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/BT_Longsword.fbx",
+        "weapon_model": "weapons/halfpucked/sword_07_red.fbx",
         "weapon_length": 1.0
       },
       "dmg": [
@@ -6492,7 +6549,7 @@
         "#6f7a86"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShield.001.fbx",
+        "shield_model": "weapons/stylized-armory/IronShieldBlack.004.fbx",
         "shield_size": 0.85
       },
       "stats": {
@@ -6643,7 +6700,12 @@
       "icon": [
         "wrists",
         "#5a5048"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "gaolbreaker_gloves": {
       "name": "Gaolbreaker Gloves",
@@ -6812,8 +6874,9 @@
         "#5a5048"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_02_Bow_001.fbx",
-        "weapon_length": 1.45
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_2_1",
+        "weapon_length": 1.3,
+        "weapon_texture": "weapons/medieval/tex_red.png"
       },
       "dmg": [
         28,
@@ -6843,8 +6906,9 @@
         "#5a5048"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx",
-        "weapon_length": 0.45
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_4",
+        "weapon_length": 0.42,
+        "weapon_texture": "weapons/medieval/tex_blue.png"
       },
       "dmg": [
         18,
@@ -6969,7 +7033,12 @@
       "icon": [
         "wrists",
         "#a89878"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "penitent_handwraps": {
       "name": "Penitent Handwraps",
@@ -7169,8 +7238,9 @@
         "#a89878"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
-        "weapon_length": 0.85
+        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_3",
+        "weapon_length": 0.8,
+        "weapon_texture": "weapons/medieval/tex_red.png"
       },
       "dmg": [
         24,
@@ -7290,7 +7360,12 @@
       "icon": [
         "wrists",
         "#7a8a8e"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "deepstone_gauntlets": {
       "name": "Deepstone Gauntlets",
@@ -7453,7 +7528,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/BT_Longsword.fbx",
+        "weapon_model": "weapons/halfpucked/sword_08_black.fbx",
         "weapon_length": 1.0
       },
       "dmg": [
@@ -7485,7 +7560,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShield.001.fbx",
+        "shield_model": "weapons/rpg-free/PP_Theme_01_Shield_005.fbx",
         "shield_size": 0.85
       },
       "stats": {
@@ -7636,7 +7711,12 @@
       "icon": [
         "wrists",
         "#4a5a48"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "chitinhide_gloves": {
       "name": "Chitinhide Gloves",
@@ -7836,8 +7916,8 @@
         "#4a5a48"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx",
-        "weapon_length": 0.45
+        "weapon_model": "weapons/rpg-free/PP_Theme_09_Throwing_Knife_003.fbx",
+        "weapon_length": 0.38
       },
       "dmg": [
         24,
@@ -7962,7 +8042,12 @@
       "icon": [
         "wrists",
         "#4a9a9a"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "deepglow_handwraps": {
       "name": "Deepglow Handwraps",
@@ -8131,8 +8216,8 @@
         "#4a9a9a"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
-        "weapon_length": 1.75
+        "weapon_model": "weapons/wizards_staff_low.glb",
+        "weapon_length": 1.8
       },
       "dmg": [
         39,
@@ -8283,7 +8368,12 @@
       "icon": [
         "wrists",
         "#b0583a"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "emberforged_gauntlets": {
       "name": "Emberforged Gauntlets",
@@ -8446,7 +8536,7 @@
         "#b0583a"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/BT_Longsword.fbx",
+        "weapon_model": "weapons/halfpucked/sword_08_yellow.fbx",
         "weapon_length": 1.0
       },
       "dmg": [
@@ -8478,7 +8568,7 @@
         "#b0583a"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShield.001.fbx",
+        "shield_model": "weapons/rpg-free/PP_Theme_06_Shield_002.fbx",
         "shield_size": 0.85
       },
       "stats": {
@@ -8629,7 +8719,12 @@
       "icon": [
         "wrists",
         "#5a4440"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "ashstalker_gloves": {
       "name": "Ashstalker Gloves",
@@ -8798,8 +8893,8 @@
         "#5a4440"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_02_Bow_001.fbx",
-        "weapon_length": 1.45
+        "weapon_model": "weapons/longbow/longbow.glb",
+        "weapon_length": 1.7
       },
       "dmg": [
         47,
@@ -8955,7 +9050,12 @@
       "icon": [
         "wrists",
         "#d0703a"
-      ]
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      }
     },
     "cinderweave_handwraps": {
       "name": "Cinderweave Handwraps",
@@ -9124,7 +9224,7 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
+        "weapon_model": "weapons/rpg-free/PP_Theme_04_Scythe_001.fbx",
         "weapon_length": 1.75
       },
       "dmg": [
@@ -9155,7 +9255,7 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
+        "weapon_model": "weapons/stylized-armory/Mallet.004.fbx",
         "weapon_length": 0.85
       },
       "dmg": [
