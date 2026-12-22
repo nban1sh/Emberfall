@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json).",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json).",
  "quests": [
   {
    "id": "welcome",
@@ -1136,6 +1136,302 @@
    "xp": 1200,
    "money": 460,
    "end": "Give me your hands. He showed me how to hold fire without it hurting. He meant it for a kindness. You'll make better use of it."
+  },
+  {
+   "id": "ember_cold",
+   "chain": "The Ember Forge",
+   "section": 1,
+   "giver": "ansgar",
+   "level": 5,
+   "title": "The Cold Forge",
+   "text": "You're looking at the oldest thing in Aldmere, and the deadest. My family tended this forge when the keep was still a fence. It never burned wood or coal. It burned embers, carried up out of the hill, and it has been cold for longer than I've been alive. I want to see it lit once before I go. The dead down there still have a little warmth in their ribs. Bring me some, and I'll know if the old fire can still be woken.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "skeleton",
+     "item": "Grave-Warm Cinder",
+     "chance": 0.5,
+     "count": 6,
+     "label": "Grave-Warm Cinders gathered",
+     "also": [
+      "ghoul",
+      "zombie"
+     ]
+    },
+    {
+     "kind": "light",
+     "target": 1,
+     "count": 3,
+     "label": "Braziers lit in the Barrow Halls"
+    }
+   ],
+   "xp": 300,
+   "money": 80,
+   "end": "Feel that? Cold as a stone on the outside, and then it moves. They're not dead cinders. They're asleep.",
+   "item": [
+    "healing_draught",
+    2
+   ]
+  },
+  {
+   "id": "ember_barrow",
+   "chain": "The Ember Forge",
+   "section": 1,
+   "giver": "ansgar",
+   "requires": "ember_cold",
+   "level": 7,
+   "title": "First Breath",
+   "text": "Cinders will smoke, but they won't catch. We need one that somebody has kept. The Gravewife wraps the dead on the second floor and she never lets them go cold. She'll have a true ember on her. Take it. Then stop at the smithy and ask Hilde for the long bellows. She'll say no. Ask twice.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gravewife",
+     "count": 1,
+     "label": "The Gravewife's ember taken"
+    },
+    {
+     "kind": "talk",
+     "target": "hilde",
+     "count": 1,
+     "label": "Ask Hilde for the long bellows"
+    }
+   ],
+   "xp": 450,
+   "money": 120,
+   "end": "Stand back. Further. There! Blue as a drowned man's lips, and it's lit. Eighty years, and it's lit. It drinks the warmth out of what it touches, so your steel will learn to do the same. Bring me your gear and any Barrow Embers you find, and we'll see what comes of it.",
+   "item": [
+    "barrow_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_links",
+   "chain": "A Colder Iron",
+   "section": 2,
+   "giver": "ansgar",
+   "requires": "ember_barrow",
+   "level": 12,
+   "title": "Iron That Remembers",
+   "text": "The forge is asking for something else now. Don't look at me like that, you'd hear it too if you stood here all night. There's a gaol under the barrow. Iron that has held people for a hundred years takes on some of the holding. Bring me links from their chains, and read me what the gaol's charter says. I'd like to know who paid for all that iron.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "chained_thrall",
+     "item": "Oath-Link",
+     "chance": 0.8,
+     "count": 6,
+     "label": "Oath-Links taken",
+     "also": [
+      "gaol_skeleton",
+      "gaol_warden"
+     ]
+    },
+    {
+     "kind": "read",
+     "target": "charter",
+     "count": 1,
+     "label": "Read the Gaol Charter (floor 4)"
+    }
+   ],
+   "xp": 450,
+   "money": 150,
+   "end": "The first lords of Aldmere. And who forged the chains for them, do you suppose? There was only one forge. Give me those. I'll melt them down myself.",
+   "item": [
+    "barrow_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_gaol",
+   "chain": "A Colder Iron",
+   "section": 2,
+   "giver": "ansgar",
+   "requires": "ember_links",
+   "level": 15,
+   "title": "The Binding Coal",
+   "text": "My grandfather left a note in the flue. It says the gaolers kept a coal of their own to seal their locks, and that whoever kept the names kept the coal. That will be Keeper Hollis. Light the lower cells on your way. An ember comes easier out of a place that's already warm.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "keeper_hollis",
+     "count": 1,
+     "label": "Hollis's binding coal taken"
+    },
+    {
+     "kind": "light",
+     "target": 5,
+     "count": 4,
+     "label": "Braziers lit in the Weeping Cells"
+    }
+   ],
+   "xp": 600,
+   "money": 200,
+   "end": "Green. I never thought it would be green. Look at how the flame leans toward your sword, like it wants to hold on. Gaol Embers will bind and slow whatever you hit. Put them to better use than we did.",
+   "item": [
+    "gaol_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_chips",
+   "chain": "Older Than Aldmere",
+   "section": 3,
+   "giver": "ansgar",
+   "requires": "ember_gaol",
+   "level": 20,
+   "title": "What the Goblins Dug",
+   "text": "Two colors, and it still isn't full. The hill goes down further than the gaol. Goblins are digging there, and goblins don't dig for nothing. Bring me the warm stones they carry. And there's an old carving down there, older than the fort. Look at it for me and tell me what it shows. My knees won't do those stairs.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "deep_goblin",
+     "item": "Warm Stone",
+     "chance": 0.4,
+     "count": 8,
+     "label": "Warm Stones taken",
+     "also": [
+      "goblin_cutthroat",
+      "goblin_brute"
+     ]
+    },
+    {
+     "kind": "read",
+     "target": "fall_carving",
+     "count": 1,
+     "label": "Look at the carving of the falling star (floor 7)"
+    }
+   ],
+   "xp": 650,
+   "money": 230,
+   "end": "A star with a tail of fire. So that's what we've been burning. I always told people it was a kind of coal.",
+   "item": [
+    "gaol_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_deep",
+   "chain": "Older Than Aldmere",
+   "section": 3,
+   "giver": "ansgar",
+   "requires": "ember_chips",
+   "level": 23,
+   "title": "The Heart of the Stone",
+   "text": "These stones have ember in them, but it's locked in tight. I need one that has cracked open on its own, and it would take a great deal of hitting to crack one. Gorrak the Cave-Butcher does a great deal of hitting. See what's stuck to the maul. Light the warrens as you go, so I know the way is warm.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gorrak",
+     "count": 1,
+     "label": "The cracked heartstone taken from Gorrak"
+    },
+    {
+     "kind": "light",
+     "target": 8,
+     "count": 5,
+     "label": "Braziers lit in the Goblin Warrens"
+    }
+   ],
+   "xp": 850,
+   "money": 300,
+   "end": "Mind your feet, the floor's shaking. Look at it, it's burning like honey. Deep Embers make things hard and heavy and slow to break. I could have used a few in my back.",
+   "item": [
+    "deep_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_waking",
+   "chain": "The Fire That Dreams",
+   "section": 4,
+   "giver": "ansgar",
+   "requires": "ember_deep",
+   "level": 28,
+   "title": "It Knows My Name",
+   "text": "I heard it last night. The forge. It said my name, and then it said my father's. I don't think we ever lit this fire. I think we borrowed it, and the owner is turning over in bed. I should tell you to stop. I won't, though. Bring me living fire from the vault, and read what's written on the black gate. If I'm going to be a fool I'd like to be one with my eyes open.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "cinder_ghoul",
+     "item": "Living Flame",
+     "chance": 0.5,
+     "count": 8,
+     "label": "Living Flames caught",
+     "also": [
+      "ember_dead",
+      "ember_brute"
+     ]
+    },
+    {
+     "kind": "read",
+     "target": "gate_script",
+     "count": 1,
+     "label": "Read the Gate Script (floor 10)"
+    }
+   ],
+   "xp": 950,
+   "money": 360,
+   "end": "One life to the stair in every age. And the smiths of Aldmere stood here, warm all winter, and never once asked why. Well. Now I've asked.",
+   "item": [
+    "deep_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_vault",
+   "chain": "The Fire That Dreams",
+   "section": 4,
+   "giver": "ansgar",
+   "requires": "ember_waking",
+   "level": 31,
+   "title": "The Last Color",
+   "text": "There's a thing in the Burning Halls called Cinderhulk. It was a guard once. The fire filled it up until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever was in there will thank you.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "cinderhulk",
+     "count": 1,
+     "label": "Cinderhulk's heart-fire taken"
+    },
+    {
+     "kind": "light",
+     "target": 11,
+     "count": 3,
+     "label": "Braziers lit in the Burning Halls"
+    }
+   ],
+   "xp": 1100,
+   "money": 450,
+   "end": "There. That's how it looked in my grandfather's stories. Four fires in one bed, and every one of them carried up the stair by somebody who meant to come back. Vault Embers burn, and they'll teach your gear to burn. Take care who you stand next to.",
+   "item": [
+    "vault_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_fourth",
+   "chain": "The Fire That Dreams",
+   "section": 4,
+   "giver": "ansgar",
+   "requires": "ember_vault",
+   "level": 33,
+   "title": "The Fourth Heat",
+   "text": "Every smith learns it. Three heats and stop, because the fourth belongs to the fire. I know why now. The fire was somebody's. If Vhalgrath dies, there's nobody left to claim what goes in on the fourth, and I can finally find out what comes out. Go and end it. Then come and tell me the bed is empty.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "vhalgrath",
+     "count": 1,
+     "label": "Vhalgrath the Emberfall slain"
+    }
+   ],
+   "xp": 1400,
+   "money": 600,
+   "end": "It's quiet. The forge is still burning, but nobody's breathing in it. It's just a fire now, and it's ours. So. The fourth heat. It takes one ember of every kind, and it will leave a mark that I can't hammer out. It's never the same twice. But I'll tell you this much: it won't break. I won't let it.",
+   "item": [
+    "vault_ember",
+    2
+   ]
   }
  ],
  "nodes": {

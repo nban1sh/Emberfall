@@ -70,6 +70,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
 - The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise. Set armour differs too: a
   Gladiator gets mail (Gravelink, Ironlash, Riftscale, Pyreborn), everyone else leather, with the same stats.
+- Every crypt set has weapons (and the Warrior shields) of its own, in the armour's colours: `assets/weapons/sets`, built in code by
+  `authoring/build_weapons.py` there. `tests/set_weapons_look.gd` checks them and takes pictures.
 - It is all in `data/talents.json`: names, levels, numbers and boss powers. The Arcanist's and Cleric's
   spell effects are in `scripts/caster_talents.gd`.
 
@@ -136,7 +138,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
   `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
-  graphics preset, such as every crypt set from section 2 on (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
+  graphics preset, such as every crypt set but the Militia (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
   `refine_parts.py` in the same folder.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
