@@ -121,7 +121,8 @@ func _fire() -> void:
 
 ## Solid where it is drawn: the hearth and hood, the standing stones and the smith's things.
 func _collide() -> void:
-	for c in [[0.0, -0.4, 1.55], [-2.75, 0.1, 0.42], [-1.95, -2.15, 0.45], [1.95, -2.15, 0.45], [2.75, 0.1, 0.42], [0.62, 1.75, 0.36]]:
+	for c in [[0.0, -0.4, 1.55], [-2.75, 0.1, 0.42], [-1.95, -2.15, 0.45], [1.95, -2.15, 0.45], [2.75, 0.1, 0.42], [0.62, 1.75, 0.36],
+			[1.98, 0.3, 0.45]]: # the last fills a gap nobody could walk out of
 		var p: Vector3 = _at(c[0], c[1])
 		main.wd.add_shape(0, p.x, p.z, c[2], 0.0)
 	# box: middle, half size, turn

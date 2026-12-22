@@ -44,6 +44,7 @@ static func run(root: Node3D, max_x: float, moving: Array) -> Array:
 			alone[groups[key][0][2]] = true
 	var made := 0
 	var joined := {}
+	var shade := {}               # [cell, both sides] -> [vertices, indices] of all that casts a shadow there
 	for key in groups:
 		var parts: Array = groups[key].filter(func(p): return not alone.has(p[2]))
 		if parts.is_empty():
@@ -52,14 +53,57 @@ static func run(root: Node3D, max_x: float, moving: Array) -> Array:
 		out.name = "Joined%d" % made
 		out.mesh = _join(parts, key[3], key[4], key[5])
 		out.material_override = key[0]
-		out.cast_shadow = key[1]
+		if key[1] == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			# The sun and the torches don't care what a thing is made of, so all the materials in a
+			# cell share one shadow mesh. Without it each material is drawn again for every shadow map.
+			out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var sk := [key[2], _two_sided(key[0])]
+			if not shade.has(sk):
+				shade[sk] = [PackedVector3Array(), PackedInt32Array()]
+			var arr := out.mesh.surface_get_arrays(0)
+			var base: int = shade[sk][0].size()
+			shade[sk][0].append_array(arr[Mesh.ARRAY_VERTEX])
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			for i in ix.size():
+				ix[i] += base
+			shade[sk][1].append_array(ix)
+		else:
+			out.cast_shadow = key[1]
 		root.add_child(out)
 		made += 1
 		for p in parts:
 			joined[p[2]] = true
+	for sk in shade:
+		root.add_child(shadow_mesh(shade[sk][0], shade[sk][1], sk[1]))
 	for mi in joined:
 		mi.mesh = null
 	return [joined.size(), made]
+
+
+static func _two_sided(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		return (m as BaseMaterial3D).cull_mode != BaseMaterial3D.CULL_BACK
+	return m is ShaderMaterial and (m as ShaderMaterial).shader.code.contains("cull_disabled")
+
+
+## A mesh that is only drawn into shadow maps. indices may be empty (every three vertices a triangle).
+static func shadow_mesh(v: PackedVector3Array, indices: PackedInt32Array, two_sided: bool = false) -> MeshInstance3D:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	if not indices.is_empty():
+		arr[Mesh.ARRAY_INDEX] = indices
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.name = "Shade"
+	mi.mesh = am
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var m := StandardMaterial3D.new()
+	if two_sided:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	return mi
 
 
 static func _collect(n: Node, xf: Transform3D, skip: Dictionary, max_x: float, out: Array) -> void:

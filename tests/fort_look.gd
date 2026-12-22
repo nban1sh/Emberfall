@@ -1,0 +1,68 @@
+extends SceneTree
+## Pictures of Fort Aldmere without the interface, from above and at eye height. Run it with a window:
+##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/fort_look.gd
+## Options after "--": a preset (Low Medium High), "at=<spot>" for one or more spots (see SPOTS), "night".
+## Saves user://fort_<spot>_<preset>.png
+
+## name: [camera tile x, y, metres above the ground, tile x, y looked at, metres above the ground]
+const SPOTS := {
+	"above": [126.0, 152.0, 34.0, 121.0, 118.0, 0.0],
+	"above_east": [152.0, 128.0, 24.0, 126.0, 117.0, 0.0],
+	"gate": [118.5, 143.0, 3.0, 120.0, 128.0, 4.0],
+	"square": [120.6, 131.0, 2.6, 118.8, 118.0, 2.6],
+	"ramp": [119.5, 124.5, 2.4, 120.0, 112.0, 4.0],
+	"stalls": [116.0, 122.4, 2.4, 124.0, 122.6, 1.6],
+	"tavern": [118.6, 125.6, 2.6, 112.6, 119.4, 2.6],
+	"town": [131.0, 126.6, 2.6, 140.0, 123.4, 2.2],
+	"ward": [126.4, 111.6, 2.8, 130.6, 105.4, 1.2],
+	"yard": [113.0, 113.0, 3.0, 107.6, 103.0, 2.0],
+	"west": [116.2, 123.6, 3.0, 106.0, 119.5, 3.4]}
+var game: Node
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	var args := Array(OS.get_cmdline_user_args())
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await _frames(2)
+	game.start_new("Test", game.p_skin, game.p_hair)
+	for p in ["Low", "Medium", "High"]:
+		if args.has(p):
+			game.gfx.current = p
+	game.apply_gfx()
+	for c in root.find_children("*", "CanvasLayer", true, false):
+		c.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	cam.far = game.cam.far
+	root.add_child(cam)
+	for s in SPOTS:
+		if args.any(func(a): return a.begins_with("at=")) and not args.has("at=" + s):
+			continue
+		var v: Array = SPOTS[s]
+		var from: Vector3 = game.wd.tw(v[0], v[1]) + Vector3(0, v[2], 0)
+		var to: Vector3 = game.wd.tw(v[3], v[4]) + Vector3(0, v[5], 0)
+		# The player stands behind the camera, so the insides of buildings show as they would in play.
+		var back: Vector3 = from - (to - from).normalized() * 3.0
+		var fs: Vector2 = game.wd.free_spot(back.x, back.z, 0.4)
+		game.P.x = fs.x
+		game.P.z = fs.y
+		game.time_of_day = 0.9 if args.has("night") else 0.4
+		cam.look_at_from_position(from, to)
+		cam.make_current()
+		await _frames(4)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://fort_%s_%s.png" % [s, game.gfx.current])
+		print("[look] ", s)
+	game.queue_free()
+	await _frames(2)
+	quit(0)
