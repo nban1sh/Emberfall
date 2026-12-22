@@ -1,5 +1,5 @@
 extends RefCounted
-## Bags (B), character sheet (C), vendor window, loot window and the potion button on the action bar.
+## Bags (B), character sheet (C), vendor window, loot window and the potion's picture on the action bar.
 
 const STAT_KEYS := [["damage", "weapon damage"], ["armor", "armor"], ["power", "power"], ["health", "health"]]
 const STATS := [["str", "Strength"], ["agi", "Agility"], ["int", "Intellect"], ["sta", "Stamina"]]
@@ -13,7 +13,6 @@ var junk_btn: Button
 var chr_box: VBoxContainer
 var vend_box: VBoxContainer
 var loot_box: VBoxContainer
-var potion_btn: Button
 var tip_panel: PanelContainer
 var tip_text: RichTextLabel
 var tip2_panel: PanelContainer
@@ -35,6 +34,12 @@ func setup(hud_ref, items_ref) -> void:
 	bag_box.add_child(row)
 	money_label = hud._label("", 16, Color("#ffd24a"))
 	money_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var coins := TextureRect.new()
+	coins.texture = hud.painting("coins", "gear")
+	coins.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coins.custom_minimum_size = Vector2(28, 28)
+	coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(coins)
 	row.add_child(money_label)
 	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
 	row.add_child(junk_btn)
@@ -49,13 +54,6 @@ func setup(hud_ref, items_ref) -> void:
 	loot_box = hud._panel("loot", "Loot", 280, 200)
 	hud._place(hud.panels["loot"], 0.5, 0.5, 0.5, 0.5, -460, -80, -180, 120)
 
-	potion_btn = Button.new()
-	potion_btn.custom_minimum_size = Vector2(56, 56)
-	potion_btn.focus_mode = Control.FOCUS_NONE
-	potion_btn.flat = true
-	potion_btn.pressed.connect(func(): it.drink_potion())
-	potion_btn.draw.connect(_draw_potion)
-	hud.bar_row.add_child(potion_btn)
 	# One tooltip panel for every item slot: name in its rarity colour, damage, stats, price and
 	# a comparison with what is worn in the same slot.
 	tip_panel = PanelContainer.new()
@@ -102,8 +100,7 @@ func refresh() -> void:
 		_fill_vendor(it.vendor_ent)
 	if hud.panels["loot"].visible and it.open_corpse != null:
 		_fill_loot(it.open_corpse)
-	potion_btn.tooltip_text = tip(it.potion_id(), false)
-	potion_btn.queue_redraw()
+	hud.refresh_potion()
 
 
 func toggle_bags() -> void:
@@ -315,7 +312,10 @@ func _fill_character() -> void:
 		row.custom_minimum_size = Vector2(225, 0)
 		gear.add_child(row)
 		var id := str(it.equip.get(slot, ""))
-		row.add_child(_slot_button(id, it.unequip.bind(str(slot)), 1, "worn"))
+		var sb := _slot_button(id, it.unequip.bind(str(slot)), 1, "worn")
+		var kind: String = it.slot_kind(str(slot))
+		sb.set_meta("ghost", {"feet": "boots", "mainhand": "sword", "offhand": "shield"}.get(kind, kind))   # shown while empty
+		row.add_child(sb)
 		var col := VBoxContainer.new()
 		row.add_child(col)
 		col.add_child(hud._label(str(it.data["slots"].get(it.slot_kind(str(slot)), slot)), 12, hud.DIM))
@@ -486,6 +486,9 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 	var border: Color = Color("#3d2f1c") if id == "" else it.rarity_color(id)
 	b.draw_style_box(hud._sb(Color("#17110b"), border, 6, 2, 0.0), r)
 	if id == "":
+		var ghost: Texture2D = hud.painting(str(b.get_meta("ghost", "")), "gear")
+		if ghost != null:
+			b.draw_texture_rect(ghost, r.grow(-3.0), false, Color(0.45, 0.45, 0.45, 0.45))
 		return
 	draw_icon(b, r.grow(-7.0), id)
 	if n > 1:
@@ -494,13 +497,22 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		b.draw_string(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, Color.WHITE)
 
 
-func _draw_potion() -> void:
-	var b := potion_btn
+## The potion's painting, as it stands among the abilities, or its bag icon without one.
+func draw_potion_icon(c: Control) -> void:
+	var r := Rect2(Vector2.ZERO, c.size)
+	var art: Texture2D = hud.painting(it.potion_id())
+	if art != null:
+		c.draw_texture_rect(art, r.grow(-3.0), false)
+	else:
+		draw_icon(c, r.grow(-9.0), it.potion_id())
+
+
+## The potion on the action bar: its picture, how many are left and its cooldown.
+func draw_potion(b: Button) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
-	b.draw_style_box(hud._sb(Color(0, 0, 0, 0.5), hud.LINE, 6, 2, 0.0), r)
 	var pid: String = it.potion_id()
 	var n: int = it.count(pid)
-	draw_icon(b, r.grow(-9.0), pid)
+	draw_potion_icon(b)
 	var f := ThemeDB.fallback_font
 	if n <= 0:
 		b.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.55))
@@ -509,8 +521,6 @@ func _draw_potion() -> void:
 		b.draw_rect(Rect2(2, 2 + (r.size.y - 4) * (1.0 - k), r.size.x - 4, (r.size.y - 4) * k), Color(0, 0, 0, 0.6))
 		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
 		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
-	b.draw_string_outline(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
-	b.draw_string(f, Vector2(5, 15), "6", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ffd24a"))
 	b.draw_string_outline(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, 3, Color.BLACK)
 	b.draw_string(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, Color.WHITE)
 
@@ -536,9 +546,24 @@ func _icon_texture(kind: String) -> Texture2D:
 
 
 func draw_icon(ci: CanvasItem, r: Rect2, id: String) -> void:
-	var ic: Array = it.item(id).get("icon", ["fur", "#888888"])
+	var d: Dictionary = it.item(id)
+	var ic: Array = d.get("icon", ["fur", "#888888"])
 	var kind := str(ic[0])
 	var c := Color(str(ic[1]))
+	# A painting where there is one: the healing draught, an item that names its own, and worn gear by
+	# kind, washed with the item's colour so two helms still look different.
+	var art: Texture2D = null
+	var wash := Color.WHITE
+	if id == it.potion_id():
+		art = hud.painting(id)
+	elif ic.size() > 2:
+		art = hud.painting(str(ic[2]), "gear")
+	elif d.has("slot"):
+		art = hud.painting(kind, "gear")
+		wash = Color.from_hsv(c.h, c.s * 0.6, 1.0)
+	if art != null:
+		ci.draw_texture_rect(art, r.grow(4.0), false, wash)
+		return
 	var tex := _icon_texture(kind)
 	if tex != null:
 		var sh := r

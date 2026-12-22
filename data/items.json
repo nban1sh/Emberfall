@@ -616,7 +616,7 @@
         "potion",
         "#d02a2a"
       ],
-      "desc": "Restores 35% of your health. Key 6."
+      "desc": "Restores 35% of your health."
     },
     "wolf_fang": {
       "name": "Wolf Fang",
@@ -5171,7 +5171,8 @@
       "price": 400,
       "icon": [
         "fang",
-        "#b0a080"
+        "#b0a080",
+        "key"
       ],
       "flavor": "Forty years of locked doors."
     },
