@@ -13,7 +13,8 @@ varying vec3 wnrm;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	vec3 wn = mat3(MODEL_MATRIX) * NORMAL;
+	wnrm = wn / max(length(wn), 1e-5);   // a zero normal would give NaN: black on Low, a white blob with glow
 }
 
 void fragment() {

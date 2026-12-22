@@ -64,14 +64,16 @@ void fragment() {
 	vec3 p = wpos;
 	vec3 dx = dFdx(p), dy = dFdy(p);
 	float h = p.y - floor_y;
-	vec3 n = normalize(wnrm);
+	vec3 n = wnrm / max(length(wnrm), 1e-5);
 	// Where the rock folds sharply the smoothed normal can point along the face; go by the face itself
 	// there, or the stone smears.
-	vec3 face = normalize(cross(dy, dx));
+	vec3 face = cross(dy, dx);
+	face = length(face) > 1e-12 ? normalize(face) : n;   // no screen slope (tiny or edge-on): NaN otherwise
 	face *= dot(face, n) < 0.0 ? -1.0 : 1.0;
 	vec3 w = pow(abs(mix(n, face, smoothstep(0.9, 0.7, dot(face, n)))), vec3(5.0));
 	w.y *= smoothstep(0.45, 0.8, abs(n.y));
-	w /= w.x + w.y + w.z;
+	float wsum = w.x + w.y + w.z;
+	w = wsum > 1e-4 ? w / wsum : vec3(0.5, 0.0, 0.5);   // 0/0 would paint the pixel NaN
 
 	// Two scales of noise that run along the wall, whichever way it faces.
 	vec2 along = vec2((p.x + p.z * 0.83), p.y * 1.25);

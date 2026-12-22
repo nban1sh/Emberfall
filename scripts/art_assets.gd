@@ -292,6 +292,23 @@ func _fix_tangents(n: Node) -> void:
 		_fix_tangents(c)
 
 
+## The same material without its normal map when the mesh has a surface with no tangents, as
+## _fix_tangents does for surface materials. A normal map there can light the model as NaN, which
+## draws black on Low and as a white glowing blob where glow is on.
+func _nmap_safe(mi: MeshInstance3D, mat: Material) -> Material:
+	if not (mat is BaseMaterial3D and (mat as BaseMaterial3D).normal_enabled) or mi.mesh == null:
+		return mat
+	for i in mi.mesh.get_surface_count():
+		if not (mi.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TANGENT):
+			if not _no_nmap.has(mat):
+				var copy := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+				copy.normal_enabled = false
+				copy.normal_texture = null
+				_no_nmap[mat] = copy
+			return _no_nmap[mat]
+	return mat
+
+
 func _scene_raw(path: String) -> Node:
 	if ResourceLoader.exists(path):
 		var ps = load(path)
@@ -2484,7 +2501,7 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 			var all: Array = []
 			_mesh_instances(mc["root"], all)
 			for m0 in all:
-				(m0 as MeshInstance3D).material_override = mt
+				(m0 as MeshInstance3D).material_override = _nmap_safe(m0 as MeshInstance3D, mt)
 		return mc
 	if _monster_files.is_empty():
 		return {}
