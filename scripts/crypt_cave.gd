@@ -37,6 +37,7 @@ var f := PackedFloat32Array()        # blurred mask - threshold: > 0 open, < 0 r
 var dist := PackedFloat32Array()     # metres to the nearest rock
 var foot := PackedFloat32Array()     # metres to the nearest rock or column: what the ground is shaded by
 var island := PackedByteArray()      # 1 where a small island of rock stands (drawn as a column)
+var whole := false                    # build walls as one mesh, not one for each 16 m
 var calm: Array = []                  # [Vector2 world xz, radius]: keep walls plain here (stairs, portal)
 var nz: FastNoiseLite                 # wall roughness
 var nw: FastNoiseLite                 # outline wobble
@@ -67,6 +68,9 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	out += _walls()
 	out += _ceiling_and_floor()
 	out += _columns()
+	for s in wd.secrets:
+		if float(s["neck"][0]) >= x_from and float(s["neck"][0]) < x_to:
+			out += _hidden_wall(s)
 	# the worked-out shape itself, so crypt_decor.gd can stand things against the rock
 	out.append({"kind": "cave", "cave": self})
 	return out
@@ -169,6 +173,12 @@ func _grid(x_from: int, x_to: int) -> void:
 
 
 func _blur() -> void:
+	f.resize(nx * ny)
+	_blur_part(mask, Rect2i(0, 0, nx, ny))
+
+
+## Works out f from a map of open cells m, inside the cells of box.
+func _blur_part(m: PackedFloat32Array, box: Rect2i) -> void:
 	var s := float(look["sigma"]) / R
 	var rad := int(ceil(s * 2.5))
 	var k := PackedFloat32Array()
@@ -181,18 +191,17 @@ func _blur() -> void:
 		k[o] /= tot
 	var tmp := PackedFloat32Array()
 	tmp.resize(nx * ny)
-	for j in ny:
-		for i in nx:
+	for j in range(maxi(box.position.y - rad, 0), mini(box.end.y + rad, ny)):
+		for i in range(box.position.x, box.end.x):
 			var a := 0.0
 			for o in range(-rad, rad + 1):
 				var ii := clampi(i + o, 0, nx - 1)
-				a += mask[_idx(ii, j)] * k[o + rad]
+				a += m[_idx(ii, j)] * k[o + rad]
 			tmp[_idx(i, j)] = a
-	f.resize(nx * ny)
 	var iso := float(look["iso"])
 	var wob := float(look["wobble"])
-	for j in ny:
-		for i in nx:
+	for j in range(box.position.y, box.end.y):
+		for i in range(box.position.x, box.end.x):
 			var a := 0.0
 			for o in range(-rad, rad + 1):
 				var jj := clampi(j + o, 0, ny - 1)
@@ -200,15 +209,15 @@ func _blur() -> void:
 			var p := _pt(i, j)
 			f[_idx(i, j)] = a - iso + wob * nw.get_noise_2d(p.x, p.y) * _calm(p)
 	# the level's own tiles never show rock where you walk: keep every walkable cell open
-	for j in ny:
-		for i in nx:
+	for j in range(box.position.y, box.end.y):
+		for i in range(box.position.x, box.end.x):
 			var q := _idx(i, j)
-			if mask[q] > 0.5 and island[q] == 0:
+			if m[q] > 0.5 and island[q] == 0:
 				var inner := true
 				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var ii: int = i + d.x
 					var jj: int = j + d.y
-					if ii < 0 or jj < 0 or ii >= nx or jj >= ny or mask[_idx(ii, jj)] < 0.5:
+					if ii < 0 or jj < 0 or ii >= nx or jj >= ny or m[_idx(ii, jj)] < 0.5:
 						inner = false
 				if inner:
 					f[q] = maxf(f[q], 0.08)
@@ -360,18 +369,26 @@ func ceil_h(p: Vector2) -> float:
 ## Marching squares over the field; each piece of outline becomes a strip of wall from below the
 ## floor up into the ceiling. Shared outline points get the same position, so the strips join.
 func _walls() -> Array:
+	return _commit(_outline(Rect2i(0, 0, nx - 1, ny - 1)), "wall")
+
+
+## The walls inside the cells of box. Given another field, only where the outline differs from it.
+func _outline(box: Rect2i, other := PackedFloat32Array()) -> Dictionary:
 	var chunks := {}
 	var wall_h := float(look["wall_h"])
 	var top := wall_h + 2.0
 	var hs := _heights(top)
-	for j in ny - 1:
-		for i in nx - 1:
+	for j in range(box.position.y, box.end.y):
+		for i in range(box.position.x, box.end.x):
 			var a := f[_idx(i, j)]
 			var b := f[_idx(i + 1, j)]
 			var c := f[_idx(i + 1, j + 1)]
 			var d := f[_idx(i, j + 1)]
 			var code := (1 if a > 0 else 0) | (2 if b > 0 else 0) | (4 if c > 0 else 0) | (8 if d > 0 else 0)
 			if code == 0 or code == 15:
+				continue
+			if not other.is_empty() and a == other[_idx(i, j)] and b == other[_idx(i + 1, j)] \
+					and c == other[_idx(i + 1, j + 1)] and d == other[_idx(i, j + 1)]:
 				continue
 			var pa := _pt(i, j)
 			var pb := _pt(i + 1, j)
@@ -397,7 +414,85 @@ func _walls() -> Array:
 						segs = [[e0, e3], [e1, e2]]
 			for s in segs:
 				_strip(chunks, s[0], s[1], hs)
-	return _commit(chunks, "wall")
+	return chunks
+
+
+## The stretch of wall that hides a room (data/secrets.json): the rock as it would stand if the room
+## and its neck weren't there, so it joins the wall on either side without a seam. With it comes the
+## crack that gives it away, laid along its face.
+func _hidden_wall(s: Dictionary) -> Array:
+	var shut := mask.duplicate()
+	for t in wd.secret_tiles(s):
+		for j in SUB:
+			for i in SUB:
+				shut[_idx((t.x - tx0) * SUB + i, (t.y + PAD) * SUB + j)] = 0.0
+	var n: Array = s["neck"]
+	var c: Vector3 = wd.ct(float(n[0]) + (float(n[2]) - 1.0) * 0.5, float(n[1]) + (float(n[3]) - 1.0) * 0.5)
+	var into := Vector2(float(s["dir"][0]), float(s["dir"][1]))
+	var mouth := Vector2(c.x, c.z) - into * float(wd.C)
+	var lo := Vector2i(((mouth - Vector2(7.0, 7.0) - Vector2(ox, oz)) / R).floor()).clamp(Vector2i.ZERO, Vector2i(nx - 1, ny - 1))
+	var hi := Vector2i(((mouth + Vector2(7.0, 7.0) - Vector2(ox, oz)) / R).ceil()).clamp(Vector2i.ZERO, Vector2i(nx - 1, ny - 1))
+	var open_f := f.duplicate()
+	_blur_part(shut, Rect2i(lo, hi - lo + Vector2i.ONE))
+	# one mesh, so it can sink in one piece. (Joining finished meshes instead would ask the renderer
+	# for them back, which freezes the game when this runs on a worker thread the main thread waits for.)
+	whole = true
+	var wall: Dictionary = _commit(_outline(Rect2i(lo, hi - lo), open_f), "hidden_wall")[0]
+	whole = false
+	wall["id"] = str(s["id"])
+	var out: Array = [wall,
+		{"kind": "crack", "id": str(s["id"]), "mesh": _crack(mouth - into, -into, hash(str(s["id"])))}]
+	f = open_f
+	return out
+
+
+## A jagged crack up the wall behind the point `from`, with a few branches: ribbons facing `out`.
+func _crack(from: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_n
+	var along := Vector2(-out.y, out.x)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lines: Array = []
+	var x := r.randf_range(-0.5, 0.5)
+	var h := 0.25
+	var trunk: Array = []
+	while h < 3.1:
+		trunk.append([x, h])
+		x += r.randf_range(-0.2, 0.2)
+		h += r.randf_range(0.12, 0.3)
+	lines.append([trunk, 0.035])
+	for b in 5:
+		var at: Array = trunk[r.randi_range(1, trunk.size() - 2)]
+		var bx: float = at[0]
+		var bh: float = at[1]
+		var side := 1.0 if b % 2 == 0 else -1.0
+		var twig: Array = [[bx, bh]]
+		for k in r.randi_range(3, 5):
+			bx += side * r.randf_range(0.08, 0.24)
+			bh += r.randf_range(-0.08, 0.2)
+			twig.append([bx, bh])
+		lines.append([twig, 0.02])
+	for l in lines:
+		var pts: Array = l[0]
+		var last: Array = []
+		for k in pts.size():
+			var w: float = float(l[1]) * (1.0 - 0.85 * absf(2.0 * k / (pts.size() - 1.0) - 1.0)) if l[1] > 0.03 else float(l[1]) * (1.0 - float(k) / pts.size())
+			var a: Array = pts[maxi(k - 1, 0)]
+			var b: Array = pts[mini(k + 1, pts.size() - 1)]
+			var go := Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])).normalized()
+			var nrm := Vector2(-go.y, go.x) * w
+			var pair: Array = []
+			for sg in [-1.0, 1.0]:
+				var px: float = float(pts[k][0]) + nrm.x * sg
+				var ph: float = float(pts[k][1]) + nrm.y * sg
+				var face := wall_at(from + along * px, out, ph) + out * 0.07
+				pair.append(Vector3(face.x, y0 + ph, face.y))
+			if not last.is_empty():
+				for v in [last[0], last[1], pair[0], last[1], pair[1], pair[0]]:
+					st.add_vertex(v)
+			last = pair
+	return st.commit()
 
 
 ## Into the room, at height h: the talus at the foot and the cove curling over at the top.
@@ -427,7 +522,7 @@ func _sweep(h: float) -> float:
 
 
 func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, hs: Array) -> void:
-	var ck := Vector2i(int(floor(p0.x / 16.0)), int(floor(p0.y / 16.0)))
+	var ck := Vector2i(int(floor(p0.x / 16.0)), int(floor(p0.y / 16.0))) if not whole else Vector2i.ZERO
 	if not chunks.has(ck):
 		var st0 := SurfaceTool.new()
 		st0.begin(Mesh.PRIMITIVE_TRIANGLES)

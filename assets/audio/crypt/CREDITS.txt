@@ -16,3 +16,5 @@ Sound effects by ala, Checkmaty, Ringwaul and K-Pone of the OpenClonk project (h
 chest_open          = props/ChestOpen.ogg
 ambient_bats_01/02  = creatures/bat/Flutter1.wav, Flutter2.wav
 ambient_bat_chirp   = creatures/bat/Chirp.wav
+
+wall_grind          = made for this game from code (filtered noise); no outside source.

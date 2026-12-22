@@ -14627,6 +14627,150 @@
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 12."
     },
+    "secret_1": {
+      "money": [
+        60,
+        8
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "rare",
+        "relic": 0.08
+      }
+    },
+    "secret_2": {
+      "money": [
+        90,
+        9
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "rare",
+        "relic": 0.08
+      }
+    },
+    "secret_3": {
+      "money": [
+        130,
+        10
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "rare",
+        "relic": 0.08
+      }
+    },
+    "secret_4": {
+      "money": [
+        180,
+        12
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "rare",
+        "relic": 0.08
+      }
+    },
+    "cursed_1": {
+      "money": [
+        90,
+        10
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "epic",
+        "relic": 0.3
+      }
+    },
+    "cursed_2": {
+      "money": [
+        130,
+        11
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "epic",
+        "relic": 0.3
+      }
+    },
+    "cursed_3": {
+      "money": [
+        180,
+        12
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "epic",
+        "relic": 0.3
+      }
+    },
+    "cursed_4": {
+      "money": [
+        240,
+        14
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "epic",
+        "relic": 0.3
+      }
+    },
     "chest_gaoler": {
       "money": [
         90,
