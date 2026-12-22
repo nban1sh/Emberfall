@@ -108,6 +108,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- Each floor's boss waits in a closed room of its own in front of the stair down. Walk in and the gate shuts; the stair
+  opens when the boss falls. Attacks are drawn on the ground before they land, so step out of them, and every boss
+  changes how it fights as its health drops (the marks on the bar at the top of the screen). Fall in there and you wake
+  at the start of that floor. The fights are written in `data/bosses.json` and run by `scripts/boss_fights.gd`;
+  `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each

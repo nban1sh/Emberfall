@@ -38,7 +38,7 @@ func rank(e) -> String:
 	var d: Dictionary = main.combat.ed["types"].get(e.mob_type, {})
 	if d.get("object", false):
 		return "object"
-	if d.get("boss", false):
+	if d.get("boss", false) or d.get("echo", false):   # a boss's double looks the part
 		return "boss"
 	return "elite" if e.rare or not e.elite.is_empty() else "normal"
 

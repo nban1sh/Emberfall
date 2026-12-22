@@ -324,6 +324,10 @@ func _ai_member(e, dt: float) -> void:
 	var P = main.P
 	if cb.dist(e, P) > 60.0:
 		_bring(e)
+	# out of whatever a boss is about to bring down, half a second after seeing it
+	if main.fights != null and main.fights.dodge(e, dt, 0.5):
+		e.cast = null
+		return
 	var group: Array = [P] + members()
 	if _heal(e, group, dt):
 		return
