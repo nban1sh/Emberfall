@@ -1551,7 +1551,7 @@
       },
       "goblin": {
         "file": "monsters/goblin-skirmisher/GoblinSkirmisher.scn",
-        "height_m": 1.2,
+        "height_m": 1.18,
         "yaw_deg": 0,
         "clips": {
           "idle": "A000_Idle",
