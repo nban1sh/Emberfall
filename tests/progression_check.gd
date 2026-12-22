@@ -3,7 +3,7 @@ extends SceneTree
 ## each section, and real duels against each section's creatures with and without the last set.
 ## Prints [prog] lines; exit code 1 if something fails.
 const STAT := {"warrior": "str", "arcanist": "int", "ranger": "agi", "stalker": "agi", "cleric": "int"}
-const PIECES := ["head", "shoulders", "chest", "arms", "hands", "legs", "feet", "neck", "ring_a", "ring_b"]
+const PIECES := ["head", "back", "chest", "arms", "hands", "legs", "feet", "neck", "ring_a", "ring_b"]
 const FIGHT_FLOORS := [4, 7, 10]
 const FIGHT_LEVELS := {4: 12, 7: 20, 10: 28}
 const DUELS := 6

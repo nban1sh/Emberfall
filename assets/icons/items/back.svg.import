@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4i1uuutdloqp"
-path="res://.godot/imported/shoulders.svg-6b4193c671354a18f287140024cf5c78.ctex"
+uid="uid://b2py6u2ja88y2"
+path="res://.godot/imported/back.svg-a40c40359b65f3e01c8547f2806ffba8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/items/shoulders.svg"
-dest_files=["res://.godot/imported/shoulders.svg-6b4193c671354a18f287140024cf5c78.ctex"]
+source_file="res://assets/icons/items/back.svg"
+dest_files=["res://.godot/imported/back.svg-a40c40359b65f3e01c8547f2806ffba8.ctex"]
 
 [params]
 

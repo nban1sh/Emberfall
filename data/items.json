@@ -26,7 +26,7 @@
   },
   "slots": {
     "head": "Head",
-    "shoulders": "Shoulders",
+    "back": "Back",
     "chest": "Chest",
     "arms": "Arms",
     "hands": "Hands",
@@ -39,7 +39,7 @@
   },
   "slot_order": [
     "head",
-    "shoulders",
+    "back",
     "chest",
     "arms",
     "hands",
@@ -5225,9 +5225,9 @@
         "helm": true
       }
     },
-    "thanesworn_pauldrons": {
-      "name": "Thanesworn Pauldrons",
-      "slot": "shoulders",
+    "thanesworn_cloak": {
+      "name": "Thanesworn Cloak",
+      "slot": "back",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5235,7 +5235,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 11,
       "stats": {
         "str": 6,
@@ -5243,9 +5243,14 @@
       },
       "price": 60,
       "icon": [
-        "shoulders",
+        "back",
         "#8a8272"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
     },
     "thanesworn_breastplate": {
       "name": "Thanesworn Breastplate",
@@ -5531,9 +5536,9 @@
         "hood": true
       }
     },
-    "gravewind_shoulderguards": {
-      "name": "Gravewind Shoulderguards",
-      "slot": "shoulders",
+    "gravewind_cloak": {
+      "name": "Gravewind Cloak",
+      "slot": "back",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5542,7 +5547,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 8,
       "stats": {
         "agi": 6,
@@ -5550,9 +5555,14 @@
       },
       "price": 60,
       "icon": [
-        "shoulders",
+        "back",
         "#6e6a50"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "gravewind_jerkin": {
       "name": "Gravewind Jerkin",
@@ -5851,9 +5861,9 @@
         "hood": true
       }
     },
-    "cairnlight_mantle": {
-      "name": "Cairnlight Mantle",
-      "slot": "shoulders",
+    "cairnlight_cloak": {
+      "name": "Cairnlight Cloak",
+      "slot": "back",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -5862,7 +5872,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 5,
       "stats": {
         "int": 6,
@@ -5870,9 +5880,14 @@
       },
       "price": 60,
       "icon": [
-        "shoulders",
+        "back",
         "#8a8ab0"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "cairnlight_robe": {
       "name": "Cairnlight Robe",
@@ -5902,7 +5917,8 @@
         },
         "colors": {
           "cloth3": "#4a4a6e",
-          "cloth1": "#8a8ab0"
+          "cloth1": "#8a8ab0",
+          "cloth2": "#4a4a6e"
         },
         "robe": true
       }
@@ -6170,9 +6186,9 @@
         "helm": true
       }
     },
-    "oathchain_pauldrons": {
-      "name": "Oathchain Pauldrons",
-      "slot": "shoulders",
+    "oathchain_cloak": {
+      "name": "Oathchain Cloak",
+      "slot": "back",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6180,7 +6196,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 20,
       "stats": {
         "str": 14,
@@ -6188,9 +6204,14 @@
       },
       "price": 160,
       "icon": [
-        "shoulders",
+        "back",
         "#6f7a86"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
     },
     "oathchain_breastplate": {
       "name": "Oathchain Breastplate",
@@ -6476,9 +6497,9 @@
         "hood": true
       }
     },
-    "gaolbreaker_shoulderguards": {
-      "name": "Gaolbreaker Shoulderguards",
-      "slot": "shoulders",
+    "gaolbreaker_cloak": {
+      "name": "Gaolbreaker Cloak",
+      "slot": "back",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -6487,7 +6508,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 13,
       "stats": {
         "agi": 14,
@@ -6495,9 +6516,14 @@
       },
       "price": 160,
       "icon": [
-        "shoulders",
+        "back",
         "#5a5048"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "gaolbreaker_jerkin": {
       "name": "Gaolbreaker Jerkin",
@@ -6796,9 +6822,9 @@
         "hood": true
       }
     },
-    "penitent_mantle": {
-      "name": "Penitent Mantle",
-      "slot": "shoulders",
+    "penitent_cloak": {
+      "name": "Penitent Cloak",
+      "slot": "back",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -6807,7 +6833,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 9,
       "stats": {
         "int": 12,
@@ -6815,9 +6841,14 @@
       },
       "price": 160,
       "icon": [
-        "shoulders",
+        "back",
         "#a89878"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "penitent_robe": {
       "name": "Penitent Robe",
@@ -6847,7 +6878,8 @@
         },
         "colors": {
           "cloth3": "#5e5444",
-          "cloth1": "#a89878"
+          "cloth1": "#a89878",
+          "cloth2": "#5e5444"
         },
         "robe": true
       }
@@ -7115,9 +7147,9 @@
         "helm": true
       }
     },
-    "deepstone_pauldrons": {
-      "name": "Deepstone Pauldrons",
-      "slot": "shoulders",
+    "deepstone_cloak": {
+      "name": "Deepstone Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -7125,7 +7157,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 31,
       "stats": {
         "str": 23,
@@ -7133,9 +7165,14 @@
       },
       "price": 400,
       "icon": [
-        "shoulders",
+        "back",
         "#7a8a8e"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
     },
     "deepstone_breastplate": {
       "name": "Deepstone Breastplate",
@@ -7160,8 +7197,7 @@
       ],
       "look": {
         "parts": {
-          "body": "01_A_body",
-          "cape": "01_A_cape"
+          "body": "01_A_body"
         },
         "colors": {
           "metal2": "#7a8a8e",
@@ -7422,9 +7458,9 @@
         "hood": true
       }
     },
-    "chitinhide_shoulderguards": {
-      "name": "Chitinhide Shoulderguards",
-      "slot": "shoulders",
+    "chitinhide_cloak": {
+      "name": "Chitinhide Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -7433,7 +7469,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 21,
       "stats": {
         "agi": 23,
@@ -7441,9 +7477,14 @@
       },
       "price": 400,
       "icon": [
-        "shoulders",
+        "back",
         "#4a5a48"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "chitinhide_jerkin": {
       "name": "Chitinhide Jerkin",
@@ -7469,8 +7510,7 @@
       ],
       "look": {
         "parts": {
-          "body": "05_C_body",
-          "cape": "05_C_cape"
+          "body": "05_C_body"
         },
         "colors": {
           "cloth2": "#26382c",
@@ -7743,9 +7783,9 @@
         "hood": true
       }
     },
-    "deepglow_mantle": {
-      "name": "Deepglow Mantle",
-      "slot": "shoulders",
+    "deepglow_cloak": {
+      "name": "Deepglow Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -7754,7 +7794,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 14,
       "stats": {
         "int": 21,
@@ -7762,9 +7802,14 @@
       },
       "price": 400,
       "icon": [
-        "shoulders",
+        "back",
         "#4a9a9a"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "deepglow_robe": {
       "name": "Deepglow Robe",
@@ -7794,7 +7839,8 @@
         },
         "colors": {
           "cloth3": "#1e4e56",
-          "cloth1": "#4a9a9a"
+          "cloth1": "#4a9a9a",
+          "cloth2": "#1e4e56"
         },
         "robe": true
       }
@@ -8062,9 +8108,9 @@
         "helm": true
       }
     },
-    "emberforged_pauldrons": {
-      "name": "Emberforged Pauldrons",
-      "slot": "shoulders",
+    "emberforged_cloak": {
+      "name": "Emberforged Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -8072,7 +8118,7 @@
       "classes": [
         "warrior"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 46,
       "stats": {
         "str": 35,
@@ -8080,9 +8126,14 @@
       },
       "price": 900,
       "icon": [
-        "shoulders",
+        "back",
         "#b0583a"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
     },
     "emberforged_breastplate": {
       "name": "Emberforged Breastplate",
@@ -8107,8 +8158,7 @@
       ],
       "look": {
         "parts": {
-          "body": "01_A_body",
-          "cape": "01_A_cape"
+          "body": "01_A_body"
         },
         "colors": {
           "metal2": "#b0583a",
@@ -8369,9 +8419,9 @@
         "hood": true
       }
     },
-    "ashstalker_shoulderguards": {
-      "name": "Ashstalker Shoulderguards",
-      "slot": "shoulders",
+    "ashstalker_cloak": {
+      "name": "Ashstalker Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -8380,7 +8430,7 @@
         "ranger",
         "stalker"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 31,
       "stats": {
         "agi": 35,
@@ -8388,9 +8438,14 @@
       },
       "price": 900,
       "icon": [
-        "shoulders",
+        "back",
         "#5a4440"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "ashstalker_jerkin": {
       "name": "Ashstalker Jerkin",
@@ -8416,8 +8471,7 @@
       ],
       "look": {
         "parts": {
-          "body": "05_C_body",
-          "cape": "05_C_cape"
+          "body": "05_C_body"
         },
         "colors": {
           "cloth2": "#6a2418",
@@ -8690,9 +8744,9 @@
         "hood": true
       }
     },
-    "cinderweave_mantle": {
-      "name": "Cinderweave Mantle",
-      "slot": "shoulders",
+    "cinderweave_cloak": {
+      "name": "Cinderweave Cloak",
+      "slot": "back",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -8701,7 +8755,7 @@
         "arcanist",
         "cleric"
       ],
-      "piece": "shoulders",
+      "piece": "back",
       "armor": 21,
       "stats": {
         "int": 32,
@@ -8709,9 +8763,14 @@
       },
       "price": 900,
       "icon": [
-        "shoulders",
+        "back",
         "#d0703a"
-      ]
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
     },
     "cinderweave_robe": {
       "name": "Cinderweave Robe",
@@ -8741,7 +8800,8 @@
         },
         "colors": {
           "cloth3": "#7a2a16",
-          "cloth1": "#d0703a"
+          "cloth1": "#d0703a",
+          "cloth2": "#7a2a16"
         },
         "robe": true
       }
@@ -9384,7 +9444,7 @@
         "section": 1,
         "pieces": [
           "legs",
-          "shoulders",
+          "back",
           "head",
           "ring_b"
         ],
@@ -9540,7 +9600,7 @@
         "section": 1,
         "pieces": [
           "legs",
-          "shoulders",
+          "back",
           "head",
           "ring_b"
         ],
@@ -11623,7 +11683,7 @@
         "section": 2,
         "pieces": [
           "legs",
-          "shoulders",
+          "back",
           "head",
           "ring_b"
         ],
@@ -11779,7 +11839,7 @@
         "section": 3,
         "pieces": [
           "legs",
-          "shoulders",
+          "back",
           "head",
           "ring_b"
         ],
@@ -11935,7 +11995,7 @@
         "section": 4,
         "pieces": [
           "legs",
-          "shoulders",
+          "back",
           "head",
           "ring_b"
         ],
