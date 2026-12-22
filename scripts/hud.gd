@@ -61,6 +61,7 @@ var big_map: Control
 var disc_grid: GridContainer
 var map_tex: ImageTexture
 var crypt_tex: ImageTexture
+const CRYPT_FLOOR := Color("#6e675c")
 var del_btn: Button
 var del_armed := false
 var pf_sub: Label
@@ -250,7 +251,7 @@ func _make_map_texture() -> void:
 		var ci := Image.create(wd.CW, wd.CH, false, Image.FORMAT_RGB8)
 		for y in wd.CH:
 			for x in wd.CW:
-				ci.set_pixel(x, y, Color("#6e675c") if wd.crypt_floor(x, y) else Color("#141210"))
+				ci.set_pixel(x, y, CRYPT_FLOOR if wd.cmap[y * wd.CW + x] != wd.WL else Color("#141210"))
 		crypt_tex = ImageTexture.create_from_image(ci)
 
 
@@ -1196,6 +1197,7 @@ func _build_help() -> void:
 		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. You pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
 		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]C[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
+		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]T[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
@@ -1336,6 +1338,16 @@ func close_panels() -> void:
 func _hide_item_tip() -> void:
 	if main != null and main.items != null and main.items.ui != null:
 		main.items.ui.hide_tip()
+
+
+## Draws newly opened crypt tiles on the minimap (a hidden room that has been found).
+func map_tiles(tiles: Array) -> void:
+	if crypt_tex == null:
+		return
+	var img := crypt_tex.get_image()
+	for t in tiles:
+		img.set_pixel(t.x, t.y, CRYPT_FLOOR)
+	crypt_tex.update(img)
 
 
 func refresh_minimap() -> void:

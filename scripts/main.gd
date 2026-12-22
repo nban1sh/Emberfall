@@ -810,6 +810,8 @@ func continue_game() -> void:
 		elif old_map < 2:
 			px = P.x
 			pz = P.z
+	# Hidden crypt rooms this character has opened are open before the save is placed in one.
+	crypt.open_found()
 	# A save made inside a wall or building is moved to the nearest open ground.
 	var fs: Vector2 = wd.free_spot(px, pz, PLAYER_R)
 	if wd.walkable(fs.x, fs.y, PLAYER_R):

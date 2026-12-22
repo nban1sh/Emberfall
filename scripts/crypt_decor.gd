@@ -170,6 +170,13 @@ func _kept_clear() -> Array:
 		add.call(b, 1.0)
 	if not cr.get("throne", []).is_empty():
 		add.call(cr["throne"], 5.5)
+	# the way into a hidden room, and the ground in front of the wall that hides it
+	for s in wd.secrets:
+		var k: Array = s["neck"]
+		var mid := [float(k[0]) + (float(k[2]) - 1.0) * 0.5, float(k[1]) + (float(k[3]) - 1.0) * 0.5]
+		add.call(mid, 2.6)
+		add.call([mid[0] - float(s["dir"][0]) * 1.5, mid[1] - float(s["dir"][1]) * 1.5], 2.2)
+		add.call(s["chest"], 2.6)
 	return out
 
 
