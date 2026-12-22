@@ -224,6 +224,9 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 	var wb = _wb()
 	var C: float = cb.C
 	match kind:
+		"model":
+			# a big piece from crypt_decor.gd on a tile of its own (barrow.json "model" names it)
+			cb.decor.place(str(d["model"]), pos, ry, sc)
 		"bars", "bars_broken":
 			_bars(pos, ry, float(d.get("w", 2)) * C, kind == "bars_broken")
 		"cage":
@@ -250,11 +253,15 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"campfire":
 			_campfire(pos)
 		"crate", "barrel":
-			if kind == "barrel":
+			if cb.decor.place(kind, pos, ry) != null:
+				pass
+			elif kind == "barrel":
 				cb.crypt_barrel(pos, ry)
 			elif wb._prop(kind, 0.8, pos, ry) == null:
 				_part(_holder(pos, ry), wb.box(0.8, 0.8, 0.8), "wood", Vector3(0, 0.4, 0))
 		"sack_pile":
+			if cb.decor.place("sacks", pos, ry) != null:
+				return
 			var h := _holder(pos, ry)
 			for k in 3:
 				var s := SphereMesh.new()
@@ -266,7 +273,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"egg_sac":
 			_eggs(pos, ry)
 		"timber":
-			_timber(pos, ry)
+			_timber(pos, ry, float(d.get("half", 0.95)))
 		"pick_pile":
 			_picks(pos)
 		"broken_wall":
@@ -424,6 +431,12 @@ func _water(rect: Array) -> void:
 # ---------------- the caves ----------------
 func _stalagmite(pos: Vector3, ry: float, sc: float, hanging: bool) -> void:
 	var wb = _wb()
+	if hanging:
+		var top: float = cb.cave.ceil_h(Vector2(pos.x, pos.z)) if cb.cave != null else cb.ch
+		if cb.decor.place("stalactites_a" if rng.randf() < 0.6 else "stalactites_b", pos + Vector3(0, top, 0), ry, sc * rng.randf_range(1.2, 1.9)) != null:
+			return
+	elif cb.decor.place(["flowstone_a", "flowstone_b", "flowstone_c"][rng.randi() % 3], pos, ry, sc * rng.randf_range(1.0, 1.35)) != null:
+		return
 	var h := _holder(pos, ry, sc)
 	var n := 1 + rng.randi_range(0, 2)
 	for k in n:
@@ -461,6 +474,8 @@ func _rock_meshes() -> void:
 
 
 func _rock(pos: Vector3, ry: float, sc: float) -> void:
+	if cb.decor.place(["boulder_a", "boulder_b", "boulder_c"][rng.randi() % 3], pos, ry, sc * rng.randf_range(1.0, 1.4)) != null:
+		return
 	_rock_meshes()
 	if _rocks.is_empty():
 		var s := SphereMesh.new()
@@ -481,6 +496,8 @@ func _rock(pos: Vector3, ry: float, sc: float) -> void:
 
 func _mushrooms(pos: Vector3, ry: float, sc: float) -> void:
 	var wb = _wb()
+	if cb.decor.place("shrooms_a" if rng.randf() < 0.5 else "shrooms_b", pos, ry, sc * rng.randf_range(1.2, 1.9)) != null:
+		return
 	var h := _holder(pos, ry, sc)
 	for k in rng.randi_range(3, 6):
 		var hh := rng.randf_range(0.15, 0.55)
@@ -496,6 +513,8 @@ func _mushrooms(pos: Vector3, ry: float, sc: float) -> void:
 ## A goblin hide tent: a stitched A-frame of hides over poles, a dark doorway, a skull on a stake.
 func _tent(pos: Vector3, ry: float) -> void:
 	var wb = _wb()
+	if cb.decor.place("tent", pos, ry) != null:
+		return
 	var h := _holder(pos, ry)
 	if not _m.has("tenthide"):
 		var c: StandardMaterial3D = wb.tex_mat("#5e4a34", 9.0, 0.6, 0.6)
@@ -600,10 +619,10 @@ func _eggs(pos: Vector3, ry: float) -> void:
 
 
 ## Mine timbers: two posts and a beam across the tunnel.
-func _timber(pos: Vector3, ry: float) -> void:
+func _timber(pos: Vector3, ry: float, span: float) -> void:
 	var wb = _wb()
 	var h := _holder(pos, ry + PI * 0.5)
-	var half: float = cb.C * 0.95
+	var half: float = cb.C * span
 	for sx in [-1.0, 1.0]:
 		_part(h, wb.box(0.24, 3.4, 0.24), "darkwood", Vector3(sx * half, 1.7, 0))
 	_part(h, wb.box(half * 2.0 + 0.5, 0.28, 0.3), "darkwood", Vector3(0, 3.45, 0))
@@ -622,7 +641,8 @@ func _picks(pos: Vector3) -> void:
 		h.add_child(hn)
 		_part(hn, wb.cyl(0.025, 0.025, 1.0, 5), "wood", Vector3.ZERO)
 		_part(hn, wb.box(0.55, 0.06, 0.06), "iron", Vector3(0, 0.48, 0), Vector3(0, 0, 0.15))
-	wb._prop("crate", 0.7, pos + Vector3(0.9, 0, 0.3), 0.4)
+	if cb.decor.place("crate", pos + Vector3(0.9, 0, 0.3), 0.4) == null:
+		wb._prop("crate", 0.7, pos + Vector3(0.9, 0, 0.3), 0.4)
 
 
 ## Fallen masonry where the gaol's lowest wall broke into the caves.

@@ -65,6 +65,8 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	out += _walls()
 	out += _ceiling_and_floor()
 	out += _columns()
+	# the worked-out shape itself, so crypt_decor.gd can stand things against the rock
+	out.append({"kind": "cave", "cave": self})
 	return out
 
 
@@ -449,7 +451,9 @@ func _ceiling_and_floor() -> Array:
 					var fv: float = f[qs[k]]
 					var dk := lerpf(0.6, 1.0, clampf((fv + 0.1) / 0.25, 0.0, 1.0))
 					var sh := clampf(0.8 + nw.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.3, 0.5, 1.0) * dk
-					vs2.append([Vector3(p.x, y0, p.y), Color(sh, sh * 0.97, sh * 0.94)])
+					# alpha: 0 at the foot of the rock, 1 out in the open (crypt_floor.gdshader drifts dirt by it)
+					var away := clampf((dist[qs[k]] - 0.3) / 2.4, 0.0, 1.0)
+					vs2.append([Vector3(p.x, y0, p.y), Color(sh, sh * 0.97, sh * 0.94, away)])
 				for k in [0, 1, 2, 0, 2, 3]:   # seen from above
 					st2.set_color(vs2[k][1])
 					st2.add_vertex(vs2[k][0])

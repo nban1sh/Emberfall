@@ -26,6 +26,9 @@ Each pack's own licence file is kept next to its files under assets/.
 ## Not yet used, credit needed if added later (CC BY 4.0)
 - Music by Tanner Helland (https://github.com/tannerhelland/free-music), CC BY 4.0.
 
+## Made for Emberfall
+- Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py.
+
 ## CC0 packs (no credit required, credited with thanks)
 - Quaternius: Stylized Nature MegaKit, Medieval Village MegaKit, animals, Universal Animation Library 2.
 - Avramania: props, tools and fencing.
