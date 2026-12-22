@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
+const StatusRow = preload("res://scripts/status_row.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -68,6 +69,9 @@ var tf_box: PanelContainer
 var tf_name: Label
 var tf_lvl: Label
 var tf_bar: Control
+var pf_box: PanelContainer
+var pf_status: StatusRow     # active effects under the player's frame, and under the target's
+var tf_status: StatusRow
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
@@ -507,6 +511,7 @@ func _build_game() -> void:
 	var pf := PanelContainer.new()
 	_place(pf, 0, 0, 0, 0, 10, 10, 260, 112)
 	game_box.add_child(pf)
+	pf_box = pf
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 0)
 	pf.add_child(pv)
@@ -522,7 +527,8 @@ func _build_game() -> void:
 	rage_bar = _bar(Color("#b3261e"), Vector2(230, 12))
 	pv.add_child(rage_bar)
 	fps_label = _label("", 12, Color("#cfe8c8"))
-	_place(fps_label, 0, 0, 0, 0, 14, 118, 200, 138)
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_place(fps_label, 1, 0, 1, 0, -296, 12, -216, 32)
 	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(fps_label)
 
@@ -618,6 +624,10 @@ func _build_game() -> void:
 	th.add_child(tf_lvl)
 	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
 	tv.add_child(tf_bar)
+	pf_status = StatusRow.new(main)
+	game_box.add_child(pf_status)
+	tf_status = StatusRow.new(main)
+	game_box.add_child(tf_status)
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
@@ -1018,6 +1028,8 @@ func update_combat(p, t, cb) -> void:
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	else:
 		tf_box.visible = false
+	pf_status.show_for(p, pf_box)
+	tf_status.show_for(t if tf_box.visible else null, tf_box)
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
