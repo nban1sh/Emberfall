@@ -370,7 +370,7 @@ func make_beast(o: Dictionary) -> Dictionary:
 		var ra: Dictionary = art.make_animal(ak, o)
 		if not ra.is_empty():
 			if not bl.is_empty():
-				BossModel.dress(ra, bl)
+				BossModel.dress(ra, bl, not art.smooth_parts)
 			art.style(ra.get("root"), "animal", art.animal_look(ak))
 			return ra
 	var root := Node3D.new()
@@ -696,7 +696,7 @@ func make_skeleton(o: Dictionary) -> Dictionary:
 	if art != null:
 		var r: Dictionary = art.make_monster(str(_o(o, "art_kind", "skeleton")), o, proc)
 		if not r.is_empty():
-			if not bl.is_empty() and BossModel.dress(r, bl):
+			if not bl.is_empty() and BossModel.dress(r, bl, not art.smooth_parts):
 				art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))
 				return r
 			if o.has("dead"):   # the crypt's dead: withered bodies and grave clothes on this rig

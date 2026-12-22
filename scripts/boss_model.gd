@@ -104,8 +104,8 @@ static func _load(file: String, chains: String) -> Dictionary:
 
 
 ## Dresses a rigged body as the boss bl describes and gives it its physics. False, leaving the body as it
-## was, when the files or a usable rig are missing.
-static func dress(mdl: Dictionary, bl: Dictionary) -> bool:
+## was, when the files or a usable rig are missing. light: on Low it goes over to its simpler versions sooner.
+static func dress(mdl: Dictionary, bl: Dictionary, light: bool = false) -> bool:
 	var root: Node3D = mdl["root"]
 	if root.has_meta("boss_dressed"):
 		return true
@@ -130,6 +130,9 @@ static func dress(mdl: Dictionary, bl: Dictionary) -> bool:
 	mo.setup(sk, root, bl)
 	mdl["boss"] = mo
 	mdl["boss_look"] = bl
+	if light:
+		for mi in sk.find_children("Boss_*", "MeshInstance3D", false, false):
+			(mi as MeshInstance3D).lod_bias *= 0.3
 	var springs := sk.get_node_or_null("BossSprings")
 	if springs != null:
 		sk.move_child(springs, -1)       # after the pose is final
@@ -419,6 +422,8 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 		var nm := str(act.get("anim", ""))
 		var clip: String = models.art.anim_name("act_" + nm, mdl)
 		var spec: Dictionary = bl.get("moves", {}).get(nm, {})
+		if not bl.get("moves", {}).has(nm) and bl.get("poses", {}).has(nm):
+			return act_pose(models, mdl, {}, nm)   # settling into a pose, such as eating or flying
 		if clip == "" or not ap.has_animation(clip):
 			clip = models.art.anim_name("attack", mdl)
 			spec = {}

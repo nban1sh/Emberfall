@@ -132,7 +132,7 @@ func _named_moves(bl: Dictionary) -> void:
 			stack.append_array(x)
 		elif x is Dictionary:
 			for k in x:
-				if k == "anim" and x[k] is String and x[k] != "" and not bl.get("moves", {}).has(x[k]):
+				if k == "anim" and x[k] is String and x[k] != "" and not bl.get("moves", {}).has(x[k]) and not bl.get("poses", {}).has(x[k]):
 					bad += 1
 					print("[boss] FAIL %s: the fight wants move %s" % [cur, x[k]])
 				elif k == "pose" and x[k] is String and x[k] != "" and not bl.get("poses", {}).has(x[k]):
