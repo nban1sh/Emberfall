@@ -766,6 +766,96 @@
      "reply": "Not these. They're the garrison's, and Tess counts every oat. Bring the Captain good news and maybe she'll lend you one when the roads are safe."
     }
    ]
+  },
+  {
+   "id": "edda",
+   "name": "Edda",
+   "title": "A Prisoner's Shade",
+   "floor": 4,
+   "x": 341.6,
+   "y": 84.2,
+   "face": -90,
+   "ghost": "#9ff0d8",
+   "look": {
+    "skin": "#d8e8e0",
+    "hair": "#8a9a94",
+    "long": true,
+    "female": true,
+    "cloth": "#9fb0a8",
+    "role": "villager",
+    "_set": "talk"
+   },
+   "lines": [
+    "They kept no names here. I kept mine.",
+    "The light you carry is warm. I remember warm."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Why can't you leave?",
+     "reply": "I did leave, I think. I got as far as the stair. Then I thought about Wenna, and here I still am."
+    }
+   ]
+  },
+  {
+   "id": "tobin",
+   "name": "Tobin Marl",
+   "title": "Lost Miner",
+   "floor": 7,
+   "x": 641.6,
+   "y": 83.2,
+   "face": -90,
+   "look": {
+    "skin": "#b07850",
+    "hair": "#6a5a4a",
+    "cloth": "#5a4a3a",
+    "role": "farmer",
+    "parts": {
+     "beard": "beard_20"
+    },
+    "_set": "talk"
+   },
+   "lines": [
+    "Keep your voice down. The rock carries it.",
+    "I count my candles twice a day. It passes the time."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Why don't you climb out?",
+     "reply": "Past that gaol, on my own? I tried. Something with keys on its belt was looking for me. I'll go up when you've been through a few more times."
+    }
+   ]
+  },
+  {
+   "id": "wenna",
+   "name": "Wenna",
+   "title": "The Last Offering",
+   "floor": 10,
+   "x": 935.6,
+   "y": 83.2,
+   "face": 90,
+   "ghost": "#ffc890",
+   "look": {
+    "skin": "#f0e0d0",
+    "hair": "#c79a4b",
+    "long": true,
+    "female": true,
+    "cloth": "#e0c8a8",
+    "role": "villager",
+    "_set": "talk"
+   },
+   "lines": [
+    "Mind the red stones. They look at you.",
+    "I used to know a song with more verses than this."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What is it like, down there?",
+     "reply": "Like standing too near an oven while somebody tells you how good you've been."
+    }
+   ]
   }
  ],
  "patrols": [
@@ -923,5 +1013,6 @@
  ],
  "_look_note": "Every villager and guard wears Polytope's modular body (data/art.json characters.modular). look.parts picks pieces by name after the prefix (01_A_* and 05_C_* armour, cloth_00_*, hair/beard/head variants); look._set picks the moves.",
  "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
- "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service)."
+ "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service).",
+ "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour."
 }

@@ -64,12 +64,17 @@ func _run() -> void:
 		main.items.add(id, 1)
 	main.inv_ui.refresh()
 
-	for key in ["map", "help", "menu", "quests", "spellbook", "talents", "bags", "character", "group"]:
+	for key in ["map", "help", "menu", "quests", "spellbook", "talents", "bags", "character", "enchants", "group"]:
 		match key:
 			"bags": main.inv_ui.toggle_bags()
 			"character": main.inv_ui.toggle_character()
 			"talents": main.talent_ui.toggle()
 			"spellbook": main.spellbook_ui.toggle()
+			"enchants":
+				for e in main.enchants.of_class().slice(0, 5):
+					main.quests[str(e["quest"])] = {"s": "d", "p": []}
+				main.enchants.place("thanes_edge")
+				main.enchant_ui.toggle()
 			"group": main.party.toggle()
 			_: hud.toggle_panel(key)
 		await _window(key, hud.panels[key])

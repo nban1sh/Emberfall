@@ -456,6 +456,7 @@ func sell(i: int) -> void:
 	var got := sell_price(id) * int(s["n"])
 	money += got
 	bags[i] = null
+	main.enchants.item_gone(id)
 	hud.chat("loot", "You sell " + str(item(id)["name"]) + (" x%d" % int(s["n"]) if int(s["n"]) > 1 else "") + " for " + money_text(got) + ".")
 	_changed()
 
@@ -478,14 +479,28 @@ func sell_junk() -> void:
 # ---------------- quest rewards ----------------
 func reward_text(q: Dictionary) -> String:
 	var parts: Array = []
-	if int(q.get("xp", 0)) > 0:
-		parts.append("%d experience" % int(q["xp"]))
+	var xp: int = main.qs.xp_of(q)
+	if xp > 0:
+		parts.append("%d experience" % xp)
 	if int(q.get("money", 0)) > 0:
 		parts.append(money_text(int(q["money"])))
 	var it = q.get("item", null)
 	if it is Array and defs.has(str(it[0])):
 		parts.append(str(item(str(it[0]))["name"]) + (" x%d" % int(it[1]) if int(it[1]) > 1 else ""))
+	if q.has("set_piece"):
+		parts.append("a set piece you don't have")
+	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
+	if not en.is_empty():
+		parts.append("%s (%s enchantment)" % [en["name"], str(main.enchants.slot_name(en)).to_lower()])
 	return ", ".join(parts)
+
+
+## A piece of a section's armour set for the player's class that they don't have yet, or "" when
+## they have them all.
+func missing_piece(section: int) -> String:
+	var got := _set_drop({"section": section, "count": 1, "pieces": ["head", "back", "chest", "wrists", "hands", "legs",
+		"feet", "neck", "ring_a", "ring_b", "weapon", "shield", "great"]})
+	return "" if got.is_empty() else str(got[0])
 
 
 func grant_reward(q: Dictionary) -> void:
@@ -502,6 +517,15 @@ func grant_reward(q: Dictionary) -> void:
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + (" x%d" % (n - left) if n - left > 1 else "") + ".")
 		if left > 0:
 			hud.error("Your bags are full. Some of the reward was lost.")
+	if q.has("set_piece"):
+		var id := missing_piece(int(q["set_piece"]))
+		if id != "":
+			add(id, 1)
+			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
+	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
+	if not en.is_empty():
+		hud.banner(str(en["name"]), "New enchantment")
+		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (C) to place it." % str(en["name"]))
 	_changed()
 
 

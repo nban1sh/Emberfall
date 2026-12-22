@@ -50,8 +50,9 @@ func picked_on(row: Dictionary) -> String:
 	return ""
 
 
+## One bonus, from the talents picked and the enchantments worn.
 func mod(key: String) -> float:
-	return float(mods.get(key, 0.0))
+	return float(mods.get(key, 0.0)) + main.enchants.mod(key)
 
 
 func _lv() -> int:
@@ -240,7 +241,7 @@ func rebuild() -> void:
 
 func _apply(src: Dictionary) -> void:
 	for k in src.get("mods", {}):
-		mods[k] = mod(str(k)) + float(src["mods"][k])
+		mods[k] = float(mods.get(k, 0.0)) + float(src["mods"][k])
 	var ab: Dictionary = src.get("abil", {})
 	var all: Dictionary = main.combat.abil
 	for base in ab:   # an ability id
