@@ -108,6 +108,8 @@ func _rolls() -> void:
 				_ok(it.ui.tip_bb(id) != "" and it.sell_price(id) > 0, "%s has a tooltip and a price" % id)
 				if d["stats"].has(fi.data["classes"][cls]["stat"]):
 					suited += 1
+				else:
+					_ok(d["rarity"] != "relic", "a relic suits its finder")
 				if sec > 0:
 					var slot := str(d["slot"])
 					var piece := "great" if d.get("two_hand", false) and not d["stats"].has("int") else str(fi.SLOT_PIECE.get(slot, slot))
@@ -180,7 +182,7 @@ func _copies() -> void:
 	it.use_bag(1)
 	_ok(it.equip["mainhand"] == b and it.count(a) == 1 and main.talents.mod("crit") == 0.0, "the other swaps in")
 	var tip: String = it.ui.tip_bb(a)
-	_ok(tip.contains("critical hit chance") and tip.contains("Lose: +2% attack speed"), "the tooltip compares bonuses")
+	_ok(tip.contains("critical hit chance") and tip.contains("Lose: 2% attack speed"), "the tooltip compares bonuses")
 	# any item can be made its own
 	it.add("thanesworn_helm", 1)
 	it.add("chain_coif", 1)

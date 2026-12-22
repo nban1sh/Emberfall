@@ -34,6 +34,8 @@ func load_data(items_ref) -> void:
 		_relics[str(r["id"])] = r
 	for id in items.defs:
 		var d: Dictionary = items.defs[id]
+		if d.has("specs") and not "" in d["specs"]:
+			continue   # a specialization's own version
 		for c in d.get("classes", []):
 			_sets["%d %s %s" % [int(d["section"]), c, d["piece"]]] = d
 
@@ -217,7 +219,7 @@ func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 	if rarity == "relic" and base_id != "" and items.defs[base_id].has("flavor"):
 		rarity = "epic"   # a storied piece has a name of its own already
 	if base_id == "":
-		if _rank(least) == 0 and rng.randf() > float(data["suited"]):
+		if _rank(least) == 0 and rarity != "relic" and rng.randf() > float(data["suited"]):
 			var others: Array = data["classes"].keys().filter(func(c): return not data["classes"][c].get("retired", false))
 			who = others[rng.randi() % others.size()]
 		base_id = pick_base(who, rarity)

@@ -234,10 +234,10 @@ func _mod_diffs(a: Dictionary, b: Dictionary) -> Array:
 	var mb: Dictionary = b.get("mods", {})
 	for k in ma:
 		if float(ma[k]) > float(mb.get(k, 0.0)) + 0.0001:
-			out.append(_c(T_GREEN, "Gain: " + it.finds.mod_text(k, float(ma[k]) - float(mb.get(k, 0.0)))))
+			out.append(_c(T_GREEN, "Gain: " + it.finds.mod_text(k, float(ma[k]) - float(mb.get(k, 0.0))).trim_prefix("+")))
 	for k in mb:
 		if float(mb[k]) > float(ma.get(k, 0.0)) + 0.0001:
-			out.append(_c(T_RED, "Lose: " + it.finds.mod_text(k, float(mb[k]) - float(ma.get(k, 0.0)))))
+			out.append(_c(T_RED, "Lose: " + it.finds.mod_text(k, float(mb[k]) - float(ma.get(k, 0.0))).trim_prefix("+")))
 	return out
 
 
@@ -375,7 +375,11 @@ func _fill_character() -> void:
 		if id == "":
 			col.add_child(hud._label("Empty", 15, Color("#6f6656")))
 		else:
-			col.add_child(hud._label(str(it.item(id)["name"]), 15, it.rarity_color(id)))
+			var nm: Label = hud._label(str(it.item(id)["name"]), 15, it.rarity_color(id))
+			nm.custom_minimum_size = Vector2(172, 0)
+			nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # rolled gear has long names; the tooltip gives them whole
+			hook_tip(nm, id, "worn")
+			col.add_child(nm)
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 18)
