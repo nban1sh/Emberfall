@@ -161,9 +161,9 @@
      "clip": "Sitting_Idle"
     }
    },
-   "iron": "#7d7b7c",
+   "iron": "#b8b2b2",
    "gold": "#c9b08a",
-   "cloth": "#b89a96",
+   "cloth": "#ead0cc",
    "lamp": 9
   },
   "keeper_hollis": {
@@ -216,9 +216,9 @@
     }
    },
    "poses": {},
-   "iron": "#8a8580",
-   "cloth": "#a5a59a",
-   "lamp": 5
+   "iron": "#d2cdc4",
+   "cloth": "#eceadc",
+   "lamp": 11
   },
   "mother_wrack": {
    "parts": [
@@ -488,7 +488,7 @@
    "body": "crypt/deep/bosses/brood_queen",
    "eyes": "#ff9a30",
    "glow": "#ff9a3a",
-   "skin": "#c8beb4",
+   "skin": "#e6dcd0",
    "grain": 2.4,
    "heft": 1.4,
    "rig": {
@@ -531,7 +531,8 @@
      "at": 1.4
     }
    },
-   "poses": {}
+   "poses": {},
+   "lamp": 10
   },
   "skrag": {
    "body": "crypt/deep/bosses/skrag",
@@ -587,7 +588,8 @@
      "heat": 0.5
     }
    },
-   "iron": "#8a8580"
+   "iron": "#8a8580",
+   "lamp": 6
   },
   "vhalgrath": {
    "body": "crypt/deep/bosses/vhalgrath",
