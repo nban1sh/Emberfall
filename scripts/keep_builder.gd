@@ -360,7 +360,7 @@ func keep_hall(b: Dictionary) -> void:
 					kit(g, "Window_Thin_Round1", pos, ry)
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				kit(g, "Corner_Exterior_Brick", Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0)
+				wb.fort.quoin(g.position + Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0, wall_h, true, Vector2(-sx, -sz))
 	# The entrance: a 2 m gap with stone jambs, a lintel, an arch and two open oak doors.
 	var dz := ld / 2.0
 	for sx in [-1.0, 1.0]:
@@ -410,7 +410,7 @@ func keep_hall(b: Dictionary) -> void:
 		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.12, 0.0, 1.2)
 	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, true)
 	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, false)
-	_great_hall(g, lw, ld, top)
+	_great_hall(wb.fort.inside(g, b, 22.0), lw, ld, top)
 
 
 func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
@@ -510,6 +510,8 @@ func furnish(b: Dictionary, kind: String, g: Node3D, lw: float, ld: float, top: 
 	top_y[kind] = top
 	floor_tiles(g, lw, ld, "Floor_UnevenBrick" if kind == "chapel" else "Floor_WoodDark")
 	ceiling(g, lw, ld, top - 0.15)
+	if b.get("interior", false):
+		g = wb.fort.inside(g, b, 15.0)
 	wainscot(g, lw, ld, door_x)
 	match kind:
 		"barracks":

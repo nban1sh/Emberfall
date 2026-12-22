@@ -96,6 +96,7 @@ var veg_real := {}           # kind -> {"scale": float, "lift": float} for real 
 var rock_mat: Material = null
 var crypt_lights: Array = []    # always lit, flicker with the flames
 var kb = null                   # keep_builder.gd: the keep hall and the furniture inside fort buildings
+var fort = null                 # fort_square.gd: walls, towers, square and town houses of Fort Aldmere
 var crypt_build = null          # crypt_builder.gd after build(): chests, traps, urns and stairs for crypt.gd
 
 
@@ -110,9 +111,12 @@ func build(world, parent: Node3D) -> void:
 	_water()
 	_vegetation()
 	kb = preload("res://scripts/keep_builder.gd").new()
+	fort = preload("res://scripts/fort_square.gd").new()
+	fort.setup(self)
 	kb.setup(self)
-	_fort()
+	fort.build_walls()
 	_buildings()
+	fort.build_square()
 	_courtyard()
 	_landmarks()
 	_goblin_camp()
@@ -834,55 +838,6 @@ func tw(x: float, y: float) -> Vector3:
 
 
 # ---------------- Fort Aldmere ----------------
-func _fort() -> void:
-	var F0: int = wd.F0
-	var F1: int = wd.F1
-	var G0: int = wd.G0
-	var G1: int = wd.G1
-	var FX: int = wd.FX
-	var wh := 6.0
-	var base: float = wd.fort_y - 1.5
-	var x0 := F0 * C + C / 2.0
-	var x1 := F1 * C + C / 2.0
-	var z0 := G0 * C + C / 2.0
-	var z1 := G1 * C + C / 2.0
-	var gate: Array = wd.d["fort"]["gate"]
-	var gl := (float(gate[0]) - 2.0) * C + C / 2.0
-	var gr := (float(gate[1]) + 2.0) * C + C / 2.0
-	var cren := {}
-	for sgm in [[x0, z0, x1, z0], [x0, z0, x0, z1], [x1, z0, x1, z1], [x0, z1, gl, z1], [gr, z1, x1, z1]]:
-		var ax: float = sgm[0]
-		var az: float = sgm[1]
-		var bx: float = sgm[2]
-		var bz: float = sgm[3]
-		part(root, box(absf(bx - ax) + 2.0, wh + 1.5, absf(bz - az) + 2.0), stone, Vector3((ax + bx) / 2.0, base + (wh + 1.5) / 2.0, (az + bz) / 2.0))
-		var ln := Vector2(bx - ax, bz - az).length()
-		var n := int(ln / 1.6)
-		for i in range(n + 1):
-			var t := float(i) / maxf(1.0, n)
-			for o in [-0.8, 0.8]:
-				var cx: float = lerpf(ax, bx, t) + (0.0 if az == bz else o)
-				var cz: float = lerpf(az, bz, t) + (o if az == bz else 0.0)
-				_add(cren, "crenel", Vector3(cx, base + wh + 1.85, cz), Basis(), Color("#9a958b"))
-	_flush(cren)
-
-	for t in wd.d["fort"]["towers"]:
-		var small: bool = false
-		for s in wd.d["fort"]["small_towers"]:
-			if int(s[0]) == int(t[0]) and int(s[1]) == int(t[1]):
-				small = true
-		_tower(int(t[0]), int(t[1]), base, 10.0 if small else 11.0, 2.6 if small else 3.1)
-
-	var gx := FX * C + C / 2.0
-	var gz := z1
-	_gatehouse(gx, gz, base, wh, gl, gr)
-	for bx2 in [F0 + 3, F0 + 7, F0 + 21, F0 + 25]:
-		banner(bx2 * C + 1.0, base + wh - 0.5, z1 + 1.05, 0.0, 0.8)
-	for bz2 in [G0 + 6, G0 + 14, G0 + 22]:
-		banner(x0 - 1.05, base + wh - 0.5, bz2 * C + 1.0, PI / 2.0, 0.8)
-		banner(x1 + 1.05, base + wh - 0.5, bz2 * C + 1.0, PI / 2.0, 0.8)
-
-
 ## The south gate: a stone gatehouse filling the gap between the two small towers, with a round
 ## arch over the road, a raised portcullis tucked up inside the arch, crenels on top, banners
 ## and torches on its face. Everything sits on wall tiles, so the road through stays clear.
@@ -952,22 +907,6 @@ func _gatehouse(gx: float, gz: float, base: float, wh: float, gl: float, gr: flo
 	banner(gx + half_open + rw / 2.0, gy + 4.6, gz + dep / 2.0 + 0.03, 0.0, 0.9)
 	torch(gx - R - 0.75, gy + 2.3, gz + dep / 2.0 + 0.2, true)
 	torch(gx + R + 0.75, gy + 2.3, gz + dep / 2.0 + 0.2, true)
-
-
-func _tower(cx: int, cy: int, base: float, h: float, r: float) -> void:
-	var p := tw(cx, cy)
-	part(root, cyl(r, r * 1.08, h, 28), stone, Vector3(p.x, base + h / 2.0, p.z))
-	part(root, cyl(r + 0.35, r + 0.35, 0.6, 24), stone_d, Vector3(p.x, base + h + 0.3, p.z))
-	part(root, cyl(0.0, r + 0.5, 4.0, 28), roof_b, Vector3(p.x, base + h + 2.6, p.z))
-	for i in 4:
-		var a := i * PI / 2.0 + PI / 4.0
-		part(root, box(0.5, 0.9, 0.3), mat("#1a140e"), Vector3(p.x + cos(a) * r * 1.01, base + h * 0.62, p.z + sin(a) * r * 1.01), Vector3(0, -a + PI / 2.0, 0))
-	part(root, cyl(0.06, 0.06, 3.0, 5), wood, Vector3(p.x, base + h + 5.8, p.z))
-	flags.append(banner(p.x + 0.6, base + h + 6.3, p.z, 0.0, 0.6))
-	# Collide on the round footprint, not the 3x3 tile square (no invisible corners outside the
-	# tower). The gatehouse adds its own shapes beside the small gate towers.
-	_soften_rect(cx - 1, cy - 1, cx + 1, cy + 1)
-	wd.add_shape(0, p.x, p.z, r * 1.08, 0.0)
 
 
 func _bmin(b: Dictionary) -> float:
@@ -1414,10 +1353,31 @@ func _kit_mesh(nm: String):
 		return null
 	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 		return null
-	return assets.static_mesh(path).get("mesh", null)
+	var m = assets.static_mesh(path).get("mesh", null)
+	if m != null and (nm.begins_with("Window_") or nm.begins_with("Door_")):
+		return _no_glass(m)
+	return m
 
 
-func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3 = Vector3.ONE) -> void:
+var _unglazed := {}
+
+
+## A kit window or door without its pane. The pane is nine tenths clear, and one see-through surface
+## keeps the whole piece from being joined with its neighbours (static_merge.gd).
+func _no_glass(m: Mesh) -> Mesh:
+	if not _unglazed.has(m):
+		var out := ArrayMesh.new()
+		for i in m.get_surface_count():
+			var sm := m.surface_get_material(i)
+			if sm is BaseMaterial3D and (sm as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				continue
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(i))
+			out.surface_set_material(out.get_surface_count() - 1, sm)
+		_unglazed[m] = out if out.get_surface_count() > 0 else m
+	return _unglazed[m]
+
+
+func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3 = Vector3.ONE, shadow: bool = true) -> void:
 	var m = _kit_mesh(nm)
 	if m == null:
 		return
@@ -1426,6 +1386,8 @@ func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3
 	mi.position = pos
 	mi.rotation.y = ry
 	mi.scale = scl
+	if not shadow:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.add_child(mi)
 
 
@@ -1512,7 +1474,10 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 		var corner := "Corner_Exterior_Brick" if (brick and (lower or kind == "chapel")) else "Corner_Exterior_Wood"
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				_kit_put(g, corner, Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0)
+				if corner == "Corner_Exterior_Brick":
+					fort.quoin(g.transform * Vector3(sx * lw / 2.0, y, sz * ld / 2.0), face, wall_h, false, Vector2(-sx, -sz))
+				else:
+					_kit_put(g, corner, Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0)
 	var top := rows * wall_h
 	# Roof: across is the short side, the ridge the long one.
 	var across := minf(lw, ld)
@@ -1529,7 +1494,10 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	var sa := across / float(best[0])
 	var sl := along / float(best[1])
 	var rry := 0.0 if ld >= lw else PI / 2.0
-	_kit_put(g, "Roof_RoundTiles_%dx%d" % [best[0], best[1]], Vector3(0, top, 0), rry, Vector3(sa, sa, sl))
+	_kit_put(g, "Roof_RoundTiles_%dx%d" % [best[0], best[1]], Vector3(0, top, 0), rry, Vector3(sa, sa, sl), false)
+	var small: bool = best[0] == 6
+	fort.roof_shade(g.transform * Transform3D(Basis(Vector3.UP, rry), Vector3(0, top, 0)),
+		Vector2((4.12 if small else 4.98) * sa, (float(best[1]) / 2.0 + 0.85) * sl), (4.7 if small else 5.8) * sa)
 	var gable := "Roof_Front_Brick%d" % best[0]
 	var ge := Basis(Vector3.UP, rry) * Vector3(0, 0, along / 2.0)
 	_kit_put(g, gable, Vector3(0, top, 0) + ge, rry, Vector3(sa, sa, 1.0))
@@ -1551,7 +1519,7 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 				_kit_put(g, nm2, tp + Vector3(0, y2, 0) + Basis(Vector3.UP, ry2) * Vector3(0, 0, 1.0), ry2)
 			for sx in [-1.0, 1.0]:
 				for sz in [-1.0, 1.0]:
-					_kit_put(g, "Corner_Exterior_Brick", tp + Vector3(sx, y2, sz), 0.0)
+					fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false, Vector2(-sx, -sz))
 		_kit_put(g, "Roof_RoundTiles_4x4", tp + Vector3(0, 4 * wall_h, 0), 0.0, Vector3(0.55, 0.7, 0.55))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, 1.1), 0.0, Vector3(0.55, 0.7, 1.0))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, -1.1), PI, Vector3(0.55, 0.7, 1.0))
@@ -1837,60 +1805,10 @@ func _farm_prop(nm: String, pos: Vector3, ry: float, h: float = 0.0, scl: Vector
 
 
 func _courtyard() -> void:
-	var F0: int = wd.F0
-	var F1: int = wd.F1
-	var G0: int = wd.G0
-	var G1: int = wd.G1
-	var sz := (F1 - F0 - 1) * C
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(sz, sz)
-	var cob: Material = art.paint("#655a48", 4, 1.0, 0.95)
-	var c := Vector3((F0 + F1 + 1) / 2.0 * C, wd.ground_y(wd.FX * C, wd.FY * C) + 0.03, (G0 + G1 + 1) / 2.0 * C)
-	part(root, pm, cob, c, Vector3.ZERO, Vector3.ONE, false)
-
 	var cy: Dictionary = wd.d["courtyard"]
-	var wl: Array = cy["well"]
-	var p := tw(wl[0], wl[1])
-	var ring := CylinderMesh.new()
-	ring.top_radius = 1.1
-	ring.bottom_radius = 1.2
-	ring.height = 1.0
-	var well_ring := part(root, ring, stone, Vector3(p.x, p.y + 0.5, p.z))
-	_solid(well_ring, 0)
-	part(root, cyl(0.9, 0.9, 0.02, 20), mat("#1c2a2e", "", 0.1), Vector3(p.x, p.y + 1.01, p.z))
-	part(root, box(0.15, 2.0, 0.15), wood, Vector3(p.x - 1.0, p.y + 1.0, p.z))
-	part(root, box(0.15, 2.0, 0.15), wood, Vector3(p.x + 1.0, p.y + 1.0, p.z))
-	part(root, cyl(0.0, 1.5, 0.9, 4), roof_r, Vector3(p.x, p.y + 2.3, p.z), Vector3(0, PI / 4.0, 0))
-
-	# Market stalls: a striped cloth awning on posts, a plank counter, and real goods on and round it.
-	var goods_sets := [
-		[["props/stylized-armory/Pumpkin_001.fbx", 0.35], ["props/farm/mdvl_props_basket_01.glb", 0.4], ["props/stylized-armory/Vase.003.fbx", 0.38], ["props/stylized-armory/Bottle.002.fbx", 0.3]],
-		[["props/stylized-armory/Box.001.fbx", 0.4], ["props/stylized-armory/Book.002.fbx", 0.12], ["props/stylized-armory/Bucket.001.fbx", 0.35], ["props/polytope/PT_Chest_01.fbx", 0.4]],
-	]
-	var si := 0
-	for s in cy["stalls"]:
-		var q := tw(s["x"], s["y"])
-		for o in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-			part(root, box(0.14, 2.3, 0.14), darkw, Vector3(q.x + o.x * 1.25, q.y + 1.15, q.z + o.y * 0.85))
-		var cloth := mat(str(s["color"]), "", 0.95)
-		var cloth2 := mat("#e8dcc0", "", 0.95)
-		for k in 5:
-			part(root, box(0.56, 0.06, 2.1), cloth if k % 2 == 0 else cloth2, Vector3(q.x - 1.12 + k * 0.56, q.y + 2.32 - (0.0), q.z), Vector3(0.18, 0, 0))
-		part(root, box(2.6, 0.1, 1.1), planks, Vector3(q.x, q.y + 0.85, q.z + 0.3))
-		part(root, box(2.5, 0.75, 0.08), planks, Vector3(q.x, q.y + 0.42, q.z + 0.82))
-		var gset: Array = goods_sets[si % goods_sets.size()]
-		for i in gset.size():
-			var gi: Array = gset[i]
-			if _sprop(str(gi[0]), Vector3(q.x - 0.9 + i * 0.6, q.y + 0.9, q.z + 0.3), i * 0.7, float(gi[1])) == null:
-				part(root, box(0.3, 0.3, 0.3), cloth, Vector3(q.x - 0.9 + i * 0.6, q.y + 1.05, q.z + 0.3))
-		# Nick's own barrel (art-src/barrel.blend) by each stall, the kit barrel if it is missing.
-		if _sprop("props/nick/barrel.glb", Vector3(q.x + 1.7, q.y, q.z - 0.3), 0.3, 1.0) == null:
-			_sprop("props/farm/mdvl_props_barrel_01.glb", Vector3(q.x + 1.7, q.y, q.z - 0.3), 0.3, 1.0)
-		_sprop("props/farm/mdvl_props_sack_01.glb", Vector3(q.x - 1.7, q.y, q.z - 0.2), 0.8, 0.7)
-		_sprop("props/farm/mdvl_props_crate_01.glb", Vector3(q.x - 1.8, q.y, q.z + 0.8), 0.2, 0.6)
-		si += 1
 	for dpos in cy["dummies"]:
 		var q2 := tw(dpos[0], dpos[1])
+		wd.add_shape(0, q2.x, q2.z, 0.35, 0.0)
 		if _sprop("props/stylized-armory/CombatDummy.001.fbx", Vector3(q2.x, q2.y, q2.z), PI / 2.0, 1.9) == null:
 			part(root, box(0.2, 1.8, 0.2), wood, Vector3(q2.x, q2.y + 0.9, q2.z))
 	var cr := RandomNumberGenerator.new()
