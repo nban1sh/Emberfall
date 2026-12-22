@@ -4,6 +4,7 @@
 shader_type spatial;
 
 // The shared character lighting (scripts/char_style.gd sets its values from data/art.json).
+#define DULL_CLOTH
 #include "res://assets/shaders/char_look.gdshaderinc"
 
 uniform sampler2D base_tex : source_color, filter_linear_mipmap;

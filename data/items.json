@@ -6641,7 +6641,10 @@
         "parts": {
           "helmet": "05_C_helmet"
         },
-        "hood": true
+        "hood": true,
+        "fine": {
+          "helmet": "characters/gaolbreaker/gaolbreaker_%s_helmet.glb"
+        }
       }
     },
     "gaolbreaker_cloak": {
@@ -6699,9 +6702,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#3a3a46",
-          "leather1": "#5a5048",
-          "leather2": "#3a3a46"
+          "metal1": "#7264a2",
+          "metal2": "#34313c",
+          "metal3": "#77748a",
+          "cloth1": "#5b4d87",
+          "cloth2": "#34284c",
+          "cloth3": "#1e1f20",
+          "leather1": "#383049",
+          "leather2": "#27252d",
+          "leather3": "#18171c"
+        },
+        "fine": {
+          "body": "characters/gaolbreaker/gaolbreaker_%s_body.glb"
         }
       }
     },
@@ -6730,6 +6742,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/gaolbreaker/gaolbreaker_%s_bracers.glb"
         }
       }
     },
@@ -6758,6 +6773,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/gaolbreaker/gaolbreaker_%s_gloves.glb"
         }
       }
     },
@@ -6786,6 +6804,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/gaolbreaker/gaolbreaker_%s_legs.glb"
         }
       }
     },
@@ -6814,6 +6835,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/gaolbreaker/gaolbreaker_%s_boots.glb"
         }
       }
     },
@@ -6902,7 +6926,8 @@
       "look": {
         "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#bow_2_1",
         "weapon_length": 1.3,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_texture": "weapons/medieval/tex_blue.png",
+        "weapon_tint": "#7d7396"
       },
       "dmg": [
         28,
@@ -6934,7 +6959,8 @@
       "look": {
         "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_4",
         "weapon_length": 0.42,
-        "weapon_texture": "weapons/medieval/tex_blue.png"
+        "weapon_texture": "weapons/medieval/tex_blue.png",
+        "weapon_tint": "#8a80a8"
       },
       "dmg": [
         18,
