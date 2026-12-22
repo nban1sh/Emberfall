@@ -8,12 +8,15 @@ var main
 var hud
 var fails := 0
 var shots := ""
+var only_temper := false   # "-- only=temper" opens just the ember-smith's window
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("shots="):
 			shots = a.trim_prefix("shots=")
+		if a == "only=temper":
+			only_temper = true
 	root.size = Vector2i(SCREEN)
 	root.disable_3d = true
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -60,6 +63,10 @@ func _run() -> void:
 	await _frames(5)
 	hud.close_panels()
 	await _shot("hud")
+	if only_temper:
+		await _temper()
+		_finish()
+		return
 	for id in ["healing_draught", "chain_coif", "warden_blade", "cairnlight_cloak", "barrowbone_staff", "wolf_fang"]:
 		main.items.add(id, 1)
 	main.inv_ui.refresh()
@@ -137,7 +144,52 @@ func _run() -> void:
 	_ok(main.inv_ui.tip_panel.visible, "a relic's tooltip shows")
 	await _shot("relic")
 	hud.close_panels()
+	await _temper()
 	hud.show_death(true)
 	await _window("death", hud.death_box)
+	_finish()
+
+
+func _finish() -> void:
 	print("[ui] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## The ember-smith's window: ready to heat, two changes to pick from, the risky heat, and the result.
+func _temper() -> void:
+	var tp = main.tempering
+	var smith = null
+	for e in main.ents:
+		if e.kind == "npc" and str(e.npc_id) == "ansgar":
+			smith = e
+	for e in tp.data["embers"]:
+		main.quests[str(e["quest"])] = {"s": "d", "p": []}
+		for i in main.items.bags.size():   # full of found gear by now
+			if main.items.bags[i] != null and int(main.items.bags[i]["n"]) == 1:
+				main.items.bags[i] = null
+				break
+		main.items.add(str(e["item"]), 20)
+	main.quests[str(tp.data["risky"]["quest"])] = {"s": "d", "p": []}
+	main.items.money = 1000000
+	main.P.combat_t = -1000.0
+	main.P.x = smith.x + 1.0
+	main.P.z = smith.z
+	main.temper_ui.open(smith)
+	await _window("temper", hud.panels["temper"])
+	var blade: String = str(main.items.equip["mainhand"])
+	for n in [1, 2, 4, 1]:
+		blade = tp.heat(blade, n)
+		_ok(blade != "", "the piece is heated")
+		main.temper_ui.chosen = blade
+		main.temper_ui.refresh()
+		if n != 2:
+			await _window("temper offer %d" % tp.list_of(blade).size(), hud.panels["temper"])
+		tp.pick(blade, str(tp.offer_of(blade)["of"][0]))
+		main.temper_ui.refresh()
+		if n == 4:
+			await _window("temper risky", hud.panels["temper"])
+	await _window("temper done", hud.panels["temper"])
+	main.inv_ui._show_tip(blade, "worn")
+	await _shot("tempered")
+	hud.close_panels()
+
