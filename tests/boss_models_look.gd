@@ -103,9 +103,12 @@ func _next_boss() -> bool:
 			print("[boss] FAIL %s has no clip for %s %s" % [cur, s[0], s[1]])
 	if FileAccess.file_exists("res://data/bosses.json"):
 		_named_moves(bl)
-	var ls := float(types[cur].get("label_y", 2.4)) * float(types[cur].get("scale", 1.0))
-	var h := maxf(2.2, ls)
-	var d := h * (2.0 if close else 2.9)
+	var h := float(types[cur].get("label_y", 2.4)) * (mdl["root"] as Node3D).scale.y
+	var sk: Skeleton3D = mdl["root"].find_children("*", "Skeleton3D", true, false)[0]
+	for b in sk.get_bone_count():     # stand further back from a wide one
+		var q := sk.global_transform * sk.get_bone_global_rest(b).origin
+		h = maxf(h, Vector2(q.x, q.z).length() * 0.75)
+	var d := h * (2.0 if close else 2.5)
 	cam.position = Vector3(d * 0.42, h * 0.62, d)
 	cam.look_at(Vector3(0, h * (0.55 if close else 0.45), 0))
 	human.position = Vector3(-h * 0.75, 0, -0.4)
