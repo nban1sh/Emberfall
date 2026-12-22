@@ -267,6 +267,7 @@ func _clear_foes() -> void:
 
 
 func _effects() -> void:
+	var row = load("res://scripts/status_row.gd").new(main)
 	var P = main.P
 	var li: Dictionary = main.wd.cr["level_info"][0]
 	var at: Vector3 = main.wd.ct(float(li["start"][0]), float(li["start"][1]))
@@ -329,6 +330,9 @@ func _effects() -> void:
 					hits += 1
 					break
 			_ok(hits > 0, id + " happens")
+			if pr.has("dot") or pr.has("slow") or pr.has("root") or pr.has("absorb_pct"):
+				var who = P if pr.has("absorb_pct") else a
+				_ok(row.effects(who).any(func(x): return x["name"] == e["name"] and x["tex"] != null), id + " shows its icon")
 			# its wait holds: straight after, nothing more
 			if float(pr.get("cd", 0.0)) > 0.0:
 				_ok(float(en.cds.get(id, 0.0)) == float(pr["cd"]), id + " waits its %s seconds" % str(pr["cd"]))
@@ -338,6 +342,7 @@ func _effects() -> void:
 					cb._tick_buffs(a, 0.1)
 				_ok(a.hp < h0, id + " burns over time")
 	_clear_foes()
+	row.free()
 
 
 ## One fight against a floor's plain creature. Returns [health lost in whole bars, seconds].
