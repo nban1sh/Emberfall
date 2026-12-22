@@ -253,7 +253,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 			_mushrooms(pos, ry, sc)
 		"glow":
 			var h := _holder(pos, 0.0)
-			_light(h, Vector3(0, 1.2, 0), str(d.get("color", "#4fd8c8")), 10.0, 1.1, false)
+			_light(h, Vector3(0, 1.2, 0), str(d.get("color", "#4fd8c8")), float(d.get("range", 10.0)), float(d.get("energy", 1.1)), false)
 		"tent":
 			_tent(pos, ry)
 		"campfire":
@@ -671,6 +671,8 @@ func _eggs(pos: Vector3, ry: float) -> void:
 		var s := SphereMesh.new()
 		s.radius = rng.randf_range(0.12, 0.22)
 		s.height = s.radius * 2.3
+		s.radial_segments = 16
+		s.rings = 8
 		_part(h, s, "egg", Vector3(rng.randf_range(-0.4, 0.4), s.radius, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-0.4, 0.4), 0, 0))
 	_web(pos + Vector3(0, -1.4, 0), ry)
 

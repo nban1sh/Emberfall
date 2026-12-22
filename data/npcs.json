@@ -856,6 +856,49 @@
      "reply": "Like standing too near an oven while somebody tells you how good you've been."
     }
    ]
+  },
+  {
+   "id": "ansgar",
+   "name": "Old Ansgar",
+   "title": "Ember-smith",
+   "x": 129.06,
+   "y": 106.55,
+   "face": 315,
+   "look": {
+    "skin": "#c08a62",
+    "hair": "#d9d2c4",
+    "cloth": "#4a2f26",
+    "trim": "#8a5a2a",
+    "role": "villager",
+    "parts": {
+     "hands": "01_A_gauntlets",
+     "hair": "hair_20",
+     "beard": "beard_20",
+     "head": "head_10"
+    },
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "My grandfather swept this forge every morning, and it never once dirtied the broom.",
+    "Hilde makes good steel. I make it regret things.",
+    "Embers, not coal. Coal doesn't look back at you."
+   ],
+   "services": [
+    {
+     "kind": "temper",
+     "label": "Heat a piece of my gear."
+    },
+    {
+     "kind": "ask",
+     "label": "What is this place?",
+     "reply": "The Ember Forge. It's older than the walls. The first lords had embers brought up out of the hill to feed it, and then one winter nobody came back up, and it went out. Everything else in this fort was built around it."
+    },
+    {
+     "kind": "ask",
+     "label": "What does tempering do?",
+     "reply": "I put an ember in the fire and your gear on top of it. It comes out changed. You'll have two ways it could go, and you pick. Three heats to a piece, and after that the metal is tired. It isn't like the enchantments you find in the crypt. Those belong to you, and you can move them about. What I do belongs to the piece, and it stays there."
+    }
+   ]
   }
  ],
  "patrols": [
@@ -1013,6 +1056,6 @@
  ],
  "_look_note": "Every villager and guard wears Polytope's modular body (data/art.json characters.modular). look.parts picks pieces by name after the prefix (01_A_* and 05_C_* armour, cloth_00_*, hair/beard/head variants); look._set picks the moves.",
  "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
- "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service).",
+ "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service). temper opens the tempering window (temper_ui.gd) once the forge is lit.",
  "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour."
 }

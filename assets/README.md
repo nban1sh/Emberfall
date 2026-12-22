@@ -16,6 +16,7 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | textures/crypt_wall | Poly Haven stone_brick_wall_001 (colour + roughness) | Barrow crypt walls |
 | textures/crypt_floor | Poly Haven stone_tiles_02 (colour) | Barrow crypt floors |
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |
+| weapons/sets/ | 28 crypt set weapons and shields made for Emberfall by `authoring/build_weapons.py` | held at the origin at real size, colours in the mesh; an item names one in look.weapon_model or look.shield_model |
 | dungeon/props/ | Quaternius Fantasy Props MegaKit, 12 pieces (.obj) + 5 textures | crypt decoration: wall torches, wall lanterns, vases, pots, rubble, weapon racks, shelves, a table with a scroll and potion |
 | audio/combat | swing, hit and death sounds | fighting |
 | audio/sfx | footsteps, coin, magic, teleport, level-up, hurt, game over, whoosh | world and spell sounds |

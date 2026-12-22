@@ -181,7 +181,7 @@ func spawn_all() -> void:
 	var spawns: Dictionary = ed.get("spawns", {})
 	for t in spawns:
 		for pt in spawns[t]:
-			spawn_mob(str(t), pt)
+			main.elites.roll(spawn_mob(str(t), pt))
 	# the Barrow of the Stones: local crypt tiles to world tiles
 	if wd.has_crypt():
 		var cs: Dictionary = wd.cr.get("spawns", {})
@@ -193,7 +193,7 @@ func spawn_all() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				spawn_mob(str(t), q)
+				main.elites.roll(spawn_mob(str(t), q))
 
 
 func spawn_mob(type: String, pt: Array):
@@ -232,13 +232,15 @@ func spawn_mob(type: String, pt: Array):
 	e.ex = {"base_dmg": e.dmg}
 	if bool(d.get("boss", false)):
 		e.r = 0.9
-	var look := d.duplicate()
-	look["variant"] = rng.randi() % 7
-	e.m = models.make_beast(look)
+	if d.get("object", false):
+		e.m = main.fights.make_object(d)
+	else:
+		var look := d.duplicate()
+		look["variant"] = rng.randi() % 7
+		e.m = models.make_beast(look)
 	var root: Node3D = e.m["root"]
-	var col := Color("#f2d84a") if e.neutral else Color("#ff6a5a")
-	var tag_txt := " Boss" if bool(d.get("boss", false)) else (" Rare" if e.rare else "")
-	e.label = main._tag(e.name + "\nLevel " + str(lv) + tag_txt, float(d.get("label_y", 1.55)), col, 36)
+	var tag_txt: String = "" if d.get("object", false) else (" " + main.elites.rank_text(e)).rstrip(" ")
+	e.label = main._tag(e.name + "\nLevel " + str(lv) + tag_txt, float(d.get("label_y", 1.55)), main.elites.name_color(e), 36)
 	root.add_child(e.label)
 	e.label.set_meta("full", e.label.text)
 	main._add_ent(e)
@@ -265,6 +267,8 @@ func _respawn(m) -> void:
 	if m.ex.get("add", false):
 		return
 	var nm = spawn_mob(str(m.spawn[0]), m.spawn[1])
+	nm.ex["again"] = true
+	main.elites.roll(nm)
 	# A monster that appears where the player can see it grows in out of a puff of dust.
 	if nm != null and _near_player(nm):
 		var nr: Node3D = nm.m["root"]
@@ -653,6 +657,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		amt *= tal.out_mult(t)
 	elif t == P:
 		amt *= tal.in_mult(not _ticking, src)
+	if src.kind == "mob":
+		amt *= main.elites.rally(src)
 	if tal.mod("venom_numb") > 0.0:
 		amt *= 1.0 - tal.mod("venom_numb") * venom_on(src)
 	var absorbed := 0.0
@@ -724,6 +730,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if t.hp <= 0:
 		kill(t)
 	main.enchants.on_deal(src, t, a, crit, _ticking)
+	if not _ticking:
+		main.elites.on_deal(src, t, a)
 	last_crit = crit   # last, because an enchantment may have dealt a blow of its own above
 	return a
 
@@ -733,6 +741,8 @@ func heal(t, amt: float, src = null) -> void:
 		return
 	if src == main.P:
 		amt *= 1.0 + main.talents.mod("healing")
+	if t == main.P:
+		amt *= 1.0 + main.talents.mod("healed")
 	var a := roundi(amt)
 	if src != null and src == main.P:
 		main.talents.casters.overheal(t, t.hp + a - t.max_hp)
@@ -788,6 +798,7 @@ func kill(t) -> void:
 		P.auto = null
 	if t.label != null:
 		t.label.visible = false
+	main.elites.on_kill(t)
 	t.respawn_at = now + (rf("rare_respawn", 120) if t.rare else rng.randf_range(rf("respawn_min", 30), rf("respawn_max", 45)))
 	var td: Dictionary = ed["types"].get(t.mob_type, {})
 	if t.ex.get("add", false):
@@ -800,8 +811,8 @@ func kill(t) -> void:
 	var diff: int = t.lv - P.lv
 	var xp := 0
 	if diff > -int(rules.get("grey_level_gap", 4)):
-		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else 1.0) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
-	xp = roundi(xp * section_xp(t.x, t.z))
+		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else (float(main.elites.data["xp_mult"]) if not t.elite.is_empty() else 1.0)) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
+	xp = 0 if t.ex.get("no_xp", false) else roundi(xp * section_xp(t.x, t.z))
 	if xp > 0 and P.lv < max_level():
 		P.xp += xp
 		float_text(P, "+" + str(xp) + " XP", Color("#c9a7ff"))
@@ -941,6 +952,16 @@ func _level_pillar(e) -> void:
 	tw2.tween_callback(p.queue_free)
 
 
+## The floor whose boss room holds this point, or 0.
+func _boss_room(x: float, z: float) -> int:
+	var tx: float = x / wd.C - wd.CT0
+	var tz: float = z / wd.C - wd.CZ0
+	for a in wd.cr.get("arenas", []):
+		if tx >= float(a["x"]) - 1.0 and tx <= float(a["x"]) + float(a["w"]) + 1.0 and tz >= float(a["y"]) - 1.0 and tz <= float(a["y"]) + float(a["h"]) + 1.0:
+			return int(a["level"])
+	return 0
+
+
 func release() -> void:
 	var P = main.P
 	if not P.dead:
@@ -949,7 +970,12 @@ func release() -> void:
 	var rp: Array = cd.get("release_point", [70.5, 82.5])
 	var p: Vector3 = wd.tw(float(rp[0]), float(rp[1]))
 	var in_barrow: bool = wd.has_crypt() and wd.in_crypt(P.x, P.z)
-	if in_barrow:
+	var fell_to_boss: bool = in_barrow and _boss_room(P.x, P.z) > 0
+	if fell_to_boss:
+		# killed in a boss's room: wake at the foot of that floor's stair, ready for another try
+		var st: Array = wd.cr["level_info"][_boss_room(P.x, P.z) - 1]["start"]
+		p = wd.ct(float(st[0]), float(st[1]))
+	elif in_barrow:
 		var o: Array = wd.cr["entrance"]["outside_tile"]
 		p = wd.tw(float(o[0]), float(o[1]))
 	var fs: Vector2 = wd.free_spot(p.x, p.z)
@@ -1369,6 +1395,7 @@ func tick(dt: float) -> void:
 	_tick_buffs(P, dt)
 	main.talents.tick(dt)
 	_tick_zones(dt)
+	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
@@ -1446,6 +1473,8 @@ func tick(dt: float) -> void:
 					else:
 						P.charging = null
 
+	if main.fights != null:
+		main.fights.tick(dt)
 	for m in mobs.duplicate():
 		if m.dead:
 			if now > m.respawn_at:
@@ -1919,6 +1948,8 @@ func _spread(m, dt: float) -> void:
 
 
 func _mob_ai(m, dt: float) -> void:
+	if main.fights != null and main.fights.owns(m):
+		return
 	var P = main.P
 	m.moving = false
 	if m.evading:
@@ -1930,9 +1961,9 @@ func _mob_ai(m, dt: float) -> void:
 			m.evading = false
 			m.hp = m.max_hp
 			m.tag = ""
-			if m.label != null:
-				m.label.modulate = Color.WHITE
 			m.neutral = bool(ed["types"][m.mob_type].get("neutral", false))
+			if m.label != null:
+				m.label.modulate = main.elites.name_color(m)
 			m.dmg = float(m.ex.get("base_dmg", m.dmg))
 			if m.ex.get("add", false):
 				# a summoned guard crumbles once its fight is over
@@ -1940,7 +1971,7 @@ func _mob_ai(m, dt: float) -> void:
 				m.respawn_at = now
 				if m.label != null:
 					m.label.visible = false
-			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false)}
+			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false), "tough": m.ex.get("tough", false)}
 		return
 	for e in m.threat.keys():
 		if e.dead:
@@ -1949,7 +1980,7 @@ func _mob_ai(m, dt: float) -> void:
 		if m.tag != "" and now - m.combat_t > 3.0:
 			m.tag = ""
 			if m.label != null:
-				m.label.modulate = Color.WHITE
+				m.label.modulate = main.elites.name_color(m)
 		if not m.neutral and not P.dead:
 			m.scan -= dt
 			if m.scan <= 0.0:
@@ -2001,11 +2032,12 @@ func _mob_ai(m, dt: float) -> void:
 		if P.auto == m:
 			P.auto = null
 		return
-	_boss_tick(m, tgt)
 	if stunned(m):
 		if m.ex.has("mv_cur"):
 			_move_end(m)
 		return
+	if not m.elite.is_empty():
+		main.elites.tick(m, tgt, dt)
 	var reach: float = 1.4 + m.r + 0.5
 	var d := dist(m, tgt)
 	if _mob_moves(m, tgt, d, reach, dt):
@@ -2171,51 +2203,9 @@ func _move_end(m) -> void:
 	m.ex.erase("mv_cur")
 
 
-# ---------------- bosses ----------------
+# ---------------- bosses: see boss_fights.gd ----------------
 func yell(m, text: String) -> void:
 	hud.chat("yell", m.name + " yells: " + text)
 	if m.bubble != null:
 		m.bubble.text = text
 		m.bubble.visible = true
-
-
-## Boss phases from data/enemies.json: an opening yell, adds at a health mark, and an enrage.
-func _boss_tick(m, tgt) -> void:
-	var d: Dictionary = ed["types"].get(m.mob_type, {})
-	if not bool(d.get("boss", false)):
-		return
-	if not m.ex.get("pulled", false):
-		m.ex["pulled"] = true
-		if d.has("aggro_yell"):
-			yell(m, str(d["aggro_yell"]))
-	var frac: float = m.hp / maxf(m.max_hp, 1.0)
-	var sm: Dictionary = d.get("summon", {})
-	if not sm.is_empty() and not m.ex.get("summoned", false) and frac <= float(sm.get("at", 0.5)):
-		m.ex["summoned"] = true
-		yell(m, str(sm.get("yell", "")))
-		for i in int(sm.get("count", 2)):
-			var a := float(i) / float(maxi(1, int(sm.get("count", 2)))) * TAU + 0.6
-			var ax: float = m.x + cos(a) * 2.5
-			var az: float = m.z + sin(a) * 2.5
-			if not wd.walkable(ax, az, 0.3):
-				ax = m.x
-				az = m.z
-			var at: Array = [ax / wd.C - 0.5, az / wd.C - 0.5]
-			if wd.has_crypt() and wd.in_crypt(m.x, m.z):
-				# helpers come at the level of the boss's own floor
-				at.append_array([maxi(1, m.lv - 2), maxi(1, m.lv - 1)])
-			var add = spawn_mob(str(sm.get("type", "skeleton")), at)
-			add.ex["add"] = true
-			add.x = ax
-			add.z = az
-			add.hx = m.hx
-			add.hz = m.hz
-			fx(add, Color("#8fe8ff"), 1.6)
-			add_threat(add, tgt, 1.0)
-	var en: Dictionary = d.get("enrage", {})
-	if not en.is_empty() and not m.ex.get("enraged", false) and frac <= float(en.get("at", 0.25)):
-		m.ex["enraged"] = true
-		m.dmg = float(m.ex.get("base_dmg", m.dmg)) * float(en.get("mult", 1.4))
-		yell(m, str(en.get("yell", "")))
-		float_text(m, "Enraged", Color("#ff4030"), true)
-		fx(m, Color("#ff4030"), 2.2)

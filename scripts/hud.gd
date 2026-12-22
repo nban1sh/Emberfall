@@ -4,6 +4,7 @@ extends CanvasLayer
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
+const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -53,12 +54,14 @@ var menu_ui: Button
 var menu_music: Button
 var menu_loot: Button
 var banner_label: Label
+var death_text: Label
 var banner_tween: Tween
 var panels := {}
 var big_map: Control
 var disc_grid: GridContainer
 var map_tex: ImageTexture
 var crypt_tex: ImageTexture
+const CRYPT_FLOOR := Color("#6e675c")
 var del_btn: Button
 var del_armed := false
 var pf_sub: Label
@@ -72,6 +75,7 @@ var tf_bar: Control
 var pf_box: PanelContainer
 var pf_status: StatusRow     # active effects under the player's frame, and under the target's
 var tf_status: StatusRow
+var tf_portrait: TargetPortrait   # the round picture beside the target's frame
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
@@ -247,7 +251,7 @@ func _make_map_texture() -> void:
 		var ci := Image.create(wd.CW, wd.CH, false, Image.FORMAT_RGB8)
 		for y in wd.CH:
 			for x in wd.CW:
-				ci.set_pixel(x, y, Color("#6e675c") if wd.crypt_floor(x, y) else Color("#141210"))
+				ci.set_pixel(x, y, CRYPT_FLOOR if wd.cmap[y * wd.CW + x] != wd.WL else Color("#141210"))
 		crypt_tex = ImageTexture.create_from_image(ci)
 
 
@@ -602,33 +606,41 @@ func _build_game() -> void:
 	banner_label.add_theme_constant_override("outline_size", 8)
 	banner_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(banner_label, 0, 0.13, 1, 0.13, 0, 0, 0, 120)
+	banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a boss can have a lot to say
+	_place(banner_label, 0.12, 0.17, 0.88, 0.17, 0, 0, 0, 120)
 	banner_label.modulate.a = 0.0
 	game_box.add_child(banner_label)
 
 	# target frame
 	tf_box = PanelContainer.new()
-	_place(tf_box, 0, 0, 0, 0, 270, 10, 500, 86)
+	_place(tf_box, 0, 0, 0, 0, 270, 24, 526, 100)
 	tf_box.visible = false
 	tf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(tf_box)
 	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 2)
-	tf_box.add_child(tv)
-	var th := HBoxContainer.new()
-	tv.add_child(th)
+	tv.add_theme_constant_override("separation", 0)
+	var tr := HBoxContainer.new()   # the text, and room for the edge of the portrait
+	tr.add_theme_constant_override("separation", 0)
+	tf_box.add_child(tr)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.add_child(tv)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(26, 0)
+	tr.add_child(gap)
 	tf_name = _label("", 16, INK, true)
-	tf_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tf_name.clip_text = true
-	th.add_child(tf_name)
+	tv.add_child(tf_name)
 	tf_lvl = _label("", 13, DIM)
-	th.add_child(tf_lvl)
+	tv.add_child(tf_lvl)
 	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
 	tv.add_child(tf_bar)
 	pf_status = StatusRow.new(main)
 	game_box.add_child(pf_status)
 	tf_status = StatusRow.new(main)
 	game_box.add_child(tf_status)
+	tf_portrait = TargetPortrait.new(main)
+	tf_portrait.position = Vector2(542, 62)
+	game_box.add_child(tf_portrait)
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
@@ -677,6 +689,7 @@ func _build_game() -> void:
 	dl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(dl2)
+	death_text = dl2
 	dv.add_child(_button("Release Spirit", func(): main.release_spirit()))
 
 	_build_help()
@@ -1017,20 +1030,21 @@ func update_combat(p, t, cb) -> void:
 		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
 	if t != null and cb.friendly(t):
 		tf_box.visible = true
-		tf_name.text = t.name
+		_fit_name(t.name)
 		tf_name.add_theme_color_override("font_color", Color("#7fff7f"))
 		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + " " + (cb.class_name_text() if t == p else t.title))
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	elif t != null and t.kind == "mob":
 		tf_box.visible = true
-		tf_name.text = t.name
-		tf_name.add_theme_color_override("font_color", Color("#f2d84a") if t.neutral else Color("#ff6a5a"))
-		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + (" Rare" if t.rare else ""))
+		_fit_name(t.name)
+		tf_name.add_theme_color_override("font_color", main.elites.name_color(t))
+		tf_lvl.text = "Dead" if t.dead else ("Level %d %s" % [t.lv, main.elites.rank_text(t)]).rstrip(" ")
 		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
 	else:
 		tf_box.visible = false
 	pf_status.show_for(p, pf_box)
 	tf_status.show_for(t if tf_box.visible else null, tf_box)
+	tf_portrait.show_for(t if tf_box.visible else null)
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
@@ -1066,6 +1080,17 @@ func update_combat(p, t, cb) -> void:
 			b.queue_redraw()
 
 
+## The target's name, smaller if it is too long to end before the portrait.
+func _fit_name(nm: String) -> void:
+	if tf_name.text == nm:
+		return
+	tf_name.text = nm
+	var fs := 16
+	while fs > 11 and tf_name.get_theme_font("font").get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 196.0:
+		fs -= 1
+	tf_name.add_theme_font_size_override("font_size", fs)
+
+
 func set_level(lv: int, cls_name: String) -> void:
 	pf_sub.text = "Level " + str(lv) + " Human " + cls_name
 
@@ -1083,6 +1108,8 @@ func error(msg: String) -> void:
 
 
 func show_death(on: bool) -> void:
+	if on:
+		death_text.text = "Your spirit can return to the start of this floor, for another try." if main.combat._boss_room(main.P.x, main.P.z) > 0 else "Your spirit can return to the chapel at Fort Aldmere."
 	death_box.visible = on
 	if death_tint != null:
 		death_tint.visible = on
@@ -1167,8 +1194,11 @@ func _build_help() -> void:
 		"[b]F[/b], or click someone, to talk to them.\n" + \
 		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. The keys [b]1[/b] to [b]0[/b], [b]-[/b] and [b]=[/b] use what is on your action bar (more abilities are learned at levels 4 and 7). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
+		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
 		"[b]Talents:[/b] [b]N[/b] opens them. You pick one of two talents every other level, then choose a specialization at level 10. The last boss of each crypt section gives you a power to pick.\n" + \
 		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]C[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
+		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]T[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
+		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
 		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. A Healing Draught drinks from your bags or the action bar.\n" + \
@@ -1310,6 +1340,16 @@ func _hide_item_tip() -> void:
 		main.items.ui.hide_tip()
 
 
+## Draws newly opened crypt tiles on the minimap (a hidden room that has been found).
+func map_tiles(tiles: Array) -> void:
+	if crypt_tex == null:
+		return
+	var img := crypt_tex.get_image()
+	for t in tiles:
+		img.set_pixel(t.x, t.y, CRYPT_FLOOR)
+	crypt_tex.update(img)
+
+
 func refresh_minimap() -> void:
 	mini.queue_redraw()
 	if panels["map"].visible:
@@ -1371,7 +1411,11 @@ func _draw_minimap() -> void:
 				mini.draw_string(ThemeDB.fallback_font, p + Vector2(-4, -4), e.mark.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, e.mark.modulate)
 		elif e.kind == "mob":
 			if not e.dead:
-				mini.draw_circle(p, 2.0, Color("#f2d84a") if e.neutral else Color("#e33333"))
+				var rk: String = main.elites.rank(e)
+				if rk == "boss" or rk == "elite":
+					_diamond(mini, p, 6.0 if rk == "boss" else 4.5, main.elites.name_color(e))
+				else:
+					mini.draw_circle(p, 2.0, Color("#f2d84a") if e.neutral else Color("#e33333"))
 		else:
 			mini.draw_circle(p, 1.8, Color("#d9b38a"))
 	for l in wd.landmarks:
