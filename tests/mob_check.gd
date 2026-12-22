@@ -2,6 +2,8 @@ extends SceneTree
 ## Outdoor mob check (green-area thread): mobs stand clear of obstacles, wander near home,
 ## chase the player round obstacles without getting stuck, and don't pile into one spot.
 ## Prints [mob] lines; exit code 1 if something fails.
+## Run it with --fixed-fps 30: it counts time in frames, so without that a busy or fast computer gives
+## the pack less time to spread out and it can report stacked mobs with nothing wrong.
 var main
 var f := 0
 var fails := 0

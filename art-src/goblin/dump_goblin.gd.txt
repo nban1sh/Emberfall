@@ -1,0 +1,33 @@
+extends SceneTree
+## Writes the pack goblin's mesh, weights, grip shape and joints for build_goblin.py:
+##   godot --headless --script dump_goblin.gd -- OUT.json   (rename from .txt first)
+func _flat3(a) -> Array:
+	var o := []
+	for p in a:
+		o.append_array([p.x, p.y, p.z])
+	return o
+func _process(_d) -> bool:
+	var s = load("res://assets/monsters/goblin-skirmisher/GoblinSkirmisher.scn").instantiate()
+	root.add_child(s)
+	var mi: MeshInstance3D = s.find_child("char1", true, false)
+	var sk: Skeleton3D = mi.get_parent()
+	var a := mi.mesh.surface_get_arrays(0)
+	var bs: Array = mi.mesh.surface_get_blend_shape_arrays(0)[0]
+	var uv := []
+	for p in a[Mesh.ARRAY_TEX_UV]:
+		uv.append_array([p.x, p.y])
+	var names := []
+	var rest := {}
+	for i in mi.skin.get_bind_count():
+		names.append(sk.get_bone_name(mi.skin.get_bind_bone(i)))
+	for i in sk.get_bone_count():
+		var o := sk.get_bone_global_rest(i).origin * 0.01
+		rest[sk.get_bone_name(i)] = [o.x, o.y, o.z]
+	var f := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
+	f.store_string(JSON.stringify({"v": _flat3(a[0]), "uv": uv, "bones": Array(a[10]), "weights": Array(a[11]), "idx": Array(a[12]),
+		"grip": _flat3(bs[0]), "names": names, "rest": rest}))
+	var m = mi.get_active_material(0)
+	print("mode ", mi.mesh.blend_shape_mode, " emission ", m.emission_enabled, " ", m.emission, " x", m.emission_energy_multiplier, " tex ", m.emission_texture, " op ", m.emission_operator, " cull ", m.cull_mode, " ", mi.mesh.get_class())
+	var dm = s.find_child("output_unwrapped", true, false).get_active_material(0)
+	print("dagger ", dm.albedo_texture, " metal ", dm.metallic, " em ", dm.emission_enabled)
+	return true
