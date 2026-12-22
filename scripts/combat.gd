@@ -164,7 +164,7 @@ func rage_max() -> float:
 	var m = cls.get("resource_max", 100)
 	if m is Array:
 		var lv: int = main.P.lv if main != null and main.P != null else 1
-		return float(m[0]) + float(lv - 1) * float(m[1])
+		return (float(m[0]) + float(lv - 1) * float(m[1])) * (1.0 + (main.talents.mod("max_mana") if main != null and main.talents != null else 0.0))
 	return float(m)
 
 
@@ -532,6 +532,7 @@ func _status_marks(m, dt: float) -> void:
 		ring.queue_free()
 	if sl and ring != null:
 		ring.rotate_y(dt * 1.5)
+	main.talents.casters.marks(m)
 
 
 var _spark_mat: StandardMaterial3D
@@ -632,6 +633,7 @@ func cfg_fx(key: String, def):
 
 
 # ---------------- damage ----------------
+var last_crit := false  # whether the last blow dealt was a critical hit
 var _ticking := false   # true while a bleed or burn does its damage: that can't be blocked
 
 
@@ -640,14 +642,15 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		return 0
 	var P = main.P
 	var tal = main.talents
-	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.mod("crit") if src == P else 0.05)
+	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) if src == P else 0.05)
+	last_crit = crit
 	if crit:
 		amt *= cf("crit_mult", 1.6)
 	amt *= 1.0 - t.armor / (t.armor + 60.0 + src.lv * 18.0)
 	if src == P:
 		amt *= tal.out_mult(t)
 	elif t == P:
-		amt *= tal.in_mult(not _ticking)
+		amt *= tal.in_mult(not _ticking, src)
 	var absorbed := 0.0
 	for b in t.buffs:
 		if b.has("dr"):
@@ -664,6 +667,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if a < 1 and absorbed <= 0.0:
 		a = 1
 	t.hp -= a
+	if t.hp <= 0.0 and friendly(t):
+		tal.casters.rescue(t)
 	if t == P:
 		tal.on_hurt()
 	elif src == P and a > 0:
@@ -713,6 +718,8 @@ func heal(t, amt: float, src = null) -> void:
 	if not alive(t):
 		return
 	var a := roundi(amt)
+	if src != null and src == main.P:
+		main.talents.casters.overheal(t, t.hp + a - t.max_hp)
 	t.hp = minf(t.max_hp, t.hp + a)
 	if _near_player(t):
 		float_text(t, "+" + str(a), Color("#6bff6b"))
@@ -734,6 +741,8 @@ func kill(t) -> void:
 			main.sfx("death")
 	t.dead = true
 	t.hp = 0.0
+	if t.kind == "mob":
+		t.ex["kindling"] = main.talents.casters.count(t, "kindling")   # it leaps on, see on_kill
 	t.buffs = []
 	t.moving = false
 	t.cast = null
@@ -958,7 +967,7 @@ func use_ability(id: String) -> void:
 		hud.error("You need a " + main.talents.needs_text(str(a["needs"])))
 		return
 	if a.get("resolve_cost", false) and main.talents.resolve < 1:
-		hud.error("You have no Resolve. Block a blow first")
+		hud.error(str(main.talents.store()["empty"]))
 		return
 	var uses_gcd := bool(a.get("gcd", true))
 	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
@@ -990,6 +999,9 @@ func use_ability(id: String) -> void:
 			return
 		if a.has("execute") and t.hp > t.max_hp * float(a["execute"]):
 			hud.error("Only below %d%% health" % roundi(float(a["execute"]) * 100.0))
+			return
+		if a.get("detonate", false) and main.talents.casters.count(t, "kindling") < 1:
+			hud.error("There is no Kindling on the target")
 			return
 		P.face = atan2(t.x - P.x, t.z - P.z)
 		P.auto = t
@@ -1025,7 +1037,9 @@ func _resolve(id: String, t) -> void:
 		spent = main.talents.resolve
 		main.talents.resolve = 0
 		a = a.duplicate()
-		a["damage"] = [float(a["damage"][0]) * spent, float(a["damage"][1]) * spent]
+		for key in ["damage", "heal"]:
+			if a.has(key):
+				a[key] = [float(a[key][0]) * spent, float(a[key][1]) * spent]
 		if main.talents.mod("full_stun") > 0.0 and spent >= 5:
 			a["stun"] = main.talents.mod("full_stun")
 	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
@@ -1059,6 +1073,7 @@ func _resolve(id: String, t) -> void:
 		for m in mobs.duplicate():
 			if alive(m) and Vector2(m.x - cx, m.z - cz).length() < r2:
 				_hit(a, m, thr)
+				_debuff(id, a, m, thr)
 		fx(t, fxc, r2)
 	elif hostile:
 		if a.has("fx"):
@@ -1068,10 +1083,10 @@ func _resolve(id: String, t) -> void:
 		_debuff(id, a, t, thr)
 		if a.has("cleave"):
 			_cleave(a, t, thr)
-		if a.has("resolve_gain"):
-			main.talents.gain_resolve(int(a["resolve_gain"]))
 		if spent > 0 and main.talents.mod("resolve_heal") > 0.0:
 			heal(P, P.max_hp * main.talents.mod("resolve_heal") * spent)
+	if a.has("resolve_gain"):
+		main.talents.gain_resolve(int(a["resolve_gain"]))
 	if a.has("heal_pct"):
 		heal(P, P.max_hp * float(a["heal_pct"]))
 		fx(P, Color("#8fff8f"), 1.6)
@@ -1094,10 +1109,11 @@ func _resolve(id: String, t) -> void:
 		buff(P, {"id": id, "dur": float(a["dur"]), "guard": true})
 		fx(P, Color("#7fb2e6"), 1.8)
 	if a.has("leech"):
-		buff(P, {"id": id, "dur": float(a["dur"]), "leech": float(a["leech"])})
+		buff(P, {"id": id, "dur": float(a["dur"]), "leech": float(a["leech"]), "haste": float(a.get("haste", 0.0))})
 		fx(P, Color("#e0654f"), 1.8)
 	if a.has("blink"):
 		_blink(float(a["blink"]))
+	main.talents.casters.after_cast(id, a, ft)
 	_ability_vfx(str(a.get("vfx", "")), a, t)
 	hud.flash_slot(id)
 
@@ -1136,6 +1152,10 @@ func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 			# Dust thrown out along the ground, and a thump in the camera.
 			_dust_burst(P, float(a.get("radius", 5.0)), 30)
 			main.shake(float(cfg_fx("ability_shake", 0.1)))
+		"quake":
+			# The same where the spell lands, with a heavier thump.
+			_dust_burst(t if t != null else P, float(a.get("target_radius", a.get("radius", 5.0))), 30)
+			main.shake(float(cfg_fx("ability_shake", 0.1)) * 1.5)
 		"bash":
 			if t != null and alive(t):
 				impact_fx(t, true, Color(0.75, 0.85, 1.0))
@@ -1191,14 +1211,14 @@ func _debuff(id: String, a: Dictionary, m, thr: float) -> void:
 		buff(m, {"id": "stun", "dur": float(a["stun"]), "stun": true})
 		float_text(m, "Stunned", Color("#ffd36b"))
 	if a.has("root"):
-		buff(m, {"id": "root", "dur": float(a["root"]), "root": true})
-		float_text(m, "Frozen", Color("#bfefff"))
+		buff(m, {"id": "root", "dur": float(a["root"]), "root": true, "frozen": a.get("ice", false)})
+		float_text(m, str(a.get("root_text", "Frozen")), Color("#bfefff"))
 	if a.has("slow"):
 		buff(m, {"id": "slow", "dur": float(a.get("dur", 6)), "slow": float(a["slow"])})
 	if a.has("dot"):
 		var dv: Array = a["dot"]
 		var dur := float(dv[2])
-		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr})
+		buff(m, {"id": id, "dur": dur, "dot": _power_amount([dv[0], dv[1]]) / (dur / float(dv[3])), "tick": float(dv[3]), "acc": 0.0, "src": P, "thr": thr, "status": str(a.get("status", "bleed"))})
 		add_threat(m, P, 2.0 * thr)
 
 
@@ -1212,7 +1232,9 @@ func _cleave(a: Dictionary, t, thr: float) -> void:
 
 
 func _hit(a: Dictionary, t, thr: float) -> void:
-	deal(main.P, t, _power_amount(a["damage"]), thr)
+	var cs = main.talents.casters
+	deal(main.P, t, _power_amount(a["damage"]) * cs.before_hit(a, t), thr)
+	cs.after_hit(a, t, last_crit)
 
 
 ## Moves the player instantly along the way they face (backwards when yards are negative).
@@ -1304,6 +1326,8 @@ func tick(dt: float) -> void:
 				P.rage = minf(rage_max(), P.rage + float(cls.get("energy_regen", 10)) * dt)
 			_:
 				var rate := float(cls.get("regen_combat", 0.012)) if fighting else float(cls.get("regen_rest", 0.06))
+				if fighting:
+					rate *= 1.0 + main.talents.mod("mana_regen")
 				P.rage = minf(rage_max(), P.rage + rage_max() * rate * dt)
 		_tick_cast(dt)
 		var t = P.auto
@@ -1314,6 +1338,7 @@ func tick(dt: float) -> void:
 				P.swing = P.swing_time
 				if main.talents.mod("frenzy") > 0.0 and P.hp < P.max_hp * 0.5 and main.talents.gear_ok():
 					P.swing /= 1.0 + main.talents.mod("frenzy")
+				P.swing /= main.talents.casters.haste()
 				P.atk_t = SWING_ANIM
 				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
@@ -1323,6 +1348,7 @@ func tick(dt: float) -> void:
 				deal(P, t, P.wdmg * rng.randf_range(spread.x, spread.y))
 				if res_kind() == "rage":
 					P.rage = minf(rage_max(), P.rage + float(cls.get("rage_per_swing", 8)) + main.talents.mod("rage_swing"))
+				main.talents.gain_resolve(int(main.talents.mod("swing_store")))
 				if main.talents.mod("ember_blood") > 0.0 and alive(t):
 					_ember_blood(t)
 		else:

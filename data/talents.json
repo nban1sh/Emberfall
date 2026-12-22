@@ -1,7 +1,348 @@
 {
- "about": "Talent trees by class (only classes listed here have one). trunk: rows every character of the class walks down, picking one of two talents as each row's level is reached. At spec_level the trunk splits and the player picks one of specs, whose own rows carry on the same way. boss_powers: killing that creature lets the player pick one of its two powers. What a talent does: mods are numbers read by scripts/talents.gd and combat.gd; abil changes abilities from classes.json: mul (0.08 is 8% more), add, set, and a note for the tooltip.",
+ "about": "Talent trees by class (only classes listed here have one). trunk: rows every character of the class walks down, picking one of two talents as each row's level is reached. At spec_level the trunk splits and the player picks one of specs, whose own rows carry on the same way. boss_powers: killing that creature lets the player pick one of its two powers. What a talent does: mods are numbers read by scripts/talents.gd and combat.gd; abil changes abilities from classes.json: mul (0.08 is 8% more), add, set, and a note for the tooltip (dot_damage changes a burn's damage but not its length). store: what a specialization builds up and spends (resolve_gain, resolve_cost), by its own name.",
  "respec": {"free_below": 10, "silver_per_level": 10},
  "trees": {
+  "arcanist": {
+   "spec_level": 10,
+   "trunk": [
+    {
+     "level": 1,
+     "options": [
+      {"id": "deep_reserves", "name": "Deep Reserves", "icon": ["drops", 210, "orb"], "desc": "15% more mana.", "mods": {"max_mana": 0.15}},
+      {"id": "practiced_hand", "name": "Practiced Hand", "icon": ["bolt", 22, "bolt"], "desc": "Your spells do 6% more damage.", "mods": {"spell_dmg": 0.06}}
+     ]
+    },
+    {
+     "level": 3,
+     "options": [
+      {"id": "long_step", "name": "Long Step", "icon": ["blink", 270, "blink"], "desc": "Blink is ready 4 seconds sooner and carries you 3 yards further.", "abil": {"blink": {"add": {"cooldown": -4, "blink": 3}, "note": "Carries you 3 yards further."}}},
+      {"id": "biting_cold", "name": "Biting Cold", "icon": ["nova", 190, "nova"], "desc": "Frost Nova reaches 2 yards further and holds enemies 1 second longer.", "abil": {"nova": {"add": {"radius": 2, "root": 1}, "note": "Reaches 2 yards further and holds 1 second longer."}}}
+     ]
+    },
+    {
+     "level": 5,
+     "options": [
+      {"id": "thick_ward", "name": "Thick Ward", "icon": ["ward", 260, "ward"], "desc": "Arcane Ward absorbs 25% more damage.", "abil": {"ward": {"mul": {"absorb": 0.25}}}},
+      {"id": "quick_spark", "name": "Quick Spark", "icon": ["sun", 15, "blast"], "desc": "Fire Blast (Splinter for a Rime) is ready 2 seconds sooner.", "abil": {"blast": {"add": {"cooldown": -2}}, "splinter": {"add": {"cooldown": -2}}}}
+     ]
+    },
+    {
+     "level": 7,
+     "options": [
+      {"id": "steady_mind", "name": "Steady Mind", "icon": ["eye", 270, "tome"], "desc": "You regain mana 40% faster while fighting.", "mods": {"mana_regen": 0.4}},
+      {"id": "wide_burn", "name": "Wide Fall", "icon": ["fan", 10, "flamestrike"], "desc": "Flamestrike (Hailstorm for a Rime) does 15% more damage and reaches 1 yard further.", "abil": {"flamestrike": {"mul": {"damage": 0.15}, "add": {"target_radius": 1}}, "hailstorm": {"mul": {"damage": 0.15}, "add": {"target_radius": 1}}}}
+     ]
+    },
+    {
+     "level": 9,
+     "options": [
+      {"id": "unbroken", "name": "Unshaken", "icon": ["ward", 35, "last_stand"], "desc": "You take 15% less damage while below 35% health.", "mods": {"low_dr": 0.15}},
+      {"id": "piercing_sight", "name": "Piercing Sight", "icon": ["eye", 270, "insight"], "desc": "5% more chance to land a critical hit.", "mods": {"crit": 0.05}}
+     ]
+    }
+   ],
+   "specs": {
+    "pyre": {
+     "name": "Pyre",
+     "icon": ["sun", 15],
+     "color": "#ff8a3a",
+     "blurb": "Fire. Burns that build up, jump from the dead to the living, and go off all at once.",
+     "passive": "Kindling: your fire spells leave Kindling on what they hit, up to 5. It burns harder for each one. When a burning enemy dies, half its Kindling leaps to the enemies fighting you within 6 yards.",
+     "mods": {"kindling": 1.0, "max_kindling": 5, "fire_reach": 6},
+     "add": ["flashover", "cinderfall"],
+     "replace": {"lance": "scorch"},
+     "abil": {"bolt": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}, "blast": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}, "flamestrike": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}},
+     "rows": [
+      {
+       "level": 14,
+       "options": [
+        {"id": "dry_tinder", "name": "Dry Tinder", "icon": ["plus", 20, "ember_blood"], "desc": "Kindling builds up to 7.", "mods": {"max_kindling": 2}},
+        {"id": "slow_burn", "name": "Slow Burn", "icon": ["drops", 15, "sear"], "desc": "Kindling burns 30% harder.", "mods": {"kindling": 0.3}}
+       ]
+      },
+      {
+       "level": 18,
+       "options": [
+        {"id": "backdraft", "name": "Backdraft", "icon": ["whirl", 15, "blast"], "desc": "Flashover is ready 3 seconds sooner.", "abil": {"flashover": {"add": {"cooldown": -3}}}},
+        {"id": "hungry_flame", "name": "Hungry Flame", "icon": ["bolt", 10, "scorch"], "desc": "A critical hit with a fire spell leaves 1 more Kindling.", "mods": {"crit_kindle": 1}}
+       ]
+      },
+      {
+       "level": 24,
+       "options": [
+        {"id": "feed_the_fire", "name": "Feed the Fire", "icon": ["heart", 20, "chalice"], "desc": "When a burning enemy dies you regain 8% of your mana.", "mods": {"burn_mana": 0.08}},
+        {"id": "wide_blaze", "name": "Wide Blaze", "icon": ["nova", 20, "dragonfire"], "desc": "Kindling leaps 4 yards further, from the dead and from Flashover.", "mods": {"fire_reach": 4}}
+       ]
+      },
+      {
+       "level": 30,
+       "options": [
+        {"id": "ember_ward", "name": "Ember Ward", "icon": ["ward", 20, "reflect"], "desc": "While Arcane Ward holds, anyone who strikes you catches 1 Kindling.", "mods": {"ward_kindle": 1}},
+        {"id": "falling_star", "name": "Falling Star", "icon": ["sun", 25, "comet"], "desc": "Cinderfall is ready 10 seconds sooner and leaves 2 more Kindling.", "abil": {"cinderfall": {"add": {"cooldown": -10, "kindle": 2}, "note": "Leaves 2 more Kindling."}}}
+       ]
+      }
+     ]
+    },
+    "rime": {
+     "name": "Rime",
+     "icon": ["frost", 200],
+     "color": "#8fd4ff",
+     "blurb": "Frost. Chill an enemy until it freezes solid, then break it.",
+     "passive": "Chill: each frost spell slows its target by 8%, and 5 Chill freeze it solid for 3 seconds. You do 20% more damage to frozen enemies. Bosses freeze but keep moving.",
+     "mods": {"max_chill": 5, "brittle": 0.2},
+     "add": ["shatter", "deep_winter"],
+     "replace": {"bolt": "rimebolt", "blast": "splinter", "flamestrike": "hailstorm"},
+     "abil": {"lance": {"set": {"chill": 1}, "note": "Leaves 1 Chill."}, "nova": {"set": {"ice": true}, "note": "Enemies it holds count as frozen."}},
+     "rows": [
+      {
+       "level": 14,
+       "options": [
+        {"id": "numbing_cold", "name": "Numbing Cold", "icon": ["ward", 200, "frosthand"], "desc": "Chilled and frozen enemies do 12% less damage to you.", "mods": {"numb": 0.12}},
+        {"id": "keen_ice", "name": "Keen Ice", "icon": ["eye", 200, "lance"], "desc": "20% more chance to land a critical hit on frozen enemies.", "mods": {"frozen_crit": 0.2}}
+       ]
+      },
+      {
+       "level": 18,
+       "options": [
+        {"id": "flying_shards", "name": "Flying Shards", "icon": ["nova", 200, "nova"], "desc": "Breaking a frozen enemy throws shards 3 yards further, for twice the damage.", "abil": {"shatter": {"set": {"shards": [8.0, 0.6]}, "note": "Shards fly 8 yards and do twice the damage."}}},
+        {"id": "clean_break", "name": "Clean Break", "icon": ["dagger", 200, "icecomet"], "desc": "Shatter does 25% more damage.", "abil": {"shatter": {"mul": {"damage": 0.25}}}}
+       ]
+      },
+      {
+       "level": 24,
+       "options": [
+        {"id": "cold_well", "name": "Cold Well", "icon": ["drops", 200, "orb"], "desc": "Breaking a frozen enemy with Shatter gives back 8% of your mana.", "mods": {"shatter_mana": 0.08}},
+        {"id": "quick_freeze", "name": "Quick Freeze", "icon": ["frost", 200, "rimebolt"], "desc": "Enemies freeze at 4 Chill.", "mods": {"max_chill": -1}}
+       ]
+      },
+      {
+       "level": 30,
+       "options": [
+        {"id": "frost_ward", "name": "Frost Ward", "icon": ["ward", 200, "ward"], "desc": "While Arcane Ward holds, anyone who strikes you gets 1 Chill.", "mods": {"ward_chill": 1}},
+        {"id": "endless_winter", "name": "Endless Winter", "icon": ["whirl", 200, "hailstorm"], "desc": "Deep Winter is ready 15 seconds sooner and freezes for 1 second longer.", "abil": {"deep_winter": {"add": {"cooldown": -15, "freeze": 1}, "note": "Freezes for 1 second longer."}}}
+       ]
+      }
+     ]
+    }
+   },
+   "abilities": {
+    "scorch": {"name": "Scorch", "base": "lance", "cost": 10, "cast": 1.2, "cast_move": true, "range": 30, "damage": [8, 0.85], "kindle": 1, "fx": "#ff9a3a", "icon": ["bolt", 15, "scorch"], "desc": "A quick lick of flame you can cast while moving. Leaves 1 Kindling."},
+    "flashover": {"name": "Flashover", "level": 10, "cost": 18, "cooldown": 10, "range": 30, "detonate": true, "damage": [7, 0.7], "fx": "#ff5a1a", "icon": ["sun", 10, "reflect"], "desc": "Set off all the Kindling on the target. Hits harder for each one, and enemies near it that are fighting you catch as many as it had."},
+    "cinderfall": {"name": "Cinderfall", "level": 20, "cost": 36, "cooldown": 30, "cast": 2.5, "range": 30, "target_radius": 8, "damage": [26, 2.6], "kindle": 2, "fx": "#ff6a1a", "vfx": "quake", "icon": ["fan", 20, "comet"], "desc": "Call down a burning rock on the target and everything within 8 yards of it. Leaves 2 Kindling."},
+    "rimebolt": {"name": "Rimebolt", "base": "bolt", "cost": 14, "cast": 1.8, "range": 30, "damage": [14, 1.4], "chill": 1, "fx": "#8fd4ff", "icon": ["bolt", 200, "rimebolt"], "desc": "Hurl a bolt of ice. Leaves 1 Chill."},
+    "splinter": {"name": "Splinter", "base": "blast", "cost": 16, "cooldown": 8, "range": 25, "damage": [11, 1.1], "chill": 2, "fx": "#9fe0ff", "icon": ["dash", 200, "frosthand"], "desc": "An instant spray of ice. Leaves 2 Chill."},
+    "hailstorm": {"name": "Hailstorm", "base": "flamestrike", "cost": 28, "cooldown": 12, "cast": 2.0, "range": 30, "target_radius": 6, "damage": [12, 1.0], "chill": 2, "fx": "#9fe0ff", "icon": ["fan", 200, "icefall"], "desc": "Ice falls on the target and everything within 6 yards of it. Leaves 2 Chill."},
+    "shatter": {"name": "Shatter", "level": 10, "cost": 14, "cooldown": 6, "range": 30, "damage": [12, 1.2], "shatter": 2.5, "shards": [5.0, 0.3], "fx": "#dff4ff", "icon": ["nova", 200, "icecomet"], "desc": "Break the ice. Does two and a half times the damage to a frozen enemy, ends the freeze and throws shards at every enemy within 5 yards of it."},
+    "deep_winter": {"name": "Deep Winter", "level": 20, "cost": 30, "cooldown": 60, "range": "self", "radius": 10, "damage": [10, 1.0], "freeze": 4, "fx": "#bfefff", "vfx": "quake", "icon": ["whirl", 200, "hailstorm"], "desc": "Freeze every enemy within 10 yards solid for 4 seconds."}
+   },
+   "boss_powers": [
+    {
+     "boss": "hollow_king",
+     "name": "Morcant the Hollow King",
+     "where": "The Barrow, floor 3",
+     "options": [
+      {"id": "thanes_guard", "name": "Thane's Guard", "icon": ["ward", 190, "hold_line"], "desc": "When you fall below half health, a dead king's guard takes the next blows for you: a shield worth 20% of your health. Once every 45 seconds.", "mods": {"thanes_guard": 0.2}},
+      {"id": "hollow_crown", "name": "Hollow Crown", "icon": ["sun", 270, "hollow_crown"], "desc": "Every enemy you kill gives you 8% more damage for 15 seconds, up to three times over.", "mods": {"hollow_crown": 0.08}}
+     ]
+    },
+    {
+     "boss": "gaoler",
+     "name": "Brannoc the Gaoler",
+     "where": "The Gaol of Oaths, floor 6",
+     "options": [
+      {"id": "shackle", "name": "Shackle", "icon": ["dash", 220, "shackle"], "desc": "Blink leaves chains behind that hold every enemy within 6 yards of where you stood for 3 seconds.", "abil": {"blink": {"set": {"radius": 6.0, "root": 3, "root_text": "Shackled", "fx": "#c9c9d6"}, "note": "Holds every enemy within 6 yards of where you stood for 3 seconds."}}},
+      {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45, "hamstring"], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
+     ]
+    },
+    {
+     "boss": "skrag",
+     "name": "Skrag the Ember-Eater",
+     "where": "The Broken Deep, floor 9",
+     "options": [
+      {"id": "eat_the_fire", "name": "Eat the Fire", "icon": ["nova", 20, "reflect"], "desc": "Arcane Ward bursts into flame and burns every enemy within 6 yards.", "abil": {"ward": {"set": {"radius": 6.0, "damage": [16, 1.6], "fx": "#ff7a2a", "threat": 1.5}, "note": "Burns every enemy within 6 yards."}}},
+      {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25, "ember_blood"], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
+     ]
+    },
+    {
+     "boss": "vhalgrath",
+     "name": "Vhalgrath the Emberfall",
+     "where": "The Ember Vault, floor 12",
+     "options": [
+      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Flamestrike (Hailstorm for a Rime) carries dragonfire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"flamestrike": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}, "hailstorm": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
+     ]
+    }
+   ]
+  },
+  "cleric": {
+   "spec_level": 10,
+   "trunk": [
+    {
+     "level": 1,
+     "options": [
+      {"id": "hale", "name": "Hale", "icon": ["heart", 50, "spirit"], "desc": "8% more health.", "mods": {"max_hp": 0.08}},
+      {"id": "fervor", "name": "Fervor", "icon": ["sun", 50, "smite"], "desc": "Your spells do 6% more damage.", "mods": {"spell_dmg": 0.06}}
+     ]
+    },
+    {
+     "level": 3,
+     "options": [
+      {"id": "lasting_burn", "name": "Lasting Burn", "icon": ["drops", 45, "sear"], "desc": "Searing Word burns 25% harder.", "abil": {"sear": {"mul": {"dot_damage": 0.25}}}},
+      {"id": "gentle_hand", "name": "Gentle Hand", "icon": ["plus", 120, "mend"], "desc": "Your healing spells heal for 12% more.", "mods": {"heal_spells": 0.12}}
+     ]
+    },
+    {
+     "level": 5,
+     "options": [
+      {"id": "stout_light", "name": "Stout Light", "icon": ["ward", 50, "bulwark"], "desc": "Bulwark of Light absorbs 20% more damage.", "abil": {"bulwark": {"mul": {"absorb": 0.2}}}},
+      {"id": "flaring_nova", "name": "Flaring Nova", "icon": ["nova", 55, "holynova"], "desc": "Holy Nova burns and heals for 20% more and is ready 2 seconds sooner.", "abil": {"holynova": {"mul": {"damage": 0.2, "heal": 0.2}, "add": {"cooldown": -2}}}}
+     ]
+    },
+    {
+     "level": 7,
+     "options": [
+      {"id": "ready_refuge", "name": "Ready Refuge", "icon": ["heart", 50, "sanctuary"], "desc": "Sanctuary is ready 20 seconds sooner.", "abil": {"sanctuary": {"add": {"cooldown": -20}}}},
+      {"id": "quiet_mind", "name": "Quiet Mind", "icon": ["leaf", 100, "chalice"], "desc": "You regain mana 40% faster while fighting.", "mods": {"mana_regen": 0.4}}
+     ]
+    },
+    {
+     "level": 9,
+     "options": [
+      {"id": "unbroken", "name": "Unbroken Faith", "icon": ["ward", 35, "last_stand"], "desc": "You take 15% less damage while below 35% health.", "mods": {"low_dr": 0.15}},
+      {"id": "guiding_light", "name": "Guiding Light", "icon": ["eye", 50, "candle"], "desc": "5% more chance to land a critical hit.", "mods": {"crit": 0.05}}
+     ]
+    }
+   ],
+   "specs": {
+    "vigil": {
+     "name": "Vigil",
+     "icon": ["plus", 50],
+     "color": "#ffe08a",
+     "blurb": "The healer. Keep yourself and your friends standing, and turn that care into light that burns.",
+     "passive": "Radiance: Smite, Mending Light, Renewal and Bulwark of Light each store 1 Radiance, up to 5. Your healing that goes past full health becomes a shield, up to 20% of the friend's health.",
+     "store": {"name": "Radiance", "empty": "You have no Radiance. Smite or heal first"},
+     "mods": {"max_resolve": 5, "overheal": 0.2},
+     "add": ["daybreak", "guardian_light"],
+     "abil": {"smite": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "mend": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "renew": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "bulwark": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}},
+     "rows": [
+      {
+       "level": 14,
+       "options": [
+        {"id": "long_vigil", "name": "Long Vigil", "icon": ["leaf", 100, "renew"], "desc": "Renewal lasts 6 seconds longer, and heals for half as much again in all.", "abil": {"renew": {"set": {"hot": [45, 2.25, 18, 3]}, "note": "Lasts 6 seconds longer."}}},
+        {"id": "warm_light", "name": "Warm Light", "icon": ["plus", 50, "mend"], "desc": "Mending Light heals for 20% more.", "abil": {"mend": {"mul": {"heal": 0.2}}}}
+       ]
+      },
+      {
+       "level": 18,
+       "options": [
+        {"id": "deep_lamp", "name": "Deep Lamp", "icon": ["plus", 45, "candle"], "desc": "Store up to 7 Radiance.", "mods": {"max_resolve": 2}},
+        {"id": "quick_prayer", "name": "Quick Prayer", "icon": ["whirl", 50, "spirit"], "desc": "Mending Light and Smite take half a second less to cast.", "abil": {"mend": {"add": {"cast": -0.5}}, "smite": {"add": {"cast": -0.5}}}}
+       ]
+      },
+      {
+       "level": 24,
+       "options": [
+        {"id": "shared_light", "name": "Shared Light", "icon": ["heart", 100, "chalice"], "desc": "Mending Light also heals the most hurt other friend within 20 yards for half as much.", "abil": {"mend": {"set": {"chain_heal": 0.5}, "note": "Also heals another hurt friend for half as much."}}},
+        {"id": "harsh_dawn", "name": "Harsh Dawn", "icon": ["sun", 40, "smite"], "desc": "Daybreak does 40% more damage.", "abil": {"daybreak": {"mul": {"damage": 0.4}}}}
+       ]
+      },
+      {
+       "level": 30,
+       "options": [
+        {"id": "sure_guardian", "name": "Sure Guardian", "icon": ["ward", 50, "wings"], "desc": "Guardian Light is ready 30 seconds sooner and lasts 4 seconds longer.", "abil": {"guardian_light": {"add": {"cooldown": -30, "dur": 4}, "note": "Lasts 4 seconds longer."}}},
+        {"id": "open_doors", "name": "Open Doors", "icon": ["heart", 50, "sanctuary"], "desc": "Sanctuary also gives every friend within 15 yards half of their health.", "abil": {"sanctuary": {"set": {"heal_all": 15.0}, "note": "Also heals every friend within 15 yards."}}}
+       ]
+      }
+     ]
+    },
+    "reckoning": {
+     "name": "Reckoning",
+     "icon": ["sword", 50],
+     "color": "#f0a94a",
+     "blurb": "The fighter. Walk up to it and hit it with a mace, with the Light behind every blow.",
+     "passive": "Zeal: your spell power adds to your mace, and you have 30% more armor. Each swing stores 1 Zeal, up to 5. Each takes 2% off the damage done to you.",
+     "store": {"name": "Zeal", "empty": "You have no Zeal. Land a few blows first"},
+     "mods": {"max_resolve": 5, "swing_store": 1, "store_dr": 0.02, "melee_power": 0.5, "armor": 0.3, "resolve_heal": 0.02},
+     "add": ["hammerfall", "wings_of_dawn"],
+     "replace": {"smite": "hallowed_strike"},
+     "rows": [
+      {
+       "level": 14,
+       "options": [
+        {"id": "blessed_mail", "name": "Blessed Mail", "icon": ["shield", 50, "bulwark"], "desc": "25% more armor.", "mods": {"armor": 0.25}},
+        {"id": "weight_of_faith", "name": "Weight of Faith", "icon": ["sword", 50, "mace"], "desc": "Your automatic attacks do 15% more damage.", "mods": {"auto_dmg": 0.15}}
+       ]
+      },
+      {
+       "level": 18,
+       "options": [
+        {"id": "burning_creed", "name": "Burning Creed", "icon": ["fan", 45, "holynova"], "desc": "Hallowed Strike also hits every other enemy within 4 yards of the target for 60% of its damage.", "abil": {"hallowed_strike": {"set": {"cleave": [4.0, 0.6]}, "note": "Hits other enemies within 4 yards of the target for 60%."}}},
+        {"id": "stern_sentence", "name": "Stern Sentence", "icon": ["fist", 45, "retribution"], "desc": "Hammerfall does 25% more damage.", "abil": {"hammerfall": {"mul": {"damage": 0.25}}}}
+       ]
+      },
+      {
+       "level": 24,
+       "options": [
+        {"id": "undying_zeal", "name": "Undying Zeal", "icon": ["plus", 45, "spirit"], "desc": "Store up to 7 Zeal.", "mods": {"max_resolve": 2}},
+        {"id": "harvest_of_light", "name": "Harvest of Light", "icon": ["heart", 50, "chalice"], "desc": "Killing an enemy heals you for 10% of your health.", "mods": {"kill_heal": 0.1}}
+       ]
+      },
+      {
+       "level": 30,
+       "options": [
+        {"id": "full_verdict", "name": "Full Verdict", "icon": ["fist", 50, "thunder"], "desc": "Hammerfall with 5 or more Zeal stuns the target for 2 seconds.", "mods": {"full_stun": 2}},
+        {"id": "long_dawn", "name": "Long Dawn", "icon": ["sun", 50, "wings"], "desc": "Wings of Dawn last 5 seconds longer.", "abil": {"wings_of_dawn": {"add": {"dur": 5}, "note": "Lasts 5 seconds longer."}}}
+       ]
+      }
+     ]
+    }
+   },
+   "abilities": {
+    "daybreak": {"name": "Daybreak", "level": 10, "cost": 10, "cooldown": 6, "range": "self", "radius": 10, "resolve_cost": true, "damage": [4, 0.4], "heal": [4, 0.35], "heal_all": 15.0, "fx": "#ffe9a0", "icon": ["sun", 50, "candle"], "desc": "Spend all your Radiance. Burns every enemy within 10 yards and heals you and every friend within 15. Stronger for each Radiance spent."},
+    "guardian_light": {"name": "Guardian Light", "level": 20, "cost": 20, "cooldown": 90, "range": 40, "target": "ally", "gcd": false, "rescue": 0.5, "dur": 12, "fx": "#fff0a0", "icon": ["ward", 50, "wings"], "desc": "Watch over your friendly target, or yourself, for 12 seconds. A blow that would kill them brings them back to half health instead."},
+    "hallowed_strike": {"name": "Hallowed Strike", "base": "smite", "cost": 9, "cooldown": 4, "range": "melee", "damage": [11, 1.1], "resolve_gain": 1, "icon": ["sword", 50, "mace"], "desc": "A mace blow wreathed in light. Gives 1 Zeal.", "vfx": "bash", "anim": "attack_heavy"},
+    "hammerfall": {"name": "Hammerfall", "level": 10, "cost": 0, "cooldown": 6, "range": "melee", "resolve_cost": true, "damage": [4, 0.42], "icon": ["fist", 45, "retribution"], "desc": "Spend all your Zeal in one blow. Hits harder for each Zeal spent and heals you for 2% of your health per Zeal.", "vfx": "bash", "anim": "attack_heavy"},
+    "wings_of_dawn": {"name": "Wings of Dawn", "level": 20, "cost": 20, "cooldown": 90, "range": "self", "gcd": false, "leech": 0.2, "haste": 0.4, "dur": 12, "icon": ["sun", 50, "wings"], "desc": "For 12 seconds you swing 40% faster and are healed for a fifth of the damage you do."}
+   },
+   "boss_powers": [
+    {
+     "boss": "hollow_king",
+     "name": "Morcant the Hollow King",
+     "where": "The Barrow, floor 3",
+     "options": [
+      {"id": "thanes_guard", "name": "Thane's Guard", "icon": ["ward", 190, "hold_line"], "desc": "When you fall below half health, a dead king's guard takes the next blows for you: a shield worth 20% of your health. Once every 45 seconds.", "mods": {"thanes_guard": 0.2}},
+      {"id": "hollow_crown", "name": "Hollow Crown", "icon": ["sun", 270, "hollow_crown"], "desc": "Every enemy you kill gives you 8% more damage for 15 seconds, up to three times over.", "mods": {"hollow_crown": 0.08}}
+     ]
+    },
+    {
+     "boss": "gaoler",
+     "name": "Brannoc the Gaoler",
+     "where": "The Gaol of Oaths, floor 6",
+     "options": [
+      {"id": "shackle", "name": "Shackle", "icon": ["dash", 220, "shackle"], "desc": "Holy Nova throws out chains that hold every enemy it hits in place for 3 seconds.", "abil": {"holynova": {"set": {"root": 3, "root_text": "Shackled"}, "note": "Holds enemies in place for 3 seconds."}}},
+      {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45, "hamstring"], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
+     ]
+    },
+    {
+     "boss": "skrag",
+     "name": "Skrag the Ember-Eater",
+     "where": "The Broken Deep, floor 9",
+     "options": [
+      {"id": "eat_the_fire", "name": "Eat the Fire", "icon": ["nova", 20, "reflect"], "desc": "Sanctuary bursts into flame and burns every enemy within 6 yards.", "abil": {"sanctuary": {"set": {"radius": 6.0, "damage": [16, 1.6], "fx": "#ff7a2a", "threat": 1.5}, "note": "Burns every enemy within 6 yards."}}},
+      {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25, "ember_blood"], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
+     ]
+    },
+    {
+     "boss": "vhalgrath",
+     "name": "Vhalgrath the Emberfall",
+     "where": "The Ember Vault, floor 12",
+     "options": [
+      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Holy Nova breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"holynova": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
+     ]
+    }
+   ]
+  },
   "warrior": {
    "spec_level": 10,
    "trunk": [
@@ -47,6 +388,7 @@
      "icon": ["shield", 210],
      "color": "#7fb2e6",
      "needs": "shield",
+     "store": {"name": "Resolve", "empty": "You have no Resolve. Block a blow first"},
      "blurb": "Sword and shield. Block blows, store them up as Resolve, then give it all back at once.",
      "passive": "Resolve: with a shield in hand you have a 30% chance to block a hit, which takes 40% off it. Each block stores 1 Resolve, up to 5. Resolve fades out of combat.",
      "mods": {"block": 0.3, "block_amt": 0.4, "max_resolve": 5},
