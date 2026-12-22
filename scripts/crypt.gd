@@ -474,7 +474,9 @@ func _dress_undead() -> void:
 		if root.has_meta("bones_dressed") or root.has_meta("bones_failed"):
 			continue
 		var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
-		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint):
+		# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
+		var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
+		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor):
 			root.set_meta("bones_failed", true)
 
 
@@ -707,10 +709,27 @@ func _dress_deep(m) -> void:
 	match DEEP_LOOK[str(m.mob_type)]:
 		"chitin":
 			if _chitin == null:
+				# matte, mottled shell with pale edges, lit like the other painted creatures
 				_chitin = StandardMaterial3D.new()
-				_chitin.albedo_color = Color("#3a2a1e")
-				_chitin.roughness = 0.4
-				_chitin.metallic_specular = 0.5
+				_chitin.albedo_color = Color("#8c8078")
+				var nt := NoiseTexture2D.new()
+				nt.width = 256
+				nt.height = 256
+				nt.seamless = true
+				nt.noise = FastNoiseLite.new()
+				nt.noise.frequency = 0.02
+				var gr := Gradient.new()
+				gr.set_color(0, Color("#2c2624"))
+				gr.set_color(1, Color("#8f8272"))
+				nt.color_ramp = gr
+				_chitin.albedo_texture = nt
+				_chitin.uv1_triplanar = true
+				_chitin.uv1_scale = Vector3(1.6, 1.6, 1.6)
+				_chitin.roughness = 0.85
+				_chitin.metallic_specular = 0.2
+				_chitin.rim_enabled = true
+				_chitin.rim = 0.35
+				_chitin.rim_tint = 0.6
 			for mi in root.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_override = _chitin
 		"dragon":

@@ -295,7 +295,7 @@
    "giver": "aldous",
    "level": 4,
    "title": "The Restless Dead",
-   "text": "The chapel bells rang on their own last night, and a light shone from the ruined temple on the hill. Something has woken in the barrow beneath the Forgotten Sanctuary. Go down and lay the dead back to rest: eight of the skeletons and rotting thralls that walk its halls, and three of the wardens who guard them.",
+   "text": "The chapel bells rang on their own last night, and a light shone from the ruined temple on the hill. Something has woken in the barrow beneath the Forgotten Sanctuary. Go down and lay the dead back to rest: eight of the skeletons, ghouls and rotting thralls that walk its halls, and three of the wardens who guard them.",
    "objectives": [
     {
      "kind": "kill",
@@ -303,7 +303,8 @@
      "count": 8,
      "label": "Barrow dead laid to rest",
      "also": [
-      "zombie"
+      "zombie",
+      "ghoul"
      ]
     },
     {

@@ -36,6 +36,8 @@ Each pack's own licence file is kept next to its files under assets/.
 - Kay Lousberg (KayKit), www.kaylousberg.com: the Ranger's arrow (assets/weapons/kaykit).
 - War Boar by Almighty (almighty.you), CC0.
 - Longbow and arrow (assets/weapons/longbow): made for Emberfall, CC0.
+- Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Emberfall, CC0.
+- The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Emberfall, CC0.
 
 ## Other licences
 - Polytope Studio modular armour and weapons, Mixamo characters and animations, Dire Wolf (Literock),

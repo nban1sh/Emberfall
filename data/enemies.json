@@ -96,7 +96,7 @@
    "model": "skeleton",
    "art_kind": "ghoul",
    "color": "#d9d2bc",
-   "weapon": "sword",
+   "weapon": "none",
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Crypt spawns set their own levels in barrow.json; this level is for skeletons a boss summons. Wears the bone model from scripts/skeleton_model.gd (crypt thread)."
@@ -111,6 +111,7 @@
    "art_kind": "warrok",
    "color": "#c9c1aa",
    "weapon": "axe",
+   "bone_armor": true,
    "helm": true,
    "shield": true,
    "scale": 1.12,
@@ -124,11 +125,10 @@
     12
    ],
    "model": "skeleton",
-   "art_kind": "vampire",
+   "art_kind": "dead_soldier",
    "color": "#bdb49a",
    "weapon": "greatsword",
    "crown": true,
-   "cloak": true,
    "eyes": "#ff5a3a",
    "scale": 1.45,
    "label_y": 2.25,
@@ -149,7 +149,19 @@
     "mult": 1.4,
     "yell": "You will not leave this barrow!"
    },
-   "slain_text": "The Hollow King returns to his rest."
+   "slain_text": "The Hollow King returns to his rest.",
+   "dead": {
+    "wear": [
+     "robe",
+     "mantle",
+     "crown"
+    ],
+    "bones": true,
+    "armor": false,
+    "bone": "#d8ccb0",
+    "cloth": "#8c5c62",
+    "eyes": "#ff5a3a"
+   }
   },
   "zombie": {
    "name": "Rotting Thrall",
@@ -158,14 +170,24 @@
     8
    ],
    "model": "skeleton",
-   "art_kind": "zombie",
+   "art_kind": "dead",
    "color": "#d9d2bc",
    "weapon": "sword",
    "label_y": 2.2,
    "respawn": 300,
    "speed": 0.72,
    "hp_mult": 1.25,
-   "swing_time": 2.4
+   "swing_time": 2.4,
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "wraps",
+     "rags"
+    ],
+    "skin": "#a08c70",
+    "cloth": "#d8c8a8",
+    "eyes": "#ff9a4a"
+   }
   },
   "ghoul": {
    "name": "Barrow Ghoul",
@@ -174,7 +196,7 @@
     11
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "dead",
    "color": "#9aa08a",
    "weapon": "none",
    "label_y": 2.2,
@@ -182,7 +204,15 @@
    "speed": 1.15,
    "hp_mult": 0.8,
    "swing_time": 1.4,
-   "_note": "Quick and frail, hits often (crypt thread)."
+   "_note": "Quick and frail, hits often (crypt thread).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "rags"
+    ],
+    "skin": "#c2c6a6",
+    "eyes": "#ffc060"
+   }
   },
   "bonecaller": {
    "name": "Vurn the Bonecaller",
@@ -217,7 +247,7 @@
     9
    ],
    "model": "skeleton",
-   "art_kind": "vampire",
+   "art_kind": "dead_soldier",
    "color": "#b8b0c8",
    "weapon": "sword",
    "scale": 1.05,
@@ -227,7 +257,17 @@
    "speed": 1.1,
    "swing_time": 1.6,
    "respawn": 900,
-   "_note": "Level 2 champion: fast, with two ghouls (crypt thread)."
+   "_note": "Level 2 champion: fast, with two ghouls (crypt thread).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "gown",
+     "hair"
+    ],
+    "skin": "#b0b4b0",
+    "cloth": "#a8a8b4",
+    "eyes": "#a0d8ff"
+   }
   },
   "gutmaw": {
    "name": "Gutmaw",
@@ -236,7 +276,7 @@
     9
    ],
    "model": "skeleton",
-   "art_kind": "zombie",
+   "art_kind": "dead",
    "color": "#8a7a6a",
    "weapon": "axe",
    "scale": 1.45,
@@ -254,7 +294,17 @@
     "yell": "Gutmaw HUNGRY!"
    },
    "slain_text": "Gutmaw's feast is over.",
-   "_note": "Level 2 champion: a hulking thrall with three more behind him (crypt thread)."
+   "_note": "Level 2 champion: a hulking thrall with three more behind him (crypt thread).",
+   "dead": {
+    "wear": [
+     "body_bulk",
+     "rags_bulk",
+     "apron"
+    ],
+    "skin": "#b4a684",
+    "cloth": "#b08a78",
+    "eyes": "#ffb040"
+   }
   },
   "goblin": {
    "name": "Goblin Skirmisher",
@@ -264,25 +314,9 @@
    ],
    "model": "goblin",
    "color": "#7f9a4c",
-   "label_y": 1.9,
+   "label_y": 1.55,
    "swing_time": 1.7,
    "_note": "Goblin Skirmisher model sent by Nick (Dec 18), with dagger slash, hit and death moves. Camp in the southeast woods (green-area thread)."
-  },
-  "grave_robber": {
-   "name": "Barrow Grave-Robber",
-   "level": [
-    4,
-    6
-   ],
-   "model": "goblin",
-   "color": "#6f8a48",
-   "label_y": 1.9,
-   "respawn": 300,
-   "speed": 1.2,
-   "hp_mult": 0.75,
-   "swing_time": 1.3,
-   "_note": "Goblin Skirmisher model (green-area thread's 'goblin' art) as crypt grave robbers: quick, frail, in bands of three on level 1 (crypt thread).",
-   "scale": 0.85
   },
   "gaol_skeleton": {
    "name": "Oathbound Gaoler",
@@ -291,9 +325,10 @@
     19
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "bone_soldier",
    "color": "#c4c8b0",
    "weapon": "sword",
+   "bone_armor": true,
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -308,6 +343,7 @@
    "art_kind": "warrok",
    "color": "#b8bca4",
    "weapon": "axe",
+   "bone_armor": true,
    "helm": true,
    "shield": true,
    "scale": 1.15,
@@ -323,7 +359,7 @@
     19
    ],
    "model": "skeleton",
-   "art_kind": "zombie",
+   "art_kind": "dead",
    "color": "#7a8070",
    "weapon": "none",
    "label_y": 2.2,
@@ -331,7 +367,17 @@
    "hp_mult": 1.35,
    "swing_time": 2.4,
    "respawn": 300,
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "wraps",
+     "shackles"
+    ],
+    "skin": "#8c9884",
+    "cloth": "#a0a890",
+    "eyes": "#80f0b0"
+   }
   },
   "starved_prisoner": {
    "name": "Starved Prisoner",
@@ -340,7 +386,7 @@
     19
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "dead",
    "color": "#8a8a7a",
    "weapon": "none",
    "label_y": 2.2,
@@ -348,7 +394,17 @@
    "hp_mult": 0.75,
    "swing_time": 1.4,
    "respawn": 300,
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "rags",
+     "shackles"
+    ],
+    "skin": "#c4c8c4",
+    "cloth": "#a8b0a0",
+    "eyes": "#a0ffd0"
+   }
   },
   "keeper_hollis": {
    "name": "Keeper Hollis",
@@ -360,6 +416,7 @@
    "art_kind": "warrok",
    "color": "#c0c4ac",
    "weapon": "greatsword",
+   "bone_armor": true,
    "helm": true,
    "scale": 1.25,
    "label_y": 2.5,
@@ -383,7 +440,7 @@
     17
    ],
    "model": "skeleton",
-   "art_kind": "vampire",
+   "art_kind": "dead_soldier",
    "color": "#a8a0b4",
    "weapon": "sword",
    "scale": 1.1,
@@ -395,7 +452,17 @@
    "respawn": 900,
    "aggro_yell": "Hush now. The stair is hungry.",
    "slain_text": "Mother Wrack weeps no more.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "gown",
+     "hair"
+    ],
+    "skin": "#a0aa98",
+    "cloth": "#788878",
+    "eyes": "#90ffc0"
+   }
   },
   "gaoler": {
    "name": "Brannoc the Gaoler",
@@ -404,7 +471,7 @@
     20
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "dead",
    "color": "#9a9a88",
    "weapon": "axe",
    "helm": true,
@@ -440,7 +507,18 @@
     }
    ],
    "slain_text": "Brannoc falls. His keys ring on the stone.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_bulk",
+     "rags_bulk",
+     "apron",
+     "shackles"
+    ],
+    "skin": "#98a48c",
+    "cloth": "#889080",
+    "eyes": "#80ffb0"
+   }
   },
   "deep_goblin": {
    "name": "Deepdelve Goblin",
@@ -450,7 +528,7 @@
    ],
    "model": "goblin",
    "color": "#6f8a48",
-   "label_y": 1.9,
+   "label_y": 1.55,
    "swing_time": 1.6,
    "respawn": 300,
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -463,7 +541,7 @@
    ],
    "model": "goblin",
    "color": "#5a7a3a",
-   "label_y": 1.9,
+   "label_y": 1.55,
    "scale": 0.92,
    "speed": 1.25,
    "hp_mult": 0.8,
@@ -604,7 +682,7 @@
    "model": "goblin",
    "color": "#8a5a30",
    "scale": 1.6,
-   "label_y": 3.0,
+   "label_y": 1.55,
    "boss": true,
    "rare": true,
    "hp_mult": 2.4,
@@ -643,9 +721,10 @@
     34
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "bone_soldier",
    "color": "#6a5a50",
    "weapon": "sword",
+   "bone_armor": true,
    "label_y": 2.2,
    "respawn": 300,
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -657,7 +736,7 @@
     34
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "dead",
    "color": "#5a4a40",
    "weapon": "none",
    "label_y": 2.2,
@@ -665,7 +744,16 @@
    "hp_mult": 0.85,
    "swing_time": 1.4,
    "respawn": 300,
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "rags"
+    ],
+    "skin": "#6c5a50",
+    "cloth": "#705448",
+    "eyes": "#ff7020"
+   }
   },
   "ash_priest": {
    "name": "Ashen Priest",
@@ -674,13 +762,23 @@
     32
    ],
    "model": "skeleton",
-   "art_kind": "vampire",
+   "art_kind": "dead_soldier",
    "color": "#8a8078",
    "weapon": "sword",
    "label_y": 2.3,
    "hp_mult": 1.1,
    "respawn": 300,
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "robe",
+     "hood"
+    ],
+    "skin": "#7c6c64",
+    "cloth": "#94706a",
+    "eyes": "#ff8030"
+   }
   },
   "ember_brute": {
    "name": "Ember Brute",
@@ -706,7 +804,7 @@
     30
    ],
    "model": "skeleton",
-   "art_kind": "vampire",
+   "art_kind": "dead_soldier",
    "color": "#9a8a80",
    "weapon": "greatsword",
    "scale": 1.2,
@@ -722,7 +820,18 @@
     "yell": "Rise, brothers, and burn!"
    },
    "slain_text": "The Ashen Abbot crumbles into cinders.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "robe",
+     "hood",
+     "mantle"
+    ],
+    "bones": true,
+    "bone": "#6a5448",
+    "cloth": "#a04838",
+    "eyes": "#ff5a18"
+   }
   },
   "cinderhulk": {
    "name": "Cinderhulk",
@@ -731,7 +840,7 @@
     33
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "dead",
    "color": "#4a3a32",
    "weapon": "none",
    "scale": 1.55,
@@ -753,7 +862,16 @@
     }
    ],
    "slain_text": "Cinderhulk breaks apart in a shower of embers.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19).",
+   "dead": {
+    "wear": [
+     "body_bulk",
+     "rags_bulk"
+    ],
+    "skin": "#7c6458",
+    "cloth": "#5c443c",
+    "eyes": "#ff5a10"
+   }
   },
   "vhalgrath": {
    "name": "Vhalgrath the Emberfall",

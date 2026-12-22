@@ -27,9 +27,20 @@ var char_style = null   # scripts/char_style.gd, the shared character look
 
 
 ## Gives a character, animal or monster the shared look (data/art.json "char_style").
-func style(root: Node, kind: String) -> void:
+## look: a creature's own settings on top (its "look" in art.json), so each pack can be toned to match.
+func style(root: Node, kind: String, look: Dictionary = {}) -> void:
 	if char_style != null and root != null:
-		char_style.apply(root, kind)
+		char_style.apply(root, kind, look)
+
+
+## The "look" entry of an art.json animal.
+func animal_look(kind: String) -> Dictionary:
+	return cfg.get("animals", {}).get("kinds", {}).get(kind, {}).get("look", {})
+
+
+## The "look" entry of an art.json monster.
+func monster_look(kind: String) -> Dictionary:
+	return cfg.get("monsters", {}).get("kinds", {}).get(kind, {}).get("look", {})
 
 
 func load_all() -> void:
@@ -884,6 +895,7 @@ const BASE_HAND_GRIP := Vector3(0.0, -0.13, 0.99)
 func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 	var ib := -1
 	var pb := -1
+	var rb := -1
 	var mb := -1
 	for c in _all_children(skel, hb):
 		var n := skel.get_bone_name(c).to_lower()
@@ -891,8 +903,12 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 			ib = c
 		if pb == -1 and n.contains("pinky"):
 			pb = c
+		if rb == -1 and n.contains("ring") and skel.get_bone_parent(c) == hb:
+			rb = c
 		if mb == -1 and n.contains("middle"):
 			mb = c
+	if pb == -1:
+		pb = rb   # four-fingered rigs (the Mixamo ghoul) end at the ring finger
 	if ib == -1 or pb == -1 or mb == -1:
 		return Basis.IDENTITY
 	var inv := skel.get_bone_global_rest(hb).affine_inverse()
@@ -920,6 +936,7 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: float):
 	var ib := -1
 	var pb := -1
+	var rb := -1
 	var mb := -1
 	var tb := -1
 	for c in _all_children(skel, hb):
@@ -929,10 +946,14 @@ func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: 
 				ib = c
 			if pb == -1 and n.contains("pinky"):
 				pb = c
+			if rb == -1 and n.contains("ring"):
+				rb = c
 			if mb == -1 and n.contains("middle"):
 				mb = c
 		if tb == -1 and n.contains("thumb") and skel.get_bone_parent(c) != hb:
 			tb = c
+	if pb == -1:
+		pb = rb   # four-fingered rigs end at the ring finger
 	if ib == -1 or pb == -1 or mb == -1 or tb == -1:
 		return null
 	var inv := skel.get_bone_global_rest(hb).affine_inverse()
@@ -1219,6 +1240,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	if skel == null:
 		model.free()
 		return {}
+	if o.has("_hand_scale"):
+		_shorten_hands(skel, float(o["_hand_scale"]))
 	var root := Node3D.new()
 	var holder := Node3D.new()
 	holder.name = "Holder"
@@ -1983,6 +2006,8 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	# A model with only a walk clip (the war boar) gets idle, run, attack, hit and death made here.
 	if ap != null and spec.has("synth"):
 		_synth_clips(ap, model, spec, kind, roles)
+	if ap != null:
+		_even_scale(ap, roles)
 	for lr in ["idle", "walk", "run"]:
 		if roles.has(lr):
 			ap.get_animation(roles[lr]).loop_mode = Animation.LOOP_LINEAR
@@ -2065,10 +2090,30 @@ func _skin_offset(mi: MeshInstance3D) -> Transform3D:
 	var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
 	if sk == null:
 		return Transform3D()
-	var b := sk.find_bone(mi.skin.get_bind_name(0))
+	var b := mi.skin.get_bind_bone(0)   # skins name their bones or number them (the goblin's are numbered)
+	if String(mi.skin.get_bind_name(0)) != "":
+		b = sk.find_bone(mi.skin.get_bind_name(0))
 	if b < 0:
 		return Transform3D()
 	return sk.get_bone_global_rest(b) * mi.skin.get_bind_pose(0)
+
+
+## Some clips resize the whole body through one bone (the goblin's idle grew it by 18%, so it swelled
+## each time it stopped walking). Takes that size out of the clips a creature uses, once per clip.
+func _even_scale(ap: AnimationPlayer, roles: Dictionary) -> void:
+	for r in roles:
+		var a := ap.get_animation(roles[r])
+		for t in a.get_track_count():
+			if a.track_get_type(t) != Animation.TYPE_SCALE_3D or a.track_get_key_count(t) == 0:
+				continue
+			var k: Vector3 = a.track_get_key_value(t, 0)
+			if absf(k.x - 1.0) < 0.02 or absf(k.x - k.y) > 0.01 or absf(k.x - k.z) > 0.01:
+				continue
+			for i in a.track_get_key_count(t):
+				a.track_set_key_value(t, i, (a.track_get_key_value(t, i) as Vector3) / k.x)
+			var pt := a.find_track(a.track_get_path(t), Animation.TYPE_POSITION_3D)
+			for i in (a.track_get_key_count(pt) if pt >= 0 else 0):
+				a.track_set_key_value(pt, i, (a.track_get_key_value(pt, i) as Vector3) / k.x)
 
 
 var _synth_cache := {}
@@ -2242,6 +2287,21 @@ func _lerp_keys(kfs: Array, tm: float) -> float:
 
 
 ## A monster from assets/monsters (skeleton, lycan ...) on the shared animations, or {} when none fits.
+## Shortens both hands (palm and fingers) to k of their length, by moving the finger joints' rest
+## toward the wrist. The Mixamo ghoul's hands are claws a third of a metre long, too long to close
+## round a sword handle; the moves only turn the finger bones, so they still play.
+func _shorten_hands(skel: Skeleton3D, k: float) -> void:
+	for right in [true, false]:
+		var hb := _hand_bone(skel, right)
+		if hb == -1:
+			continue
+		for c in _all_children(skel, hb):
+			var r := skel.get_bone_rest(c)
+			r.origin *= k
+			skel.set_bone_rest(c, r)
+			skel.set_bone_pose_position(c, r.origin)
+
+
 func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 	var spec: Dictionary = cfg.get("monsters", {}).get("kinds", {}).get(kind, {})
 	if spec.is_empty():
@@ -2253,6 +2313,8 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 		om["_set"] = str(spec.get("set", "base"))
 		if spec.has("weapon"):
 			om["weapon"] = str(spec["weapon"])
+		if spec.has("hand_scale"):
+			om["_hand_scale"] = float(spec["hand_scale"])
 		var mc := make_character(om, proc)
 		# A monster whose textures sit beside it (art.json "material": albedo, normal, orm).
 		var mt := _monster_material(spec.get("material", {}))

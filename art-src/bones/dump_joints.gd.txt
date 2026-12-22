@@ -1,0 +1,26 @@
+extends SceneTree
+# godot --headless --script dump_joints.gd -- res://path.fbx out.json
+func _init():
+	var args := OS.get_cmdline_user_args()
+	var sc: Node = (load(args[0]) as PackedScene).instantiate()
+	var sk: Skeleton3D = sc.find_children("*", "Skeleton3D", true, false)[0]
+	var out := {}
+	# skeleton node's transform to scene root (FBX may scale)
+	var xf := Transform3D()
+	var n: Node = sk
+	while n != sc and n != null:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	for b in sk.get_bone_count():
+		var g := xf * sk.get_bone_global_rest(b)
+		var nm := sk.get_bone_name(b)
+		var re := RegEx.new()
+		re.compile("^mixamorig[0-9]*[_:]")
+		nm = re.sub(nm, "")
+		var p := sk.get_bone_parent(b)
+		out[nm] = {"p": [g.origin.x, g.origin.y, g.origin.z], "parent": "" if p == -1 else re.sub(sk.get_bone_name(p), "")}
+	var f := FileAccess.open(args[1], FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, " "))
+	print("bones ", sk.get_bone_count(), " skxf ", xf)
+	quit()

@@ -6,7 +6,7 @@ extends RefCounted
 
 const SHADER := "res://assets/shaders/char_look.gdshader"
 const SHADER_2S := "res://assets/shaders/char_look_2s.gdshader"
-const LOOK_UNIFORMS := ["band_count", "band_strength", "wrap", "rim_strength", "rim_power", "spec_strength"]
+const LOOK_UNIFORMS := ["detail_blur", "band_count", "band_strength", "wrap", "rim_strength", "rim_power", "spec_strength"]
 
 var cfg: Dictionary = {}
 var _sh: Shader
@@ -35,10 +35,14 @@ func _opts(kind: String) -> Dictionary:
 	return o
 
 
-func apply(root: Node, kind: String) -> int:
+## look: extra settings for one creature, over the kind's.
+func apply(root: Node, kind: String, look: Dictionary = {}) -> int:
 	if root == null or not enabled():
 		return 0
 	var o := _opts(kind)
+	if not look.is_empty():
+		o.merge(look, true)
+		kind += str(look.hash())   # its own copies of the materials
 	if not bool(o.get("enabled", true)):
 		return 0
 	return _walk(root, o, kind)

@@ -19,6 +19,8 @@ uniform bool use_alpha_cut = false;
 uniform float alpha_cut = 0.5;
 uniform vec3 uv1_scale = vec3(1.0);
 uniform vec3 uv1_offset = vec3(0.0);
+// Softens fine photographic detail (fur, pores) into broader painted shapes: 0 off, 3 strong.
+uniform float detail_blur : hint_range(0.0, 5.0) = 0.0;
 uniform float saturation = 1.08;
 uniform vec3 tint = vec3(1.03, 1.0, 0.96);
 uniform float rough_min = 0.7;
@@ -29,7 +31,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 a = texture(albedo_tex, UV) * albedo_color;
+	vec4 a = texture(albedo_tex, UV, detail_blur) * albedo_color;
 	if (use_vertex_color) {
 		a *= COLOR;
 	}

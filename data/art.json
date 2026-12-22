@@ -1165,6 +1165,14 @@
         "set": "zombie",
         "height_m": 1.95
       },
+      "bone_soldier": {
+        "file": "characters/mixamo/maw_j_leygo.fbx",
+        "set": "sword",
+        "height_m": 1.95,
+        "weapon": "sword",
+        "hand_scale": 0.45,
+        "_note": "The ghoul's body on the sword moves, for the armoured skeletons of the deeper crypt (Gaol of Oaths, Ember Vault): they hold their swords like soldiers. crypt.gd dresses it in bones."
+      },
       "warrok": {
         "file": "characters/mixamo/warrok.fbx",
         "set": "zombie",
@@ -1186,6 +1194,31 @@
           "orm": "monsters/zombie/Zombie_ORM_2k.png"
         },
         "_note": "Zombie 1 (Low Poly) by ArtStore3D, from the Unity Asset Store. Its 4K maps are cut to 2K; the originals are in source-art/zombie."
+      },
+      "dead": {
+        "file": "characters/mixamo/maw_j_leygo.fbx",
+        "set": "zombie",
+        "height_m": 2.2,
+        "hand_scale": 0.7,
+        "_note": "The rig under the crypt's withered dead (enemies.json \"dead\", scripts/dead_model.gd). height_m counts the file's antlers, which are hidden: the body stands about 1.8 m.",
+        "look": {
+          "spec_strength": 0.01,
+          "rim_strength": 0.08,
+          "rough_min": 0.9
+        }
+      },
+      "dead_soldier": {
+        "file": "characters/mixamo/maw_j_leygo.fbx",
+        "set": "sword",
+        "height_m": 2.2,
+        "hand_scale": 0.45,
+        "weapon": "sword",
+        "_note": "The same dead on the sword moves, for those that hold a blade.",
+        "look": {
+          "spec_strength": 0.01,
+          "rim_strength": 0.08,
+          "rough_min": 0.9
+        }
       }
     }
   },
@@ -1333,6 +1366,17 @@
             "calf_R"
           ],
           "death_lift": 0.17
+        },
+        "look": {
+          "detail_blur": 1.6,
+          "normal_depth": 0.3,
+          "saturation": 1.12,
+          "tint": [
+            1.02,
+            0.97,
+            0.9
+          ],
+          "band_strength": 0.45
         }
       },
       "direwolf": {
@@ -1364,6 +1408,17 @@
             "calf_R"
           ],
           "death_lift": 0.17
+        },
+        "look": {
+          "detail_blur": 1.6,
+          "normal_depth": 0.3,
+          "saturation": 1.12,
+          "tint": [
+            1.02,
+            0.97,
+            0.9
+          ],
+          "band_strength": 0.45
         }
       },
       "deer": {
@@ -1420,7 +1475,18 @@
           "run_speed": 2.2,
           "death_lift": 0.33
         },
-        "_note": "War Boar by Almighty, CC0 (animals/war-boar/LICENSE). Only a walk clip comes with it; idle, run, attack, hit and death are made from its skeleton in art_assets.gd _synth_clips."
+        "_note": "War Boar by Almighty, CC0 (animals/war-boar/LICENSE). Only a walk clip comes with it; idle, run, attack, hit and death are made from its skeleton in art_assets.gd _synth_clips.",
+        "look": {
+          "saturation": 0.85,
+          "tint": [
+            1.12,
+            1.08,
+            1.0
+          ],
+          "detail_blur": 1.0,
+          "spec_strength": 0.03,
+          "rough_min": 0.85
+        }
       },
       "wolf_low": {
         "file": "animals/quaternius/Wolf.fbx",
@@ -1483,7 +1549,7 @@
       },
       "goblin": {
         "file": "monsters/goblin-skirmisher/GoblinSkirmisher.scn",
-        "height_m": 1.35,
+        "height_m": 1.2,
         "yaw_deg": 0,
         "clips": {
           "idle": "A000_Idle",
@@ -1504,7 +1570,18 @@
           "char1": "monsters/goblin-skirmisher/goblin_albedo_tuned.png"
         },
         "roughness": 0.9,
-        "_note_style": "goblin_albedo_tuned.png = the pack's own colour map with skin nudged greener and saturation +15% (source-art/STYLE-FIT.md). In-game use only, like the model."
+        "_note_style": "goblin_albedo_tuned.png = the pack's own colour map with skin nudged greener and saturation +15% (source-art/STYLE-FIT.md). In-game use only, like the model.",
+        "look": {
+          "saturation": 0.8,
+          "tint": [
+            0.98,
+            0.86,
+            0.6
+          ],
+          "detail_blur": 1.0,
+          "rough_min": 0.85,
+          "spec_strength": 0.03
+        }
       },
       "spider": {
         "file": "crypt/deep/spider.glb",
@@ -1545,7 +1622,15 @@
           "attack": "attack",
           "hit": "hurt"
         },
-        "_note": "Deep crypt (deep-crypt thread, Dec 19). Orc Cook by Almighty, CC0. Orc slavers in the goblin caves; no death clip, so the body rolls over."
+        "_note": "Deep crypt (deep-crypt thread, Dec 19). Orc Cook by Almighty, CC0. Orc slavers in the goblin caves; no death clip, so the body rolls over.",
+        "look": {
+          "saturation": 0.85,
+          "tint": [
+            0.94,
+            0.95,
+            0.86
+          ]
+        }
       }
     }
   },
