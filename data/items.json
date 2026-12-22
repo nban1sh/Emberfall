@@ -5492,8 +5492,7 @@
         "#8a8272"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_07_grey.fbx",
-        "weapon_length": 1.0
+        "weapon_model": "weapons/sets/thanesworn_longsword.glb"
       },
       "dmg": [
         19,
@@ -5524,8 +5523,7 @@
         "#8a8272"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShield.001.fbx",
-        "shield_size": 0.85
+        "shield_model": "weapons/sets/thanesworn_shield.glb"
       },
       "stats": {
         "str": 6,
@@ -5549,8 +5547,7 @@
         "#8a8272"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Broadsword.003.fbx",
-        "weapon_length": 1.35
+        "weapon_model": "weapons/sets/thanesworn_greatsword.glb"
       },
       "dmg": [
         29,
@@ -5937,9 +5934,7 @@
         "#6e6a50"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Knife.fbx",
-        "weapon_length": 0.42,
-        "weapon_flip": true
+        "weapon_model": "weapons/sets/gravewind_dagger.glb"
       },
       "dmg": [
         14,
@@ -6287,9 +6282,7 @@
         "#6e6a50"
       ],
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_4",
-        "weapon_length": 0.85,
-        "weapon_texture": "weapons/medieval/tex_green.png"
+        "weapon_model": "weapons/sets/gravelink_leafblade.glb"
       },
       "dmg": [
         19,
@@ -6616,8 +6609,7 @@
         "#8a8ab0"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Staff.fbx",
-        "weapon_length": 1.75
+        "weapon_model": "weapons/sets/cairnlight_staff.glb"
       },
       "dmg": [
         24,
@@ -6647,8 +6639,7 @@
         "#8a8ab0"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Mallet.003.fbx",
-        "weapon_length": 0.8
+        "weapon_model": "weapons/sets/cairnlight_mace.glb"
       },
       "dmg": [
         19,
@@ -6960,8 +6951,7 @@
         "#6f7a86"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_07_red.fbx",
-        "weapon_length": 1.0
+        "weapon_model": "weapons/sets/oathchain_longsword.glb"
       },
       "dmg": [
         24,
@@ -6992,9 +6982,7 @@
         "#6f7a86"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShieldRed.001.fbx",
-        "shield_size": 0.85,
-        "shield_tint": "#5a585c"
+        "shield_model": "weapons/sets/oathchain_shield.glb"
       },
       "stats": {
         "str": 14,
@@ -7018,8 +7006,7 @@
         "#6f7a86"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Broadsword.003.fbx",
-        "weapon_length": 1.35
+        "weapon_model": "weapons/sets/oathchain_greatsword.glb"
       },
       "dmg": [
         37,
@@ -7415,10 +7402,7 @@
         "#5a5048"
       ],
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_4",
-        "weapon_length": 0.42,
-        "weapon_texture": "weapons/medieval/tex_blue.png",
-        "weapon_tint": "#8a80a8"
+        "weapon_model": "weapons/sets/gaolbreaker_dagger.glb"
       },
       "dmg": [
         18,
@@ -7766,8 +7750,7 @@
         "#5a5048"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFCL_Scimitar_001.fbx",
-        "weapon_length": 0.88
+        "weapon_model": "weapons/sets/ironlash_scimitar.glb"
       },
       "dmg": [
         24,
@@ -8084,8 +8067,7 @@
         "#a89878"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
-        "weapon_length": 1.75
+        "weapon_model": "weapons/sets/penitent_staff.glb"
       },
       "dmg": [
         30,
@@ -8398,9 +8380,7 @@
         "#5a86c8"
       ],
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#mace_3",
-        "weapon_length": 0.8,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/sets/oathbound_mace.glb"
       },
       "dmg": [
         24,
@@ -8712,8 +8692,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_08_black.fbx",
-        "weapon_length": 1.0
+        "weapon_model": "weapons/sets/deepstone_longsword.glb"
       },
       "dmg": [
         31,
@@ -8744,9 +8723,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/WoodenShield.003.fbx",
-        "shield_size": 0.85,
-        "shield_tint": "#8a7460"
+        "shield_model": "weapons/sets/deepstone_shield.glb"
       },
       "stats": {
         "str": 23,
@@ -8770,8 +8747,7 @@
         "#7a8a8e"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/Broadsword.004.fbx",
-        "weapon_length": 1.35
+        "weapon_model": "weapons/sets/deepstone_greatsword.glb"
       },
       "dmg": [
         48,
@@ -9166,8 +9142,7 @@
         "#4a5a48"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_09_Throwing_Knife_003.fbx",
-        "weapon_length": 0.38
+        "weapon_model": "weapons/sets/chitinhide_dagger.glb"
       },
       "dmg": [
         24,
@@ -9515,8 +9490,7 @@
         "#4a5a48"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_11_Sword_One-Handed_003.fbx",
-        "weapon_length": 0.9
+        "weapon_model": "weapons/sets/riftscale_sabre.glb"
       },
       "dmg": [
         31,
@@ -9833,8 +9807,7 @@
         "#4a9a9a"
       ],
       "look": {
-        "weapon_model": "weapons/wizards_staff_low.glb",
-        "weapon_length": 1.8
+        "weapon_model": "weapons/sets/deepglow_staff.glb"
       },
       "dmg": [
         39,
@@ -10145,8 +10118,7 @@
         "#c6b68e"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Scepter_001.fbx",
-        "weapon_length": 0.85
+        "weapon_model": "weapons/sets/skullshaman_mace.glb"
       },
       "dmg": [
         31,
@@ -10458,9 +10430,7 @@
         "#b0583a"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_04_yellow.fbx",
-        "weapon_length": 1.0,
-        "weapon_tint": "#c4b294"
+        "weapon_model": "weapons/sets/emberforged_longsword.glb"
       },
       "dmg": [
         41,
@@ -10491,9 +10461,7 @@
         "#b0583a"
       ],
       "look": {
-        "shield_model": "weapons/stylized-armory/IronShieldRed.004.fbx",
-        "shield_size": 0.85,
-        "shield_tint": "#64595a"
+        "shield_model": "weapons/sets/emberforged_shield.glb"
       },
       "stats": {
         "str": 35,
@@ -10517,8 +10485,7 @@
         "#b0583a"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_06_Sword_Two-Handed_001.fbx",
-        "weapon_length": 1.4
+        "weapon_model": "weapons/sets/emberforged_greatsword.glb"
       },
       "dmg": [
         63,
@@ -10913,8 +10880,7 @@
         "#5a4440"
       ],
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx",
-        "weapon_length": 0.45
+        "weapon_model": "weapons/sets/ashstalker_dagger.glb"
       },
       "dmg": [
         31,
@@ -11262,8 +11228,7 @@
         "#5a4440"
       ],
       "look": {
-        "weapon_model": "weapons/halfpucked/sword_08_black.fbx",
-        "weapon_length": 0.92
+        "weapon_model": "weapons/sets/pyreborn_crossblade.glb"
       },
       "dmg": [
         41,
@@ -11580,9 +11545,7 @@
         "#d0703a"
       ],
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Staff.fbx",
-        "weapon_length": 1.85,
-        "weapon_tint": "#ffa050"
+        "weapon_model": "weapons/sets/cinderweave_staff.glb"
       },
       "dmg": [
         51,
@@ -11895,8 +11858,7 @@
         "#e0b040"
       ],
       "look": {
-        "weapon_model": "weapons/paladins_mace_low.glb",
-        "weapon_length": 0.85
+        "weapon_model": "weapons/sets/templar_mace.glb"
       },
       "dmg": [
         41,
