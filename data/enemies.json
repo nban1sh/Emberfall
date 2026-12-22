@@ -90,8 +90,8 @@
   "skeleton": {
    "name": "Barrow Skeleton",
    "level": [
-    5,
-    6
+    4,
+    11
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -104,8 +104,8 @@
   "warden": {
    "name": "Barrow Warden",
    "level": [
-    5,
-    6
+    6,
+    11
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -120,8 +120,8 @@
   "hollow_king": {
    "name": "Morcant the Hollow King",
    "level": [
-    7,
-    7
+    12,
+    12
    ],
    "model": "skeleton",
    "art_kind": "vampire",
@@ -155,7 +155,7 @@
    "name": "Rotting Thrall",
    "level": [
     4,
-    5
+    8
    ],
    "model": "skeleton",
    "art_kind": "zombie",
@@ -170,8 +170,8 @@
   "ghoul": {
    "name": "Barrow Ghoul",
    "level": [
-    5,
-    6
+    4,
+    11
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -187,8 +187,8 @@
   "bonecaller": {
    "name": "Vurn the Bonecaller",
    "level": [
-    5,
-    5
+    7,
+    7
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -213,8 +213,8 @@
   "gravewife": {
    "name": "The Gravewife",
    "level": [
-    6,
-    6
+    9,
+    9
    ],
    "model": "skeleton",
    "art_kind": "vampire",
@@ -232,8 +232,8 @@
   "gutmaw": {
    "name": "Gutmaw",
    "level": [
-    6,
-    6
+    9,
+    9
    ],
    "model": "skeleton",
    "art_kind": "zombie",
@@ -272,7 +272,7 @@
    "name": "Barrow Grave-Robber",
    "level": [
     4,
-    5
+    6
    ],
    "model": "goblin",
    "color": "#6f8a48",
@@ -287,8 +287,8 @@
   "gaol_skeleton": {
    "name": "Oathbound Gaoler",
    "level": [
-    8,
-    9
+    12,
+    19
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -301,8 +301,8 @@
   "gaol_warden": {
    "name": "Gaol Warden",
    "level": [
-    9,
-    10
+    12,
+    19
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -319,8 +319,8 @@
   "chained_thrall": {
    "name": "Chained Thrall",
    "level": [
-    8,
-    9
+    12,
+    19
    ],
    "model": "skeleton",
    "art_kind": "zombie",
@@ -336,8 +336,8 @@
   "starved_prisoner": {
    "name": "Starved Prisoner",
    "level": [
-    8,
-    9
+    12,
+    19
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -353,8 +353,8 @@
   "keeper_hollis": {
    "name": "Keeper Hollis",
    "level": [
-    9,
-    9
+    15,
+    15
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -379,8 +379,8 @@
   "mother_wrack": {
    "name": "Mother Wrack",
    "level": [
-    10,
-    10
+    17,
+    17
    ],
    "model": "skeleton",
    "art_kind": "vampire",
@@ -400,8 +400,8 @@
   "gaoler": {
    "name": "Brannoc the Gaoler",
    "level": [
-    12,
-    12
+    20,
+    20
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -445,8 +445,8 @@
   "deep_goblin": {
    "name": "Deepdelve Goblin",
    "level": [
-    11,
-    12
+    20,
+    27
    ],
    "model": "goblin",
    "color": "#6f8a48",
@@ -458,8 +458,8 @@
   "goblin_cutthroat": {
    "name": "Goblin Cutthroat",
    "level": [
-    11,
-    12
+    20,
+    27
    ],
    "model": "goblin",
    "color": "#5a7a3a",
@@ -485,8 +485,8 @@
   "goblin_brute": {
    "name": "Orc Slaver",
    "level": [
-    12,
-    13
+    20,
+    27
    ],
    "model": "orc",
    "color": "#6a8a40",
@@ -509,8 +509,8 @@
   "cave_lurker": {
    "name": "Cave Lurker",
    "level": [
-    11,
-    12
+    20,
+    27
    ],
    "model": "spider",
    "color": "#3a2e28",
@@ -535,8 +535,8 @@
   "gorrak": {
    "name": "Gorrak the Cave-Butcher",
    "level": [
-    12,
-    12
+    23,
+    23
    ],
    "model": "orc",
    "color": "#5a7a34",
@@ -564,8 +564,8 @@
   "brood_queen": {
    "name": "The Brood Queen",
    "level": [
-    13,
-    13
+    25,
+    25
    ],
    "model": "spider",
    "color": "#2a201c",
@@ -598,8 +598,8 @@
   "skrag": {
    "name": "Skrag the Ember-Eater",
    "level": [
-    15,
-    15
+    28,
+    28
    ],
    "model": "goblin",
    "color": "#8a5a30",
@@ -639,8 +639,8 @@
   "ember_dead": {
    "name": "Ember-Touched Dead",
    "level": [
-    15,
-    16
+    27,
+    34
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -653,8 +653,8 @@
   "cinder_ghoul": {
    "name": "Cinder Ghoul",
    "level": [
-    15,
-    16
+    27,
+    34
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -670,8 +670,8 @@
   "ash_priest": {
    "name": "Ashen Priest",
    "level": [
-    15,
-    16
+    27,
+    32
    ],
    "model": "skeleton",
    "art_kind": "vampire",
@@ -685,8 +685,8 @@
   "ember_brute": {
    "name": "Ember Brute",
    "level": [
-    16,
-    17
+    27,
+    32
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -702,8 +702,8 @@
   "ashen_abbot": {
    "name": "The Ashen Abbot",
    "level": [
-    16,
-    16
+    30,
+    30
    ],
    "model": "skeleton",
    "art_kind": "vampire",
@@ -727,8 +727,8 @@
   "cinderhulk": {
    "name": "Cinderhulk",
    "level": [
-    18,
-    18
+    33,
+    33
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -758,8 +758,8 @@
   "vhalgrath": {
    "name": "Vhalgrath the Emberfall",
    "level": [
-    20,
-    20
+    35,
+    35
    ],
    "model": "dragon",
    "color": "#2a1a18",
@@ -836,148 +836,391 @@
  "spawns": {
   "wolf": [
    [
-    42,
-    58
+    67,
+    92
    ],
    [
-    45,
+    70,
+    95
+   ],
+   [
+    48,
+    74
+   ],
+   [
+    51,
+    71
+   ],
+   [
+    90,
     61
    ],
    [
-    30,
-    50
+    93,
+    64
    ],
    [
-    33,
-    47
+    147,
+    99
    ],
    [
-    56,
-    38
+    150,
+    96
    ],
    [
-    59,
-    41
+    150,
+    165
    ],
    [
-    98,
-    58
+    147,
+    168
    ],
    [
     101,
-    55
+    166
    ],
    [
-    96,
-    108
+    48,
+    138
    ],
    [
-    93,
-    111
+    51,
+    141
    ],
    [
-    62,
-    108
+    212,
+    112
    ],
    [
-    30,
-    86
+    209,
+    115
    ],
    [
-    33,
-    89
+    71,
+    44
    ],
    [
-    126,
-    70
-   ],
-   [
-    123,
-    73
-   ],
-   [
-    46,
-    26
-   ],
-   [
-    49,
-    23
-   ],
-   [
-    84,
-    118
+    74,
+    41
    ],
    [
     134,
-    40
+    189
+   ],
+   [
+    210,
+    66
+   ],
+   [
+    60,
+    117
+   ],
+   [
+    62,
+    119
+   ],
+   [
+    229,
+    141,
+    3,
+    5
+   ],
+   [
+    231,
+    143,
+    3,
+    5
+   ],
+   [
+    189,
+    176,
+    2,
+    3
+   ],
+   [
+    191,
+    178,
+    2,
+    3
+   ],
+   [
+    61,
+    160,
+    2,
+    3
+   ],
+   [
+    63,
+    162,
+    2,
+    3
+   ],
+   [
+    271,
+    204,
+    3,
+    5
+   ],
+   [
+    273,
+    206,
+    3,
+    5
+   ],
+   [
+    109,
+    230,
+    3,
+    5
+   ],
+   [
+    111,
+    232,
+    3,
+    5
+   ],
+   [
+    27,
+    51,
+    3,
+    5
+   ],
+   [
+    29,
+    53,
+    3,
+    5
+   ],
+   [
+    122,
+    66
+   ],
+   [
+    124,
+    68
+   ],
+   [
+    159,
+    122
+   ],
+   [
+    161,
+    124
+   ],
+   [
+    202,
+    159,
+    2,
+    3
+   ],
+   [
+    204,
+    161,
+    2,
+    3
+   ],
+   [
+    216,
+    32,
+    3,
+    5
+   ],
+   [
+    218,
+    34,
+    3,
+    5
+   ],
+   [
+    275,
+    86,
+    3,
+    5
+   ],
+   [
+    277,
+    88,
+    3,
+    5
+   ],
+   [
+    213,
+    220,
+    3,
+    5
+   ],
+   [
+    215,
+    222,
+    3,
+    5
+   ],
+   [
+    216,
+    180,
+    3,
+    5
+   ],
+   [
+    218,
+    182,
+    3,
+    5
+   ],
+   [
+    147,
+    203,
+    2,
+    3
+   ],
+   [
+    149,
+    205,
+    2,
+    3
    ]
   ],
   "boar": [
    [
+    85,
+    156
+   ],
+   [
+    71,
+    171
+   ],
+   [
+    135,
+    143
+   ],
+   [
+    147,
+    143
+   ],
+   [
+    43,
+    159
+   ],
+   [
+    170,
+    57
+   ],
+   [
+    108,
+    80
+   ],
+   [
+    32,
+    96
+   ],
+   [
+    209,
+    138
+   ],
+   [
     52,
-    100
+    91,
+    2,
+    3
    ],
    [
-    48,
-    104
+    52,
+    210,
+    3,
+    5
    ],
    [
-    90,
-    100
+    228,
+    56,
+    3,
+    5
    ],
    [
-    95,
-    96
+    102,
+    21,
+    2,
+    3
    ],
    [
-    24,
-    96
+    34,
+    189,
+    3,
+    5
    ],
    [
-    106,
-    40
+    261,
+    69,
+    3,
+    5
    ],
    [
-    66,
-    46
+    77,
+    136
    ],
    [
-    20,
-    60
+    92,
+    88
    ],
    [
-    128,
-    90
+    19,
+    14,
+    3,
+    5
+   ],
+   [
+    125,
+    22,
+    2,
+    3
+   ],
+   [
+    178,
+    69,
+    2,
+    3
+   ],
+   [
+    276,
+    173,
+    3,
+    5
+   ],
+   [
+    231,
+    12,
+    3,
+    5
    ]
   ],
   "alpha": [
    [
-    20,
-    20
+    33,
+    34
    ]
   ],
   "goblin": [
    [
-    154,
-    113
+    249,
+    184
    ],
    [
-    164,
-    119
+    259,
+    190
    ],
    [
-    156,
-    123
+    251,
+    194
    ],
    [
-    161,
-    121
+    256,
+    192
    ],
    [
-    158,
-    117
+    253,
+    188
    ]
   ]
  },
- "_moves_note": "Creature special moves (combat.gd _mob_moves, build thread): gore = rush from range and hit hard (boar); rend = bite that bleeds (wolves); slam = red circle on the ground, step out before it lands (Thornwatch Alpha); howl = once at low health, nearby pack joins and hits harder."
+ "_moves_note": "Creature special moves (combat.gd _mob_moves, build thread): gore = rush from range and hit hard (boar); rend = bite that bleeds (wolves); slam = red circle on the ground, step out before it lands (Thornwatch Alpha); howl = once at low health, nearby pack joins and hits harder.",
+ "_spawns_note": "A spawn point is [tile x, tile y] or [tile x, tile y, lowest level, highest level]. Points far from the fort give levels, so the outer woods are tougher."
 }

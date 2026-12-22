@@ -3,7 +3,7 @@
 An offline, single-player 3D fantasy RPG. This build is **slice 7**: the Thornwatch Woods,
 Fort Aldmere, day and night, graphics presets, five classes, ten quests, loot, gear and
 vendors, other adventurers who hunt the woods and can join your party, and the Barrow of the
-Stones crypt. Levels 1 to 10. Sound effects and the real art come included in `assets/`.
+Stones crypt. The level cap is 50. Sound effects and the real art come included in `assets/`.
 
 ## Open it
 1. Install **Godot 4.3 or newer, Standard version** (not .NET) from godotengine.org/download.
@@ -54,13 +54,16 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge, The Thornwatch Alpha, and the two crypt quests below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
-### The Barrow of the Stones (crypt, levels 4 to 6)
+### The Barrow of the Stones (crypt, levels 4 to 35)
 - The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
   walk onto the lit stair in the first hall to climb back out.
-- Inside: the Hall of Bones, two side ossuaries, and the Throne of the Hollow King at the far end.
-  Barrow Skeletons (level 4 to 5) and Barrow Wardens (level 5 to 6) guard it. They come back after 5 minutes.
-- The boss, Morcant the Hollow King (level 6), calls two skeletons at 60% health and becomes enraged
-  at 25%. Bring one or two companions from the Group menu. He returns 10 minutes after he falls.
+- The crypt is twelve floors in four sections of three, each with its own look and each floor harder than the last:
+  the Barrow (monsters level 4 to 11, ends with Morcant the Hollow King, 12), the Gaol of Oaths (12 to 19, the Gaoler, 20),
+  the Broken Deep (20 to 27, Skrag, 28) and the Ember Vault (27 to 34, Vhalgrath, 35).
+- A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
+  12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
+- Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
+  section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
 - Two quests: The Restless Dead (Brother Aldous) and The Hollow King (Captain Vane).
 - If you die down there, you come back to life by the barrow door.
 - Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.
@@ -68,8 +71,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 
 ### Loot, gear and vendors
 - Creatures that drop something show a spinning gold gem. Press **F** near the body or click it to open the loot window.
-- **B** opens your bags (20 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
+- **B** opens your bags (30 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
+- Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
+  One set piece over the same piece from the last section is worth about one character level.
+- Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
 - Hilde the blacksmith sells weapons and armour; Pell the merchant sells draughts. While their window is open,

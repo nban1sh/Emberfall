@@ -101,7 +101,7 @@ func from_save(sv) -> void:
 	if eq is Dictionary:
 		for slot in eq:
 			var id := str(eq[slot])
-			if defs.has(id) and str(defs[id].get("slot", "")) == str(slot):
+			if defs.has(id) and str(defs[id].get("slot", "")) == slot_kind(str(slot)):
 				equip[str(slot)] = id
 	money = maxi(0, int(sv.get("money", 0)))
 	_clear_world()
@@ -121,6 +121,48 @@ func _clear_world() -> void:
 # ---------------- lookups ----------------
 func item(id: String) -> Dictionary:
 	return defs.get(id, {})
+
+
+## The kind of item an equipment slot takes: both ring slots take a "ring".
+func slot_kind(slot: String) -> String:
+	return "ring" if slot in ["ring1", "ring2"] else slot
+
+
+## The equipment slot an item would go into, or "". A ring takes the empty finger first, then
+## replaces the lower-level ring.
+func slot_for(id: String) -> String:
+	var slot := str(item(id).get("slot", ""))
+	if slot != "ring":
+		return slot
+	if not equip.has("ring1"):
+		return "ring1"
+	if not equip.has("ring2"):
+		return "ring2"
+	var a := int(item(str(equip["ring1"])).get("section", 0))
+	var b := int(item(str(equip["ring2"])).get("section", 0))
+	return "ring2" if b < a else "ring1"
+
+
+## How many pieces of an armour set are worn.
+func set_worn(set_name: String) -> int:
+	var n := 0
+	for slot in equip:
+		if str(item(str(equip[slot])).get("set", "")) == set_name:
+			n += 1
+	return n
+
+
+## What the worn crypt set pieces are worth in character levels: a piece from section 1 counts
+## one, from section 2 two, and so on. Companions use it to keep up with your gear.
+func gear_levels() -> int:
+	var n := 0
+	for slot in equip:
+		n += int(item(str(equip[slot])).get("section", 0))
+	return n
+
+
+func owns(id: String) -> bool:
+	return equip.values().has(id) or count(id) > 0
 
 
 func rarity_color(id: String) -> Color:
@@ -298,7 +340,7 @@ func equip_from_bag(i: int) -> void:
 	if err != "":
 		hud.error(err)
 		return
-	var slot := str(item(id)["slot"])
+	var slot := slot_for(id)
 	var old := str(equip.get(slot, ""))
 	# A two-handed weapon and an off-hand item can't be worn together: the other one goes to the bags.
 	var clash := ""
@@ -462,6 +504,25 @@ func grant_reward(q: Dictionary) -> void:
 
 
 # ---------------- loot ----------------
+## The armour set pieces a crypt floor boss drops: pieces for the player's class that they don't
+## have yet, from the part of the set this boss carries.
+func _set_drop(sd: Dictionary) -> Array:
+	var out: Array = []
+	if sd.is_empty():
+		return out
+	var pool: Array = []
+	for id in defs:
+		var d: Dictionary = defs[id]
+		if int(d.get("section", 0)) == int(sd["section"]) and str(d.get("piece", "")) in sd["pieces"] \
+				and str(main.p_class) in d.get("classes", []) and not owns(str(id)):
+			pool.append(str(id))
+	var n := int(sd.get("count", 1)) + (1 if rng.randf() < float(sd.get("extra", 0.0)) else 0)
+	while n > 0 and not pool.is_empty():
+		out.append(pool.pop_at(rng.randi() % pool.size()))
+		n -= 1
+	return out
+
+
 func on_kill(t) -> void:
 	var tb: Dictionary = data.get("loot", {}).get(str(t.mob_type), {})
 	if tb.is_empty():
@@ -478,6 +539,8 @@ func on_kill(t) -> void:
 	var extra: Array = tb.get("extra_gear", [])
 	if not extra.is_empty():
 		got.append([str(extra[rng.randi() % extra.size()]), 1])
+	for id in _set_drop(tb.get("set_drop", {})):
+		got.append([id, 1])
 	if m <= 0 and got.is_empty():
 		return
 	var fx := MeshInstance3D.new()

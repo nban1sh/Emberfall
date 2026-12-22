@@ -42,8 +42,8 @@ func setup(hud_ref, items_ref) -> void:
 	hint.custom_minimum_size = Vector2(270, 0)
 	bag_box.add_child(hint)
 
-	chr_box = hud._panel("character", "Character (C)", 400, 470)
-	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -250, 420, 220)
+	chr_box = hud._panel("character", "Character (C)", 490, 470)
+	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -290, 510, 180)
 	vend_box = hud._panel("vendor", "", 380, 470)
 	hud._place(hud.panels["vendor"], 0.5, 0.5, 0.5, 0.5, -420, -260, -40, 210)
 	loot_box = hud._panel("loot", "Loot", 280, 200)
@@ -166,7 +166,7 @@ func _show_tip(id: String, mode: String) -> void:
 ## The item worn in the slot that id would go in, or "" when none (or id is that item).
 func _worn_for(id: String) -> String:
 	var d: Dictionary = it.item(id)
-	var slot := str(d.get("slot", ""))
+	var slot: String = it.slot_for(id)
 	if slot == "":
 		return ""
 	var cur := str(it.equip.get(slot, ""))
@@ -254,6 +254,8 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(T_GREEN, "Equip: +%d Power" % int(d["power"])))
 	if float(d.get("health", 0)) != 0:
 		L.append(_c(T_GREEN, "Equip: +%d Health" % int(d["health"])))
+	if d.has("set"):
+		L.append(_c(T_GOLD, "%s set (%d worn)" % [str(d["set"]), it.set_worn(str(d["set"]))]))
 	if d.has("desc"):
 		L.append(_c(T_GREEN, str(d["desc"])))
 	if d.has("flavor"):
@@ -266,7 +268,7 @@ func tip_bb(id: String, mode: String = "") -> String:
 	elif it.sell_price(id) > 0:
 		L.append(_c(T_DIM, "Sells for " + it.money_text(it.sell_price(id))))
 	if mode != "worn" and slot != "" and d.get("slot", "") != "":
-		var cur := str(it.equip.get(slot, ""))
+		var cur := str(it.equip.get(it.slot_for(id), ""))
 		if cur == "":
 			L.append(_c(T_GREEN, "Nothing worn in this slot"))
 		elif cur != id:
@@ -303,14 +305,20 @@ func _fill_character() -> void:
 	hud._clear(chr_box, 1)
 	var P = it.main.P
 	chr_box.add_child(hud._label("%s, level %d %s" % [P.name, P.lv, it.main.combat.class_name_text()], 16, hud.DIM))
+	# two columns: read left to right in slot_order
+	var gear := GridContainer.new()
+	gear.columns = 2
+	gear.add_theme_constant_override("h_separation", 12)
+	chr_box.add_child(gear)
 	for slot in it.data.get("slot_order", []):
 		var row := HBoxContainer.new()
-		chr_box.add_child(row)
+		row.custom_minimum_size = Vector2(225, 0)
+		gear.add_child(row)
 		var id := str(it.equip.get(slot, ""))
 		row.add_child(_slot_button(id, it.unequip.bind(str(slot)), 1, "worn"))
 		var col := VBoxContainer.new()
 		row.add_child(col)
-		col.add_child(hud._label(str(it.data["slots"].get(slot, slot)), 12, hud.DIM))
+		col.add_child(hud._label(str(it.data["slots"].get(it.slot_kind(str(slot)), slot)), 12, hud.DIM))
 		if id == "":
 			col.add_child(hud._label("Empty", 15, Color("#6f6656")))
 		else:

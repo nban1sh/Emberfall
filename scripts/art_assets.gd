@@ -1251,6 +1251,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
 			if mi_p.visible and modular_material != null:
 				mi_p.material_override = modular_material
+		if str(mx["parts"].get("cape", "")) != "":
+			CapeSim.attach(skel)
 		if mx.has("head_variant"):
 			var head_name := (str(mx.get("prefix", "")) + str(mx["parts"].get("head", ""))).to_lower()
 			for mi0 in _own_meshes(model):

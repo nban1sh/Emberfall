@@ -4,8 +4,8 @@
    "id": "vane",
    "name": "Captain Elsbeth Vane",
    "title": "Commander of Fort Aldmere",
-   "x": 75.5,
-   "y": 69.6,
+   "x": 120.5,
+   "y": 112.6,
    "look": {
     "skin": "#d5a074",
     "hair": "#2a1d14",
@@ -45,8 +45,8 @@
    "id": "brom",
    "name": "Sergeant Brom",
    "title": "Gate Watch",
-   "x": 73,
-   "y": 87.6,
+   "x": 118,
+   "y": 130.6,
    "look": {
     "skin": "#a8724a",
     "cloth": "#5a6470",
@@ -86,8 +86,8 @@
    "id": "corin",
    "name": "Watchman Corin",
    "title": "Gate Watch",
-   "x": 77,
-   "y": 87.6,
+   "x": 122,
+   "y": 130.6,
    "look": {
     "skin": "#f1c9a5",
     "cloth": "#5a6470",
@@ -126,8 +126,8 @@
    "id": "hilde",
    "name": "Hilde Tanner",
    "title": "Blacksmith",
-   "x": 81,
-   "y": 81,
+   "x": 126,
+   "y": 124,
    "look": {
     "skin": "#d5a074",
     "hair": "#8c2f1c",
@@ -149,8 +149,8 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 64.0,
-   "y": 80.1,
+   "x": 109.0,
+   "y": 123.1,
    "look": {
     "skin": "#f1c9a5",
     "hair": "#d9d2c4",
@@ -183,8 +183,8 @@
    "id": "tess",
    "name": "Tess",
    "title": "Stablehand",
-   "x": 81.4,
-   "y": 72,
+   "x": 126.4,
+   "y": 115,
    "look": {
     "skin": "#f1c9a5",
     "hair": "#c79a4b",
@@ -203,8 +203,8 @@
    "id": "maeve",
    "name": "Ranger Maeve",
    "title": "Scout",
-   "x": 31,
-   "y": 42.6,
+   "x": 49,
+   "y": 65.6,
    "look": {
     "skin": "#a8724a",
     "hair": "#2a1d14",
@@ -231,8 +231,8 @@
    "id": "garrick",
    "name": "Old Garrick",
    "title": "Miller",
-   "x": 120,
-   "y": 49.6,
+   "x": 193,
+   "y": 76.6,
    "look": {
     "skin": "#f1c9a5",
     "hair": "#d9d2c4",
@@ -255,8 +255,8 @@
    "id": "marta",
    "name": "Marta Vell",
    "title": "Quartermaster",
-   "x": 78.5,
-   "y": 76.0,
+   "x": 123.5,
+   "y": 119.0,
    "look": {
     "skin": "#e0b48c",
     "hair": "#4a2e1a",
@@ -283,8 +283,8 @@
    "id": "wendel",
    "name": "Wendel Aldmere",
    "title": "Farmer",
-   "x": 140.5,
-   "y": 76.5,
+   "x": 230.5,
+   "y": 118.5,
    "face": 90,
    "look": {
     "skin": "#c98e62",
@@ -303,8 +303,8 @@
    "id": "tam",
    "name": "Tam Aldmere",
    "title": "Farmhand",
-   "x": 137.5,
-   "y": 79.5,
+   "x": 227.5,
+   "y": 121.5,
    "face": 200,
    "look": {
     "skin": "#d5a074",
@@ -323,8 +323,8 @@
    "id": "pell",
    "name": "Old Pell",
    "title": "Woodcutter",
-   "x": 162.5,
-   "y": 65.0,
+   "x": 252.5,
+   "y": 107.0,
    "face": 0,
    "look": {
     "skin": "#b07850",
@@ -344,8 +344,8 @@
    "id": "harl",
    "name": "Harl Aldmere",
    "title": "Farmstead Elder",
-   "x": 139.5,
-   "y": 63.8,
+   "x": 229.5,
+   "y": 105.8,
    "face": 0,
    "look": {
     "skin": "#c98e62",
@@ -364,8 +364,8 @@
    "id": "mara",
    "name": "Mara Aldmere",
    "title": "Farmer",
-   "x": 143.5,
-   "y": 75.5,
+   "x": 233.5,
+   "y": 117.5,
    "face": -90,
    "look": {
     "skin": "#c98e62",
@@ -385,8 +385,8 @@
    "id": "elsie",
    "name": "Elsie",
    "title": "Farmhand",
-   "x": 134.5,
-   "y": 73.0,
+   "x": 224.5,
+   "y": 115.0,
    "face": 120,
    "look": {
     "skin": "#e0b08a",
@@ -405,8 +405,8 @@
    "id": "orrin",
    "name": "Steward Orrin",
    "title": "Steward of the Keep",
-   "x": 79.9,
-   "y": 64.05,
+   "x": 124.9,
+   "y": 107.05,
    "face": 180,
    "look": {
     "skin": "#e8bf98",
@@ -442,8 +442,8 @@
    "id": "bess",
    "name": "Bess Hollin",
    "title": "Cook",
-   "x": 70.35,
-   "y": 66.6,
+   "x": 115.35,
+   "y": 109.6,
    "face": -95,
    "look": {
     "skin": "#d9a47c",
@@ -475,8 +475,8 @@
    "id": "hall_guard_w",
    "name": "Guardsman Edric",
    "title": "Keep Watch",
-   "x": 73.85,
-   "y": 66.7,
+   "x": 118.85,
+   "y": 109.7,
    "face": 180,
    "look": {
     "cloth": "#5a6470",
@@ -516,8 +516,8 @@
    "id": "hall_guard_e",
    "name": "Guardswoman Lyra",
    "title": "Keep Watch",
-   "x": 76.15,
-   "y": 66.7,
+   "x": 121.15,
+   "y": 109.7,
    "face": 180,
    "look": {
     "cloth": "#5a6470",
@@ -559,8 +559,8 @@
    "id": "kell",
    "name": "Sergeant Kell",
    "title": "Master-at-Arms",
-   "x": 66.65,
-   "y": 73.8,
+   "x": 111.65,
+   "y": 116.8,
    "face": 90,
    "look": {
     "skin": "#a8724a",
@@ -598,8 +598,8 @@
    "id": "aldo",
    "name": "Private Aldo",
    "title": "Off Duty",
-   "x": 65.125,
-   "y": 69.4,
+   "x": 110.125,
+   "y": 112.4,
    "face": 90,
    "look": {
     "skin": "#e0b48c",
@@ -617,8 +617,8 @@
    "id": "rusk",
    "name": "Private Rusk",
    "title": "Off Duty",
-   "x": 65.6,
-   "y": 68.8,
+   "x": 110.6,
+   "y": 111.8,
    "face": 0,
    "look": {
     "skin": "#8a5a3a",
@@ -640,8 +640,8 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 63.9,
-   "y": 81.05,
+   "x": 108.9,
+   "y": 124.05,
    "face": -90,
    "look": {
     "skin": "#f1c9a5",
@@ -670,8 +670,8 @@
    "id": "jory",
    "name": "Jory",
    "title": "Smith's Apprentice",
-   "x": 83.5,
-   "y": 79.5,
+   "x": 128.5,
+   "y": 122.5,
    "face": 180,
    "look": {
     "skin": "#d5a074",
@@ -699,8 +699,8 @@
    "id": "wat",
    "name": "Wat Fenner",
    "title": "Carter",
-   "x": 66.6,
-   "y": 77.0,
+   "x": 111.6,
+   "y": 120.0,
    "face": 90,
    "look": {
     "cloth": "#7a5a3a",
@@ -723,8 +723,8 @@
    "id": "piers",
    "name": "Piers",
    "title": "Grain Merchant",
-   "x": 71.0,
-   "y": 76.9,
+   "x": 116.0,
+   "y": 119.9,
    "face": 180,
    "look": {
     "cloth": "#4b76a8",
@@ -747,8 +747,8 @@
    "id": "dunn",
    "name": "Dunn",
    "title": "Groom",
-   "x": 84.5,
-   "y": 76.3,
+   "x": 129.5,
+   "y": 119.3,
    "face": 0,
    "look": {
     "cloth": "#5f7d50",
@@ -774,20 +774,20 @@
    "title": "Allied Powers",
    "route": [
     [
-     68.5,
-     70
+     113.5,
+     113
     ],
     [
-     81.5,
-     70
+     126.5,
+     113
     ],
     [
-     81.5,
-     84.5
+     126.5,
+     127.5
     ],
     [
-     68.5,
-     84.5
+     113.5,
+     127.5
     ]
    ]
   },
@@ -796,20 +796,20 @@
    "title": "Allied Powers",
    "route": [
     [
-     68,
-     90
+     113,
+     133
     ],
     [
-     82,
-     90
+     127,
+     133
     ],
     [
-     82,
-     98
+     127,
+     141
     ],
     [
-     68,
-     98
+     113,
+     141
     ]
    ]
   },
@@ -832,32 +832,32 @@
    ],
    "route": [
     [
-     70.5,
-     65.3
+     115.5,
+     108.3
     ],
     [
-     72.0,
-     66.2
+     117.0,
+     109.2
     ],
     [
-     75.0,
-     66.3
+     120.0,
+     109.3
     ],
     [
-     75.0,
-     61.8
+     120.0,
+     104.8
     ],
     [
-     72.25,
-     61.7
+     117.25,
+     104.7
     ],
     [
-     71.85,
-     63.0
+     116.85,
+     106.0
     ],
     [
-     70.25,
-     63.0
+     115.25,
+     106.0
     ]
    ]
   },
@@ -885,12 +885,12 @@
    ],
    "route": [
     [
-     78.8,
-     81.9
+     123.8,
+     124.9
     ],
     [
-     72.6,
-     81.9
+     117.6,
+     124.9
     ]
    ]
   }
