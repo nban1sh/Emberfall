@@ -188,15 +188,17 @@ class Body:
             for i in p.vertices: use.setdefault(i,len(use))
             F.append(tuple(use[i] for i in p.vertices)); K.append((colour(c) if callable(colour) else colour) if colour else tuple(ul[p.loop_start].uv))
         ix=list(use); sh.add(co[ix],F,K,[b['W'][i] for i in ix])
-    def write(s,shapes,uvs,path,wear=1.):
-        """Welds, turns every piece the right way out, bakes creases and worn edges into the vertex colour, exports."""
+    def write(s,shapes,uvs,path,wear=1.,alone=(),patina=()):
+        """Welds, turns every piece the right way out, bakes creases and worn edges into the vertex colour, exports.
+        Shapes named in alone take no shadow from the others (a helmet turns away from the shoulders).
+        Colours named in patina get green patches, which the armour shader draws where UV2.x is 6."""
         obs={}
         for sl,sh in shapes.items():
             me=bpy.data.meshes.new(sl); me.from_pydata(sh.v,[],sh.f); o=bpy.data.objects.new(path.format(sl).split('/')[-1],me); bpy.context.scene.collection.objects.link(o)
             uv=me.uv_layers.new(name='UVMap').data; u2=me.uv_layers.new(name='Rings').data
             for p,c,m in zip(me.polygons,sh.c,sh.m):
                 q=uvs[c] if isinstance(c,str) else c; p.use_smooth=True
-                for k,l in enumerate(p.loop_indices): uv[l].uv=q; u2[l].uv=(10+m[k][0]*.01,m[k][1]*.01) if m else (8,0)
+                for k,l in enumerate(p.loop_indices): uv[l].uv=q; u2[l].uv=(10+m[k][0]*.01,m[k][1]*.01) if m else (6 if c in patina else 8,0)
             gs={}
             for i,w in enumerate(sh.w):
                 for b,x in w.items():
@@ -217,7 +219,9 @@ class Body:
         V=[];F=[]
         for o in obs.values(): n=len(V); V+=[tuple(v.co) for v in o.data.vertices]; F+=[tuple(i+n for i in p.vertices) for p in o.data.polygons]
         tree=BVHTree.FromPolygons(V,F); g=(1+5**.5)/2; dirs=[Vector((math.cos(2*math.pi*i/g)*math.sqrt(1-((i+.5)/32*2-1)**2),math.sin(2*math.pi*i/g)*math.sqrt(1-((i+.5)/32*2-1)**2),(i+.5)/32*2-1)) for i in range(32)]
+        every=tree
         for sl,o in obs.items():
+            tree=BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]) if sl in alone else every
             me=o.data; bm=bmesh.new(); bm.from_mesh(me); col=me.color_attributes.new('Col','FLOAT_COLOR','POINT'); bm.normal_update()
             for v in bm.verts:
                 p=v.co+v.normal*.003; hit=tot=0
