@@ -115,6 +115,28 @@ func _run() -> void:
 	_ok(main.inv_ui.tip_panel.visible and main.inv_ui.tip2_panel.visible, "the two item tooltips show")
 	await _shot("tooltip")
 	hud.close_panels()
+	# full bags of rolled gear beside the character sheet, and a relic's tooltip next to what is worn
+	main.P.lv = 30
+	main.items.rng.seed = 5
+	for slot in main.items.data["slot_order"]:
+		main.items.equip.erase(slot)
+	for i in 80:
+		main.items.add(main.items.finds.roll([1 + i % 3, i % 3], {"min_rarity": "rare"} if i % 3 == 0 else {}), 1)
+	for i in main.items.bags.size():
+		var s = main.items.bags[i]
+		if s != null and main.items.item(s["id"]).has("slot") and main.items.slot_for(s["id"]) not in main.items.equip:
+			main.items.equip_from_bag(i)
+	var relic: String = main.items.finds.roll([2, 2], {"relic": 1.0})
+	main.items.add(relic, 1)
+	main.inv_ui.toggle_character()
+	main.inv_ui.toggle_bags()
+	await _window("full bags", hud.panels["bags"])
+	await _window("character in found gear", hud.panels["character"])
+	main.inv_ui._show_tip(relic, "")
+	await _frames(1)
+	_ok(main.inv_ui.tip_panel.visible, "a relic's tooltip shows")
+	await _shot("relic")
+	hud.close_panels()
 	hud.show_death(true)
 	await _window("death", hud.death_box)
 	print("[ui] ", "PASS" if fails == 0 else "%d FAILED" % fails)

@@ -679,7 +679,13 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		tal.on_hurt()
 		if not _ticking:
 			_riposte(src)
+			if a > 0 and tal.mod("thorns") > 0.0 and alive(src) and src.kind == "mob":
+				_ticking = true   # like a bleed, so it sets nothing else off
+				deal(P, src, a * tal.mod("thorns"))
+				_ticking = false
 	elif src == P and a > 0:
+		if tal.mod("leech") > 0.0 and alive(P):
+			P.hp = minf(P.max_hp, P.hp + a * tal.mod("leech"))   # a trickle, so no number floats up
 		for b in P.buffs:
 			if b.has("leech"):
 				heal(P, maxf(1.0, a * float(b["leech"])))

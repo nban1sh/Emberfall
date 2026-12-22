@@ -157,6 +157,7 @@ func _rules() -> void:
 	for m in [a, b]:
 		_gone(m)
 	var sum := [0, 0]
+	var fine := 0
 	for i in 40:
 		for j in 2:
 			var m = _foe("gaol_skeleton", 4)
@@ -166,9 +167,11 @@ func _rules() -> void:
 			main.items.on_kill(m)
 			if not main.items.corpses.is_empty():
 				sum[j] += int(main.items.corpses[0]["money"])
+				fine += int(j == 1 and main.items.corpses[0]["items"].any(func(x): return str(main.items.item(x[0]).get("rarity", "")) in ["rare", "epic", "relic"]))
 				main.items._drop_corpse(main.items.corpses[0])
 			_gone(m)
 	_ok(sum[1] > sum[0] * 3, "about four times the money: %d and %d" % sum)
+	_ok(fine == 40, "every elite carries something rare or better (%d of 40)" % fine)
 
 
 func _powers() -> void:
