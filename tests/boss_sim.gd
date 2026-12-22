@@ -11,7 +11,7 @@ const SPECS := {"bulwark": "warrior", "reaver": "warrior", "pyre": "arcanist", "
 const PRESS := {
 	"warrior": ["charge", "sweep", "strike"], "bulwark": ["charge", "retribution", "bash", "sweep", "strike"], "reaver": ["charge", "sever", "reave", "sweep", "strike"],
 	"arcanist": ["ward", "flamestrike", "blast", "bolt"], "pyre": ["ward", "flashover", "cinderfall", "flamestrike", "blast", "bolt"], "rime": ["ward", "shatter", "deep_winter", "hailstorm", "splinter", "rimebolt"],
-	"stalker": ["fan", "evis", "garrote", "cut"], "gladiator": ["crossguard", "thumbs_down", "twinstrike", "fan", "evis", "cut"], "assassin": ["rouse", "fan", "evis", "garrote", "cut"],
+	"stalker": ["fan", "evis", "garrote", "cut"], "gladiator": ["crossguard", "thumbs_down", "evis", "twinstrike", "fan", "cut"], "assassin": ["rouse", "evis", "fan", "garrote", "cut"],
 	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
@@ -73,6 +73,10 @@ func _ready_up(sp: String, b: String) -> void:
 	it.equip = {}
 	if sec == 0:
 		it.reset_new(cls)
+		# what the woods have given someone by now
+		for id in [{"warrior": "warden_blade", "arcanist": "sparkwood_staff", "stalker": "whisper_blades", "cleric": "dawn_mace"}[cls], "boarhide_gloves", "pathfinder_boots"]:
+			for i in 2 if id == "whisper_blades" else 1:
+				it.equip[it.slot_for(id)] = id
 	for s in [sec, sec + 1]:
 		var pieces: Array = []
 		if s == sec or arg["gear"] == "full":
@@ -93,6 +97,9 @@ func _ready_up(sp: String, b: String) -> void:
 			for i in 2 if d.get("pair", false) else 1:
 				it.equip[it.slot_for(id)] = id
 	it._refresh_stats()
+	if arg["log"] == "gear":
+		var P = main.P
+		print("[gear] %s %s lv %d hp %d armor %d wd %s bonus %s talents %d free %s\n   %s" % [sp, b, P.lv, P.max_hp, P.armor, str(P.get("dmg")), str(it.get("bonus")), main.talents.taken.size() if "taken" in main.talents else -1, main.talents.spec if "spec" in main.talents else "?", str(it.equip)])
 
 
 ## One fight. Returns [won, seconds, the player's lowest health, the boss's health left].
@@ -135,23 +142,45 @@ func _play(sp: String, b: String) -> Array:
 	var m = cb.spawn_mob(b, [float(main.wd.CT0) + float(pt[0]), float(main.wd.CZ0) + float(pt[1]), int(pt[2]), int(pt[3])])
 	var t := 0.0
 	var low := 1.0
+	var left := 1.0
 	var said := ""
+	var who_t := {}
 	while t < 420.0 and not P.dead and not m.dead:
 		main.items.potion_cd = maxf(0.0, main.items.potion_cd - DT)
 		_think(sp, m)
 		var h0: float = P.hp
+		var b0: float = m.hp / m.max_hp
 		cb.tick(DT)
 		if int(arg["party"]) > 0:
 			main.party.tick(DT)
-		if arg["log"] != "":
+		if arg["log"] == "1":
 			var st: Dictionary = m.ex.get("st", {})
 			var now := "phase %s, %s %s" % [st.get("phase", "-"), str(st.get("cur", {}).get("mv", {}).get("name", "")), st.get("name", "")]
 			if now != said or h0 - P.hp > P.max_hp * 0.1:
 				said = now
 				print("   %5.1f s  %s  me %d%%  boss %d%%  adds %d things %d  hit %d%%" % [t, now, P.hp / P.max_hp * 100, m.hp / m.max_hp * 100, st.get("adds", []).filter(func(a): return not a.dead).size(), st.get("objects", []).size(), (h0 - P.hp) / P.max_hp * 100])
 		t += DT
+		if arg["log"] == "party" and fights.active.has(m):
+			var who: String = fights._target(m).name
+			who_t[who] = float(who_t.get(who, 0.0)) + DT
+			for e in main.party.members():
+				if e.dead:
+					who_t["dead " + e.name] = float(who_t.get("dead " + e.name, 0.0)) + DT
+				who_t["low " + e.name] = minf(float(who_t.get("low " + e.name, 1.0)), e.hp / e.max_hp)
 		low = minf(low, P.hp / P.max_hp)
-	var out := [m.dead, t, maxf(low, 0.0), m.hp / m.max_hp]
+		left = 0.0 if m.dead else b0
+	if arg["log"] == "dps":
+		var w := []
+		for e in main.party.advs.slice(0, 4):
+			e.lv = P.lv
+			e.in_party = true
+			main.party._restat(e)
+			w.append("%s hp%d dmg%d ar%d" % [e.cls_id.left(4), e.max_hp, e.dmg, e.armor])
+			e.in_party = false
+		print("[dps] %s %s lv%d g%d me hp%d ar%d dps%d | boss hp%d hit%d | %s" % [sp, b, LV[b], main.items.gear_levels(), P.max_hp, P.armor, (m.max_hp - m.hp) / t, m.max_hp, m.dmg, str(w)])
+	if arg["log"] == "party":
+		print("[who] %s %s: %s" % [sp, b, str(who_t)])
+	var out := [m.dead, t, maxf(low, 0.0), left]
 	if not m.dead and fights.active.has(m):
 		fights.reset(m)
 	P.dead = false

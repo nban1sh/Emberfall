@@ -259,6 +259,7 @@ func _fight(m, dt: float) -> void:
 		return
 	m.moving = false
 	st["t"] = float(st["t"]) + dt
+	st["dt"] = dt
 	P.combat_t = cb.now
 	m.combat_t = cb.now
 	_pools(m, st, dt)
@@ -348,7 +349,7 @@ func _melee(m, st: Dictionary, tgt, dt: float) -> void:
 	if d <= reach + 0.4 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = cb.SWING_ANIM
-		cb.deal(m, tgt, m.dmg * rng.randf_range(0.85, 1.1))
+		cb.deal(m, tgt, m.dmg * float(rules["swing"]) * rng.randf_range(0.85, 1.1))
 
 
 # ---------------- phases ----------------
@@ -437,7 +438,7 @@ func _hold(m, st: Dictionary, s: Dictionary, tgt, t: float, fresh: bool) -> bool
 			left = 1
 	if left > 0 and t < float(s["time"]):
 		# it may still throw something from where it stands
-		st["gap"] = float(st["gap"]) - 0.02
+		st["gap"] = float(st["gap"]) - float(st["dt"]) * 0.6
 		if float(st["gap"]) <= 0.0:
 			_choose(m, st, tgt, s.get("moves", []))
 		return false
@@ -549,6 +550,12 @@ func _summon(m, st: Dictionary, type: String, p: Vector2, thing := false):
 	a.neutral = false
 	a.rare = false
 	main.crypt._floor_toughness(a)
+	# things to break take a few hits, and called monsters are weaker than the ones out in the halls
+	var tough: Array = rules["thing"] if thing else data[m.mob_type].get("adds", rules["adds"])
+	a.max_hp = roundf(a.max_hp * float(tough[0]))
+	a.hp = a.max_hp
+	a.dmg *= float(tough[1])
+	a.ex["base_dmg"] = a.dmg
 	if thing:
 		st["objects"].append(a)
 		a.ex["kind"] = "object"
@@ -780,7 +787,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		for e in [main.P] + main.party.members():
 			if e.dead or not inside(w, e.x, e.z):
 				continue
-			cb.deal(m, e, m.dmg * float(mk["mult"]) * rng.randf_range(0.95, 1.05))
+			cb.deal(m, e, m.dmg * float(rules["marks"]) * float(mk["mult"]) * rng.randf_range(0.95, 1.05))
 			if e == main.P:
 				main.shake(0.15)
 			if e.dead:
@@ -828,7 +835,7 @@ func _pools(m, st: Dictionary, dt: float) -> void:
 			if e.dead or not inside(p, e.x, e.z):
 				continue
 			cb._ticking = true
-			cb.deal(m, e, m.dmg * float(p["lv"]["dps"]))
+			cb.deal(m, e, m.dmg * float(rules["marks"]) * float(p["lv"]["dps"]))
 			cb._ticking = false
 			if str(p["lv"].get("status", "")) == "slow" and not e.dead:
 				cb.buff(e, {"id": "boss_slow", "status": "slow", "dur": 1.5, "slow": 0.35})
@@ -877,7 +884,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			for e in [main.P] + main.party.members():
 				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
 					cur["hits"].append(e)
-					cb.deal(m, e, m.dmg * float(mv["mult"]))
+					cb.deal(m, e, m.dmg * float(rules["marks"]) * float(mv["mult"]))
 					if not e.dead:
 						_throw(e, Vector2(e.x - m.x, e.z - m.z), float(mv["knock"]))
 					if main.P.dead or not active.has(m):
