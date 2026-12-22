@@ -1486,6 +1486,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		hand.scale = Vector3.ONE / maxf(gs, 0.0001)
 	if str(o.get("off_weapon", "")) != "" and not bool(mx.get("own_weapon", false)):
 		_off_hand_weapon(skel, o, maxf(gsc, 0.0001))
+		if skel.has_meta("off_weapon_node"):
+			root.set_meta("off_weapon_node", skel.get_meta("off_weapon_node"))
 	# The shield on the left forearm, when the look carries one and the model has no shield of its own.
 	var fb := _forearm_bone(skel, false)
 	if fb != -1 and proc.has("shield") and not bool(mx.get("own_shield", false)):
@@ -1503,6 +1505,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var sr := Node3D.new()
 		satt.add_child(sr)
 		sr.add_child(sh)
+		root.set_meta("shield_node", sh)   # for its glow (enchants.gd)
 		var srd: Array = cc.get("shield_rot_deg", [0, 0, 90])
 		var soff: Array = cc.get("shield_offset", [0.07, 0.14, 0.0])
 		var sg: float = maxf(_xf_to(skel, holder).basis.get_scale().x * s, 0.0001)
@@ -1545,8 +1548,12 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 	var holder := Node3D.new()
 	att.add_child(holder)
 	holder.add_child(node)
+	skel.set_meta("off_weapon_node", node)
 	var grip: Transform3D = gf
 	holder.transform = grip
+	# The left hand mirrors the right, so a one-edged set weapon turns to lead with its edge there too.
+	if str(o.get("off_weapon_model", "")).begins_with(SET_WEAPONS):
+		node.rotation.y = PI
 	var aim = null
 	if wc.has("fist_thumb_over_m"):
 		aim = grip.origin + grip.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + grip.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
@@ -1573,7 +1580,8 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 		path = ROOT + file
 	var files: Array = []
 	if path == "":
-		files = _files(ROOT + str(wc.get("folder", "weapons")), ["gltf", "glb"])
+		# the crypt set weapons are only for the items that name them
+		files = _files(ROOT + str(wc.get("folder", "weapons")), ["gltf", "glb"]).filter(func(f): return not f.contains("/" + SET_WEAPONS))
 		if files.is_empty():
 			return null
 	for w in ([] if path != "" else spec.get("words", [kind])):
@@ -1593,6 +1601,8 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	var r := static_mesh(path)
 	if r.is_empty():
 		return null
+	if path.begins_with(ROOT + SET_WEAPONS):
+		return _set_piece(r["mesh"], Basis.IDENTITY)
 	# Models built leaning (data/art.json weapons "align_long_axis") are first stood along their own length.
 	for al in wc.get("align_long_axis", []):
 		if path.ends_with(str(al)):
@@ -1654,6 +1664,28 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	return holder
 
 
+## The crypt set weapons and shields (assets/weapons/sets, made by its authoring/build_weapons.py) come at
+## their real size, with the fist (or the forearm) at the origin, so nothing is measured or guessed. They
+## share one material: the colours are in the mesh.
+const SET_WEAPONS := "weapons/sets/"
+var _set_mat: ShaderMaterial
+
+
+func _set_piece(mesh: Mesh, b: Basis) -> Node3D:
+	if _set_mat == null:
+		_set_mat = ShaderMaterial.new()
+		_set_mat.shader = load(ROOT + SET_WEAPONS + "set_weapon.gdshader")
+		if char_style != null:
+			char_style.set_look(_set_mat, "character")
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _set_mat
+	mi.transform = Transform3D(b, Vector3.ZERO)
+	var holder := Node3D.new()
+	holder.add_child(mi)
+	return holder
+
+
 ## A shield model for the forearm, in the code-made shield's frame: its face (thinnest side) toward +Y,
 ## its top toward -X (up the forearm, so a kite's point hangs toward the hand), and its longest side
 ## sized to size metres. flip turns it round when the model's front faces the other way.
@@ -1663,6 +1695,8 @@ func shield_model_node(file: String, size: float = 0.0, flip: bool = false, tex:
 	var r := static_mesh(ROOT + file)
 	if r.is_empty():
 		return null
+	if file.begins_with(SET_WEAPONS):
+		return _set_piece(r["mesh"], Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)))
 	var bb: AABB = r["aabb"]
 	var sz := size if size > 0.0 else float(cfg.get("characters", {}).get("shield_model_size", 0.8))
 	var k := sz / maxf(bb.get_longest_axis_size(), 0.001)

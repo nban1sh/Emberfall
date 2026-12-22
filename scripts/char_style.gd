@@ -123,6 +123,11 @@ func _convert(m: Material, o: Dictionary, kind: String, has_tan: bool) -> Materi
 	return out
 
 
+## Gives one material the shared light settings, for shaders that include char_look.gdshaderinc.
+func set_look(s: ShaderMaterial, kind: String) -> void:
+	_set_look(s, _opts(kind))
+
+
 func _set_look(s: ShaderMaterial, o: Dictionary) -> void:
 	for k in LOOK_UNIFORMS:
 		if o.has(k):
