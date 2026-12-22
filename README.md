@@ -23,13 +23,24 @@ The first open takes a minute while Godot imports the project.
 
 ### Classes
 Pick a class on the title screen. Hover an action-bar button to read what it does.
-- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Shield Bash, Sweeping Blow, Second Wind.
+- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Shield Bash, Sweeping Blow, Second Wind. Has a talent tree (below).
 - **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
 - **Ranger** (Mana, shoots from range): Aimed Shot, Barbed Shot (bleed), Concussive Shot (slows), Volley, Disengage.
 - **Stalker** (Energy, refills fast): Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion.
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
 - Spells with a cast time show a cast bar and stop if you move or jump.
+
+### Talents (Warrior so far)
+- **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 5, 7 and 9 you take one of two talents.
+- At level 10 it splits, and you choose a branch with its own rows at 14, 18, 24 and 30:
+  - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
+  - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
+    Pommel Strike and Red Haze take the places of Shield Bash and Shield Wall.
+- Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
+- **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
+- The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
+- It is all in `data/talents.json`: names, levels, numbers and boss powers.
 
 ### Combat
 - **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.

@@ -157,7 +157,9 @@ func set_worn(set_name: String) -> int:
 func gear_levels() -> int:
 	var n := 0
 	for slot in equip:
-		n += int(item(str(equip[slot])).get("section", 0))
+		# a two-handed set weapon stands in for both sword and shield
+		var d := item(str(equip[slot]))
+		n += int(d.get("section", 0)) * (2 if bool(d.get("two_hand", false)) else 1)
 	return n
 
 
@@ -511,8 +513,12 @@ func _set_drop(sd: Dictionary) -> Array:
 	if sd.is_empty():
 		return out
 	var pool: Array = []
+	# A specialization that fights two-handed gets the set's great weapon, everyone else the others.
+	var skip: Array = ["weapon", "shield"] if main.talents.wants_two_hand() else ["great"]
 	for id in defs:
 		var d: Dictionary = defs[id]
+		if str(d.get("piece", "")) in skip:
+			continue
 		if int(d.get("section", 0)) == int(sd["section"]) and str(d.get("piece", "")) in sd["pieces"] \
 				and str(main.p_class) in d.get("classes", []) and not owns(str(id)):
 			pool.append(str(id))
