@@ -979,6 +979,8 @@ func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: 
 	var along := float(kd.get("grip_along", wc.get("grip_along", 1.05)))
 	var palm := float(kd.get("grip_palm_m", wc.get("grip_palm_m", 0.035)))
 	var pos := knuck * along + pn * palm / gk
+	# grip_slide_m moves the weapon down through the fist, so the hand sits higher up the handle.
+	pos -= up * float(kd.get("grip_slide_m", 0.0)) / gk
 	return Transform3D(b.scaled(Vector3.ONE / gk), pos)
 
 
@@ -1401,6 +1403,9 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		root.set_meta("weapon_node", wmi)   # for the swing trail (main.gd _update_trail)
 		var wc: Dictionary = cfg.get("weapons", {})
 		var wkd: Dictionary = wc.get("kinds", {}).get(str(o.get("weapon", "")), {})
+		if o.has("_grip"):   # a body's own grip fit (art.json monsters kinds "grip"), e.g. bony hands
+			wkd = wkd.duplicate()
+			wkd.merge(o["_grip"], true)
 		var wrd: Array = wkd.get("rot_deg", wc.get("grip_rot_deg", [0, 0, 0]))
 		var woff: Array = wc.get("grip_offset", [0, 0, 0])
 		# Grip angles are set for the base body's hand. Other rigs (Mixamo) point their hand axes
@@ -1416,16 +1421,16 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			wr.transform = gf
 			# Close the hand round the handle.
 			var fist = load("res://scripts/fist_modifier.gd").new()
-			var fc: Array = wc.get("fist_curl_deg", [70, 85, 60])
+			var fc: Array = wkd.get("fist_curl_deg", wc.get("fist_curl_deg", [70, 85, 60]))
 			var aim = null
-			if wc.has("fist_thumb_over_m"):
+			if wkd.has("fist_thumb_over_m") or wc.has("fist_thumb_over_m"):
 				var gt: Transform3D = gf
-				aim = gt.origin + gt.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + gt.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
+				aim = gt.origin + gt.basis.z.normalized() * float(wkd.get("fist_thumb_over_m", wc.get("fist_thumb_over_m", 0.0))) + gt.basis.y.normalized() * float(wkd.get("fist_thumb_toward_index_m", wc.get("fist_thumb_toward_index_m", 0.0)))
 			# Fit the fingers and thumb to the handle (data/art.json weapons fist_tip_gap_m, fist_thumb_tip_m).
-			var tip_gap := float(wc.get("fist_tip_gap_m", 0.0)) / gk
-			var ttm: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
+			var tip_gap := float(wkd.get("fist_tip_gap_m", wc.get("fist_tip_gap_m", 0.0))) / gk
+			var ttm: Array = wkd.get("fist_thumb_tip_m", wc.get("fist_thumb_tip_m", [0.0, 0.0]))
 			var thumb_tip := Vector2(float(ttm[0]), float(ttm[1])) / gk
-			if fist.setup(skel, hb, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, gf, tip_gap, thumb_tip):
+			if fist.setup(skel, hb, fc, float(wkd.get("fist_thumb_deg", wc.get("fist_thumb_deg", 35))), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, gf, tip_gap, thumb_tip):
 				skel.add_child(fist)
 			else:
 				fist.free()
@@ -2315,6 +2320,8 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 			om["weapon"] = str(spec["weapon"])
 		if spec.has("hand_scale"):
 			om["_hand_scale"] = float(spec["hand_scale"])
+		if spec.has("grip"):
+			om["_grip"] = spec["grip"]
 		var mc := make_character(om, proc)
 		# A monster whose textures sit beside it (art.json "material": albedo, normal, orm).
 		var mt := _monster_material(spec.get("material", {}))
