@@ -399,7 +399,7 @@ func _wave(s: Dictionary) -> void:
 		var m = main.combat.spawn_mob(str(kinds[i]), [float(wd.CT0) + at.x, float(wd.CZ0) + at.y, int(lvr[0]), int(lvr[1])])
 		m.ex["add"] = true
 		m.neutral = false
-		if int(st["wave"]) == waves.size() - 1 and i == kinds.size() - 1 and "elites" in main and main.elites != null:
+		if int(st["wave"]) == waves.size() - 1 and i == kinds.size() - 1:
 			main.elites.promote(m)
 		main.combat.add_threat(m, main.P, 5.0)
 		main.combat.fx(m, RED, 1.8)
@@ -473,7 +473,7 @@ func tick(dt: float) -> void:
 				# brighter the nearer you come, and never quite steady
 				var near := smoothstep(SEE, REACH, d)
 				crack.set_instance_shader_parameter("glow", RED if cursed else GOLD)
-				crack.set_instance_shader_parameter("power", near * (1.2 + 0.25 * sin(crypt.clock * 2.1) * sin(crypt.clock * 5.3)))
+				crack.set_instance_shader_parameter("power", near * (0.9 + 0.2 * sin(crypt.clock * 2.1) * sin(crypt.clock * 5.3)))
 			if d < REACH + 1.5 and not hinted.has(id):
 				hinted[id] = true
 				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
