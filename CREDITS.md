@@ -39,6 +39,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Painted interface frames and round buttons (assets/ui): made by Nick with Gemini.
 - Longbow and arrow (assets/weapons/longbow): made for Emberfall, CC0.
 - Crypt set weapons and shields (assets/weapons/sets, source in its authoring folder): made for Emberfall, CC0.
+- Uniforms of the fort's guards and the rangers (assets/characters/uniforms, source assets/characters/authoring/build_uniforms.py) and the guards' halberd and shields (assets/weapons/sets): made for Emberfall after Nick's concept sheets.
 - Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Emberfall, CC0.
 - The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Emberfall, CC0.
 

@@ -44,7 +44,7 @@ uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
 
 // Armour modelled for this game (authoring/armor_kit.py) marks itself with UV2.x over 5. Its vertex
-// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, 6 is bronze with green patches, 5.5 glows.
+// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, from 11.9 up quilting, 6 is bronze with green patches, 5.5 glows.
 vec2 mail(vec2 p) {
 	float row = floor(p.y);
 	float seen = clamp(1.6 - 2.2 * max(fwidth(p.x), fwidth(p.y)), 0.0, 1.0);
@@ -53,6 +53,15 @@ vec2 mail(vec2 p) {
 	float ring = 1.0 - smoothstep(0.06, 0.17, abs(length(f * vec2(1.0, 0.88)) - 0.37));
 	// far away the rings melt into one even tone, so they don't flicker
 	return vec2(mix(0.55, mix(0.16, 1.0 + 0.5 * -f.y, ring), seen), ring * seen);
+}
+
+// Padded cloth sewn in diamonds: dark seams, and each pad a little lighter towards its top.
+float quilt(vec2 p) {
+	float seen = clamp(1.5 - 2.5 * max(fwidth(p.x), fwidth(p.y)), 0.0, 1.0);
+	vec2 f = abs(fract(vec2(p.x + p.y, p.x - p.y)) - 0.5);
+	float seam = 0.5 - max(f.x, f.y);
+	float pad = smoothstep(0.0, 0.30, seam);
+	return mix(0.90, mix(0.52, 1.04, pad) + 0.10 * (fract(p.x + p.y) - fract(p.x - p.y)) * pad, seen);
 }
 
 float pick(float ch) {
@@ -98,7 +107,9 @@ void fragment() {
 	c = mix(c, b * custom2, pick(m.g));
 	c = mix(c, b * custom3, pick(m.r));
 	if (UV2.x > 5.0) {
-		if (UV2.x > 9.0) {
+		if (UV2.x > 11.9) {
+			c *= quilt(vec2(UV2.x - 12.0, 1.0 - UV2.y) * 100.0);
+		} else if (UV2.x > 9.0) {
 			c *= mail(vec2(UV2.x - 10.0, 1.0 - UV2.y) * 100.0).x;
 		}
 		if (UV2.x < 5.8) {   // crystals, runes and embers shine by themselves

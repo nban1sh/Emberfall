@@ -992,7 +992,9 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 		# Extra skinned pieces worn over the body (look.models: slot -> file, %s = male or female).
 		var extra: Array = []
 		for k in o.get("models", {}):
-			var ef := str(o["models"][k]) % ("female" if is_female else "male")
+			var ef := str(o["models"][k])
+			if ef.contains("%s"):
+				ef = ef % ("female" if is_female else "male")
 			if ResourceLoader.exists(ROOT + ef):
 				extra.append(ef)
 		ms["extra_models"] = extra
@@ -1362,12 +1364,49 @@ func _custom_hair_material(o: Dictionary) -> ShaderMaterial:
 	return material
 
 
+## Dresses a look in the uniform it names (look.uniform; data/art.json characters.modular.uniforms): one mesh
+## from the collar to the boots in place of the loose parts, and its headgear unless the look is "bareheaded".
+func _put_on_uniform(o: Dictionary) -> Dictionary:
+	var all: Dictionary = cfg.get("characters", {}).get("modular", {}).get("uniforms", {})
+	if not o.has("uniform") or not all.has(str(o["uniform"])):
+		return o
+	var u: Dictionary = all[str(o["uniform"])]
+	var sex := "female" if bool(o.get("female", false)) else "male"
+	var suit := str(u["suit"]) % sex
+	if not ResourceLoader.exists(ROOT + suit):
+		push_warning("[art] Could not load the uniform " + suit)
+		return o
+	o = o.duplicate(true)
+	var parts: Dictionary = o.get("parts", {})
+	var models: Dictionary = o.get("models", {})
+	for k in ["body", "legs", "feet", "hands"]:
+		parts[k] = ""
+	models["suit"] = suit
+	parts["helmet"] = ""
+	if not bool(o.get("bareheaded", false)):
+		models["helmet"] = str(u["hat"]) % sex
+		for k in u.get("hat_hides", []):
+			parts[k] = ""
+	o["parts"] = parts
+	o["models"] = models
+	var colors: Dictionary = o.get("colors", {})
+	colors.merge(u.get("colors", {}), true)
+	o["colors"] = colors
+	if u.has("set") and not o.has("_set"):
+		o["_set"] = str(u["set"])
+	# On watch a long weapon stands upright at the side, the way a staff is carried.
+	if u.has("carry") and str(o.get("weapon", "")) == "spear":
+		o["_grip"] = {"carry": cfg["weapons"]["kinds"][str(u["carry"])]["carry"]}
+	return o
+
+
 ## A rigged, animated character. Returns {} if no character files are present or loading failed.
 ## o is the same look dictionary the code-made humans use, plus "role" (class id, guard, villager)
 ## and "female". proc is a code-made human with the same look, whose weapon is moved onto the hand.
 func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	if _char_files.is_empty() and not o.has("_path"):
 		return {}
+	o = _put_on_uniform(o)
 	var cc: Dictionary = cfg.get("characters", {})
 	var female: bool = bool(o.get("female", false))
 	var seed_v: int = int(o.get("variant", 0))
@@ -1448,9 +1487,16 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			var head_added := _attach_outfit(ROOT + str(mx["head_variant"]), skel, modular_material)
 			if head_added == 0:
 				push_warning("[art] Could not attach face variant: " + str(mx["head_variant"]))
+		var md_uniforms: Dictionary = cfg.get("characters", {}).get("modular", {}).get("uniforms", {})
 		for ef in mx.get("extra_models", []):
+			var had := skel.get_child_count()
 			if _attach_outfit(ROOT + str(ef), skel, modular_material) == 0:
 				push_warning("[art] Could not attach armour piece: " + str(ef))
+			elif str(o.get("uniform", "")) != "":
+				for i in range(had, skel.get_child_count()):
+					skel.get_child(i).set_meta("uniform", true)
+					if not smooth_parts:   # the Low preset: the plainer far versions take over sooner
+						(skel.get_child(i) as MeshInstance3D).lod_bias = float(md_uniforms.get("low_detail", 1.0))
 		if mx.has("hair_variant"):
 			var hair_added := _attach_outfit(ROOT + str(mx["hair_variant"]), skel, _custom_hair_material(o))
 			if hair_added == 0:
@@ -1488,6 +1534,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		if not mi.visible:
 			continue
 		var bb := _xf_to(mi, holder) * mi.mesh.get_aabb()
+		if mi.has_meta("uniform"):
+			bb.size.y = 0.0   # a tall helmet or a bow on the back must not shrink its wearer
 		aabb = bb if first else aabb.merge(bb)
 		first = false
 	var h := aabb.size.y if not first else 1.8
