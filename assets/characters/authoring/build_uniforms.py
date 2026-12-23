@@ -305,7 +305,7 @@ def ranger(sex):
     for p,t,r in zip(horn_,np.gradient(np.array(horn_),axis=0),R): t=unit(t); a=unit(np.cross(t,Y)); G.append([p+a*r*math.cos(x)+Y*r*.7*math.sin(x) for x in circle(7)])
     sh.grid(G,lambda i,j:L2 if 10<=i<=13 else M3 if i in(0,1,22,23) else L1,S3,True); sh.cap(G[0],M3,S3); sh.cap(G[-1],M3,S3); sh.tube([horn_[1],(horn_[1]+horn_[-2])/2,horn_[-2]],.0016,M3,S3,4,False)
     # ragged shoulder cape under the cowl
-    G=F.mantle(lambda a:lerp(-24,14,math.sin(a)**2)+8*abs(math.sin(a*6.5+.6))**1.5+4*math.sin(a*3+1),C1,C1,seg=60,n=6,off=.013)
+    G=F.mantle(lambda a:lerp(-24,14,math.sin(a)**2)+8*abs(math.sin(a*6.5+.6))**1.5+4*math.sin(a*3+1),C1,C1,seg=60,n=6,off=.027)
     for l in F.limbs():
         # torn over-sleeve on a longer one; silver shoulder plate tied on with the green band
         l.sleeve(C2,0.,.98,.006); sh.sign=l.armax(l.A,l.f); sh.plate(lambda u,v:(lambda t:l.upper(t,lerp(.70-.10*abs(math.sin(t*3.5+l.k))-.04*math.sin(t*2),.05,v),.015+.010*(1-v)))(u*2*math.pi),F.wT,36,4,L2,L1,rim=.008,lift=.001,closed=True,only='bottom')
