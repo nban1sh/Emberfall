@@ -240,9 +240,14 @@ func _ready() -> void:
 	day_len = float(game.get("day_length_seconds", 1200.0))
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 
-	wd = WorldData.new()
-	wd.load_crypt("res://data/barrow.json")
-	wd.load_zone("res://data/thornwatch_woods.json")
+	var kept := _kept
+	_kept = {}
+	if kept.is_empty():
+		wd = WorldData.new()
+		wd.load_crypt("res://data/barrow.json")
+		wd.load_zone("res://data/thornwatch_woods.json")
+	else:
+		wd = kept["wd"]
 	combat = Combat.new()
 	combat.load_data(wd)
 	qs = Quests.new()
@@ -268,31 +273,25 @@ func _ready() -> void:
 	talents.load_data()
 	bar = ActionBar.new()
 	bar.main = self
-	world_root = Node3D.new()
-	world_root.name = "World"
-	add_child(world_root)
-	art_assets = ArtAssets.new()
-	art_assets.load_all()
+	if kept.is_empty():
+		art_assets = ArtAssets.new()
+		art_assets.load_all()
+		models = Models.new()
+		models.art = art_assets
+	else:
+		art_assets = kept["art"]
+		models = kept["models"]
 	audio = Audio.new()
 	audio.name = "Audio"
 	add_child(audio)
 	audio.load_all()
-	art_assets.report.append("Sounds: %d files for %d events" % [audio.loaded, audio.events.size()])
-	wb = WorldBuilder.new()
-	wb.assets = art_assets
-	wb.build(wd, world_root)
-	var sanctuary_scene := preload("res://scenes/forgotten_sanctuary.tscn")
-	var sanctuary := sanctuary_scene.instantiate()
-	world_root.add_child(sanctuary)
-	sanctuary.build(wd, wb, sanctuary)
-	forge = EmberForge.new()
-	forge.build(self)
-	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
-	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
-	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
-	print("[art] Joined %d still pieces into %d" % joined)
-	_index_canopies()
+	if kept.is_empty():
+		art_assets.report.append("Sounds: %d files for %d events" % [audio.loaded, audio.events.size()])
+		_build_world()
+		for line in art_assets.report:
+			print("[art] ", line)
+	else:
+		_reuse_world(kept)
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
 	if ff:
 		var fj = JSON.parse_string(ff.get_as_text())
@@ -302,10 +301,6 @@ func _ready() -> void:
 		var lj = JSON.parse_string(FileAccess.get_file_as_string("res://data/lighting.json"))
 		if lj is Dictionary:
 			lighting = lj
-	models = Models.new()
-	models.art = art_assets
-	for line in art_assets.report:
-		print("[art] ", line)
 
 	sky = DayNight.new()
 	sky.setup(self)
@@ -328,7 +323,10 @@ func _ready() -> void:
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
 	combat.setup(self)
-	combat.spawn_all()
+	if kept.is_empty():
+		combat.spawn_all()
+	else:
+		combat.plan_spawns()   # they arrive while the title screen shows (_process)
 	qs.setup(self)
 	hud.setup_quests(qs)
 	items.setup(self)
@@ -369,6 +367,76 @@ func _ready() -> void:
 		use_slot(free_slot())
 		_title_look({})
 		hud.show_create(false)
+	if not kept.is_empty():
+		# The first frames are drawn before the camera is aimed and anyone has struck a pose.
+		var cover: Control = hud.show_leaving()
+		for i in 3:
+			await get_tree().process_frame
+		cover.queue_free()
+
+
+# ---------------- the world, kept between characters ----------------
+## Building the woods, the fort and the first crypt floor takes many seconds, and they are the same for
+## every character. "Quit to Title" loads the main scene again, so that everything about the character
+## starts afresh, but hands the world over to the new scene through this (see leave_to_title).
+static var _kept := {}
+var _tiles: Array = []         # wd's tile maps as built, before play changes any
+var _scenery := {}             # the nodes under world_root that are the world itself
+
+
+func _build_world() -> void:
+	world_root = Node3D.new()
+	world_root.name = "World"
+	add_child(world_root)
+	wb = WorldBuilder.new()
+	wb.assets = art_assets
+	wb.build(wd, world_root)
+	var sanctuary_scene := preload("res://scenes/forgotten_sanctuary.tscn")
+	var sanctuary := sanctuary_scene.instantiate()
+	world_root.add_child(sanctuary)
+	sanctuary.build(wd, wb, sanctuary)
+	forge = EmberForge.new()
+	forge.build(self)
+	# Hundreds of small still pieces become a few big ones, which draw much faster.
+	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
+	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
+	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
+	print("[art] Joined %d still pieces into %d" % joined)
+	_index_canopies()
+	for n in world_root.get_children():
+		if not wb.crypt_nodes.has(n):
+			_scenery[n] = true
+	_tiles = wd.tiles_now()
+
+
+func _reuse_world(kept: Dictionary) -> void:
+	world_root = kept["root"]
+	add_child(world_root)
+	wb = kept["wb"]
+	forge = kept["forge"]
+	canopy_grid = kept["canopies"]
+	_scenery = kept["scenery"]
+	_tiles = kept["tiles"]
+	wd.tiles_back(_tiles)
+	wb.build_crypt()
+	forge.adopt(self)
+
+
+## Goes to the title screen, taking the world along. Save first, if there is anything to save: the
+## player and all the creatures are gone after this.
+func leave_to_title() -> void:
+	if process_mode == PROCESS_MODE_DISABLED:
+		return   # already on the way
+	process_mode = PROCESS_MODE_DISABLED   # nothing moves or saves any more
+	started = false
+	hud.show_leaving()
+	for i in 2:   # until the message is on the screen
+		await get_tree().process_frame
+	wb.clear_play(_scenery)
+	remove_child(world_root)
+	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "art": art_assets, "models": models,
+		"canopies": canopy_grid, "scenery": _scenery, "tiles": _tiles}
+	get_tree().reload_current_scene()
 
 
 ## Shows a saved character (or, for an empty slot, the default look) standing by the title screen.
@@ -954,6 +1022,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	else:
 		use_slot(slot)
 	delete_slot(slot)
+	combat.spawn_rest()
 	test_mode = hud.sel_test
 	god_mode = false
 	disc = {}
@@ -982,6 +1051,7 @@ func continue_game() -> void:
 	var sv := _read_save()
 	if sv.is_empty():
 		return
+	combat.spawn_rest()
 	p_skin = str(sv.get("skin", p_skin))
 	p_hair = str(sv.get("hair", p_hair))
 	p_eye_color = str(sv.get("eye_color", p_eye_color))
@@ -1074,7 +1144,7 @@ func _begin() -> void:
 ## Deletes the character being played (Controls window) and goes back to the title screen.
 func delete_character() -> void:
 	delete_slot(slot)
-	get_tree().reload_current_scene()
+	leave_to_title()
 
 
 func toggle_walk() -> void:
@@ -1126,6 +1196,7 @@ func _process(delta: float) -> void:
 		audio.set_music(_music_place())
 		audio.set_ambience(_music_place(), sky.night if sky != null else 0.0)
 	if not started:
+		combat.spawn_some(5.0)
 		_title_camera(dt)
 		return
 
@@ -2793,7 +2864,7 @@ func toggle_auto_loot() -> void:
 
 func quit_to_title() -> void:
 	_save()
-	get_tree().reload_current_scene()
+	leave_to_title()
 
 
 func quit_game() -> void:
