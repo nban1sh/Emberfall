@@ -37,8 +37,10 @@ func _put(at: Array) -> void:
 
 func _run(secs: float) -> void:
 	for i in int(secs / 0.05):
-		main.P.hp = main.P.max_hp
+		main.P.hp = main.P.max_hp * 20.0   # starter gear: two marks landing at once would kill them
 		main.combat.tick(0.05)
+	if not main.P.dead:
+		main.P.hp = main.P.max_hp
 
 
 func _data() -> void:
