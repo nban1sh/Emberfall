@@ -46,6 +46,7 @@ class Ent:
 	var x := 0.0
 	var z := 0.0
 	var y := 0.0
+	var up := false               # on the watchtower's ramp or deck, see watchtower.gd
 	var face := 0.0
 	var phase := 0.0
 	var moving := false
@@ -186,6 +187,7 @@ var ui_scale := 1.0
 
 var click_target := false
 var ctx := 0.0
+var ct_up := false   # the clicked spot is on the watchtower
 var ctz := 0.0
 var pending_talk: Ent = null
 
@@ -259,7 +261,7 @@ func _ready() -> void:
 	forge = EmberForge.new()
 	forge.build(self)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving
+	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
 	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
 	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
@@ -749,6 +751,8 @@ func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
 	var p: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
 	P.x = p.x
 	P.z = p.z
+	P.up = false
+	ct_up = false
 	P.face = PI
 	combat.init_player(P, lv, xp)
 	_add_ent(P)
@@ -816,7 +820,11 @@ func continue_game() -> void:
 	crypt.open_found()
 	# A save made inside a wall or building is moved to the nearest open ground.
 	var fs: Vector2 = wd.free_spot(px, pz, PLAYER_R)
-	if wd.walkable(fs.x, fs.y, PLAYER_R):
+	P.up = bool(sv.get("up", false)) and wd.tower.covers(px, pz)
+	if P.up:
+		P.x = px
+		P.z = pz
+	elif wd.walkable(fs.x, fs.y, PLAYER_R):
 		P.x = fs.x
 		P.z = fs.y
 	P.face = float(sv.get("face", PI))
@@ -1101,13 +1109,13 @@ func _update_player(dt: float) -> void:
 	var root: Node3D = P.m["root"]
 	if P.dead:
 		P.moving = false
-		P.y = wd.floor_y(P.x, P.z) + 0.25
+		P.y = floor_of(P) + 0.25
 		_place(P, dt, 0.0)
 		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
 		return
 	root.rotation.x = 0.0
 	if P.charging != null or combat.stunned(P):
-		P.y = wd.floor_y(P.x, P.z)
+		P.y = floor_of(P)
 		_place(P, dt, 1.0 if P.moving else 0.0)
 		P.moving = false
 		return
@@ -1149,12 +1157,12 @@ func _update_player(dt: float) -> void:
 		else:
 			var adx: float = approach.x - P.x
 			var adz: float = approach.z - P.z
-			var ad := sqrt(adx * adx + adz * adz)
+			var ad: float = combat.dist(P, approach)
 			if ad <= combat.approach_stop(approach):
 				approach = null
 				P.face = atan2(adx, adz)
 			else:
-				dir = Vector2(adx / ad, adz / ad)
+				dir = (_toward(P, approach.x, approach.z, approach.up) - Vector2(P.x, P.z)).normalized()
 	elif click_target:
 		var dx := ctx - P.x
 		var dz := ctz - P.z
@@ -1167,10 +1175,10 @@ func _update_player(dt: float) -> void:
 			items.open_loot(pending_loot)
 			pending_loot = null
 			click_target = false
-		elif dd < 0.3:
+		elif dd < 0.3 and P.up == ct_up:
 			click_target = false
 		else:
-			dir = Vector2(dx / dd, dz / dd)
+			dir = (_toward(P, ctx, ctz, ct_up) - Vector2(P.x, P.z)).normalized()
 
 	var slow := walking != Input.is_key_pressed(KEY_SHIFT)
 	P.moving = false
@@ -1208,7 +1216,7 @@ func _update_player(dt: float) -> void:
 			click_target = false
 			pending_talk = null
 
-	var gy: float = wd.floor_y(P.x, P.z)
+	var gy: float = floor_of(P)
 	if P.air:
 		P.vy -= float(game.get("gravity", 18.0)) * dt
 		P.y += P.vy * dt
@@ -1294,6 +1302,23 @@ func _update_trail(dt: float) -> void:
 	trail_mesh.surface_end()
 
 
+## The height an entity stands at, which also keeps track of whether it is on the watchtower.
+func floor_of(e: Ent) -> float:
+	if wd.tower == null or not wd.tower.near(e.x, e.z):
+		e.up = false
+		return wd.floor_y(e.x, e.z)
+	e.up = wd.tower.still_up(e.up, e.x, e.z)
+	return wd.tower.top_y(e.x, e.z) if e.up else wd.floor_y(e.x, e.z)
+
+
+## Where an entity should head now to reach (tx, tz): the spot itself, or the next stretch of the
+## watchtower's ramp when one of them is up there. up: the spot is on the tower.
+func _toward(e: Ent, tx: float, tz: float, up: bool) -> Vector2:
+	if wd.tower.near(e.x, e.z) and (e.up or up):
+		return wd.tower.waypoint(e.x, e.z, e.up, tx, tz, up)
+	return Vector2(tx, tz)
+
+
 func _place(e: Ent, dt: float, amount: float) -> void:
 	var root: Node3D = e.m["root"]
 	root.position = Vector3(e.x, e.y, e.z)
@@ -1307,7 +1332,7 @@ func _place(e: Ent, dt: float, amount: float) -> void:
 
 func _move_by(e: Ent, dx: float, dz: float, r: float) -> bool:
 	# Slides round trunks, boulders and fence ends instead of stopping dead against them.
-	var q: Vector3 = wd.slide(e.x, e.z, dx, dz, r, e.steer)
+	var q: Vector3 = wd.slide(e.x, e.z, dx, dz, r, e.steer, e.up)
 	var moved := q.x != e.x or q.y != e.z
 	e.x = q.x
 	e.z = q.y
@@ -1317,11 +1342,16 @@ func _move_by(e: Ent, dx: float, dz: float, r: float) -> bool:
 
 ## Steps an entity toward a point, steering round walls, trees and rocks. Returns true
 ## once it has arrived or given up (after about 2.5 seconds without getting closer).
-func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float) -> bool:
+## up: the point is on the watchtower.
+func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float, up: bool = false) -> bool:
+	var there := Vector2(tx, tz)
+	var next := _toward(e, tx, tz, up)
+	tx = next.x
+	tz = next.y
 	var dx := tx - e.x
 	var dz := tz - e.z
 	var dd := sqrt(dx * dx + dz * dz)
-	if dd < 0.3:
+	if dd < 0.3 and (next == there or dd == 0.0):
 		e.stuck = 0.0
 		return true
 	if Vector2(tx, tz).distance_to(e.goal) > 1.0:
@@ -1336,7 +1366,7 @@ func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float) -> bool:
 		var a: float = want + float(off)
 		var sx := sin(a) * step
 		var sz := cos(a) * step
-		if wd.walkable(e.x + sx, e.z + sz, r):
+		if wd.can_step(e.x, e.z, e.x + sx, e.z + sz, r, e.up):
 			e.x += sx
 			e.z += sz
 			moved_dir = a
@@ -1400,13 +1430,13 @@ func _update_ent(e: Ent, dt: float) -> void:
 		_update_deer(e, dt, pdx, pdz, pd)
 	elif e.kind == "farm":
 		_update_farm(e, dt)
-	e.y = wd.floor_y(e.x, e.z)
+	e.y = floor_of(e)
 	if pd < gfx.view_distance + 20.0:
 		_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
 
 
 func _place_mob(e: Ent, dt: float, pd: float) -> void:
-	e.y = wd.floor_y(e.x, e.z) if wd.in_crypt(e.x, e.z) else maxf(wd.floor_y(e.x, e.z), WorldData.WATER_Y - 0.5)
+	e.y = wd.floor_y(e.x, e.z) if wd.in_crypt(e.x, e.z) else maxf(floor_of(e), WorldData.WATER_Y - 0.5)
 	e.y += float(e.ex.get("lift", 0.0))
 	if pd > gfx.view_distance + 20.0:
 		return
@@ -1474,6 +1504,8 @@ func _crypt_doors(dt: float) -> void:
 func teleport(q: Vector3, face: float) -> void:
 	P.x = q.x
 	P.z = q.z
+	P.up = false
+	ct_up = false
 	P.y = wd.floor_y(q.x, q.z)
 	P.face = face
 	yaw = face + PI
@@ -1489,6 +1521,7 @@ func teleport(q: Vector3, face: float) -> void:
 		i += 1
 		m.x = q.x + (1.2 if i == 1 else -1.2)
 		m.z = q.z - cos(face) * 1.2
+		m.up = false
 		m.y = wd.floor_y(m.x, m.z)
 
 
@@ -1902,6 +1935,9 @@ func _update_camera() -> void:
 	if wd.in_crypt(P.x, P.z):
 		pos.y = minf(pos.y, wd.CRY_Y + float(wd.cr.get("ceiling_h", 6.0)) - 0.5)
 	pos.y = minf(pos.y, ceil_y)
+	# High on the watchtower its roof would fill the view, so only its shadow stays.
+	var high: bool = P.up and P.y > wd.tower.base_y + 5.0
+	wb.tower_roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if high else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	cam.position = pos
 	cam.look_at(target, Vector3.UP)
 	if shake_amt > 0.001:
@@ -1916,7 +1952,7 @@ func _update_marker(dt: float) -> void:
 		return
 	marker_t += dt
 	marker.visible = true
-	marker.position = Vector3(ctx, wd.floor_y(ctx, ctz) + 0.06, ctz)
+	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.floor_y(ctx, ctz)) + 0.06, ctz)
 	var s := 1.0 + 0.15 * sin(marker_t * 6.0)
 	marker.scale = Vector3(s, 1.0, s)
 
@@ -2105,6 +2141,7 @@ func _go_loot(corpse, walk: bool = true) -> void:
 		pending_talk = null
 		ctx = ce.x
 		ctz = ce.z
+		ct_up = ce.up
 		click_target = true
 
 
@@ -2172,6 +2209,7 @@ func _click(mp: Vector2, right: bool = false) -> void:
 			else:
 				ctx = float(nd["x"])
 				ctz = float(nd["z"])
+				ct_up = false
 				click_target = true
 			return
 	if best != null:
@@ -2184,6 +2222,7 @@ func _click(mp: Vector2, right: bool = false) -> void:
 			pending_talk = best
 			ctx = best.x
 			ctz = best.z
+			ct_up = false
 			click_target = true
 		return
 	# Otherwise walk to the ground point under the cursor, on a right-click only.
@@ -2192,13 +2231,25 @@ func _click(mp: Vector2, right: bool = false) -> void:
 		return
 	var o := cam.project_ray_origin(mp)
 	var n := cam.project_ray_normal(mp)
+	var on_tower: float = wd.tower.ray(o, n)
 	var t := 0.5
 	while t < 300.0:
+		if t > on_tower:
+			var s := o + n * on_tower
+			ctx = s.x
+			ctz = s.z
+			ct_up = true
+			approach = null
+			click_target = true
+			pending_talk = null
+			marker_t = 0.0
+			return
 		var p := o + n * t
 		if p.y <= wd.floor_y(p.x, p.z):
 			if wd.walkable(p.x, p.z, PLAYER_R):
 				ctx = p.x
 				ctz = p.z
+				ct_up = false
 				approach = null
 				click_target = true
 				pending_talk = null
@@ -2228,7 +2279,7 @@ func _save() -> void:
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
 		"hair_style": p_hair_style, "beard": p_beard,
-		"x": P.x, "z": P.z, "face": P.face, "map": MAP_VERSION,
+		"x": P.x, "z": P.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
 		"quests": quests,

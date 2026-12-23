@@ -294,7 +294,9 @@ func on_side(e) -> bool:
 
 
 func dist(a, b) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
+	var flat := Vector2(a.x - b.x, a.z - b.z).length()
+	# On the watchtower someone can be right above someone else and still far away.
+	return Vector2(flat, a.y - b.y).length() if a.up or b.up else flat
 
 
 func stunned(e) -> bool:
@@ -1050,6 +1052,9 @@ func use_ability(id: String) -> void:
 		if a.has("min_range") and d < float(a["min_range"]):
 			hud.error("Too close")
 			return
+		if a.get("charge", false) and absf(P.y - t.y) > 2.0 and (P.up or t.up):
+			hud.error("No clear path")
+			return
 		if a.has("execute") and t.hp > t.max_hp * float(a["execute"]):
 			hud.error("Only below %d%% health" % roundi(float(a["execute"]) * 100.0))
 			return
@@ -1126,10 +1131,8 @@ func _resolve(id: String, t) -> void:
 		fx(P, fxc, r)
 	elif a.has("target_radius"):
 		var r2 := float(a["target_radius"])
-		var cx: float = t.x
-		var cz: float = t.z
 		for m in mobs.duplicate():
-			if alive(m) and Vector2(m.x - cx, m.z - cz).length() < r2:
+			if alive(m) and dist(t, m) < r2:
 				_hit(a, m, thr)
 				_debuff(id, a, m, thr)
 		fx(t, fxc, r2)
@@ -1329,10 +1332,11 @@ func _blink(yards: float) -> void:
 	var left := absf(yards)
 	while left > 0.0:
 		var step := minf(0.5, left)
-		if not wd.walkable(P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R):
+		if not wd.can_step(P.x, P.z, P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R, P.up):
 			break
 		P.x += dirv.x * step
 		P.z += dirv.y * step
+		main.floor_of(P)   # notes a step onto or off the watchtower
 		left -= step
 	main.approach = null
 	main.click_target = false
@@ -1942,7 +1946,7 @@ func _spread(m, dt: float) -> void:
 	var k := minf(1.0, dt * 4.0)
 	var nx: float = m.x + px * k
 	var nz: float = m.z + pz * k
-	if wd.walkable(nx, nz, 0.3):
+	if wd.can_step(m.x, m.z, nx, nz, 0.3, m.up):
 		m.x = nx
 		m.z = nz
 
@@ -2046,7 +2050,7 @@ func _mob_ai(m, dt: float) -> void:
 		if not rooted(m):
 			var ox: float = m.x
 			var oz: float = m.z
-			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt)
+			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt, tgt.up)
 			if Vector2(m.x - ox, m.z - oz).length() < m.speed * speed_mult(m) * dt * 0.3:
 				m.chase_stuck += dt
 			else:
@@ -2160,7 +2164,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 				_move_end(m)
 				return false
 			m.moving = true
-			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt)
+			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt, tgt.up)
 			_dust_burst(m, 1.0, 2)
 			return true
 		"rend":
@@ -2185,7 +2189,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			fx(m, Color("#ff6a3a"), r)
 			_dust_burst(m, r, 24)
 			for e in [main.P] + main.party.members() if main.party != null and main.party.has_method("members") else [main.P]:
-				if alive(e) and Vector2(e.x - m.x, e.z - m.z).length() <= r:
+				if alive(e) and dist(e, m) <= r:
 					deal(m, e, m.dmg * float(mv.get("mult", 2.2)))
 					if e == main.P:
 						main.shake(0.15)

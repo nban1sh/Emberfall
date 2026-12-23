@@ -228,6 +228,10 @@ func _crypt_count(o: Dictionary) -> int:
 	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and b["lit"]).size()
 
 
+func _on_tower() -> bool:
+	return main.P.up and wd.tower.on_deck(main.P.x, main.P.z)
+
+
 func _check_visit() -> void:
 	var tx: float = main.P.x / wd.C
 	var ty: float = main.P.z / wd.C
@@ -246,7 +250,7 @@ func _check_visit() -> void:
 			if str(o["kind"]) != "visit":
 				continue
 			for l in wd.landmarks:
-				if str(l["id"]) == str(o["target"]) and Vector2(tx - float(l["x"]) - 0.5, ty - float(l["y"]) - 0.5).length() <= float(l["r"]):
+				if str(l["id"]) == str(o["target"]) and Vector2(tx - float(l["x"]) - 0.5, ty - float(l["y"]) - 0.5).length() <= float(l["r"]) and (not o.get("top", false) or _on_tower()):
 					prog(str(q["id"]), i, 1)
 
 
@@ -407,7 +411,7 @@ func objective_areas() -> Array:
 				"visit":
 					for l in wd.landmarks:
 						if str(l["id"]) == str(o["target"]):
-							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": maxf(float(l["r"]) * C, 6.0), "ready": false})
+							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})
 				"read":
 					for l in wd.cr.get("lore", []):
 						if str(l["id"]) == str(o["target"]):

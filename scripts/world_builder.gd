@@ -1940,6 +1940,112 @@ func _stone_mat(key: String, flat: String, tint: Color) -> Material:
 	return mat(flat)
 
 
+var tower_roof: MeshInstance3D   # hidden, all but its shadow, while the player is up there
+
+
+## A beam from a to b.
+func _beam(g: Node3D, a: Vector3, b: Vector3, w: float, h: float, m: Material, shadow: bool = true) -> MeshInstance3D:
+	var v := b - a
+	var mi := part(g, box(w, h, 1.0), m, (a + b) / 2.0, Vector3.ZERO, Vector3.ONE, shadow)
+	mi.basis = Basis.looking_at(v, Vector3.UP if absf(v.normalized().y) < 0.99 else Vector3.RIGHT) * Basis.from_scale(Vector3(1, 1, v.length()))
+	return mi
+
+
+## The Ranger's Watchtower with the ramp that winds up it. Its shape comes from watchtower.gd, so what
+## is drawn is what you walk on.
+func _watchtower() -> void:
+	var t = wd.tower
+	var g := Node3D.new()
+	g.position = Vector3(t.mid.x, t.base_y, t.mid.y)
+	root.add_child(g)
+	var top: float = t.DECK_H
+	var a: float = t.IN
+	var b: float = t.OUT
+	# four legs, which carry the roof too, tied together on the way up
+	var leg := 2.98
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_solid(part(g, box(0.34, top + 3.4, 0.34), wood, Vector3(sx * leg, (top + 3.0) / 2.0, sz * leg)))
+	for hh in [3.6, 6.4, 9.2, top - 0.35]:
+		for s in [-1.0, 1.0]:
+			part(g, box(leg * 2.0, 0.22, 0.2), darkw, Vector3(0, hh, s * leg))
+			part(g, box(0.2, 0.22, leg * 2.0), darkw, Vector3(s * leg, hh, 0))
+	for k in 2:
+		var y0 := 3.6 + k * 2.8
+		for s in [-1.0, 1.0]:
+			_beam(g, Vector3(-leg, y0, s * leg), Vector3(leg, y0 + 2.8, s * leg), 0.14, 0.16, darkw)
+			_beam(g, Vector3(s * leg, y0, leg), Vector3(s * leg, y0 + 2.8, -leg), 0.14, 0.16, darkw)
+	# the floors: flights, landings and the deck
+	for i in range(1, t.floors.size()):
+		var r: Rect2 = t.floors[i][0]
+		var c := r.get_center()
+		var y: float = t._h(i, c)
+		if not i in t.FLIGHTS:
+			part(g, box(r.size.x, 0.16, r.size.y), planks, Vector3(c.x, y - 0.08, c.y))
+			continue
+		var along := Vector2(float(t.floors[i][2]), float(t.floors[i][3])).normalized()
+		var half := along * absf(along.dot(r.size)) / 2.0
+		var lo := Vector3(c.x - half.x, t._h(i, c - half), c.y - half.y)
+		var hi := Vector3(c.x + half.x, t._h(i, c + half), c.y + half.y)
+		var under := Vector3(0, 0.09, 0)
+		_beam(g, lo - under, hi - under, b - a, 0.16, planks)
+		# a thin strip of wood every step, for grip
+		var n := int(lo.distance_to(hi) / 0.75)
+		var side := Vector3(along.y, 0, -along.x) * ((b - a) / 2.0 - 0.12)
+		for k in range(1, n):
+			var p := lo.lerp(hi, float(k) / n)
+			_beam(g, p - side, p + side, 0.09, 0.07, darkw, false)
+		for s in [-1.0, 1.0]:
+			var e: Vector3 = side * s - Vector3(0, 0.28, 0)
+			_beam(g, lo + e, hi + e, 0.14, 0.24, darkw)
+	# posts under the outer corners, the top landing and the middle of each long flight, each held to the tower
+	var m := (a + b) / 2.0
+	for q in [[b, b, a, a], [-b, b, -a, a], [-b, -b, -a, -a], [a, -b, a, -a], [t.TOP_X, -b, t.TOP_X, -a], [b, 0.0, a, 0.0], [0.0, b, 0.0, a], [-b, 0.0, -a, 0.0], [-m + 2.0, -b, -m + 2.0, -a]]:
+		var at := Vector2(q[0], q[1]) * 0.985
+		var h: float = t._h(t.piece(at), at) - 0.16
+		_solid(part(g, box(0.26, h, 0.26), wood, Vector3(at.x, h / 2.0, at.y)))
+		_beam(g, Vector3(at.x, h - 0.3, at.y), Vector3(q[2], h - 0.3, q[3]), 0.18, 0.2, darkw)
+	# boards close off the low end, where nobody fits under it
+	var z1: float = t.FOOT_Z + t.HEADROOM / t.SLOPE
+	var boards := 10
+	for k in boards:
+		var w: float = (z1 - t.FOOT_Z) / boards
+		var z: float = t.FOOT_Z + (k + 0.5) * w
+		var h: float = t._h(1, Vector2(m, z)) - 0.14
+		if h > 0.05:
+			for x in [a + 0.08, b - 0.08]:
+				part(g, box(0.07, h, w - 0.03), planks, Vector3(x, h / 2.0, z))
+	part(g, box(b - a - 0.1, t.HEADROOM - 0.2, 0.07), planks, Vector3(m, t.HEADROOM / 2.0 - 0.1, z1))
+	# railings
+	for s in t.rails:
+		var p0: Vector2 = s[0]
+		var p1: Vector2 = s[1]
+		var inward := (p0 + p1) / 2.0 * 0.004
+		# the floor under a railing, looked up a little to its walkable side
+		var h0 := _rail_h(t, p0, p1)
+		var h1 := _rail_h(t, p1, p0)
+		var v0 := Vector3(p0.x - inward.x, h0, p0.y - inward.y)
+		var v1 := Vector3(p1.x - inward.x, h1, p1.y - inward.y)
+		for up in [0.55, 1.05]:
+			_beam(g, v0 + Vector3(0, up, 0), v1 + Vector3(0, up, 0), 0.1, 0.1, wood, up > 1.0)
+		var n := maxi(1, roundi(v0.distance_to(v1) / 1.8))
+		for k in n + 1:
+			var p := v0.lerp(v1, float(k) / n)
+			part(g, box(0.12, 1.15, 0.12), wood, p + Vector3(0, 0.5, 0), Vector3.ZERO, Vector3.ONE, false)
+	# roof and flag
+	tower_roof = part(g, cyl(0.0, 5.1, 2.6, 4), roof_r, Vector3(0, top + 4.5, 0), Vector3(0, PI / 4.0, 0))
+	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, top + 6.9, 0))
+	flags.append(banner(t.mid.x + 0.6, t.base_y + top + 7.8, t.mid.y, 0.0, 0.6))
+
+
+## Height of the floor a railing stands on at its end p; to is its other end.
+func _rail_h(t, p: Vector2, to: Vector2) -> float:
+	var q := p.lerp(to, 0.02)
+	var n := (to - p).orthogonal().normalized() * 0.05
+	# Where two floors meet at a railing (the top landing beside the first flight) it is the higher one's.
+	return maxf(t._h(t.piece(q + n), q) if t.piece(q + n) >= 0 else 0.0, t._h(t.piece(q - n), q) if t.piece(q - n) >= 0 else 0.0)
+
+
 func _landmarks() -> void:
 	var d: Dictionary = wd.d
 	# Mossbrook Bridge
@@ -1957,23 +2063,7 @@ func _landmarks() -> void:
 	part(root, arch, stone_d, Vector3(bp.x, by - 1.9, bp.z), Vector3(PI / 2.0, 0, 0), Vector3(1, 1, 0.55))
 
 	# Ranger's Watchtower
-	var wt: Dictionary = d["watchtower"]
-	var tp := tw(wt["x"], wt["y"])
-	# You can walk in under the tower between its four legs.
-	_soften_rect(int(wt["x"]) - 1, int(wt["y"]) - 1, int(wt["x"]) + 1, int(wt["y"]) + 1)
-	for o in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		_solid(part(root, box(0.35, 12, 0.35), wood, Vector3(tp.x + o.x * 2.0, tp.y + 6.0, tp.z + o.y * 2.0), Vector3(o.y * 0.04, 0, -o.x * 0.04)))
-	for hh in [3.0, 6.0, 9.0]:
-		part(root, box(4.4, 0.2, 0.2), darkw, Vector3(tp.x, tp.y + hh, tp.z + 2.0))
-		part(root, box(4.4, 0.2, 0.2), darkw, Vector3(tp.x, tp.y + hh, tp.z - 2.0))
-	part(root, box(5, 0.4, 5), wood, Vector3(tp.x, tp.y + 12.0, tp.z))
-	part(root, box(5, 1, 0.2), wood, Vector3(tp.x, tp.y + 12.7, tp.z + 2.4))
-	part(root, box(5, 1, 0.2), wood, Vector3(tp.x, tp.y + 12.7, tp.z - 2.4))
-	part(root, cyl(0.0, 3.6, 2.4, 4), roof_r, Vector3(tp.x, tp.y + 15.0, tp.z), Vector3(0, PI / 4.0, 0))
-	for k in 4:
-		part(root, box(0.15, 3, 0.15), wood, Vector3(tp.x + (2.3 if k % 2 == 1 else -2.3), tp.y + 13.4, tp.z + (2.3 if k < 2 else -2.3)))
-	part(root, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(tp.x, tp.y + 17.0, tp.z))
-	flags.append(banner(tp.x + 0.6, tp.y + 17.6, tp.z, 0.0, 0.6))
+	_watchtower()
 
 	# Woodcutters' Camp
 	var cp: Dictionary = d["camp"]
