@@ -181,6 +181,12 @@ var time_of_day := 0.35
 var day_len := 1200.0
 var yaw := 0.0
 var pitch := 0.42
+## How far the camera tilts. Below 0 it sits lower than the player's head and looks up past them;
+## near the ground it slides in towards them instead of stopping, the way WoW's camera does.
+const PITCH_MIN := -1.05
+const PITCH_MAX := 1.35
+## The closest the camera comes when the ground or a ceiling pushes it in.
+const CAM_NEAR := 0.9
 var dist := 11.0
 var walking := false
 var ui_scale := 1.0
@@ -1897,6 +1903,8 @@ func _update_camera() -> void:
 	var ceil_y := 1e9
 	if not room.is_empty():
 		ceil_y = wd.ground_y(P.x, P.z) + float(room["ceil"]) - 0.45
+	if wd.in_crypt(P.x, P.z):
+		ceil_y = minf(ceil_y, wd.CRY_Y + float(wd.cr.get("ceiling_h", 6.0)) - 0.5)
 	# Tree tops the player is already standing under don't count, or the camera would sit on their head.
 	var under: Array = []
 	var tk := Vector2i(int(floor(target.x / CANOPY_CELL)), int(floor(target.z / CANOPY_CELL)))
@@ -1905,9 +1913,19 @@ func _update_camera() -> void:
 		var dz0: float = target.z - e[1]
 		if dx0 * dx0 + dz0 * dz0 < e[2] and target.y + 1.0 > e[3]:
 			under.append(e)
-	var t := 1.2
+	var t := 0.4
 	while t < dist:
 		var q := target + dirv * t
+		# Tilted up, the camera dips towards the ground and slides in along it rather than sticking.
+		if q.y < _cam_floor(q.x, q.z) + 0.45:
+			allowed = maxf(CAM_NEAR, t - 0.3)
+			break
+		if q.y > ceil_y:
+			allowed = maxf(CAM_NEAR, t - 0.4)
+			break
+		if t < 1.2:
+			t += 0.2
+			continue
 		if _canopy_at(q, under):
 			allowed = maxf(1.5, t - 0.6)
 			break
@@ -1920,9 +1938,6 @@ func _update_camera() -> void:
 		elif tile == WorldData.RO:
 			hgt = 2.5
 		hgt = maxf(hgt, wd.solid_h(q.x, q.z))
-		if q.y > ceil_y:
-			allowed = maxf(1.5, t - 0.6)
-			break
 		if hgt > 0.0 and q.y < wd.ground_y(q.x, q.z) + hgt:
 			allowed = maxf(1.5, t - 0.6)
 			break
@@ -1933,21 +1948,26 @@ func _update_camera() -> void:
 	else:
 		cam_d = lerpf(cam_d, allowed, minf(1.0, dtc * 3.0))
 	var pos := target + dirv * cam_d
-	var gy: float = wd.ground_y(pos.x, pos.z) + 0.6
-	if pos.y < gy:
-		pos.y = gy
-	if wd.in_crypt(P.x, P.z):
-		pos.y = minf(pos.y, wd.CRY_Y + float(wd.cr.get("ceiling_h", 6.0)) - 0.5)
+	# Never under the ground or above a ceiling, even while cam_d is still easing in.
+	pos.y = maxf(pos.y, _cam_floor(pos.x, pos.z) + 0.25)
 	pos.y = minf(pos.y, ceil_y)
 	# High on the watchtower its roof would fill the view, so only its shadow stays.
 	var high: bool = P.up and P.y > wd.tower.base_y + 5.0
 	wb.tower_roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if high else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	cam.position = pos
-	cam.look_at(target, Vector3.UP)
+	# Looking up, aim a little over the head so the player drops lower in the view and the sky opens up.
+	cam.look_at(target + Vector3.UP * maxf(0.0, -sin(pitch)) * 0.8, Vector3.UP)
 	if shake_amt > 0.001:
 		var k := shake_amt
 		cam.position += cam.basis.x * randf_range(-k, k) + cam.basis.y * randf_range(-k, k)
 		shake_amt = move_toward(shake_amt, 0.0, dtc * 0.6)
+
+
+## The ground (or watchtower floor, while the player is up there) the camera has to stay above.
+func _cam_floor(x: float, z: float) -> float:
+	if P.up and wd.tower != null:
+		return wd.tower.top_y(x, z)
+	return wd.floor_y(x, z)
 
 
 func _update_marker(dt: float) -> void:
@@ -1994,7 +2014,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			if dragging:
 				yaw -= mm.relative.x * 0.005
-				pitch = clampf(pitch + mm.relative.y * 0.004, 0.05, 1.35)
+				pitch = clampf(pitch + mm.relative.y * 0.004, PITCH_MIN, PITCH_MAX)
 				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 					P.face = yaw + PI
 	elif event is InputEventKey:
