@@ -122,10 +122,44 @@ func build(world, parent: Node3D) -> void:
 	_goblin_camp()
 	_farm()
 	_mountains()
-	if wd.has_crypt():
-		# The crypt itself is built by crypt_builder.gd (crypt thread).
-		crypt_build = CryptBuilder.new()
-		crypt_build.build(self)
+	build_crypt()
+
+
+var crypt_nodes: Array = []   # what build_crypt() put in the world, beside the floors crypt_build.levels holds
+
+
+## The crypt itself is built by crypt_builder.gd (crypt thread).
+func build_crypt() -> void:
+	if not wd.has_crypt():
+		return
+	var had := root.get_child_count()
+	var old = crypt_build
+	crypt_build = CryptBuilder.new()
+	if old != null:
+		crypt_build.first_shell = old.first_shell
+		old.props = null   # they point back at old, which would keep it in memory for good
+		old.decor = null
+	crypt_build.build(self)
+	crypt_nodes = root.get_children().slice(had)
+
+
+## Puts the outdoor world back as it was when it was built, ready for another character: whatever play
+## added goes, and so does the crypt with its opened chests, broken urns and lit braziers (build_crypt()
+## makes a new one). scenery: the nodes that stay.
+func clear_play(scenery: Dictionary) -> void:
+	for n in root.get_children():
+		if not scenery.has(n):
+			n.free()
+	for list in [flames, torch_lights, crypt_lights, mills, glows, flags]:
+		for i in range(list.size() - 1, -1, -1):
+			if not is_instance_valid(list[i]):
+				list.remove_at(i)
+	for l in torch_lights + crypt_lights:
+		(l as OmniLight3D).shadow_enabled = false   # main.gd _torch_shadows gives it to the nearest few
+	for it in fort.insides:
+		it["node"].visible = false
+	tower_roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	grass_mat.set_shader_parameter("pusher", Vector3(0, -1000, 0))
 
 
 # ---------------- materials and meshes ----------------
