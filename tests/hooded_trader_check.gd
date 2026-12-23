@@ -111,6 +111,57 @@ func _stock() -> void:
 	_ok(it.owns(id), "bought " + id)
 	_ok(it.money == 5, "paid his price")
 	_ok(not id in it.vendor_goods(it.data["vendors"]["hooded"]), "an owned piece leaves his list")
+	# a double click must not buy the next piece as well
+	var next := str(it.vendor_goods(it.vendor())[0])
+	it.money = 100000
+	it.buy(next)
+	_ok(not it.owns(next), "the second click of a double click buys nothing")
+	it._set_buy_ms = 0
+	it.buy(next)
+	_ok(it.owns(next), "a later click buys")
+	_window(t)
+	_quest_pay()
 	it.vendor_id = "hilde"
 	_ok(it.price("militia_longsword") == int(it.item("militia_longsword").get("price", 0)), "Hilde still charges the list price")
 	it.vendor_id = ""
+
+
+## The shop window: it never opens on an empty tab, and it follows a specialization picked while open.
+func _window(t) -> void:
+	var it = main.items
+	it.open_vendor(t)
+	var goods: Array = it.vendor_goods(it.vendor())
+	for id in goods:
+		if str(it.item(id).get("slot", "")) == "mainhand":
+			it.add(id, 1)
+	it.ui.vend_tab = "mainhand"
+	it.ui.refresh()
+	_ok(it.vendor_goods(it.vendor()).size() > 10, "enough goods left for tabs")
+	_ok(it.ui.vend_tab != "mainhand", "an empty tab is skipped")
+	it.dirty = false
+	main.talents.choose_spec(str(main.talents.tree()["specs"].keys()[0]))
+	_ok(main.talents.spec != "", "a specialization was picked")
+	_ok(it.dirty, "picking a specialization redraws the open shop")
+	it.close_vendor()
+
+
+## A quest that gives a missing set piece pays coin once the whole set is owned.
+func _quest_pay() -> void:
+	var it = main.items
+	var q := {}
+	for x in main.qs.by_id.values():
+		if int(x.get("set_piece", 0)) == 2:
+			q = x
+	_ok(not q.is_empty(), "a quest gives a section 2 piece")
+	if q.is_empty():
+		return
+	it.bags.fill(null)
+	var guard := 0
+	while it.missing_piece(2) != "" and guard < 40:
+		it.add(it.missing_piece(2), 1)
+		guard += 1
+	_ok(it.missing_piece(2) == "", "the whole set is owned")
+	_ok(not "set piece" in it.reward_text(q), "the reward text stops promising a piece")
+	it.money = 0
+	it.grant_reward(q)
+	_ok(it.money == int(q.get("money", 0)) + it.full_set_pay(2) and it.full_set_pay(2) > 0, "coin in place of the piece")

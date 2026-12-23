@@ -113,6 +113,7 @@ func choose_spec(id: String) -> void:
 	if spec != "" or not tree().get("specs", {}).has(id) or _lv() < int(tree()["spec_level"]) or _blocked():
 		return
 	spec = id
+	main.items.dirty = true   # an open shop may sell by specialization (the Hooded Trader)
 	_changed()
 	var sd := spec_data()
 	main.hud.banner(str(sd["name"]), "Your path is chosen.")
