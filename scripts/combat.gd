@@ -21,6 +21,8 @@ var rng := RandomNumberGenerator.new()
 var ring: MeshInstance3D
 var ring_mat: StandardMaterial3D
 var bolt_mesh: SphereMesh
+var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
+var spells = preload("res://scripts/spell_fx.gd").new()
 
 
 func load_data(world) -> void:
@@ -62,6 +64,7 @@ func setup(main_ref) -> void:
 	bolt_mesh.height = 0.32
 	bolt_mesh.radial_segments = 10
 	bolt_mesh.rings = 5
+	spells.setup(self)
 
 
 func class_ids() -> Array:
@@ -1104,12 +1107,15 @@ func _resolve(id: String, t) -> void:
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
+	spell_swing = a.has("spell")
 	# The ability's own attack clip (classes.json "anim"), when the weapon's move set has it.
 	P.m["next_attack"] = str(a.get("anim", ""))
 	var thr := float(a.get("threat", 1))
 	var fxc := Color(str(a.get("fx", "#ffd7a0")))
 	if hostile or a.has("radius"):
 		P.combat_t = now
+	var ft = t if t != null and not hostile else P
+	var drawn: bool = spells.play(a, P, t if hostile else ft)
 	if a.get("charge", false):
 		P.charging = t
 		P.rage = minf(rage_max(), P.rage + float(a.get("rage_gain", 0)))
@@ -1123,7 +1129,8 @@ func _resolve(id: String, t) -> void:
 				if a.has("damage"):
 					_hit(a, m, thr)
 				_debuff(id, a, m, thr)
-		fx(P, fxc, r)
+		if not drawn or a.has("blink"):   # Shackle's chains keep their ring
+			fx(P, fxc, r)
 	elif a.has("target_radius"):
 		var r2 := float(a["target_radius"])
 		var cx: float = t.x
@@ -1132,9 +1139,10 @@ func _resolve(id: String, t) -> void:
 			if alive(m) and Vector2(m.x - cx, m.z - cz).length() < r2:
 				_hit(a, m, thr)
 				_debuff(id, a, m, thr)
-		fx(t, fxc, r2)
+		if not drawn:
+			fx(t, fxc, r2)
 	elif hostile:
-		if a.has("fx"):
+		if a.has("fx") and not drawn:
 			bolt_fx(P, t, fxc)
 		if a.has("damage"):
 			for i in int(a.get("hits", 1)):
@@ -1159,19 +1167,22 @@ func _resolve(id: String, t) -> void:
 		main.talents.gain_resolve(int(a["resolve_gain"]))
 	if a.has("heal_pct"):
 		heal(P, P.max_hp * float(a["heal_pct"]))
-		fx(P, Color("#8fff8f"), 1.6)
-	var ft = t if t != null and not hostile else P
+		if not drawn:
+			fx(P, Color("#8fff8f"), 1.6)
 	if a.has("heal"):
 		heal(ft, _power_amount(a["heal"]), P)
-		fx(ft, Color("#8fff8f"), 1.6)
+		if not drawn:
+			fx(ft, Color("#8fff8f"), 1.6)
 	if a.has("hot"):
 		var h: Array = a["hot"]
 		var dur := float(h[2])
 		buff(ft, {"id": id, "dur": dur, "hot": _power_amount([h[0], h[1]]) / (dur / float(h[3])), "tick": float(h[3]), "acc": 0.0, "src": P})
-		fx(ft, Color("#8fff8f"), 1.2)
+		if not drawn:
+			fx(ft, Color("#8fff8f"), 1.2)
 	if a.has("absorb"):
 		buff(ft, {"id": "absorb", "from": id, "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
-		fx(ft, Color("#9fd8ff"), 1.4)
+		if not drawn:
+			fx(ft, Color("#9fd8ff"), 1.4)
 	if a.has("dr"):
 		var guard := {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])}
 		if a.has("riposte"):
@@ -1325,7 +1336,7 @@ func _hit(a: Dictionary, t, thr: float) -> void:
 func _blink(yards: float) -> void:
 	var P = main.P
 	var dirv := Vector2(sin(P.face), cos(P.face)) * signf(yards)
-	fx(P, Color("#c9a7ff"), 1.4)
+	spells.blink(Vector3(P.x, P.y, P.z))
 	var left := absf(yards)
 	while left > 0.0:
 		var step := minf(0.5, left)
@@ -1341,7 +1352,7 @@ func _blink(yards: float) -> void:
 		if not b.has("slow") and not b.get("root", false):
 			keep.append(b)
 	P.buffs = keep
-	fx(P, Color("#c9a7ff"), 1.4)
+	spells.blink(Vector3(P.x, wd.floor_y(P.x, P.z), P.z))
 
 
 func tab_target() -> void:
@@ -1397,6 +1408,7 @@ func tick(dt: float) -> void:
 	_tick_zones(dt)
 	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
+	spells.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
@@ -1424,10 +1436,14 @@ func tick(dt: float) -> void:
 			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
 				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
+				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
 				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
 				if cls.has("auto_fx") and dist(P, t) > 3.5:
-					bolt_fx(P, t, Color(str(cls["auto_fx"])))
+					if cls.get("auto_spell", "") == "fire":
+						spells.fireball(P, t, 0.2)
+					else:
+						bolt_fx(P, t, Color(str(cls["auto_fx"])))
 				var spread: Vector2 = P.get_meta("wspread", Vector2(0.9, 1.1))
 				deal(P, t, P.wdmg * rng.randf_range(spread.x, spread.y))
 				if res_kind() == "rage":

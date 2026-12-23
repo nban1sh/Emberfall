@@ -39,6 +39,7 @@
    "reach": 22,
    "swing": 2.4,
    "fx": "#ff8a2a",
+   "spell": "fire",
    "threat": 1.0
   },
   "ranger": {
