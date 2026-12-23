@@ -10,6 +10,7 @@ var cfg: Dictionary = {}
 var events: Dictionary = {}       # event -> Array of AudioStream
 var _gaps: Dictionary = {}        # event -> seconds between plays
 var _last: Dictionary = {}        # event -> time it last played
+var _file: Dictionary = {}        # event -> which of its files that was
 var _pool: Array = []
 var _next := 0
 var _t := 0.0
@@ -23,7 +24,7 @@ var _music_key := ""
 var _music_cache: Dictionary = {}
 var _amb: Dictionary = {}         # file -> looping AudioStreamPlayer for an ambience bed
 var _amb_want: Dictionary = {}    # file -> loudness it is fading toward (0..1)
-var _amb_place := ""
+var _amb_place := ""              # where the player is ("menu", "fort", "woods", "crypt")
 var _birds_t := 6.0
 
 
@@ -65,10 +66,10 @@ func _process(dt: float) -> void:
 ## Sets the ambience beds for a place ("fort", "woods", ...) and how dark it is (0 day .. 1 night).
 ## The day bed for the place fades out as night comes and the night bed fades in. Called every frame.
 func set_ambience(place: String, night: float) -> void:
+	_amb_place = place
 	var ac: Dictionary = cfg.get("ambience", {})
 	if ac.is_empty():
 		return
-	_amb_place = place
 	for k in _amb_want:
 		_amb_want[k] = 0.0
 	var day_file := str(ac.get("day", {}).get(place, ""))
@@ -197,8 +198,21 @@ func has(event: String) -> bool:
 	return events.has(event)
 
 
+## The sound a caster's spell makes when let go, by its look ("" for one that is heard where it lands).
+func spell(look: String) -> String:
+	return str(cfg.get("spells", {}).get(look, "magic"))
+
+
+## Whose voice an enemy type has: its own entry in audio.json "voices", or else its model's.
+func voice_of(type: String, model: String, def: String) -> String:
+	var v: Dictionary = cfg.get("voices", {})
+	return str(v.get(type, v.get(model, def)))
+
+
 ## Plays a random file for the event. vol scales its loudness (1 = as set in audio.json).
 func play(event: String, vol: float = 1.0) -> void:
+	if events.has(event + "_" + _amb_place):
+		event += "_" + _amb_place
 	if muted or not events.has(event) or _pool.is_empty():
 		return
 	if _t - float(_last.get(event, -99.0)) < float(_gaps.get(event, 0.05)):
@@ -208,7 +222,11 @@ func play(event: String, vol: float = 1.0) -> void:
 	var spec: Dictionary = cfg.get("events", {}).get(event, {})
 	var p: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % _pool.size()
-	p.stream = list[randi() % list.size()]
+	var pick := randi() % list.size()
+	if list.size() > 1 and pick == int(_file.get(event, -1)):
+		pick = (pick + 1 + randi() % (list.size() - 1)) % list.size()
+	_file[event] = pick
+	p.stream = list[pick]
 	var lin := clampf(volume * float(spec.get("volume", 1.0)) * vol, 0.0, 2.0)
 	p.volume_db = linear_to_db(maxf(lin, 0.0001))
 	var pv := float(spec.get("pitch_vary", 0.06))

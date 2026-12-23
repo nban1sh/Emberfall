@@ -261,7 +261,7 @@ func accept(id: String) -> void:
 		p.append(0)
 	main.quests[id] = {"s": "a", "p": p}
 	hud.chat("sys", "Quest accepted: " + str(q["title"]))
-	main.sfx("ui_ok")
+	main.sfx("ui_book")
 	_check_visit()
 	_changed()
 
@@ -273,7 +273,7 @@ func complete(id: String) -> void:
 		return
 	s["s"] = "d"
 	var P = main.P
-	main.sfx("coin")
+	main.sfx("quest_done")
 	var xp := xp_of(q)
 	var cb = main.combat
 	if P.lv < cb.max_level() and xp > 0:

@@ -1547,7 +1547,7 @@ func toggle_panel(key: String) -> void:
 	else:
 		panels[key].visible = true
 		if main != null:
-			main.sfx("ui_open")
+			main.sfx({"bags": "ui_bag", "quests": "ui_book", "spellbook": "ui_book", "talents": "ui_book", "map": "ui_book"}.get(key, "ui_open"))
 		if key == "map":
 			refresh_map()
 		if key == "menu":
