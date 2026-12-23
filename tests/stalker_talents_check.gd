@@ -168,8 +168,13 @@ func _hands() -> void:
 	for i in it.bags.size():
 		if it.bags[i] != null and it.bags[i]["id"] == "oathchain_shield":
 			it.use_bag(i)
-	_ok(it.equip["offhand"] == "oathchain_shield" and it.off_weapon().is_empty() and not main.P.has_meta("off"), "a shield is not a second weapon")
-	it.unequip("offhand")
+	_ok(not it.equip.has("offhand") and it.count("oathchain_shield") == 1, "a Stalker can't take up a shield: it is heavy armor")
+	it.remove("oathchain_shield", 1)
+	it.equip["offhand"] = "oathchain_shield"   # worn anyway (as by a save from before armour weights)
+	it._refresh_stats()
+	_ok(it.off_weapon().is_empty() and not main.P.has_meta("off"), "a shield is not a second weapon")
+	it.equip.erase("offhand")
+	it._refresh_stats()
 	it.add("gravewind_sword", 1)
 	for i in it.bags.size():
 		if it.bags[i] != null and it.bags[i]["id"] == "gravewind_sword":

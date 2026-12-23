@@ -188,7 +188,8 @@
     "weapon": "sword",
     "shield": true
    },
-   "main_stat": "str"
+   "main_stat": "str",
+   "armor_weight": "heavy"
   },
   "arcanist": {
    "name": "Arcanist",
@@ -361,7 +362,8 @@
    "look": {
     "weapon": "staff"
    },
-   "main_stat": "int"
+   "main_stat": "int",
+   "armor_weight": "light"
   },
   "ranger": {
    "name": "Ranger",
@@ -534,6 +536,7 @@
     "weapon": "bow"
    },
    "main_stat": "agi",
+   "armor_weight": "medium",
    "auto_sfx": "bow",
    "hit_sfx": "arrow_hit",
    "projectile": "weapons/kaykit/arrow.gltf"
@@ -700,6 +703,7 @@
     }
    },
    "main_stat": "agi",
+   "armor_weight": "medium",
    "dual_wield": true
   },
   "cleric": {
@@ -873,7 +877,8 @@
    "look": {
     "weapon": "mace"
    },
-   "main_stat": "int"
+   "main_stat": "int",
+   "armor_weight": "light"
   }
  },
  "default_class": "warrior",
@@ -886,5 +891,6 @@
  "_order_note": "The classes offered on the title screen. The Ranger is retired (Nick, 2026-12-22): its data stays so old Ranger characters still load, and adding \"ranger\" here brings it back.",
  "_main_stat_note": "main_stat: the gear stat that feeds this class. int adds 0.7 power a point; str and agi add 0.5 power and 0.25 weapon damage a point. Stamina on gear gives every class 10 health a point.",
  "_ability_level_note": "An ability with a 'level' is learned at that level; its slot shows locked until then. On a new character's action bar the first five of the kit are on keys 1-5, the potion on 6 and the rest from 7; the player can move them (scripts/action_bar.gd).",
- "_dual_wield_note": "dual_wield: the class can hold a one-handed weapon in the off hand (items.gd slot_for). It swings on its own for half damage."
+ "_dual_wield_note": "dual_wield: the class can hold a one-handed weapon in the off hand (items.gd slot_for). It swings on its own for half damage.",
+ "_armor_weight_note": "armor_weight: the one weight of armour the class wears (items.json armor_weights). A specialization can add more with wears (talents.json)."
 }

@@ -117,6 +117,7 @@ func from_save(sv) -> void:
 	if not sv.has("pairs") and not equip.has("offhand") and str(item(main_id).get("wkind", "")) == "dagger" and can_off_hand(main_id):
 		equip["offhand"] = main_id
 	money = maxi(0, int(sv.get("money", 0)))
+	unwear_misfits()   # a save from before armour weights may wear what the class no longer can
 	_clear_world()
 
 
@@ -442,9 +443,82 @@ func can_equip(id: String) -> String:
 	var d := item(id)
 	if not d.has("slot"):
 		return "You can't equip that."
+	if not weight_ok(id):
+		var w := str(d["weight"])
+		var by := spec_for_weight(w)
+		if by != "":
+			return "You can wear %s armor once you choose %s." % [weight_name(w).to_lower(), by]
+		return "You can't wear %s armor." % weight_name(w).to_lower()
 	if main.P.lv < int(d.get("level", 1)):
 		return "You must be level %d to equip that." % int(d.get("level", 1))
 	return ""
+
+
+# ---------------- armour weights ----------------
+## The armour weights a class wears: its own (classes.json armor_weight) and any its specialization
+## adds (talents.json wears, as a Reckoning Cleric's heavy). Empty means no limit.
+func weights_for(cls_id: String, spec: String = "") -> Array:
+	var out: Array = []
+	var own := str(main.combat.cd.get("classes", {}).get(cls_id, {}).get("armor_weight", ""))
+	if own != "":
+		out.append(own)
+	if spec != "" and main.talents != null:
+		var sd: Dictionary = main.talents.data.get("trees", {}).get(cls_id, {}).get("specs", {}).get(spec, {})
+		for w in sd.get("wears", []):
+			if not str(w) in out:
+				out.append(str(w))
+	return out
+
+
+## The weights the player wears now.
+func wearable_weights() -> Array:
+	return weights_for(str(main.p_class), str(main.talents.spec) if main.talents != null else "")
+
+
+## Whether the player can wear this piece. Anything without a weight (cloaks, jewellery, weapons) suits all.
+func weight_ok(id: String) -> bool:
+	var w := str(item(id).get("weight", ""))
+	if w == "":
+		return true
+	var ws := wearable_weights()
+	return ws.is_empty() or w in ws
+
+
+## The name of a weight as players read it ("Heavy").
+func weight_name(w: String) -> String:
+	return str(data.get("armor_weights", {}).get(w, w.capitalize()))
+
+
+## The specialization of the player's class that lets it wear this weight, by name, or "".
+func spec_for_weight(w: String) -> String:
+	if main.talents == null:
+		return ""
+	var specs: Dictionary = main.talents.tree().get("specs", {})
+	for k in specs:
+		if w in specs[k].get("wears", []) and str(k) != str(main.talents.spec):
+			return str(specs[k].get("name", k))
+	return ""
+
+
+## Takes off worn armour the player can no longer wear (a specialization given up, or a save from
+## before armour weights) and puts it in the bags while there is room.
+func unwear_misfits() -> void:
+	var moved: Array = []
+	for slot in equip.keys():
+		var id := str(equip[slot])
+		if weight_ok(id) or free_slots() == 0:
+			continue
+		equip.erase(slot)
+		add(id, 1)
+		moved.append(str(item(id)["name"]))
+	if moved.is_empty():
+		return
+	_refresh_stats()
+	if main.P != null:
+		main.refresh_gear_look()
+	if hud != null:
+		hud.chat("loot", "You can't wear %s any more, so %s in your bags." % [", ".join(moved), "it is" if moved.size() == 1 else "they are"])
+	_changed()
 
 
 ## Clicking a bag slot: sell at a vendor, otherwise equip gear or drink a potion.
