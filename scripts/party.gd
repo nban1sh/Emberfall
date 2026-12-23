@@ -158,7 +158,9 @@ func remove(e) -> void:
 
 func _bring(e) -> void:
 	var P = main.P
-	var p := _walkable_near(P.x - sin(P.face) * 3.0, P.z - cos(P.face) * 3.0)
+	# On the watchtower there is little room, so they arrive right beside you.
+	var p := Vector3(P.x, 0, P.z) if P.up else _walkable_near(P.x - sin(P.face) * 3.0, P.z - cos(P.face) * 3.0)
+	e.up = P.up
 	e.x = p.x
 	e.z = p.z
 	cb.fx(e, Color("#9fd8ff"), 1.4)
@@ -245,7 +247,7 @@ func _revive(e) -> void:
 func _place(e, dt: float) -> void:
 	var P = main.P
 	var pd := Vector2(P.x - e.x, P.z - e.z).length()
-	e.y = main.wd.floor_y(e.x, e.z)
+	e.y = main.floor_of(e)
 	if pd > main.gfx.view_distance + 20.0:
 		return
 	main._place(e, dt, e.cur_speed / 7.5 if e.moving else 0.0)
@@ -270,7 +272,7 @@ func _fight(e, foe, dt: float) -> void:
 	var rch := _reach(e, foe)
 	if d > rch:
 		if e.cast == null and not cb.rooted(e):
-			if main._move_toward(e, foe.x, foe.z, 7.0, dt) and cb.dist(e, foe) > rch:
+			if main._move_toward(e, foe.x, foe.z, 7.0, dt, foe.up) and cb.dist(e, foe) > rch:
 				# Can't reach it (a tree or wall in the way): give up for a while.
 				e.foe = null
 				e.scan = 4.0
@@ -340,6 +342,11 @@ func _ai_member(e, dt: float) -> void:
 		_fight(e, foe, dt)
 		return
 	# Follow a little behind the player, one on each side.
+	if P.up:
+		# The watchtower's ramp is narrow: go up it one behind the other.
+		if cb.dist(e, P) > 1.8 + 0.8 * members().find(e):
+			main._move_toward(e, P.x, P.z, 7.5, dt, true)
+		return
 	var i := members().find(e)
 	var side := -1.0 if i == 0 else 1.0
 	var bx: float = P.x - sin(P.face) * 2.4 + cos(P.face) * side * 1.6
