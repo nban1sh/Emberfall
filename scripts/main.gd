@@ -366,10 +366,12 @@ func _ready() -> void:
 		use_slot(free_slot())
 		_title_look({})
 		hud.show_create(false)
-	# The first frame is drawn before _process has run: aim the camera and strike the first pose now.
-	_title_camera(0.0)
-	if preview.get("anim") != null:
-		(preview["anim"] as AnimationPlayer).advance(0.0)
+	if not kept.is_empty():
+		# The first frames are drawn before the camera is aimed and anyone has struck a pose.
+		var cover: Control = hud.show_leaving()
+		for i in 3:
+			await get_tree().process_frame
+		cover.queue_free()
 
 
 # ---------------- the world, kept between characters ----------------

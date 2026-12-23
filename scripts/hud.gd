@@ -464,7 +464,7 @@ func _build_select() -> void:
 
 
 ## Covers the screen while main.gd goes back to the title screen, which takes a second or two.
-func show_leaving() -> void:
+func show_leaving() -> Control:
 	var cover := ColorRect.new()
 	cover.color = Color("#0d0b0a")
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -474,6 +474,7 @@ func show_leaving() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cover.add_child(l)
+	return cover
 
 
 ## The character list: one row for each slot, the picked one lit, test characters marked TEST.
