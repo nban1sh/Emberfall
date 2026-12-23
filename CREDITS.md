@@ -28,6 +28,7 @@ Each pack's own licence file is kept next to its files under assets/.
 
 ## Made for Emberfall
 - Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py (with shapes.py and furnishings.py).
+- Painted castle stone, cobbles, planks, shingles and plaster (assets/textures/keep_wall and painted), and the brushwork over the Medieval Village kit's textures: made by art-src/keep/paint_keep.py.
 
 ## CC0 packs (no credit required, credited with thanks)
 - Quaternius: Stylized Nature MegaKit, Medieval Village MegaKit, animals, Universal Animation Library 2.
