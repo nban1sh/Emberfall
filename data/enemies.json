@@ -897,7 +897,9 @@
   "xp_base": 14,
   "xp_per_level": 7,
   "rare_xp_mult": 3,
-  "grey_level_gap": 4
+  "grey_level_gap": 4,
+  "world_xp_mult": 0.8,
+  "_world_xp_note": "Kills outside the crypt give this share of the usual experience, so the woods take a new character to about level 5, not 8, before the crypt (whose first floor is levels 4 to 6)."
  },
  "spawns": {
   "wolf": [

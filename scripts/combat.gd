@@ -112,8 +112,13 @@ func stat(key: String, lv: int) -> float:
 	return float(s)
 
 
+## Experience for the next level. classes.json xp_to_level: base + per_level for each level, or
+## the "early" list's own number for the first levels (steeper, so the woods don't outlevel the crypt).
 func xp_need(lv: int) -> int:
 	var x: Dictionary = cd.get("xp_to_level", {})
+	var early: Array = x.get("early", [])
+	if lv >= 1 and lv <= early.size():
+		return int(early[lv - 1])
 	return int(float(x.get("base", 100)) + float(lv - 1) * float(x.get("per_level", 95)))
 
 
@@ -832,9 +837,10 @@ func kill(t) -> void:
 
 ## Each section of the crypt (three floors) only teaches so much. The share of experience the
 ## player still gets there falls off sharply around the section's soft cap (barrow.json xp_sections).
+## Out in the woods kills give enemies.json rules world_xp_mult of the usual.
 func section_xp(x: float, z: float) -> float:
 	if not wd.has_crypt() or not wd.in_crypt(x, z):
-		return 1.0
+		return rf("world_xp_mult", 1.0)
 	var floor_n: int = wd.crypt_level(x / wd.C - wd.CT0)
 	return section_share(int(wd.cr["level_info"][floor_n - 1].get("section", 1))) if floor_n > 0 else 1.0
 

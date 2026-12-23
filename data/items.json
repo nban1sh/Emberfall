@@ -12473,7 +12473,7 @@
     },
     "wolf": {
       "money": [
-        2,
+        1,
         1
       ],
       "junk": [
@@ -12499,7 +12499,7 @@
     },
     "boar": {
       "money": [
-        2,
+        1,
         1
       ],
       "junk": [
@@ -17182,7 +17182,26 @@
   },
   "vendors": {
     "hilde": {
-      "greeting": "Steel and leather, mended or new. Have a look.",
+      "greeting": "Steel and leather, mended or new. Prove yourself out there and I'll bring out the finer pieces.",
+      "tiers": {
+        "common": {
+          "level": 1,
+          "price": 1.0
+        },
+        "uncommon": {
+          "level": 3,
+          "price": 1.5
+        },
+        "rare": {
+          "level": 6,
+          "price": 2.0
+        },
+        "epic": {
+          "level": 10,
+          "price": 2.5
+        }
+      },
+      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Rares come out at level 6 and epics at 10, so the woods can't buy past their level.",
       "goods": [
         "militia_longsword",
         "ironbound_shield",
@@ -17190,18 +17209,7 @@
         "riveted_gauntlets",
         "footman_greaves",
         "squire_hauberk",
-        "ironshod_boots"
-      ]
-    },
-    "pell": {
-      "greeting": "Draughts, bread, a bit of everything. And I'll buy what you can't use.",
-      "goods": [
-        "healing_draught"
-      ]
-    },
-    "marta": {
-      "greeting": "Every blade, shield and stitch the fort has, and I'll buy back what you don't want.",
-      "goods": [
+        "ironshod_boots",
         "broad_dirk",
         "curved_skinner",
         "leaf_dagger",
@@ -17218,7 +17226,6 @@
         "iron_maul",
         "knobbed_club",
         "masons_hammer",
-        "militia_longsword",
         "nicked_sword",
         "smiths_hammer",
         "squires_sword",
@@ -17331,7 +17338,6 @@
         "starlit_greatblade",
         "tidecaller_trident",
         "battered_buckler",
-        "ironbound_shield",
         "painted_heater",
         "plank_kite_shield",
         "starboss_roundshield",
@@ -17375,28 +17381,98 @@
         "thanes_aegis",
         "verdant_kite",
         "dawnward_aegis",
-        "chain_coif",
         "barrowguard_helm",
         "thornwood_cap",
         "acolyte_robe",
         "novice_robe",
         "recruit_tunic",
         "shadow_jerkin",
-        "squire_hauberk",
         "trapper_vest",
         "wolfhide_jerkin",
         "alphahide_hauberk",
         "hollow_kings_mantle",
-        "riveted_gauntlets",
         "boarhide_gloves",
         "gravewarden_grips",
-        "footman_greaves",
         "recruit_trousers",
         "cryptstone_greaves",
         "ranger_leggings",
-        "ironshod_boots",
         "scuffed_boots",
         "pathfinder_boots"
+      ]
+    },
+    "pell": {
+      "greeting": "Draughts, bread, a bit of everything. And I'll buy what you can't use.",
+      "goods": [
+        "healing_draught"
+      ]
+    },
+    "marta": {
+      "greeting": "Plain fort issue, cheap and honest, and I'll buy back what you don't want. Hilde at the smithy has the good steel.",
+      "_note": "Common gear only, at list price. The finer pieces moved to Hilde's smithy.",
+      "goods": [
+        "broad_dirk",
+        "curved_skinner",
+        "leaf_dagger",
+        "rusty_dirks",
+        "acolyte_mace",
+        "arming_blade",
+        "bent_haft_axe",
+        "bound_hand_axe",
+        "broad_hatchet",
+        "chipped_shortsword",
+        "cleaver_sword",
+        "curved_cutlass",
+        "flanged_cudgel",
+        "iron_maul",
+        "knobbed_club",
+        "masons_hammer",
+        "militia_longsword",
+        "nicked_sword",
+        "smiths_hammer",
+        "squires_sword",
+        "stonehead_axe",
+        "tapered_sword",
+        "woodcutters_hatchet",
+        "wooden_mallet",
+        "worn_sword",
+        "wrapped_hammer",
+        "hunting_bow",
+        "painted_shortbow",
+        "apprentice_staff",
+        "ash_spear",
+        "bodkin_spear",
+        "broad_greatsword",
+        "crescent_halberd",
+        "crooked_staff",
+        "footmans_greatsword",
+        "footmans_poleaxe",
+        "hooked_halberd",
+        "hunting_lance",
+        "iron_great_hammer",
+        "leaf_spear",
+        "log_splitter",
+        "narrow_poleaxe",
+        "plain_greatsword",
+        "plain_spear",
+        "shepherds_staff",
+        "battered_buckler",
+        "ironbound_shield",
+        "painted_heater",
+        "plank_kite_shield",
+        "starboss_roundshield",
+        "chain_coif",
+        "acolyte_robe",
+        "novice_robe",
+        "recruit_tunic",
+        "shadow_jerkin",
+        "squire_hauberk",
+        "trapper_vest",
+        "riveted_gauntlets",
+        "footman_greaves",
+        "recruit_trousers",
+        "ironshod_boots",
+        "scuffed_boots",
+        "healing_draught"
       ]
     },
     "hooded": {

@@ -13,6 +13,8 @@ var money := 0
 var potion_cd := 0.0
 var vendor_id := ""
 var vendor_ent = null
+var buyback: Array = []   # what was sold lately, newest first: {"id", "n", "paid"}; kept until a load or a new character
+const BUYBACK_MAX := 12
 var corpses: Array = []
 var open_corpse = null
 var spark_mesh: Mesh
@@ -121,6 +123,7 @@ func from_save(sv) -> void:
 
 
 func _clear_world() -> void:
+	buyback = []
 	for c in corpses:
 		if is_instance_valid(c["fx"]):
 			c["fx"].queue_free()
@@ -302,11 +305,14 @@ func free_slots() -> int:
 	return n
 
 
-## What buying costs here. A vendor with a "price_mult" (the Hooded Trader) charges more.
+## What buying costs here. A vendor with a "price_mult" (the Hooded Trader) charges more, and one
+## with "tiers" (the smithy) marks finer gear up by its rarity.
 func price(id: String) -> int:
 	var p := int(item(id).get("price", 0))
 	if vendor_id != "":
-		p = roundi(p * float(vendor().get("price_mult", 1.0)))
+		var v := vendor()
+		var t: Dictionary = v.get("tiers", {}).get(str(item(id).get("rarity", "common")), {})
+		p = roundi(p * float(v.get("price_mult", 1.0)) * float(t.get("price", 1.0)))
 	return p
 
 
@@ -560,6 +566,9 @@ var _set_buy_ms := 0   # when a set trader sells again (see buy)
 func vendor_goods(v: Dictionary) -> Array:
 	var sets: Dictionary = v.get("sets", {})
 	if sets.is_empty():
+		if v.has("tiers"):
+			var lv: int = main.P.lv if main.P != null else 1
+			return v.get("goods", []).filter(func(id): return lv >= tier_level(v, str(id)))
 		return v.get("goods", [])
 	var lv: int = main.P.lv if main.P != null else 1
 	# the level each section's set needs, from the pieces themselves
@@ -596,6 +605,24 @@ func vendor_goods(v: Dictionary) -> Array:
 		var ob := order.find(str(defs[b].get("slot", "")).replace("ring", "ring1"))
 		return oa < ob)
 	return out
+
+
+## The level a smith with "tiers" starts selling an item at, by its rarity (items.json vendors).
+func tier_level(v: Dictionary, id: String) -> int:
+	return int(v.get("tiers", {}).get(str(item(id).get("rarity", "common")), {}).get("level", 1))
+
+
+## The next level at which this vendor puts out finer goods, and that rarity, or [0, ""] when
+## there is nothing more to come.
+func next_tier(v: Dictionary) -> Array:
+	var lv: int = main.P.lv if main.P != null else 1
+	var best := [0, ""]
+	var tiers: Dictionary = v.get("tiers", {})
+	for r in tiers:
+		var at := int(tiers[r].get("level", 1))
+		if at > lv and (best[0] == 0 or at < int(best[0])):
+			best = [at, str(r)]
+	return best
 
 
 func vendor_open() -> bool:
@@ -642,6 +669,7 @@ func sell(i: int) -> void:
 	var got := sell_price(id) * int(s["n"])
 	money += got
 	bags[i] = null
+	_to_buyback(id, int(s["n"]), got)
 	main.enchants.item_gone(id)
 	hud.chat("loot", "You sell " + str(item(id)["name"]) + (" x%d" % int(s["n"]) if int(s["n"]) > 1 else "") + " for " + money_text(got) + ".")
 	_changed()
@@ -653,12 +681,56 @@ func sell_junk() -> void:
 		var s = bags[i]
 		if s != null and str(item(s["id"]).get("rarity", "")) == "poor":
 			got += sell_price(s["id"]) * int(s["n"])
+			_to_buyback(str(s["id"]), int(s["n"]), sell_price(s["id"]) * int(s["n"]))
 			bags[i] = null
 	if got == 0:
 		hud.error("You have no junk to sell.")
 		return
 	money += got
 	hud.chat("loot", "You sell your junk for " + money_text(got) + ".")
+	_changed()
+
+
+## What selling the junk in the bags would bring.
+func junk_value() -> int:
+	var got := 0
+	for s in bags:
+		if s != null and str(item(s["id"]).get("rarity", "")) == "poor":
+			got += sell_price(s["id"]) * int(s["n"])
+	return got
+
+
+func _to_buyback(id: String, n: int, paid: int) -> void:
+	buyback.push_front({"id": id, "n": n, "paid": paid})
+	if buyback.size() > BUYBACK_MAX:
+		buyback.resize(BUYBACK_MAX)
+
+
+## Buys back something sold lately, for what it was sold for.
+func buy_back(k: int) -> void:
+	if k < 0 or k >= buyback.size():
+		return
+	var b: Dictionary = buyback[k]
+	if money < int(b["paid"]):
+		hud.error("You don't have enough money.")
+		return
+	if not known(str(b["id"])):
+		buyback.remove_at(k)
+		_changed()
+		return
+	var left := add(str(b["id"]), int(b["n"]))
+	if left >= int(b["n"]):
+		hud.error("Your bags are full.")
+		return
+	var back := int(b["n"]) - left
+	var cost := roundi(float(b["paid"]) * back / float(b["n"]))
+	money -= cost
+	if left > 0:
+		b["n"] = left
+		b["paid"] = int(b["paid"]) - cost
+	else:
+		buyback.remove_at(k)
+	hud.chat("loot", "You buy back " + str(item(str(b["id"]))["name"]) + (" x%d" % back if back > 1 else "") + " for " + money_text(cost) + ".")
 	_changed()
 
 
