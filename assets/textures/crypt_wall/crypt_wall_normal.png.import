@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drkw1oo62h3n8"
-path.bptc="res://.godot/imported/stone_brick_wall_001_nor_gl_1k.png-4c90ae6c1971ab93b21c3f19ee54b01f.bptc.ctex"
+uid="uid://dhxkb7lu0wbg3"
+path.bptc="res://.godot/imported/crypt_wall_normal.png-91718f92008670db74eb1db1de44aeec.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/crypt_wall/stone_brick_wall_001_nor_gl_1k.png"
-dest_files=["res://.godot/imported/stone_brick_wall_001_nor_gl_1k.png-4c90ae6c1971ab93b21c3f19ee54b01f.bptc.ctex"]
+source_file="res://assets/textures/crypt_wall/crypt_wall_normal.png"
+dest_files=["res://.godot/imported/crypt_wall_normal.png-91718f92008670db74eb1db1de44aeec.bptc.ctex"]
 
 [params]
 
