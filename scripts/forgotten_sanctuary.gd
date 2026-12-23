@@ -6,6 +6,13 @@ const ART_SCALE := 0.75
 const ART_HORIZONTAL_SCALE := 0.82
 const CRYPT_THRESHOLD_Y := 19.82
 const CRYPT_THRESHOLD_BOTTOM_Z := -0.01
+## A loose piece of rubble whose stone top is at most this high above the ground can be jumped
+## onto and over. A jump lifts the feet about 1.14 m (data/game.json: jump_speed 6.4, gravity 18),
+## so this leaves room to clear the top while running at it. Walls, gates and anything taller
+## stay solid whatever the height.
+const JUMPABLE_TOP := 1.0
+const NEVER_JUMPABLE := ["wall", "boundary", "gate", "jamb", "stair", "crypt", "chapel", "alcove",
+	"arch", "pier", "altar", "canopy", "beam", "lintel"]
 
 var world
 var wb
@@ -150,11 +157,43 @@ func _add_model_collisions(model: Node3D) -> void:
 		collision.shape = shape
 		body.add_child(collision)
 		# One box suits blocks and columns; the big ruins have openings and gaps to keep clear.
+		var first: int = world.obs.size()
 		var size: Vector3 = (mesh_instance.global_transform * mesh_instance.get_aabb()).size
 		if size.x * size.z > 3.0:
 			wb._solid_cells(mesh_instance)
 		else:
 			wb._solid(mesh_instance)
+		# Low rubble blocks only up to its top, so a jump carries the player onto and over it.
+		var top := _jump_top(mesh_instance)
+		if top != INF:
+			for i in range(first, world.obs.size()):
+				world.obs[i][7] = top
+			mesh_instance.set_meta("jump_shapes", range(first, world.obs.size()))
+
+
+## The world height of a low loose piece's stone top, or INF when it should block whatever the
+## height (too tall to jump, or a wall, gate or other standing structure).
+func _jump_top(mesh_instance: MeshInstance3D) -> float:
+	var lowered := mesh_instance.name.to_lower()
+	for token in NEVER_JUMPABLE:
+		if lowered.contains(token):
+			return INF
+	var mesh := mesh_instance.mesh
+	var to_world := mesh_instance.global_transform
+	var top := -INF
+	for surface in mesh.get_surface_count():
+		var material := mesh.surface_get_material(surface)
+		if material != null and material.resource_name == "MR_HangingMoss":
+			continue    # moss hangs off the sides; the top is the stone (and the moss grown on it)
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			top = maxf(top, (to_world * vertex).y)
+	if top == -INF:
+		return INF
+	var bounds: AABB = to_world * mesh_instance.get_aabb()
+	var center := bounds.get_center()
+	var ground: float = world.floor_y(center.x, center.z)
+	return top if top - ground <= JUMPABLE_TOP else INF
 
 
 func _needs_collision(object_name: String) -> bool:

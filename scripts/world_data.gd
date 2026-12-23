@@ -692,7 +692,10 @@ func free_spot(x: float, z: float, r: float = 0.4) -> Vector2:
 	return Vector2(x, z)
 
 
-func walkable(x: float, z: float, r: float) -> bool:
+## feet: how high the walker's feet are. Low pieces with a top (see add_shape) stop blocking once
+## the feet are up at their top, so the player can jump onto and over them. Leave it out for
+## anyone who can't jump: then every piece blocks, as before.
+func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
 	if not tile_solids.is_empty() and hits_solid(x, z, r):
 		return false
 	var outdoor := x < CT0 * C
@@ -715,26 +718,28 @@ func walkable(x: float, z: float, r: float) -> bool:
 			return false
 	if x >= CT0 * C:
 		return true
-	if not obs.is_empty() and hit_obstacle(x, z, r):
+	if not obs.is_empty() and hit_obstacle(x, z, r, feet):
 		return false
 	return x > 2.0 and z > 2.0 and x < W * C - 2.0 and z < H * C - 2.0
 
 
 ## Whether someone at (x, z) can move to (nx, nz). up: they are on the watchtower, not on the ground.
-func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool) -> bool:
+## feet: the walker's feet height, as for walkable.
+func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool, feet: float = -INF) -> bool:
 	if tower != null and tower.near(x, z):
 		return tower.can_step(x, z, nx, nz, r, up)
-	return walkable(nx, nz, r)
+	return walkable(nx, nz, r, feet)
 
 
 ## One step of movement that slides round what is in the way instead of stopping dead: the whole
 ## step if it's clear, else the step turned a little to the side (round a trunk or a boulder, or
 ## along a fence), else along one axis. side (+1 or -1) is the way it turned last time, tried
 ## first so it doesn't wobble. Returns Vector3(new x, new z, side); new x/z equal x/z if stuck.
-func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0, up: bool = false) -> Vector3:
+func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0, up: bool = false,
+		feet: float = -INF) -> Vector3:
 	if dx == 0.0 and dz == 0.0:
 		return Vector3(x, z, side)
-	if can_step(x, z, x + dx, z + dz, r, up):
+	if can_step(x, z, x + dx, z + dz, r, up, feet):
 		return Vector3(x + dx, z + dz, side)
 	var sd := 1.0 if side >= 0.0 else -1.0
 	for deg in [20.0, 40.0, 60.0, 75.0]:
@@ -746,13 +751,13 @@ func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0
 			var s := sin(ang)
 			var nx := (dx * c - dz * s) * k
 			var nz := (dx * s + dz * c) * k
-			if can_step(x, z, x + nx, z + nz, r, up):
+			if can_step(x, z, x + nx, z + nz, r, up, feet):
 				return Vector3(x + nx, z + nz, sg)
 	var ox := x
 	var oz := z
-	if can_step(ox, oz, ox + dx, oz, r, up):
+	if can_step(ox, oz, ox + dx, oz, r, up, feet):
 		ox += dx
-	if can_step(ox, oz, ox, oz + dz, r, up):
+	if can_step(ox, oz, ox, oz + dz, r, up, feet):
 		oz += dz
 	return Vector3(ox, oz, side)
 
@@ -761,12 +766,16 @@ func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0
 # Rocks, fences, props and the like block exactly where they are drawn, not by whole 2 m tiles.
 # The world builder fits a shape to each piece it draws (at body height) and adds it here; tiles
 # it marks soft stop blocking on their own, so there are no invisible walls round them.
-# Shape: [kind, cx, cz, a, b, cos, sin]; kind 0 circle (radius a), 1 box (half sizes a, b turned
-# by yaw), 2 ellipse (radii a, b turned by yaw).
+# Shape: [kind, cx, cz, a, b, cos, sin, top]; kind 0 circle (radius a), 1 box (half sizes a, b
+# turned by yaw), 2 ellipse (radii a, b turned by yaw). top is the world height of a low piece's
+# top, one the player can jump onto and over (a fallen column, a loose block); INF for everything
+# else, which blocks whatever the height.
 var soft := PackedByteArray()
 var obs: Array = []
 var obs_grid := {}
 const OB_PAD := 1.0
+const TOP_CLEAR := 0.02     # feet this close below a low piece's top already clear it
+const TOP_STEP := 0.06      # and land on it (a little more, so a clear never ends inside it)
 
 
 func soften(x: int, y: int) -> void:
@@ -781,11 +790,12 @@ func is_soft(x: int, y: int) -> bool:
 	return in_b(x, y) and not soft.is_empty() and soft[y * W + x] == 1
 
 
-func add_shape(kind: int, cx: float, cz: float, a: float, b: float, yaw: float = 0.0) -> void:
+func add_shape(kind: int, cx: float, cz: float, a: float, b: float, yaw: float = 0.0,
+		top: float = INF) -> void:
 	if a <= 0.02 or (kind != 0 and b <= 0.02):
 		return
 	var i := obs.size()
-	obs.append([kind, cx, cz, a, b, cos(yaw), sin(yaw)])
+	obs.append([kind, cx, cz, a, b, cos(yaw), sin(yaw), top])
 	var ext := (a if kind == 0 else maxf(a, b) * 1.42) + OB_PAD
 	for ty in range(int(floor((cz - ext) / C)), int(floor((cz + ext) / C)) + 1):
 		for tx in range(int(floor((cx - ext) / C)), int(floor((cx + ext) / C)) + 1):
@@ -799,7 +809,7 @@ func add_shape(kind: int, cx: float, cz: float, a: float, b: float, yaw: float =
 			obs_grid[k] = arr
 
 
-func hit_obstacle(x: float, z: float, r: float) -> bool:
+func hit_obstacle(x: float, z: float, r: float, feet: float = -INF) -> bool:
 	var tx := int(floor(x / C))
 	var tz := int(floor(z / C))
 	var k := tz * W + tx
@@ -807,30 +817,54 @@ func hit_obstacle(x: float, z: float, r: float) -> bool:
 		return false
 	for i in obs_grid[k]:
 		var o: Array = obs[i]
-		var dx: float = x - float(o[1])
-		var dz: float = z - float(o[2])
-		var kind: int = o[0]
-		if kind == 0:
-			var rr: float = float(o[3]) + r
-			if dx * dx + dz * dz < rr * rr:
-				return true
-			continue
-		# into the shape's own frame (same turn convention as Node3D.rotation.y)
-		var c: float = o[5]
-		var s: float = o[6]
-		var lx: float = dx * c - dz * s
-		var lz: float = dx * s + dz * c
-		if kind == 1:
-			var qx := maxf(absf(lx) - float(o[3]), 0.0)
-			var qz := maxf(absf(lz) - float(o[4]), 0.0)
-			if qx * qx + qz * qz < r * r:
-				return true
-		else:
-			var ex: float = lx / (float(o[3]) + r)
-			var ez: float = lz / (float(o[4]) + r)
-			if ex * ex + ez * ez < 1.0:
-				return true
+		if feet >= float(o[7]) - TOP_CLEAR:
+			continue    # up on or above this low piece
+		if _overlaps(o, x, z, r):
+			return true
 	return false
+
+
+## Whether a circle of radius r at (x, z) overlaps shape o.
+func _overlaps(o: Array, x: float, z: float, r: float) -> bool:
+	var dx: float = x - float(o[1])
+	var dz: float = z - float(o[2])
+	var kind: int = o[0]
+	if kind == 0:
+		var rr: float = float(o[3]) + r
+		return dx * dx + dz * dz < rr * rr
+	# into the shape's own frame (same turn convention as Node3D.rotation.y)
+	var c: float = o[5]
+	var s: float = o[6]
+	var lx: float = dx * c - dz * s
+	var lz: float = dx * s + dz * c
+	if kind == 1:
+		var qx := maxf(absf(lx) - float(o[3]), 0.0)
+		var qz := maxf(absf(lz) - float(o[4]), 0.0)
+		return qx * qx + qz * qz < r * r
+	var ex: float = lx / (float(o[3]) + r)
+	var ez: float = lz / (float(o[4]) + r)
+	return ex * ex + ez * ez < 1.0
+
+
+## The height the player's feet rest on at (x, z) with radius r: the ground, or the top of a low
+## piece they overlap whose top is at or below their feet (so they land on it after a jump, and
+## stand on it until they step off its edge). Uses the same overlap test as hit_obstacle, so a
+## piece the player is allowed into is always one they stand on, never one they end up inside.
+func stand_y(x: float, z: float, r: float, feet: float) -> float:
+	var g := floor_y(x, z)
+	if obs.is_empty() or x >= CT0 * C:
+		return g
+	var k := int(floor(z / C)) * W + int(floor(x / C))
+	if not obs_grid.has(k):
+		return g
+	for i in obs_grid[k]:
+		var o: Array = obs[i]
+		var top := float(o[7])
+		if top == INF or top <= g or top > feet + TOP_STEP:
+			continue
+		if _overlaps(o, x, z, r):
+			g = top
+	return g
 
 
 func zone_at(x: float, y: float) -> String:
