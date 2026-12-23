@@ -89,7 +89,7 @@ func _sets() -> void:
 		if it.bags[i] != null and it.bags[i]["id"] == "oathchain_oathring":
 			it.use_bag(i)
 			break
-	_ok(it.set_worn("Oathchain") == 2, "both new rings should be worn")
+	_ok(main.sets.worn("Twin Manacles") == 2, "both new rings should be worn")
 	_ok(it.count("thanesworn_signet") + it.count("thanesworn_oathring") == 2, "the old rings should be in the bags")
 	var sv: Dictionary = JSON.parse_string(JSON.stringify(it.to_save()))
 	var before: Dictionary = it.equip.duplicate()

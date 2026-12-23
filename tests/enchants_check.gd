@@ -44,7 +44,10 @@ func _process(_d: float) -> bool:
 			_people()
 			_chains()
 			_placing()
+			var bonuses: Dictionary = main.sets.data["sets"]
+			main.sets.data["sets"] = {}   # a set's own burns and shields would pass for an enchantment's
 			_effects()
+			main.sets.data["sets"] = bonuses
 		if only != "rules":
 			_power()
 		print("[ench] ", "PASS" if fails == 0 else "%d FAILED" % fails)

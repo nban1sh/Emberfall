@@ -21,6 +21,7 @@ const Enchants = preload("res://scripts/enchants.gd")
 const Elites = preload("res://scripts/elites.gd")
 const EnchantUI = preload("res://scripts/enchant_ui.gd")
 const Tempering = preload("res://scripts/tempering.gd")
+const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
@@ -162,6 +163,7 @@ var elites         # elites.gd: monsters with random powers, and who counts as a
 var enchants       # enchants.gd: enchantments learned from quests and worn on gear
 var enchant_ui
 var tempering     # tempering.gd: gear heated at the Ember Forge
+var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
 var bar            # action_bar.gd: what sits on which key
@@ -253,6 +255,9 @@ func _ready() -> void:
 	tempering = Tempering.new()
 	tempering.main = self
 	tempering.load_data()
+	sets = ArmorSets.new()
+	sets.main = self
+	sets.load_data()
 	elites = Elites.new()
 	elites.main = self
 	elites.load_data()

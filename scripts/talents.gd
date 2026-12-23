@@ -53,9 +53,9 @@ func picked_on(row: Dictionary) -> String:
 	return ""
 
 
-## One bonus, from the talents picked and the enchantments, found gear and tempered gear worn.
+## One bonus, from the talents picked and the enchantments, found gear, tempered gear and armour sets worn.
 func mod(key: String) -> float:
-	return float(mods.get(key, 0.0)) + main.enchants.mod(key) + main.items.mod(key) + main.tempering.mod(key)
+	return float(mods.get(key, 0.0)) + main.enchants.mod(key) + main.items.mod(key) + main.tempering.mod(key) + main.sets.mod(key)
 
 
 func _lv() -> int:
@@ -258,6 +258,8 @@ func rebuild() -> void:
 					_apply(o)
 		for boss in powers:
 			_apply(power(boss, str(powers[boss])))
+		for b in main.sets.on:   # armour set bonuses; their mods are added in mod()
+			_change_abilities(b)
 		_strengthen(cb.abil)
 	if main.P != null and main.P.cast != null:
 		main.P.cast = null
@@ -269,6 +271,10 @@ func rebuild() -> void:
 func _apply(src: Dictionary) -> void:
 	for k in src.get("mods", {}):
 		mods[k] = float(mods.get(k, 0.0)) + float(src["mods"][k])
+	_change_abilities(src)
+
+
+func _change_abilities(src: Dictionary) -> void:
 	var ab: Dictionary = src.get("abil", {})
 	var all: Dictionary = main.combat.abil
 	for base in ab:   # an ability id
@@ -373,6 +379,8 @@ func out_mult(t) -> float:
 			if b.get("stun", false) or b.get("root", false) or b.has("slow"):
 				k += mod("gaolers_due")
 				break
+	for b in main.P.buffs:   # a strengthening one (enchants.gd "more")
+		k += float(b.get("more", 0.0))
 	return k * casters.out_mult(t)
 
 

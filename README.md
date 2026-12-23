@@ -154,6 +154,18 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
   graphics preset, such as every crypt set but the Militia (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
   `refine_parts.py` in the same folder.
+- **Set bonuses**: wearing enough pieces of one set wakes its bonuses, one after another. A crypt section has an armour set for
+  each class and a small set shared by all of them:
+  - Sections 1, 2 and 4: seven pieces of armour (helm to boots, cloak and bracers), bonuses at 3, 5 and 7. The first is a plain
+    strength, the second changes one of your abilities, the third is a power that goes off in a fight.
+  - Section 3: five pieces of armour, bonuses at 2, 3 and 5.
+  - The Grave-King's Hoard (1): necklace and both rings. The Twin Manacles (2): both rings. The Lurker's Shroud (3): cloak, bracers,
+    necklace and rings. The Dragon's Due (4): weapon and necklace.
+
+  The other weapons and jewellery belong to no set. A tempered piece still counts; a second copy of the same ring doesn't.
+  The tooltip of any set piece shows the whole set (worn, in your bags, or not found yet) and its bonuses, and the comparison
+  says which bonus a swap would gain or lose. All of it is in `data/armor_sets.json`, format at its top (`bonus_set` in `items.json` says which piece is whose); `scripts/armor_sets.gd`
+  runs it, `tests/armor_sets_check.gd` checks it and `tests/armor_sets_look.gd` takes pictures.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.

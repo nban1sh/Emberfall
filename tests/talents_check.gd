@@ -28,6 +28,7 @@ func _process(_d: float) -> bool:
 		main.start_new("Tester", "#d5a074", "#2a1d14")
 	if f == 20:
 		main.set_process(false)
+		main.sets.data["sets"] = {}   # armour set bonuses would blur the numbers; armor_sets_check.gd has those
 		# each part says it reached its end, so a script error half-way can't pass as success
 		var parts := [_picking, _saves, _bulwark, _reaver, _powers, _drops, _compare]
 		for p in parts:
