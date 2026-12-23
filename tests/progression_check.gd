@@ -32,6 +32,7 @@ func _process(_d: float) -> bool:
 		_sets()
 		_drops()
 		_falloff()
+		_few()
 		_duels()
 		print("[prog] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 		quit(1 if fails > 0 else 0)
@@ -138,6 +139,37 @@ func _falloff() -> void:
 			main.P.lv = lv
 			seen.append(main.combat.section_xp(p.x, p.z))
 		_ok(seen == [1.0, 0.5, 0.2, 0.05, 0.0], "section %d falloff is %s" % [sec + 1, str(seen)])
+
+
+## In the deep floors creatures in small groups hit harder; elites, bosses and called ones don't.
+func _few() -> void:
+	var cr: Dictionary = main.wd.cr
+	for fl in range(1, 13):
+		var li: Dictionary = cr["level_info"][fl - 1]
+		var few: Array = li.get("few_dmg", [])
+		_ok(few.is_empty() == (fl < 7), "floor %d few_dmg" % fl)
+		var homes: Array = main.crypt._homes(fl)
+		_ok(homes.size() >= 5, "floor %d has %d creatures" % [fl, homes.size()])
+		var seen := {}
+		for h: Vector2 in homes:
+			var n: int = homes.filter(func(o): return h.distance_to(o) < main.combat.rf("link_range", 6)).size()
+			if seen.has(n):
+				continue
+			seen[n] = true
+			for how in ["plain", "elite", "add"]:
+				var m = main.combat.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]), 20, 20])
+				m.hx = h.x
+				m.hz = h.y
+				if how == "elite":
+					m.elite = ["swift"]
+				m.ex["add"] = how == "add"
+				var was: float = m.dmg
+				main.crypt._floor_toughness(m)
+				var want: float = float(li["mob_dmg"]) * (float(few[n - 1]) if how == "plain" and n <= few.size() else 1.0)
+				_ok(is_equal_approx(m.dmg, was * want) and is_equal_approx(m.ex["base_dmg"], m.dmg), "floor %d, %s among %d: %.2f times the damage, not %.2f" % [fl, how, n, m.dmg / was, want])
+				main.combat.mobs.erase(m)
+				main.ents.erase(m)
+				m.m["root"].queue_free()
 
 
 ## A plain creature of the floor against the player, both trading blows through the real combat code.
