@@ -6,15 +6,16 @@
 extends RefCounted
 
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
-const DECOR_SHADER := preload("res://assets/shaders/crypt_decor.gdshader")
+const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
+const SURFACES := "res://assets/crypt/decor/crypt_decor_paint.png"   # painted wood, iron, bone... (paint_decor.py)
 const CHUNK := 16.0
 
-# Paint over the models for each part of the crypt, and the stone whose grain they take.
+# Paint over the models for each part of the crypt: its stone, and what its air does to wood, iron and bone.
 const PAINT := {
-	"barrow": {"tint": Color(0.78, 0.71, 0.64), "grain": "stone2"},
-	"gaol": {"tint": Color(0.66, 0.7, 0.63), "grain": "stone2"},
-	"deep": {"tint": Color(0.7, 0.66, 0.62), "grain": "stone2"},
-	"vault": {"tint": Color(1.1, 0.98, 0.9), "grain": "stone4"},
+	"barrow": {"tint": Color(0.80, 0.73, 0.66), "other": Color(0.92, 0.88, 0.82)},
+	"gaol": {"tint": Color(0.68, 0.73, 0.65), "other": Color(0.80, 0.86, 0.76)},
+	"deep": {"tint": Color(0.72, 0.68, 0.64), "other": Color(0.88, 0.86, 0.84)},
+	"vault": {"tint": Color(0.86, 0.77, 0.71), "other": Color(0.80, 0.70, 0.66)},
 }
 
 # [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
@@ -79,10 +80,11 @@ func _mat(theme: String, dark: bool) -> ShaderMaterial:
 		return _mats[key]
 	var p: Dictionary = PAINT.get(theme, PAINT["barrow"])
 	var m := ShaderMaterial.new()
-	m.shader = DECOR_SHADER
+	m.shader = PROPS_SHADER
 	var t: Color = p["tint"]
 	m.set_shader_parameter("tint", t.darkened(0.55) if dark else t)
-	m.set_shader_parameter("grain_tex", load("res://assets/crypt/textures/" + str(p["grain"]) + ".jpg"))
+	m.set_shader_parameter("other_tint", p["other"])
+	m.set_shader_parameter("paint", load(SURFACES))
 	_mats[key] = m
 	return m
 

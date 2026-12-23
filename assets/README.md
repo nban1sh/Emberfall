@@ -15,8 +15,7 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | buildings/village/T_* | Quaternius textures (CC0) painted over by the same script | the village kit's houses, the keep and their roofs |
 | textures/path, rock, wall | Poly Haven path, rock, castle wall | ploughed field, cliffs, Thornwatch walls and cobbles |
 | textures/ground | Poly Haven leaf litter | not used now (it was the outdoor ground until December 22) |
-| textures/crypt_wall | Poly Haven stone_brick_wall_001 (colour + roughness) | Barrow crypt walls |
-| textures/crypt_floor | Poly Haven stone_tiles_02 (colour) | Barrow crypt floors |
+| textures/crypt_wall, crypt_floor, crypt/textures | Painted for Emberfall by `art-src/crypt-paint/paint_crypt.py` | the crypt's masonry, flagstones, rock, earth and ash |
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |
 | weapons/sets/ | 28 crypt set weapons and shields, and the guards' halberd and two shields, made for Emberfall by `authoring/build_weapons.py` | held at the origin at real size, colours in the mesh; an item names one in look.weapon_model or look.shield_model |
 | characters/uniforms/ | what the fort's guards and the rangers wear, made for Emberfall by `characters/authoring/build_uniforms.py` | one mesh plus headgear; an NPC wears one with look.uniform in data/npcs.json, set up in data/art.json characters.modular.uniforms |

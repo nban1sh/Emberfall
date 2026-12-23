@@ -40,7 +40,7 @@
     "crypt_floor": {
       "folder": "textures/crypt_floor",
       "size_m": 6.0,
-      "_note": "Nick's modular dungeon floor, tinted gray (Dec 17)."
+      "_note": "Painted for Emberfall (art-src/crypt-paint/paint_crypt.py), like crypt_wall and assets/crypt/textures."
     }
   },
   "nature": {

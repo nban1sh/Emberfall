@@ -1,5 +1,5 @@
-// The crypt's rubble, bones, urns, irons and the rest (assets/crypt/decor): painted in vertex colour,
-// with stone grain added where the paint's alpha asks for it.
+// The Ember Forge's stonework (scripts/ember_forge.gd): painted in vertex colour, with stone
+// grain added where the paint's alpha asks for it.
 shader_type spatial;
 render_mode diffuse_burley;
 
