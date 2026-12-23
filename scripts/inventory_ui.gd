@@ -426,7 +426,7 @@ func close_vendor() -> void:
 	refresh()
 
 
-var vend_tab := "mainhand"   # the buy page's goods group: mainhand, offhand or armour
+var vend_tab := "mainhand"   # the buy page's goods group: mainhand, offhand, armour or supplies
 var vend_page := "buy"       # buy, sell or back (buy back)
 var vend_sort := "price"     # price, upgrade or rarity
 var vend_mine := true        # only gear for the player's class
@@ -441,6 +441,8 @@ const RARITY_ORDER := ["poor", "common", "uncommon", "rare", "epic", "relic"]
 ## The shop tab an item belongs under.
 func _vend_group(id: String) -> String:
 	var sl := str(it.item(id).get("slot", ""))
+	if sl == "":
+		return "supplies"
 	return sl if sl in ["mainhand", "offhand"] else "armour"
 
 
@@ -595,13 +597,13 @@ func _vend_buy(npc, v: Dictionary) -> void:
 		for gid in goods:
 			groups[_vend_group(str(gid))] = true
 		if not groups.has(vend_tab):
-			for g in ["mainhand", "offhand", "armour"]:
+			for g in ["mainhand", "offhand", "armour", "supplies"]:
 				if groups.has(g):
 					vend_tab = g
 					break
 		var tabs := HBoxContainer.new()
 		vend_box.add_child(tabs)
-		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"]]:
+		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"], ["supplies", "Supplies"]]:
 			if not groups.has(tb[0]):
 				continue
 			var b: Button = hud._button(tb[1], func(): vend_tab = tb[0]; _fill_vendor(npc))
@@ -621,7 +623,10 @@ func _vend_buy(npc, v: Dictionary) -> void:
 				var rb := RARITY_ORDER.find(str(it.item(str(b)).get("rarity", "common")))
 				return ra > rb if ra != rb else it.price(str(a)) > it.price(str(b)))
 		_:
-			goods.sort_custom(func(a, b): return it.price(str(a)) < it.price(str(b)))
+			goods.sort_custom(func(a, b):
+				var pa: int = it.price(str(a))
+				var pb: int = it.price(str(b))
+				return pa < pb if pa != pb else str(it.item(str(a))["name"]) < str(it.item(str(b))["name"]))
 	var list := _vend_rows()
 	if goods.is_empty():
 		list.add_child(hud._wrap("Nothing here for your class yet. Try All gear.", 14, hud.DIM))

@@ -70,7 +70,7 @@ func _levels() -> void:
 		while xp >= cb.xp_need(lv):
 			xp -= cb.xp_need(lv)
 			lv += 1
-	var at := lv + float(xp) / cb.xp_need(lv)
+	var at: float = lv + float(xp) / cb.xp_need(lv)
 	print("[econ] after the woods: level %.1f, %s from quests and the start" % [at, main.items.money_text(coin)])
 	_ok(at >= 4.0 and at < 6.5, "the woods end near level 5 (%.1f)" % at)
 	_ok(coin <= 300, "the woods' quests pay at most 3 gold (%d)" % coin)
