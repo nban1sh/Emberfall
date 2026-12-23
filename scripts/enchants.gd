@@ -100,7 +100,7 @@ func place(id: String) -> void:
 		placed.erase(str(old["id"]))
 	placed[id] = item_id
 	main.hud.chat("sys", "%s now carries %s." % [main.items.item(item_id)["name"], e["name"]])
-	main.sfx("magic")
+	main.sfx("wonder")
 	_changed()
 
 

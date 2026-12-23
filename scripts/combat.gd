@@ -187,11 +187,22 @@ func auto_range(t) -> float:
 
 
 # ---------------- creatures ----------------
+var _to_spawn: Array = []   # [type, spawn point] of the creatures still to come, last one first
+
+
+## Puts every creature in the world.
 func spawn_all() -> void:
+	plan_spawns()
+	spawn_rest()
+
+
+## Lists the creatures to come. Then spawn_some() puts them in the world a few a frame, or spawn_rest() all.
+func plan_spawns() -> void:
+	_to_spawn = []
 	var spawns: Dictionary = ed.get("spawns", {})
 	for t in spawns:
 		for pt in spawns[t]:
-			main.elites.roll(spawn_mob(str(t), pt))
+			_to_spawn.append([str(t), pt])
 	# the Barrow of the Stones: local crypt tiles to world tiles
 	if wd.has_crypt():
 		var cs: Dictionary = wd.cr.get("spawns", {})
@@ -203,7 +214,22 @@ func spawn_all() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				main.elites.roll(spawn_mob(str(t), q))
+				_to_spawn.append([str(t), q])
+	_to_spawn.reverse()
+
+
+## Spawns for about ms milliseconds, at least one creature while any are left.
+func spawn_some(ms: float) -> void:
+	var from := Time.get_ticks_usec()
+	while not _to_spawn.is_empty():
+		var s: Array = _to_spawn.pop_back()
+		main.elites.roll(spawn_mob(s[0], s[1]))
+		if Time.get_ticks_usec() - from >= ms * 1000.0:
+			return
+
+
+func spawn_rest() -> void:
+	spawn_some(INF)
 
 
 func spawn_mob(type: String, pt: Array):
@@ -343,12 +369,13 @@ func buff(e, b: Dictionary) -> void:
 	e.buffs = keep
 
 
-## A creature's own sound (audio.json "<art kind>_<what>", for example boar_death), if it has one.
+## A creature's own sound (audio.json "voices", then "<voice>_<what>", for example bone_death), if it has one.
 ## Green-area thread hook: hurt, aggro and death call it; false when there is none.
 func voice(m, what: String) -> bool:
 	if main.audio == null or not (m.m is Dictionary):
 		return false
-	var ev := str(m.m.get("set", "")) + "_" + what
+	var model := str(ed["types"].get(m.mob_type, {}).get("model", ""))
+	var ev: String = main.audio.voice_of(m.mob_type, model, str(m.m.get("set", ""))) + "_" + what
 	if ev == "_" + what or not main.audio.has(ev):
 		return false
 	main.sfx(ev)
@@ -716,10 +743,10 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	elif a > 0 and t == P and a >= P.max_hp * 0.08:
 		main.shake(float(cfg_fx("hurt_shake", 0.1)))
 	src.combat_t = now
-	if src == P or t == P:
-		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and dist(P, t) > 3.5 else "hit")
+	if (src == P or t == P) and not _ticking:   # a bleed or burn is no blow
+		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
 		if t == P and a > 0:
-			main.sfx("hurt")
+			main.sfx_own("hurt")
 	t.combat_t = now
 	if t.kind == "mob":
 		if a > 0 and t.hp > 0.0 and _near_player(t):
@@ -776,10 +803,10 @@ func kill(t) -> void:
 	if t.kind == "mob" and t.ex.has("mv_cur"):
 		_move_end(t)
 	if t == P:
-		main.sfx("you_die")
+		main.sfx_own("you_die")
 	elif _near_player(t):
-		if not voice(t, "death"):
-			main.sfx("death")
+		voice(t, "death")
+		main.sfx("death")   # the body falling
 	t.dead = true
 	t.hp = 0.0
 	if t.kind == "mob":
@@ -1117,7 +1144,12 @@ func _resolve(id: String, t) -> void:
 				a[key] = [float(a[key][0]) * spent, float(a[key][1]) * spent]
 		if main.talents.mod("full_stun") > 0.0 and spent >= 5:
 			a["stun"] = main.talents.mod("full_stun")
-	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
+	if a.has("spell"):
+		main.sfx(main.audio.spell(str(a["spell"])) if main.audio != null else "")
+	elif a.has("sfx"):
+		main.sfx_own(str(a["sfx"]))
+	else:
+		main.sfx("swing" if str(a.get("range", "melee")) == "melee" else str(cls.get("auto_sfx", "swing")))
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
@@ -1427,7 +1459,7 @@ func tick(dt: float) -> void:
 				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
 				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
-				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
+				main.sfx(str(cls.get("auto_sfx", "magic")) if spell_swing else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
 				if cls.has("auto_fx") and dist(P, t) > 3.5:
 					if cls.get("auto_spell", "") == "fire":

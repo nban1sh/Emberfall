@@ -122,6 +122,7 @@ func fireball(src, t, size: float, speed: float = 24.0, burst: float = 0.0) -> v
 
 ## Fire bursting outward: a swelling ball that burns to rags, sparks, and light on what is near.
 func blast(at: Vector3, r: float) -> void:
+	cb.main.sfx("fire_burst", clampf(r / 1.5, 0.35, 1.0))
 	var mi := _fire_mesh(r, 0.0)
 	mi.position = at
 	mi.scale = Vector3.ONE * r * 0.35
@@ -244,6 +245,7 @@ func ice_burst(t, r: float) -> void:
 	if not cb._near_player(t):
 		return
 	var at := _mid(t)
+	cb.main.sfx("frost_break")
 	_chips(at, 34, 2.0 + r * 1.6)
 	_sparks(at, ICE, 20, 2.0 + r)
 	_ground(_foot(t), r * 1.2, 0, Color("#8fcdf0"), Color("#e4f6ff"), 0.25, 0.8)

@@ -239,9 +239,14 @@ func _ready() -> void:
 	day_len = float(game.get("day_length_seconds", 1200.0))
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 
-	wd = WorldData.new()
-	wd.load_crypt("res://data/barrow.json")
-	wd.load_zone("res://data/thornwatch_woods.json")
+	var kept := _kept
+	_kept = {}
+	if kept.is_empty():
+		wd = WorldData.new()
+		wd.load_crypt("res://data/barrow.json")
+		wd.load_zone("res://data/thornwatch_woods.json")
+	else:
+		wd = kept["wd"]
 	combat = Combat.new()
 	combat.load_data(wd)
 	qs = Quests.new()
@@ -267,31 +272,25 @@ func _ready() -> void:
 	talents.load_data()
 	bar = ActionBar.new()
 	bar.main = self
-	world_root = Node3D.new()
-	world_root.name = "World"
-	add_child(world_root)
-	art_assets = ArtAssets.new()
-	art_assets.load_all()
+	if kept.is_empty():
+		art_assets = ArtAssets.new()
+		art_assets.load_all()
+		models = Models.new()
+		models.art = art_assets
+	else:
+		art_assets = kept["art"]
+		models = kept["models"]
 	audio = Audio.new()
 	audio.name = "Audio"
 	add_child(audio)
 	audio.load_all()
-	art_assets.report.append("Sounds: %d files for %d events" % [audio.loaded, audio.events.size()])
-	wb = WorldBuilder.new()
-	wb.assets = art_assets
-	wb.build(wd, world_root)
-	var sanctuary_scene := preload("res://scenes/forgotten_sanctuary.tscn")
-	var sanctuary := sanctuary_scene.instantiate()
-	world_root.add_child(sanctuary)
-	sanctuary.build(wd, wb, sanctuary)
-	forge = EmberForge.new()
-	forge.build(self)
-	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
-	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
-	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
-	print("[art] Joined %d still pieces into %d" % joined)
-	_index_canopies()
+	if kept.is_empty():
+		art_assets.report.append("Sounds: %d files for %d events" % [audio.loaded, audio.events.size()])
+		_build_world()
+		for line in art_assets.report:
+			print("[art] ", line)
+	else:
+		_reuse_world(kept)
 	var ff := FileAccess.open("res://data/feel.json", FileAccess.READ)
 	if ff:
 		var fj = JSON.parse_string(ff.get_as_text())
@@ -301,10 +300,6 @@ func _ready() -> void:
 		var lj = JSON.parse_string(FileAccess.get_file_as_string("res://data/lighting.json"))
 		if lj is Dictionary:
 			lighting = lj
-	models = Models.new()
-	models.art = art_assets
-	for line in art_assets.report:
-		print("[art] ", line)
 
 	sky = DayNight.new()
 	sky.setup(self)
@@ -327,7 +322,10 @@ func _ready() -> void:
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
 	combat.setup(self)
-	combat.spawn_all()
+	if kept.is_empty():
+		combat.spawn_all()
+	else:
+		combat.plan_spawns()   # they arrive while the title screen shows (_process)
 	qs.setup(self)
 	hud.setup_quests(qs)
 	items.setup(self)
@@ -368,6 +366,76 @@ func _ready() -> void:
 		use_slot(free_slot())
 		_title_look({})
 		hud.show_create(false)
+	if not kept.is_empty():
+		# The first frames are drawn before the camera is aimed and anyone has struck a pose.
+		var cover: Control = hud.show_leaving()
+		for i in 3:
+			await get_tree().process_frame
+		cover.queue_free()
+
+
+# ---------------- the world, kept between characters ----------------
+## Building the woods, the fort and the first crypt floor takes many seconds, and they are the same for
+## every character. "Quit to Title" loads the main scene again, so that everything about the character
+## starts afresh, but hands the world over to the new scene through this (see leave_to_title).
+static var _kept := {}
+var _tiles: Array = []         # wd's tile maps as built, before play changes any
+var _scenery := {}             # the nodes under world_root that are the world itself
+
+
+func _build_world() -> void:
+	world_root = Node3D.new()
+	world_root.name = "World"
+	add_child(world_root)
+	wb = WorldBuilder.new()
+	wb.assets = art_assets
+	wb.build(wd, world_root)
+	var sanctuary_scene := preload("res://scenes/forgotten_sanctuary.tscn")
+	var sanctuary := sanctuary_scene.instantiate()
+	world_root.add_child(sanctuary)
+	sanctuary.build(wd, wb, sanctuary)
+	forge = EmberForge.new()
+	forge.build(self)
+	# Hundreds of small still pieces become a few big ones, which draw much faster.
+	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
+	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
+	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
+	print("[art] Joined %d still pieces into %d" % joined)
+	_index_canopies()
+	for n in world_root.get_children():
+		if not wb.crypt_nodes.has(n):
+			_scenery[n] = true
+	_tiles = wd.tiles_now()
+
+
+func _reuse_world(kept: Dictionary) -> void:
+	world_root = kept["root"]
+	add_child(world_root)
+	wb = kept["wb"]
+	forge = kept["forge"]
+	canopy_grid = kept["canopies"]
+	_scenery = kept["scenery"]
+	_tiles = kept["tiles"]
+	wd.tiles_back(_tiles)
+	wb.build_crypt()
+	forge.adopt(self)
+
+
+## Goes to the title screen, taking the world along. Save first, if there is anything to save: the
+## player and all the creatures are gone after this.
+func leave_to_title() -> void:
+	if process_mode == PROCESS_MODE_DISABLED:
+		return   # already on the way
+	process_mode = PROCESS_MODE_DISABLED   # nothing moves or saves any more
+	started = false
+	hud.show_leaving()
+	for i in 2:   # until the message is on the screen
+		await get_tree().process_frame
+	wb.clear_play(_scenery)
+	remove_child(world_root)
+	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "art": art_assets, "models": models,
+		"canopies": canopy_grid, "scenery": _scenery, "tiles": _tiles}
+	get_tree().reload_current_scene()
 
 
 ## Shows a saved character (or, for an empty slot, the default look) standing by the title screen.
@@ -779,7 +847,9 @@ func preview_look(skin: String, hair: String, female: bool = false, face: int = 
 	if not preview.is_empty():
 		var old: Node3D = preview["root"]
 		old.queue_free()
-	preview = models.make_human(_player_look())
+	var look := _player_look()
+	look["_set"] = "guard"   # standing at ease, not in a fighting crouch
+	preview = models.make_human(look)
 	var root: Node3D = preview["root"]
 	world_root.add_child(root)
 	var sp: Array = wd.d["spawn"]
@@ -951,6 +1021,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	else:
 		use_slot(slot)
 	delete_slot(slot)
+	combat.spawn_rest()
 	test_mode = hud.sel_test
 	god_mode = false
 	disc = {}
@@ -979,6 +1050,7 @@ func continue_game() -> void:
 	var sv := _read_save()
 	if sv.is_empty():
 		return
+	combat.spawn_rest()
 	p_skin = str(sv.get("skin", p_skin))
 	p_hair = str(sv.get("hair", p_hair))
 	p_eye_color = str(sv.get("eye_color", p_eye_color))
@@ -1071,7 +1143,7 @@ func _begin() -> void:
 ## Deletes the character being played (Controls window) and goes back to the title screen.
 func delete_character() -> void:
 	delete_slot(slot)
-	get_tree().reload_current_scene()
+	leave_to_title()
 
 
 func toggle_walk() -> void:
@@ -1123,6 +1195,7 @@ func _process(delta: float) -> void:
 		audio.set_music(_music_place())
 		audio.set_ambience(_music_place(), sky.night if sky != null else 0.0)
 	if not started:
+		combat.spawn_some(5.0)
 		_title_camera(dt)
 		return
 
@@ -1286,31 +1359,69 @@ func _animate_props(dt: float) -> void:
 		wr.rotation.z = -flap
 
 
-var face_view := false
+var face_view := false   # character creation looks at the face, not the whole body
+var look_turn := 0.0     # how far the player has turned the character there, by dragging
+var look_zoom := 1.0     # and how near they have scrolled; smaller is nearer
 
 
 func _title_camera(dt: float) -> void:
-	yaw += dt * 0.08
 	if preview.is_empty():
 		return
 	var root: Node3D = preview["root"]
-	var target := root.position + Vector3(0, 1.2, 0)
-	var off := Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
-	if hide_gear:   # nearer, to see a body tattoo
-		target.y -= 0.2
-		off *= 0.7
-	if face_view:   # character creation, choosing a face: close by and nearly still, clear of the panel
-		var turn := sin(yaw * 4.0) * 0.7
-		target = root.position + Vector3(0, 1.28 if p_female else 1.42, 0)
-		off = Vector3(sin(turn), 0.05, cos(turn)) * 1.35
-		target -= Vector3(cos(turn), 0, -sin(turn)) * 0.36
-	cam.position = target + off
-	cam.look_at(target, Vector3.UP)
 	models.animate(preview, t_anim * 2.0, false, 1.0, dt)
+	if hud.title_box.visible:
+		_creation_camera(root)
+	else:
+		yaw += dt * 0.08
+		root.rotation.y = 0.0
+		var target := root.position + Vector3(0, 1.2, 0)
+		cam.position = target + Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
+		cam.look_at(target, Vector3.UP)
 	# Townsfolk behind the title panel play their idle too, rather than standing in their bind pose.
 	for e in ents:
 		if e.kind == "npc" and absf(e.x - root.position.x) < 40.0 and absf(e.z - root.position.z) < 40.0:
 			_place(e, dt, 0.0)
+
+
+## Character creation: the character stands still, in the same pose after every choice, and the camera stays put.
+## Only the player turns them (drag) or moves nearer (wheel). They stand right of the panel.
+func _creation_camera(root: Node3D) -> void:
+	var ap: AnimationPlayer = preview.get("anim")
+	if ap != null and ap.current_animation != "":
+		ap.play(ap.current_animation, 0.0)
+		ap.seek(0.0, true)
+		ap.speed_scale = 0.0
+	const ASIDE := 0.27   # how far left of them the camera stands, against its distance: they face it, not past it
+	root.rotation.y = look_turn - atan(ASIDE) - (_head_yaw(root) if face_view else 0.0)
+	var tall := 1.72 if p_female else 1.85
+	var target := root.position + Vector3(0, tall * (0.91 if face_view else 0.52), 0)
+	var away := (0.85 if face_view else 3.9) * look_zoom
+	cam.position = target + Vector3(-away * ASIDE, away * (-0.10 if face_view else 0.04), away)
+	cam.look_at(target + Vector3(-away * ASIDE, 0, 0), Vector3.UP)
+
+
+## How far the standing pose turns the head from where the body faces.
+func _head_yaw(root: Node3D) -> float:
+	for sk: Skeleton3D in root.find_children("*", "Skeleton3D", true, false):
+		var b := sk.find_bone("PT_Head")
+		if b != -1:
+			var there := root.global_basis.inverse() * sk.global_basis
+			var d := there * sk.get_bone_global_pose(b).basis * sk.get_bone_global_rest(b).basis.inverse() * there.inverse() * Vector3.BACK
+			return atan2(d.x, d.z)
+	return 0.0
+
+
+## Turning and zooming the character in character creation. True if the event was used.
+func _creation_input(event: InputEvent) -> bool:
+	if started or not hud.title_box.visible:
+		return false
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask != 0:
+		look_turn = wrapf(look_turn + (event as InputEventMouseMotion).relative.x * 0.01, -PI, PI)
+		return true
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		look_zoom = clampf(look_zoom * (0.92 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.92), 0.6, 1.5)
+		return true
+	return false
 
 
 # ---------------- player ----------------
@@ -1414,7 +1525,7 @@ func _update_player(dt: float) -> void:
 			spd *= 0.55
 		var want := atan2(dir.x, dir.y)
 		if mv == "back":
-			want = cam_face - side * 0.5
+			want = cam_face + side * 0.5   # turned so that the back leads the way
 		elif mv != "fwd":
 			# With sideways clips the body stays square to the camera; without them it
 			# turns part of the way, like a sidestep, so the run clip reads naturally.
@@ -1487,6 +1598,13 @@ func _place(e: Ent, dt: float, amount: float) -> void:
 	var root: Node3D = e.m["root"]
 	root.position = Vector3(e.x, e.y, e.z)
 	root.rotation.y = e.face
+	# The ground really covered since the last frame, to the body's left and ahead: the feet go by it
+	# (models.gd _set_gait). A jump of several metres is a teleport.
+	var at := Vector2(e.x, e.z)
+	var went: Vector2 = (at - e.m.get("was_at", at)) / maxf(dt, 0.001)
+	e.m["was_at"] = at
+	if went.length() < 40.0:
+		e.m["ground"] = Vector2(went.x * cos(e.face) - went.y * sin(e.face), went.x * sin(e.face) + went.y * cos(e.face))
 	if e.moving:
 		e.phase += dt * (4.0 + e.cur_speed * 1.2)
 	else:
@@ -1764,7 +1882,7 @@ func teleport(q: Vector3, face: float) -> void:
 	P.auto = null
 	marker.visible = false
 	door_cd = 2.0
-	sfx("teleport")
+	sfx("travel")
 	var i := 0
 	for m in party.members():
 		i += 1
@@ -1791,6 +1909,11 @@ func _music_place() -> String:
 func sfx(event: String, vol: float = 1.0) -> void:
 	if audio != null:
 		audio.play(event, vol)
+
+
+## The same for a sound of the player's own voice, which has a second set for a woman ("hurt_f").
+func sfx_own(event: String) -> void:
+	sfx(event + "_f" if p_female and audio != null and audio.has(event + "_f") else event)
 
 
 func use_ability(id: String) -> void:
@@ -2000,7 +2123,7 @@ func use_service(e, sv: Dictionary) -> void:
 			P.hp = P.max_hp
 			if combat.res_kind() != "rage":
 				P.rage = combat.rage_max()
-			sfx("magic", 0.5)
+			sfx("heal")
 			hud.chat("sys", reply)
 			hud.dialog_say(e.name, reply)
 		"temper":
@@ -2218,6 +2341,8 @@ func _update_marker(dt: float) -> void:
 
 # ---------------- input ----------------
 func _unhandled_input(event: InputEvent) -> void:
+	if _creation_input(event):
+		return
 	if not started:
 		return
 	if event is InputEventMouseButton:
@@ -2640,7 +2765,7 @@ func toggle_auto_loot() -> void:
 
 func quit_to_title() -> void:
 	_save()
-	get_tree().reload_current_scene()
+	leave_to_title()
 
 
 func quit_game() -> void:

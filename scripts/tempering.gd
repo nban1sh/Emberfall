@@ -172,7 +172,7 @@ func heat(id: String, n: int) -> String:
 	while of.size() < 2 and not pool.is_empty():
 		of.append(str(pool.pop_at(main.items.rng.randi() % pool.size())["id"]))
 	record(id)["temper_offer"] = {"ember": want, "of": of}
-	main.sfx("magic")
+	main.sfx("forge")
 	main.items.dirty = true
 	return id
 
@@ -190,7 +190,7 @@ func pick(id: String, change: String) -> void:
 		r["temper"].append({"ember": int(o["ember"]), "pick": change})
 		main.items.finds.changed(id)
 		main.hud.chat("sys", "The forge gives you %s." % str(main.items.item(id)["name"]))
-		main.sfx("magic")
+		main.sfx("forge")
 	main.items._refresh_stats()
 	main.refresh_gear_look()
 	main.items.dirty = true
