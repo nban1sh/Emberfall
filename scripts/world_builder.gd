@@ -28,7 +28,7 @@ void vertex() {
 	VERTEX.z += cos(TIME * 1.1 + wp.z * 0.19 + wp.x * 0.07) * k * 0.7;
 }
 void fragment() {
-	ALBEDO = pow(COLOR.rgb, vec3(2.2));
+	ALBEDO = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
 	ROUGHNESS = roughness_value;
 	SPECULAR = 0.2;
 }

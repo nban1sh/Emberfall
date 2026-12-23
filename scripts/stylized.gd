@@ -28,7 +28,7 @@ varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 %s
 void fragment() {
-	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
 	vec2 p = wpos.xz;
 	float n1 = fbm(p * 0.04);
 	float n2 = fbm(p * 0.3 + 7.0);
@@ -100,7 +100,7 @@ void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 %s
 %s
 void fragment() {
-	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
 	vec2 p = wpos.xz;
 	float path = UV.x;
 	float cob = 1.0 - COLOR.a;
@@ -162,7 +162,7 @@ void vertex() {
 %s
 void fragment() {
 	vec3 base = albedo.rgb;
-	if (use_vc) { base *= pow(COLOR.rgb, vec3(2.2)); }
+	if (use_vc) { base *= pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)); }
 	vec3 an = abs(wnrm);
 	bool top = an.y > an.x && an.y > an.z;
 	vec2 uv = top ? wpos.xz : (an.x > an.z ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y));
@@ -240,7 +240,7 @@ void fragment() {
 		float bayer[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 		if ((bayer[bi] + 0.5) / 16.0 > (cd - 2.0) / 5.0) { discard; }
 	}
-	vec3 c = pow(COLOR.rgb, vec3(2.2));
+	vec3 c = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
 	c *= mix(vec3(1.0), tint, UV.x);
 	float s = vnoise(wpos.xz * 2.6 + vec2(wpos.y * 2.1)) * 0.6 + vnoise(wpos.xz * 7.0 - vec2(wpos.y * 5.0)) * 0.4;
 	c *= mix(0.92 + 0.16 * vnoise(wpos.xz * 9.0 + wpos.y), 0.78 + 0.42 * s, UV.x);
