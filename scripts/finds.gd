@@ -125,6 +125,10 @@ func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: f
 		piece = "great"
 	var now := _set_piece(sec, stat, piece)
 	var last := _set_piece(sec - 1, stat, piece) if sec > 1 else {}
+	# heavy armour with Intellect (a Reckoning Cleric's) still has the armor of the Warrior's set
+	var heavy := str(d.get("weight", "")) == "heavy" and stat != "str"
+	var arm_now := _set_piece(sec, "str", piece) if heavy else now
+	var arm_last := (_set_piece(sec - 1, "str", piece) if sec > 1 else {}) if heavy else last
 	var low := float(data["first_section_floor"])
 	var step := lerpf(float(grade["step"][0]), float(grade["step"][1]), q) + float(data["depth_step"]) * depth
 	var mix := func(a: float, b: float) -> float: return lerpf(b * low if last.is_empty() else a, b, step)
@@ -135,8 +139,8 @@ func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: f
 	if d.has("dmg"):
 		var avg: float = mix.call(0.0 if last.is_empty() else _dps(last), _dps(now)) * float(d["speed"])
 		d["dmg"] = [roundi(avg * 0.8), roundi(avg * 1.2)]
-	if now.has("armor"):
-		d["armor"] = maxi(1, roundi(mix.call(float(last.get("armor", 0)), float(now["armor"]))))
+	if arm_now.has("armor"):
+		d["armor"] = maxi(1, roundi(mix.call(float(arm_last.get("armor", 0)), float(arm_now["armor"]))))
 	d["level"] = int(now["level"])
 	d["price"] = roundi(float(now["price"]) * float(grade["price"]))
 	d["worth"] = sec - 1 + step   # in sets, as "section" counts a set piece
@@ -277,8 +281,9 @@ func _stat_for(base: Dictionary, who: String) -> String:
 	for k in base["stats"]:
 		if k != "sta":
 			own = k
-	if own == "" or (base["slot"] == "mainhand" and str(base.get("wkind", "")) in c["weapons"]):
-		return str(c["stat"])
+	if own == "" or (base["slot"] == "mainhand" and str(base.get("wkind", "")) in c["weapons"]) \
+			or str(base.get("weight", "")) in _extra_weights(who):
+		return str(c["stat"])   # a Reckoning Cleric's heavy armour carries Intellect
 	return own
 
 
@@ -302,9 +307,11 @@ func pick_base(who: String, rarity: String) -> String:
 			slot = s
 			break
 	var tier := mini(4, 2 + _rank(rarity))
+	var wears: Array = items.weights_for(who, _spec_of(who))
+	var extra := _extra_weights(who)
 	var pool: Array = []
 	for id in items.defs:
-		if not suits(items.defs[id], slot, c):
+		if not suits(items.defs[id], slot, c, wears, extra):
 			continue
 		if slot == "mainhand" and great and not items.defs[id].get("two_hand", false):
 			continue
@@ -314,13 +321,28 @@ func pick_base(who: String, rarity: String) -> String:
 
 
 ## Whether an ordinary item (no set piece, storied piece or starting gear) is one the class could
-## find in this slot.
-func suits(d: Dictionary, slot: String, c: Dictionary) -> bool:
+## find in this slot. wears: the armour weights it can wear (items.gd weights_for; empty is any);
+## extra: those its specialization adds, found whatever their stat (it is rolled to the class's own).
+func suits(d: Dictionary, slot: String, c: Dictionary, wears: Array = [], extra: Array = []) -> bool:
 	if str(d.get("slot", "")) != slot or d.has("set") or d.has("flavor") or int(d.get("tier", 1)) < 2:
 		return false
 	if slot == "mainhand":
 		return str(d["wkind"]) in c["weapons"] and not (c.get("one_hand", false) and d.get("two_hand", false))
-	return d["stats"].has(c["stat"]) or d["stats"].size() == 1
+	var w := str(d.get("weight", ""))
+	if w != "" and not wears.is_empty() and not w in wears:
+		return false
+	return d["stats"].has(c["stat"]) or d["stats"].size() == 1 or (w != "" and w in extra)
+
+
+## The player's specialization when who is the player's class, else "".
+func _spec_of(who: String) -> String:
+	return str(items.main.talents.spec) if who == str(items.main.p_class) and items.main.talents != null else ""
+
+
+## The armour weights who's specialization adds to its class's own (a Reckoning Cleric's heavy).
+func _extra_weights(who: String) -> Array:
+	var own: Array = items.weights_for(who)
+	return items.weights_for(who, _spec_of(who)).filter(func(w): return not w in own)
 
 
 # ---------------- what drops ----------------

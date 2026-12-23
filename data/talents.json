@@ -1,5 +1,5 @@
 {
- "about": "Talent trees by class (only classes listed here have one). trunk: rows every character of the class walks down, picking one of two talents as each row's level is reached. At spec_level the trunk splits and the player picks one of specs, whose own rows carry on the same way. boss_powers: killing that creature lets the player pick one of its two powers. What a talent does: mods are numbers read by scripts/talents.gd and combat.gd; abil changes abilities from classes.json: mul (0.08 is 8% more), add, set, and a note for the tooltip (dot_damage changes a burn's damage but not its length). store: what a specialization builds up and spends (resolve_gain, resolve_cost), by its own name.",
+ "about": "Talent trees by class (only classes listed here have one). trunk: rows every character of the class walks down, picking one of two talents as each row's level is reached. At spec_level the trunk splits and the player picks one of specs, whose own rows carry on the same way. boss_powers: killing that creature lets the player pick one of its two powers. What a talent does: mods are numbers read by scripts/talents.gd and combat.gd; abil changes abilities from classes.json: mul (0.08 is 8% more), add, set, and a note for the tooltip (dot_damage changes a burn's damage but not its length). wears: armour weights a specialization may wear on top of its class's own (items.json armor_weights). store: what a specialization builds up and spends (resolve_gain, resolve_cost), by its own name.",
  "respec": {"free_below": 10, "silver_per_level": 10},
  "trees": {
   "arcanist": {
@@ -263,6 +263,7 @@
      "passive": "Zeal: your spell power adds to your mace, and you have 30% more armor. Each swing stores 1 Zeal, up to 5. Each takes 2% off the damage done to you.",
      "store": {"name": "Zeal", "empty": "You have no Zeal. Land a few blows first"},
      "mods": {"max_resolve": 5, "swing_store": 1, "store_dr": 0.02, "melee_power": 0.5, "armor": 0.3, "resolve_heal": 0.02},
+     "wears": ["heavy"],
      "add": ["hammerfall", "wings_of_dawn"],
      "replace": {"smite": "hallowed_strike"},
      "rows": [

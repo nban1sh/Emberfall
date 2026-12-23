@@ -133,6 +133,7 @@
     "battered_buckler": {
       "name": "Battered Buckler",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "common",
       "armor": 4,
       "price": 7,
@@ -213,6 +214,7 @@
     "wolfhide_jerkin": {
       "name": "Wolfhide Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 1,
       "armor": 8,
@@ -238,6 +240,7 @@
     "boarhide_gloves": {
       "name": "Boarhide Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 1,
       "armor": 4,
@@ -261,6 +264,7 @@
     "pathfinder_boots": {
       "name": "Pathfinder Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 1,
       "armor": 4,
@@ -283,6 +287,7 @@
     "thornwood_cap": {
       "name": "Thornwood Cap",
       "slot": "head",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 1,
       "armor": 5,
@@ -306,6 +311,7 @@
     "ranger_leggings": {
       "name": "Ranger-Stitched Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 1,
       "armor": 6,
@@ -356,6 +362,7 @@
     "oaken_kite": {
       "name": "Oaken Kite Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 10,
@@ -432,6 +439,7 @@
     "alphahide_hauberk": {
       "name": "Alphahide Hauberk",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -485,6 +493,7 @@
     "ironbound_shield": {
       "name": "Ironbound Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "common",
       "level": 2,
       "armor": 9,
@@ -506,6 +515,7 @@
     "chain_coif": {
       "name": "Chain Coif",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "common",
       "level": 2,
       "armor": 5,
@@ -529,6 +539,7 @@
     "riveted_gauntlets": {
       "name": "Riveted Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "common",
       "level": 2,
       "armor": 4,
@@ -551,6 +562,7 @@
     "footman_greaves": {
       "name": "Footman's Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "common",
       "level": 3,
       "armor": 7,
@@ -573,6 +585,7 @@
     "squire_hauberk": {
       "name": "Squire's Hauberk",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "common",
       "level": 3,
       "armor": 10,
@@ -596,6 +609,7 @@
     "ironshod_boots": {
       "name": "Iron-Shod Boots",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "common",
       "level": 2,
       "armor": 4,
@@ -799,6 +813,7 @@
     "novice_robe": {
       "name": "Novice's Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "common",
       "armor": 2,
       "price": 8,
@@ -825,6 +840,7 @@
     "acolyte_robe": {
       "name": "Acolyte's Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "common",
       "armor": 3,
       "price": 8,
@@ -852,6 +868,7 @@
     "trapper_vest": {
       "name": "Trapper's Vest",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "common",
       "armor": 3,
       "price": 8,
@@ -876,6 +893,7 @@
     "shadow_jerkin": {
       "name": "Shadowed Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "common",
       "armor": 3,
       "price": 8,
@@ -1054,6 +1072,7 @@
     "barrowguard_helm": {
       "name": "Barrowguard Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 7,
@@ -1077,6 +1096,7 @@
     "cryptstone_greaves": {
       "name": "Cryptstone Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -1099,6 +1119,7 @@
     "gravewarden_grips": {
       "name": "Gravewarden Grips",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 6,
@@ -1150,6 +1171,7 @@
     "hollow_kings_mantle": {
       "name": "Hollow King's Mantle",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 18,
@@ -1288,6 +1310,7 @@
     "thanes_aegis": {
       "name": "Thane's Aegis",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 16,
@@ -2816,6 +2839,7 @@
     "plank_kite_shield": {
       "name": "Plank Kite Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "common",
       "armor": 4,
       "price": 7,
@@ -2836,6 +2860,7 @@
     "iron_rim_round_shield": {
       "name": "Iron-Rim Round Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2857,6 +2882,7 @@
     "studded_kite_shield": {
       "name": "Studded Kite Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2878,6 +2904,7 @@
     "crossed_round_shield": {
       "name": "Crossed Round Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2899,6 +2926,7 @@
     "crossed_kite_shield": {
       "name": "Crossed Kite Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2920,6 +2948,7 @@
     "chapel_kite_shield": {
       "name": "Chapel Kite Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2941,6 +2970,7 @@
     "pale_stone_buckler": {
       "name": "Pale Stone Buckler",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2962,6 +2992,7 @@
     "pale_stone_heater": {
       "name": "Pale Stone Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -2983,6 +3014,7 @@
     "chalk_kite": {
       "name": "Chalk Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3004,6 +3036,7 @@
     "chalk_roundel": {
       "name": "Chalk Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3025,6 +3058,7 @@
     "chalk_heater": {
       "name": "Chalk Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3046,6 +3080,7 @@
     "bossed_stone_heater": {
       "name": "Bossed Stone Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3067,6 +3102,7 @@
     "steel_heater": {
       "name": "Steel Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3088,6 +3124,7 @@
     "steel_roundel": {
       "name": "Steel Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3109,6 +3146,7 @@
     "steel_kite": {
       "name": "Steel Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3130,6 +3168,7 @@
     "bossed_steel_roundel": {
       "name": "Bossed Steel Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3151,6 +3190,7 @@
     "bossed_steel_heater": {
       "name": "Bossed Steel Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3172,6 +3212,7 @@
     "bossed_steel_kite": {
       "name": "Bossed Steel Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 9,
@@ -3193,6 +3234,7 @@
     "templar_heater": {
       "name": "Templar Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3214,6 +3256,7 @@
     "templar_roundel": {
       "name": "Templar Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3235,6 +3278,7 @@
     "gilded_steel_kite": {
       "name": "Gilded Steel Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3256,6 +3300,7 @@
     "gilded_templar_kite": {
       "name": "Gilded Templar Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3277,6 +3322,7 @@
     "ravenwatch_shield": {
       "name": "Ravenwatch Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3298,6 +3344,7 @@
     "ravenwatch_roundel": {
       "name": "Ravenwatch Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3319,6 +3366,7 @@
     "ravenwatch_heater": {
       "name": "Ravenwatch Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3340,6 +3388,7 @@
     "ravenwatch_kite": {
       "name": "Ravenwatch Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3361,6 +3410,7 @@
     "sunlily_shield": {
       "name": "Sunlily Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3382,6 +3432,7 @@
     "sunlily_roundel": {
       "name": "Sunlily Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3403,6 +3454,7 @@
     "sunlily_heater": {
       "name": "Sunlily Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3424,6 +3476,7 @@
     "sunlily_kite": {
       "name": "Sunlily Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3445,6 +3498,7 @@
     "bloodmarch_shield": {
       "name": "Bloodmarch Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3466,6 +3520,7 @@
     "bloodmarch_roundel": {
       "name": "Bloodmarch Roundel",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3487,6 +3542,7 @@
     "bloodmarch_heater": {
       "name": "Bloodmarch Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3508,6 +3564,7 @@
     "bloodmarch_kite": {
       "name": "Bloodmarch Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3529,6 +3586,7 @@
     "verdant_kite": {
       "name": "Verdant Kite",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 15,
@@ -3550,6 +3608,7 @@
     "dawnward_aegis": {
       "name": "Dawnward Aegis",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 1,
       "armor": 22,
@@ -4981,6 +5040,7 @@
     "starboss_roundshield": {
       "name": "Starboss Roundshield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "common",
       "armor": 4,
       "price": 7,
@@ -5002,6 +5062,7 @@
     "painted_heater": {
       "name": "Painted Heater",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "common",
       "armor": 4,
       "price": 7,
@@ -5023,6 +5084,7 @@
     "tall_pavise": {
       "name": "Tall Pavise",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "armor": 9,
       "price": 21,
@@ -5045,6 +5107,7 @@
     "waisted_shield": {
       "name": "Waisted Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "armor": 9,
       "price": 21,
@@ -5067,6 +5130,7 @@
     "ringed_roundshield": {
       "name": "Ringed Roundshield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "armor": 9,
       "price": 21,
@@ -5214,6 +5278,7 @@
     "thanesworn_helm": {
       "name": "Thanesworn Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5269,6 +5334,7 @@
     "thanesworn_breastplate": {
       "name": "Thanesworn Breastplate",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5310,6 +5376,7 @@
     "thanesworn_bracers": {
       "name": "Thanesworn Bracers",
       "slot": "wrists",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5337,6 +5404,7 @@
     "thanesworn_gauntlets": {
       "name": "Thanesworn Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5367,6 +5435,7 @@
     "thanesworn_greaves": {
       "name": "Thanesworn Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5397,6 +5466,7 @@
     "thanesworn_sabatons": {
       "name": "Thanesworn Sabatons",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5520,6 +5590,7 @@
     "thanesworn_shield": {
       "name": "Thanesworn Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
@@ -5576,6 +5647,7 @@
     "gravewind_hood": {
       "name": "Gravewind Hood",
       "slot": "head",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5644,6 +5716,7 @@
     "gravewind_jerkin": {
       "name": "Gravewind Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5690,6 +5763,7 @@
     "gravewind_bracers": {
       "name": "Gravewind Bracers",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5725,6 +5799,7 @@
     "gravewind_gloves": {
       "name": "Gravewind Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5760,6 +5835,7 @@
     "gravewind_leggings": {
       "name": "Gravewind Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5795,6 +5871,7 @@
     "gravewind_boots": {
       "name": "Gravewind Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
@@ -5975,6 +6052,7 @@
     "gravelink_hood": {
       "name": "Gravelink Spectacle Helm",
       "slot": "head",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6039,6 +6117,7 @@
     "gravelink_jerkin": {
       "name": "Gravelink Hauberk",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6084,6 +6163,7 @@
     "gravelink_bracers": {
       "name": "Gravelink Splints",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6117,6 +6197,7 @@
     "gravelink_gloves": {
       "name": "Gravelink Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6150,6 +6231,7 @@
     "gravelink_leggings": {
       "name": "Gravelink Chausses",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6183,6 +6265,7 @@
     "gravelink_boots": {
       "name": "Gravelink Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
@@ -6322,6 +6405,7 @@
     "cairnlight_cowl": {
       "name": "Cairnlight Cowl",
       "slot": "head",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6382,6 +6466,7 @@
     "cairnlight_robe": {
       "name": "Cairnlight Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6425,6 +6510,7 @@
     "cairnlight_bracers": {
       "name": "Cairnlight Bracers",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6456,6 +6542,7 @@
     "cairnlight_handwraps": {
       "name": "Cairnlight Handwraps",
       "slot": "hands",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6487,6 +6574,7 @@
     "cairnlight_leggings": {
       "name": "Cairnlight Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6518,6 +6606,7 @@
     "cairnlight_slippers": {
       "name": "Cairnlight Slippers",
       "slot": "feet",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
@@ -6675,6 +6764,7 @@
     "oathchain_helm": {
       "name": "Oathchain Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6733,6 +6823,7 @@
     "oathchain_breastplate": {
       "name": "Oathchain Breastplate",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6774,6 +6865,7 @@
     "oathchain_bracers": {
       "name": "Oathchain Bracers",
       "slot": "wrists",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6804,6 +6896,7 @@
     "oathchain_gauntlets": {
       "name": "Oathchain Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6834,6 +6927,7 @@
     "oathchain_greaves": {
       "name": "Oathchain Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6864,6 +6958,7 @@
     "oathchain_sabatons": {
       "name": "Oathchain Sabatons",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -6987,6 +7082,7 @@
     "oathchain_shield": {
       "name": "Oathchain Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
@@ -7043,6 +7139,7 @@
     "gaolbreaker_hood": {
       "name": "Gaolbreaker Hood",
       "slot": "head",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7111,6 +7208,7 @@
     "gaolbreaker_jerkin": {
       "name": "Gaolbreaker Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7157,6 +7255,7 @@
     "gaolbreaker_bracers": {
       "name": "Gaolbreaker Bracers",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7192,6 +7291,7 @@
     "gaolbreaker_gloves": {
       "name": "Gaolbreaker Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7227,6 +7327,7 @@
     "gaolbreaker_leggings": {
       "name": "Gaolbreaker Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7262,6 +7363,7 @@
     "gaolbreaker_boots": {
       "name": "Gaolbreaker Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
@@ -7443,6 +7545,7 @@
     "ironlash_hood": {
       "name": "Ironlash Crested Helm",
       "slot": "head",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7507,6 +7610,7 @@
     "ironlash_jerkin": {
       "name": "Ironlash Hauberk",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7552,6 +7656,7 @@
     "ironlash_bracers": {
       "name": "Ironlash Armguards",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7585,6 +7690,7 @@
     "ironlash_gloves": {
       "name": "Ironlash Gauntlets",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7618,6 +7724,7 @@
     "ironlash_leggings": {
       "name": "Ironlash Mail Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7651,6 +7758,7 @@
     "ironlash_boots": {
       "name": "Ironlash Greaves",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
@@ -7790,6 +7898,7 @@
     "penitent_cowl": {
       "name": "Penitent Cowl",
       "slot": "head",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -7848,6 +7957,7 @@
     "penitent_robe": {
       "name": "Penitent Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -7890,6 +8000,7 @@
     "penitent_bracers": {
       "name": "Penitent Bracers",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -7920,6 +8031,7 @@
     "penitent_handwraps": {
       "name": "Penitent Handwraps",
       "slot": "hands",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -7950,6 +8062,7 @@
     "penitent_leggings": {
       "name": "Penitent Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -7980,6 +8093,7 @@
     "penitent_slippers": {
       "name": "Penitent Slippers",
       "slot": "feet",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
@@ -8103,6 +8217,7 @@
     "oathbound_cowl": {
       "name": "Oathbound Helm",
       "slot": "head",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8161,6 +8276,7 @@
     "oathbound_robe": {
       "name": "Oathbound Tabard",
       "slot": "chest",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8203,6 +8319,7 @@
     "oathbound_bracers": {
       "name": "Oathbound Vambraces",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8233,6 +8350,7 @@
     "oathbound_handwraps": {
       "name": "Oathbound Gauntlets",
       "slot": "hands",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8263,6 +8381,7 @@
     "oathbound_leggings": {
       "name": "Oathbound Greaves",
       "slot": "legs",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8293,6 +8412,7 @@
     "oathbound_slippers": {
       "name": "Oathbound Sabatons",
       "slot": "feet",
+      "weight": "light",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
@@ -8416,6 +8536,7 @@
     "deepstone_helm": {
       "name": "Deepstone Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8474,6 +8595,7 @@
     "deepstone_breastplate": {
       "name": "Deepstone Breastplate",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8515,6 +8637,7 @@
     "deepstone_bracers": {
       "name": "Deepstone Bracers",
       "slot": "wrists",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8545,6 +8668,7 @@
     "deepstone_gauntlets": {
       "name": "Deepstone Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8575,6 +8699,7 @@
     "deepstone_greaves": {
       "name": "Deepstone Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8605,6 +8730,7 @@
     "deepstone_sabatons": {
       "name": "Deepstone Sabatons",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8728,6 +8854,7 @@
     "deepstone_shield": {
       "name": "Deepstone Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
@@ -8784,6 +8911,7 @@
     "chitinhide_hood": {
       "name": "Chitinhide Hood",
       "slot": "head",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -8852,6 +8980,7 @@
     "chitinhide_jerkin": {
       "name": "Chitinhide Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -8899,6 +9028,7 @@
     "chitinhide_bracers": {
       "name": "Chitinhide Bracers",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -8934,6 +9064,7 @@
     "chitinhide_gloves": {
       "name": "Chitinhide Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -8969,6 +9100,7 @@
     "chitinhide_leggings": {
       "name": "Chitinhide Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -9004,6 +9136,7 @@
     "chitinhide_boots": {
       "name": "Chitinhide Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
@@ -9183,6 +9316,7 @@
     "riftscale_hood": {
       "name": "Riftscale Finned Helm",
       "slot": "head",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9247,6 +9381,7 @@
     "riftscale_jerkin": {
       "name": "Riftscale Scale Hauberk",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9292,6 +9427,7 @@
     "riftscale_bracers": {
       "name": "Riftscale Finguards",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9325,6 +9461,7 @@
     "riftscale_gloves": {
       "name": "Riftscale Gauntlets",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9358,6 +9495,7 @@
     "riftscale_leggings": {
       "name": "Riftscale Mail Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9391,6 +9529,7 @@
     "riftscale_boots": {
       "name": "Riftscale Greaves",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
@@ -9530,6 +9669,7 @@
     "deepglow_cowl": {
       "name": "Deepglow Cowl",
       "slot": "head",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9588,6 +9728,7 @@
     "deepglow_robe": {
       "name": "Deepglow Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9630,6 +9771,7 @@
     "deepglow_bracers": {
       "name": "Deepglow Bracers",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9660,6 +9802,7 @@
     "deepglow_handwraps": {
       "name": "Deepglow Handwraps",
       "slot": "hands",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9690,6 +9833,7 @@
     "deepglow_leggings": {
       "name": "Deepglow Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9720,6 +9864,7 @@
     "deepglow_slippers": {
       "name": "Deepglow Slippers",
       "slot": "feet",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
@@ -9843,6 +9988,7 @@
     "skullshaman_cowl": {
       "name": "Skull Shaman Horned Skull",
       "slot": "head",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -9901,6 +10047,7 @@
     "skullshaman_robe": {
       "name": "Skull Shaman Tunic",
       "slot": "chest",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -9941,6 +10088,7 @@
     "skullshaman_bracers": {
       "name": "Skull Shaman Wristwraps",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -9971,6 +10119,7 @@
     "skullshaman_handwraps": {
       "name": "Skull Shaman Handwraps",
       "slot": "hands",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -10001,6 +10150,7 @@
     "skullshaman_leggings": {
       "name": "Skull Shaman Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -10031,6 +10181,7 @@
     "skullshaman_slippers": {
       "name": "Skull Shaman Sandals",
       "slot": "feet",
+      "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
@@ -10154,6 +10305,7 @@
     "emberforged_helm": {
       "name": "Emberforged Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10212,6 +10364,7 @@
     "emberforged_breastplate": {
       "name": "Emberforged Breastplate",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10253,6 +10406,7 @@
     "emberforged_bracers": {
       "name": "Emberforged Bracers",
       "slot": "wrists",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10283,6 +10437,7 @@
     "emberforged_gauntlets": {
       "name": "Emberforged Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10313,6 +10468,7 @@
     "emberforged_greaves": {
       "name": "Emberforged Greaves",
       "slot": "legs",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10343,6 +10499,7 @@
     "emberforged_sabatons": {
       "name": "Emberforged Sabatons",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10466,6 +10623,7 @@
     "emberforged_shield": {
       "name": "Emberforged Shield",
       "slot": "offhand",
+      "weight": "heavy",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
@@ -10522,6 +10680,7 @@
     "ashstalker_hood": {
       "name": "Ashstalker Hood",
       "slot": "head",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10590,6 +10749,7 @@
     "ashstalker_jerkin": {
       "name": "Ashstalker Jerkin",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10637,6 +10797,7 @@
     "ashstalker_bracers": {
       "name": "Ashstalker Bracers",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10672,6 +10833,7 @@
     "ashstalker_gloves": {
       "name": "Ashstalker Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10707,6 +10869,7 @@
     "ashstalker_leggings": {
       "name": "Ashstalker Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10742,6 +10905,7 @@
     "ashstalker_boots": {
       "name": "Ashstalker Boots",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
@@ -10921,6 +11085,7 @@
     "pyreborn_hood": {
       "name": "Pyreborn Flame Mask",
       "slot": "head",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -10985,6 +11150,7 @@
     "pyreborn_jerkin": {
       "name": "Pyreborn Hauberk",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -11030,6 +11196,7 @@
     "pyreborn_bracers": {
       "name": "Pyreborn Armguards",
       "slot": "wrists",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -11063,6 +11230,7 @@
     "pyreborn_gloves": {
       "name": "Pyreborn Gauntlets",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -11096,6 +11264,7 @@
     "pyreborn_leggings": {
       "name": "Pyreborn Mail Leggings",
       "slot": "legs",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -11129,6 +11298,7 @@
     "pyreborn_boots": {
       "name": "Pyreborn Greaves",
       "slot": "feet",
+      "weight": "medium",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
@@ -11268,6 +11438,7 @@
     "cinderweave_cowl": {
       "name": "Cinderweave Cowl",
       "slot": "head",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11326,6 +11497,7 @@
     "cinderweave_robe": {
       "name": "Cinderweave Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11368,6 +11540,7 @@
     "cinderweave_bracers": {
       "name": "Cinderweave Bracers",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11398,6 +11571,7 @@
     "cinderweave_handwraps": {
       "name": "Cinderweave Handwraps",
       "slot": "hands",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11428,6 +11602,7 @@
     "cinderweave_leggings": {
       "name": "Cinderweave Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11458,6 +11633,7 @@
     "cinderweave_slippers": {
       "name": "Cinderweave Slippers",
       "slot": "feet",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
@@ -11581,6 +11757,7 @@
     "templar_cowl": {
       "name": "Gilded Templar Crown",
       "slot": "head",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -11639,6 +11816,7 @@
     "templar_robe": {
       "name": "Gilded Templar Breastplate",
       "slot": "chest",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -11681,6 +11859,7 @@
     "templar_bracers": {
       "name": "Gilded Templar Vambraces",
       "slot": "wrists",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -11711,6 +11890,7 @@
     "templar_handwraps": {
       "name": "Gilded Templar Gauntlets",
       "slot": "hands",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -11741,6 +11921,7 @@
     "templar_leggings": {
       "name": "Gilded Templar Greaves",
       "slot": "legs",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -11771,6 +11952,7 @@
     "templar_slippers": {
       "name": "Gilded Templar Sabatons",
       "slot": "feet",
+      "weight": "light",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
@@ -12119,6 +12301,7 @@
     "candlelit_robe": {
       "name": "Candlelit Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 1,
       "armor": 4,
@@ -12146,6 +12329,7 @@
     "starcharters_robe": {
       "name": "Star-Charter's Robe",
       "slot": "chest",
+      "weight": "light",
       "rarity": "rare",
       "level": 1,
       "armor": 6,
@@ -12173,6 +12357,7 @@
     "wayfarers_cowl": {
       "name": "Wayfarer's Cowl",
       "slot": "head",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 1,
       "armor": 3,
@@ -12196,6 +12381,7 @@
     "scribes_gloves": {
       "name": "Scribe's Gloves",
       "slot": "hands",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 1,
       "armor": 3,
@@ -12218,6 +12404,7 @@
     "pilgrims_leggings": {
       "name": "Pilgrim's Leggings",
       "slot": "legs",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 1,
       "armor": 4,
@@ -12240,6 +12427,7 @@
     "felt_shoes": {
       "name": "Felt Shoes",
       "slot": "feet",
+      "weight": "light",
       "rarity": "uncommon",
       "level": 1,
       "armor": 2,
@@ -12262,6 +12450,7 @@
     "scouts_leathers": {
       "name": "Scout's Leathers",
       "slot": "chest",
+      "weight": "medium",
       "rarity": "rare",
       "level": 1,
       "armor": 11,
@@ -12287,6 +12476,7 @@
     "banded_hauberk": {
       "name": "Banded Hauberk",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 10,
@@ -12310,6 +12500,7 @@
     "ridged_breastplate": {
       "name": "Ridged Breastplate",
       "slot": "chest",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 14,
@@ -12336,6 +12527,7 @@
     "crested_helm": {
       "name": "Crested Helm",
       "slot": "head",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 9,
@@ -12359,6 +12551,7 @@
     "plated_gauntlets": {
       "name": "Plated Gauntlets",
       "slot": "hands",
+      "weight": "heavy",
       "rarity": "rare",
       "level": 1,
       "armor": 7,
@@ -12381,6 +12574,7 @@
     "nightrunners_hood": {
       "name": "Nightrunner's Hood",
       "slot": "head",
+      "weight": "medium",
       "rarity": "rare",
       "level": 1,
       "armor": 6,
@@ -12404,6 +12598,7 @@
     "lampblack_gloves": {
       "name": "Lampblack Gloves",
       "slot": "hands",
+      "weight": "medium",
       "rarity": "rare",
       "level": 1,
       "armor": 5,
@@ -12426,6 +12621,7 @@
     "riveted_sabatons": {
       "name": "Riveted Sabatons",
       "slot": "feet",
+      "weight": "heavy",
       "rarity": "uncommon",
       "level": 1,
       "armor": 5,
@@ -17413,6 +17609,8 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
+  "armor_weights": {"light": "Light", "medium": "Medium", "heavy": "Heavy"},
+  "_weights_note": "weight on a piece of armour is how heavy it is: light (robes), medium (leather and mail) or heavy (plate and shields). A class wears only its own weight (classes.json armor_weight), and a specialization can add more (talents.json wears: a Reckoning Cleric also wears heavy). A piece with no weight (cloaks, necklaces, rings, weapons, and bracers with only Stamina) suits everyone. Set pieces take the weight of their classes; other armour takes it from its main stat: Strength heavy, Agility medium, Intellect light.",
   "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
   "_finds_note": "Dropped gear is rolled by scripts/finds.gd (data/finds.json): the crypt picks a base for the player's class, and everywhere else the table's own gear list is used. A loot table can carry \"varied\": {\"count\": extra rolled pieces, \"min_rarity\": the least rarity of all its gear, \"relic\": the chance of a relic, 0 to 1}."
 }

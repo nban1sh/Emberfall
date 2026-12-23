@@ -142,6 +142,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - **B** opens your bags (30 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
 - Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
+- Armour comes in three weights, shown on its tooltip (red when you can't wear it): **Light** for the Arcanist and Cleric,
+  **Medium** for the Stalker (leather or mail), **Heavy** for the Warrior, shields included. Each class wears only its own
+  weight; a Reckoning Cleric also wears Heavy, and finds plate with Intellect. Cloaks, necklaces, rings and plain bracers suit
+  everyone. `weight` in `data/items.json`, `armor_weight` in `data/classes.json`, `wears` in `data/talents.json`;
+  `tests/armor_weights_check.gd` checks it and `tests/armor_weights_look.gd` takes tooltip pictures.
   One set piece over the same piece from the last section is worth about one character level.
   Each section's sets have their own weapon and shield models. Section 1 warriors and
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's

@@ -279,9 +279,19 @@ func tip_bb(id: String, mode: String = "") -> String:
 			sl = "One-Hand"
 		if kind == "" and slot == "offhand" and d.has("armor"):
 			kind = "Shield"
+		# armour shows its weight ("Chest        Heavy"), in red when the player can't wear it
+		var weight := ""
+		if d.has("weight"):
+			weight = it.weight_name(str(d["weight"]))
+			if kind == "Shield":
+				weight = weight + " Shield"
+				kind = ""
 		if d.has("kind_name"):   # a relic goes by its own name
 			L.append(_c(it.rarity_color(id), "Relic") + _c(T_DIM, "        " + str(d["kind_name"])))
-		L.append(_c(T_WHITE, sl + ("        " + kind if kind != "" else "")))
+		var line := _c(T_WHITE, sl + ("        " + kind if kind != "" else ""))
+		if weight != "":
+			line += _c(T_WHITE if it.weight_ok(id) else T_RED, "        " + weight)
+		L.append(line)
 	if d.has("dmg"):
 		L.append(_c(T_WHITE, "%d - %d Damage        Speed %.1f" % [int(d["dmg"][0]), int(d["dmg"][1]), float(d.get("speed", 2.0))]))
 		L.append(_c(T_WHITE, "(%.1f damage per second)" % _tip_numbers(d)["dps"]))
@@ -539,7 +549,8 @@ func tip(id: String, compare: bool = true) -> String:
 	var lines: Array = [str(d["name"])]
 	var rar := str(it.data["rarity"].get(str(d.get("rarity", "common")), {}).get("name", ""))
 	var slot := str(d.get("slot", ""))
-	lines.append(rar + ("   " + str(it.data["slots"].get(slot, slot)) if slot != "" else ""))
+	lines.append(rar + ("   " + str(it.data["slots"].get(slot, slot)) if slot != "" else "") \
+		+ ("   " + it.weight_name(str(d["weight"])) if d.has("weight") else ""))
 	for k in STAT_KEYS:
 		var v := int(d.get(k[0], 0))
 		if v != 0:

@@ -182,6 +182,7 @@ func respec() -> bool:
 
 func _changed() -> void:
 	rebuild()
+	main.items.unwear_misfits()   # giving up Reckoning takes off the heavy armour it allowed
 	main.items._refresh_stats()
 	main.sfx("ui_open")
 	if main.talent_ui != null:
