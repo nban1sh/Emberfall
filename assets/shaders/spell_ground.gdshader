@@ -1,0 +1,51 @@
+shader_type spatial;
+// A wave running out over the ground: UV.x is the distance from the middle (0..1), UV.y the angle.
+// style 0 frost creeping behind a bright edge, 1 embers and scorched cracks, 2 soft light.
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include "res://assets/shaders/spell_noise.gdshaderinc"
+
+uniform vec4 col : source_color = vec4(1.0);
+uniform vec4 edge : source_color = vec4(1.0);
+uniform int style = 0;
+uniform float front = 0.0;  // how far the wave has come
+uniform float fade = 0.0;   // 0 fresh, 1 gone
+uniform float size = 7.0;   // radius in metres, to keep the pattern the same size
+varying vec3 at;
+
+void vertex() {
+	at = vec3(sin(UV.y * TAU) * UV.x * size, 0.0, cos(UV.y * TAU) * UV.x * size);
+}
+
+void fragment() {
+	float r = UV.x;
+	float n = noise3(at * 1.4) * 0.6 + noise3(at * 4.1 + 5.0) * 0.4;
+	float rr = r + (n - 0.5) * 0.12;
+	float behind = 1.0 - smoothstep(front - 0.03, front, rr);
+	float band = behind * smoothstep(front - 0.28, front, rr) * (1.0 - smoothstep(0.85, 1.0, front) * 0.6);
+	float rim = 1.0 - smoothstep(0.86, 1.0, r);
+	float a = 0.0;
+	vec3 c = col.rgb;
+	float glow = 0.0;
+	if (style == 0) {
+		float fine = noise3(at * 9.0 + 11.0);
+		float vein = 1.0 - smoothstep(0.0, 0.05, abs(n - 0.5));
+		float rime = smoothstep(0.3, 0.8, n * 0.6 + fine * 0.4);
+		a = behind * (0.3 + 0.45 * rime + vein * 0.12);
+		c = mix(col.rgb * (0.75 + 0.3 * fine), edge.rgb, clamp(rime * 0.75 + vein * 0.25 + band, 0.0, 1.0));
+		glow = 0.25;
+	} else if (style == 1) {
+		float crack = 1.0 - smoothstep(0.0, 0.1, abs(n - 0.48));
+		float beat = 0.7 + 0.3 * sin(TIME * 6.0 + n * 20.0);
+		a = behind * (0.55 - 0.3 * r);
+		c = mix(vec3(0.05, 0.02, 0.01), col.rgb, clamp(crack * beat + band, 0.0, 1.0));
+		glow = 0.5 * crack + band;
+	} else {
+		a = behind * 0.16 * (0.6 + 0.8 * n);
+		glow = 0.7;
+	}
+	a = clamp(a + band * 0.75, 0.0, 0.92) * rim * (1.0 - fade);
+	c = mix(c, edge.rgb, band * 0.8);
+	ALPHA = a * (1.0 - 0.6 * glow * band);
+	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = c * a;
+}
