@@ -9,8 +9,8 @@ TW,TH=2048,1024
 ss=lambda a,b,x: (lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 G=lambda d:np.exp(-d*d)
 L={ # landmarks
-'male':dict(ei=(2.20,165.92),eo=(5.00,166.08),hu=.60,hl=.42,brow=[(1.5,167.75),(3.4,168.45),(5.0,168.65),(6.45,167.9)],bw=.44,mz=157.62,mx=3.25,nz=161.0,chin=153.2,ax=4.5,ear=(5.35,163.0,2.05,3.75,-.30),zlo=143.,mscale=.90,top=178.5),
-'female':dict(ei=(2.02,164.78),eo=(5.08,165.20),hu=.80,hl=.46,brow=[(1.55,167.0),(3.1,167.6),(4.65,167.85),(6.1,167.1)],bw=.30,mz=157.72,mx=2.95,nz=160.9,chin=153.9,ax=2.5,ear=(3.0,162.0,1.75,3.3,-.20),zlo=141.,mscale=.96,top=177.9)}
+'male':dict(ei=(2.02,165.80),eo=(5.30,166.05),hu=1.22,hl=.78,brow=[(1.5,167.95),(3.4,168.80),(5.0,169.05),(6.45,168.25)],bw=.44,mz=157.62,mx=3.25,nz=161.0,chin=153.2,ax=4.5,ear=(5.35,163.0,2.05,3.75,-.30),zlo=143.,mscale=.90,top=178.5),
+'female':dict(ei=(1.92,164.70),eo=(5.32,165.20),hu=1.42,hl=.82,brow=[(1.55,167.6),(3.1,168.3),(4.65,168.55),(6.1,167.75)],bw=.30,mz=157.72,mx=2.95,nz=160.9,chin=153.9,ax=2.5,ear=(3.0,162.0,1.75,3.3,-.20),zlo=141.,mscale=.96,top=177.9)}
 def load(sex,part='head_01',whole=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=A+f'pt_{sex}_armor_{part}.glb')
     o=next(o for o in bpy.data.objects if o.type=='MESH' and o.vertex_groups); arm=next(o for o in bpy.data.objects if o.type=='ARMATURE')
@@ -98,6 +98,20 @@ def unfold(bm,P,mask,face,least,tries=14):
         for _ in range(2): b=bad.copy(); bad[E[:,0]]|=b[E[:,1]]; bad[E[:,1]]|=b[E[:,0]]
         P=relax(bm,P,6,.65,bad*mask)
     return P
+def smooth_lips(bm,P,K):
+    """The sculpted lips fold over themselves in places, which shades as crumbs: lay the skin there out flat, seen from
+    the front, and shape the lips anew on the smooth face."""
+    w=ss(3.,-2.,P[:,1])*np.exp(-(P[:,0]/4.)**6-((P[:,2]-K['mz'])/1.7)**6); w[w<.02]=0; y0=P.copy(); m=np.exp(-(P[:,0]/5.5)**6-((P[:,2]-K['mz'])/2.8)**6)*(P[:,1]<0)>.02; src=np.stack([y0[m,0],y0[m,2]],1); ys=y0[m,1]
+    P=unfold(bm,P,w,(0,-1,0),.5,60); on=np.where(w>0)[0]
+    flat=P.copy(); flat[:,1]=flat[:,1]*(1-w)+(-8.)*w; flat=relax(bm,flat,30,.5,w); P[:,0]=flat[:,0]; P[:,2]=flat[:,2]
+    # the skin without its lips: a curved sheet fitted around each point, then the lips laid on it
+    for i in on:
+        d=src-P[i,[0,2]]; k=np.sqrt(np.exp(-(d**2).sum(1)/(2*.75**2))); A=np.stack([np.ones(len(d)),d[:,0],d[:,1],d[:,0]**2],1)*k[:,None]
+        flat[i,1]=np.linalg.lstsq(A,ys*k,rcond=None)[0][0]
+    x=np.abs(P[:,0]); dz=P[:,2]-K['mz']; q=np.clip(x/(K['mx']*K['mscale']),0,1); fu=(1-q**2.2)
+    lip=.30*fu*np.exp(-((dz-.42)/.42)**2)+.34*fu*np.exp(-((dz+.52)/np.where(dz<-.52,.55,.45))**2)-.16*(1-q**6)*np.exp(-((dz+.02)/.17)**2)
+    P[:,1]=P[:,1]*(1-w)+(flat[:,1]-lip)*w
+    return P
 def sculpt(bm,sex,f=None,k=1.):
     """f: face shape numbers added to the neutral face; k: strength of the anatomy"""
     f=f or {}; K=L[sex]; M=sex=='male'; P=co(bm); (xi,zi),(xo,zo)=K['ei'],K['eo']; ecx,ecz=(xi+xo)/2,(zi+zo)/2
@@ -114,17 +128,17 @@ def sculpt(bm,sex,f=None,k=1.):
         nonlocal P; P=P+(N if d is None else np.array(d,float)[None]*np.array([1,1,1.])*np.stack([np.sign(P[:,0]) if d[0] else np.ones(len(P)),np.ones(len(P)),np.ones(len(P))],1))*(w*amt*k)[:,None]
     X=np.abs(P[:,0]); Z=P[:,2]; Yv=P[:,1]; g=lambda cx,cz,rx,rz,a=0:(lambda dx,dz:np.exp(-((dx*math.cos(a)+dz*math.sin(a))/rx)**2-((-dx*math.sin(a)+dz*math.cos(a))/rz)**2))(X-cx,Z-cz)*front
     XZ=np.stack([X,Z],1); br=curve([(b[0],b[1]-.35) for b in K['brow']]); D,T=poly(XZ,br); j=1 if M else .45
-    add(G(D/.75)*front*(1-.35*T),.42*j+f.get('brow',0),(0,-1,-.25)); add(g(0,K['ei'][1]+2.0,1.3,.9),.16*j,(0,-1,0))
-    add(g(ecx-.2,ecz+.1,2.3,1.05),.34*(1 if M else .6)+f.get('socket',0),(0,1,0)); add(g(xi-.75,ecz+.2,.7,1.0),.22 if M else .08,(0,1,0))
-    cz=ecz-2.9; add(g(5.7,cz,2.2,.95,.35),.30*(1 if M else .8)+f.get('cheek',0)); add(g(5.2,cz-3.4,1.7,2.0,-.35),(-.42 if M else -.26)-f.get('hollow',0))
+    add(G(D/.75)*front*(1-.35*T),.30*j+f.get('brow',0),(0,-1,-.25)); add(g(0,K['ei'][1]+2.0,1.3,.9),.16*j,(0,-1,0))
+    add(g(ecx-.2,ecz+.1,2.3,1.05),.20*(1 if M else .6)+f.get('socket',0),(0,1,0)); add(g(xi-.75,ecz+.2,.7,1.0),.22 if M else .08,(0,1,0))
+    cz=ecz-2.9; add(g(5.7,cz,2.2,.95,.35),.20+f.get('cheek',0)); add(g(5.2,cz-3.2,2.1,2.3,-.35),(.16 if M else .20)-f.get('hollow',0))
     add(g(7.3,ecz+4.,1.2,2.4),-.22*j); add(g(3.3,ecz+4.9,1.8,1.3),.10*j)
-    nl=curve([(1.95,K['nz']+.5),(3.0,K['nz']-1.2),(3.75,K['mz']-.1)]); D,T=poly(XZ,nl); add(G(D/.28)*front,-.13*j); add(g(3.3,K['nz']+.6,1.0,1.0),.13)
+    nl=curve([(1.95,K['nz']+.5),(3.0,K['nz']-1.2),(3.75,K['mz']-.1)]); D,T=poly(XZ,nl); add(G(D/.28)*front,-.07*j); add(g(3.3,K['nz']+.6,1.0,1.0),.13)
     # nose
     add(g(0,K['ei'][1]-1.5,.55,1.1),(.14 if M else -.06)+f.get('bridge',0),(0,-1,0)); add(g(.75,K['ei'][1]-1.0,.5,1.6),.10*j,(1,-.3,0)); add(g(1.6,K['nz']-.1,.5,.55),(.16 if M else .05)+f.get('wing',0)); add(g(0,K['nz']-.2,.8,.6),(.06 if M else -.22)+f.get('tip',0),(0,-1,.4))
     # mouth and chin
     mw=K['mx']*K['mscale']; q=np.clip(X/mw,0,1); fu=(1-q**2.2); add(np.exp(-((Z-(K['mz']+.38))/.40)**2)*fu*front,.34 if M else .46,(0,-1,0)); add(np.exp(-((Z-(K['mz']-.40))/np.where(Z<K['mz']-.4,.62,.42))**2)*(1-q**2.6)*front,.32 if M else .44,(0,-1,0))
     add(np.exp(-((Z-(K['mz']-.04-.10*q))/.13)**2)*(X<mw+.2)*front,.24,(0,1,0)); add(g(0,K['mz']+1.6,.30,.7),.10,(0,1,0))
-    add(g(0,K['mz']-1.55,1.7,.5),-.13); add(g(1.0,K['chin']+.9,1.3,1.0),(.30 if M else .06)+f.get('chin',0),(.35,-1,0)); add(g(0,K['chin']+.6,.28,.7),(-.12 if M else 0)); add(g(K['mx']+.1,K['mz'],.45,.4),-.16)
+    add(g(0,K['mz']-1.55,1.7,.5),-.13); add(g(1.0,K['chin']+.9,1.3,1.0),(.30 if M else .06)+f.get('chin',0),(.35,-1,0)); add(g(0,K['chin']+.6,.28,.7),(-.12 if M else 0)); add(g(K['mx']+.1,K['mz'],.45,.4),-.07)
     # jaw corner and edge
     jw=ss(5.5,8.,X+.3*np.abs(Yv-2))*0+np.exp(-((Yv-1.6)/2.6)**2-((Z-(K['chin']+2.6))/1.6)**2)*ss(3.5,5.5,X); add(jw,(.42 if M else -.40)+f.get('jaw',0),(1,0,-.35))
     # neck: the two cords and the throat
@@ -134,7 +148,7 @@ def sculpt(bm,sex,f=None,k=1.):
     ey,ez,ry,rz,tl=e; dy=(Yv-ey)*math.cos(tl)-(Z-ez)*math.sin(tl); dz=(Yv-ey)*math.sin(tl)+(Z-ez)*math.cos(tl); rho=np.hypot(dy/ry,dz/rz); ear=ss(7.0,7.6,X)*(rho<1.6)*ss(-.2,.3,N[:,0]*np.sign(P[:,0]))
     add(ear*G((rho-.80)/.17),.20,(1,0,0)); add(ear*G(rho/.52)*(dz>-rz*.62),-.62,(1,0,0)); add(ear*G((rho-.5)/.10)*(dy>0),.18,(1,0,0))
     P[:,0]*=1-.05*ss(7.2,9.,X)*(rho<1.7) if M else 1
-    if not M: w=ss(K['mz']+1.5,K['chin'],P[:,2])*ss(3.,-2.,P[:,1])*ss(147,151,P[:,2]); P[:,0]*=1-.13*w
+    if not M: w=ss(K['mz']+1.5,K['chin'],P[:,2])*ss(3.,-2.,P[:,1])*ss(147,151,P[:,2]); P[:,0]*=1-.08*w
     else: w=0
     if not M: P[:,0]*=1-.045*ss(2.,-2.,P[:,1])*ss(178,170,P[:,2])
     e7=ear*ss(7.,8.,X); P[:,0]-=np.sign(P[:,0])*np.maximum(np.abs(P[:,0])-7.2,0)*(.30 if M else .38)*ss(-.1,.4,ear)
@@ -142,8 +156,9 @@ def sculpt(bm,sex,f=None,k=1.):
     P=unfold(bm,P,front*np.maximum(G(np.hypot(X/2.2,(Z-K['ei'][1]-.8)/1.3)),G(np.hypot(X/4.,(Z-K['mz'])/1.6))),(0,-1,0),.12,8)
     P=unfold(bm,P,front*ss(1.7,1.2,np.hypot((X-ecx)/2.1,(Z-ecz)/1.2)),(0,-1,0),.38,10)
     if not M: P=relax(bm,P,14,.5,front*np.exp(-(X/2.0)**4-((Z-K['ei'][1]-1.3)/1.7)**4)); X=np.abs(P[:,0]); Z=P[:,2]
+    if M: P=smooth_lips(bm,P,K); X=np.abs(P[:,0]); Z=P[:,2]
     # eyes: lids standing off a real ball
-    put(bm,P); X=np.abs(P[:,0]); Z=P[:,2]; F=P[:,1]<1.; t,up,lo=almond(K,X,Z); near=(t>-.25)&(t<1.25)&(np.abs(Z-ecz)<1.6)&F
+    put(bm,P); X=np.abs(P[:,0]); Z=P[:,2]; F=P[:,1]<1.; t,up,lo=almond(K,X,Z); near=(t>-.25)&(t<1.25)&(np.abs(Z-ecz)<2.)&F
     for nm,c in(('u',up),('l',lo)):   # rows of points come to lie exactly on the lid lines
         s=near&(t>.0)&(t<1.)&(np.abs(Z-c)<.085); P[s,2]=c[s]; Z=P[:,2]
     rim=P[:,1].copy(); inside=near&(t>.0)&(t<1.)&(Z<up-1e-4)&(Z>lo+1e-4)
@@ -202,18 +217,19 @@ def paint(bm,sex,bold=0.,fast=False,extras=False):
     for _ in range(6):   # bleed over the seams
         for ax,s in((0,1),(0,-1),(1,1),(1,-1)):
             r=np.roll(im,s,ax); c=np.roll(cov,s,ax)&~cov; im[c]=r[c]; cov|=c
-    p=im[...,:3]; n=im[...,3:6]; o=im[...,6]; X=np.abs(p[...,0]); Y=p[...,1]; Z=p[...,2]; fr=ss(3.,-1.,Y); sh=X.shape
+    p=im[...,:3]; n=im[...,3:6]; o=im[...,6]; X=np.abs(p[...,0]); Y=p[...,1]; Z=np.repeat(141.+38.*(np.arange(TH)[:,None]+.5)/TH,TW,1); fr=ss(3.,-1.,Y); sh=X.shape
+    m=np.exp(-(X/4.4)**4-((Z-K['mz'])/1.9)**4)*fr; o=o*(1-m)+blur(o,40)*m   # folded skin around the lips would leave crumbs
     pt=np.stack([X.ravel(),Z.ravel()],1); near=lambda pts:[q.reshape(sh) for q in poly(pt,pts)]
     g=lambda cx,cz,rx,rz:np.exp(-((X-cx)/rx)**2-((Z-cz)/rz)**2)*fr
     (xi,zi),(xo,zo)=K['ei'],K['eo']; ecx,ecz=(xi+xo)/2,(zi+zo)/2; t,up,lo=almond(K,X,Z); eye=(t>0)&(t<1)&(Z<up)&(Z>lo)&(Y<1)
     soft=lambda d,w:ss(w,-w,d)
     light=.74+.30*np.clip(o,0,1)**.8*1.0; light=np.where(eye,1.,light); light=light*(1-bold)+bold*(.93+.09*np.clip(o*1.4-.4,0,1))
-    fl=.30*g(5.2,ecz-3.4,1.9,1.3)+.42*g(0,K['nz'],1.5,.9)+.16*g(0,K['chin']+1,1.6,1.)+.22*g(ecx,ecz-.7,2.2,.6)+.35*ss(7.2,8.6,X)*(np.abs(Y-K['ear'][0])<3)*ss(158,160,Z)+.12*g(0,ecz+5,5,1.6)
+    fl=.24*g(4.9,ecz-3.0,2.1,1.3)+.42*g(0,K['nz'],1.5,.9)+.16*g(0,K['chin']+1,1.6,1.)+.22*g(ecx,ecz-.7,2.2,.6)+.35*ss(7.2,8.6,X)*(np.abs(Y-K['ear'][0])<3)*ss(158,160,Z)+.12*g(0,ecz+5,5,1.6)
     fl=fl*(1 if M else 1.1)+np.abs(noise(46,1))*.05
     # form painted in: under the brow, beside the nose, the cheek hollow, under lip and jaw
     d,T=near(curve([(1.95,K['nz']+.5),(2.95,K['nz']-1.2),(3.65,K['mz']-.2)])); s=.55+.45*bold
     light-=s*.20*G(d/(.20+.25*(1-bold)))*fr*(1 if M else .35)
-    light-=.20*g(ecx-.4,ecz+1.0,2.0,.5)+.12*g(ecx-.6,ecz-1.1,1.4,.35)+.13*g(5.2,ecz-6.1,1.5,2.0)*(1 if M else .7); light-=.16*g(0,K['mz']-1.55,1.5,.28); light+=.07*g(0,ecz-2,.35,2.5)+.06*g(5.5,ecz-2.6,1.3,.6)+.05*g(0,ecz+4.5,3,1.5)
+    light-=.20*g(ecx-.4,ecz+1.0,2.0,.5)+.12*g(ecx-.6,ecz-1.1,1.4,.35)+.03*g(5.2,ecz-6.1,1.5,2.0); light-=.16*g(0,K['mz']-1.55,1.5,.28); light+=.07*g(0,ecz-2,.35,2.5)+.06*g(5.5,ecz-2.6,1.3,.6)+.05*g(0,ecz+4.5,3,1.5)
     # nostrils and the wing crease
     light-=.75*np.exp(-((X-.85)/.42)**2-((Z-(K['nz']-.75))/.30)**2)*ss(-.2,-.55,n[...,2])*fr; d,_=near(curve([(1.55,K['nz']+.75),(2.1,K['nz']+.1),(1.9,K['nz']-.55)])); light-=.22*G(d/.13)*fr
     # lips
@@ -229,11 +245,11 @@ def paint(bm,sex,bold=0.,fast=False,extras=False):
     burn=soft(np.abs(Y-(y0-2.9))-.75,.2)*ss(162.4,166.2,Z)*soft(Z-167.5,.4)*ss(5.5,6.5,X) if M else 0*X; hair=np.maximum(hair,burn*.9)
     jaw=ss(159.8+np.clip((Y+4)*.35,-1,2.6),158.2+np.clip((Y+4)*.3,-1,2.4),Z)*ss(149.6,151.5,Z)*ss(y0-1.2,y0-2.4,Y); must=np.exp(-((X-1.3)/1.9)**2-((Z-(K['mz']+1.45))/.6)**2)*fr; stub=np.clip(np.maximum(jaw,must)*(1-lip)*(1-.45*g(3.2,K['mz'],1.0,1.6)),0,1)*(.80+.20*noise(3,12)) if M else 0*X
     # the eye: ball, iris, pupil, a glint, and the dark upper lid line
-    ix,iz=ecx-.05,ecz+.06; r=np.hypot(X-ix,(Z-iz)); ir=.67 if M else .71; iris=soft(r-ir,.045)*eye; scl=eye*1.
+    ix,iz=ecx-.05,ecz+.06; r=np.hypot(X-ix,(Z-iz)); ir=.90 if M else .97; iris=soft(r-ir,.045)*eye; scl=eye*1.
     el=np.where(eye,1-.62*G((up-Z)/.26)-.35*G((t-.02)/.14)-.30*G((t-1)/.16)-.14*G((Z-lo)/.12),1.); el=np.where(iris>.5,el*(1-.72*G((r-ir)/.13))*(.62+.62*ss(iz+.30,iz-.50,Z))*(.88+.12*np.sin(np.arctan2(Z-iz,X-ix)*17+3*noise(4,21))),el); el=np.where(eye,el*(1-.96*soft(r-ir*.42,.05)),el)
     sx=p[...,0]; gl=.85*soft(np.hypot(sx-np.sign(sx)*ix+.21,Z-(iz+.21))-.075,.05)*eye
     lid=np.where((t>-.02)&(t<1.03),G((Z-up-.02)/(.085+.07*np.clip(t,0,1)*(1 if not M else .3)+.03*bold)),0)*(Y<1)*(Z>ecz-.6); low=np.where((t>.25)&(t<1.0),G((Z-lo)/.05),0)*(Y<1)
-    if not M: d,_=near([(xo-.25,zo+.12),(xo+.30,zo+.42)]); lid=np.maximum(lid,G(d/.085)*(Y<1))
+    if not M: d,_=near([(xo-.25,zo+.12),(xo+.16,zo+.30)]); lid=np.maximum(lid,G(d/.07)*(Y<1))
     crease=np.where((t>.0)&(t<1.1),G((Z-up-.42)/.08),0)*(Y<1); light=np.where(eye,el,light-.24*crease*(.6+.4*bold)); light=light*(1-.90*np.clip(lid,0,1))*(1-.40*low)
     ob=np.clip(light,0,1.25)/1.25
     if bold:   # a clear step of shadow down the planes that turn away
