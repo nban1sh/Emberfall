@@ -199,7 +199,7 @@
    "role": "damage",
    "resource": "mana",
    "resource_max": [
-    120,
+    180,
     18
    ],
    "resource_color": "#2f6fd6",
