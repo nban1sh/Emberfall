@@ -16,6 +16,7 @@ func _process(_d: float) -> bool:
 		main.start_new("Tester", "#d5a074", "#2a1d14")
 	if f == 20:
 		main.set_process(false)
+		main.sets.data["sets"] = {}   # armour set bonuses would blur the numbers; armor_sets_check.gd has those
 		var parts := {"rules": [_rows, _pyre, _rime, _vigil, _reckoning], "powers": [_boss_powers], "arcanist": [_fights.bind("arcanist")], "cleric": [_fights.bind("cleric")]}
 		var only := ""
 		for a in OS.get_cmdline_user_args():

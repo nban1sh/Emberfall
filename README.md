@@ -154,6 +154,12 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   the Militia ones. `look.fine` does the same for detailed sets that keep a light version for the Low
   graphics preset, such as every crypt set but the Militia (one `build_<set>.py` each, `build_arcanist.py` for all four Arcanist robes, `build_gladiator.py` for all four Gladiator mail sets, with shared tools in `armor_kit.py`). `look.shield_tint` and `look.weapon_tint` darken a pack's shield or weapon. The other body and armour pieces are rounded versions of Polytope's, made by
   `refine_parts.py` in the same folder.
+- **Set bonuses**: wearing 3, 6 and 9 pieces of one crypt set each wake a bonus of that set. The first is a plain strength, the
+  second changes one of your abilities, the third is a power that goes off in a fight. A set has 11 or 12 pieces, so three
+  can go to another set or to found gear. A tempered piece still counts; a second copy of the same ring doesn't.
+  The tooltip of any set piece shows the whole set (worn, in your bags, or not found yet) and its bonuses, and the comparison
+  says which bonus a swap would gain or lose. All of it is in `data/armor_sets.json`, format at its top; `scripts/armor_sets.gd`
+  runs it, `tests/armor_sets_check.gd` checks it and `tests/armor_sets_look.gd` takes pictures.
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.

@@ -213,7 +213,7 @@ func _heating() -> void:
 	_ok(tp.finished(id) and tp.heat(id, 1) == "", "and that is the last heat")
 	_ok(str(it.ui.tip_bb(id)).contains("Tempered: "), "the tooltip lists the changes")
 	_ok(it.missing_piece(4) != sword, "a tempered set piece still counts as owned")
-	_ok(it.set_worn("Emberforged") == it.equip.values().filter(func(i): return it.item(i).get("set", "") == "Emberforged").size(), "and as part of its set")
+	_ok(main.sets.worn("Emberforged") == it.equip.values().filter(func(i): return it.item(i).get("set", "") == "Emberforged").size(), "and as part of its set")
 	# every kind of gear in the game takes a heat
 	for base in it.defs:
 		if not it.defs[base].has("slot"):
