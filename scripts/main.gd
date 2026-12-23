@@ -669,6 +669,7 @@ func _spawn_life() -> void:
 		var p: Vector3 = wd.ct(float(n["x"]), float(n["y"])) if n.has("floor") else wd.tw(float(n["x"]), float(n["y"]))
 		var e := _make_npc(str(n["name"]), str(n["title"]), n["look"], n["lines"], p.x, p.z)
 		e.npc_id = str(n.get("id", ""))
+		e.up = bool(n.get("up", false))
 		if n.has("ghost"):
 			_make_ghost(e, Color(str(n["ghost"])))
 		if n.has("services"):

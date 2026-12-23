@@ -905,7 +905,7 @@
       "set": "sword",
       "uniforms": {
         "low_detail": 0.3,
-        "_note": "Uniforms for people of the world, worn with look.uniform in npcs.json (Nick's concepts, 2026-12-23; made by authoring/build_uniforms.py). suit is one mesh from collar to boots, hat its headgear (left off by look.bareheaded), hat_hides the parts the headgear covers. %s is male or female. colors win over the person's own. set is the moves unless the look has its own _set, and carry the weapon kind whose carry pose a long weapon borrows. low_detail is how soon the far versions take over on the Low preset (1 = as on the others).",
+        "_note": "Uniforms for people of the world, worn with look.uniform in npcs.json (Nick's concepts, 2026-12-23; made by authoring/build_uniforms.py). suit is one mesh from collar to boots, hat its headgear (left off by look.bareheaded), hat_hides the parts the headgear covers. %s is male or female. colors win over the person's own. look.uniform_colors changes some of them for one person. set is the moves unless the look has its own _set, and carry the weapon kind whose carry pose a long weapon borrows. low_detail is how soon the far versions take over on the Low preset (1 = as on the others).",
         "watch": {
           "set": "guard",
           "carry": "staff",
@@ -955,12 +955,12 @@
             "beard"
           ],
           "colors": {
-            "cloth1": "#2b332c",
-            "cloth2": "#352f29",
-            "cloth3": "#1f4030",
-            "leather1": "#4e3827",
-            "leather2": "#241f1b",
-            "leather3": "#283025",
+            "cloth1": "#394639",
+            "cloth2": "#453d34",
+            "cloth3": "#284f3c",
+            "leather1": "#5a412d",
+            "leather2": "#2c2620",
+            "leather3": "#323e2f",
             "metal1": "#62695d",
             "metal2": "#3a403c",
             "metal3": "#a89a7c"
