@@ -15,10 +15,13 @@ func _initialize() -> void:
 	for n in range(1, 7):
 		for path in ["user://emberfall_slot_%d.json" % n, "user://emberfall_slot_%d.json.bak" % n, "user://emberfall_deep_%d.json" % n]:
 			_rm(path)
-	for path in ["user://emberfall_save.json.bak", "user://emberfall_deep.json"]:
+	for path in ["user://emberfall_save.json.bak", "user://emberfall_deep.json", "user://emberfall_imported.json"]:
 		_rm(path)
 	_write("user://emberfall_save.json", {"name": "Oldtimer", "lv": 7, "xp": 10, "class": "warrior", "map": 4,
 		"skin": "#d5a074", "hair": "#2a1d14", "items": {"bags": [], "equip": {}, "money": 4321}})
+	# the save before it holds another character, made before Oldtimer replaced it
+	_write("user://emberfall_save.json.bak", {"name": "Barrett", "lv": 9, "class": "arcanist", "map": 4,
+		"skin": "#d5a074", "hair": "#6b3e1e"})
 	_write("user://emberfall_deep.json", {"name": "Oldtimer", "map": 4, "seals": [], "attuned": ["barrow"], "read": ["heart"]})
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots))
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -62,12 +65,19 @@ func _process(_d: float) -> bool:
 
 func _run() -> void:
 	var hud = main.hud
-	# the old save is now character 1, with its crypt save beside it
-	_ok(not FileAccess.file_exists("user://emberfall_save.json"), "the old save file is moved")
+	# the old save is now character 1, with its crypt save beside it, and the .bak's character is 2
+	_ok(FileAccess.file_exists("user://emberfall_save.json"), "the old save file stays for the old game")
 	_ok(FileAccess.file_exists(main.slot_path(1)), "the old save is slot 1")
 	_ok(FileAccess.file_exists(main.deep_path(1)), "the old crypt save is slot 1's")
 	var list: Array = main.slot_list()
 	_ok(str(list[0].get("name", "")) == "Oldtimer" and int(list[0].get("lv", 0)) == 7, "slot 1 shows Oldtimer, level 7")
+	_ok(str(list[1].get("name", "")) == "Barrett" and str(list[1].get("class", "")) == "Arcanist", "slot 2 shows Barrett from the save before")
+	_ok(not FileAccess.file_exists(main.deep_path(2)), "Barrett doesn't get Oldtimer's crypt save")
+	main._move_old_save()
+	_ok(main.slot_list().filter(func(c): return not c.is_empty()).size() == 2, "a second start copies nobody twice")
+	main.delete_slot(2)
+	main._move_old_save()
+	_ok(main.slot_list()[1].is_empty(), "a deleted character doesn't come back from the old save")
 	_ok(hud.select_box.visible and not hud.title_box.visible, "the title screen opens on the character list")
 	_ok(main.crypt.DEEP_SAVE == main.deep_path(1), "the crypt saves into slot 1")
 
@@ -78,7 +88,7 @@ func _run() -> void:
 	hud.name_edit.text = "Testy"
 	await _shot("2-create-test-on")
 	hud._on_start()
-	_ok(main.slot == 2 and main.SAVE_PATH == main.slot_path(2), "the new character is slot 2")
+	_ok(main.slot == 2 and main.SAVE_PATH == main.slot_path(2), "the new character goes in the free slot 2")
 	_ok(main.test_mode, "the new character is a test character")
 	_ok(FileAccess.file_exists(main.deep_path(1)), "making a character leaves the other one's crypt save alone")
 

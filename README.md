@@ -207,7 +207,9 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 - **Character slots:** the title screen lists up to six characters. Click one and press Enter World,
   or New Character (or an empty slot) to make another. Delete asks for a second click first.
   Each slot has its own files: `emberfall_slot_N.json` and its crypt progress `emberfall_deep_N.json`.
-  A save from before slots (`emberfall_save.json`) moves into the first free slot on the next start.
+  Characters from before slots join the list on the next start: `emberfall_save.json` and, when it
+  holds a different character, `emberfall_save.json.bak` are each copied into a free slot. The old files
+  stay where they are, and a character copied once isn't copied again.
 - **Test characters:** turn on "Test character" when making one. It shows as TEST on the list and
   "(Test)" by its name in game, and only it can use **F1** (gain a level), **F2** (100 gold),
   **F3** (attune every waystone and travel to any of them or the fort) and **F4** (take no damage, on or off).

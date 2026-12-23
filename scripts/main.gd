@@ -435,17 +435,59 @@ func delete_slot(n: int) -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-## The single save from before character slots becomes a slot's character, with its crypt save.
+## Characters from before slots join the list. The old save and the save before it (.bak) can be
+## two different characters (making a new one overwrote the old), so each name not yet on the list
+## is copied into a free slot, with its crypt save when that is its own. The old files stay where
+## they are, so the game from before slots still finds them. A name copied once isn't copied again,
+## even after that slot is deleted (user://emberfall_imported.json).
+const IMPORTED := "user://emberfall_imported.json"
+
+
 func _move_old_save() -> void:
-	if not FileAccess.file_exists(OLD_SAVE) and not FileAccess.file_exists(OLD_SAVE + ".bak"):
-		return
-	var n := free_slot()
-	if n == 0:
-		return   # every slot is taken: the old save stays where it was, untouched
-	for pair in [[OLD_SAVE, slot_path(n)], [OLD_SAVE + ".bak", slot_path(n) + ".bak"], [OLD_DEEP, deep_path(n)]]:
-		if FileAccess.file_exists(pair[0]):
-			DirAccess.rename_absolute(ProjectSettings.globalize_path(pair[0]), ProjectSettings.globalize_path(pair[1]))
-	print("[save] moved the old save into character slot %d" % n)
+	var done: Array = []
+	if FileAccess.file_exists(IMPORTED):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(IMPORTED))
+		if parsed is Array:
+			done = parsed
+	var on_list: Array = []
+	for n in range(1, SLOTS + 1):
+		var sv := _read_slot(n)
+		if not sv.is_empty():
+			on_list.append(_char_key(sv))
+	var deep_name := ""
+	if FileAccess.file_exists(OLD_DEEP):
+		var dd = JSON.parse_string(FileAccess.get_file_as_string(OLD_DEEP))
+		if dd is Dictionary:
+			deep_name = str(dd.get("name", ""))
+	var changed := false
+	for path in [OLD_SAVE, OLD_SAVE + ".bak"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var sv = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not (sv is Dictionary) or not sv.has("name"):
+			continue
+		var key := _char_key(sv)
+		if key in on_list or key in done:
+			continue
+		var n := free_slot()
+		if n == 0:
+			break   # every slot is taken: the old save waits until one is free
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(slot_path(n)))
+		if deep_name == str(sv["name"]) and FileAccess.file_exists(OLD_DEEP):
+			DirAccess.copy_absolute(ProjectSettings.globalize_path(OLD_DEEP), ProjectSettings.globalize_path(deep_path(n)))
+		on_list.append(key)
+		done.append(key)
+		changed = true
+		print("[save] %s joined the character list in slot %d" % [str(sv["name"]), n])
+	if changed:
+		var f := FileAccess.open(IMPORTED, FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(done))
+
+
+## Name and class: which character a save holds.
+static func _char_key(sv: Dictionary) -> String:
+	return str(sv.get("name", "")) + "|" + str(sv.get("class", "warrior"))
 
 
 func _make_marker() -> void:
