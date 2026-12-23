@@ -1351,7 +1351,7 @@ func _blink(yards: float) -> void:
 	var left := absf(yards)
 	while left > 0.0:
 		var step := minf(0.5, left)
-		if not wd.can_step(P.x, P.z, P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R, P.up):
+		if not wd.can_step(P.x, P.z, P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R, P.up, P.y):
 			break
 		P.x += dirv.x * step
 		P.z += dirv.y * step

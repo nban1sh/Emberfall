@@ -522,7 +522,7 @@ func unwear_misfits() -> void:
 	_refresh_stats()
 	if main.P != null:
 		main.refresh_gear_look()
-	if hud != null:
+	if hud != null and not main._keep_gear:   # the title screen only shows the character; the game says it on entering
 		hud.chat("loot", "You can't wear %s any more, so %s in your bags." % [", ".join(moved), "it is" if moved.size() == 1 else "they are"])
 	_changed()
 
