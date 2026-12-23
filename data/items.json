@@ -1535,7 +1535,8 @@
       "tier": 3,
       "look": {
         "weapon_model": "weapons/rpg-free/PP_Theme_09_Throwing_Knife_003.fbx",
-        "weapon_length": 0.38
+        "weapon_length": 0.38,
+        "weapon_flip": true
       },
       "power": 2,
       "dmg": [
@@ -4486,6 +4487,7 @@
       "look": {
         "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_3",
         "weapon_length": 1.25,
+        "weapon_flip": true,
         "weapon_texture": "weapons/medieval/tex_green.png"
       },
       "two_hand": true,

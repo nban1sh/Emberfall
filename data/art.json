@@ -1023,6 +1023,8 @@
         ],
         "length_m": 0.95,
         "grip_at": 0.08,
+        "under_guard_m": 0.046,
+        "two_hand_gap_m": 0.13,
         "two_hand_m": 0.09
       },
       "axe": {
@@ -1064,7 +1066,8 @@
         ],
         "skip": [],
         "length_m": 0.4,
-        "grip_at": 0.12
+        "grip_at": 0.12,
+        "under_guard_m": 0.046
       },
       "spear": {
         "words": [
@@ -1136,7 +1139,7 @@
         "grip_frame": false
       }
     },
-    "_note": "grip_rot_deg turns the weapon so it runs through the fist (hand bone Z). grip_offset is metres from the hand bone, Y toward the fingers. grip_at is the fraction from the handle end. The handle end is found from the mesh: swords and daggers are held next to their widest slice (crossguard), others at the end away from it (head). Set grip_near_wide on a kind to override. rot_deg on a kind overrides grip_rot_deg: 50 holds a blade forward and a little down at rest, 147 stands a spear or staff upright.",
+    "_note": "grip_rot_deg turns the weapon so it runs through the fist (hand bone Z). grip_offset is metres from the hand bone, Y toward the fingers. grip_at is the fraction from the handle end. The handle end is found from the mesh: swords and daggers are held next to their widest slice (crossguard), others at the end away from it (head). under_guard_m on a kind (swords, daggers) puts the middle of the fist that far under the guard instead of at grip_at, which on a long handle is the pommel; two-handed ones sit two_hand_gap_m lower, the distance between the fists in the great sword moves. grip_at is still used where a model has no guard, and for the bosses' own weapons. Set grip_near_wide on a kind to override. rot_deg on a kind overrides grip_rot_deg: 50 holds a blade forward and a little down at rest, 147 stands a spear or staff upright.",
     "grip_rot_deg_mixamo": [
       50,
       0,
@@ -1210,8 +1213,8 @@
         "height_m": 1.95,
         "weapon": "sword",
         "hand_scale": 0.45,
-        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": 0.075, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
-        "_note": "The ghoul's body on the sword moves, for the armoured skeletons of the deeper crypt (Gaol of Oaths, Ember Vault): they hold their swords like soldiers. crypt.gd dresses it in bones. grip (read by art_assets.gd over the weapon kind's own values): the handle sits mid-grip (grip_slide_m) a handle's width in front of the knuckles (grip_palm_m), and the fingers bend by fixed angles that lay each joint on the handle's surface, fitted with tests/grip_film.gd."
+        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": -0.04, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
+        "_note": "The ghoul's body on the sword moves, for the armoured skeletons of the deeper crypt (Gaol of Oaths, Ember Vault): they hold their swords like soldiers. crypt.gd dresses it in bones. grip (read by art_assets.gd over the weapon kind's own values): the handle sits mid-grip (grip_slide_m, counted from the usual hold under the guard) a handle's width in front of the knuckles (grip_palm_m), and the fingers bend by fixed angles that lay each joint on the handle's surface, fitted with tests/grip_film.gd."
       },
       "warrok": {
         "file": "characters/mixamo/warrok.fbx",
@@ -1252,7 +1255,7 @@
         "set": "sword",
         "height_m": 2.2,
         "hand_scale": 0.45,
-        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": 0.075, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
+        "grip": {"grip_along": 1.0, "grip_palm_m": 0.036, "grip_slide_m": -0.04, "fist_tip_gap_m": 0.0, "fist_curl_deg": [18, 36, 52], "fist_thumb_deg": 15, "fist_thumb_over_m": 0.06},
         "weapon": "sword",
         "_note": "The same dead on the sword moves, for those that hold a blade.",
         "look": {
