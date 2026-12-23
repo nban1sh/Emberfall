@@ -1391,6 +1391,7 @@ func _put_on_uniform(o: Dictionary) -> Dictionary:
 	o["models"] = models
 	var colors: Dictionary = o.get("colors", {})
 	colors.merge(u.get("colors", {}), true)
+	colors.merge(o.get("uniform_colors", {}), true)
 	o["colors"] = colors
 	if u.has("set") and not o.has("_set"):
 		o["_set"] = str(u["set"])

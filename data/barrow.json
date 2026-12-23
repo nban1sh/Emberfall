@@ -44842,8 +44842,8 @@
    "theme": "court",
    "part": "The Buried Court",
    "section": 4,
-   "mob_hp": 2.46,
-   "mob_dmg": 2.46,
+   "mob_hp": 2.42,
+   "mob_dmg": 2.25,
    "few_dmg": [1.65, 1.35, 1.1]
   },
   {
@@ -44866,7 +44866,7 @@
    "part": "The Buried Court",
    "section": 4,
    "mob_hp": 2.5,
-   "mob_dmg": 2.5,
+   "mob_dmg": 2.35,
    "few_dmg": [1.65, 1.35, 1.1]
   },
   {
@@ -44888,8 +44888,8 @@
    "theme": "court",
    "part": "The Buried Court",
    "section": 4,
-   "mob_hp": 2.59,
-   "mob_dmg": 2.59,
+   "mob_hp": 2.62,
+   "mob_dmg": 2.6,
    "few_dmg": [1.65, 1.35, 1.1]
   },
   {
@@ -44911,8 +44911,8 @@
    "theme": "vault",
    "part": "The Ember Vault",
    "section": 5,
-   "mob_hp": 2.62,
-   "mob_dmg": 2.62,
+   "mob_hp": 2.72,
+   "mob_dmg": 2.95,
    "few_dmg": [1.65, 1.35, 1.1]
   },
   {
@@ -44934,8 +44934,8 @@
    "theme": "vault",
    "part": "The Ember Vault",
    "section": 5,
-   "mob_hp": 2.68,
-   "mob_dmg": 2.68,
+   "mob_hp": 2.8,
+   "mob_dmg": 3.0,
    "few_dmg": [1.65, 1.35, 1.1]
   },
   {
@@ -44957,8 +44957,8 @@
    "theme": "vault",
    "part": "The Ember Vault",
    "section": 5,
-   "mob_hp": 2.74,
-   "mob_dmg": 2.74,
+   "mob_hp": 2.9,
+   "mob_dmg": 3.2,
    "few_dmg": [1.65, 1.35, 1.1]
   }
  ],

@@ -809,7 +809,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		for e in [main.P] + main.party.members():
 			if e.dead or not inside(w, e.x, e.z):
 				continue
-			cb.deal(m, e, m.dmg * float(rules["marks"]) * float(mk["mult"]) * rng.randf_range(0.95, 1.05))
+			cb.deal(m, e, m.dmg * _mark_power(m) * float(mk["mult"]) * rng.randf_range(0.95, 1.05))
 			if e == main.P:
 				main.shake(0.15)
 			if e.dead:
@@ -857,7 +857,7 @@ func _pools(m, st: Dictionary, dt: float) -> void:
 			if e.dead or not inside(p, e.x, e.z):
 				continue
 			cb._ticking = true
-			cb.deal(m, e, m.dmg * float(rules["marks"]) * float(p["lv"]["dps"]))
+			cb.deal(m, e, m.dmg * _mark_power(m) * float(p["lv"]["dps"]))
 			cb._ticking = false
 			if str(p["lv"].get("status", "")) == "slow" and not e.dead:
 				cb.buff(e, {"id": "boss_slow", "status": "slow", "dur": 1.5, "slow": 0.35})
@@ -906,7 +906,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			for e in [main.P] + main.party.members():
 				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
 					cur["hits"].append(e)
-					cb.deal(m, e, m.dmg * float(rules["marks"]) * float(mv["mult"]))
+					cb.deal(m, e, m.dmg * _mark_power(m) * float(mv["mult"]))
 					if not e.dead:
 						_throw(e, Vector2(e.x - m.x, e.z - m.z), float(mv["knock"]))
 					if main.P.dead or not active.has(m):
@@ -1232,3 +1232,8 @@ func _burst(at: Dictionary, r: float, col: Color) -> void:
 	cb.fx(at, col, r)
 	cb._dust_burst(at, r * 0.7, 10)
 	main.sfx("spikes", 0.35)
+
+
+## How hard this boss's marked attacks land: the rule for all of them, times its own share.
+func _mark_power(m) -> float:
+	return float(rules["marks"]) * float(data.get(m.mob_type, {}).get("marks", 1.0))

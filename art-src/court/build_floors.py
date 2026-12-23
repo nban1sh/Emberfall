@@ -24,7 +24,7 @@ THEME, SECTION, PART = "court", 4, "The Buried Court"
 
 FLOORS = {
     10: dict(
-        name="The Palace Gate", levels=[27, 29], hp=2.46, start=(39, 84),
+        name="The Palace Gate", levels=[27, 29], hp=2.42, dmg=2.25, start=(39, 84),
         rooms=[("arr", "The King's Stair", 33, 77, 12, 10, "arrive"),
                ("shelf", "The Fallen Forecourt", 24, 54, 32, 17, "cave"),
                ("drift", "The Long Cloister", 5, 50, 13, 20, "cave"),
@@ -48,7 +48,7 @@ FLOORS = {
                "Stand until the Queen says rest.\n\nBelow it, scratched with the point of a sword, forty small marks in a row, and then one long line, as if the hand had stopped caring where one day ended.")],
     ),
     11: dict(
-        name="The Candle Court", levels=[30, 32], hp=2.5, start=(39, 84),
+        name="The Candle Court", levels=[30, 32], hp=2.5, dmg=2.35, start=(39, 84),
         rooms=[("arr", "The Courtiers' Stair", 33, 77, 12, 10, "arrive"),
                ("gallery", "The Long Gallery", 32, 36, 15, 35, "nave"),
                ("mirrors", "The Hall of Mirrors", 6, 55, 19, 16, "hall"),
@@ -71,7 +71,7 @@ FLOORS = {
                "To the Queen under the hill. Your chain grows thin and your court grows old. Give us the stair behind your throne, and the thanes of Aldmere will feed what is down there, a little at a time, and it will sleep.\n\nUnder it, in the thin tall letters of the court: And when it is hungry, thane, whom will you feed it?")],
     ),
     12: dict(
-        name="The Black Throne", levels=[32, 34], hp=2.59, start=(39, 84),
+        name="The Black Throne", levels=[32, 34], hp=2.62, dmg=2.6, start=(39, 84),
         rooms=[("arr", "The Last Landing", 33, 78, 12, 9, "arrive"),
                ("walk", "The Queen's Walk", 33, 52, 13, 21, "nave"),
                ("crowns", "The Vault of Crowns", 7, 55, 18, 17, "hall"),

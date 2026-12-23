@@ -164,6 +164,7 @@ func _dark(inside: bool) -> void:
 	if u <= 0.0:
 		base_fog = env.fog_density
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+		env.background_mode = Environment.BG_SKY
 		return
 	if base_fog < 0.0:
 		base_fog = env.fog_density
@@ -180,6 +181,9 @@ func _dark(inside: bool) -> void:
 	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
 	# No sky down here for wet stone and iron to mirror.
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if u > 0.5 else Environment.REFLECTION_SOURCE_BG
+	# And where a floor's far walls are left out (crypt_builder.gd), the dark shows, not the sky.
+	env.background_mode = Environment.BG_COLOR if u > 0.5 else Environment.BG_SKY
+	env.background_color = Color(str(cfg.get("fog_color", "#000000")))
 	env.fog_light_color = env.fog_light_color.lerp(Color(str(cfg.get("fog_color", "#000000"))), u)
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)

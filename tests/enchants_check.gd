@@ -44,7 +44,10 @@ func _process(_d: float) -> bool:
 			_people()
 			_chains()
 			_placing()
+			var bonuses: Dictionary = main.sets.data["sets"]
+			main.sets.data["sets"] = {}   # a set's own burns and shields would pass for an enchantment's
 			_effects()
+			main.sets.data["sets"] = bonuses
 		if only != "rules":
 			_power()
 		print("[ench] ", "PASS" if fails == 0 else "%d FAILED" % fails)
@@ -135,7 +138,7 @@ func _people() -> void:
 func _chains() -> void:
 	var qs = main.qs
 	for cls in CLASSES:
-		_be(cls, 34)
+		_be(cls, 40)
 		main.quests = {}
 		main.items._empty_bags()
 		main.items.equip = {}
@@ -211,9 +214,9 @@ func _play(q: Dictionary) -> void:
 
 func _placing() -> void:
 	var it = main.items
-	_be("warrior", 34)
+	_be("warrior", 39)
 	main.quests = {}
-	_wear(4)
+	_wear(5)   # a set whose bonuses leave armor alone
 	cb.now += 100.0
 	en.place("thanes_edge")
 	_ok(en.placed.is_empty(), "an unlearned enchantment can't be placed")

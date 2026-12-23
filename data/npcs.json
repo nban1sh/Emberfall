@@ -235,6 +235,105 @@
    ]
   },
   {
+   "id": "sable",
+   "name": "Ranger Sable Finch",
+   "title": "Lookout",
+   "x": 28.2,
+   "y": 211.8,
+   "up": true,
+   "face": -40,
+   "look": {
+    "uniform": "ranger",
+    "skin": "#e0b48c",
+    "hair": "#6a3a1e",
+    "cloth": "#3f6b3a",
+    "role": "villager",
+    "female": true
+   },
+   "lines": [
+    "Mind the last step. It's a long way down.",
+    "Quiet up here. That's how I like it.",
+    "If the road goes dark, I light the lamp. It hasn't gone dark yet."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What can you see from here?",
+     "reply": "Stillwater to the north, and deer on its bank most mornings. The woodcutters' camp to the east, gone cold. Wolves in between, more each week. I'd have carried word to Maeve at the lodge, but somebody has to watch the road."
+    }
+   ]
+  },
+  {
+   "id": "perrin",
+   "name": "Scout Perrin Ash",
+   "title": "New Ranger",
+   "x": 168.6,
+   "y": 144.6,
+   "face": 200,
+   "look": {
+    "uniform": "ranger",
+    "bareheaded": true,
+    "uniform_colors": {
+     "cloth1": "#5c5c40",
+     "cloth2": "#604d36",
+     "cloth3": "#4c5a34",
+     "leather1": "#6b4a2e",
+     "leather3": "#54523a"
+    },
+    "skin": "#f1c9a5",
+    "hair": "#7a4a26",
+    "cloth": "#6a6a3a",
+    "role": "villager",
+    "parts": {
+     "hair": "hair_01",
+     "beard": ""
+    }
+   },
+   "lines": [
+    "Three weeks a ranger. I haven't got lost once. Twice, maybe.",
+    "Maeve says to count who crosses. You're the fourth today."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What's across the bridge?",
+     "reply": "The road runs on to the Aldmere farm. Good people. Turn south past the bridge and you come to an old shrine, and there are wolves on that path. Past the farm, in the southeast, there's goblin smoke. I'm not allowed that far yet."
+    }
+   ]
+  },
+  {
+   "id": "rowan",
+   "name": "Ranger Rowan Thorne",
+   "title": "Tracker",
+   "x": 242,
+   "y": 180,
+   "face": 45,
+   "look": {
+    "uniform": "ranger",
+    "uniform_colors": {
+     "cloth1": "#4e4030",
+     "cloth2": "#3a322b",
+     "cloth3": "#7a5a30",
+     "leather1": "#5c4028"
+    },
+    "skin": "#8a5a3a",
+    "hair": "#1a1410",
+    "cloth": "#4a4436",
+    "role": "villager"
+   },
+   "lines": [
+    "Keep low. They don't look up much, but they do listen.",
+    "Two nights I've watched that fire. They're waiting for something."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Who are you watching?",
+     "reply": "Goblins. Their camp is just southeast of here: three tents round a fire. One alone is no trouble. They never stay alone, though, so draw them out a little at a time and keep the trees at your back."
+    }
+   ]
+  },
+  {
    "id": "garrick",
    "name": "Old Garrick",
    "title": "Miller",
@@ -1190,6 +1289,86 @@
      126.2
     ]
    ]
+  },
+  {
+   "id": "cade",
+   "name": "Ranger Cade Marlow",
+   "title": "Road Warden",
+   "speed": 2.2,
+   "look": {
+    "uniform": "ranger",
+    "uniform_colors": {
+     "cloth1": "#3f4a54",
+     "cloth2": "#3b3f45",
+     "cloth3": "#334a58",
+     "leather3": "#394047"
+    },
+    "skin": "#d5a074",
+    "hair": "#4a2e1a",
+    "cloth": "#4a5460",
+    "role": "villager"
+   },
+   "lines": [
+    "Keep to the road and the boars will mostly keep to theirs.",
+    "I walk it out, I walk it back. Someone has to."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Is the road safe?",
+     "reply": "Safer than the trees. It runs west past Stillwater Pond, and a track turns south there to our watchtower. Sable keeps the lookout. If you go up, tell her I've not forgotten her lamp oil."
+    }
+   ],
+   "route": [
+    [
+     108,
+     139.7
+    ],
+    [
+     103,
+     140
+    ],
+    [
+     96,
+     145.8
+    ],
+    [
+     89,
+     151.7
+    ],
+    [
+     79.2,
+     158.6
+    ],
+    [
+     69.4,
+     165.4
+    ],
+    [
+     64.3,
+     167.9
+    ],
+    [
+     69.4,
+     165.4
+    ],
+    [
+     79.2,
+     158.6
+    ],
+    [
+     89,
+     151.7
+    ],
+    [
+     96,
+     145.8
+    ],
+    [
+     103,
+     140
+    ]
+   ]
   }
  ],
  "guard_look": {
@@ -1224,5 +1403,6 @@
  "_look_note": "Every villager and guard wears Polytope's modular body (data/art.json characters.modular). look.parts picks pieces by name after the prefix (01_A_* and 05_C_* armour, cloth_00_*, hair/beard/head variants); look._set picks the moves.",
  "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
  "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service). temper opens the tempering window (temper_ui.gd) once the forge is lit.",
+ "_up_note": "up puts someone on the watchtower's ramp or deck instead of the ground under it.",
  "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour."
 }

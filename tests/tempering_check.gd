@@ -75,10 +75,17 @@ func _wear(section: int) -> void:
 	it._refresh_stats()
 
 
+## 1 to 4: that many of the first embers; 5: the fourth heat too; 6: the Buried Court's as well.
 func _open(n: int) -> void:
 	main.quests = {}
 	for i in n:
-		main.quests[str(tp.data["embers"][i]["quest"] if i < 4 else tp.data["risky"]["quest"])] = {"s": "d", "p": []}
+		main.quests[str(tp.data["embers"][mini(i, 4)]["quest"] if i != 4 else tp.data["risky"]["quest"])] = {"s": "d", "p": []}
+
+
+## Everything but one kind of ember.
+func _shut(n: int) -> void:
+	_open(6)
+	main.quests.erase(str(tp.ember(n)["quest"]))
 
 
 func _rich() -> void:
@@ -132,7 +139,7 @@ func _forge() -> void:
 	_be("warrior", 34)
 	main.quests = {}
 	main.forge.refresh()
-	main.P.lv = 36
+	main.P.lv = 40
 	_ok(not main.forge.light.visible, "the forge starts cold")
 	_ok(main.npc_services(smith).all(func(s): return s["kind"] != "temper"), "no tempering before it is lit")
 	var stage := 0
@@ -145,11 +152,11 @@ func _forge() -> void:
 		for i in q["objectives"].size():
 			main.qs.prog(id, i, int(q["objectives"][i]["count"]))
 		main.qs.complete(id)
-		if tp.opened_by(id) != "":
+		if tp.opened_by(id) != "" and id != "ember_pale":   # the Buried Court's ember changes nothing about the forge itself
 			stage += 1
-		_ok(tp.stage() == mini(stage, 5) and main.forge.shown == mini(stage, 5), "%s brings the forge to stage %d, is %d" % [id, mini(stage, 5), main.forge.shown])
+		_ok(tp.stage() == stage and main.forge.shown == stage, "%s brings the forge to stage %d, is %d" % [id, stage, main.forge.shown])
 		_ok(main.forge.light.visible == (stage > 0), "lit when it should be")
-	_ok(stage == 6, "all five embers and the fourth heat are opened")
+	_ok(stage == 5, "all five stages are reached")
 	_ok(main.npc_services(smith).any(func(s): return s["kind"] == "temper"), "Ansgar offers tempering")
 
 
@@ -214,7 +221,7 @@ func _heating() -> void:
 	_ok(tp.finished(id) and tp.heat(id, 1) == "", "and that is the last heat")
 	_ok(str(it.ui.tip_bb(id)).contains("Tempered: "), "the tooltip lists the changes")
 	_ok(it.missing_piece(4) != sword, "a tempered set piece still counts as owned")
-	_ok(it.set_worn("Emberforged") == it.equip.values().filter(func(i): return it.item(i).get("set", "") == "Emberforged").size(), "and as part of its set")
+	_ok(main.sets.worn("Emberforged") == it.equip.values().filter(func(i): return it.item(i).get("bonus_set", "") == "Emberforged").size(), "and as part of its set")
 	# every kind of gear in the game takes a heat
 	for base in it.defs:
 		if not it.defs[base].has("slot"):
@@ -355,21 +362,22 @@ func _effects() -> void:
 func _drops() -> void:
 	_be("warrior", 34)
 	_clear_foes()
-	for fl in [1, 4, 7, 10]:
+	for fl in [1, 4, 7, 10, 13]:
 		var sec: int = (fl - 1) / 3 + 1
+		var n_of: int = [1, 2, 3, 5, 4][sec - 1]   # the kind of ember the section leaves
 		var li: Dictionary = main.wd.cr["level_info"][fl - 1]
 		var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
-		_open(sec - 1)
+		_shut(n_of)
 		var n := 0
 		for i in 400:
 			n += tp.dropped_by(m, {}).size()
 		_ok(n == 0, "no embers from section %d before the forge can burn them" % sec)
-		_open(sec)
+		_open(6)
 		for i in 2000:
 			var got: Array = tp.dropped_by(m, {})
 			if not got.is_empty():
 				n += 1
-				_ok(got[0][0] == tp.ember(sec)["item"], "the section's own ember")
+				_ok(got[0][0] == tp.ember(n_of)["item"], "the section's own ember")
 		_ok(n > 100 and n < 230, "section %d: %d embers from 2000 kills" % [sec, n])
 		_ok(tp.dropped_by(m, {"set_drop": {}}).size() == 1, "a boss always leaves some")
 	_clear_foes()

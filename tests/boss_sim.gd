@@ -3,7 +3,7 @@ extends "res://tests/caster_talents_check.gd"
 ## real combat code: a made-up player who steps out of marked attacks (not always), breaks what has
 ## to be broken, heals and drinks potions. Prints one line a boss; this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
@@ -16,7 +16,7 @@ const PRESS := {
 	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
-var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": ""}
+var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on"}
 var potions := 0
 
 
@@ -28,6 +28,8 @@ func _process(_d: float) -> bool:
 		main.set_process(false)
 		for a in OS.get_cmdline_user_args():
 			arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
+		if arg["sets"] == "off":
+			main.sets.data["sets"] = {}
 		for b in LV:
 			if arg["boss"] == "" or b in arg["boss"].split(","):
 				_boss(b)

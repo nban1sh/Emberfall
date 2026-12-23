@@ -40,6 +40,9 @@ func _run() -> void:
 	for n in npcd["npcs"]:
 		if str(n["look"].get("role", "")) == "guard" or n["look"].has("uniform") or str(n["id"]) == "maeve":
 			line.append([str(n["id"]), str(n["name"]), n["look"]])
+	for n in npcd["patrols"]:
+		if n.has("look") and n["look"].has("uniform"):
+			line.append([str(n["id"]), str(n["name"]), n["look"]])
 	if not only.is_empty():
 		line = line.filter(func(l: Array) -> bool: return only.has(l[0]))
 	var people: Array = []
