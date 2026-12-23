@@ -1,3 +1,4 @@
 Nick's own Blender files (source art). Godot skips this folder (.gdignore).
 Exports go under assets/: barrel.blend -> assets/props/nick/barrel.glb (glTF binary, +Y up, origin at the base).
 ground/paint_ground.py paints the outdoor grass and earth textures (assets/textures/meadow, dirt, ground_noise.png).
+keep/paint_keep.py paints the fort's stone, wood, plaster and roofs (assets/textures/keep_wall, painted) and paints over the village kit's textures.

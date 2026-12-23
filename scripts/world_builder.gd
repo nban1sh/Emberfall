@@ -267,9 +267,9 @@ func _make_shared() -> void:
 
 
 func _use_real_art() -> void:
-	if assets.has_tex("wall"):
-		stone = assets.surface_mat("wall", Color("#d8ccb8"))
-		stone_d = assets.surface_mat("wall", Color("#a89c8a"))
+	if assets.has_tex("keep_wall"):
+		stone = assets.surface_mat("keep_wall", Color("#cfb896"))
+		stone_d = assets.surface_mat("keep_wall", Color("#a18d72"))
 	if assets.has_tex("rock"):
 		rock_mat = assets.surface_mat("rock", Color.WHITE, true)
 	var sets: Dictionary = assets.nature_sets()

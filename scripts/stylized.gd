@@ -77,19 +77,15 @@ float gust(vec2 p) {
 ## The outdoor ground: brushed meadow and trodden earth (assets/textures/meadow and dirt, painted by
 ## art-src/ground/paint_ground.py), and the castle's cobbles. The vertex colour carries the zone's own
 ## colour, alpha 0 is cobble, UV.x is path. The meadow and dirt textures hold only variation round mid
-## grey. Costs 5 texture reads on grass and earth; the cobble's reads are skipped where there is none.
+## grey. Costs 5 texture reads on grass and earth; the cobble's one is skipped where there is none.
 const TERRAIN_TEX_SHADER := """
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 uniform sampler2D meadow_a : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt_a : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_n : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform bool has_wall = false;
-uniform bool has_wall_n = false;
+uniform sampler2D cobble_a : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float meadow_size = 4.0;
 uniform float dirt_size = 4.0;
-uniform float wall_size = 2.0;
 uniform float meadow_strength = 1.0;
 uniform float dirt_strength = 1.0;
 uniform vec3 path_col : source_color = vec3(0.62, 0.50, 0.34);
@@ -97,7 +93,6 @@ uniform vec3 path_col : source_color = vec3(0.62, 0.50, 0.34);
 const vec3 GRASS_BASE = vec3(0.0872, 0.2684, 0.0259);
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-%s
 %s
 void fragment() {
 	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2));
@@ -120,37 +115,25 @@ void fragment() {
 	soil *= mix(0.72, 1.0, smoothstep(0.42, 0.8, w + (1.0 - green) * 0.2));
 	vec3 col = mix(soil, g, gw);
 	if (cob > 0.004) {
-		vec3 st;
-		if (has_wall) {
-			vec2 uv = p / wall_size;
-			vec2 dx = dFdx(uv);
-			vec2 dy = dFdy(uv);
-			vec3 wt = textureGrad(wall_a, uv, dx, dy).rgb;
-			vec3 wa = textureLod(wall_a, uv, 12.0).rgb;
-			st = base * 1.6 * (wt / max(wa, vec3(0.03))) * 0.75 + wt * 0.25;
-			if (has_wall_n) {
-				vec3 n = textureGrad(wall_n, uv, dx, dy).rgb * 2.0 - 1.0;
-				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, 0.0, -n.y, 0.0)).xyz * cob);
-			}
-		} else {
-			vec3 cv = voronoi(p * 2.4);
-			st = base * (0.8 + 0.36 * cv.y);
-			st = mix(base * 0.42, st, smoothstep(0.025, 0.08, cv.x));
-		}
-		col = mix(col, st, cob);
+		vec2 uv = p * 0.32;
+		col = mix(col, base * textureGrad(cobble_a, uv, dFdx(uv), dFdy(uv)).rgb * 2.0, cob);
 	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 }
 """
 
-## pattern: 0 plain, 1 stone bricks, 2 roof shingles, 3 wood planks, 4 cobbles, 5 plaster
+## pattern: 0 plain, 1 stone blocks, 2 roof shingles, 3 wood planks, 4 cobbles, 5 plaster
+## Each pattern is a painted texture (art-src/keep/paint_keep.py) that holds variation round mid grey;
+## `albedo` or the vertex colour gives the colour. Costs two texture reads, one for plain surfaces.
 const PAINT_SHADER := """
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D paint_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ground_noise : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform int pattern = 0;
-uniform float scale = 1.0;
+uniform vec2 per_m = vec2(0.25);
 uniform float rough = 0.9;
 uniform bool use_vc = false;
 varying vec3 wpos;
@@ -159,56 +142,30 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
-%s
+vec2 flat_uv(vec3 p, int side, float lie) {
+	return side == 1 ? p.xz : vec2(side == 0 ? p.z : p.x, -p.y * lie);
+}
 void fragment() {
-	vec3 base = albedo.rgb;
-	if (use_vc) { base *= pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)); }
-	vec3 an = abs(wnrm);
-	bool top = an.y > an.x && an.y > an.z;
-	vec2 uv = top ? wpos.xz : (an.x > an.z ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y));
-	uv *= scale;
-	float grime = fbm(wpos.xz * 0.25 + vec2(wpos.y * 0.3));
-	float fine = vnoise(uv * 4.0);
-	vec3 col = base * (0.9 + 0.2 * fine);
-	if (pattern == 1) {
-		vec2 b = uv * vec2(0.55, 1.6);
-		b.x += 0.5 * mod(floor(b.y), 2.0);
-		vec2 f = fract(b);
-		float h = hash12(floor(b));
-		float edge = min(min(f.x, 1.0 - f.x) * 2.9, min(f.y, 1.0 - f.y));
-		col = base * (0.74 + 0.46 * h) * (0.84 + 0.3 * fine);
-		col *= mix(0.78, 1.0, smoothstep(0.06, 0.3, edge));
-		col = mix(base * 0.45, col, smoothstep(0.03, 0.08, edge));
-	} else if (pattern == 2) {
-		float sl = max(0.2, length(wnrm.xz));
-		vec2 b = vec2(an.x > an.z ? wpos.z : wpos.x, wpos.y / sl) * scale * vec2(2.2, 3.0);
-		b.x += 0.5 * mod(floor(b.y), 2.0);
-		vec2 f = fract(b);
-		float h = hash12(floor(b));
-		col = base * (0.78 + 0.4 * h) * mix(1.15, 0.62, f.y);
-		col = mix(col * 0.55, col, smoothstep(0.0, 0.08, min(f.x, 1.0 - f.x)));
-		col = mix(col * 0.6, col, smoothstep(0.0, 0.08, f.y));
-	} else if (pattern == 3) {
-		vec2 b = uv * vec2(2.6, 0.4);
-		b.y += hash12(vec2(floor(b.x), 3.0));
-		vec2 f = fract(b);
-		float h = hash12(floor(b));
-		float grain = vnoise(vec2(uv.x * 40.0, uv.y * 3.0));
-		col = base * (0.75 + 0.4 * h) * (0.82 + 0.3 * grain);
-		col = mix(col * 0.45, col, smoothstep(0.0, 0.07, min(f.x, 1.0 - f.x)));
-		col = mix(col * 0.6, col, smoothstep(0.0, 0.03, min(f.y, 1.0 - f.y)));
-	} else if (pattern == 4) {
-		vec3 v = voronoi(uv * 2.4);
-		col = base * (0.8 + 0.36 * v.y) * (0.88 + 0.2 * fine);
-		col *= mix(0.8, 1.0, smoothstep(0.04, 0.22, v.x));
-		col = mix(base * 0.5, col, smoothstep(0.02, 0.06, v.x));
-	} else if (pattern == 5) {
-		col = base * (0.86 + 0.22 * fbm(uv * 0.9)) * (0.95 + 0.1 * fine);
+	vec3 col = albedo.rgb;
+	if (use_vc) { col *= pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)); }
+	// Broad drifts of light and shade, so a large wall isn't one flat tone.
+	float drift = texture(ground_noise, wpos.xz * 0.045 + wpos.y * 0.05).g;
+	if (pattern > 0) {
+		vec3 an = abs(wnrm);
+		int side = pattern != 2 && an.y > an.x && an.y > an.z ? 1 : (an.x > an.z ? 0 : 2);
+		// Shingles follow the slope of the roof, however flat it is.
+		float lie = pattern == 2 ? 1.0 / max(0.2, length(wnrm.xz)) : 1.0;
+		// The slopes come from the position, not from uv, which jumps where a round tower turns from
+		// one side to the next and would draw a blurred line there.
+		vec2 uv = flat_uv(wpos, side, lie) * per_m;
+		vec2 dx = flat_uv(dFdx(wpos), side, lie) * per_m;
+		vec2 dy = flat_uv(dFdy(wpos), side, lie) * per_m;
+		col *= textureGrad(paint_tex, uv, dx, dy).rgb * 2.0;
 	}
-	col *= 0.84 + 0.26 * grime;
+	col *= 0.84 + 0.30 * drift;
 	ALBEDO = col;
 	ROUGHNESS = rough;
-	SPECULAR = 0.25;
+	SPECULAR = 0.2;
 	RIM = 0.12;
 	RIM_TINT = 0.6;
 }
@@ -315,7 +272,7 @@ func terrain_mat(assets = null) -> ShaderMaterial:
 	if assets == null or not (assets.has_tex("ground") and assets.has_tex("dirt")):
 		m.shader = _shader("terrain", TERRAIN_SHADER % NOISE)
 		return m
-	m.shader = _shader("terrain_tex", TERRAIN_TEX_SHADER % [NOISE, MEADOW])
+	m.shader = _shader("terrain_tex", TERRAIN_TEX_SHADER % MEADOW)
 	var gc: Dictionary = assets.tex_cfg("ground")
 	var dc: Dictionary = assets.tex_cfg("dirt")
 	m.set_shader_parameter("meadow_a", assets.textures["ground"]["albedo"])
@@ -325,14 +282,7 @@ func terrain_mat(assets = null) -> ShaderMaterial:
 	m.set_shader_parameter("meadow_strength", float(gc.get("strength", 1.0)))
 	m.set_shader_parameter("dirt_strength", float(dc.get("strength", 1.0)))
 	m.set_shader_parameter("path_col", Color(str(dc.get("path_col", "#9e8057"))))
-	if assets.has_tex("wall"):
-		var t: Dictionary = assets.textures["wall"]
-		m.set_shader_parameter("wall_a", t["albedo"])
-		m.set_shader_parameter("has_wall", true)
-		if t.has("normal"):
-			m.set_shader_parameter("wall_n", t["normal"])
-			m.set_shader_parameter("has_wall_n", true)
-		m.set_shader_parameter("wall_size", float(assets.tex_cfg("wall").get("size_m", 2.0)))
+	m.set_shader_parameter("cobble_a", load(PAINTED[4][0]))
 	_set_meadow(m, assets)
 	return m
 
@@ -350,26 +300,36 @@ func _set_meadow(m: ShaderMaterial, assets) -> void:
 			m.set_shader_parameter(k2, float(gc[k2]))
 
 
+## The painted texture of each pattern, and how often it repeats per metre across and down at scale 1.
+const PAINTED := {
+	1: ["res://assets/textures/keep_wall/keep_wall_albedo.png", Vector2(0.25, 0.25)],
+	2: ["res://assets/textures/painted/shingles.png", Vector2(0.275, 0.25)],
+	3: ["res://assets/textures/painted/planks.png", Vector2(0.325, 0.2)],
+	4: ["res://assets/textures/painted/cobbles.png", Vector2(0.24, 0.24)],
+	5: ["res://assets/textures/painted/plaster.png", Vector2(0.25, 0.25)]}
+
+
 func paint(col: String, pattern: int = 0, scale: float = 1.0, rough: float = 0.9, use_vc: bool = false) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = _shader("paint", PAINT_SHADER % NOISE)
-	m.set_shader_parameter("albedo", Color(col))
-	m.set_shader_parameter("pattern", pattern)
-	m.set_shader_parameter("scale", scale)
-	m.set_shader_parameter("rough", rough)
-	m.set_shader_parameter("use_vc", use_vc)
-	return m
+	return _painted(_shader("paint", PAINT_SHADER), col, pattern, scale, rough, use_vc)
 
 
 ## Same as paint(), drawn on both sides, for flat one-sided shapes such as barn gable ends.
 func paint_2s(col: String, pattern: int = 0, scale: float = 1.0, rough: float = 0.9) -> ShaderMaterial:
+	var both := PAINT_SHADER.replace("render_mode diffuse_lambert_wrap;", "render_mode diffuse_lambert_wrap, cull_disabled;")
+	return _painted(_shader("paint2s", both), col, pattern, scale, rough, false)
+
+
+func _painted(sh: Shader, col: String, pattern: int, scale: float, rough: float, use_vc: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = _shader("paint2s", (PAINT_SHADER % NOISE).replace("render_mode diffuse_lambert_wrap;", "render_mode diffuse_lambert_wrap, cull_disabled;"))
+	m.shader = sh
 	m.set_shader_parameter("albedo", Color(col))
-	m.set_shader_parameter("pattern", pattern)
-	m.set_shader_parameter("scale", scale)
 	m.set_shader_parameter("rough", rough)
-	m.set_shader_parameter("use_vc", false)
+	m.set_shader_parameter("use_vc", use_vc)
+	m.set_shader_parameter("ground_noise", load(GROUND_NOISE))
+	if PAINTED.has(pattern):
+		m.set_shader_parameter("pattern", pattern)
+		m.set_shader_parameter("paint_tex", load(PAINTED[pattern][0]))
+		m.set_shader_parameter("per_m", (PAINTED[pattern][1] as Vector2) * scale)
 	return m
 
 

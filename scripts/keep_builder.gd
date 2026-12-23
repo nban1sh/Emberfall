@@ -19,7 +19,7 @@ func setup(builder) -> void:
 	wd = builder.wd
 	C = wd.C
 	if wb.assets != null:
-		lining = wb.assets.surface_mat("wall", Color("#a39684"))
+		lining = wb.assets.surface_mat("keep_wall", Color("#a08b6e"))
 	if lining == null:
 		lining = wb.stone_d
 

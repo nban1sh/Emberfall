@@ -11,6 +11,8 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | animations/ | Quaternius Universal Animation Library | walk, run, attack, cast, idle, death |
 | nature/ | Quaternius Stylized Nature trees, bushes, rocks | Thornwatch Woods |
 | textures/meadow, dirt, ground_noise.png | Painted for Emberfall by `art-src/ground/paint_ground.py` | outdoor grass and earth; the noise places the colour patches and the wind |
+| textures/keep_wall, painted | Painted for Emberfall by `art-src/keep/paint_keep.py` | castle stone, cobbles, planks, shingles and plaster on everything built outdoors |
+| buildings/village/T_* | Quaternius textures (CC0) painted over by the same script | the village kit's houses, the keep and their roofs |
 | textures/path, rock, wall | Poly Haven path, rock, castle wall | ploughed field, cliffs, Thornwatch walls and cobbles |
 | textures/ground | Poly Haven leaf litter | not used now (it was the outdoor ground until December 22) |
 | textures/crypt_wall | Poly Haven stone_brick_wall_001 (colour + roughness) | Barrow crypt walls |

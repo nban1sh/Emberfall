@@ -25,7 +25,13 @@
     },
     "wall": {
       "folder": "textures/wall",
-      "size_m": 2.0
+      "size_m": 2.0,
+      "_note": "Photographed blocks, now only for the Forgotten Sanctuary."
+    },
+    "keep_wall": {
+      "folder": "textures/keep_wall",
+      "size_m": 4.0,
+      "_note": "Painted for Emberfall (art-src/keep/paint_keep.py). Holds variation round mid grey; the material's tint and the vertex colours give the colour."
     },
     "crypt_wall": {
       "folder": "textures/crypt_wall",

@@ -23,7 +23,7 @@ var paint_vc: Material   # cloth, iron, leaves
 var _bins := {}          # [material, cell, casts shadow] -> [vertices, normals, colours]
 var _rng := RandomNumberGenerator.new()
 
-const STONE_LIFT := Color(1.62, 1.74, 1.95)
+const STONE_LIFT := Color(1.66, 1.58, 1.45)
 const OLD := Color("#a39c8c")
 const OLD_DARK := Color("#7d7566")
 const MOSS := Color("#6f8048")
@@ -39,8 +39,8 @@ func setup(builder) -> void:
 	wd = builder.wd
 	C = wd.C
 	_rng.seed = 1187
-	if wb.assets != null and wb.assets.has_tex("wall"):
-		stone = wb.assets.surface_mat("wall", STONE_LIFT, true)   # the photo is dark; the vertex colours only darken
+	if wb.assets != null and wb.assets.has_tex("keep_wall"):
+		stone = wb.assets.surface_mat("keep_wall", STONE_LIFT, true)   # painted round mid grey; the vertex colours only darken
 	else:
 		stone = wb.art.paint("#ffffff", 1, 1.0, 0.92, true)
 	timber = wb.art.paint("#ffffff", 3, 2.0, 0.9, true)
@@ -64,9 +64,9 @@ func build_walls() -> void:
 	var gz: float = float(wd.G1) * C + C / 2.0
 	# The gatehouse is made of the wall material without vertex colours, so it gets the bailey's colour.
 	var keep: Array = [wb.stone, wb.stone_d]
-	if wb.assets != null and wb.assets.has_tex("wall"):
-		wb.stone = wb.assets.surface_mat("wall", STONE_LIFT * MID)
-		wb.stone_d = wb.assets.surface_mat("wall", STONE_LIFT * MID_TRIM)
+	if wb.assets != null and wb.assets.has_tex("keep_wall"):
+		wb.stone = wb.assets.surface_mat("keep_wall", STONE_LIFT * MID)
+		wb.stone_d = wb.assets.surface_mat("keep_wall", STONE_LIFT * MID_TRIM)
 	wb._gatehouse(wd.FX * C + C / 2.0, gz, wd.fort_y - 1.5, 6.0,
 		(float(gate[0]) - 2.0) * C + C / 2.0, (float(gate[1]) + 2.0) * C + C / 2.0)
 	wb.stone = keep[0]
