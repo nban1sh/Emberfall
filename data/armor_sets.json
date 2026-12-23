@@ -1,0 +1,191 @@
+{
+ "about": "What wearing several pieces of one set does (scripts/armor_sets.gd). Keys are the \"bonus_set\" of items in items.json. lore: a line for the tooltip. title: its heading, when that is not \"The (key) Set\". prefix: the start of its items' names, when that is not the key. bonuses: at is how many pieces it takes, and each has one kind of effect: mods are numbers talents.gd mod() reads, abil changes abilities the way talents.json does (an ability the player doesn't have is skipped), and proc is something that happens in a fight, written like the ones in enchants.json, with its own id, icon and color.",
+ "sets": {
+  "Thanesworn": {
+   "lore": "The Barrow's thanes were buried in it, still on watch.",
+   "bonuses": [
+    {"at": 3, "name": "Cairn-Hardened", "desc": "8% more armor.", "mods": {"armor": 0.08}},
+    {"at": 5, "name": "Thane's Charge", "desc": "Charge leaves a shield on you that absorbs damage for 8 seconds.", "abil": {"charge": {"set": {"absorb": [18, 1.4], "dur": 8}, "note": "Shields you for 8 seconds."}}},
+    {"at": 7, "id": "last_of_the_line", "name": "Last of the Line", "desc": "When you fall below 40% health, the old thanes lend you their strength: you heal for 15% of your health. Once every 60 seconds.", "icon": ["nova", 20, "last_stand"], "color": "#8fe8ff", "proc": {"on": "low", "below": 0.4, "cd": 60, "heal_pct": 0.15}}
+   ]
+  },
+  "Oathchain": {
+   "lore": "Each link was a promise somebody broke.",
+   "bonuses": [
+    {"at": 3, "name": "Heavy Links", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
+    {"at": 5, "name": "Rattle the Cage", "desc": "Thunder Clap does 25% more damage and reaches 2 yards further.", "abil": {"thunder": {"mul": {"damage": 0.25}, "add": {"radius": 2}, "note": "Reaches 2 yards further."}}},
+    {"at": 7, "id": "chain_the_guilty", "name": "Chain the Guilty", "desc": "Your hits have a 15% chance to lash the enemy with chains: extra damage, and it is held in place for 2 seconds. Once every 10 seconds.", "icon": ["nova", 20, "shackle"], "color": "#8cffc0", "proc": {"on": "hit", "chance": 0.15, "cd": 10, "damage": [10, 0.8], "root": 2}}
+   ]
+  },
+  "Deepstone": {
+   "lore": "Hewn, not forged. It remembers the weight above it.",
+   "bonuses": [
+    {"at": 2, "name": "Bedrock", "desc": "6% more health.", "mods": {"max_hp": 0.06}},
+    {"at": 3, "name": "Rockfall", "desc": "Sweeping Blow does 20% more damage and slows what it hits by 40% for 4 seconds.", "abil": {"sweep": {"mul": {"damage": 0.2}, "set": {"slow": 0.4, "dur": 4}, "note": "Slows by 40% for 4 seconds."}}},
+    {"at": 5, "id": "weight_of_the_deep", "name": "Weight of the Deep", "desc": "Your critical hits crack the ground and strike every enemy within 5 yards of the target. Once every 6 seconds.", "icon": ["nova", 20, "thunder"], "color": "#d9c49a", "proc": {"on": "crit", "cd": 6, "damage": [9, 0.7], "radius": 5, "at": "target"}}
+   ]
+  },
+  "Emberforged": {
+   "lore": "The last plate the vault ever poured. It never cooled.",
+   "bonuses": [
+    {"at": 3, "name": "Banked Coals", "desc": "Your automatic attacks do 8% more damage.", "mods": {"auto_dmg": 0.08}},
+    {"at": 5, "name": "White Heat", "desc": "Sundering Strike does 10% more damage and sets the target alight for 6 seconds.", "abil": {"strike": {"mul": {"damage": 0.1}, "set": {"dot": [8, 0.45, 6, 2], "status": "burn"}, "note": "Sets the target alight for 6 seconds."}}},
+    {"at": 7, "id": "unquenched", "name": "Unquenched", "desc": "When you fall below half health, the plate roars back to life: you heal for 8% of your health and do 20% more damage for 10 seconds. Once every 45 seconds.", "icon": ["nova", 20, "heart_of_embers"], "color": "#ff8a3a", "proc": {"on": "low", "below": 0.5, "cd": 45, "heal_pct": 0.08, "more": [0.2, 10]}}
+   ]
+  },
+  "Gravewind": {
+   "lore": "Sewn by people who knew how to leave a tomb quietly.",
+   "bonuses": [
+    {"at": 3, "name": "Cold Draft", "desc": "You swing 4% faster.", "mods": {"swing_haste": 0.04}},
+    {"at": 5, "name": "Slow Bleed", "desc": "Garrote does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
+    {"at": 7, "id": "gone_like_breath", "name": "Gone Like Breath", "desc": "When you fall below 40% health, a grave wind closes round you: a shield worth 15% of your health, and 40 Energy. Once every 60 seconds.", "icon": ["nova", 20, "evasion"], "color": "#8fe8ff", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.15, "dur": 8, "resource": 40}}
+   ]
+  },
+  "Gaolbreaker": {
+   "lore": "Cut from the leathers of the only one who ever got out.",
+   "bonuses": [
+    {"at": 3, "name": "Restless", "desc": "Your Energy refills 6% faster.", "mods": {"energy_regen": 0.06}},
+    {"at": 5, "name": "Light Fingers", "desc": "Sinister Cut costs 4 less Energy.", "abil": {"cut": {"add": {"cost": -4}}}},
+    {"at": 7, "id": "hidden_shiv", "name": "Hidden Shiv", "desc": "Your critical hits leave a shiv in the wound: the enemy bleeds for 6 seconds. Once every 6 seconds.", "icon": ["nova", 20, "garrote"], "color": "#8cffc0", "proc": {"on": "crit", "cd": 6, "dot": [9, 0.6, 6, 2]}}
+   ]
+  },
+  "Chitinhide": {
+   "lore": "Shed in the dark by something still growing.",
+   "bonuses": [
+    {"at": 2, "name": "Hardened Shell", "desc": "8% more armor.", "mods": {"armor": 0.08}},
+    {"at": 3, "name": "Swarm", "desc": "Fan of Knives does 25% more damage and reaches 1 yard further.", "abil": {"fan": {"mul": {"damage": 0.25}, "add": {"radius": 1}, "note": "Reaches 1 yard further."}}},
+    {"at": 5, "id": "brood_spit", "name": "Brood Spit", "desc": "Your hits have a 30% chance to burst with brood venom: every enemy within 4 yards of the target is poisoned for 6 seconds. Once every 8 seconds.", "icon": ["nova", 20, "venom"], "color": "#d9c49a", "proc": {"on": "hit", "chance": 0.3, "cd": 8, "radius": 4, "at": "target", "status": "poison", "dot": [9, 0.6, 6, 2]}}
+   ]
+  },
+  "Ashstalker": {
+   "lore": "What is left when a hunter walks through the fire.",
+   "bonuses": [
+    {"at": 3, "name": "Ember Eye", "desc": "3% more chance to land a critical hit.", "mods": {"crit": 0.03}},
+    {"at": 5, "name": "Cauterize", "desc": "Eviscerate does 20% more damage and is ready 2 seconds sooner.", "abil": {"evis": {"mul": {"damage": 0.2}, "add": {"cooldown": -2}}}},
+    {"at": 7, "id": "up_from_the_ash", "name": "Up From the Ash", "desc": "Your critical hits stoke you: you swing 25% faster for 6 seconds. Once every 20 seconds.", "icon": ["nova", 20, "frenzy"], "color": "#ff8a3a", "proc": {"on": "crit", "cd": 20, "haste": [0.25, 6]}}
+   ]
+  },
+  "Gravelink": {
+   "lore": "Burial mail, put back to work.",
+   "bonuses": [
+    {"at": 3, "name": "Riveted", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
+    {"at": 5, "name": "Opening Bout", "desc": "Twinstrike does 15% more damage.", "abil": {"twinstrike": {"mul": {"damage": 0.15}}}},
+    {"at": 7, "id": "crowds_favour", "name": "The Dead Applaud", "desc": "Your hits have a 15% chance to stir the watching dead, who give you 10 Energy. Once every 6 seconds.", "icon": ["nova", 20, "war_cry"], "color": "#8fe8ff", "proc": {"on": "hit", "chance": 0.15, "cd": 6, "resource": 10}}
+   ]
+  },
+  "Ironlash": {
+   "lore": "Won in the Gaol's yard, one bout at a time.",
+   "bonuses": [
+    {"at": 3, "name": "Yard Drill", "desc": "Your automatic attacks do 5% more damage.", "mods": {"auto_dmg": 0.05}},
+    {"at": 5, "name": "Hard Answer", "desc": "Crossguard strikes back 40% harder and is ready 10 seconds sooner.", "abil": {"crossguard": {"mul": {"riposte": 0.4}, "add": {"cooldown": -10}}}},
+    {"at": 7, "id": "the_lash", "name": "The Lash", "desc": "Your hits crack like a whip and strike every enemy within 4 yards of the target. Once every 6 seconds.", "icon": ["nova", 20, "sweep"], "color": "#8cffc0", "proc": {"on": "hit", "cd": 6, "damage": [6, 0.35], "radius": 4, "at": "target"}}
+   ]
+  },
+  "Riftscale": {
+   "lore": "Scales from the black water under the Broken Deep.",
+   "bonuses": [
+    {"at": 2, "name": "Deep Lungs", "desc": "6% more health.", "mods": {"max_hp": 0.06}},
+    {"at": 3, "name": "Undertow", "desc": "Fan of Knives does 20% more damage and heals you for 3% of your health.", "abil": {"fan": {"mul": {"damage": 0.2}, "set": {"heal_pct": 0.03}, "note": "Heals you for 3% of your health."}}},
+    {"at": 5, "id": "riptide", "name": "Riptide", "desc": "When you are hit, black water surges out: it strikes every enemy within 5 yards and slows them by 40% for 4 seconds. Once every 12 seconds.", "icon": ["nova", 20, "wind"], "color": "#d9c49a", "proc": {"on": "hurt", "cd": 12, "damage": [10, 0.8], "radius": 5, "slow": [0.4, 4]}}
+   ]
+  },
+  "Pyreborn": {
+   "lore": "Made for a champion who would not stay burned.",
+   "bonuses": [
+    {"at": 3, "name": "Quick Flame", "desc": "You swing 5% faster.", "mods": {"swing_haste": 0.05}},
+    {"at": 5, "name": "Burning Blades", "desc": "Twinstrike sets the target alight for 6 seconds.", "abil": {"twinstrike": {"set": {"dot": [8, 0.5, 6, 2], "status": "burn"}, "note": "Sets the target alight for 6 seconds."}}},
+    {"at": 7, "id": "born_again", "name": "Born Again", "desc": "When you fall below 40% health, you catch fire and rise: you heal for 12% of your health and do 20% more damage for 10 seconds. Once every 60 seconds.", "icon": ["nova", 20, "ember_blood"], "color": "#ff8a3a", "proc": {"on": "low", "below": 0.4, "cd": 60, "heal_pct": 0.12, "more": [0.2, 10]}}
+   ]
+  },
+  "Cairnlight": {
+   "lore": "The lamp-keepers wore it on their rounds among the graves.",
+   "bonuses": [
+    {"at": 3, "name": "Full Lamp", "desc": "8% more mana.", "mods": {"max_mana": 0.08}},
+    {"at": 5, "name": "Steady Flame", "desc": "You do 4% more damage and heal for 4% more.", "mods": {"all_dmg": 0.04, "healing": 0.04}},
+    {"at": 7, "id": "light_left_burning", "name": "A Light Left Burning", "desc": "When you fall below 40% health, somebody's lamp still burns for you: a shield worth 18% of your health, and a tenth of your mana back. Once every 60 seconds.", "icon": ["nova", 20, "ward"], "color": "#8fe8ff", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.18, "dur": 10, "resource_pct": 0.1}}
+   ]
+  },
+  "Penitent": {
+   "lore": "Every stitch is a day of silence served.",
+   "bonuses": [
+    {"at": 3, "name": "Vow of Silence", "desc": "You regain mana 15% faster while fighting.", "mods": {"mana_regen": 0.15}},
+    {"at": 5, "name": "Long Penance", "desc": "Ember Bolt (Rimebolt for a Rime) does 10% more damage, and Arcane Ward absorbs 20% more.", "abil": {"bolt": {"mul": {"damage": 0.1}}, "rimebolt": {"mul": {"damage": 0.1}}, "ward": {"mul": {"absorb": 0.2}}}},
+    {"at": 7, "id": "absolution", "name": "Absolution", "desc": "Your critical hits strike the enemy a second time and give back 3% of your mana. Once every 6 seconds.", "icon": ["nova", 20, "orb"], "color": "#8cffc0", "proc": {"on": "crit", "cd": 6, "damage": [8, 0.55], "resource_pct": 0.03}}
+   ]
+  },
+  "Deepglow": {
+   "lore": "It was not dyed. It grew that color.",
+   "bonuses": [
+    {"at": 2, "name": "Wide Pupils", "desc": "3% more chance to land a critical hit.", "mods": {"crit": 0.03}},
+    {"at": 3, "name": "Spore Bloom", "desc": "Flamestrike (Hailstorm for a Rime) does 20% more damage and is ready 2 seconds sooner.", "abil": {"flamestrike": {"mul": {"damage": 0.2}, "add": {"cooldown": -2}}, "hailstorm": {"mul": {"damage": 0.2}, "add": {"cooldown": -2}}}},
+    {"at": 5, "id": "living_light", "name": "Living Light", "desc": "Your critical hits wake the glow in the cloth: you do 15% more damage for 8 seconds. Once every 25 seconds.", "icon": ["nova", 20, "insight"], "color": "#d9c49a", "proc": {"on": "crit", "cd": 25, "more": [0.15, 8]}}
+   ]
+  },
+  "Cinderweave": {
+   "lore": "Spun from ash, and still warm to the touch.",
+   "bonuses": [
+    {"at": 3, "name": "Warm Thread", "desc": "You do 3% more damage.", "mods": {"all_dmg": 0.03}},
+    {"at": 5, "name": "Loose Sparks", "desc": "Fire Blast (Splinter for a Rime) does 15% more damage and is ready 1 second sooner.", "abil": {"blast": {"mul": {"damage": 0.15}, "add": {"cooldown": -1}}, "splinter": {"mul": {"damage": 0.15}, "add": {"cooldown": -1}}}},
+    {"at": 7, "id": "ashfall", "name": "Ashfall", "desc": "Your critical hits bring down burning ash on every enemy within 5 yards of the target. Once every 6 seconds.", "icon": ["nova", 20, "comet"], "color": "#ff8a3a", "proc": {"on": "crit", "cd": 6, "damage": [9, 0.65], "radius": 5, "at": "target"}}
+   ]
+  },
+  "Oathbound": {
+   "lore": "The Gaol's chaplains kept their word. Most did not live to say so.",
+   "bonuses": [
+    {"at": 3, "name": "Kept Word", "desc": "8% more armor.", "mods": {"armor": 0.08}},
+    {"at": 5, "name": "Spoken Twice", "desc": "Smite, Hallowed Strike and Mending Light are 10% stronger.", "abil": {"smite": {"mul": {"damage": 0.1}}, "hallowed_strike": {"mul": {"damage": 0.1}}, "mend": {"mul": {"heal": 0.1}}}},
+    {"at": 7, "id": "oath_returned", "name": "Oath Returned", "desc": "When you are hit, the oath answers: it strikes back at the enemy and heals you for 4% of your health. Once every 12 seconds.", "icon": ["nova", 20, "smite"], "color": "#8cffc0", "proc": {"on": "hurt", "cd": 12, "damage": [10, 0.8], "heal_pct": 0.04}}
+   ]
+  },
+  "Skull Shaman": {
+   "lore": "The old faith of the Deep, worn by whoever still dares.",
+   "bonuses": [
+    {"at": 2, "name": "Thick Hide", "desc": "6% more health.", "mods": {"max_hp": 0.06}},
+    {"at": 3, "name": "Bone Rattle", "desc": "Holy Nova burns and heals for 25% more and is ready 2 seconds sooner.", "abil": {"holynova": {"mul": {"damage": 0.25, "heal": 0.25}, "add": {"cooldown": -2}}}},
+    {"at": 5, "id": "ancestors_hunger", "name": "Ancestors' Hunger", "desc": "Your hits send the ancestors to feed: extra damage, and 2% of your health back. Once every 6 seconds.", "icon": ["nova", 20, "chalice"], "color": "#d9c49a", "proc": {"on": "hit", "cd": 6, "damage": [9, 0.6], "heal_pct": 0.02}}
+   ]
+  },
+  "Gilded Templar": {
+   "lore": "Gold leaf over scorched steel. The gold was for the crowd.",
+   "bonuses": [
+    {"at": 3, "name": "Gilt Edge", "desc": "You do 3% more damage and heal for 3% more.", "mods": {"all_dmg": 0.03, "healing": 0.03}},
+    {"at": 5, "name": "Second Dawn", "desc": "Daybreak and Hammerfall are 15% stronger.", "abil": {"daybreak": {"mul": {"damage": 0.15, "heal": 0.15}}, "hammerfall": {"mul": {"damage": 0.15}}}},
+    {"at": 7, "id": "blaze_of_glory", "name": "Blaze of Glory", "desc": "Your hits have a 15% chance to set the gold blazing: you do 15% more damage for 8 seconds, behind a shield worth 6% of your health. Once every 25 seconds.", "icon": ["nova", 20, "wings"], "color": "#ff8a3a", "proc": {"on": "hit", "chance": 0.15, "cd": 25, "more": [0.15, 8], "absorb_pct": 0.06, "dur": 8}}
+   ]
+  },
+  "Grave-King's Hoard": {
+   "title": "The Grave-King's Hoard",
+   "prefix": "Grave-King's",
+   "lore": "He was buried with it. He noticed when it went.",
+   "bonuses": [
+    {"at": 2, "name": "Grave Goods", "desc": "10% more money from what you kill or open.", "mods": {"gold_find": 0.1}},
+    {"at": 3, "id": "the_kings_share", "name": "The King's Share", "desc": "Your hits call up a cold hand that strikes the enemy again. Once every 10 seconds.", "icon": ["nova", 20, "hollow_crown"], "color": "#8fe8ff", "proc": {"on": "hit", "cd": 10, "damage": [5, 0.35]}}
+   ]
+  },
+  "Twin Manacles": {
+   "title": "The Twin Manacles",
+   "prefix": "Manacled",
+   "lore": "Two prisoners wore them. Neither would leave without the other.",
+   "bonuses": [
+    {"at": 2, "name": "Chained Together", "desc": "You do 8% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.08}}
+   ]
+  },
+  "Lurker's Shroud": {
+   "title": "The Lurker's Shroud",
+   "prefix": "Lurker's",
+   "lore": "What the Deep's hunters wear while they wait.",
+   "bonuses": [
+    {"at": 3, "name": "Hard to Hold", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
+    {"at": 5, "id": "out_of_the_dark", "name": "Out of the Dark", "desc": "When you are hit, something in the dark reaches out: every enemy within 5 yards is hurt and held in place for 2 seconds. Once every 20 seconds.", "icon": ["nova", 20, "shroud"], "color": "#d9c49a", "proc": {"on": "hurt", "cd": 20, "damage": [5, 0.35], "radius": 5, "root": 2}}
+   ]
+  },
+  "Dragon's Due": {
+   "title": "The Dragon's Due",
+   "prefix": "Dragon's",
+   "lore": "A tooth to strike with, and a scale to keep it from striking back.",
+   "bonuses": [
+    {"at": 2, "id": "dragons_breath", "name": "Dragon's Breath", "desc": "Your hits breathe fire into the wound: the enemy burns for 6 seconds. Once every 10 seconds.", "icon": ["nova", 20, "dragonfire"], "color": "#ff8a3a", "proc": {"on": "hit", "cd": 10, "status": "burn", "dot": [8, 0.5, 6, 2]}}
+   ]
+  }
+ }
+}

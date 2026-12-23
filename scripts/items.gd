@@ -223,15 +223,6 @@ func slot_for(id: String) -> String:
 	return "ring2" if b < a else "ring1"
 
 
-## How many pieces of an armour set are worn.
-func set_worn(set_name: String) -> int:
-	var n := 0
-	for slot in equip:
-		if str(item(str(equip[slot])).get("set", "")) == set_name:
-			n += 1
-	return n
-
-
 ## What the worn crypt gear is worth in character levels: a set piece from section 1 counts one,
 ## from section 2 two, and so on, and a rolled piece something in between. Companions use it to
 ## keep up with your gear.
@@ -353,6 +344,7 @@ func gear_stat(key: String) -> float:
 
 func apply_stats(p) -> void:
 	main.tempering.refresh()
+	main.sets.refresh()
 	p.max_hp += bonus("health") + gear_stat("sta") * 10.0
 	p.power += bonus("power")
 	p.armor += bonus("armor")
@@ -563,6 +555,7 @@ func equip_from_bag(i: int) -> void:
 	if clash != "" and old != "" and free_slots() == 0:
 		hud.error("Your bags are full.")
 		return
+	var had: Array = main.sets.on
 	equip[slot] = id
 	bags[i] = null if old == "" else {"id": old, "n": 1}
 	if clash != "":
@@ -575,6 +568,7 @@ func equip_from_bag(i: int) -> void:
 	_refresh_stats()
 	main.refresh_gear_look()
 	hud.chat("loot", "You equip " + str(item(id)["name"]) + ".")
+	main.sets.tell(had)
 	_changed()
 
 
@@ -585,9 +579,11 @@ func unequip(slot: String) -> void:
 		hud.error("Your bags are full.")
 		return
 	var id := str(equip[slot])
+	var had: Array = main.sets.on
 	equip.erase(slot)
 	add(id, 1)
 	_refresh_stats()
+	main.sets.tell(had)
 	main.refresh_gear_look()
 	_changed()
 

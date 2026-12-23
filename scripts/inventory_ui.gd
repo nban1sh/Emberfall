@@ -165,7 +165,7 @@ func _show_tip(id: String, mode: String) -> void:
 	tip2_panel.visible = false
 	var worn := _worn_for(id) if mode != "worn" else ""
 	if worn != "":
-		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn")
+		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn", it.item(worn).get("bonus_set", "") == it.item(id).get("bonus_set", ""))
 		tip2_panel.reset_size()
 		tip2_panel.visible = true
 	_move_tip()
@@ -213,6 +213,7 @@ const T_RED := Color("#ff4a3a")
 const T_WHITE := Color("#f3eee4")
 const T_DIM := Color("#b7a98f")
 const T_GOLD := Color("#ffd24a")
+const T_FAR := Color("#948a78")   # not there yet: a missing set piece, a sleeping set bonus
 
 
 ## The numbers an item adds, for its tooltip and the comparison: dps, armor, power, health, stats.
@@ -263,7 +264,43 @@ func _fold(s: String, width: int = 46) -> String:
 	return out
 
 
-func tip_bb(id: String, mode: String = "") -> String:
+## The tooltip's part on a crypt set: every piece with its picture, bright when worn, plain when it
+## waits in the bags and dark when not found yet, then the set's bonuses. brief leaves the pieces out.
+func _set_bb(id: String, brief: bool) -> String:
+	var sets = it.main.sets
+	var nm := str(it.item(id)["bonus_set"])
+	var ps: Array = sets.pieces(id)
+	var n: int = sets.worn(nm)
+	var L: Array = [" ", "[font_size=16]" + _c(T_GOLD, sets.title(nm)) + "[/font_size]" + _c(T_DIM, "   %d of %d worn" % [n, ps.size()])]
+	if not brief:
+		L.append(_c(T_DIM, "[i]" + _fold(sets.lore(nm)) + "[/i]"))
+		var cells := ""
+		for p in ps:
+			var col := T_GOLD if p["worn"] else (T_WHITE if p["owned"] > 0 else T_FAR)
+			var txt: String = sets.short_name(p["id"])
+			if p["owned"] > 0 and not p["worn"]:
+				txt += " (in bags)"
+			var pic: Texture2D = hud.painting(str(it.item(p["id"])["icon"][0]), "gear")
+			var img := "" if pic == null else "[img=20x20 color=#%s]%s[/img] " % [("ffffff" if p["worn"] else ("b0b0b0" if p["owned"] > 0 else "4a4a4a")), pic.resource_path]
+			cells += "[cell padding=0,1,16,1]" + img + _c(col, txt) + "[/cell]"
+		L.append("[table=2]" + cells + "[/table]")
+	for b in sets.bonuses(nm):
+		var need := int(b["at"]) - n
+		L.append(_c(T_GOLD if need <= 0 else T_FAR, "%d pieces: %s" % [int(b["at"]), b["name"]]) + (_c(T_DIM, "   %d more to wake it" % need) if need > 0 else ""))
+		L.append(_c(T_GREEN if need <= 0 else T_FAR, _fold(str(b["desc"]))))
+	L.append(" ")
+	return "\n".join(L)
+
+
+## The compare lines for the set bonuses that wearing a piece would wake or put to sleep.
+func _set_diffs(id: String) -> Array:
+	var turn: Array = it.main.sets.swap(id)
+	var line := func(col: Color, what: String, b: Dictionary): return _c(col, "%s: %s (%s, %d pieces)" % [what, b["name"], b["set"], int(b["at"])])
+	return turn[0].map(func(b): return line.call(T_GREEN, "Gain", b)) + turn[1].map(func(b): return line.call(T_RED, "Lose", b))
+
+
+## brief: the set's pieces are already listed in the tooltip beside this one.
+func tip_bb(id: String, mode: String = "", brief: bool = false) -> String:
 	var d: Dictionary = it.item(id)
 	if d.is_empty():
 		return ""
@@ -314,8 +351,8 @@ func tip_bb(id: String, mode: String = "") -> String:
 		L.append(_c(T_GREEN, _fold(str(c["desc"]))))
 		if c.has("flaw"):
 			L.append(_c(T_RED, _fold(str(c["flaw"]))))
-	if d.has("set"):
-		L.append(_c(T_GOLD, "%s set (%d worn)" % [str(d["set"]), it.set_worn(str(d["set"]))]))
+	if d.has("bonus_set"):
+		L.append(_set_bb(id, brief))
 	var en: Dictionary = it.main.enchants.on_item(id)
 	if not en.is_empty():
 		L.append(_c(Color(str(en["color"])), "Enchanted: " + str(en["name"])))
@@ -335,6 +372,7 @@ func tip_bb(id: String, mode: String = "") -> String:
 		var cur := str(it.equip.get(it.slot_for(id), ""))
 		if cur == "":
 			L.append(_c(T_GREEN, "Nothing worn in this slot"))
+			L.append_array(_set_diffs(id))
 		elif cur != id:
 			var a := _tip_numbers(d)
 			var b := _tip_numbers(it.item(cur))
@@ -348,6 +386,7 @@ func tip_bb(id: String, mode: String = "") -> String:
 			diffs.append_array(_mod_diffs(d, it.item(cur)))
 			if it.item(cur).has("relic"):
 				diffs.append(_c(T_RED, "Lose: the relic's power"))
+			diffs.append_array(_set_diffs(id))
 			L.append(" ")
 			L.append(_c(T_DIM, "If you replace your " + str(it.item(cur)["name"]) + ":"))
 			if diffs.is_empty():

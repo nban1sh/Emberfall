@@ -5282,6 +5282,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5310,6 +5311,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5338,6 +5340,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5380,6 +5383,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5408,6 +5412,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5439,6 +5444,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5470,6 +5476,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Thanesworn",
       "section": 1,
       "classes": [
         "warrior"
@@ -5495,11 +5502,12 @@
       }
     },
     "thanesworn_torc": {
-      "name": "Thanesworn Torc",
+      "name": "Grave-King's Torc",
       "slot": "neck",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -5516,11 +5524,12 @@
       ]
     },
     "thanesworn_signet": {
-      "name": "Thanesworn Signet",
+      "name": "Grave-King's Signet",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -5537,11 +5546,12 @@
       ]
     },
     "thanesworn_oathring": {
-      "name": "Thanesworn Oathring",
+      "name": "Grave-King's Oathring",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Thanesworn",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -5651,6 +5661,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5687,6 +5698,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5720,6 +5732,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5767,6 +5780,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5803,6 +5817,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5839,6 +5854,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5875,6 +5891,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Gravewind",
       "section": 1,
       "classes": [
         "ranger",
@@ -5905,11 +5922,12 @@
       ]
     },
     "gravewind_pendant": {
-      "name": "Gravewind Pendant",
+      "name": "Grave-King's Pendant",
       "slot": "neck",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -5931,11 +5949,12 @@
       ]
     },
     "gravewind_band": {
-      "name": "Gravewind Band",
+      "name": "Grave-King's Band",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -5957,11 +5976,12 @@
       ]
     },
     "gravewind_loop": {
-      "name": "Gravewind Loop",
+      "name": "Grave-King's Loop",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravewind",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -6056,6 +6076,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6090,6 +6111,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6121,6 +6143,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6167,6 +6190,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6201,6 +6225,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6235,6 +6260,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6269,6 +6295,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Gravelink",
       "section": 1,
       "classes": [
         "stalker"
@@ -6297,11 +6324,12 @@
       ]
     },
     "gravelink_pendant": {
-      "name": "Gravelink Pendant",
+      "name": "Grave-King's Pendant",
       "slot": "neck",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -6321,11 +6349,12 @@
       ]
     },
     "gravelink_band": {
-      "name": "Gravelink Band",
+      "name": "Grave-King's Band",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -6345,11 +6374,12 @@
       ]
     },
     "gravelink_loop": {
-      "name": "Gravelink Loop",
+      "name": "Grave-King's Loop",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Gravelink",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -6409,6 +6439,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6441,6 +6472,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6470,6 +6502,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6514,6 +6547,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6546,6 +6580,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6578,6 +6613,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6610,6 +6646,7 @@
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Cairnlight",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6636,11 +6673,12 @@
       }
     },
     "cairnlight_amulet": {
-      "name": "Cairnlight Amulet",
+      "name": "Grave-King's Amulet",
       "slot": "neck",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6658,11 +6696,12 @@
       ]
     },
     "cairnlight_seal": {
-      "name": "Cairnlight Seal",
+      "name": "Grave-King's Seal",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6680,11 +6719,12 @@
       ]
     },
     "cairnlight_circle": {
-      "name": "Cairnlight Circle",
+      "name": "Grave-King's Circle",
       "slot": "ring",
       "rarity": "uncommon",
       "level": 4,
       "set": "Cairnlight",
+      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -6768,6 +6808,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6799,6 +6840,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6827,6 +6869,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6869,6 +6912,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6900,6 +6944,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6931,6 +6976,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -6962,6 +7008,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Oathchain",
       "section": 2,
       "classes": [
         "warrior"
@@ -7008,11 +7055,12 @@
       ]
     },
     "oathchain_signet": {
-      "name": "Oathchain Signet",
+      "name": "Manacled Signet",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "warrior"
@@ -7029,11 +7077,12 @@
       ]
     },
     "oathchain_oathring": {
-      "name": "Oathchain Oathring",
+      "name": "Manacled Oathring",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Oathchain",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "warrior"
@@ -7143,6 +7192,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7179,6 +7229,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7212,6 +7263,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7259,6 +7311,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7295,6 +7348,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7331,6 +7385,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7367,6 +7422,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Gaolbreaker",
       "section": 2,
       "classes": [
         "ranger",
@@ -7423,11 +7479,12 @@
       ]
     },
     "gaolbreaker_band": {
-      "name": "Gaolbreaker Band",
+      "name": "Manacled Band",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "ranger",
@@ -7449,11 +7506,12 @@
       ]
     },
     "gaolbreaker_loop": {
-      "name": "Gaolbreaker Loop",
+      "name": "Manacled Loop",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Gaolbreaker",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "ranger",
@@ -7549,6 +7607,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7583,6 +7642,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7614,6 +7674,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7660,6 +7721,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7694,6 +7756,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7728,6 +7791,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7762,6 +7826,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Ironlash",
       "section": 2,
       "classes": [
         "stalker"
@@ -7814,11 +7879,12 @@
       ]
     },
     "ironlash_band": {
-      "name": "Ironlash Band",
+      "name": "Manacled Band",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "stalker"
@@ -7838,11 +7904,12 @@
       ]
     },
     "ironlash_loop": {
-      "name": "Ironlash Loop",
+      "name": "Manacled Loop",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Ironlash",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "stalker"
@@ -7902,6 +7969,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -7933,6 +8001,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -7961,6 +8030,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8004,6 +8074,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8035,6 +8106,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8066,6 +8138,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8097,6 +8170,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Penitent",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8143,11 +8217,12 @@
       ]
     },
     "penitent_seal": {
-      "name": "Penitent Seal",
+      "name": "Manacled Seal",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8164,11 +8239,12 @@
       ]
     },
     "penitent_circle": {
-      "name": "Penitent Circle",
+      "name": "Manacled Circle",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Penitent",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8221,6 +8297,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8252,6 +8329,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8280,6 +8358,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8323,6 +8402,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8354,6 +8434,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8385,6 +8466,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8416,6 +8498,7 @@
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Oathbound",
       "section": 2,
       "classes": [
         "cleric"
@@ -8462,11 +8545,12 @@
       ]
     },
     "oathbound_seal": {
-      "name": "Oathbound Seal",
+      "name": "Manacled Seal",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "cleric"
@@ -8483,11 +8567,12 @@
       ]
     },
     "oathbound_circle": {
-      "name": "Oathbound Circle",
+      "name": "Manacled Circle",
       "slot": "ring",
       "rarity": "rare",
       "level": 11,
       "set": "Oathbound",
+      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "cleric"
@@ -8540,6 +8625,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Deepstone",
       "section": 3,
       "classes": [
         "warrior"
@@ -8566,11 +8652,12 @@
       }
     },
     "deepstone_cloak": {
-      "name": "Deepstone Cloak",
+      "name": "Lurker's Cloak",
       "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -8599,6 +8686,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Deepstone",
       "section": 3,
       "classes": [
         "warrior"
@@ -8635,12 +8723,13 @@
       }
     },
     "deepstone_bracers": {
-      "name": "Deepstone Bracers",
+      "name": "Lurker's Bracers",
       "slot": "wrists",
       "weight": "heavy",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -8672,6 +8761,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Deepstone",
       "section": 3,
       "classes": [
         "warrior"
@@ -8703,6 +8793,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Deepstone",
       "section": 3,
       "classes": [
         "warrior"
@@ -8734,6 +8825,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Deepstone",
       "section": 3,
       "classes": [
         "warrior"
@@ -8759,11 +8851,12 @@
       }
     },
     "deepstone_torc": {
-      "name": "Deepstone Torc",
+      "name": "Lurker's Torc",
       "slot": "neck",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -8780,11 +8873,12 @@
       ]
     },
     "deepstone_signet": {
-      "name": "Deepstone Signet",
+      "name": "Lurker's Signet",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -8801,11 +8895,12 @@
       ]
     },
     "deepstone_oathring": {
-      "name": "Deepstone Oathring",
+      "name": "Lurker's Oathring",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Deepstone",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -8915,6 +9010,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Chitinhide",
       "section": 3,
       "classes": [
         "ranger",
@@ -8946,11 +9042,12 @@
       ]
     },
     "chitinhide_cloak": {
-      "name": "Chitinhide Cloak",
+      "name": "Lurker's Cloak",
       "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -8984,6 +9081,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Chitinhide",
       "section": 3,
       "classes": [
         "ranger",
@@ -9026,12 +9124,13 @@
       ]
     },
     "chitinhide_bracers": {
-      "name": "Chitinhide Bracers",
+      "name": "Lurker's Bracers",
       "slot": "wrists",
       "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9068,6 +9167,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Chitinhide",
       "section": 3,
       "classes": [
         "ranger",
@@ -9104,6 +9204,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Chitinhide",
       "section": 3,
       "classes": [
         "ranger",
@@ -9140,6 +9241,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Chitinhide",
       "section": 3,
       "classes": [
         "ranger",
@@ -9170,11 +9272,12 @@
       ]
     },
     "chitinhide_pendant": {
-      "name": "Chitinhide Pendant",
+      "name": "Lurker's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9196,11 +9299,12 @@
       ]
     },
     "chitinhide_band": {
-      "name": "Chitinhide Band",
+      "name": "Lurker's Band",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9222,11 +9326,12 @@
       ]
     },
     "chitinhide_loop": {
-      "name": "Chitinhide Loop",
+      "name": "Lurker's Loop",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Chitinhide",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9320,6 +9425,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9349,11 +9455,12 @@
       ]
     },
     "riftscale_cloak": {
-      "name": "Riftscale Cloak",
+      "name": "Lurker's Cloak",
       "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -9385,6 +9492,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9425,12 +9533,13 @@
       ]
     },
     "riftscale_bracers": {
-      "name": "Riftscale Finguards",
+      "name": "Lurker's Finguards",
       "slot": "wrists",
       "weight": "medium",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -9465,6 +9574,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9499,6 +9609,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9533,6 +9644,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Riftscale",
       "section": 3,
       "classes": [
         "stalker"
@@ -9561,11 +9673,12 @@
       ]
     },
     "riftscale_pendant": {
-      "name": "Riftscale Pendant",
+      "name": "Lurker's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -9585,11 +9698,12 @@
       ]
     },
     "riftscale_band": {
-      "name": "Riftscale Band",
+      "name": "Lurker's Band",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -9609,11 +9723,12 @@
       ]
     },
     "riftscale_loop": {
-      "name": "Riftscale Loop",
+      "name": "Lurker's Loop",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Riftscale",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -9673,6 +9788,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Deepglow",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9699,11 +9815,12 @@
       }
     },
     "deepglow_cloak": {
-      "name": "Deepglow Cloak",
+      "name": "Lurker's Cloak",
       "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9732,6 +9849,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Deepglow",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9769,12 +9887,13 @@
       }
     },
     "deepglow_bracers": {
-      "name": "Deepglow Bracers",
+      "name": "Lurker's Bracers",
       "slot": "wrists",
       "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9806,6 +9925,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Deepglow",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9837,6 +9957,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Deepglow",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9868,6 +9989,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Deepglow",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9893,11 +10015,12 @@
       }
     },
     "deepglow_amulet": {
-      "name": "Deepglow Amulet",
+      "name": "Lurker's Amulet",
       "slot": "neck",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9914,11 +10037,12 @@
       ]
     },
     "deepglow_seal": {
-      "name": "Deepglow Seal",
+      "name": "Lurker's Seal",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9935,11 +10059,12 @@
       ]
     },
     "deepglow_circle": {
-      "name": "Deepglow Circle",
+      "name": "Lurker's Circle",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Deepglow",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -9992,6 +10117,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -10018,11 +10144,12 @@
       }
     },
     "skullshaman_cloak": {
-      "name": "Skull Shaman Hide Cloak",
+      "name": "Lurker's Hide Cloak",
       "slot": "back",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10051,6 +10178,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -10086,12 +10214,13 @@
       }
     },
     "skullshaman_bracers": {
-      "name": "Skull Shaman Wristwraps",
+      "name": "Lurker's Wristwraps",
       "slot": "wrists",
       "weight": "light",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10123,6 +10252,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -10154,6 +10284,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -10185,6 +10316,7 @@
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Skull Shaman",
       "section": 3,
       "classes": [
         "cleric"
@@ -10210,11 +10342,12 @@
       }
     },
     "skullshaman_amulet": {
-      "name": "Skull Shaman Fetish",
+      "name": "Lurker's Fetish",
       "slot": "neck",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10231,11 +10364,12 @@
       ]
     },
     "skullshaman_seal": {
-      "name": "Skull Shaman Bone Ring",
+      "name": "Lurker's Bone Ring",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10252,11 +10386,12 @@
       ]
     },
     "skullshaman_circle": {
-      "name": "Skull Shaman Tooth Ring",
+      "name": "Lurker's Tooth Ring",
       "slot": "ring",
       "rarity": "epic",
       "level": 19,
       "set": "Skull Shaman",
+      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10309,6 +10444,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10340,6 +10476,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10368,6 +10505,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10410,6 +10548,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10441,6 +10580,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10472,6 +10612,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10503,6 +10644,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Emberforged",
       "section": 4,
       "classes": [
         "warrior"
@@ -10528,11 +10670,12 @@
       }
     },
     "emberforged_torc": {
-      "name": "Emberforged Torc",
+      "name": "Dragon's Torc",
       "slot": "neck",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "warrior"
@@ -10591,11 +10734,12 @@
       ]
     },
     "emberforged_longsword": {
-      "name": "Emberforged Longsword",
+      "name": "Dragon's Longsword",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "warrior"
@@ -10647,11 +10791,12 @@
       }
     },
     "emberforged_greatsword": {
-      "name": "Emberforged Greatsword",
+      "name": "Dragon's Greatsword",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Emberforged",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "warrior"
@@ -10684,6 +10829,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10720,6 +10866,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10753,6 +10900,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10801,6 +10949,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10837,6 +10986,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10873,6 +11023,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10909,6 +11060,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Ashstalker",
       "section": 4,
       "classes": [
         "ranger",
@@ -10939,11 +11091,12 @@
       ]
     },
     "ashstalker_pendant": {
-      "name": "Ashstalker Pendant",
+      "name": "Dragon's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "ranger",
@@ -11017,11 +11170,12 @@
       ]
     },
     "ashstalker_longbow": {
-      "name": "Ashstalker Longbow",
+      "name": "Dragon's Longbow",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "ranger"
@@ -11048,11 +11202,12 @@
       }
     },
     "ashstalker_knives": {
-      "name": "Ashstalker Dagger",
+      "name": "Dragon's Dagger",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Ashstalker",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "stalker"
@@ -11089,6 +11244,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11123,6 +11279,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11154,6 +11311,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11200,6 +11358,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11234,6 +11393,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11268,6 +11428,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11302,6 +11463,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Pyreborn",
       "section": 4,
       "classes": [
         "stalker"
@@ -11330,11 +11492,12 @@
       ]
     },
     "pyreborn_pendant": {
-      "name": "Pyreborn Pendant",
+      "name": "Dragon's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "stalker"
@@ -11402,11 +11565,12 @@
       ]
     },
     "ashstalker_sword": {
-      "name": "Pyreborn Crossblade",
+      "name": "Dragon's Crossblade",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Pyreborn",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "stalker"
@@ -11442,6 +11606,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11473,6 +11638,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11501,6 +11667,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11544,6 +11711,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11575,6 +11743,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11606,6 +11775,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11637,6 +11807,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Cinderweave",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11662,11 +11833,12 @@
       }
     },
     "cinderweave_amulet": {
-      "name": "Cinderweave Amulet",
+      "name": "Dragon's Amulet",
       "slot": "neck",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11725,11 +11897,12 @@
       ]
     },
     "cinderweave_staff": {
-      "name": "Cinderweave Staff",
+      "name": "Dragon's Staff",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Cinderweave",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "arcanist"
@@ -11761,6 +11934,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11792,6 +11966,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11820,6 +11995,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11863,6 +12039,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11894,6 +12071,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11925,6 +12103,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11956,6 +12135,7 @@
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Gilded Templar",
       "section": 4,
       "classes": [
         "cleric"
@@ -11981,11 +12161,12 @@
       }
     },
     "templar_amulet": {
-      "name": "Gilded Templar Amulet",
+      "name": "Dragon's Amulet",
       "slot": "neck",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "cleric"
@@ -12044,11 +12225,12 @@
       ]
     },
     "templar_mace": {
-      "name": "Gilded Templar Mace",
+      "name": "Dragon's Mace",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
       "set": "Gilded Templar",
+      "bonus_set": "Dragon's Due",
       "section": 4,
       "classes": [
         "cleric"

@@ -187,7 +187,7 @@ func _fire(when: String, t) -> void:
 	if _busy and when != "kill":
 		return
 	var was := _busy
-	for e in active() + main.tempering.procs():
+	for e in active() + main.tempering.procs() + main.sets.procs():
 		var pr: Dictionary = e.get("proc", {})
 		var id := str(e["id"])
 		if str(pr.get("on", "")) != when or float(cds.get(id, 0.0)) > 0.0:
@@ -228,7 +228,7 @@ func _do(e: Dictionary, pr: Dictionary, t) -> void:
 			for b in m.buffs:
 				if b["id"] == tag["id"]:
 					acc = float(b["acc"])   # starting it again doesn't skip a tick
-			cb.buff(m, tag.merged({"dur": float(d[2]), "dot": cb._power_amount([d[0], d[1]]) / (float(d[2]) / float(d[3])),
+			cb.buff(m, tag.merged({"status": str(pr.get("status", "")), "dur": float(d[2]), "dot": cb._power_amount([d[0], d[1]]) / (float(d[2]) / float(d[3])),
 				"tick": float(d[3]), "acc": acc, "src": P, "thr": 1.0}))
 		if pr.has("slow"):
 			cb.buff(m, tag.merged({"dur": float(pr["slow"][1]), "slow": float(pr["slow"][0])}))
@@ -241,6 +241,14 @@ func _do(e: Dictionary, pr: Dictionary, t) -> void:
 		var who = t if str(pr["on"]) == "heal" else P
 		cb.buff(who, tag.merged({"dur": float(pr["dur"]), "absorb": who.max_hp * float(pr["absorb_pct"])}))
 		cb.fx(who, col, 1.4)
+	# each on a buff of its own, so that a shield running out doesn't end the rest
+	if pr.has("more"):
+		cb.buff(P, tag.merged({"id": tag["id"] + "_more", "dur": float(pr["more"][1]), "more": float(pr["more"][0])}, true))
+		cb.fx(P, col, 1.6)
+	if pr.has("haste"):
+		cb.buff(P, tag.merged({"id": tag["id"] + "_haste", "dur": float(pr["haste"][1]), "haste": float(pr["haste"][0]),
+			"text": "Swings %d%% faster." % roundi(float(pr["haste"][0]) * 100.0)}, true))
+		cb.fx(P, col, 1.6)
 	if pr.has("resource") or pr.has("resource_pct"):
 		P.rage = minf(cb.rage_max(), P.rage + float(pr.get("resource", 0.0)) + cb.rage_max() * float(pr.get("resource_pct", 0.0)))
 

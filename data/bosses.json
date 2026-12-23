@@ -1,5 +1,5 @@
 {
- "about": "The twelve scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. party_hp: extra health for each companion.",
+ "about": "The twelve scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. marks (optional): multiply only that boss's marked attacks, so it punishes a player who ignores them and not one who steps out. party_hp: extra health for each companion.",
  "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, lights, move. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
  "rules": {
   "gap": [2.2, 3.4],
@@ -62,8 +62,9 @@
   },
   "hollow_king": {
    "color": "#ff5a3a",
-   "hp": 1.8,
-   "dmg": 1.1,
+   "hp": 1.85,
+   "dmg": 1.13,
+   "marks": 1.25,
    "intro": "A crowned head lifts. Cold blue light runs down the length of a sword.",
    "pose": "throne",
    "opens": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
@@ -85,8 +86,8 @@
   },
   "keeper_hollis": {
    "color": "#8fffc0",
-   "hp": 2.3,
-   "dmg": 0.95,
+   "hp": 2.45,
+   "dmg": 1.02,
    "intro": "A ring of keys turns over in a dead hand.",
    "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
    "moves": {
@@ -102,8 +103,9 @@
   },
   "mother_wrack": {
    "color": "#a0ffd0",
-   "hp": 2.5,
-   "dmg": 1.1,
+   "hp": 2.65,
+   "dmg": 1.14,
+   "marks": 1.1,
    "intro": "Somewhere under the water, a woman is counting.",
    "pose": "weep",
    "opens": "The black water drains away with a long breath, and the stair stands clear.",
@@ -120,8 +122,9 @@
   },
   "gaoler": {
    "color": "#80ffb0",
-   "hp": 1.6,
+   "hp": 1.7,
    "dmg": 0.7,
+   "marks": 1.15,
    "intro": "Chains go taut all over the pit.",
    "opens": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
    "moves": {
@@ -137,8 +140,8 @@
   },
   "gorrak": {
    "color": "#ff7a4a",
-   "hp": 2.4,
-   "dmg": 0.9,
+   "hp": 2.6,
+   "dmg": 0.97,
    "intro": "A cleaver comes out of a chopping block with a crack.",
    "opens": "Without Gorrak shouting at it, the wall of stakes across the stair leans over and falls.",
    "moves": {
@@ -155,8 +158,9 @@
   },
   "brood_queen": {
    "color": "#9fe06a",
-   "hp": 1.5,
-   "dmg": 0.78,
+   "hp": 1.58,
+   "dmg": 0.8,
+   "marks": 1.15,
    "intro": "The webs along the walls begin to tremble, all at once.",
    "opens": "The web across the stair goes slack and tears under its own weight.",
    "moves": {
@@ -172,8 +176,8 @@
   },
   "skrag": {
    "color": "#ff7a2a",
-   "hp": 1.35,
-   "dmg": 0.64,
+   "hp": 1.38,
+   "dmg": 0.66,
    "intro": "Skrag licks something bright off his fingers, and his eyes catch.",
    "opens": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles.",
    "moves": {
@@ -199,8 +203,8 @@
   },
   "ashen_abbot": {
    "color": "#ff8a40",
-   "hp": 2.2,
-   "dmg": 0.77,
+   "hp": 2.35,
+   "dmg": 0.79,
    "intro": "Every flame in the choir bows toward him.",
    "opens": "The rune on the stair gutters out with the last word of the abbot's prayer.",
    "moves": {
@@ -227,8 +231,9 @@
   },
   "cinderhulk": {
    "color": "#ff5a10",
-   "hp": 2.3,
-   "dmg": 1.12,
+   "hp": 2.42,
+   "dmg": 1.17,
+   "marks": 1.2,
    "intro": "Forty men breathe in with one chest.",
    "opens": "The slab of slag across the stair cracks down the middle and goes dark.",
    "moves": {
@@ -244,8 +249,8 @@
   },
   "vhalgrath": {
    "color": "#ff5a20",
-   "hp": 1.1,
-   "dmg": 0.7,
+   "hp": 1.17,
+   "dmg": 0.72,
    "intro": "The Heart of Embers beats once, and the thing sleeping round it opens an eye.",
    "opens": "The Heart of Embers dims, and the mountain is quiet.",
    "moves": {
