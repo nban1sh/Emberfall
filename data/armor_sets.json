@@ -62,7 +62,7 @@
    "bonuses": [
     {"at": 3, "name": "Oil to Spare", "desc": "You regain mana 15% faster while fighting.", "mods": {"mana_regen": 0.15}},
     {"at": 5, "name": "Held High", "desc": "Holy Nova burns and heals for 25% more and is ready 2 seconds sooner.", "abil": {"holynova": {"mul": {"damage": 0.25, "heal": 0.25}, "add": {"cooldown": -2}}}},
-    {"at": 7, "id": "the_lamp_holds", "name": "The Lamp Holds", "desc": "When you fall below 40% health, the lamp burns for you: a shield worth 18% of your health, and a tenth of your mana back. Once every 60 seconds.", "icon": ["nova", 20, "ward"], "color": "#ffcf86", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.18, "dur": 10, "resource_pct": 0.1}}
+    {"at": 7, "id": "the_lamp_holds", "name": "The Lamp Holds", "desc": "Your hits make the lamp flare: it burns every enemy within 4 yards of the target and shields you for 4% of your health. Once every 8 seconds.", "icon": ["nova", 20, "ward"], "color": "#ffcf86", "proc": {"on": "hit", "cd": 8, "damage": [12, 0.8], "radius": 4, "at": "target", "absorb_pct": 0.04, "dur": 8}}
    ]
   },
   "Emberforged": {
