@@ -1,0 +1,122 @@
+extends SceneTree
+## Plays every quest of the crypt from first to last against the crypt as it is built: each can be taken
+## when its turn comes, its creatures, writings and braziers are where its words say, in the right section
+## of the crypt and in sufficient number, and doing them finishes it.
+##   godot --headless --path . --script res://tests/crypt_quests_check.gd
+## Prints [cq] lines; exit code 1 if something fails.
+var main
+var f := 0
+var fails := 0
+var done := {}
+
+
+func _initialize() -> void:
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+
+
+func _ok(cond: bool, msg: String) -> void:
+	if not cond:
+		fails += 1
+		print("[cq] FAIL ", msg)
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f == 5:
+		main.start_new("Quest Tester", "#d5a074", "#2a1d14")
+	if f == 20:
+		main.set_process(false)
+		_run()
+	return false
+
+
+func _run() -> void:
+	var qs = main.qs
+	var todo: Array = qs.list.filter(func(q): return int(q.get("section", 0)) > 0 or str(q["id"]) in ["barrow_dead", "hollow_king"])
+	var n := todo.size()
+	for l in main.wd.cr["level_info"]:
+		main.crypt.cb.build_level(int(l["n"]))   # a floor's braziers are counted once it is built
+	while not todo.is_empty():
+		var open: Array = todo.filter(func(q): return not q.has("requires") or done.has(str(q["requires"])))
+		if open.is_empty():
+			_ok(false, "nothing opens these: " + ", ".join(todo.map(func(q): return str(q["id"]))))
+			break
+		for q in open:
+			_play(q)
+			done[str(q["id"])] = true
+			todo.erase(q)
+	_ok(main.forge.shown == 6, "the forge has come all the way, is at %d" % main.forge.shown)
+	print("[cq] %d quests: %s" % [n, "PASS" if fails == 0 else "%d FAILED" % fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _play(q: Dictionary) -> void:
+	var id := str(q["id"])
+	var qs = main.qs
+	var cr = main.crypt
+	var sec := int(q.get("section", 1))
+	main.P.lv = int(q["level"])
+	_ok(qs.available(q), id + " can be taken")
+	for who in [str(q["giver"]), qs.turn_in_of(q)]:
+		_ok(qs._npc_ent(who) != null, "%s: %s is somewhere" % [id, who])
+	qs.accept(id)
+	var objs: Array = q["objectives"]
+	for i in objs.size():
+		var o: Dictionary = objs[i]
+		var what := "%s: %s" % [id, o["label"]]
+		var need := int(o["count"])
+		var at := 0      # the floor it is on
+		match str(o["kind"]):
+			"kill", "loot":
+				var types: Array = [str(o["target"])] + o.get("also", [])
+				var here: Array = cr.all_mobs().filter(func(m): return types.has(str(m.mob_type)) and _section(main.wd.crypt_level(m.x / main.wd.C - main.wd.CT0)) == sec)
+				_ok(not here.is_empty(), what + " lives in section %d" % sec)
+				# they come back after 5 minutes, but one trip should do for ordinary creatures
+				_ok(need == 1 or here.size() * float(o.get("chance", 1.0)) >= need, what + ", only %d there" % here.size())
+				for k in 400:
+					if here.is_empty() or qs.prog_of(id, i) >= need:
+						break
+					qs.on_kill(here[k % here.size()])
+			"read":
+				for l in cr.cb.lore:
+					if str(l["id"]) == str(o["target"]):
+						at = int(l["level"])
+				cr.deep["read"].append(str(o["target"]))
+			"light":
+				at = int(o["target"])
+				var there: Array = cr.cb.beacons.filter(func(b): return int(b["level"]) == at)
+				_ok(there.size() >= need, what + ", only %d there" % there.size())
+				for b in there:
+					b["lit"] = true
+			"floor":
+				at = int(o["target"])
+				cr.level = at
+				qs._check_visit()
+			"talk":
+				_ok(qs._npc_ent(str(o["target"])) != null, what)
+				qs.on_talk(str(o["target"]))
+		if str(o["kind"]) in ["read", "light", "floor"]:
+			_ok(_section(at) == sec, what + " is on floor %d" % at)
+			_words(what, str(o["label"]), at)
+	qs._check_visit()
+	for i in objs.size():
+		_ok(qs.prog_of(id, i) >= int(objs[i]["count"]), "%s: %s gets done" % [id, objs[i]["label"]])
+	qs.complete(id)
+	main.forge.refresh()
+	_ok(str(qs.st(id).get("s", "")) == "d", id + " is finished")
+
+
+func _section(floor: int) -> int:
+	for l in main.wd.cr["level_info"]:
+		if int(l["n"]) == floor:
+			return int(l["section"])
+	return 0
+
+
+## Where a label names a floor, by number or by name, it is the right one.
+func _words(what: String, label: String, at: int) -> void:
+	var k := label.find("floor ")
+	_ok(k < 0 or label.substr(k + 6).to_int() == at, what + " is really on floor %d" % at)
+	for l in main.wd.cr["level_info"]:
+		_ok(int(l["n"]) == at or not label.contains(str(l["name"]).trim_prefix("The ")), what + " is really on floor %d" % at)

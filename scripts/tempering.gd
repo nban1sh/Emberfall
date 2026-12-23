@@ -47,14 +47,16 @@ func risky_known() -> bool:
 	return _done(str(data["risky"]["quest"]))
 
 
-## How far the forge has come: 0 cold, then one more for each of the four first embers it has been fed, 5 with
-## the fourth heat. The Buried Court's Pale Ember is extra and changes nothing about the forge itself.
+## The embers the forge has been fed, in the order the crypt gives them (the Pale Ember comes before the Vault's).
+func fed() -> Array:
+	var out: Array = data["embers"].filter(func(e): return ember_known(int(e["n"])))
+	out.sort_custom(func(a, b): return int(a.get("section", a["n"])) < int(b.get("section", b["n"])))
+	return out.map(func(e): return int(e["n"]))
+
+
+## How far the forge has come: 0 cold, one more for each of the five embers it has been fed, and one for the fourth heat.
 func stage() -> int:
-	var n := 0
-	for e in data["embers"].slice(0, 4):
-		if ember_known(int(e["n"])):
-			n = int(e["n"])
-	return 5 if n == 4 and risky_known() else n
+	return fed().size() + (1 if risky_known() else 0)
 
 
 ## What finishing a quest opens at the forge, in words, or "".

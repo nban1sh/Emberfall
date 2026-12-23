@@ -152,11 +152,16 @@ func _forge() -> void:
 		for i in q["objectives"].size():
 			main.qs.prog(id, i, int(q["objectives"][i]["count"]))
 		main.qs.complete(id)
-		if tp.opened_by(id) != "" and id != "ember_pale":   # the Buried Court's ember changes nothing about the forge itself
+		if tp.opened_by(id) != "":
 			stage += 1
 		_ok(tp.stage() == stage and main.forge.shown == stage, "%s brings the forge to stage %d, is %d" % [id, stage, main.forge.shown])
 		_ok(main.forge.light.visible == (stage > 0), "lit when it should be")
-	_ok(stage == 5, "all five stages are reached")
+		_ok(main.forge._flames.filter(func(f): return f.visible).size() == mini(stage, 5), id + ": a flame for every ember")
+	_ok(stage == 6, "all six stages are reached")
+	_ok(tp.fed() == [1, 2, 3, 5, 4], "the embers go in as the crypt gives them")
+	main.quests.erase("ember_pale")   # a save from before the Buried Court
+	main.forge.refresh()
+	_ok(main.forge.shown == 5 and not main.forge._flames[4].visible and main.forge._flames[3].visible, "the vault's fire burns without the pale one")
 	_ok(main.npc_services(smith).any(func(s): return s["kind"] == "temper"), "Ansgar offers tempering")
 
 

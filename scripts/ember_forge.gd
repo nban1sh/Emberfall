@@ -1,12 +1,14 @@
 extends RefCounted
 ## The Ember Forge in Fort Aldmere's oldest ward (model: art-src/ember-forge/build_forge.py). It stands
-## cold until Ansgar's quests light it (tempering.gd stage). Each ember it is fed lights one of the
-## four standing stones and adds its own colour to the fire, which grows and brightens.
+## cold until Ansgar's quests light it (tempering.gd stage). Each ember it is fed adds
+## its own colour to the fire, which grows and brightens, and lights its crystal: four in the standing
+## stones, and the Buried Court's on the hook in the arch.
 ## It keeps to its plot, tiles x 128 to 132 and y 104 to 108.
 
 const FILE := "res://assets/props/ember-forge/ember_forge.glb"
 const AT := Vector2(130, 106)      # tile
 const TURN := -PI / 4.0            # its front looks south-west, to the way in
+const HOOK := Vector3(0.62, 1.55, -0.2)   # where the fifth crystal hangs, in the forge's own metres
 const SEEN := 70.0                 # metres at which the fire stops being drawn
 
 var main
@@ -14,9 +16,10 @@ var root: Node3D
 var moving: Array = []             # what must not be joined into the still scenery (static_merge.gd)
 var light: OmniLight3D
 var shown := -1                    # the stage on show
+var _fed: Array = []               # the embers burning in it, oldest first
 var _coals: ShaderMaterial
-var _embers: Array = []            # the four crystals' materials
-var _flames: Array = []            # one flame for each ember, in order
+var _embers: Array = []            # the five crystals' materials, by the ember's n
+var _flames: Array = []            # one flame for each ember, by its n
 var _sparks: GPUParticles3D
 var _flare: Tween
 
@@ -54,8 +57,10 @@ func build(main_ref) -> void:
 		moving.append(m)
 		if nm == "coals":
 			_coals = g
-		else:
-			_embers.append([nm, g])
+			continue
+		_embers.append([nm, g])
+		if nm == "ember_1":
+			_hang(m)
 	src.free()
 	_embers.sort_custom(func(a, b): return a[0] < b[0])
 	_embers = _embers.map(func(e): return e[1])
@@ -63,8 +68,19 @@ func build(main_ref) -> void:
 	_collide()
 
 
+## The fifth crystal: the first one's shape, hung from the pot hook in the arch.
+func _hang(first: MeshInstance3D) -> void:
+	var m := first.duplicate() as MeshInstance3D
+	m.name = "ember_5"
+	m.material_override = first.material_override.duplicate()
+	m.position = HOOK - first.mesh.get_aabb().get_center()
+	root.add_child(m)
+	moving.append(m)
+	_embers.append(["ember_5", m.material_override])
+
+
 func _fire() -> void:
-	for i in 4:
+	for i in 5:
 		var q := QuadMesh.new()
 		q.size = Vector2(1.0, 1.5)
 		q.center_offset = Vector3(0, 0.75, 0)
@@ -142,15 +158,20 @@ func refresh() -> void:
 	if n == shown:
 		return
 	shown = n
-	for i in 4:
-		_embers[i].set_shader_parameter("lit", 1.0 if n > i else 0.0)
+	_fed = main.tempering.fed()
+	for i in 5:
+		var at := _fed.find(i + 1)
+		var lit := at >= 0
+		_embers[i].set_shader_parameter("lit", 1.0 if lit else 0.0)
 		_embers[i].set_shader_parameter("col", _col(i + 1))
 		var f: MeshInstance3D = _flames[i]
-		f.visible = n > i
-		var newest: bool = i == mini(n, 4) - 1
+		f.visible = lit
+		if not lit:
+			continue
+		var newest: bool = at == _fed.size() - 1
 		# the newest ember burns in the middle, the older ones round it
-		f.scale = Vector3.ONE * ((0.85 + 0.12 * n) if newest else 0.7)
-		f.position = Vector3(0, 0.72, -0.3) if newest else [Vector3(-0.5, 0.72, -0.1), Vector3(0.5, 0.72, -0.15), Vector3(-0.2, 0.72, -0.75)][mini(i, 2)]
+		f.scale = Vector3.ONE * (_tall() if newest else 0.7)
+		f.position = Vector3(0, 0.72, -0.3) if newest else [Vector3(-0.5, 0.72, -0.1), Vector3(0.5, 0.72, -0.15), Vector3(-0.25, 0.72, -0.75), Vector3(0.3, 0.72, -0.7)][at]
 		f.material_override.set_shader_parameter("col", _col(i + 1))
 		f.material_override.set_shader_parameter("strength", 1.0 if newest else 0.75)
 	var c: Color = _fire_color()
@@ -169,17 +190,21 @@ func _col(n: int) -> Color:
 
 
 func _fire_color() -> Color:
-	return _col(0) if shown == 5 else _col(maxi(shown, 1))
+	return _col(0) if main.tempering.risky_known() else _col(1 if _fed.is_empty() else _fed[-1])
+
+
+func _tall() -> float:
+	return 0.85 + 0.1 * shown
 
 
 func _energy() -> float:
-	return 0.0 if shown < 1 else 1.0 + 0.35 * shown
+	return 0.0 if shown < 1 else 1.0 + 0.29 * shown
 
 
 ## The fire leaps up: an ember has been fed to it, or a piece of gear heated.
 func flare() -> void:
 	refresh()
-	if shown < 1:
+	if _fed.is_empty():
 		return
 	if _flare != null:
 		_flare.kill()
@@ -189,5 +214,5 @@ func flare() -> void:
 
 func _leap(k: float) -> void:
 	light.light_energy = _energy() * (1.0 + 2.0 * k)
-	var f: MeshInstance3D = _flames[mini(shown, 4) - 1]
-	f.scale = Vector3.ONE * (0.85 + 0.12 * shown) * (1.0 + 0.6 * k)
+	var f: MeshInstance3D = _flames[_fed[-1] - 1]
+	f.scale = Vector3.ONE * _tall() * (1.0 + 0.6 * k)
