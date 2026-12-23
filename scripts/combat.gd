@@ -185,11 +185,22 @@ func auto_range(t) -> float:
 
 
 # ---------------- creatures ----------------
+var _to_spawn: Array = []   # [type, spawn point] of the creatures still to come, last one first
+
+
+## Puts every creature in the world.
 func spawn_all() -> void:
+	plan_spawns()
+	spawn_rest()
+
+
+## Lists the creatures to come. Then spawn_some() puts them in the world a few a frame, or spawn_rest() all.
+func plan_spawns() -> void:
+	_to_spawn = []
 	var spawns: Dictionary = ed.get("spawns", {})
 	for t in spawns:
 		for pt in spawns[t]:
-			main.elites.roll(spawn_mob(str(t), pt))
+			_to_spawn.append([str(t), pt])
 	# the Barrow of the Stones: local crypt tiles to world tiles
 	if wd.has_crypt():
 		var cs: Dictionary = wd.cr.get("spawns", {})
@@ -201,7 +212,22 @@ func spawn_all() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				main.elites.roll(spawn_mob(str(t), q))
+				_to_spawn.append([str(t), q])
+	_to_spawn.reverse()
+
+
+## Spawns for about ms milliseconds, at least one creature while any are left.
+func spawn_some(ms: float) -> void:
+	var from := Time.get_ticks_usec()
+	while not _to_spawn.is_empty():
+		var s: Array = _to_spawn.pop_back()
+		main.elites.roll(spawn_mob(s[0], s[1]))
+		if Time.get_ticks_usec() - from >= ms * 1000.0:
+			return
+
+
+func spawn_rest() -> void:
+	spawn_some(INF)
 
 
 func spawn_mob(type: String, pt: Array):

@@ -463,6 +463,19 @@ func _build_select() -> void:
 	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
 
 
+## Covers the screen while main.gd goes back to the title screen, which takes a second or two.
+func show_leaving() -> void:
+	var cover := ColorRect.new()
+	cover.color = Color("#0d0b0a")
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(cover)
+	var l := _label("Returning to the title screen...", 24, GOLD, true)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cover.add_child(l)
+
+
 ## The character list: one row for each slot, the picked one lit, test characters marked TEST.
 func show_select() -> void:
 	main.hide_gear = false
