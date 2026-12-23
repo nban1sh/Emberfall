@@ -63,6 +63,48 @@ func _paint(m: Dictionary, what: String) -> Variant:
 	return null
 
 
+## Nothing moves while a look is being picked, except when the player turns the character.
+func _still() -> void:
+	main.face_view = true
+	var seen: Array = []
+	for i in 40:
+		await process_frame
+		if i >= 5 and i % 17 == 5:
+			var sk: Skeleton3D = (main.preview["root"] as Node3D).find_children("*", "Skeleton3D", true, false)[0]
+			seen.append([main.cam.global_transform, sk.global_transform * sk.get_bone_global_pose(sk.find_bone("PT_Head"))])
+	_ok(seen.size() == 3 and seen[0][0].is_equal_approx(seen[2][0]), "the camera stays put")
+	_ok(seen[0][1].is_equal_approx(seen[1][1]) and seen[0][1].is_equal_approx(seen[2][1]), "the character holds still")
+	# through the window like a real mouse, so that a panel in the way would show
+	var at := Vector2(root.size) * Vector2(0.7, 0.5)
+	var before: float = (main.preview["root"] as Node3D).rotation.y
+	_click(at, MOUSE_BUTTON_LEFT, true)
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = at + Vector2(20, 0)
+	drag.global_position = drag.position
+	drag.relative = root.get_final_transform().basis_xform(Vector2(100, 0))   # window pixels
+	root.push_input(drag)
+	_click(drag.position, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+	_ok(is_equal_approx(main.look_turn, 1.0) and absf((main.preview["root"] as Node3D).rotation.y - before - 1.0) < 0.01, "dragging turns the character")
+	var far: float = main.cam.position.distance_to(main.preview["root"].position)
+	_click(at, MOUSE_BUTTON_WHEEL_UP, true)
+	await process_frame
+	_ok(main.look_zoom < 1.0 and not is_equal_approx(far, main.cam.position.distance_to(main.preview["root"].position)), "the wheel moves nearer")
+	main.look_zoom = 1.0
+	main.look_turn = 0.0
+	main.face_view = false
+
+
+func _click(at: Vector2, button: MouseButton, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = down
+	e.position = at
+	e.global_position = at
+	root.push_input(e)
+
+
 func _run() -> void:
 	var hud = main.hud
 	var missing: Array = []
@@ -81,6 +123,7 @@ func _run() -> void:
 
 	hud.show_create(false)
 	await _shot("1-create")
+	await _still()
 	hud._cycle_face(-1)
 	_ok(_has(main.preview, "head_male_7"), "the last face shows")
 	hud._cycle_hair_style(8)

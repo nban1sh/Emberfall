@@ -140,7 +140,7 @@ void fragment() {
 			c = mix(c, tone * vec3(1.12, 0.80, 0.74), 0.8 * dot(texture(face_scars, at), face_scar_pick));
 			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(face_ink, at), face_ink_pick));
 			c = mix(c, locks, k.r);
-			c = mix(c, vec3(0.46, 0.42, 0.385), k.b);
+			c = mix(c, vec3(0.56, 0.52, 0.48), k.b);
 			c = mix(c, eyes * 0.73, k.g);
 			c = mix(c * p.r * 1.25, vec3(1.0), p.a);
 			rough = mix(rough, 0.55, max(k.g + k.b, k.a * 0.6));

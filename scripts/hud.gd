@@ -409,7 +409,7 @@ func _build_title() -> void:
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
-	go.add_child(_label("F11 toggles\nfullscreen.", 12, DIM))
+	go.add_child(_label("Drag to turn the character, scroll to zoom.\nF11 toggles fullscreen.", 12, DIM))
 
 
 func _toggle_test() -> void:
@@ -712,6 +712,7 @@ func _toggle_gear() -> void:
 
 func _toggle_face_view() -> void:
 	main.face_view = not main.face_view
+	main.look_zoom = 1.0
 	_refresh_appearance()
 
 
@@ -730,6 +731,8 @@ func _on_start() -> void:
 
 ## Character creation. "back" shows the button back to the character list.
 func show_create(back: bool) -> void:
+	main.look_turn = 0.0
+	main.look_zoom = 1.0
 	select_box.visible = false
 	title_box.visible = true
 	game_box.visible = false
@@ -1560,7 +1563,7 @@ func toggle_panel(key: String) -> void:
 	else:
 		panels[key].visible = true
 		if main != null:
-			main.sfx("ui_open")
+			main.sfx({"bags": "ui_bag", "quests": "ui_book", "spellbook": "ui_book", "talents": "ui_book", "map": "ui_book"}.get(key, "ui_open"))
 		if key == "map":
 			refresh_map()
 		if key == "menu":

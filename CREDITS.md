@@ -10,10 +10,18 @@ Each pack's own licence file is kept next to its files under assets/.
   OminousOverworldDrone. See assets/audio/music/CREDITS.txt.
 
 ## Sound effects (CC BY 4.0, credit required)
+- Blows, footsteps, voices, spells and window sounds (assets/audio/foley/): "Oculus Audio Pack 01" by Oculus VR, LLC
+  (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0. Trimmed, changed in pitch and
+  layered; assets/audio/foley/CREDITS.txt lists every file. "RPG Audio" by Kenney (www.kenney.nl, CC0) is mixed in.
 - Boar squeals: "Oculus Audio Pack 01" by Oculus VR, LLC
   (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
   Files renamed, played at a lower pitch. See assets/audio/creatures/CREDITS.txt.
 - Forest, night and farm ambience loops and bird calls (assets/audio/ambience/): "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0.
+
+## Sound effects (CC BY-SA 3.0, credit required, changed versions stay under the same licence)
+- Fire, frost and healing spells and the undead (part of assets/audio/foley/): Flare: Empyrean Campaign,
+  (c) 2010-2013 Clint Bellanger and contributors (https://github.com/flareteam/flare-game), CC BY-SA 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/). The files that contain them are listed in assets/audio/foley/CREDITS.txt.
 
 ## Sound effects (CC BY 3.0, credit required)
 - Bow and arrow sounds by ala, Checkmaty, Ringwaul and K-Pone of the OpenClonk project

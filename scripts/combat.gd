@@ -367,12 +367,13 @@ func buff(e, b: Dictionary) -> void:
 	e.buffs = keep
 
 
-## A creature's own sound (audio.json "<art kind>_<what>", for example boar_death), if it has one.
+## A creature's own sound (audio.json "voices", then "<voice>_<what>", for example bone_death), if it has one.
 ## Green-area thread hook: hurt, aggro and death call it; false when there is none.
 func voice(m, what: String) -> bool:
 	if main.audio == null or not (m.m is Dictionary):
 		return false
-	var ev := str(m.m.get("set", "")) + "_" + what
+	var model := str(ed["types"].get(m.mob_type, {}).get("model", ""))
+	var ev: String = main.audio.voice_of(m.mob_type, model, str(m.m.get("set", ""))) + "_" + what
 	if ev == "_" + what or not main.audio.has(ev):
 		return false
 	main.sfx(ev)
@@ -741,10 +742,10 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	elif a > 0 and t == P and a >= P.max_hp * 0.08:
 		main.shake(float(cfg_fx("hurt_shake", 0.1)))
 	src.combat_t = now
-	if src == P or t == P:
-		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and dist(P, t) > 3.5 else "hit")
+	if (src == P or t == P) and not _ticking:   # a bleed or burn is no blow
+		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
 		if t == P and a > 0:
-			main.sfx("hurt")
+			main.sfx_own("hurt")
 	t.combat_t = now
 	if t.kind == "mob":
 		if a > 0 and t.hp > 0.0 and _near_player(t):
@@ -801,10 +802,10 @@ func kill(t) -> void:
 	if t.kind == "mob" and t.ex.has("mv_cur"):
 		_move_end(t)
 	if t == P:
-		main.sfx("you_die")
+		main.sfx_own("you_die")
 	elif _near_player(t):
-		if not voice(t, "death"):
-			main.sfx("death")
+		voice(t, "death")
+		main.sfx("death")   # the body falling
 	t.dead = true
 	t.hp = 0.0
 	if t.kind == "mob":
@@ -1142,7 +1143,12 @@ func _resolve(id: String, t) -> void:
 				a[key] = [float(a[key][0]) * spent, float(a[key][1]) * spent]
 		if main.talents.mod("full_stun") > 0.0 and spent >= 5:
 			a["stun"] = main.talents.mod("full_stun")
-	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
+	if a.has("spell"):
+		main.sfx(main.audio.spell(str(a["spell"])) if main.audio != null else "")
+	elif a.has("sfx"):
+		main.sfx_own(str(a["sfx"]))
+	else:
+		main.sfx("swing" if str(a.get("range", "melee")) == "melee" else str(cls.get("auto_sfx", "swing")))
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
@@ -1478,7 +1484,7 @@ func tick(dt: float) -> void:
 				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
 				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
-				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
+				main.sfx(str(cls.get("auto_sfx", "magic")) if spell_swing else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
 				if cls.has("auto_fx") and dist(P, t) > 3.5:
 					if cls.get("auto_spell", "") == "fire":

@@ -845,7 +845,9 @@ func preview_look(skin: String, hair: String, female: bool = false, face: int = 
 	if not preview.is_empty():
 		var old: Node3D = preview["root"]
 		old.queue_free()
-	preview = models.make_human(_player_look())
+	var look := _player_look()
+	look["_set"] = "guard"   # standing at ease, not in a fighting crouch
+	preview = models.make_human(look)
 	var root: Node3D = preview["root"]
 	world_root.add_child(root)
 	var sp: Array = wd.d["spawn"]
@@ -1355,31 +1357,69 @@ func _animate_props(dt: float) -> void:
 		wr.rotation.z = -flap
 
 
-var face_view := false
+var face_view := false   # character creation looks at the face, not the whole body
+var look_turn := 0.0     # how far the player has turned the character there, by dragging
+var look_zoom := 1.0     # and how near they have scrolled; smaller is nearer
 
 
 func _title_camera(dt: float) -> void:
-	yaw += dt * 0.08
 	if preview.is_empty():
 		return
 	var root: Node3D = preview["root"]
-	var target := root.position + Vector3(0, 1.2, 0)
-	var off := Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
-	if hide_gear:   # nearer, to see a body tattoo
-		target.y -= 0.2
-		off *= 0.7
-	if face_view:   # character creation, choosing a face: close by and nearly still, clear of the panel
-		var turn := sin(yaw * 4.0) * 0.7
-		target = root.position + Vector3(0, 1.28 if p_female else 1.42, 0)
-		off = Vector3(sin(turn), 0.05, cos(turn)) * 1.35
-		target -= Vector3(cos(turn), 0, -sin(turn)) * 0.36
-	cam.position = target + off
-	cam.look_at(target, Vector3.UP)
 	models.animate(preview, t_anim * 2.0, false, 1.0, dt)
+	if hud.title_box.visible:
+		_creation_camera(root)
+	else:
+		yaw += dt * 0.08
+		root.rotation.y = 0.0
+		var target := root.position + Vector3(0, 1.2, 0)
+		cam.position = target + Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
+		cam.look_at(target, Vector3.UP)
 	# Townsfolk behind the title panel play their idle too, rather than standing in their bind pose.
 	for e in ents:
 		if e.kind == "npc" and absf(e.x - root.position.x) < 40.0 and absf(e.z - root.position.z) < 40.0:
 			_place(e, dt, 0.0)
+
+
+## Character creation: the character stands still, in the same pose after every choice, and the camera stays put.
+## Only the player turns them (drag) or moves nearer (wheel). They stand right of the panel.
+func _creation_camera(root: Node3D) -> void:
+	var ap: AnimationPlayer = preview.get("anim")
+	if ap != null and ap.current_animation != "":
+		ap.play(ap.current_animation, 0.0)
+		ap.seek(0.0, true)
+		ap.speed_scale = 0.0
+	const ASIDE := 0.27   # how far left of them the camera stands, against its distance: they face it, not past it
+	root.rotation.y = look_turn - atan(ASIDE) - (_head_yaw(root) if face_view else 0.0)
+	var tall := 1.72 if p_female else 1.85
+	var target := root.position + Vector3(0, tall * (0.91 if face_view else 0.52), 0)
+	var away := (0.85 if face_view else 3.9) * look_zoom
+	cam.position = target + Vector3(-away * ASIDE, away * (-0.10 if face_view else 0.04), away)
+	cam.look_at(target + Vector3(-away * ASIDE, 0, 0), Vector3.UP)
+
+
+## How far the standing pose turns the head from where the body faces.
+func _head_yaw(root: Node3D) -> float:
+	for sk: Skeleton3D in root.find_children("*", "Skeleton3D", true, false):
+		var b := sk.find_bone("PT_Head")
+		if b != -1:
+			var there := root.global_basis.inverse() * sk.global_basis
+			var d := there * sk.get_bone_global_pose(b).basis * sk.get_bone_global_rest(b).basis.inverse() * there.inverse() * Vector3.BACK
+			return atan2(d.x, d.z)
+	return 0.0
+
+
+## Turning and zooming the character in character creation. True if the event was used.
+func _creation_input(event: InputEvent) -> bool:
+	if started or not hud.title_box.visible:
+		return false
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask != 0:
+		look_turn = wrapf(look_turn + (event as InputEventMouseMotion).relative.x * 0.01, -PI, PI)
+		return true
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		look_zoom = clampf(look_zoom * (0.92 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.92), 0.6, 1.5)
+		return true
+	return false
 
 
 # ---------------- player ----------------
@@ -1483,7 +1523,7 @@ func _update_player(dt: float) -> void:
 			spd *= 0.55
 		var want := atan2(dir.x, dir.y)
 		if mv == "back":
-			want = cam_face - side * 0.5
+			want = cam_face + side * 0.5   # turned so that the back leads the way
 		elif mv != "fwd":
 			# With sideways clips the body stays square to the camera; without them it
 			# turns part of the way, like a sidestep, so the run clip reads naturally.
@@ -1620,6 +1660,13 @@ func _place(e: Ent, dt: float, amount: float) -> void:
 	var root: Node3D = e.m["root"]
 	root.position = Vector3(e.x, e.y, e.z)
 	root.rotation.y = e.face
+	# The ground really covered since the last frame, to the body's left and ahead: the feet go by it
+	# (models.gd _set_gait). A jump of several metres is a teleport.
+	var at := Vector2(e.x, e.z)
+	var went: Vector2 = (at - e.m.get("was_at", at)) / maxf(dt, 0.001)
+	e.m["was_at"] = at
+	if went.length() < 40.0:
+		e.m["ground"] = Vector2(went.x * cos(e.face) - went.y * sin(e.face), went.x * sin(e.face) + went.y * cos(e.face))
 	if e.moving:
 		e.phase += dt * (4.0 + e.cur_speed * 1.2)
 	else:
@@ -1897,7 +1944,7 @@ func teleport(q: Vector3, face: float) -> void:
 	P.auto = null
 	marker.visible = false
 	door_cd = 2.0
-	sfx("teleport")
+	sfx("travel")
 	var i := 0
 	for m in party.members():
 		i += 1
@@ -1924,6 +1971,11 @@ func _music_place() -> String:
 func sfx(event: String, vol: float = 1.0) -> void:
 	if audio != null:
 		audio.play(event, vol)
+
+
+## The same for a sound of the player's own voice, which has a second set for a woman ("hurt_f").
+func sfx_own(event: String) -> void:
+	sfx(event + "_f" if p_female and audio != null and audio.has(event + "_f") else event)
 
 
 func use_ability(id: String) -> void:
@@ -2133,7 +2185,7 @@ func use_service(e, sv: Dictionary) -> void:
 			P.hp = P.max_hp
 			if combat.res_kind() != "rage":
 				P.rage = combat.rage_max()
-			sfx("magic", 0.5)
+			sfx("heal")
 			hud.chat("sys", reply)
 			hud.dialog_say(e.name, reply)
 		"temper":
@@ -2355,6 +2407,8 @@ func _update_marker(dt: float) -> void:
 
 # ---------------- input ----------------
 func _unhandled_input(event: InputEvent) -> void:
+	if _creation_input(event):
+		return
 	if not started:
 		return
 	if event is InputEventMouseButton:

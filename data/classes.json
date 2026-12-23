@@ -72,6 +72,7 @@
      "anim": "attack_heavy"
     },
     "charge": {
+     "sfx": "shout",
      "name": "Charge",
      "cost": 0,
      "cooldown": 12,
@@ -110,6 +111,7 @@
      "anim": "attack_kick"
     },
     "sweep": {
+     "sfx": "swing",
      "name": "Sweeping Blow",
      "cost": 20,
      "cooldown": 6,
@@ -129,6 +131,7 @@
      "anim": "attack_spin"
     },
     "wind": {
+     "sfx": "shout",
      "name": "Second Wind",
      "cost": 0,
      "cooldown": 45,
@@ -143,6 +146,7 @@
      "desc": "Recover 30% of your health."
     },
     "thunder": {
+     "sfx": "stomp",
      "name": "Thunder Clap",
      "level": 4,
      "cost": 15,
@@ -167,6 +171,7 @@
      "anim": "attack_leap"
     },
     "wall": {
+     "sfx": "shield_up",
      "name": "Shield Wall",
      "level": 7,
      "cost": 0,
@@ -194,6 +199,8 @@
    "armor_weight": "heavy"
   },
   "arcanist": {
+   "auto_sfx": "fire_cast",
+   "hit_sfx": "spell_hit",
    "name": "Arcanist",
    "desc": "A scholar of fire and frost. Casts powerful spells from range but wears only cloth.",
    "role": "damage",
@@ -491,6 +498,7 @@
      "desc": "Arrows rain on the target and everything within 5 yards of it."
     },
     "disengage": {
+     "sfx": "dodge",
      "name": "Disengage",
      "cost": 5,
      "cooldown": 20,
@@ -642,6 +650,7 @@
      "desc": "Stun the target for 3 seconds."
     },
     "fan": {
+     "sfx": "swing",
      "name": "Fan of Knives",
      "cost": 45,
      "cooldown": 6,
@@ -660,6 +669,7 @@
      "anim": "attack_spin"
     },
     "evasion": {
+     "sfx": "dodge",
      "name": "Evasion",
      "cost": 0,
      "cooldown": 45,
@@ -717,6 +727,7 @@
    "dual_wield": true
   },
   "cleric": {
+   "hit_sfx": "spell_hit",
    "name": "Cleric",
    "desc": "A healer of the Light who mends wounds, shields friends and smites foes.",
    "role": "healer",
