@@ -3,7 +3,9 @@
  "max_level": 50,
  "xp_to_level": {
   "base": 100,
-  "per_level": 95
+  "per_level": 95,
+  "early": [200, 320, 440, 560, 650, 720, 780, 830],
+  "_early_note": "Experience for levels 1 to 8 (one number each), steeper than base + per_level; level 9 on uses the formula (860, 955, ...)."
  },
  "release_point": [
   113.0,

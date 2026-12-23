@@ -47,15 +47,15 @@ func setup(hud_ref, items_ref) -> void:
 	row.add_child(money_label)
 	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
 	row.add_child(junk_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. At a merchant, click to sell.", 12, hud.DIM)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. At a merchant, click to sell (Buy back undoes it).", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(270, 0)
 	bag_box.add_child(hint)
 
 	chr_box = hud._panel("character", "Character (C)", 490, 470)
 	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -290, 510, 180)
 	hud.panels["character"].grow_horizontal = Control.GROW_DIRECTION_END
-	vend_box = hud._panel("vendor", "", 380, 470)
-	hud._place(hud.panels["vendor"], 0.5, 0.5, 0.5, 0.5, -420, -260, -40, 210)
+	vend_box = hud._panel("vendor", "", 470, 540)
+	hud._place(hud.panels["vendor"], 0.5, 0.5, 0.5, 0.5, -520, -290, -50, 250)
 	loot_box = hud._panel("loot", "Loot", 280, 200)
 	hud._place(hud.panels["loot"], 0.5, 0.5, 0.5, 0.5, -460, -80, -180, 120)
 
@@ -424,6 +424,8 @@ func show_vendor(npc) -> void:
 	hud.close_dialog()
 	hud.panels["vendor"].visible = true
 	hud.panels["bags"].visible = true
+	vend_page = "buy"
+	_vend_where = ""
 	_fill_vendor(npc)
 	refresh()
 
@@ -434,82 +436,286 @@ func close_vendor() -> void:
 	refresh()
 
 
-var vend_tab := "mainhand"
+var vend_tab := "mainhand"   # the buy page's goods group: mainhand, offhand, armour or supplies
+var vend_page := "buy"       # buy, sell or back (buy back)
+var vend_sort := "price"     # price, upgrade or rarity
+var vend_mine := true        # only gear for the player's class
+var _vend_sc: ScrollContainer = null
+var _vend_scroll := 0
+var _vend_where := ""        # page and tab the scroll belongs to
+
+const VEND_SORTS := [["price", "Cheapest first"], ["upgrade", "Upgrades first"], ["rarity", "Best first"]]
+const RARITY_ORDER := ["poor", "common", "uncommon", "rare", "epic", "relic"]
 
 
 ## The shop tab an item belongs under.
 func _vend_group(id: String) -> String:
 	var sl := str(it.item(id).get("slot", ""))
+	if sl == "":
+		return "supplies"
 	return sl if sl in ["mainhand", "offhand"] else "armour"
 
 
+## Whether a piece suits the player's class: it is for their class and carries their main stat, or
+## no main stat at all. Something they can't wear for another reason than their level is left out too.
+func _suits(id: String) -> bool:
+	var d: Dictionary = it.item(id)
+	if not d.has("slot"):
+		return true
+	if d.has("classes") and not str(it.main.p_class) in d["classes"]:
+		return false
+	var err: String = it.can_equip(id)
+	if err != "" and not err.begins_with("You must be level"):
+		return false
+	var ms := str(it.main.combat.cls.get("main_stat", ""))
+	var st: Dictionary = d.get("stats", {})
+	if float(st.get(ms, 0)) > 0:
+		return true
+	for k in ["str", "agi", "int"]:
+		if float(st.get(k, 0)) > 0:
+			return false
+	return true
+
+
+## How a piece compares with what is worn in its slot: [score, short text]. Weapons by damage per
+## second, armour by armor; the class's main stat and stamina count in both.
+func _gain(id: String) -> Array:
+	var slot: String = it.slot_for(id)
+	if slot == "":
+		return [0.0, ""]
+	var cur := str(it.equip.get(slot, ""))
+	var a := _tip_numbers(it.item(id))
+	if cur == "":
+		return [1000.0 + float(a.get("dps", a.get("armor", 0.0))), "empty slot"]
+	var b := _tip_numbers(it.item(cur))
+	var ms := str(it.main.combat.cls.get("main_stat", ""))
+	var parts: Array = []
+	var score := 0.0
+	if a.has("dps") or b.has("dps"):
+		var dv := float(a.get("dps", 0.0)) - float(b.get("dps", 0.0))
+		score += dv * 3.0
+		if absf(dv) >= 0.05:
+			parts.append("%+.1f dps" % dv)
+	else:
+		var av := float(a.get("armor", 0.0)) - float(b.get("armor", 0.0))
+		score += av * 0.5
+		if absi(roundi(av)) >= 1:
+			parts.append("%+d armor" % roundi(av))
+	var sv := float(a.get(ms, 0.0)) - float(b.get(ms, 0.0))
+	score += sv + (float(a.get("sta", 0.0)) - float(b.get("sta", 0.0))) * 0.5
+	if absi(roundi(sv)) >= 1:
+		parts.append("%+d %s" % [roundi(sv), str(TIP_NAMES.get(ms, ms))])
+	if parts.is_empty():
+		return [score, "same as yours" if absf(score) < 0.25 else ""]
+	return [score, ", ".join(parts)]
+
+
+func _vend_rows() -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(440, 320)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vend_box.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(list)
+	var where := vend_page + "/" + vend_tab
+	if where == _vend_where and _vend_scroll > 0:
+		# keep the place in a long list when the page redraws (after a buy or a sale)
+		var keep := _vend_scroll
+		sc.get_v_scroll_bar().changed.connect(func(): sc.scroll_vertical = keep, CONNECT_ONE_SHOT)
+	_vend_where = where
+	_vend_sc = sc
+	return list
+
+
+func _vend_row(list: VBoxContainer, id: String, n: int, cb: Callable, mode: String, sub: String, sub_col: Color,
+		button: String, can: bool, extra: String = "", extra_col: Color = Color.WHITE) -> void:
+	var row := HBoxContainer.new()
+	list.add_child(row)
+	row.add_child(_slot_button(id, cb, n, mode))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 0)
+	row.add_child(col)
+	var nm: Label = hud._label(str(it.item(id)["name"]) + (" x%d" % n if n > 1 else ""), 15, it.rarity_color(id))
+	nm.custom_minimum_size = Vector2(250, 0)
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	col.add_child(nm)
+	hook_tip(nm, id, mode)
+	col.add_child(hud._label(sub, 13, sub_col))
+	if extra != "":
+		col.add_child(hud._label(extra, 12, extra_col))
+	var b: Button = hud._button(button, cb)
+	b.disabled = not can
+	b.custom_minimum_size = Vector2(84, 0)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(b)
+
+
 func _fill_vendor(npc) -> void:
+	if is_instance_valid(_vend_sc):
+		_vend_scroll = _vend_sc.scroll_vertical
+	_vend_sc = null
 	hud._clear(vend_box)
 	hud.window_head(vend_box, npc.name, close_vendor)
 	var v: Dictionary = it.vendor()
 	var gl: Label = hud._wrap(str(v.get("greeting", "")), 14, hud.DIM)
-	gl.custom_minimum_size = Vector2(340, 0)
+	gl.custom_minimum_size = Vector2(420, 0)
 	vend_box.add_child(gl)
-	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
-	var goods: Array = it.for_class(it.vendor_goods(v))
-	var list: VBoxContainer = vend_box
-	if goods.is_empty() and v.has("sets"):
+	# Buy, Sell and Buy back pages.
+	var pages := HBoxContainer.new()
+	vend_box.add_child(pages)
+	for pg in [["buy", "Buy"], ["sell", "Sell"], ["back", "Buy back (%d)" % it.buyback.size()]]:
+		var b: Button = hud._button(pg[1], func(): vend_page = pg[0]; _fill_vendor(npc))
+		if vend_page == pg[0]:
+			hud.mark(b)
+			b.add_theme_color_override("font_color", hud.GOLD)
+		pages.add_child(b)
+	match vend_page:
+		"sell":
+			_vend_sell(npc)
+		"back":
+			_vend_back()
+		_:
+			_vend_buy(npc, v)
+
+
+func _vend_buy(npc, v: Dictionary) -> void:
+	var all: Array = it.for_class(it.vendor_goods(v))
+	var goods: Array = all.filter(func(id): return _suits(str(id))) if vend_mine else all
+	if all.is_empty() and v.has("sets"):
 		var none: Label = hud._wrap("You already own everything I'd sell you. Come back when you're stronger.", 14)
-		none.custom_minimum_size = Vector2(340, 0)
+		none.custom_minimum_size = Vector2(420, 0)
 		vend_box.add_child(none)
+		return
+	var tools := HBoxContainer.new()
+	vend_box.add_child(tools)
+	var mine: Button = hud._button("For my class" if vend_mine else "All gear", func(): vend_mine = not vend_mine; _fill_vendor(npc))
+	mine.tooltip_text = "Show only gear with your class's main stat, or everything the merchant has."
+	tools.add_child(mine)
+	var si := 0
+	for k in VEND_SORTS.size():
+		if VEND_SORTS[k][0] == vend_sort:
+			si = k
+	var sort: Button = hud._button("Sort: " + str(VEND_SORTS[si][1]), func():
+		vend_sort = VEND_SORTS[(si + 1) % VEND_SORTS.size()][0]
+		_fill_vendor(npc))
+	tools.add_child(sort)
+	# A big shop sorts its goods into tabs (weapons, off hand, armour), skipping empty ones.
 	if goods.size() > 10:
-		# only the tabs that have something, starting on one that does
 		var groups := {}
 		for gid in goods:
 			groups[_vend_group(str(gid))] = true
 		if not groups.has(vend_tab):
-			for g in ["mainhand", "offhand", "armour"]:
+			for g in ["mainhand", "offhand", "armour", "supplies"]:
 				if groups.has(g):
 					vend_tab = g
 					break
 		var tabs := HBoxContainer.new()
 		vend_box.add_child(tabs)
-		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"]]:
+		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"], ["supplies", "Supplies"]]:
 			if not groups.has(tb[0]):
 				continue
 			var b: Button = hud._button(tb[1], func(): vend_tab = tb[0]; _fill_vendor(npc))
 			if vend_tab == tb[0]:
 				b.add_theme_color_override("font_color", hud.GOLD)
 			tabs.add_child(b)
-		var sc := ScrollContainer.new()
-		sc.custom_minimum_size = Vector2(360, 330)
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		vend_box.add_child(sc)
-		list = VBoxContainer.new()
-		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sc.add_child(list)
-		var keep: Array = []
-		for gid in goods:
-			if _vend_group(str(gid)) == vend_tab:
-				keep.append(gid)
-		goods = keep
+		goods = goods.filter(func(id): return _vend_group(str(id)) == vend_tab)
+	var gains := {}
+	for gid in goods:
+		gains[str(gid)] = _gain(str(gid))
+	match vend_sort:
+		"upgrade":
+			goods.sort_custom(func(a, b): return float(gains[str(a)][0]) > float(gains[str(b)][0]))
+		"rarity":
+			goods.sort_custom(func(a, b):
+				var ra := RARITY_ORDER.find(str(it.item(str(a)).get("rarity", "common")))
+				var rb := RARITY_ORDER.find(str(it.item(str(b)).get("rarity", "common")))
+				return ra > rb if ra != rb else it.price(str(a)) > it.price(str(b)))
+		_:
+			goods.sort_custom(func(a, b):
+				var pa: int = it.price(str(a))
+				var pb: int = it.price(str(b))
+				return pa < pb if pa != pb else str(it.item(str(a))["name"]) < str(it.item(str(b))["name"]))
+	var list := _vend_rows()
+	if goods.is_empty():
+		list.add_child(hud._wrap("Nothing here for your class yet. Try All gear.", 14, hud.DIM))
 	for gid in goods:
 		var id := str(gid)
-		var row := HBoxContainer.new()
-		list.add_child(row)
-		row.add_child(_slot_button(id, it.buy.bind(id), 1, "buy"))
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(col)
-		var nm: Label = hud._label(str(it.item(id)["name"]), 15, it.rarity_color(id))
-		col.add_child(nm)
-		hook_tip(nm, id, "buy")
-		var lvl := int(it.item(id).get("level", 1))
 		var dd: Dictionary = it.item(id)
 		var what := ""
 		if dd.has("dmg"):
 			what = "   %d-%d dmg, %.1f dps" % [int(dd["dmg"][0]), int(dd["dmg"][1]), _tip_numbers(dd)["dps"]]
 		elif float(dd.get("armor", 0)) > 0:
 			what = "   %d armor" % int(dd["armor"])
+		var lvl := int(dd.get("level", 1))
 		var sub: String = it.money_text(it.price(id)) + what + ("   needs level %d" % lvl if lvl > 1 else "")
-		col.add_child(hud._label(sub, 13, Color("#ffd24a") if it.money >= it.price(id) else Color("#ff6a5a")))
-		row.add_child(hud._button("Buy", it.buy.bind(id)))
-	vend_box.add_child(hud._label("Click items in your bags to sell them.", 12, hud.DIM))
+		var g: Array = gains[id]
+		var gtxt := str(g[1])
+		var gcol := T_GREEN if float(g[0]) > 0.25 else (T_RED if float(g[0]) < -0.25 else T_DIM)
+		if gtxt != "" and gtxt != "empty slot" and gtxt != "same as yours":
+			gtxt = ("Upgrade: " if float(g[0]) > 0.25 else "Worse: " if float(g[0]) < -0.25 else "") + gtxt
+		elif gtxt == "empty slot":
+			gtxt = "Fills an empty slot"
+		var afford: bool = it.money >= it.price(id)
+		_vend_row(list, id, 1, it.buy.bind(id), "buy", sub, T_GOLD if afford else T_RED, "Buy", afford, gtxt, gcol)
+	# What a smith with tiers brings out next.
+	var nt: Array = it.next_tier(v)
+	if int(nt[0]) > 0:
+		var who := str(npc.name).split(" ")[0]
+		var rname := str(it.data["rarity"].get(str(nt[1]), {}).get("name", nt[1])).to_lower()
+		vend_box.add_child(hud._label("At level %d %s brings out %s gear." % [int(nt[0]), who, rname], 13, hud.DIM))
+	vend_box.add_child(hud._label("Hover to compare with what you wear. Click items in your bags to sell them.", 12, hud.DIM))
+
+
+func _vend_sell(npc) -> void:
+	var tools := HBoxContainer.new()
+	vend_box.add_child(tools)
+	var jv: int = it.junk_value()
+	var jb: Button = hud._button("Sell all junk (%s)" % it.money_text(jv) if jv > 0 else "No junk to sell", func(): it.sell_junk())
+	jb.disabled = jv <= 0
+	tools.add_child(jb)
+	var list := _vend_rows()
+	# junk first, then everything else in bag order
+	var order: Array = []
+	for pass_ in 2:
+		for i in it.bags.size():
+			var s = it.bags[i]
+			if s == null:
+				continue
+			var junk := str(it.item(str(s["id"])).get("rarity", "")) == "poor"
+			if junk == (pass_ == 0):
+				order.append(i)
+	if order.is_empty():
+		list.add_child(hud._wrap("Your bags are empty.", 14, hud.DIM))
+	for i in order:
+		var s = it.bags[i]
+		var id := str(s["id"])
+		var n := int(s["n"])
+		var worn := _worn_for(id)
+		var note := ""
+		if worn != "" and it.item(id).has("slot"):
+			var g := _gain(id)
+			if float(g[0]) > 0.25:
+				note = "Better than what you wear"
+		var price_txt: String = "Sells for " + it.money_text(it.sell_price(id) * n)
+		_vend_row(list, id, n, it.sell.bind(i), "", price_txt, T_GOLD, "Sell", true, note, T_GREEN)
+	vend_box.add_child(hud._label("Sold something by mistake? Buy it back on the Buy back page.", 12, hud.DIM))
+
+
+func _vend_back() -> void:
+	var list := _vend_rows()
+	if it.buyback.is_empty():
+		list.add_child(hud._wrap("Nothing sold yet. What you sell shows here, and you can buy it back for what you got.", 14, hud.DIM))
+	for k in it.buyback.size():
+		var b: Dictionary = it.buyback[k]
+		var id := str(b["id"])
+		if not it.known(id):
+			continue
+		var afford: bool = it.money >= int(b["paid"])
+		_vend_row(list, id, int(b["n"]), it.buy_back.bind(k), "", "Buy back for " + it.money_text(int(b["paid"])),
+				T_GOLD if afford else T_RED, "Buy back", afford)
+	vend_box.add_child(hud._label("The last %d things you sold. The list clears when you load a game." % it.BUYBACK_MAX, 12, hud.DIM))
 
 
 func show_loot(c) -> void:

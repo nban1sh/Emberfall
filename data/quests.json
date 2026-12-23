@@ -34,9 +34,9 @@
      "label": "Meet Tess at the stables"
     }
    ],
-   "xp": 120,
+   "xp": 60,
    "end": "Vane sent you round the walls, did she? Good. You'll know where everything is now. Here's a little coin to start you off.",
-   "money": 15,
+   "money": 10,
    "item": [
     "healing_draught",
     2
@@ -62,9 +62,9 @@
      "label": "Check on Guard Corin"
     }
    ],
-   "xp": 140,
+   "xp": 60,
    "end": "Short of whetstones again. Of course they are. Thanks. Take this for your trouble.",
-   "money": 15,
+   "money": 10,
    "item": [
     "healing_draught",
     1
@@ -86,9 +86,9 @@
      "label": "Bristleback Haunches"
     }
    ],
-   "xp": 220,
+   "xp": 100,
    "end": "Now that's a haunch! Sit down, sit down, the first bowl is yours.",
-   "money": 30,
+   "money": 18,
    "item": [
     "healing_draught",
     2
@@ -110,9 +110,9 @@
      "label": "Deliver the letter to Elder Harl"
     }
    ],
-   "xp": 180,
+   "xp": 70,
    "end": "Orrin and his letters. Tell him the grain will come when the rain stops. And thank you for the walk.",
-   "money": 20
+   "money": 12
   },
   {
    "id": "wolves",
@@ -128,9 +128,9 @@
      "label": "Grey Wolves slain"
     }
    ],
-   "xp": 220,
+   "xp": 100,
    "end": "Well fought. The road is safer for it.",
-   "money": 30,
+   "money": 18,
    "item": [
     "pathfinder_boots",
     1
@@ -150,9 +150,9 @@
      "label": "Mendroot gathered"
     }
    ],
-   "xp": 200,
+   "xp": 90,
    "end": "Fresh and fragrant. These will ease many wounds.",
-   "money": 30,
+   "money": 18,
    "item": [
     "healing_draught",
     3
@@ -174,9 +174,9 @@
      "label": "Bristleback Tusks"
     }
    ],
-   "xp": 260,
+   "xp": 110,
    "end": "Good, sound tusk. My chisels thank you.",
-   "money": 36,
+   "money": 22,
    "item": [
     "boarhide_gloves",
     1
@@ -197,9 +197,9 @@
      "label": "Speak with Old Garrick"
     }
    ],
-   "xp": 160,
+   "xp": 60,
    "end": "Flour, flour, flour. Pell never changes. Fine, fine.",
-   "money": 24
+   "money": 12
   },
   {
    "id": "sacks",
@@ -217,9 +217,9 @@
      "label": "Deliver the flour to Pell Ashby"
     }
    ],
-   "xp": 160,
+   "xp": 60,
    "end": "At last! The old goat came through. Thank you, friend.",
-   "money": 24,
+   "money": 12,
    "item": [
     "healing_draught",
     2
@@ -240,9 +240,9 @@
      "label": "Climb to the top of the Ranger's Watchtower"
     }
    ],
-   "xp": 200,
+   "xp": 90,
    "end": "Treetops all the way to the hills? I knew it. One day I'll ride there myself.",
-   "money": 42,
+   "money": 22,
    "item": [
     "thornwood_cap",
     1
@@ -264,9 +264,9 @@
      "label": "Find Ranger Maeve at the Hunter's Lodge"
     }
    ],
-   "xp": 180,
+   "xp": 70,
    "end": "Vane sent you? Good. I need a blade.",
-   "money": 36
+   "money": 18
   },
   {
    "id": "alpha",
@@ -283,9 +283,9 @@
      "label": "Thornwatch Alpha slain"
     }
    ],
-   "xp": 450,
+   "xp": 200,
    "end": "The alpha is dead? Then the woods will be quiet for a season. Vane will want to hear this.",
-   "money": 90,
+   "money": 50,
    "item": [
     "warden_blade",
     1

@@ -157,9 +157,17 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
-- Hilde the blacksmith sells weapons and armour; Pell the merchant sells draughts. While their window is open,
-  click items in your bags to sell them, or press **Sell junk** to sell every grey item.
-- Quests now also pay coin, and some give gear or draughts.
+- Hilde the blacksmith is the main gear vendor. She sells common gear from the start, then brings out uncommon
+  pieces at level 3, rare at 6 and epic at 10, marked up 1.5, 2 and 2.5 times (`items.json` vendors, `tiers`).
+  Marta the quartermaster keeps plain common gear and draughts; Pell the merchant sells draughts.
+- The shop window has three pages. **Buy** lists the goods in tabs, shows only gear for your class (press
+  **For my class** to see all of it), sorts cheapest first, upgrades first or best first, and says under each
+  piece how it compares with what you wear. **Sell** lists your bags, junk first, with **Sell all junk**.
+  **Buy back** holds the last 12 things you sold, for what you got. Clicking items in your bags still sells them.
+- Levelling: the woods' quests and kills take a new character to about level 5 before the crypt (its first floor is
+  levels 4 to 6). Levels 1 to 8 need more experience than the old curve (`classes.json` xp_to_level `early`), and
+  kills outside the crypt give 80% of the usual (`enemies.json` rules `world_xp_mult`).
+- Quests now also pay coin, and some give gear or draughts. The woods pay about 4 gold before the crypt.
 - The Thornwatch Alpha always drops a rare (blue) item.
 
 ## Graphics presets

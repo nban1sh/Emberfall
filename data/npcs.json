@@ -79,7 +79,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
+     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
     }
    ]
   },
@@ -120,7 +120,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
+     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
     }
    ]
   },
@@ -511,7 +511,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
+     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
     }
    ]
   },
@@ -555,7 +555,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Marta the quartermaster sells every blade and shield we have, by the stalls in the courtyard. Hilde at the smithy, just inside the gate, sells the good steel."
+     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
     }
    ]
   },
