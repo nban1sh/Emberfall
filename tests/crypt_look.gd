@@ -3,6 +3,7 @@ extends SceneTree
 ## Run it with a window:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_look.gd
 ## Options after "--": a preset (Low Medium High), "at=<waystone>" for one or more (barrow gaol deep vault).
+## Or "tile=48,48" for one or more tiles of the crypt instead (coffins and props are listed in data/barrow.json).
 ## Saves user://crypt_<waystone>_<preset>_<0 to 3>.png, one for each way of looking.
 
 const SPOTS := ["barrow", "gaol", "deep", "vault"]
@@ -27,11 +28,21 @@ func _run() -> void:
 		if args.has(p):
 			game.gfx.current = p
 	game.apply_gfx()
-	for s in SPOTS:
+	var tiles := args.filter(func(a): return a.begins_with("tile="))
+	for s in SPOTS if tiles.is_empty() else tiles:
 		if args.any(func(a): return a.begins_with("at=")) and not args.has("at=" + s):
 			continue
-		game.crypt.travel(s)
-		game.pitch = 0.2
+		if s.begins_with("tile="):
+			# stand a step south of it, close up
+			var p: Vector3 = game.wd.ct(float(s.get_slice("=", 1).get_slice(",", 0)), float(s.get_slice(",", 1)))
+			game.P.x = p.x
+			game.P.z = p.z + 2.6
+			game.dist = 5.0
+			game.pitch = 0.35
+			s = s.replace("=", "_").replace(",", "_")
+		else:
+			game.crypt.travel(s)
+			game.pitch = 0.2
 		await _frames(20)   # the floor is built and filled first
 		for k in 4:
 			game.yaw = k * PI * 0.5

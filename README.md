@@ -120,7 +120,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
-  section. Its models come from `art-src/crypt-decor/build_decor.py`. Each section's ground is set in `FLOORS` in
+  section. Its models come from `art-src/crypt-decor/build_decor.py`, their painted wood, iron and bone from
+  `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
 - The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
   Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, three people wait by the stair where

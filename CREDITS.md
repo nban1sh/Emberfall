@@ -27,7 +27,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Music by Tanner Helland (https://github.com/tannerhelland/free-music), CC BY 4.0.
 
 ## Made for Emberfall
-- Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py (with shapes.py and furnishings.py).
+- Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py (with shapes.py and furnishings.py); their painted surfaces by paint_decor.py.
 - Painted castle stone, cobbles, planks, shingles and plaster (assets/textures/keep_wall and painted), and the brushwork over the Medieval Village kit's textures: made by art-src/keep/paint_keep.py.
 - Painted stone, rock, earth and ash of the crypt (assets/textures/crypt_wall and crypt_floor, assets/crypt/textures): made by art-src/crypt-paint/paint_crypt.py.
 
