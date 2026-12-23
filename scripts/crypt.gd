@@ -25,22 +25,26 @@ var cfg := {}
 # Undead that wear the bone model, and how their eyes glow.
 const BONY := {"skeleton": Color(1.0, 0.5, 0.15), "warden": Color(1.0, 0.35, 0.1), "bonecaller": Color(0.45, 0.85, 1.0),
 	"gaol_skeleton": Color(0.55, 1.0, 0.75), "gaol_warden": Color(0.45, 0.95, 0.65), "keeper_hollis": Color(0.7, 1.0, 0.8),
-	"ember_dead": Color(1.0, 0.45, 0.05), "ember_brute": Color(1.0, 0.3, 0.0)}
+	"ember_dead": Color(1.0, 0.45, 0.05), "ember_brute": Color(1.0, 0.3, 0.0),
+	"palace_guard": Color(1.0, 0.72, 0.3), "marble_guard": Color(1.0, 0.6, 0.2)}
 # Deep creatures that get a look of their own: dark chitin for the spiders, the dragon's size.
-const DEEP_LOOK := {"cave_lurker": "chitin", "brood_queen": "chitin", "vhalgrath": "dragon"}
+const DEEP_LOOK := {"cave_lurker": "chitin", "bone_weaver": "bone", "brood_queen": "chitin", "vhalgrath": "dragon"}
 var _chitin: StandardMaterial3D
+var _pale: ShaderMaterial
 
 # Bone tint for the deep undead: green-grey gaol bones, scorched vault bones.
 const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.72, 0.76, 0.66), "gaol_warden": Color(0.68, 0.72, 0.62),
-	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.42, 0.33, 0.28), "ember_brute": Color(0.36, 0.28, 0.24)}
+	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.42, 0.33, 0.28), "ember_brute": Color(0.36, 0.28, 0.24),
+	"palace_guard": Color(0.84, 0.76, 0.64), "marble_guard": Color(0.5, 0.46, 0.47)}
 
-# Deep-crypt thread, Dec 19: twelve levels. What the player has opened, found and read down there is
+# Deep-crypt thread, Dec 19: twelve levels (fifteen since the Buried Court). What the player has opened, found and read down there is
 # kept in its own small save file, so main.gd's save stays as it is.
 var DEEP_SAVE := "user://emberfall_deep_1.json"   # the character slot's own crypt save, set by main.use_slot
 const PART_TEXT := {
 	"gaol": "Older stone. Iron. The smell of the damp and the long dead. This was a prison before it was a tomb.",
 	"deep": "The masonry ends in broken rock. These caves were never dug by men, and something has been digging in them since.",
-	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here."}
+	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here.",
+	"court": "Black marble and candlelight. Somebody has swept the stairs. Far off there is a sound like a great many people sitting very still."}
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
 	"found": [], "uncursed": [], "looted": []}     # hidden rooms opened, their curses broken, their chests emptied
 var deep_loaded := false
@@ -160,6 +164,7 @@ func _dark(inside: bool) -> void:
 	if u <= 0.0:
 		base_fog = env.fog_density
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+		env.background_mode = Environment.BG_SKY
 		return
 	if base_fog < 0.0:
 		base_fog = env.fog_density
@@ -176,6 +181,9 @@ func _dark(inside: bool) -> void:
 	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
 	# No sky down here for wet stone and iron to mirror.
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if u > 0.5 else Environment.REFLECTION_SOURCE_BG
+	# And where a floor's far walls are left out (crypt_builder.gd), the dark shows, not the sky.
+	env.background_mode = Environment.BG_COLOR if u > 0.5 else Environment.BG_SKY
+	env.background_color = Color(str(cfg.get("fog_color", "#000000")))
 	env.fog_light_color = env.fog_light_color.lerp(Color(str(cfg.get("fog_color", "#000000"))), u)
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
@@ -501,6 +509,8 @@ func _dress_undead() -> void:
 			root.set_meta("bones_failed", true)
 
 
+const SEE_MOBS := 80.0   # metres; the crypt's dark has swallowed a creature well before that
+
 ## Mobs on other crypt levels, or in the crypt while the player is outside, are hidden so the
 ## renderer skips them. Their AI still runs; nothing out there can reach the player anyway.
 func _cull() -> void:
@@ -517,7 +527,7 @@ func _cull() -> void:
 			continue
 		var ml: int = wd.crypt_level((m.x / wd.C) - wd.CT0)
 		var on := my > 0 and ml == my
-		root.visible = on
+		root.visible = on and Vector2(m.x - P.x, m.z - P.z).length() < SEE_MOBS
 		# off-level monsters stop animating too (their AI still runs, nothing can reach them)
 		root.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
@@ -547,7 +557,8 @@ func _load_deep() -> void:
 					# The floors were enlarged and their braziers moved: a floor lit all through stays
 					# lit (see _beacons), the rest start cold again.
 					deep["lit"] = []
-				if int(d.get("map", 1)) < 4:
+				if int(d.get("map", 1)) < 5:
+					_vault_moved()
 					_open_passed(_deepest_known())
 	# whoever wakes on a floor has been let down to it
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
@@ -556,6 +567,22 @@ func _load_deep() -> void:
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
 	secrets.restore()
+
+
+## Since map 5 the Buried Court lies on floors 10 to 12 and the Ember Vault, which used to, on 13 to 15.
+static func floor_since_5(n: int) -> int:
+	return n + 3 if n >= 10 else n
+
+
+## A deep save from before map 5: what it says of floors 10 to 12 is about the vault's floors. Seals,
+## stones, tablets and braziers go by names and places that have not changed.
+func _vault_moved() -> void:
+	deep["lifted"] = deep["lifted"].map(func(n): return floor_since_5(n))
+	for k in ["found", "uncursed", "looted"]:
+		deep[k] = deep[k].map(func(id):
+			var kind := str(id).get_slice("_", 0)
+			var n := str(id).get_slice("_", 1)
+			return "%s_%d" % [kind, floor_since_5(int(n))] if n.is_valid_int() else str(id))
 
 
 ## Since map 4 every floor's boss holds the stair down. A character from before that keeps the way
@@ -816,6 +843,13 @@ func _dress_deep(m) -> void:
 				_chitin.rim_tint = 0.6
 			for mi in root.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_override = _chitin
+		"bone":
+			# the usual painted hide, whitened by a coat of old wax and bone dust: thick on its back, thin below
+			if _pale == null:
+				_pale = ShaderMaterial.new()
+				_pale.shader = load("res://assets/shaders/pale_coat.gdshader")
+			for mi in root.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).material_overlay = _pale
 		"dragon":
 			# a big body: melee reaches it from further out, and nothing walks inside it
 			m.r = 2.2

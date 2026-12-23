@@ -4,7 +4,7 @@ extends RefCounted
 ## flaw. All content is in data/tempering.json; temper_ui.gd draws the window, ember_forge.gd the forge.
 ##
 ## The changes belong to that one item and stay on it. They are kept in the item's own record (finds.gd):
-## temper is a list of {"ember": 1 to 4 (0 for the risky heat), "pick": change id}, and temper_offer
+## temper is a list of {"ember": 1 to 5 (0 for the risky heat), "pick": change id}, and temper_offer
 ## {"ember", "of": [change ids]} is a heat that is paid for but not picked yet, so that closing the
 ## window or the game can't roll it again.
 
@@ -47,13 +47,16 @@ func risky_known() -> bool:
 	return _done(str(data["risky"]["quest"]))
 
 
-## How far the forge has come: 0 cold, then one more for each ember it has been fed, 5 with the fourth heat.
+## The embers the forge has been fed, in the order the crypt gives them (the Pale Ember comes before the Vault's).
+func fed() -> Array:
+	var out: Array = data["embers"].filter(func(e): return ember_known(int(e["n"])))
+	out.sort_custom(func(a, b): return int(a.get("section", a["n"])) < int(b.get("section", b["n"])))
+	return out.map(func(e): return int(e["n"]))
+
+
+## How far the forge has come: 0 cold, one more for each of the five embers it has been fed, and one for the fourth heat.
 func stage() -> int:
-	var n := 0
-	for e in data["embers"]:
-		if ember_known(int(e["n"])):
-			n = int(e["n"])
-	return 5 if n == 4 and risky_known() else n
+	return fed().size() + (1 if risky_known() else 0)
 
 
 ## What finishing a quest opens at the forge, in words, or "".
@@ -69,7 +72,7 @@ func quest_done(quest: String) -> void:
 	var opens := opened_by(quest)
 	if opens == "":
 		return
-	main.hud.banner("The Ember Forge", "It now burns " + opens.trim_suffix(" at the Ember Forge") if stage() < 5 else "It will bear a fourth heat")
+	main.hud.banner("The Ember Forge", "It now burns " + opens.trim_suffix(" at the Ember Forge") if quest != str(data["risky"]["quest"]) else "It will bear a fourth heat")
 	main.hud.chat("sys", "Ansgar can now temper your gear with %s." % opens)
 	main.forge.flare()
 
@@ -105,12 +108,12 @@ func cost(id: String) -> int:
 
 
 ## The embers the next heat takes: [[item id, how many], ...]. n is the ember chosen; the risky heat
-## takes every kind.
+## takes one of every kind the forge can burn.
 func embers_needed(id: String, n: int) -> Array:
 	var each: Array = data["cost"]["embers"]
 	var k := int(each[mini(list_of(id).size(), each.size() - 1)])
 	if risky_next(id):
-		return data["embers"].map(func(e): return [str(e["item"]), k])
+		return data["embers"].filter(func(e): return ember_known(int(e["n"]))).map(func(e): return [str(e["item"]), k])
 	return [[str(ember(n)["item"]), k]]
 
 
@@ -271,13 +274,14 @@ func dropped_by(t, table: Dictionary) -> Array:
 	if str(t.kind) != "mob":
 		return []
 	var sec := int(main.items.finds.place_of(t)[0])
-	if sec < 1 or not ember_known(sec):
+	var kinds: Array = data["embers"].filter(func(e): return int(e.get("section", e["n"])) == sec)
+	if kinds.is_empty() or not ember_known(int(kinds[0]["n"])):
 		return []
 	var dr: Dictionary = data["drops"]
 	var big: bool = table.has("set_drop")
 	if main.items.rng.randf() >= float(dr["big" if big else ("plain" if t.elite.is_empty() else "elite")]):
 		return []
-	return [[str(ember(sec)["item"]), int(dr["big_count"]) if big else 1]]
+	return [[str(kinds[0]["item"]), int(dr["big_count"]) if big else 1]]
 
 
 # ---------------- the glow ----------------

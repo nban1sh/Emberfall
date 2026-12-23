@@ -2,6 +2,7 @@ extends SceneTree
 ## Pictures of the crypt's sections as a player sees them, without the interface.
 ## Run it with a window:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_look.gd
+## tests/crypt_views.gd takes one picture from any tile, facing any way, and counts what it costs to draw.
 ## Options after "--": a preset (Low Medium High), "at=<waystone>" for one or more (barrow gaol deep vault).
 ## Or "tile=48,48" for one or more tiles of the crypt instead (coffins and props are listed in data/barrow.json).
 ## Saves user://crypt_<waystone>_<preset>_<0 to 3>.png, one for each way of looking.

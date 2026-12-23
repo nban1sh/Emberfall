@@ -33,9 +33,12 @@ FLOORS = {
     7: ("The Lost Miner's Stake", "The Butcher's Larder", [["deep_goblin", "goblin_cutthroat"], ["goblin_brute"]]),
     8: ("Magpie Hollow", "The Silk Pocket", [["cave_lurker", "cave_lurker"], ["goblin_brute"]]),
     9: ("Skrag's Private Stash", "The Idol's Mouth", [["deep_goblin", "goblin_cutthroat"], ["goblin_brute"]]),
-    10: ("The Tithe Vault", "The Cinder Cell", [["cinder_ghoul", "ember_dead"], ["ember_brute"]]),
-    11: ("The Founders' Reserve", "The Scorched Reliquary", [["ember_dead", "cinder_ghoul"], ["ember_brute"]]),
-    12: ("Aldmere's Last Coffer", "The Dragon's Leavings", [["cinder_ghoul", "ember_dead"], ["ember_brute"]]),
+    10: ("The Queen's Larder", "The Walled-up Watch", [["waxen_ghoul", "palace_guard"], ["marble_guard"]]),
+    11: ("The Queen's Wardrobe", "The Silent Supper", [["pale_courtier", "court_hound"], ["marble_guard"]]),
+    12: ("The Crown Tithe", "The Unlit Hearth", [["palace_guard", "pale_courtier"], ["marble_guard"]]),
+    13: ("The Tithe Vault", "The Cinder Cell", [["cinder_ghoul", "ember_dead"], ["ember_brute"]]),
+    14: ("The Founders' Reserve", "The Scorched Reliquary", [["ember_dead", "cinder_ghoul"], ["ember_brute"]]),
+    15: ("Aldmere's Last Coffer", "The Dragon's Leavings", [["cinder_ghoul", "ember_dead"], ["ember_brute"]]),
 }
 
 

@@ -1082,7 +1082,7 @@
    "id": "wenna",
    "name": "Wenna",
    "title": "The Last Offering",
-   "floor": 10,
+   "floor": 13,
    "x": 935.6,
    "y": 83.2,
    "face": 90,
@@ -1106,6 +1106,36 @@
      "kind": "ask",
      "label": "What is it like, down there?",
      "reply": "Like standing too near an oven while somebody tells you how good you've been."
+    }
+   ]
+  },
+  {
+   "id": "sigga",
+   "name": "Sigga",
+   "title": "The Candle Girl",
+   "floor": 10,
+   "x": 1243.4,
+   "y": 83.2,
+   "face": 270,
+   "ghost": "#ffe2a8",
+   "look": {
+    "skin": "#f0e4d0",
+    "hair": "#b8a890",
+    "long": true,
+    "female": true,
+    "cloth": "#6a4048",
+    "role": "villager",
+    "_set": "talk"
+   },
+   "lines": [
+    "Mind your sleeve. You'd be surprised how many people don't.",
+    "Two hundred candles. I can do them all before the soup goes cold."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Is there a way out below?",
+     "reply": "There's a stair behind the throne. The Queen sits in front of it so that nobody has to look at it. I held the candle there sometimes. It's warm, and it isn't a nice warm."
     }
    ]
   },

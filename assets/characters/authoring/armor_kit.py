@@ -259,3 +259,32 @@ def ribbon(sh,P,ref,w,t,col,wt,closed=False):
     P=np.asarray(P); T=np.gradient(P,axis=0) if not closed else np.roll(P,-1,0)-np.roll(P,1,0); U=[];Sd=[]
     for p,q in zip(P,T): q=unit(q); u=unit(p-ref(p)); u=unit(u-q*(u@q)); U.append(u); Sd.append(np.cross(u,q))
     sh.sweep(P,Sd,U,strap(w,t),col,wt,closed)
+# ---- ornaments, stones and fur
+def crystal(sh,p,d,r,L,wt,col='metal1',n=6):
+    """a six-sided point"""
+    d=unit(d); a=unit(np.cross(d,[.31,.52,.79])); b=np.cross(d,a); G=[[p+d*L*k+(a*math.cos(t)+b*math.sin(t))*r*q for t in np.linspace(0,2*np.pi,n,endpoint=False)] for k,q in((-.10,.8),(.0,.85),(.62,1.),(1.,.04))]; sh.grid(G,col,wt,True); sh.cap(G[-1],col,wt)
+def slab(sh,c,n,up,w,h,d,col,wt,p=2.6,seg=18):
+    """a flat rounded stone or plate"""
+    n=unit(n); a=unit(np.cross(up,n)); b=np.cross(n,a); sg=lambda x:math.copysign(abs(x)**(2/p),x); G=[[c+a*sg(math.cos(t))*w*k+b*sg(math.sin(t))*h*k+n*o for t in np.linspace(0,2*np.pi,seg,endpoint=False)] for k,o in((1.,-.004),(1.,d*.6),(.88,d),(.02,d))]; sh.grid(G,col,wt,True)
+def disc(sh,c,n,rings,wt,seg=22,shape=lambda t:1.):
+    """a round ornament: rings of (radius, height, colour) from the edge inwards; shape(angle) bends the outline"""
+    n=unit(n); a=unit(np.cross(Z,n)); b=np.cross(n,a); G=[[c+(a*math.sin(t)+b*math.cos(t))*r*shape(t)+n*h for t in np.linspace(0,2*np.pi,seg,endpoint=False)] for r,h,_ in rings]
+    sh.grid(G,lambda i,j:rings[i+1][2],wt,True); sh.cap(G[-1],rings[-1][2],wt)
+def lock(sh,p,d,L,r,col,wt):
+    """a flat lock of fur that falls away along d"""
+    d=unit(d); horn(sh,[p+d*L*t-Z*L*.45*t*t for t in(0,.35,.7,1.)],[r,r*.95,r*.6,.0008],col,wt,5,.45)
+def crown(sh,c,n,up,R,r,col,wt):
+    """the kings' mark in round wire: a band, and five points that each carry a bead"""
+    n=unit(n); a=unit(np.cross(up,n)); b=np.cross(n,a); at=lambda x,y:c+a*x*R+b*y*R
+    for y in(-.62,-.40): sh.tube([at(x,y-.10*(1-x*x)) for x in(-.74,-.40,0,.40,.74)],r,col,wt,5,False)
+    T=((-.95,.38),(-.36,-.02),(-.52,.66),(-.17,.02),(0,.95),(.17,.02),(.52,.66),(.36,-.02),(.95,.38)); sh.tube([at(-.74,-.40),*[at(x,y) for x,y in T],at(.74,-.40)],r*.9,col,wt,5,False)
+    for x,y in T[::2]: sh.stud(at(x,y),n,r*1.7,col,wt,.8,7)
+def pelt(sh,fn,nu,nv,L,r,cols,wt,ref,rs,lift=.30,closed=False,back=None):
+    """a thick fur: rows of locks over fn(u,v), combed along v and standing off from ref(p); a plain skin of cols[0] lies beneath.
+    back(u): how flat the fur lies there, 0..1, for the places a cloak covers"""
+    P=lambda u,v:np.asarray(fn(u,v),float); U=np.linspace(0,1,nu,endpoint=False) if closed else np.linspace(0,1,nu+1)
+    sh.grid([[P(u,v) for u in U] for v in np.linspace(0,1,nv+2)],cols[0],wt,closed)
+    for k in range(nv+1):
+        for i in range(nu):
+            u=(i+.5*(k%2)+rs.uniform(-.2,.2))/nu; u=u%1 if closed else min(max(u,0),1); v=min(k/nv,.97); f=back(u) if back else 0
+            p=P(u,v); d=unit(P(u,v)-P(u,v-.04)); n=unit(p-ref(p)); s=unit(np.cross(d,n)); lock(sh,p-n*.003,d+n*lift*(1-.8*f)+s*rs.uniform(-.25,.25),L*rs.uniform(.8,1.2)*(1-.3*f),r,cols[rs.randint(len(cols))],wt)

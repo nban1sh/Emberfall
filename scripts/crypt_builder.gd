@@ -22,7 +22,7 @@ var stairs: Array = []      # {"id", "dir", "pos" (trigger point), "to", "face",
 var corpses: Array = []     # {"node", "pose"}
 var void_mat: StandardMaterial3D
 
-# Deep-crypt thread, Dec 19: the crypt is twelve levels now. Each level is built into its own node
+# Deep-crypt thread, Dec 19: the crypt is twelve levels now (fifteen since the Buried Court). Each level is built into its own node
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
 const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
@@ -35,7 +35,7 @@ var levels := {}           # n -> Node3D, the levels built so far
 var lv := 0                # level being built
 var lx0 := 0               # its first and last+1 crypt-grid column
 var lx1 := 0
-var theme := "barrow"      # barrow, gaol, deep or vault (barrow.json level_info "theme")
+var theme := "barrow"      # barrow, gaol, deep, vault or court (barrow.json level_info "theme")
 var props                  # crypt_props.gd helper
 var decor                  # crypt_decor.gd: the models lying about
 var cave                   # crypt_cave.gd as worked out for the level being built
@@ -220,6 +220,12 @@ func _shell() -> void:
 			wall_m = theme_mat("stone4", Color(0.15, 0.13, 0.13), 3.0)
 			rough_m = theme_mat("stone4", Color(0.42, 0.36, 0.33), 3.0, true)
 			ceil_m = theme_mat("stone4", Color(0.07, 0.06, 0.06), 3.0)
+		"court":
+			# A buried palace: black marble under candle soot.
+			floor_m = theme_mat("courtmarble", Color(0.4, 0.38, 0.4), 5.0)
+			wall_m = theme_mat("courtwall", Color(0.4, 0.37, 0.39), 4.6)
+			rough_m = theme_mat("courtwall", Color(0.55, 0.5, 0.52), 4.6, true)
+			ceil_m = theme_mat("stone4", Color(0.13, 0.115, 0.12), 4.0)
 	# Deep-crypt thread, Dec 20: one organic cavern per level (crypt_cave.gd) in place of tile boxes,
 	# so no wall runs straight along the 2 m grid. barrow.json "caverns": false brings the boxes back.
 	if bool(wd.cr.get("caverns", true)):
@@ -274,6 +280,8 @@ const FLOORS := {
 		"drift": "dirt1", "drift_tint": Color(0.68, 0.6, 0.5), "drift_size": 3.6, "dirt": 0.62, "wet": 0.35},
 	"vault": {"pave": "bricks4", "pave_tint": Color(0.42, 0.37, 0.35), "pave_size": 5.0, "light_joints": true,
 		"drift": "ash", "drift_tint": Color(0.72, 0.65, 0.62), "drift_size": 2.6, "dirt": 0.12, "ember": 1.2},
+	"court": {"pave": "courtmarble", "pave_tint": Color(0.62, 0.63, 0.7), "pave_size": 6.0,
+		"drift": "courtwax", "drift_tint": Color(0.74, 0.68, 0.58), "drift_size": 3.4, "dirt": 0.06, "wet": 0.35},
 }
 var _floor_noise: NoiseTexture2D
 # And what it is walled with: the masonry, how much has fallen to show the rock, damp and moss.
@@ -288,6 +296,8 @@ const WALLS := {
 		"ceil": Color(0.2, 0.19, 0.18)},
 	"vault": {"face": "bricks4", "tint": Color(0.72, 0.64, 0.6), "size": 5.0, "light_joints": true, "broken": 0.3,
 		"rock": Color(0.62, 0.54, 0.5), "stain": Color(0.3, 0.26, 0.25), "bank": 0.35, "ceil": Color(0.1, 0.085, 0.08)},
+	"court": {"face": "courtwall", "tint": Color(0.7, 0.68, 0.74), "size": 4.6, "broken": 0.16,
+		"rock": Color(0.52, 0.5, 0.54), "stain": Color(0.3, 0.29, 0.31), "bank": 0.45, "ceil": Color(0.13, 0.115, 0.12)},
 }
 
 
@@ -465,6 +475,8 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 		var mi := MeshInstance3D.new()
 		mi.set_meta("shell", true)
 		mi.mesh = pc["mesh"]
+		if theme == "court":   # its halls stand in one line, so without this the first view would draw the whole floor
+			mi.visibility_range_end = 84.0
 		if pc.has("id"):
 			if not hidden.has(pc["id"]):
 				hidden[pc["id"]] = {}
@@ -1196,6 +1208,8 @@ func _stairs() -> void:
 		st_m = theme_mat("stone2", Color(0.5, 0.47, 0.44), 3.0)
 	elif theme == "vault":
 		st_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0)
+	elif theme == "court":
+		st_m = theme_mat("courtwall", Color(0.45, 0.41, 0.43), 4.0)
 	for ss in wd.cr.get("stairs", []):
 		var s: Dictionary = ss
 		var at: Array = s["at"]
@@ -1412,7 +1426,7 @@ func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
 # ---------------- wall chains, urns and wall lights ----------------
 ## Chains on some of the barrow's and the gaol's walls, by a fixed seed so they stay put.
 func _wall_chains() -> void:
-	if theme == "deep" or theme == "vault":
+	if theme in ["deep", "vault", "court"]:
 		return
 	var wcc: Dictionary = wb.assets.cfg.get("dungeon", {}).get("wall_chains", {})
 	var rng := RandomNumberGenerator.new()

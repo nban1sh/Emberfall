@@ -880,7 +880,7 @@ func section_xp(x: float, z: float) -> float:
 	return section_share(int(wd.cr["level_info"][floor_n - 1].get("section", 1))) if floor_n > 0 else 1.0
 
 
-## The same share for a section by its number (1 to 4); a crypt quest's experience falls off with it too.
+## The same share for a section by its number (1 to 5); a crypt quest's experience falls off with it too.
 func section_share(sec: int) -> float:
 	var xs: Dictionary = wd.cr.get("xp_sections", {})
 	if sec < 1 or xs.is_empty():

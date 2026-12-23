@@ -164,9 +164,34 @@
      ]
     },
     {
+     "boss": "queen_ysmere",
+     "name": "Ysmere, the Last Queen",
+     "where": "The Buried Court, floor 12",
+     "options": [
+      {
+       "id": "mourners_touch",
+       "name": "Mourner's Touch",
+       "icon": ["drops", 200, "grim"],
+       "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
+       "mods": {
+        "mourners_touch": 0.06
+       }
+      },
+      {
+       "id": "queens_command",
+       "name": "The Queen's Command",
+       "icon": ["crown", 200, "crown"],
+       "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
+       "mods": {
+        "queens_command": 4.0
+       }
+      }
+     ]
+    },
+    {
      "boss": "vhalgrath",
      "name": "Vhalgrath the Emberfall",
-     "where": "The Ember Vault, floor 12",
+     "where": "The Ember Vault, floor 15",
      "options": [
       {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Flamestrike (Hailstorm for a Rime) carries dragonfire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"flamestrike": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}, "hailstorm": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
@@ -334,9 +359,34 @@
      ]
     },
     {
+     "boss": "queen_ysmere",
+     "name": "Ysmere, the Last Queen",
+     "where": "The Buried Court, floor 12",
+     "options": [
+      {
+       "id": "mourners_touch",
+       "name": "Mourner's Touch",
+       "icon": ["drops", 200, "grim"],
+       "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
+       "mods": {
+        "mourners_touch": 0.06
+       }
+      },
+      {
+       "id": "queens_command",
+       "name": "The Queen's Command",
+       "icon": ["crown", 200, "crown"],
+       "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
+       "mods": {
+        "queens_command": 4.0
+       }
+      }
+     ]
+    },
+    {
      "boss": "vhalgrath",
      "name": "Vhalgrath the Emberfall",
-     "where": "The Ember Vault, floor 12",
+     "where": "The Ember Vault, floor 15",
      "options": [
       {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Holy Nova breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"holynova": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
@@ -505,9 +555,34 @@
      ]
     },
     {
+     "boss": "queen_ysmere",
+     "name": "Ysmere, the Last Queen",
+     "where": "The Buried Court, floor 12",
+     "options": [
+      {
+       "id": "mourners_touch",
+       "name": "Mourner's Touch",
+       "icon": ["drops", 200, "grim"],
+       "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
+       "mods": {
+        "mourners_touch": 0.06
+       }
+      },
+      {
+       "id": "queens_command",
+       "name": "The Queen's Command",
+       "icon": ["crown", 200, "crown"],
+       "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
+       "mods": {
+        "queens_command": 4.0
+       }
+      }
+     ]
+    },
+    {
      "boss": "vhalgrath",
      "name": "Vhalgrath the Emberfall",
-     "where": "The Ember Vault, floor 12",
+     "where": "The Ember Vault, floor 15",
      "options": [
       {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
@@ -680,9 +755,34 @@
      ]
     },
     {
+     "boss": "queen_ysmere",
+     "name": "Ysmere, the Last Queen",
+     "where": "The Buried Court, floor 12",
+     "options": [
+      {
+       "id": "mourners_touch",
+       "name": "Mourner's Touch",
+       "icon": ["drops", 200, "grim"],
+       "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
+       "mods": {
+        "mourners_touch": 0.06
+       }
+      },
+      {
+       "id": "queens_command",
+       "name": "The Queen's Command",
+       "icon": ["crown", 200, "crown"],
+       "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
+       "mods": {
+        "queens_command": 4.0
+       }
+      }
+     ]
+    },
+    {
      "boss": "vhalgrath",
      "name": "Vhalgrath the Emberfall",
-     "where": "The Ember Vault, floor 12",
+     "where": "The Ember Vault, floor 15",
      "options": [
       {"id": "dragon_knives", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Fan of Knives breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"fan": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}

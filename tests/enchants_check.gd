@@ -38,7 +38,7 @@ func _process(_d: float) -> bool:
 		en = main.enchants
 		cb = main.combat
 		if only in ["", "rules"]:
-			for n in [1, 4, 5, 6, 8, 10, 11]:   # a floor's braziers come with the floor
+			for n in [1, 4, 5, 6, 8, 10, 11, 13, 14]:   # a floor's braziers come with the floor
 				main.crypt.cb.build_level(n)
 			_data()
 			_people()
@@ -120,9 +120,9 @@ func _data() -> void:
 
 
 func _people() -> void:
-	for fl in {"edda": 4, "tobin": 7, "wenna": 10}:
+	for fl in {"edda": 4, "tobin": 7, "sigga": 10, "wenna": 13}:
 		var e = main.qs._npc_ent(fl)
-		var want: int = {"edda": 4, "tobin": 7, "wenna": 10}[fl]
+		var want: int = {"edda": 4, "tobin": 7, "sigga": 10, "wenna": 13}[fl]
 		_ok(main.wd.crypt_level(e.x / main.wd.C - main.wd.CT0) == want, "%s is on floor %d" % [fl, want])
 		_ok(main.wd.walkable(e.x, e.z, 0.3), fl + " stands on open floor")
 		var near := INF
@@ -138,7 +138,7 @@ func _people() -> void:
 func _chains() -> void:
 	var qs = main.qs
 	for cls in CLASSES:
-		_be(cls, 34)
+		_be(cls, 40)
 		main.quests = {}
 		main.items._empty_bags()
 		main.items.equip = {}
@@ -166,11 +166,11 @@ func _chains() -> void:
 			if s != null and int(main.items.item(s["id"]).get("section", 0)) > 0:
 				got += 1
 				_ok(cls in main.items.item(s["id"])["classes"], "a set piece is for the player's class")
-		_ok(got == 4, "%s gets four set pieces, got %d" % [cls, got])
+		_ok(got == 5, "%s gets five set pieces, got %d" % [cls, got])
 		if cls == "warrior":
 			print("[ench] the chains pay %d silver" % (main.items.money - money))
 	# experience: each section's quests, as levels of someone at its middle
-	for sec in [1, 2, 3, 4]:
+	for sec in [1, 2, 3, 4, 5]:
 		var cap := int(main.wd.cr["xp_sections"]["soft_cap"][sec - 1])
 		main.P.lv = cap - 5
 		var xp := 0
@@ -214,9 +214,9 @@ func _play(q: Dictionary) -> void:
 
 func _placing() -> void:
 	var it = main.items
-	_be("warrior", 34)
+	_be("warrior", 39)
 	main.quests = {}
-	_wear(4)
+	_wear(5)   # a set whose bonuses leave armor alone
 	cb.now += 100.0
 	en.place("thanes_edge")
 	_ok(en.placed.is_empty(), "an unlearned enchantment can't be placed")
@@ -402,7 +402,7 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 ## happens near death (Penitent's Veil, Slipchain) is not in these numbers. Runs differ by a few percent.
 func _power() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"], "cleric": ["smite"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard"}
 	var levels := {4: 12, 7: 20, 10: 28}
 	for cls in kits:
 		if only != "" and only != cls:

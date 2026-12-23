@@ -4,7 +4,7 @@
  "min_level": 2,
  "apart": 18,
  "clear": 14,
- "powers_by_section": [[1, 1], [1, 1], [1, 2], [1, 2], [2, 2]],
+ "powers_by_section": [[1, 1], [1, 1], [1, 2], [1, 2], [2, 2], [2, 3]],
  "hp_mult": 2.2,
  "dmg_mult": 1.15,
  "xp_mult": 3,

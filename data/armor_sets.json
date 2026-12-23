@@ -25,6 +25,46 @@
     {"at": 5, "id": "weight_of_the_deep", "name": "Weight of the Deep", "desc": "Your critical hits crack the ground and strike every enemy within 5 yards of the target. Once every 6 seconds.", "icon": ["nova", 20, "thunder"], "color": "#d9c49a", "proc": {"on": "crit", "cd": 6, "damage": [9, 0.7], "radius": 5, "at": "target"}}
    ]
   },
+  "Throneguard": {
+   "lore": "They were told to stand. Nobody ever told them to stop.",
+   "bonuses": [
+    {"at": 3, "name": "Dress the Line", "desc": "8% more armor.", "mods": {"armor": 0.08}},
+    {"at": 5, "name": "None Shall Pass", "desc": "Sweeping Blow does 20% more damage and slows what it hits by 40% for 4 seconds.", "abil": {"sweep": {"mul": {"damage": 0.2}, "set": {"slow": 0.4, "dur": 4}, "note": "Slows by 40% for 4 seconds."}}},
+    {"at": 7, "id": "last_watch", "name": "The Last Watch", "desc": "When you are hit, the guard answers as one: every enemy within 5 yards is struck, and you heal for 4% of your health. Once every 12 seconds.", "icon": ["nova", 20, "last_stand"], "color": "#ffcf86", "proc": {"on": "hurt", "cd": 12, "damage": [10, 0.7], "radius": 5, "heal_pct": 0.04}}
+   ]
+  },
+  "Nighthound": {
+   "lore": "The Huntsman's pack ran in the dark. So does whoever wears one.",
+   "bonuses": [
+    {"at": 3, "name": "On the Scent", "desc": "You swing 4% faster.", "mods": {"swing_haste": 0.04}},
+    {"at": 5, "name": "Go for the Throat", "desc": "Garrote does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
+    {"at": 7, "id": "loose_the_hounds", "name": "Loose the Hounds", "desc": "Your critical hits set the hounds on the enemy: it bleeds for 6 seconds and you get 10 Energy. Once every 8 seconds.", "icon": ["nova", 20, "frenzy"], "color": "#ffcf86", "proc": {"on": "crit", "cd": 8, "dot": [10, 0.6, 6, 2], "resource": 10}}
+   ]
+  },
+  "Blackscale": {
+   "lore": "Cut from a dragon's shed skin, before anyone knew whose.",
+   "bonuses": [
+    {"at": 3, "name": "Scale on Scale", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
+    {"at": 5, "name": "Royal Bout", "desc": "Twinstrike does 15% more damage.", "abil": {"twinstrike": {"mul": {"damage": 0.15}}}},
+    {"at": 7, "id": "thorned_hide", "name": "Thorned Hide", "desc": "When you are hit, the bone thorns bite back at every enemy within 5 yards. Once every 6 seconds.", "icon": ["nova", 20, "sweep"], "color": "#ffcf86", "proc": {"on": "hurt", "cd": 6, "damage": [10, 0.7], "radius": 5}}
+   ]
+  },
+  "Candlewake": {
+   "lore": "The one who lit the candles wore it. They have not gone out since.",
+   "bonuses": [
+    {"at": 3, "name": "Trimmed Wick", "desc": "8% more mana.", "mods": {"max_mana": 0.08}},
+    {"at": 5, "name": "Hot Wax", "desc": "Fire Blast (Splinter for a Rime) does 15% more damage and is ready 1 second sooner.", "abil": {"blast": {"mul": {"damage": 0.15}, "add": {"cooldown": -1}}, "splinter": {"mul": {"damage": 0.15}, "add": {"cooldown": -1}}}},
+    {"at": 7, "id": "every_candle_lit", "name": "Every Candle Lit", "desc": "Your critical hits make the candles flare: you do 15% more damage for 8 seconds. Once every 25 seconds.", "icon": ["nova", 20, "insight"], "color": "#ffcf86", "proc": {"on": "crit", "cd": 25, "more": [0.15, 8]}}
+   ]
+  },
+  "Lampkeeper": {
+   "lore": "For the one who carries the light down, and means to carry it back.",
+   "bonuses": [
+    {"at": 3, "name": "Oil to Spare", "desc": "You regain mana 15% faster while fighting.", "mods": {"mana_regen": 0.15}},
+    {"at": 5, "name": "Held High", "desc": "Holy Nova burns and heals for 25% more and is ready 2 seconds sooner.", "abil": {"holynova": {"mul": {"damage": 0.25, "heal": 0.25}, "add": {"cooldown": -2}}}},
+    {"at": 7, "id": "the_lamp_holds", "name": "The Lamp Holds", "desc": "When you fall below 40% health, the lamp burns for you: a shield worth 18% of your health, and a tenth of your mana back. Once every 60 seconds.", "icon": ["nova", 20, "ward"], "color": "#ffcf86", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.18, "dur": 10, "resource_pct": 0.1}}
+   ]
+  },
   "Emberforged": {
    "lore": "The last plate the vault ever poured. It never cooled.",
    "bonuses": [
@@ -177,6 +217,15 @@
    "bonuses": [
     {"at": 3, "name": "Hard to Hold", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
     {"at": 5, "id": "out_of_the_dark", "name": "Out of the Dark", "desc": "When you are hit, something in the dark reaches out: every enemy within 5 yards is hurt and held in place for 2 seconds. Once every 20 seconds.", "icon": ["nova", 20, "shroud"], "color": "#d9c49a", "proc": {"on": "hurt", "cd": 20, "damage": [5, 0.35], "radius": 5, "root": 2}}
+   ]
+  },
+  "Queen's Jewels": {
+   "title": "The Queen's Jewels",
+   "prefix": "Queen's",
+   "lore": "She wore them every night at supper. It is still supper.",
+   "bonuses": [
+    {"at": 2, "name": "Royal Blood", "desc": "4% more health.", "mods": {"max_hp": 0.04}},
+    {"at": 3, "id": "by_her_command", "name": "By Her Command", "desc": "Your hits have a 15% chance to bid the enemy kneel: extra damage, and it is held in place for 2 seconds. Once every 12 seconds.", "icon": ["nova", 20, "hollow_crown"], "color": "#ffcf86", "proc": {"on": "hit", "chance": 0.15, "cd": 12, "damage": [6, 0.4], "root": 2}}
    ]
   },
   "Dragon's Due": {

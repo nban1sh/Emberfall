@@ -509,7 +509,7 @@ func _fight(floor_n: int, type: String, count: int, order: Array) -> Array:
 
 
 func _compare() -> void:
-	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "ember_dead", 28, 3]]:
+	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "palace_guard", 28, 3]]:
 		for count in [1, 3]:
 			var res := {}
 			for sp in ["", "gladiator", "assassin"]:

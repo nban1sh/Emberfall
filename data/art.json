@@ -1864,6 +1864,63 @@
           }
         }
       },
+      "court_hound": {
+        "file": "monsters/dire-wolf/Dire_Wolf_Lite.glb",
+        "height_m": 1.2,
+        "yaw_deg": 0,
+        "clips": {
+          "idle": "idle",
+          "walk": "walk",
+          "run": "run",
+          "attack": "bite"
+        },
+        "_note": "The Dire Wolf for the Buried Court's hounds: the same files, greyed by look, so no changed copy of the model is needed.",
+        "synth": {
+          "spine": "spine_0",
+          "head": "head",
+          "tail": "tail_01",
+          "root": "root",
+          "front_legs": [
+            "upperarm_L",
+            "forearm_L",
+            "upperarm_R",
+            "forearm_R"
+          ],
+          "back_legs": [
+            "thigh_L",
+            "calf_L",
+            "thigh_R",
+            "calf_R"
+          ],
+          "death_lift": 0.17
+        },
+        "look": {
+          "saturation": 0.12,
+          "rough_min": 0.8,
+          "spec_strength": 0.05
+        },
+        "remesh": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark_moves.res"
+        },
+        "retexture": {
+          "DireWolf_Lite": "monsters/dire-wolf/wolf_dark.png"
+        },
+        "painted": true,
+        "roughness": 0.9,
+        "gear": [
+          "monsters/dire-wolf/wolf_dark_gear.res"
+        ],
+        "extras": {
+          "briar": "monsters/dire-wolf/wolf_dark_briar.res"
+        },
+        "glow": {
+          "DireWolf_Lite": {
+            "map": "monsters/dire-wolf/wolf_dark_glow.png",
+            "color": "#ffb850",
+            "energy": 0.9
+          }
+        }
+      },
       "deer": {
         "file": "animals/quaternius/Deer.fbx",
         "height_m": 1.45,

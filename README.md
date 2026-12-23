@@ -99,14 +99,15 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
-### The Barrow of the Stones (crypt, levels 4 to 35)
+### The Barrow of the Stones (crypt, levels 4 to 39)
 - The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
   walk onto the lit stair in the first hall to climb back out.
-- The crypt is twelve floors in four sections of three, each with its own look and each floor harder than the last:
+- The crypt is fifteen floors in five sections of three, each with its own look and each floor harder than the last:
   the Barrow (monsters level 4 to 11, ends with Morcant the Hollow King, 12), the Gaol of Oaths (12 to 19, the Gaoler, 20),
-  the Broken Deep (20 to 27, Skrag, 28) and the Ember Vault (27 to 34, Vhalgrath, 35).
+  the Broken Deep (20 to 27, Skrag, 28), the Buried Court (27 to 34, Queen Ysmere, 35) and the Ember Vault
+  (35 to 39, Vhalgrath, 40). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
-  12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
+  12, 20, 28, 35 and 40 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
 - From floor 7 down, monsters that stand alone, in a pair or in a three hit harder than those in big groups (`few_dmg`

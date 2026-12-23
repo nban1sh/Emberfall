@@ -1,5 +1,5 @@
 extends RefCounted
-## The twelve scripted boss fights (data/bosses.json), one per crypt floor, each in the closed room
+## The scripted boss fights (data/bosses.json), one per crypt floor, each in the closed room
 ## barrow.json lists under "arenas". A boss waits in its room until the player walks in; the gate
 ## shuts behind them and opens again when one side has fallen. A dead player sets the fight back.
 ##
@@ -668,6 +668,10 @@ func make_object(d: Dictionary) -> Dictionary:
 				c.props._eggs(Vector3(0.3, 0, 0.3), 2.0)
 			"shard":
 				c.props._ember_bowl(Vector3.ZERO)
+			"heart_urn":        # a king's heart in its urn, on a mound of wax
+				c.decor.place("wax_mound", Vector3.ZERO, 0.0, 1.1)
+				c.decor.place("urn_a", Vector3(0, 0.95, 0), 0.6, 1.3)
+				c.decor.place("candle_cluster_a", Vector3(0.1, 0.05, 0.2), 1.0, 1.0)
 		c.wb.root = keep
 		c.theme = th
 		body.scale = Vector3.ONE * float(d.get("scale", 1.0))

@@ -4,8 +4,8 @@ extends SceneTree
 ## Prints [prog] lines; exit code 1 if something fails.
 const STAT := {"warrior": "str", "arcanist": "int", "ranger": "agi", "stalker": "agi", "cleric": "int"}
 const PIECES := ["head", "back", "chest", "wrists", "hands", "legs", "feet", "neck", "ring_a", "ring_b"]
-const FIGHT_FLOORS := [4, 7, 10]
-const FIGHT_LEVELS := {4: 12, 7: 20, 10: 28}
+const FIGHT_FLOORS := [4, 7, 10, 13]
+const FIGHT_LEVELS := {4: 12, 7: 20, 10: 28, 13: 36}
 const DUELS := 6
 var main
 var f := 0
@@ -69,7 +69,7 @@ func _wear(section: int) -> void:
 func _sets() -> void:
 	var it = main.items
 	for cls in STAT:
-		for sec in [1, 2, 3, 4]:
+		for sec in [1, 2, 3, 4, 5]:
 			var got := []
 			for id in it.defs:
 				var d: Dictionary = it.defs[id]
@@ -103,7 +103,7 @@ func _drops() -> void:
 	var it = main.items
 	for cls in STAT:
 		_be(cls, 35)
-		for sec in [1, 2, 3, 4]:
+		for sec in [1, 2, 3, 4, 5]:
 			it._empty_bags()
 			it.equip = {}
 			var runs := 0
@@ -130,7 +130,7 @@ func _drops() -> void:
 
 
 func _falloff() -> void:
-	for sec in 4:
+	for sec in 5:
 		var li: Dictionary = main.wd.cr["level_info"][sec * 3]
 		var p: Vector3 = main.wd.ct(float(li["start"][0]), float(li["start"][1]))
 		var cap := int(main.wd.cr["xp_sections"]["soft_cap"][sec])
@@ -144,7 +144,7 @@ func _falloff() -> void:
 ## In the deep floors creatures in small groups hit harder; elites, bosses and called ones don't.
 func _few() -> void:
 	var cr: Dictionary = main.wd.cr
-	for fl in range(1, 13):
+	for fl in range(1, 16):
 		var li: Dictionary = cr["level_info"][fl - 1]
 		var few: Array = li.get("few_dmg", [])
 		_ok(few.is_empty() == (fl < 7), "floor %d few_dmg" % fl)
@@ -222,7 +222,7 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 
 func _duels() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard", 13: "ember_dead"}
 	for cls in kits:
 		for fl in FIGHT_FLOORS:
 			var lv: int = FIGHT_LEVELS[fl]
