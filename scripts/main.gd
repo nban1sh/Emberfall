@@ -1296,6 +1296,9 @@ func _title_camera(dt: float) -> void:
 	var root: Node3D = preview["root"]
 	var target := root.position + Vector3(0, 1.2, 0)
 	var off := Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
+	if hide_gear:   # nearer, to see a body tattoo
+		target.y -= 0.2
+		off *= 0.7
 	if face_view:   # character creation, choosing a face: close by and nearly still, clear of the panel
 		var turn := sin(yaw * 4.0) * 0.7
 		target = root.position + Vector3(0, 1.28 if p_female else 1.42, 0)
