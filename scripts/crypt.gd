@@ -305,7 +305,7 @@ func _traps(dt: float) -> void:
 		if f < 0.06 and not t.get("sprung", false):
 			t["sprung"] = true
 			if near < 8.0:
-				main.sfx("spikes" if not fire else "magic", clampf(1.2 - near / 8.0, 0.2, 1.0))
+				main.sfx("spikes" if not fire else "fire_burst", clampf(1.2 - near / 8.0, 0.2, 1.0))
 		elif f >= 0.06:
 			t["sprung"] = false
 		if fire:
@@ -322,7 +322,7 @@ func _traps(dt: float) -> void:
 			var a := roundi(P.max_hp * float(t["damage"]))
 			P.hp -= a
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
-			main.sfx("hurt")
+			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
 			if P.hp <= 0.0:
 				main.combat.kill(P)
@@ -676,7 +676,7 @@ func _waystones() -> void:
 				_save_deep()
 				main.hud.banner("Waystone attuned", str(w["name"]))
 				main.hud.chat("sys", "The waystone hums as you touch it. You can travel here from any waystone you have touched.")
-				main.sfx("magic")
+				main.sfx("wonder")
 	if at != near_way:
 		near_way = at
 		if at != "":
@@ -989,7 +989,7 @@ func _beacons() -> void:
 		_save_deep()
 		var li: Dictionary = wd.cr["level_info"][level - 1]
 		main.hud.banner("The dark lifts", str(li.get("name", "")))
-		main.sfx("magic")
+		main.sfx("wonder")
 		var P = main.P
 		var xp := roundi(float(wd.cr.get("light_loop", {}).get("floor_lit_xp", 0)) * level * main.combat.section_xp(P.x, P.z))
 		if xp > 0 and P.lv < main.combat.max_level():
@@ -1004,7 +1004,7 @@ func _light_beacon(b: Dictionary) -> void:
 		return
 	deep["lit"].append(str(b["id"]))
 	_save_deep()
-	main.sfx("whoosh")
+	main.sfx("brazier")
 	main.hud.chat("sys", "The brazier catches, and the dark draws back.")
 	_beacons()
 

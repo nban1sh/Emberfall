@@ -1,10 +1,17 @@
 shader_type spatial;
+render_mode cull_disabled;
 
+#define DULL_CLOTH
 #include "res://assets/shaders/char_look.gdshaderinc"
 
+// Hair and beards from authoring/build_people.py. COLOR.r is the light and shade of each lock, UV.x runs across the strands and UV.y along them.
 uniform vec3 hair_color = vec3(0.06, 0.02, 0.01);
 
 void fragment() {
-	ALBEDO = hair_color;
-	ROUGHNESS = 0.9;
+	float seen = clamp(1.4 - 2.0 * fwidth(UV.x * 7.0), 0.0, 1.0);   // the fine strands melt together far away
+	float a = sin(UV.x * 17.0 + sin(UV.y * 2.0 + UV.x) * 1.2) * 0.5 + 0.5;
+	float b = sin(UV.x * 43.0 + UV.y * 3.0) * 0.5 + 0.5;
+	float strand = mix(0.94, 0.80 + 0.17 * a * (0.5 + 0.5 * sin(UV.x * 5.3)) + 0.12 * b, seen);
+	ALBEDO = (hair_color + vec3(0.004)) * COLOR.r * strand;
+	ROUGHNESS = 0.8;
 }

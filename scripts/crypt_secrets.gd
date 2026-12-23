@@ -466,7 +466,7 @@ func _fight(s: Dictionary, dt: float) -> void:
 	st["on"] = false
 	crypt.deep["uncursed"].append(id)
 	crypt._save_deep()
-	main.sfx("magic")
+	main.sfx("wonder")
 	main.hud.banner("The curse is broken", "The chest is yours")
 	main.hud.chat("sys", "The chains fall away from the chest.")
 

@@ -160,4 +160,4 @@ func tell(before: Array) -> void:
 		if not before.has(b):
 			main.hud.chat("sys", "%s wakes (%d pieces of %s): %s" % [b["name"], int(b["at"]), title(b["set"]), b["desc"]])
 			main.combat.fx(main.P, Color("#ffd24a"), 2.0)
-			main.sfx("magic")
+			main.sfx("wonder")
