@@ -39,6 +39,7 @@
    "reach": 22,
    "swing": 2.4,
    "fx": "#ff8a2a",
+   "spell": "fire",
    "threat": 1.0
   },
   "ranger": {
@@ -175,7 +176,9 @@
     "cloth": "#3a3a7a",
     "trim": "#c9a34a",
     "robe": true,
-    "weapon": "staff"
+    "weapon": "staff",
+    "weapon_model": "weapons/stylized-armory/Staff.fbx",
+    "weapon_length": 1.7
    }
   },
   {
@@ -232,7 +235,9 @@
     "cloth": "#6a2a4a",
     "trim": "#d4ad52",
     "robe": true,
-    "weapon": "staff"
+    "weapon": "staff",
+    "weapon_model": "weapons/stylized-armory/Staff.fbx",
+    "weapon_length": 1.7
    }
   },
   {
