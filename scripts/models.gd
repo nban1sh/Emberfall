@@ -445,8 +445,68 @@ func _attack_role(mdl: Dictionary) -> String:
 	return str(opts[n % opts.size()])
 
 
+## Which walk or run a person's legs are in, how fast to play it and how long its strides are, from the
+## ground really covered (mdl.ground: metres a second to the body's left and ahead, main.gd _place).
+## False for bodies without human legs, which go by "amount" as before.
+func _set_gait(mdl: Dictionary, moving: bool, dt: float) -> bool:
+	var g = mdl.get("gait")
+	if g == null or not is_instance_valid(g):
+		return false
+	var ap: AnimationPlayer = mdl["anim"]
+	var root: Node3D = mdl["root"]
+	var v: Vector2 = mdl.get("ground", Vector2.ZERO)
+	var speed := v.length()
+	var act := str(mdl["act"])
+	var cam := root.get_viewport().get_camera_3d() if root.is_inside_tree() else null
+	var near: bool = cam != null and cam.global_position.distance_squared_to(root.global_position) < g.FAR_M * g.FAR_M
+	g.going = false
+	if moving and speed > 0.2 and not bool(mdl.get("air", false)) and act != "dead":
+		var back: bool = str(mdl.get("move", "fwd")) == "back" and art.anim_name("walk_back", mdl) != ""
+		var walk: String = art.anim_name("walk_back" if back else "walk", mdl)
+		var run: String = art.anim_name("run_back" if back else "run", mdl)
+		var size: float = g.get_meta("size") * root.scale.x
+		var wp: float = g.pace(walk) * size if ap.has_animation(walk) else 0.0
+		var rp: float = g.pace(run) * size if ap.has_animation(run) else 0.0
+		var fast: bool = rp > 0.0
+		if wp > 0.0 and rp > 0.0:
+			# Break into a run where the walk would need longer steps than the run needs shorter ones.
+			fast = speed > sqrt(wp * rp) * (1.05 if g.clip == run else 1.2)
+		var made := rp if fast else wp
+		if made > 0.0:
+			var how: Vector2 = g.stride_for(speed, made, near)
+			var len0: float = ap.get_animation(run if fast else walk).length
+			if mdl["cur"] == g.clip and ap.current_animation == g.clip and g.clip != "":
+				g.phase = ap.current_animation_position / ap.get_animation(g.clip).length
+			else:
+				g.phase = fposmod(g.phase + dt * how.x / len0, 1.0)
+			g.going = true
+			g.clip = run if fast else walk
+			g.back = back
+			g.heading = atan2(v.x, v.y)
+			g.stride = how.y
+			mdl["gait_rate"] = how.x
+	if not g.going and not moving:
+		g.phase = 0.0
+	var other: bool = float(mdl["act_t"]) > 0.0 and act in ["attack", "cast", "hit"]
+	g.over = other
+	g.tick(dt, root.rotation.y, not other and act in ["", "fidget"] and not bool(mdl.get("air", false)), near)
+	return g.going
+
+
+## The walk or run on its own, taken up at the step the legs had reached.
+func _play_gait(mdl: Dictionary) -> void:
+	var g = mdl["gait"]
+	var ap: AnimationPlayer = mdl["anim"]
+	if mdl["cur"] != g.clip:
+		ap.play(g.clip, 0.15)
+		ap.seek(g.phase * ap.get_animation(g.clip).length)
+		mdl["cur"] = g.clip
+	ap.speed_scale = mdl["gait_rate"]
+
+
 func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) -> void:
 	var ap: AnimationPlayer = mdl["anim"]
+	var on_foot := _set_gait(mdl, moving, dt)
 	# In the air (jumping or falling): the jump clip on the way up, then the falling loop.
 	if bool(mdl.get("air", false)) and art.anim_name("fall", mdl) != "":
 		mdl["air_t"] = float(mdl.get("air_t", 0.0)) + dt
@@ -476,6 +536,10 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 		mdl["act_t"] -= dt
 		return
 	mdl["act"] = ""
+	if on_foot:
+		mdl["still_t"] = 0.0
+		_play_gait(mdl)
+		return
 	var mv := str(mdl.get("move", "fwd"))
 	var fast: bool = amount > 0.55
 	if moving and mv == "back":

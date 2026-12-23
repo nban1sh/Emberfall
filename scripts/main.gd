@@ -1414,7 +1414,7 @@ func _update_player(dt: float) -> void:
 			spd *= 0.55
 		var want := atan2(dir.x, dir.y)
 		if mv == "back":
-			want = cam_face - side * 0.5
+			want = cam_face + side * 0.5   # turned so that the back leads the way
 		elif mv != "fwd":
 			# With sideways clips the body stays square to the camera; without them it
 			# turns part of the way, like a sidestep, so the run clip reads naturally.
@@ -1551,6 +1551,13 @@ func _place(e: Ent, dt: float, amount: float) -> void:
 	var root: Node3D = e.m["root"]
 	root.position = Vector3(e.x, e.y, e.z)
 	root.rotation.y = e.face
+	# The ground really covered since the last frame, to the body's left and ahead: the feet go by it
+	# (models.gd _set_gait). A jump of several metres is a teleport.
+	var at := Vector2(e.x, e.z)
+	var went: Vector2 = (at - e.m.get("was_at", at)) / maxf(dt, 0.001)
+	e.m["was_at"] = at
+	if went.length() < 40.0:
+		e.m["ground"] = Vector2(went.x * cos(e.face) - went.y * sin(e.face), went.x * sin(e.face) + went.y * cos(e.face))
 	if e.moving:
 		e.phase += dt * (4.0 + e.cur_speed * 1.2)
 	else:
