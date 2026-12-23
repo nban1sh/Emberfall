@@ -1129,8 +1129,16 @@
       "longbow/longbow.glb"
     ],
     "align_long_axis": [
-      "wizards_staff_low.glb"
+      "wizards_staff_low.glb",
+      "hunting_spear_low.glb",
+      "paladins_mace_low.glb",
+      "jeweled_dagger_low.glb"
     ],
+    "align_axis": {
+      "dwarven_war_axe_low.glb": [0.7537, 0.6573, 0.0],
+      "warhammer_low.glb": [0.6152, 0.7865, -0.0549]
+    },
+    "_align_note": "The *_low.glb models lean corner to corner in their files. Sized as they lie, they come out 1.2 to 1.6 times too big and sit crooked in the hand, so they are stood upright first: align_long_axis uses the line between the two farthest points, align_axis names the handle's own direction where a wide head pulls that line off. The hunting spear's tassel is wider than its blade, so give it weapon_flip or it is held upside down. tests/weapon_size_check.gd checks everyone's weapon.",
     "fist_thumb_deg": 30.0,
     "fist_thumb_base_deg": -55.0,
     "fist_thumb_wrap": true,

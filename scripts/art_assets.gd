@@ -1598,8 +1598,8 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 		path = ROOT + file
 	var files: Array = []
 	if path == "":
-		# the crypt set weapons are only for the items that name them
-		files = _files(ROOT + str(wc.get("folder", "weapons")), ["gltf", "glb"]).filter(func(f): return not f.contains("/" + SET_WEAPONS))
+		# the crypt set weapons are only for the items that name them, the bosses' only for their bosses
+		files = _files(ROOT + str(wc.get("folder", "weapons")), ["gltf", "glb"]).filter(func(f): return not f.contains("/" + SET_WEAPONS) and not f.contains("/" + BOSS_WEAPONS))
 		if files.is_empty():
 			return null
 	for w in ([] if path != "" else spec.get("words", [kind])):
@@ -1625,6 +1625,10 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	for al in wc.get("align_long_axis", []):
 		if path.ends_with(str(al)):
 			r = _aligned_mesh(path, r)
+	var handles: Dictionary = wc.get("align_axis", {})
+	for ha in handles:
+		if path.ends_with(str(ha)):
+			r = _aligned_mesh(path, r, Vector3(handles[ha][0], handles[ha][1], handles[ha][2]))
 	var bb: AABB = r["aabb"]
 	var mi := MeshInstance3D.new()
 	mi.mesh = r["mesh"]
@@ -1686,6 +1690,7 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 ## their real size, with the fist (or the forearm) at the origin, so nothing is measured or guessed. They
 ## share one material: the colours are in the mesh.
 const SET_WEAPONS := "weapons/sets/"
+const BOSS_WEAPONS := "weapons/bosses/"
 var _set_mat: ShaderMaterial
 
 
@@ -1736,8 +1741,9 @@ var _tex_mats := {}
 var _aligned_cache := {}
 
 
-## The mesh turned so the line between its two farthest points runs along +Y (for a staff modelled leaning).
-func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
+## The mesh turned so the line between its two farthest points, or along when given, runs along +Y (for a
+## staff modelled leaning).
+func _aligned_mesh(key: String, r: Dictionary, along: Vector3 = Vector3.ZERO) -> Dictionary:
 	if _aligned_cache.has(key):
 		return _aligned_cache[key]
 	var src: Mesh = r["mesh"]
@@ -1747,9 +1753,9 @@ func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
 	if pts.size() < 2:
 		return r
 	var step := maxi(1, pts.size() / 400)
-	var best := Vector3.UP
+	var best := along if along != Vector3.ZERO else Vector3.UP
 	var bl := 0.0
-	for i in range(0, pts.size(), step):
+	for i in (range(0, pts.size(), step) if along == Vector3.ZERO else []):
 		for j in range(i + step, pts.size(), step):
 			var d := pts[i] - pts[j]
 			if d.length_squared() > bl:
@@ -1778,7 +1784,15 @@ func _aligned_mesh(key: String, r: Dictionary) -> Dictionary:
 			for i in ns.size():
 				ns[i] = rot * ns[i]
 			arr[Mesh.ARRAY_NORMAL] = ns
-		arr[Mesh.ARRAY_TANGENT] = null
+		# The normal map needs tangents, so they turn with the mesh.
+		if arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			var ts: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+			for i in range(0, ts.size(), 4):
+				var t := rot * Vector3(ts[i], ts[i + 1], ts[i + 2])
+				ts[i] = t.x
+				ts[i + 1] = t.y
+				ts[i + 2] = t.z
+			arr[Mesh.ARRAY_TANGENT] = ts
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		out.surface_set_material(si, src.surface_get_material(si))
 	var res := r.duplicate()
