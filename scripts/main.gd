@@ -1111,6 +1111,9 @@ func _title_camera(dt: float) -> void:
 
 
 # ---------------- player ----------------
+var on_block := false     # the player is standing on a low block, not the ground
+
+
 func _update_player(dt: float) -> void:
 	var root: Node3D = P.m["root"]
 	if P.dead:
@@ -1223,6 +1226,10 @@ func _update_player(dt: float) -> void:
 			pending_talk = null
 
 	var gy: float = floor_of(P)
+	if not P.air and on_block and P.y - gy > 0.3:
+		P.air = true      # walked off the edge of a low block: drop down
+		P.vy = 0.0
+	on_block = not P.up and gy > wd.floor_y(P.x, P.z) + 0.01
 	if P.air:
 		P.vy -= float(game.get("gravity", 18.0)) * dt
 		P.y += P.vy * dt
@@ -1316,9 +1323,17 @@ func _update_trail(dt: float) -> void:
 func floor_of(e: Ent) -> float:
 	if wd.tower == null or not wd.tower.near(e.x, e.z):
 		e.up = false
-		return wd.floor_y(e.x, e.z)
+		return _ground_of(e)
 	e.up = wd.tower.still_up(e.up, e.x, e.z)
-	return wd.tower.top_y(e.x, e.z) if e.up else wd.floor_y(e.x, e.z)
+	return wd.tower.top_y(e.x, e.z) if e.up else _ground_of(e)
+
+
+## The ground under e, or for the player the top of a low block (a fallen column, a loose stone)
+## they are up on.
+func _ground_of(e: Ent) -> float:
+	if e == P:
+		return wd.stand_y(e.x, e.z, PLAYER_R, e.y)
+	return wd.floor_y(e.x, e.z)
 
 
 ## Where an entity should head now to reach (tx, tz): the spot itself, or the next stretch of the
@@ -1342,7 +1357,9 @@ func _place(e: Ent, dt: float, amount: float) -> void:
 
 func _move_by(e: Ent, dx: float, dz: float, r: float) -> bool:
 	# Slides round trunks, boulders and fence ends instead of stopping dead against them.
-	var q: Vector3 = wd.slide(e.x, e.z, dx, dz, r, e.steer, e.up)
+	# The player's feet height lets them over low blocks once a jump lifts them to the top.
+	var feet := e.y if e == P else -INF
+	var q: Vector3 = wd.slide(e.x, e.z, dx, dz, r, e.steer, e.up, feet)
 	var moved := q.x != e.x or q.y != e.z
 	e.x = q.x
 	e.z = q.y
