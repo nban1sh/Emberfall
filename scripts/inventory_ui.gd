@@ -427,6 +427,12 @@ func close_vendor() -> void:
 var vend_tab := "mainhand"
 
 
+## The shop tab an item belongs under.
+func _vend_group(id: String) -> String:
+	var sl := str(it.item(id).get("slot", ""))
+	return sl if sl in ["mainhand", "offhand"] else "armour"
+
+
 func _fill_vendor(npc) -> void:
 	hud._clear(vend_box)
 	hud.window_head(vend_box, npc.name, close_vendor)
@@ -435,12 +441,27 @@ func _fill_vendor(npc) -> void:
 	gl.custom_minimum_size = Vector2(340, 0)
 	vend_box.add_child(gl)
 	# A big shop sorts its goods into tabs (weapons, off hand, armour) and scrolls.
-	var goods: Array = it.for_class(v.get("goods", []))
+	var goods: Array = it.for_class(it.vendor_goods(v))
 	var list: VBoxContainer = vend_box
+	if goods.is_empty() and v.has("sets"):
+		var none: Label = hud._wrap("You already own everything I'd sell you. Come back when you're stronger.", 14)
+		none.custom_minimum_size = Vector2(340, 0)
+		vend_box.add_child(none)
 	if goods.size() > 10:
+		# only the tabs that have something, starting on one that does
+		var groups := {}
+		for gid in goods:
+			groups[_vend_group(str(gid))] = true
+		if not groups.has(vend_tab):
+			for g in ["mainhand", "offhand", "armour"]:
+				if groups.has(g):
+					vend_tab = g
+					break
 		var tabs := HBoxContainer.new()
 		vend_box.add_child(tabs)
 		for tb in [["mainhand", "Weapons"], ["offhand", "Shields"], ["armour", "Armour"]]:
+			if not groups.has(tb[0]):
+				continue
 			var b: Button = hud._button(tb[1], func(): vend_tab = tb[0]; _fill_vendor(npc))
 			if vend_tab == tb[0]:
 				b.add_theme_color_override("font_color", hud.GOLD)
@@ -454,9 +475,7 @@ func _fill_vendor(npc) -> void:
 		sc.add_child(list)
 		var keep: Array = []
 		for gid in goods:
-			var sl := str(it.item(str(gid)).get("slot", ""))
-			var grp := sl if sl in ["mainhand", "offhand"] else "armour"
-			if grp == vend_tab:
+			if _vend_group(str(gid)) == vend_tab:
 				keep.append(gid)
 		goods = keep
 	for gid in goods:

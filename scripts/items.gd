@@ -302,8 +302,12 @@ func free_slots() -> int:
 	return n
 
 
+## What buying costs here. A vendor with a "price_mult" (the Hooded Trader) charges more.
 func price(id: String) -> int:
-	return int(item(id).get("price", 0))
+	var p := int(item(id).get("price", 0))
+	if vendor_id != "":
+		p = roundi(p * float(vendor().get("price_mult", 1.0)))
+	return p
 
 
 func sell_price(id: String) -> int:
@@ -546,6 +550,54 @@ func vendor() -> Dictionary:
 	return data.get("vendors", {}).get(vendor_id, {})
 
 
+const SET_BUY_WAIT_MS := 500
+var _set_buy_ms := 0   # when a set trader sells again (see buy)
+
+
+## A vendor's goods. Most shops list them in data. A vendor with "sets" (the Hooded Trader) sells
+## the crypt's set pieces for the player's class: the section their level has reached and the next
+## "ahead" sections up, so they can buy a set before the crypt gives it. Pieces already owned are left out.
+func vendor_goods(v: Dictionary) -> Array:
+	var sets: Dictionary = v.get("sets", {})
+	if sets.is_empty():
+		return v.get("goods", [])
+	var lv: int = main.P.lv if main.P != null else 1
+	# the level each section's set needs, from the pieces themselves
+	var need := {}
+	for id in defs:
+		var sec := int(defs[id].get("section", 0))
+		if sec > 0 and defs[id].has("set"):
+			need[sec] = mini(int(need.get(sec, 999)), int(defs[id].get("level", 1)))
+	var cur := 1
+	for sec in need:
+		if lv >= int(need[sec]):
+			cur = maxi(cur, int(sec))
+	var hi := cur + int(sets.get("ahead", 1))
+	var skip: Array = ["weapon", "shield"] if main.talents.wants_two_hand() else ["great"]
+	var spec: String = main.talents.spec
+	var out: Array = []
+	for id in defs:
+		var d: Dictionary = defs[id]
+		var sec := int(d.get("section", 0))
+		if sec < cur or sec > hi or not d.has("set") or not str(main.p_class) in d.get("classes", []):
+			continue
+		if str(d.get("piece", "")) in skip or (d.has("specs") and not spec in d["specs"]):
+			continue
+		if owned_base(str(id)) >= (2 if bool(d.get("pair", false)) else 1):
+			continue
+		out.append(str(id))
+	var order: Array = data.get("slot_order", [])
+	out.sort_custom(func(a, b):
+		var sa := int(defs[a].get("section", 0))
+		var sb := int(defs[b].get("section", 0))
+		if sa != sb:
+			return sa < sb
+		var oa := order.find(str(defs[a].get("slot", "")).replace("ring", "ring1"))
+		var ob := order.find(str(defs[b].get("slot", "")).replace("ring", "ring1"))
+		return oa < ob)
+	return out
+
+
 func vendor_open() -> bool:
 	return vendor_id != "" and ui != null and ui.vendor_visible()
 
@@ -562,6 +614,12 @@ func close_vendor() -> void:
 
 
 func buy(id: String) -> void:
+	# A set trader's list moves up when a piece is sold, so the second click of a double click would
+	# buy the next piece at his prices. A piece no longer on his list can't be bought either.
+	var v := vendor()
+	if v.has("sets"):
+		if Time.get_ticks_msec() < _set_buy_ms or not id in vendor_goods(v):
+			return
 	var p := price(id)
 	if money < p:
 		hud.error("You don't have enough money.")
@@ -570,6 +628,8 @@ func buy(id: String) -> void:
 		hud.error("Your bags are full.")
 		return
 	money -= p
+	if v.has("sets"):
+		_set_buy_ms = Time.get_ticks_msec() + SET_BUY_WAIT_MS
 	hud.chat("loot", "You buy " + str(item(id)["name"]) + " for " + money_text(p) + ".")
 	_changed()
 
@@ -614,7 +674,8 @@ func reward_text(q: Dictionary) -> String:
 	if it is Array and defs.has(str(it[0])):
 		parts.append(str(item(str(it[0]))["name"]) + (" x%d" % int(it[1]) if int(it[1]) > 1 else ""))
 	if q.has("set_piece"):
-		parts.append("a set piece you don't have")
+		var sec := int(q["set_piece"])
+		parts.append("a set piece you don't have" if missing_piece(sec) != "" else money_text(full_set_pay(sec)))
 	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
 	if not en.is_empty():
 		parts.append("%s (%s enchantment)" % [en["name"], str(main.enchants.slot_name(en)).to_lower()])
@@ -630,6 +691,16 @@ func missing_piece(section: int) -> String:
 	var got := _set_drop({"section": section, "count": 1, "pieces": ["head", "back", "chest", "wrists", "hands", "legs",
 		"feet", "neck", "ring_a", "ring_b", "weapon", "shield", "great"]})
 	return "" if got.is_empty() else str(got[0])
+
+
+## What a quest pays in place of a set piece when the player has the section's whole set (the Hooded
+## Trader sells it early): the list price of the set's chest piece.
+func full_set_pay(section: int) -> int:
+	for id in defs:
+		var d: Dictionary = defs[id]
+		if int(d.get("section", 0)) == section and str(d.get("piece", "")) == "chest" and str(main.p_class) in d.get("classes", []):
+			return int(d.get("price", 0))
+	return 0
 
 
 func grant_reward(q: Dictionary) -> void:
@@ -651,6 +722,10 @@ func grant_reward(q: Dictionary) -> void:
 		if id != "":
 			add(id, 1)
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
+		else:
+			var pay := full_set_pay(int(q["set_piece"]))
+			money += pay
+			hud.chat("loot", "You already have the whole set. You receive " + money_text(pay) + " instead.")
 	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
 	main.tempering.quest_done(str(q["id"]))
 	if not en.is_empty():

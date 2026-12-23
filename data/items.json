@@ -17398,6 +17398,14 @@
         "scuffed_boots",
         "pathfinder_boots"
       ]
+    },
+    "hooded": {
+      "greeting": "Coin first. Then you see the good things. What the crypt hands out slow, I sell quick.",
+      "sets": {
+        "ahead": 1
+      },
+      "price_mult": 3.0,
+      "_note": "Sells the crypt set pieces for the player's class from the section their level has reached up to 'ahead' sections higher (items.gd vendor_goods), at price_mult times the listed price. Pieces still need their level to wear."
     }
   },
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts.",

@@ -962,6 +962,50 @@
      "reply": "I put an ember in the fire and your gear on top of it. It comes out changed. You'll have two ways it could go, and you pick. Three heats to a piece, and after that the metal is tired. It isn't like the enchantments you find in the crypt. Those belong to you, and you can move them about. What I do belongs to the piece, and it stays there."
     }
    ]
+  },
+  {
+   "id": "hooded",
+   "name": "The Hooded Trader",
+   "title": "Rare Wares",
+   "x": 150.0,
+   "y": 32.0,
+   "face": 127,
+   "look": {
+    "skin": "#b88a64",
+    "hair": "#1e1814",
+    "cloth": "#2a2438",
+    "role": "villager",
+    "hood": true,
+    "robe": true,
+    "trim": "#8a7aaa",
+    "parts": {
+     "helmet": "05_C_helmet",
+     "body": "cloth_00_body",
+     "legs": "cloth_00_legs",
+     "feet": "cloth_00_boots"
+    },
+    "colors": {
+     "cloth3": "#2a2438",
+     "cloth1": "#8a7aaa",
+     "cloth2": "#1e1a2a",
+     "leather1": "#241e2a",
+     "leather2": "#1e1a24",
+     "metal1": "#6a5a8a"
+    },
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "You've the look of someone who's been down there. I've things that'll keep you breathing.",
+    "Don't ask where it came from. Ask if you can afford it.",
+    "My wares are a step ahead of you. That's rather the point."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Who are you?",
+     "reply": "Someone who goes down before the delvers and comes up with what they'd have died for. The keep's smith doesn't stock what I sell: the barrow's own armour, a step beyond you, and dearer for it."
+    }
+   ]
   }
  ],
  "patrols": [
