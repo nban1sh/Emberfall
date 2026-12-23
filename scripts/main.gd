@@ -1281,7 +1281,7 @@ func _torch_shadows(dt: float) -> void:
 	var keep: Array = []
 	for i in mini(want, all.size()):
 		keep.append(all[i][1])
-	for l in _tsh_on:
+	for l in wb.torch_lights + _tsh_on:   # all torches: the world may come from an earlier character
 		if is_instance_valid(l) and not keep.has(l):
 			(l as OmniLight3D).shadow_enabled = false
 	for l in keep:
