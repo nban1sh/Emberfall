@@ -40,7 +40,9 @@ func _foe(type: String, fl: int, powers: Array = [], dx := 0.0):
 	var li: Dictionary = main.wd.cr["level_info"][fl - 1]
 	var lv := int(li["mob_levels"][0])
 	var m = cb.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]), lv, lv])
+	m.elite = powers   # in the game this is chosen before the floor makes it tougher
 	main.crypt._floor_toughness(m)
+	m.elite = []
 	if not powers.is_empty():
 		el.promote(m, powers)
 	return m
@@ -355,7 +357,8 @@ func _duel(fl: int, type: String, kit: Array, powers: Array) -> Array:
 		P.cast = null
 		P.gcd = 0.0
 		P.rage = cb.rage_max() if cb.res_kind() != "rage" else 0.0
-		P.hp = full * 100.0   # never dies, so the loss can be over one whole health bar
+		P.hp = full   # put back to full after every step, so it never dies (a heal no longer cuts it down)
+		var taken := 0.0
 		var m = _foe(type, fl, powers)
 		P.x = m.x
 		P.z = m.z + 1.5
@@ -374,9 +377,11 @@ func _duel(fl: int, type: String, kit: Array, powers: Array) -> Array:
 					break
 			var h0: float = P.hp
 			cb.tick(0.05)
-			P.hp = minf(P.hp, h0)
+			taken += maxf(0.0, h0 - P.hp)
+			P.hp = full
+			P.dead = false
 			t += 0.05
-		lost += (full * 100.0 - P.hp) / full
+		lost += taken / full
 		secs += t
 		el.clear()
 		cb.mobs = others

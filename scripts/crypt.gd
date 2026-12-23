@@ -858,12 +858,45 @@ func _floor_toughness(m) -> void:
 	if ml < 1:
 		return
 	var li: Dictionary = wd.cr["level_info"][ml - 1]
-	var fd := float(li.get("mob_dmg", 1.0))
+	var fd := float(li.get("mob_dmg", 1.0)) * _few_dmg(m, li)
 	m.dmg *= fd
 	m.ex["base_dmg"] = float(m.ex.get("base_dmg", m.dmg / fd)) * fd
 	var part: float = m.hp / maxf(m.max_hp, 1.0)
 	m.max_hp = roundf(m.max_hp * float(li.get("mob_hp", 1.0)))
 	m.hp = m.max_hp * part
+
+
+## In the deep floors a creature that stands alone or with one or two others hits harder (barrow.json
+## level_info few_dmg: alone, in a pair, in a three), so that every fight there costs something while
+## the big groups stay as they are. Elites, bosses, called creatures and a cursed chest's guards
+## have numbers of their own.
+func _few_dmg(m, li: Dictionary) -> float:
+	var few: Array = li.get("few_dmg", [])
+	if few.is_empty() or m.rare or not m.elite.is_empty() or m.ex.get("add", false) or bool(main.combat.ed["types"][m.mob_type].get("boss", false)):
+		return 1.0
+	var n := 0
+	for p in _homes(int(li["n"])):
+		if (p as Vector2).distance_to(Vector2(m.hx, m.hz)) < main.combat.rf("link_range", 6):
+			n += 1
+	return float(few[maxi(n, 1) - 1]) if n <= few.size() else 1.0
+
+
+var _home_spots := {}   # floor -> where its ordinary creatures stand
+
+
+func _homes(fl: int) -> Array:
+	if not _home_spots.has(fl):
+		var out := []
+		for t in wd.cr["spawns"]:
+			var d: Dictionary = main.combat.ed["types"][t]
+			if bool(d.get("boss", false)) or bool(d.get("rare", false)):
+				continue
+			for p in wd.cr["spawns"][t]:
+				if wd.crypt_level(float(p[0])) == fl:
+					var v: Vector3 = wd.tw(float(wd.CT0) + float(p[0]), float(wd.CZ0) + float(p[1]))
+					out.append(Vector2(v.x, v.z))
+		_home_spots[fl] = out
+	return _home_spots[fl]
 
 
 # ---------------- the light loop ----------------
