@@ -285,7 +285,10 @@ func _fight(e, foe, dt: float) -> void:
 		e.act_cd = e.swing_time
 		e.atk_t = cb.SWING_ANIM
 		if s.has("fx"):
-			cb.bolt_fx(e, foe, Color(str(s["fx"])))
+			if str(s.get("spell", "")) == "fire":
+				cb.spells.fireball(e, foe, 0.32)
+			else:
+				cb.bolt_fx(e, foe, Color(str(s["fx"])))
 		cb.deal(e, foe, e.dmg * rng.randf_range(0.88, 1.12), float(s.get("threat", 1.0)))
 
 
@@ -305,7 +308,7 @@ func _heal(e, group: Array, dt: float) -> bool:
 			e.cast = null
 			var hv: Array = s.get("heal", [18, 7])
 			cb.heal(tgt, (float(hv[0]) + e.lv * float(hv[1])) * rng.randf_range(0.9, 1.1), e)
-			cb.fx(tgt, Color("#8fff8f"), 1.4)
+			cb.spells.heal_glow(tgt, Color("#9dffa0"), 0.8)
 			e.act_cd = 0.8
 		return true
 	if e.act_cd > 0.0:

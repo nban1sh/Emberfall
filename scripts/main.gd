@@ -1266,6 +1266,10 @@ func _update_trail(dt: float) -> void:
 		m.vertex_color_use_as_albedo = true
 		trail_mi.material_override = m
 		world_root.add_child(trail_mi)
+	if combat.spell_swing:
+		trail_pts.clear()
+		trail_mesh.clear_surfaces()
+		return
 	# The blade runs along the weapon's +Y from the grip; sample its middle and its tip.
 	var blade_len := 1.0
 	for c in wn.get_children():
