@@ -139,6 +139,7 @@ class Ent:
 	var rest := 0                 # 0 every frame, 1 every third frame, 2 asleep
 	var step := 0.0               # seconds it moves on this frame; 0 = left alone
 	var owed := 0.0               # seconds not yet moved on
+	var unseen := false           # out of the picture, so its animation stands still
 
 
 var game: Dictionary = {}
@@ -1137,7 +1138,7 @@ func _process(delta: float) -> void:
 	for e in ents:
 		if e != P and e.kind != "adv" and e.step > 0.0:
 			_update_ent(e, e.step)
-			if e.rest == 1 and e.m.get("anim") != null:
+			if e.rest == 1 and not e.unseen and e.m.get("anim") != null:
 				(e.m["anim"] as AnimationPlayer).advance(e.step)
 	_update_camera()
 	_update_marker(dt)
@@ -1193,6 +1194,8 @@ func _torch_shadows(dt: float) -> void:
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
 	if fights != null and fights.busy():   # a boss room has four braziers and a crowd in it: one light throws shapes
+		want = mini(want, 1)
+	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them, one is enough
 		want = mini(want, 1)
 	var pp := Vector3(P.x, P.y, P.z)
 	var all: Array = []
@@ -1627,6 +1630,7 @@ func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float, up: bool 
 
 # ---------------- villagers, guards, deer ----------------
 const SLOW_DIST := 45.0       # metres past which creatures and people move on every third frame
+const UNSEEN_DIST := 18.0     # the same for those nearer that are out of the picture; closer, a shadow could show
 const SLEEP_DIST := 110.0     # and past which they stand still until the player comes closer
 var _rest_n := 0
 var _rest_at := Vector2(INF, INF)   # where the player stood when last looked
@@ -1640,19 +1644,34 @@ func _rest_far(dt: float) -> void:
 	var here := Vector2(P.x, P.z)
 	var jumped := here.distance_squared_to(_rest_at) > 25.0   # a teleport wakes everyone there at once
 	_rest_at = here
+	# What the camera sees fits in a cone round its middle. Starting the cone 5 m further back leaves
+	# room for a body at the edge.
+	var half_v := tan(deg_to_rad(cam.fov * 0.5))
+	var size := get_viewport().get_visible_rect().size
+	var cone := atan(half_v * sqrt(1.0 + pow(size.x / maxf(size.y, 1.0), 2.0)))
+	var axis := -cam.global_transform.basis.z
+	var tip := cam.global_position - axis * (5.0 / sin(cone))
+	var cone_cos := cos(cone)
 	var i := -1
 	for e: Ent in ents:
 		i += 1
 		if e.rest == 2 and not jumped and (i + _rest_n) & 7 != 0 and e.threat.is_empty():
 			continue   # sleepers are looked at every eighth frame
-		if e == P or e.kind == "adv":
+		if e == P:
+			continue
+		var to := Vector3(e.x, e.y + 1.0, e.z) - tip
+		var out := to.dot(axis) < to.length() * cone_cos and not e.dead
+		if e.kind == "adv":   # party.gd moves these; only their animation can wait
+			_set_unseen(e, out and not e.in_party and here.distance_squared_to(Vector2(e.x, e.z)) > UNSEEN_DIST * UNSEEN_DIST)
 			continue
 		var d := maxf(absf(P.x - e.x), absf(P.z - e.z))
 		var want := 0
-		if d > SLOW_DIST and e.threat.is_empty() and not e.evading and P.target != e and e.say_t <= 0.0 and e.atk_t <= 0.0 and e.buffs.is_empty():
+		if (d > SLOW_DIST or (out and d > UNSEEN_DIST)) and e.threat.is_empty() and not e.evading and P.target != e and e.say_t <= 0.0 and e.atk_t <= 0.0 and e.buffs.is_empty():
 			want = 2 if d > SLEEP_DIST else 1
 		if want != e.rest:
 			_set_rest(e, want)
+		if e.unseen != (out and want == 1):
+			_set_unseen(e, out and want == 1)
 		match e.rest:
 			0:
 				e.step = dt
@@ -1666,9 +1685,21 @@ func _rest_far(dt: float) -> void:
 				e.step = 0.0
 
 
+## Stops or starts what a body does by itself: its animation, grip and cape. Crypt.gd looks after its
+## own creatures, floor by floor.
+func _set_unseen(e: Ent, on: bool) -> void:
+	if e.unseen == on:
+		return
+	e.unseen = on
+	var root = e.m.get("root")
+	if root != null and is_instance_valid(root) and e.rest < 2 and not wd.in_crypt(e.x, e.z):
+		(root as Node3D).process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
 func _set_rest(e: Ent, want: int) -> void:
 	e.rest = want
 	e.owed = 0.0
+	e.unseen = false
 	var root = e.m.get("root")
 	if root == null or not is_instance_valid(root):
 		return
