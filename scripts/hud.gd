@@ -409,7 +409,7 @@ func _build_title() -> void:
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
-	go.add_child(_label("F11 toggles\nfullscreen.", 12, DIM))
+	go.add_child(_label("Drag to turn the character, scroll to zoom.\nF11 toggles fullscreen.", 12, DIM))
 
 
 func _toggle_test() -> void:
@@ -461,6 +461,20 @@ func _build_select() -> void:
 	del_slot_btn.add_theme_font_size_override("font_size", 17)
 	go.add_child(del_slot_btn)
 	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+
+
+## Covers the screen while main.gd goes back to the title screen, which takes a second or two.
+func show_leaving() -> Control:
+	var cover := ColorRect.new()
+	cover.color = Color("#0d0b0a")
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(cover)
+	var l := _label("Returning to the title screen...", 24, GOLD, true)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cover.add_child(l)
+	return cover
 
 
 ## The character list: one row for each slot, the picked one lit, test characters marked TEST.
@@ -699,6 +713,7 @@ func _toggle_gear() -> void:
 
 func _toggle_face_view() -> void:
 	main.face_view = not main.face_view
+	main.look_zoom = 1.0
 	_refresh_appearance()
 
 
@@ -717,6 +732,8 @@ func _on_start() -> void:
 
 ## Character creation. "back" shows the button back to the character list.
 func show_create(back: bool) -> void:
+	main.look_turn = 0.0
+	main.look_zoom = 1.0
 	select_box.visible = false
 	title_box.visible = true
 	game_box.visible = false

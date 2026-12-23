@@ -8,10 +8,10 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from people_hair import *
 from PIL import Image
 FACES={'male':[   # 0 steady 1 veteran 2 square 3 lean 4 long 5 broad 6 young 7 hawk
- {},dict(hollow=.22,brow=.14,socket=.12,nosew=.08,smile=-.10,long=.25),dict(jaw=.30,wide=.05,chin=.22,brow=.08),dict(wide=-.09,hollow=.18,cheek=.10,chin=-.05,jaw=-.25),
- dict(long=.75,nose=.35,wide=-.05,nosew=-.06,jaw=-.10),dict(cheek=.14,wide=.045,nosew=.22,wing=.12,lips=.28,bridge=-.12,hollow=-.18),dict(eyes=.10,hollow=-.24,jaw=-.32,brow=-.22,chin=-.12,wide=-.03,lips=.10,long=-.2),dict(bridge=.22,tip=.12,nose=.25,wide=-.06,tilt=.10,brow=.10,cheek=.12,mouth=-.05)],
- 'female':[{},dict(hollow=.14,brow=.10,cheek=.08,long=.25,smile=-.06),dict(jaw=.32,wide=.05,chin=.14),dict(wide=-.07,hollow=.12,cheek=.10),
- dict(long=.60,nose=.25,nosew=-.06),dict(cheek=.14,wide=.05,nosew=.24,wing=.10,lips=.26,hollow=-.12),dict(eyes=.11,hollow=-.14,wide=-.04,long=-.25,lips=.12,nose=-.15,smile=.08),dict(bridge=.20,tip=.10,nose=.20,tilt=.13,wide=-.05,cheek=.14,brow=.08)]}
+ {},dict(hollow=.12,brow=.10,socket=.12,nosew=.08,smile=-.10,long=.25),dict(jaw=.30,wide=.05,chin=.22,brow=.08),dict(wide=-.07,hollow=.14,cheek=.10,chin=-.05,jaw=-.25),
+ dict(long=.75,nose=.35,wide=-.05,nosew=-.06,jaw=-.10),dict(cheek=.14,wide=.045,nosew=.22,wing=.12,lips=.28,bridge=-.12,hollow=-.10),dict(eyes=.10,hollow=-.10,jaw=-.32,brow=-.22,chin=-.12,wide=-.03,lips=.10,long=-.2),dict(bridge=.22,tip=.12,nose=.25,wide=-.06,tilt=.10,brow=.10,cheek=.12,mouth=-.05)],
+ 'female':[{},dict(hollow=.08,brow=.08,cheek=.08,long=.25,smile=-.06),dict(jaw=.32,wide=.05,chin=.14),dict(wide=-.06,hollow=.10,cheek=.10),
+ dict(long=.60,nose=.25,nosew=-.06),dict(cheek=.14,wide=.05,nosew=.24,wing=.10,lips=.26,hollow=-.06),dict(eyes=.11,hollow=-.06,wide=-.04,long=-.25,lips=.12,nose=-.15,smile=.08),dict(bridge=.20,tip=.10,nose=.20,tilt=.13,wide=-.05,cheek=.14,brow=.08)]}
 HAIR=range(1,13); BEARDS=['full','goatee',None,'moustache','short','long','braided','chops']   # 1.. ; 3 is stubble, painted by the shader
 def write(o,arm,path,colour=False):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); arm.select_set(True); arm.matrix_world.identity(); o.parent=arm; o.matrix_world.identity(); o.modifiers.clear(); m=o.modifiers.new('Armature','ARMATURE'); m.object=arm; o.data.materials.clear()
@@ -31,6 +31,8 @@ def heads(out,sex):
         vg=x.vertex_groups.new(name='keep'); cx=(K['ei'][0]+K['eo'][0])/2; a=np.abs(P[:,0]); w=np.maximum(np.exp(-((a-cx)/1.9)**4-((P[:,2]-K['ei'][1]-.1)/.95)**4),.6*np.exp(-(a/3.2)**4-((P[:,2]-K['mz'])/1.2)**4))*(P[:,1]<0)
         for v,k in enumerate(w): vg.add([v],1-float(k),'REPLACE')
         bpy.ops.object.select_all(action='DESELECT'); x.modifiers.clear(); bpy.context.view_layer.objects.active=x; x.select_set(True); m=x.modifiers.new('d','DECIMATE'); m.ratio=5200/len(me.polygons); m.vertex_group='keep'; m.vertex_group_factor=3.; bpy.ops.object.modifier_apply(modifier='d'); x.vertex_groups.remove(x.vertex_groups['keep']); x.data.shade_smooth()
+        if (n:=x.data.attributes.get('custom_normal')): x.data.attributes.remove(n)   # the pack's own shading, made for its old lips and eyes
+        print('custom normals left:',x.data.has_custom_normals)
         write(x,arm,f'{out}/{x.name}.glb'); bpy.data.objects.remove(x)
 def grown(out,sex,arm,bm,name,fill,goal):
     H=Hair(bm,4); fill(H); x=H.slim(H.mesh(name),goal); x.data.shade_smooth(); g=x.vertex_groups.new(name='PT_Head'); g.add(range(len(x.data.vertices)),1.,'REPLACE')

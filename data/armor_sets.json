@@ -13,7 +13,7 @@
    "lore": "Each link was a promise somebody broke.",
    "bonuses": [
     {"at": 3, "name": "Heavy Links", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
-    {"at": 5, "name": "Rattle the Cage", "desc": "Thunder Clap does 25% more damage and reaches 2 yards further.", "abil": {"thunder": {"mul": {"damage": 0.25}, "add": {"radius": 2}, "note": "Reaches 2 yards further."}}},
+    {"at": 5, "name": "Rattle the Cage", "desc": "Groundbreaker does 25% more damage and reaches 2 yards further.", "abil": {"thunder": {"mul": {"damage": 0.25}, "add": {"radius": 2}, "note": "Reaches 2 yards further."}}},
     {"at": 7, "id": "chain_the_guilty", "name": "Chain the Guilty", "desc": "Your hits have a 15% chance to lash the enemy with chains: extra damage, and it is held in place for 2 seconds. Once every 10 seconds.", "icon": ["nova", 20, "shackle"], "color": "#8cffc0", "proc": {"on": "hit", "chance": 0.15, "cd": 10, "damage": [10, 0.8], "root": 2}}
    ]
   },

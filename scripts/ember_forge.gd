@@ -79,6 +79,15 @@ func _hang(first: MeshInstance3D) -> void:
 	_embers.append(["ember_5", m.material_override])
 
 
+## The forge stays standing between characters: main_ref is the game it is in now, and it is cold until
+## refresh() has seen how far that character is.
+func adopt(main_ref) -> void:
+	main = main_ref
+	if _flare != null:
+		_flare.kill()
+	_show([], 0)
+
+
 func _fire() -> void:
 	for i in 5:
 		var q := QuadMesh.new()
@@ -155,10 +164,13 @@ func _at(x: float, z: float) -> Vector3:
 ## Shows how far the quests have brought the forge (quests.gd asks twice a second).
 func refresh() -> void:
 	var n: int = main.tempering.stage()
-	if n == shown:
-		return
+	if n != shown:
+		_show(main.tempering.fed(), n)
+
+
+func _show(fed: Array, n: int) -> void:
 	shown = n
-	_fed = main.tempering.fed()
+	_fed = fed
 	for i in 5:
 		var at := _fed.find(i + 1)
 		var lit := at >= 0
@@ -190,7 +202,7 @@ func _col(n: int) -> Color:
 
 
 func _fire_color() -> Color:
-	return _col(0) if main.tempering.risky_known() else _col(1 if _fed.is_empty() else _fed[-1])
+	return _col(0) if shown > _fed.size() else _col(1 if _fed.is_empty() else _fed[-1])
 
 
 func _tall() -> float:

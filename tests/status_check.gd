@@ -107,7 +107,7 @@ func _run() -> void:
 	m.dmg = float(m.ex["base_dmg"]) * 1.4
 	m.ex["enraged"] = true
 	await _frames(3)
-	_ok(_names(hud.pf_status) == ["Bleeding", "Shield Wall", "Hollow Crown", "Thane's Guard"], "on the player, harmful first, then what ends soonest: %s" % [_names(hud.pf_status)])
+	_ok(_names(hud.pf_status) == ["Bleeding", "Ironclad", "Hollow Crown", "Thane's Guard"], "on the player, harmful first, then what ends soonest: %s" % [_names(hud.pf_status)])
 	_ok(_names(hud.tf_status) == ["Stunned", "Slowed", "Burning", "Poisoned", "Bleeding", "Enraged"] or _names(hud.tf_status) == ["Stunned", "Burning", "Slowed", "Poisoned", "Bleeding", "Enraged"], "on the target: %s" % [_names(hud.tf_status)])
 	_ok(hud.tf_status.shown[3]["n"] == 3 and hud.tf_status.shown[5]["left"] < 0.0, "stacks, and a rage without an end")
 	var own: Dictionary = hud.pf_status.describe({"id": "ench_x", "name": "Frostbite", "icon": ["frost", 200, "lance"], "text": "Cold.", "t": 3.0, "dur": 3.0, "slow": 0.2})

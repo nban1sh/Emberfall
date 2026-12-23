@@ -450,6 +450,9 @@ func calm_points(x_from: int, x_to: int) -> Array:
 	return out
 
 
+var first_shell: Array = []   # floor 1's walls, slow to work out and always the same: kept for the next build
+
+
 func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 	var pieces: Array = []
 	if _pre_done.has(lv):
@@ -459,8 +462,12 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
 		pieces = _pre["meshes"]
 		_pre = {}
+	elif lv == 1 and not first_shell.is_empty():
+		pieces = first_shell
 	else:
 		pieces = _rough_compute(lx0, lx1, theme)
+	if lv == 1:
+		first_shell = pieces
 	for pc in pieces:
 		if str(pc["kind"]) == "cave":
 			cave = pc["cave"]

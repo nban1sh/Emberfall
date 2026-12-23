@@ -971,6 +971,22 @@ func secret_tiles(s: Dictionary) -> Array:
 	return out
 
 
+## Copies of the two tile maps, for tiles_back().
+func tiles_now() -> Array:
+	return [map.duplicate(), cmap.duplicate()]
+
+
+## Undoes what play did to the tiles: hidden rooms opened, boss doors shut. It writes tile by tile,
+## because a crypt floor may still be being worked out on another thread that reads these maps.
+func tiles_back(was: Array) -> void:
+	for i in map.size():
+		if map[i] != was[0][i]:
+			map[i] = was[0][i]
+	for i in cmap.size():
+		if cmap[i] != was[1][i]:
+			cmap[i] = was[1][i]
+
+
 func open_secret(s: Dictionary, on := true) -> void:
 	for t in secret_tiles(s):
 		_cset(t.x, t.y, ST if on else WL)

@@ -1,21 +1,56 @@
 extends Node
-## The speed test (F10): stands where the player is, switches one part of the picture off at a time
-## for about a second each, and times the graphics card with and without it. The result says what is
-## really slow on this computer. It is copied to the clipboard and saved to user://speed_test.txt,
-## and everything is switched back on at the end.
+## The speed test (F10): stands where the player is and switches one part of the picture off and on
+## again a few times, timing each frame both ways. A laptop's speed drifts with its temperature, so
+## each part is only ever compared with the moments right beside it. The result says what is really
+## slow on this computer. It is copied to the clipboard and saved to user://speed_test.txt, and
+## everything is switched back on at the end.
 
-const SETTLE_S := 0.4
-const MEASURE_S := 0.8
+const ROUNDS := 4              # times each part goes off and on
+const SETTLE_FRAMES := 4       # the graphics card's timings arrive a few frames late
+const MEASURE_S := 0.18
+const MEASURE_FRAMES := 5
 
 var main
 var running := false
+var _t_start := 0              # when this frame's game code began
+var _code := 0.0               # ms of game code and animation this frame
+var _draw := 0.0               # ms spent handing the frame to the graphics card, waiting for it included
+
+
+## Main process: game code runs between process_frame and frame_pre_draw, drawing up to frame_post_draw.
+func _clock(on: bool) -> void:
+	for l in [[get_tree().process_frame, _on_start], [RenderingServer.frame_pre_draw, _on_pre], [RenderingServer.frame_post_draw, _on_post]]:
+		if on:
+			l[0].connect(l[1])
+		else:
+			l[0].disconnect(l[1])
+
+
+func _on_start() -> void:
+	_t_start = Time.get_ticks_usec()
+
+
+func _on_pre() -> void:
+	_code = (Time.get_ticks_usec() - _t_start) / 1000.0
+
+
+func _on_post() -> void:
+	_draw = (Time.get_ticks_usec() - _t_start) / 1000.0 - _code
+
+
+## The commit this copy of the game is at, so a result can be matched to a version.
+func _version() -> String:
+	var head := FileAccess.get_file_as_string("res://.git/HEAD").strip_edges()
+	if head.begins_with("ref: "):
+		head = FileAccess.get_file_as_string("res://.git/" + head.substr(5)).strip_edges()
+	return head.left(7) if head != "" else "unknown"
 
 
 func run() -> void:
 	if running:
 		return
 	running = true
-	main.hud.chat("sys", "Speed test: stand still for about half a minute. Parts of the world will blink off.")
+	main.hud.chat("sys", "Speed test: stand still for about a minute. Parts of the world will blink off.")
 	var vp := get_viewport()
 	var rid := vp.get_viewport_rid()
 	var preset: String = main.gfx.current
@@ -25,23 +60,41 @@ func run() -> void:
 	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var size := get_window().size
-	var lines: Array = ["Emberfall speed test", "%s, %d x %d, %s, at tile %d, %d" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C)]]
-	var base := await _time(rid)
-	lines.append(_row("everything on", base, {}))
-	var steps := _steps(vp)
-	for st in steps:
-		var undo: Callable = (st[1] as Callable).call()
-		var r := await _time(rid)
-		undo.call()
-		lines.append(_row(str(st[0]), r, base))
-	lines.append(_row("everything on again", await _time(rid), {}))
+	_clock(true)
+	var lines: Array = ["Emberfall speed test, version " + _version(), "%s, %d x %d, %s, at tile %d, %d" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C)]]
+	var warm: Array = []
+	await _sample(rid, warm)
+	var base: Array = []
+	for i in ROUNDS:
+		await _sample(rid, base)
+	var first := _sum(base)
+	lines.append(_row("everything on", first))
+	lines.append("Saved by leaving a part out (each compared with the moments beside it):")
+	for st in _steps(vp):
+		var with: Array = []
+		var without: Array = []
+		for i in ROUNDS:
+			var undo: Callable = (st[1] as Callable).call()
+			await _sample(rid, without)
+			undo.call()
+			await _sample(rid, with)
+		lines.append(_saving(str(st[0]), _sum(with), _sum(without)))
+	var again: Array = []
+	for i in ROUNDS:
+		await _sample(rid, again)
+	lines.append(_row("everything on again", _sum(again)))
 	for p in main.gfx.order:
 		if p != preset:
 			main.gfx.current = p
 			main.apply_gfx()
-			lines.append(_row("all on, " + str(p), await _time(rid), {}))
+			await _sample(rid, warm)
+			var all: Array = []
+			for i in ROUNDS:
+				await _sample(rid, all)
+			lines.append(_row("everything on, " + str(p), _sum(all)))
 	main.gfx.current = preset
 	main.apply_gfx()
+	_clock(false)
 	RenderingServer.viewport_set_measure_render_time(rid, false)
 	DisplayServer.window_set_vsync_mode(vsync)
 	Engine.max_fps = cap
@@ -51,30 +104,45 @@ func run() -> void:
 	var f := FileAccess.open("user://speed_test.txt", FileAccess.WRITE)
 	if f != null:
 		f.store_string(text)
-	main.hud.chat("sys", "Speed test done: %d FPS here on %s. The result is copied, so you can paste it to Claude." % [roundi(1000.0 / base["frame"]), preset])
+	main.hud.chat("sys", "Speed test done: %d FPS here on %s. The result is copied, so you can paste it to Claude." % [roundi(1000.0 / first["frame"]), preset])
 	running = false
 
 
-func _row(label: String, r: Dictionary, base: Dictionary) -> String:
-	var s := "%-34s %5.1f ms a frame, graphics card %5.1f, processor drawing %5.1f, draws %d" % [label, r["frame"], r["gpu"], r["cpu"], r["draws"]]
-	if not base.is_empty():
-		s += "  (saves %.1f ms)" % (base["frame"] - r["frame"])
-	return s
+func _row(label: String, r: Dictionary) -> String:
+	return "%-34s %5.1f ms a frame, graphics card %5.1f, game code %5.1f, drawing and waiting %5.1f (setting up the picture %4.1f), draws %d" % [label, r["frame"], r["gpu"], r["code"], r["draw"], r["cpu"], int(r["draws"])]
 
 
-func _time(rid: RID) -> Dictionary:
-	await get_tree().create_timer(SETTLE_S).timeout
-	var t0 := Time.get_ticks_usec()
-	var n := 0
-	var gpu := 0.0
-	var cpu := 0.0
-	while n < 3 or Time.get_ticks_usec() - t0 < MEASURE_S * 1e6:
+func _saving(label: String, with: Dictionary, without: Dictionary) -> String:
+	return "%-34s %5.1f ms a frame, graphics card %5.1f, game code %5.1f, setting up the picture %4.1f, draws %d" % [label,
+		with["frame"] - without["frame"], with["gpu"] - without["gpu"], with["code"] - without["code"], with["cpu"] - without["cpu"], int(with["draws"] - without["draws"])]
+
+
+## Adds one entry a frame to `into`, for a fifth of a second or a few frames, whichever is longer.
+func _sample(rid: RID, into: Array) -> void:
+	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	var n := 0
+	while n < MEASURE_FRAMES or Time.get_ticks_usec() - t0 < MEASURE_S * 1e6:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		into.append({"frame": (now - last) / 1000.0, "code": _code, "draw": _draw,
+			"gpu": RenderingServer.viewport_get_measured_render_time_gpu(rid),
+			"cpu": RenderingServer.viewport_get_measured_render_time_cpu(rid),
+			"draws": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)})
+		last = now
 		n += 1
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
-	return {"frame": (Time.get_ticks_usec() - t0) / 1000.0 / n, "gpu": gpu / n, "cpu": cpu / n,
-		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))}
+
+
+## The middle value of each number, so a single hitch doesn't count.
+func _sum(from: Array) -> Dictionary:
+	var out := {}
+	for k in ["frame", "code", "draw", "gpu", "cpu", "draws"]:
+		var v: Array = from.map(func(r): return float(r[k]))
+		v.sort()
+		out[k] = v[v.size() / 2]
+	return out
 
 
 ## [what it switches off, a function that does it and returns the function that undoes it]
@@ -88,28 +156,31 @@ func _steps(vp: Viewport) -> Array:
 	var people: Array = []
 	for e in main.ents:
 		people.append(e.m["root"])
+	var moving: Array = people.filter(func(n): return is_instance_valid(n) and n.process_mode != Node.PROCESS_MODE_DISABLED)
 	var lights: Array = main.world_root.find_children("*", "OmniLight3D", true, false)
 	var world: Array = []
 	for n in main.world_root.get_children():
 		if not n in small and not n in big and not n in people and not n in lights and n is Node3D and n.name != "Terrain":
 			world.append(n)
 	return [
-		["without soft shadow edges", _swap.bind(sun, "light_angular_distance", 0.0)],
-		["without sun shadows", _swap.bind(sun, "shadow_enabled", false)],
-		["without torches and lamps", _hide.bind(lights)],
-		["without grass and ground clutter", _hide.bind(small)],
-		["without trees, bushes, boulders", _hide.bind(big)],
-		["without people and animals", _hide.bind(people)],
-		["without buildings and ruins", _hide.bind(world)],
-		["without the ground", _hide.bind([main.world_root.get_node("Terrain")])],
-		["without glow", _swap.bind(env, "glow_enabled", false)],
-		["without corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
-		["without fog", _swap.bind(env, "fog_enabled", false)],
-		["without edge smoothing (FXAA)", _swap.bind(vp, "screen_space_aa", Viewport.SCREEN_SPACE_AA_DISABLED)],
-		["without edge smoothing (MSAA)", _swap.bind(vp, "msaa_3d", Viewport.MSAA_DISABLED)],
-		["without any lighting", _swap.bind(vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED)],
-		["with half the pixels each way", _swap.bind(vp, "scaling_3d_scale", vp.scaling_3d_scale * 0.5)],
-		["without the interface", _swap.bind(main.hud, "visible", false)],
+		["soft shadow edges", _swap.bind(sun, "light_angular_distance", 0.0)],
+		["sun shadows", _swap.bind(sun, "shadow_enabled", false)],
+		["torches and lamps", _hide.bind(lights)],
+		["grass and ground clutter", _hide.bind(small)],
+		["trees, bushes, boulders", _hide.bind(big)],
+		["shadows of torches and lamps", _set_all.bind(lights, "shadow_enabled", false)],
+		["people and animals", _hide.bind(people)],
+		["movement of people and animals", _set_all.bind(moving, "process_mode", Node.PROCESS_MODE_DISABLED)],
+		["buildings and ruins", _hide.bind(world)],
+		["the ground", _hide.bind([main.world_root.get_node("Terrain")])],
+		["glow", _swap.bind(env, "glow_enabled", false)],
+		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
+		["fog", _swap.bind(env, "fog_enabled", false)],
+		["edge smoothing (FXAA)", _swap.bind(vp, "screen_space_aa", Viewport.SCREEN_SPACE_AA_DISABLED)],
+		["edge smoothing (MSAA)", _swap.bind(vp, "msaa_3d", Viewport.MSAA_DISABLED)],
+		["all lighting", _swap.bind(vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED)],
+		["three pixels in four", _swap.bind(vp, "scaling_3d_scale", vp.scaling_3d_scale * 0.5)],
+		["the interface", _swap.bind(main.hud, "visible", false)],
 	]
 
 
@@ -127,3 +198,15 @@ func _hide(nodes: Array) -> Callable:
 		for n in shown:
 			if is_instance_valid(n):
 				n.visible = true
+
+
+func _set_all(nodes: Array, prop: String, value) -> Callable:
+	var was: Array = []
+	for n in nodes:
+		if is_instance_valid(n) and n.get(prop) != value:
+			was.append([n, n.get(prop)])
+			n.set(prop, value)
+	return func():
+		for w in was:
+			if is_instance_valid(w[0]):
+				w[0].set(prop, w[1])
