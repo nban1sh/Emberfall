@@ -273,7 +273,7 @@ def build():
 
 build()
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
-                          export_active_vertex_color_when_no_material=True, export_texcoords=False, export_animations=False, export_yup=True)
+                          export_active_vertex_color_when_no_material=True, export_texcoords=True, export_animations=False, export_yup=True)
 for o in bpy.context.scene.objects:
     o.data.calc_loop_triangles()
     print("%-16s %5d tris  %.2f x %.2f x %.2f m" % ((o.name, len(o.data.loop_triangles)) + tuple(o.dimensions)))

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1v5gv513k02p"
-path.bptc="res://.godot/imported/dungeon_tile_floor_nor_gl_1k.png-6153109fae32f75be0fb4fe0310f666a.bptc.ctex"
+uid="uid://05ratuhwd6x7"
+path.bptc="res://.godot/imported/crypt_wall_albedo.png-2ba79284a98655b54e272d91d72315b8.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/crypt_floor/dungeon_tile_floor_nor_gl_1k.png"
-dest_files=["res://.godot/imported/dungeon_tile_floor_nor_gl_1k.png-6153109fae32f75be0fb4fe0310f666a.bptc.ctex"]
+source_file="res://assets/textures/crypt_wall/crypt_wall_albedo.png"
+dest_files=["res://.godot/imported/crypt_wall_albedo.png-2ba79284a98655b54e272d91d72315b8.bptc.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -1,6 +1,6 @@
-WRAD Textures by wriks (CC0 1.0), seamless colour maps: bricks2, bricks4, stone2, stone4, ash, dirt1, rocks2.
-Copied from source-art/wrad-textures/seamless (PNG saved as JPG, quality 90) for the deep crypt floors (deep-crypt thread, Dec 19).
-The *_n.jpg normal maps were worked out from the colour maps for this game (x and y point the way the picture's u and v do).
+Painted for Emberfall by art-src/crypt-paint/paint_crypt.py (Dec 23). They took the places, names and average colours of WRAD Textures
+by wriks (CC0 1.0), which are still in the repository's history.
+In the *_n.jpg normal maps x and y point the way the picture's u and v do.
 
 courtmarble, courtwall, courtwax (and their _n maps): the Buried Court, floors 10 to 12. Painted from code by
 art-src/court/paint_court.py, no outside source.

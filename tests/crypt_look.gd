@@ -1,15 +1,16 @@
 extends SceneTree
-## Pictures of crypt floors from where a player would stand, and what each view costs to draw.
-## Needs a display:
-##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_look.gd -- out=<folder> at=1239,82,180;1217,45,90 lit=1
-## at: tile x, tile y and the way the player faces (0 = down the map, 180 = up it), one picture each.
-var main
-var arg := {"out": "user://", "at": "1239,82,180", "gfx": "Medium", "lit": "1", "back": "7"}
+## Pictures of the crypt's sections as a player sees them, without the interface.
+## Run it with a window:
+##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_look.gd
+## tests/crypt_views.gd takes one picture from any tile, facing any way, and counts what it costs to draw.
+## Options after "--": a preset (Low Medium High), "at=<waystone>" for one or more (barrow gaol deep vault).
+## Or "tile=48,48" for one or more tiles of the crypt instead (coffins and props are listed in data/barrow.json).
+## Saves user://crypt_<waystone>_<preset>_<0 to 3>.png, one for each way of looking.
+
+const SPOTS := ["barrow", "gaol", "deep", "vault"]
 
 
 func _initialize() -> void:
-	for a in OS.get_cmdline_user_args():
-		arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	_run()
 
 
@@ -19,47 +20,42 @@ func _frames(n: int) -> void:
 
 
 func _run() -> void:
-	root.disable_3d = true
-	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	root.add_child(main)
+	var args := Array(OS.get_cmdline_user_args())
+	var game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
 	await _frames(2)
-	main.start_new("Tester", "#d5a074", "#2a1d14")
-	main.gfx.current = arg["gfx"]
-	main.apply_gfx()
-	var P = main.P
-	P.lv = 36
-	main.combat.init_player(P, 36, 0)
-	P.max_hp = 99999.0
-	P.hp = P.max_hp
-	var i := 0
-	for s in str(arg["at"]).split(";"):
-		var v := s.split(",")
-		var p: Vector3 = main.wd.ct(float(v[0]), float(v[1]))
-		P.x = p.x
-		P.z = p.z
-		P.face = deg_to_rad(float(v[2]))
-		main.yaw = P.face + PI
-		await _frames(6)
-		if arg["lit"] == "1" and main.crypt.cb != null:
-			for b in main.crypt.cb.beacons:
-				if not b["lit"]:
-					main.crypt.deep["lit"].append(str(b["id"]))
-			main.crypt._beacons()
-		root.disable_3d = false
-		root.scaling_3d_scale = 0.25   # small while everything settles, then one frame at full size
-		await _frames(6)
-		main.set_process(false)
-		root.scaling_3d_scale = 1.0
-		await _frames(2)
-		var vr := root.get_viewport_rid()
-		var n: Array = []
-		for ty in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
-			for what in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
-				n.append(RenderingServer.viewport_get_render_info(vr, ty, what))
-		print("[look] %s: %d + %d shadow draws, %dk + %dk triangles" % [s, n[0], n[2], n[1] / 1000, n[3] / 1000])
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("%s/crypt_%d.png" % [arg["out"], i])
-		main.set_process(true)
-		root.disable_3d = true
-		i += 1
+	game.start_new("Test", game.p_skin, game.p_hair)
+	for p in ["Low", "Medium", "High"]:
+		if args.has(p):
+			game.gfx.current = p
+	game.apply_gfx()
+	var tiles := args.filter(func(a): return a.begins_with("tile="))
+	for s in SPOTS if tiles.is_empty() else tiles:
+		if args.any(func(a): return a.begins_with("at=")) and not args.has("at=" + s):
+			continue
+		if s.begins_with("tile="):
+			# stand a step south of it, close up
+			var p: Vector3 = game.wd.ct(float(s.get_slice("=", 1).get_slice(",", 0)), float(s.get_slice(",", 1)))
+			game.P.x = p.x
+			game.P.z = p.z + 2.6
+			game.dist = 5.0
+			game.pitch = 0.35
+			s = s.replace("=", "_").replace(",", "_")
+		else:
+			game.crypt.travel(s)
+			game.pitch = 0.2
+		await _frames(20)   # the floor is built and filled first
+		for k in 4:
+			game.yaw = k * PI * 0.5
+			await _frames(3)
+			for c in root.find_children("*", "CanvasLayer", true, false):
+				c.visible = false
+			for l in root.find_children("*", "Label3D", true, false):
+				l.visible = false
+			await _frames(1)
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("user://crypt_%s_%s_%d.png" % [s, game.gfx.current, k])
+		print("[look] ", s)
+	game.queue_free()
+	await _frames(2)
 	quit(0)

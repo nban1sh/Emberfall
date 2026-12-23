@@ -3,10 +3,12 @@ flowstone and mushrooms, vault basalt and embers. furnishings.py adds graves, fu
 
     pip install bpy            (Blender as a Python module, 5.x)
     python build_decor.py      writes ../../assets/crypt/decor/crypt_decor.glb
+    python paint_decor.py      writes the painted surfaces beside it (only when those change)
 
 One object per model, standing on z = 0 in metres (hanging ones start at z = 0 and go down).
-Vertex colour rgb is the paint with ambient shade baked in, alpha how much stone grain the game adds
-(scripts/crypt_decor.gd). Faces with the "glow" material shine.
+Vertex colour rgb is the paint with shade and worn edges baked in, alpha how strongly the painted surface
+shows. The first UV map lays each piece on its surface, the second says which one (shapes.py KINDS); the game
+puts them together in assets/shaders/crypt_props.gdshader. Faces with the "glow" material shine.
 """
 import math, os, sys
 import bpy, bmesh
@@ -38,13 +40,13 @@ def build():
         m.done()
 
     # bones
-    skull(Model("skull", 0.12), T((0, 0, 0.082)) @ RZ(0.5) @ RX(-0.12)).done()
+    skull(Model("skull", 0.12), T((0, 0, 0.082)) @ RZ(-0.3) @ RX(-0.12), tris=700).done()
     for k in "ab":
         m = Model("bones_" + k, 0.2)
         for _ in range(7):
             p = on_floor(0.5, 0.035)
             a, L = R.uniform(0, TAU), R.uniform(0.2, 0.42)
-            bone(m, p, p + Vector((math.cos(a) * L, math.sin(a) * L, R.uniform(0, 0.03))), R.uniform(0.014, 0.024), R.choice([BONE, "#978b6e", "#bbb092"]))
+            bone(m, p, p + Vector((math.cos(a) * L, math.sin(a) * L, R.uniform(0, 0.03))), R.uniform(0.014, 0.024), R.choice([BONE, "#a88f62", "#dccba4"]))
         skull(m, T((0.12, -0.2, 0.075)) @ RZ(R.uniform(0, 6)) @ RX(0.35))
         if k == "b":
             ribs(m, T((-0.25, 0.1, 0.0)) @ RZ(1.1), 5)
@@ -55,15 +57,15 @@ def build():
         p = on_floor(0.68)
         z = 0.3 * (1 - (p.length / 0.72) ** 2) ** 1.6 + 0.02
         a, L = R.uniform(0, TAU), R.uniform(0.2, 0.42)
-        bone(m, p + Vector((0, 0, z)), p + Vector((math.cos(a) * L, math.sin(a) * L, max(0.03, z + R.uniform(-0.14, 0.1)))), R.uniform(0.014, 0.025), R.choice([BONE, "#978b6e", "#bbb092"]))
-    for i in range(7):
+        bone(m, p + Vector((0, 0, z)), p + Vector((math.cos(a) * L, math.sin(a) * L, max(0.03, z + R.uniform(-0.14, 0.1)))), R.uniform(0.014, 0.025), R.choice([BONE, "#a88f62", "#dccba4"]))
+    for i in range(6):
         p = on_floor(0.5)
         z = 0.3 * (1 - (p.length / 0.72) ** 2) ** 1.6 + 0.085
-        skull(m, T((p.x, p.y, z)) @ RZ(R.uniform(0, 6)) @ RX(R.uniform(-0.5, 0.4)))
+        skull(m, T((p.x, p.y, z)) @ RZ(R.uniform(0, 6)) @ RX(R.uniform(-0.5, 0.4)), tris=300)
     m.done()
     m = Model("remains", 0.25)                  # someone who sat down here and never got up
     ribs(m, T((0, -0.1, 0.03)), 7)
-    skull(m, T((0.05, 0.6, 0.08)) @ RZ(2.6) @ RX(0.2))
+    skull(m, T((0.05, 0.69, 0.08)) @ RZ(2.6) @ RX(0.2))
     m.add(rough(block(0.24, 0.13, 0.09, 0.035, 2), 0.02, 8), BONE, T((0, -0.18, 0.05)), 0.35)
     for s in (-1, 1):
         bone(m, (s * 0.17, 0.4, 0.05), (s * 0.34, 0.14, 0.035), 0.02)
@@ -81,52 +83,55 @@ def build():
         for i in range(n):
             candle(m, on_floor(0.13 if k == "a" else 0.22, 0.004), R.uniform(0.06, 0.3), R.uniform(0.022, 0.036))
         m.done()
-    urn("urn_a", "a", "#9a6a48", "#d3b27a").done()
+    urn("urn_a", "a", "#a8683f", "#d3b27a").done()
     urn("urn_b", "b", "#7c7466", "#4a5f66").done()
-    urn("urn_c", "c", "#a3805a", "#6b3324").done()
+    urn("urn_c", "c", "#b58a5a", "#6b3324").done()
     m = Model("urn_broken", 0.3)
     cut = lambda a, z: z > 0.26 + 0.13 * math.sin(a * 2 + 1) + 0.05 * math.sin(a * 5)
-    m.add(lathe([(0.13, 0), (0.15, 0.03), (0.2, 0.12), (0.235, 0.21), (0.26, 0.31), (0.24, 0.42), (0.22, 0.42), (0.235, 0.31), (0.21, 0.21), (0.17, 0.12), (0, 0.05)], 18, 0.02, cut), "#9a6a48", grain=0.5)
+    m.add(lathe([(0.13, 0), (0.15, 0.03), (0.2, 0.12), (0.235, 0.21), (0.26, 0.31), (0.24, 0.42), (0.22, 0.42), (0.235, 0.31), (0.21, 0.21), (0.17, 0.12), (0, 0.05)], 18, 0.02, cut), "#a8683f", grain=0.5)
     m.add(lathe([(0.15, 0), (0, 0.005)], 12), "#5a4a38", T((0, 0, 0.06)), 0.8)
     for _ in range(9):
         L = R.uniform(0.05, 0.12)
-        m.add(block(L, L * 0.75, 0.016, 0.005), R.choice(["#9a6a48", "#86593a"]), T(on_floor(0.5, 0.012)) @ spin(), 0.5)
+        m.add(block(L, L * 0.75, 0.016, 0.005), R.choice(["#a8683f", "#8f5a36"]), T(on_floor(0.5, 0.012)) @ spin(), 0.5)
     m.done()
-    m = Model("sarcophagus", 0.6)
+    m = Model("sarcophagus", 0.6, moss=0.16)
     cof_body(m); cof_lid(m, T((0, 0, 0.72)))
     m.done()
-    m = Model("sarcophagus_open", 0.6)
-    cof_body(m)
-    m.add(block(0.72, 1.86, 0.01, 0), "#0d0b0a", T((0, 0, 0.725)), 0)
+    m = Model("sarcophagus_open", 0.6, moss=0.16)
+    cof_body(m, hollow=True)
     cof_lid(m, T((0.42, 0.1, 0.72)) @ RZ(0.13) @ T((0.1, 0, 0)) @ RY(0.42))
-    bone(m, (-0.2, -0.3, 0.74), (-0.42, 0.05, 0.76), 0.02)
-    skull(m, T((-0.28, 0.55, 0.8)) @ RZ(-0.7))
+    ribs(m, T((-0.1, 0.0, 0.22)), 6)             # who lay in it, and one arm over the side
+    skull(m, T((-0.12, 0.68, 0.3)) @ RZ(2.7) @ RX(-0.5))
+    bone(m, (-0.24, 0.35, 0.34), (-0.4, 0.2, 0.73), 0.018)
+    bone(m, (-0.41, 0.18, 0.75), (-0.53, 0.02, 0.6), 0.015)
+    for s in (-1, 1):
+        bone(m, (-0.1 + s * 0.09, -0.1, 0.24), (-0.1 + s * 0.12, -0.5, 0.24), 0.023)
     m.done()
-    m = Model("stele", 0.5)                     # a leaning grave stone with a cut spiral
+    m = Model("stele", 0.5, moss=0.3)                     # a leaning grave stone with a cut spiral
     bm = block(0.62, 0.2, 1.55, 0.05, 5, 0.035)
     for v in bm.verts:
         if v.co.z > 0.35:
             v.co.x *= 1 - 0.55 * (v.co.z - 0.35) ** 2 * 1.4
     lean = T((0, 0, 0.74)) @ RY(0.07) @ RX(-0.06)
     m.add(bm, "#8a8276", lean, 1.0)
-    pts = [(0.035 + 0.016 * i) * Vector((math.cos(i * 0.62), 0, math.sin(i * 0.62))) + Vector((0, -0.115, 0.3)) for i in range(12)]
-    m.add(tube(pts, 0.013, 5), "#c3b9a4", lean, 0.6)
+    pts = [(0.035 + 0.016 * i) * Vector((math.cos(i * 0.62), 0, math.sin(i * 0.62))) + Vector((0, -0.115, 0.3)) for i in (k * 0.4 for k in range(40))]
+    m.add(tube(pts, 0.012, 5), "#c3b9a4", lean, 0.6)
     for i in range(5):
         m.add(block(0.3 - 0.04 * (i % 2), 0.03, 0.024, 0.008), "#57514a", lean @ T((0, -0.105, 0.0 - i * 0.1)), 0.6)
     mound(m, 0.5, 0.09, "#6a5f50")
     m.done()
     m = Model("grave_goods", 0.4)               # a round shield and a notched sword against the wall
     sh = T((0, 0.05, 0.37)) @ RX(math.radians(72))
-    m.add(lathe([(0.38, 0), (0.385, 0.02), (0.3, 0.05), (0.14, 0.075), (0, 0.08)], 22), "#6b2f22", sh, 0.4)
-    m.add(lathe([(0.365, 0.01), (0.4, 0.0), (0.4, 0.035), (0.36, 0.045)], 22), "#8c7a52", sh, 0.3)
-    m.add(lathe([(0.1, 0.07), (0.085, 0.12), (0.04, 0.15), (0, 0.155)], 14), "#8c7a52", sh, 0.3)
+    m.add(lathe([(0.38, 0), (0.385, 0.02), (0.3, 0.05), (0.14, 0.075), (0, 0.08)], 22), "#7b2f20", sh, 0.4)
+    m.add(lathe([(0.365, 0.01), (0.4, 0.0), (0.4, 0.035), (0.36, 0.045)], 22), "#9c7c42", sh, 0.3)
+    m.add(lathe([(0.1, 0.07), (0.085, 0.12), (0.04, 0.15), (0, 0.155)], 14), "#9c7c42", sh, 0.3)
     for i in range(4):
-        m.add(block(0.05, 0.3, 0.012, 0.005), "#8c7a52", sh @ RZ(i * TAU / 4) @ T((0, 0.22, 0.062)) @ RX(-0.13), 0.3)
+        m.add(block(0.05, 0.3, 0.012, 0.005), "#9c7c42", sh @ RZ(i * TAU / 4) @ T((0, 0.22, 0.062)) @ RX(-0.13), 0.3)
     sw = T((0.42, 0.0, 0.02)) @ RX(math.radians(-15)) @ RY(-0.12)
-    m.add(block(0.055, 0.014, 0.85, 0.006), "#8f8b84", sw @ T((0, 0, 0.42)), 0.4)
-    m.add(block(0.22, 0.035, 0.035, 0.01), "#8c7a52", sw @ T((0, 0, 0.86)), 0.3)
+    m.add(block(0.055, 0.014, 0.85, 0.006), "#9a9a98", sw @ T((0, 0, 0.42)), 0.4)
+    m.add(block(0.22, 0.035, 0.035, 0.01), "#9c7c42", sw @ T((0, 0, 0.86)), 0.3)
     m.add(rod(0.017, 0.16, 7), "#3e2a1c", sw @ T((0, 0, 0.87)), 0.3)
-    m.add(lathe([(0, 0), (0.032, 0.025), (0, 0.055)], 8), "#8c7a52", sw @ T((0, 0, 1.02)), 0.3)
+    m.add(lathe([(0, 0), (0.032, 0.025), (0, 0.055)], 8), "#9c7c42", sw @ T((0, 0, 1.02)), 0.3)
     for _ in range(14):
         m.add(lathe([(0.017, 0), (0.017, 0.006), (0, 0.006)], 8), "#c79a3e", T(on_floor(0.42, 0.006)) @ RX(R.uniform(-0.3, 0.3)), 0.1)
     m.done()
@@ -157,9 +162,9 @@ def build():
     m = Model("straw_a", 0.12); straw(m, 95, 0.8, 0.05); m.done()
     m = Model("straw_b", 0.15); straw(m, 120, 0.6, 0.16); m.done()
     m = Model("bucket", 0.3)
-    m.add(lathe([(0.12, 0), (0.165, 0.27), (0.145, 0.27), (0.11, 0.05), (0, 0.05)], 14), WOOD, grain=0.5)
-    for z, r in ((0.05, 0.13), (0.21, 0.158)):
-        m.add(lathe([(r, z - 0.014), (r + 0.01, z - 0.014), (r + 0.012, z + 0.014), (r, z + 0.014)], 14), RUST, grain=0.3)
+    m.add(lathe([(0.12, 0), (0.165, 0.27), (0.145, 0.27), (0.11, 0.05), (0, 0.05)], 18), WOOD, grain=0.9, along=2)
+    for z, r in ((0.05, 0.127), (0.21, 0.154)):
+        m.add(lathe([(r, z - 0.014), (r + 0.01, z - 0.014), (r + 0.014, z + 0.014), (r + 0.004, z + 0.014), (r, z - 0.014)], 18), IRON, grain=0.8)
     m.add(tube([(-0.16, 0, 0.25), (-0.17, 0.08, 0.2), (0, 0.19, 0.16), (0.17, 0.08, 0.2), (0.16, 0, 0.25)], 0.008, 5), IRON, grain=0.2)
     m.done()
     m = Model("ball_chain", 0.25)
@@ -179,7 +184,7 @@ def build():
         m.add(block(0.07, 1.8, 0.08, 0.012), DARKWOOD, T((x, 0, 0.3)), 0.5)
     for i in range(7):
         if i != 4:
-            m.add(block(0.8, 0.2, 0.03, 0.007), R.choice([WOOD, "#5a4129"]), T((0, (i - 3) * 0.245, 0.35)) @ RZ(R.uniform(-0.04, 0.04)), 0.5)
+            m.add(block(0.8, 0.2, 0.03, 0.007), R.choice([WOOD, "#7a5c3c"]), T((0, (i - 3) * 0.245, 0.35)) @ RZ(R.uniform(-0.04, 0.04)), 0.5)
     bm = block(0.72, 1.0, 0.05, 0.02, 7)
     for v in bm.verts:
         v.co.z += 0.05 * noise.noise(Vector((v.co.x * 4, v.co.y * 4, 0))) - (0.17 if abs(v.co.x) > 0.34 else 0)
@@ -211,7 +216,7 @@ def build():
     m = Model("barrel_broken", 0.4)
     barrel(m, T((0, -0.4, 0.4)) @ RX(-math.pi / 2), True)
     for _ in range(5):
-        m.add(block(0.1, R.uniform(0.3, 0.75), 0.025, 0.007), R.choice([WOOD, "#4b3c2f"]), T(on_floor(0.7, 0.02)) @ RZ(R.uniform(0, 6)), 0.5)
+        m.add(block(0.1, R.uniform(0.3, 0.75), 0.025, 0.007), R.choice([WOOD, "#5e4735"]), T(on_floor(0.7, 0.02)) @ RZ(R.uniform(0, 6)), 0.5)
     m.done()
     m = Model("crate", 0.4); crate(m, Matrix()); m.done()
     m = Model("crates", 0.45)
@@ -219,8 +224,15 @@ def build():
     m.done()
     m = Model("sacks", 0.4)
     for p, sc in (((-0.3, 0, 0), 1), ((0.28, 0.06, 0), 0.92), ((0, -0.02, 0.33), 0.85)):
-        bm = lathe([(0.12, 0), (0.24, 0.03), (0.29, 0.14), (0.26, 0.28), (0.15, 0.38), (0.06, 0.43), (0.1, 0.49), (0, 0.47)], 14, 0.25)
-        m.add(bm, R.choice(["#8a7450", "#7a6646"]), T(p) @ RX(R.uniform(-0.25, 0.25)) @ S(sc), 0.45)
+        bm = lathe(curve([(0.12, 0), (0.24, 0.03), (0.29, 0.14), (0.26, 0.28), (0.15, 0.38), (0.06, 0.43), (0.11, 0.5), (0, 0.46)], 0.065), 20, 0.2)
+        tie = R.uniform(0, 6)
+        for v in bm.verts:                      # gathered into folds at the neck
+            k = max(0, min(1, (v.co.z - 0.2) / 0.2))
+            f = 1 + 0.13 * k * math.sin(math.atan2(v.co.y, v.co.x) * 7 + tie)
+            v.co.x *= f; v.co.y *= f
+        lean = T(p) @ RX(R.uniform(-0.25, 0.25)) @ S(sc)
+        m.add(bm, R.choice(["#96794a", "#84683e"]), lean, 0.9, along=2)
+        m.add(lathe([(0.062, 0.415), (0.078, 0.425), (0.078, 0.44), (0.062, 0.45)], 12), "#5a3420", lean, 0.6)
     m.done()
 
     # the caves
@@ -261,7 +273,7 @@ def build():
     m = Model("minecart", 0.5)
     for s in (-1, 1):
         m.add(block(1.15, 0.05, 0.5, 0.01), WOOD, T((0, s * 0.38, 0.62)) @ RX(-s * 0.16), 0.5)
-        m.add(block(0.05, 0.74, 0.5, 0.01), "#4b3c2f", T((s * 0.56, 0, 0.62)) @ RY(s * 0.1), 0.5)
+        m.add(block(0.05, 0.74, 0.5, 0.01), "#5e4735", T((s * 0.56, 0, 0.62)) @ RY(s * 0.1), 0.5)
         m.add(block(1.3, 0.06, 0.08, 0.012), IRON, T((0, s * 0.26, 0.33)), 0.4)
         for z in (0.45, 0.82):
             m.add(block(1.2, 0.025, 0.055, 0.008), RUST, T((0, s * (0.37 + (z - 0.45) * 0.17), z)) @ RX(-s * 0.16), 0.4)
@@ -286,7 +298,7 @@ def build():
         m.add(lathe([(0.05, 0), (0.055, L * 0.5), (0.045, L * 0.82), (0, L)], 7, 0.1), R.choice([WOOD, DARKWOOD]), between(a, b), 0.5)
     m.add(lathe([(0.05, 0), (0.045, 1.6)], 7, 0.1), DARKWOOD, between((-0.8, 0.02, 0.46), (0.8, 0.02, 0.5)), 0.5)
     for i in range(5):
-        m.add(lathe([(0.075, -0.04), (0.08, 0.04)], 8), "#8a7450", T(((i - 2) * 0.3, 0.02, 0.48)) @ RX(-0.6), 0.3)
+        m.add(lathe([(0.075, -0.04), (0.08, 0.04)], 8), "#96794a", T(((i - 2) * 0.3, 0.02, 0.48)) @ RX(-0.6), 0.3)
     skull(m, T((0.6, 0.42, 1.12)) @ RZ(math.pi))
     m.done()
 
@@ -324,7 +336,7 @@ def build():
             m.add(lathe([(0.045, 0), (0.035, 2.35)], 7, 0.1), DARKWOOD, between((s * 0.75, y, 0), (-s * 0.12, y, 2.2)), 0.5)
     skull(m, T((0, -1.8, H + 0.12)))
     for s in (-1, 1):
-        m.add(tube([(s * 0.3, -1.42, 1.35), (s * 0.31, -1.44, 1.1), (s * 0.3, -1.43, 0.95)], [0.035, 0.06, 0.02], 6), "#6b2f22", grain=0.3)
+        m.add(tube([(s * 0.3, -1.42, 1.35), (s * 0.31, -1.44, 1.1), (s * 0.3, -1.43, 0.95)], [0.035, 0.06, 0.02], 6), "#7b2f20", grain=0.3)
     m.done()
 
     # the vault
@@ -390,7 +402,7 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 if "--blend" in sys.argv:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(OUT), "crypt_decor.blend"))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
-                          export_active_vertex_color_when_no_material=True, export_texcoords=False, export_animations=False, export_yup=True)
+                          export_active_vertex_color_when_no_material=True, export_texcoords=True, export_animations=False, export_yup=True)
 tot = 0
 for o in bpy.context.scene.objects:
     o.data.calc_loop_triangles()
