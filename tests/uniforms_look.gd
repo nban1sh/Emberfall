@@ -1,7 +1,8 @@
 extends SceneTree
-## Uniforms of the fort's guards and the rangers: checks that each uniform's model loads, counts the meshes and
+## Uniforms of the fort's guards and the rangers, and the townspeople's work clothes: checks that everyone in
+## data/npcs.json has an outfit and that its model loads, counts the meshes and
 ## triangles each person costs, and with a window (xvfb-run) saves pictures of them from the front and the back.
-## godot --path . --script res://tests/uniforms_look.gd -- shots=<folder> [only=brom,maeve] [near] [low] [move=walk]
+## godot --path . --script res://tests/uniforms_look.gd -- shots=<folder> [only=brom,hilde] [near] [low] [move=walk]
 ## Exit code 1 if a uniform is missing or costs too much.
 
 const Models = preload("res://scripts/models.gd")
@@ -38,10 +39,9 @@ func _run() -> void:
 	var npcd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs.json"))
 	var line: Array = [["patrol", "Fort Guard", npcd["guard_look"]]]
 	for n in npcd["npcs"]:
-		if str(n["look"].get("role", "")) == "guard" or n["look"].has("uniform") or str(n["id"]) == "maeve":
-			line.append([str(n["id"]), str(n["name"]), n["look"]])
+		line.append([str(n["id"]), str(n["name"]), n["look"]])
 	for n in npcd["patrols"]:
-		if n.has("look") and n["look"].has("uniform"):
+		if n.has("look"):
 			line.append([str(n["id"]), str(n["name"]), n["look"]])
 	if not only.is_empty():
 		line = line.filter(func(l: Array) -> bool: return only.has(l[0]))
@@ -79,10 +79,13 @@ func _count(who: String, look: Dictionary, r: Node3D) -> void:
 			if n.has_meta("uniform"):
 				uniform = true
 	print("[uniforms] %s: %d draws, %d triangles" % [who, draws, tris])
-	if look.has("uniform") and not uniform:
+	if not look.has("uniform"):
+		bad += 1
+		print("[uniforms] FAIL %s: has no outfit, so wears the plain tunic" % who)
+	elif not uniform:
 		bad += 1
 		print("[uniforms] FAIL %s: the uniform did not load" % who)
-	elif look.has("uniform") and tris > MAX_TRIANGLES:
+	elif tris > MAX_TRIANGLES:
 		bad += 1
 		print("[uniforms] FAIL %s: over %d triangles" % [who, MAX_TRIANGLES])
 

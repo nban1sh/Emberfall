@@ -25,7 +25,7 @@ def star(sh,at,r,col,wt,h=.007,points=4,inner=.30):
 class Figure:
     """One body with the measured shapes every uniform is built on, and the two meshes it fills."""
     def __init__(s,sex):
-        s.B=B=Body(PT,sex,['cloth_00_body','cloth_00_legs','cloth_00_boots','cloth_00_gauntlets','naked_gauntlets_s_01','head_01']); s.J=J=B.J; s.sex=sex
+        s.B=B=Body(PT,sex,['cloth_00_body','cloth_00_legs','cloth_00_boots','cloth_00_gauntlets','naked_gauntlets_s_01','naked_body_01','head_01']); s.J=J=B.J; s.sex=sex
         s.suit,s.hat=Shape(),Shape(); s.suit.rows=s.hat.rows=2; s.still=0.   # how little the middle of the back skirt follows the legs
         s.zsh=J['LeftArm'][2]; s.xsh=abs(J['LeftArm'][0]); s.kz=J['LeftLeg'][2]; s.axis=lambda p: np.array([0,B.C(p[2]),p[2]]); s.wT=B.near('cloth_00_body')
         h=B.base['head_01']['co']; n=h[h[:,2]<h[:,2].min()+.07]; s.nc=(n.min(0)+n.max(0))/2; s.nr=(n.max(0)-n.min(0))/2; s.zc=max(s.zsh+.075,n[:,2].min()+.03)
