@@ -36,7 +36,7 @@ const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.
 
 # Deep-crypt thread, Dec 19: twelve levels. What the player has opened, found and read down there is
 # kept in its own small save file, so main.gd's save stays as it is.
-const DEEP_SAVE := "user://emberfall_deep.json"
+var DEEP_SAVE := "user://emberfall_deep_1.json"   # the character slot's own crypt save, set by main.use_slot
 const PART_TEXT := {
 	"gaol": "Older stone. Iron. The smell of the damp and the long dead. This was a prison before it was a tomb.",
 	"deep": "The masonry ends in broken rock. These caves were never dug by men, and something has been digging in them since.",
@@ -309,7 +309,7 @@ func _traps(dt: float) -> void:
 				li.light_energy = rise * 2.6
 		else:
 			node.position.y = p.y - 0.9 + rise * 0.9
-		if rise > 0.7 and trap_cd <= 0.0 and Vector2(p.x - P.x, p.z - P.z).length() < 0.95:
+		if rise > 0.7 and trap_cd <= 0.0 and not main.god_mode and Vector2(p.x - P.x, p.z - P.z).length() < 0.95:
 			trap_cd = 1.0
 			var a := roundi(P.max_hp * float(t["damage"]))
 			P.hp -= a
@@ -668,6 +668,29 @@ func travel(id: String) -> void:
 			main.hud.chat("sys", "The waystone's light folds round you, and you stand at " + str(w["name"]) + ".")
 			near_way = id
 			return
+
+
+## A test character's F3: every waystone attuned, and a window to go to any of them or the fort.
+func test_travel() -> void:
+	for w in cb.waystones:
+		if not deep["attuned"].has(str(w["id"])):
+			deep["attuned"].append(str(w["id"]))
+	_save_deep()
+	near_way = ""
+	_open_waystone("")
+	panel.set_meta("kind", "test")
+	var vb: VBoxContainer = panel.get_child(0).get_child(0)
+	(vb.get_child(0).get_child(1) as Label).text = "Test Travel"
+	(vb.get_child(1) as Label).text = "Test travel: go to any waystone, or back to the fort."
+	var fort := Button.new()
+	fort.text = "Fort Aldmere (the start)"
+	fort.pressed.connect(func():
+		panel.visible = false
+		var sp: Array = wd.d["spawn"]
+		main.teleport(wd.tw(float(sp[0]), float(sp[1])), PI)
+		main.hud.chat("sys", "Test: back at Fort Aldmere."))
+	vb.add_child(fort)
+	vb.move_child(fort, 2)
 
 
 func _panel() -> PanelContainer:

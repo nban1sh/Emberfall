@@ -29,7 +29,17 @@ const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
 const BossFights = preload("res://scripts/boss_fights.gd")
 
-const SAVE_PATH := "user://emberfall_save.json"
+## Several characters, each with its own save: slot n keeps user://emberfall_slot_n.json and its own
+## crypt save. The one save from before slots (emberfall_save.json) is moved into the first free slot.
+const SLOTS := 6
+const OLD_SAVE := "user://emberfall_save.json"
+const OLD_DEEP := "user://emberfall_deep.json"
+static var slot := 0              # the slot picked on the title screen; kept across "Quit to Title"
+var SAVE_PATH := "user://emberfall_slot_1.json"   # the picked slot's save file (see use_slot)
+## A test character (ticked on character creation) has its own keys: F1 a level, F2 100 gold,
+## F3 travel anywhere, F4 no damage. They do nothing for other characters.
+var test_mode := false
+var god_mode := false
 const MAP_VERSION := 4            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
@@ -327,7 +337,25 @@ func _ready() -> void:
 	apply_gfx()
 	sky.update(time_of_day, 0.0, true)
 
-	var sv := _read_save()
+	_move_old_save()
+	# Back from "Quit to Title" the last character played is picked; otherwise the first one saved.
+	if slot < 1 or slot > SLOTS or _read_slot(slot).is_empty():
+		slot = 0
+		for n in range(1, SLOTS + 1):
+			if not _read_slot(n).is_empty():
+				slot = n
+				break
+	if slot > 0:
+		select_slot(slot)
+		hud.show_select()
+	else:
+		use_slot(free_slot())
+		_title_look({})
+		hud.show_create(false)
+
+
+## Shows a saved character (or, for an empty slot, the default look) standing by the title screen.
+func _title_look(sv: Dictionary) -> void:
 	p_class = str(sv.get("class", "warrior"))
 	hud.set_title_class(p_class)
 	var skins: Array = game.get("skins", ["#f1c9a5"])
@@ -341,8 +369,83 @@ func _ready() -> void:
 	p_hair_style = int(sv.get("hair_style", 1))
 	p_beard = int(sv.get("beard", 1))
 	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard)
+	# a saved character stands in the gear they wear
+	var gear = sv.get("items", null)
+	if gear is Dictionary:
+		items.from_save(gear)
+		_keep_gear = true
 	preview_look(p_skin, p_hair, p_female, p_face, p_hair_style, p_beard, p_eye_color)
-	hud.show_title(not sv.is_empty(), str(sv.get("name", "")))
+	_keep_gear = false
+
+
+var _keep_gear := false   # while the title screen dresses a saved character (see preview_look)
+
+
+# ---------------- character slots ----------------
+static func slot_path(n: int) -> String:
+	return "user://emberfall_slot_%d.json" % n
+
+
+static func deep_path(n: int) -> String:
+	return "user://emberfall_deep_%d.json" % n
+
+
+## Points saving and the crypt's own save at slot n.
+func use_slot(n: int) -> void:
+	slot = clampi(n, 1, SLOTS)
+	SAVE_PATH = slot_path(slot)
+	if crypt != null:
+		crypt.DEEP_SAVE = deep_path(slot)
+
+
+## The first slot with no character in it, or 0 when all are taken.
+func free_slot() -> int:
+	for n in range(1, SLOTS + 1):
+		if _read_slot(n).is_empty():
+			return n
+	return 0
+
+
+## What the character select screen shows for each slot: name, level, class and whether it is a
+## test character. An empty slot gives an empty Dictionary.
+func slot_list() -> Array:
+	var out: Array = []
+	for n in range(1, SLOTS + 1):
+		var sv := _read_slot(n)
+		if sv.is_empty():
+			out.append({})
+		else:
+			var cls := str(sv.get("class", "warrior"))
+			out.append({"name": str(sv.get("name", "Aldric")), "lv": int(sv.get("lv", 1)),
+				"class": str(combat.class_data(cls).get("name", cls.capitalize())), "test": bool(sv.get("test", false))})
+	return out
+
+
+## Picks a slot on the select screen: its character stands by the title screen.
+func select_slot(n: int) -> void:
+	use_slot(n)
+	var sv := _read_slot(n)
+	_title_look(sv)
+
+
+## Removes a slot's character for good: its save, the save before it and its crypt save.
+func delete_slot(n: int) -> void:
+	for path in [slot_path(n), slot_path(n) + ".bak", slot_path(n) + ".tmp", deep_path(n)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## The single save from before character slots becomes a slot's character, with its crypt save.
+func _move_old_save() -> void:
+	if not FileAccess.file_exists(OLD_SAVE) and not FileAccess.file_exists(OLD_SAVE + ".bak"):
+		return
+	var n := free_slot()
+	if n == 0:
+		return   # every slot is taken: the old save stays where it was, untouched
+	for pair in [[OLD_SAVE, slot_path(n)], [OLD_SAVE + ".bak", slot_path(n) + ".bak"], [OLD_DEEP, deep_path(n)]]:
+		if FileAccess.file_exists(pair[0]):
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(pair[0]), ProjectSettings.globalize_path(pair[1]))
+	print("[save] moved the old save into character slot %d" % n)
 
 
 func _make_marker() -> void:
@@ -605,7 +708,7 @@ func preview_look(skin: String, hair: String, female: bool = false, face: int = 
 	p_beard = beard
 	if eye_color != "":
 		p_eye_color = eye_color
-	if not started:
+	if not started and not _keep_gear:
 		items.reset_new(hud.sel_class)
 	if not preview.is_empty():
 		var old: Node3D = preview["root"]
@@ -763,6 +866,16 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	var clean := nm.strip_edges()
 	if clean == "":
 		clean = str(game.get("default_name", "Aldric"))
+	# A new character goes in the slot picked for it, or the first free one. With every slot taken
+	# (the title screen doesn't offer "New Character" then) the picked slot is written over.
+	if slot < 1 or not _read_slot(slot).is_empty():
+		var n := free_slot()
+		use_slot(n if n > 0 else maxi(slot, 1))
+	else:
+		use_slot(slot)
+	delete_slot(slot)
+	test_mode = hud.sel_test
+	god_mode = false
 	disc = {}
 	quests = {}
 	time_of_day = float(game.get("start_time_of_day", 0.35))
@@ -780,6 +893,8 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	hud.banner(str(game.get("title", "Emberfall")), "Fort Aldmere, Thornwatch Woods")
 	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
 	hud.chat("sys", "Press H for controls.")
+	if test_mode:
+		_test_help()
 	_save()
 
 
@@ -795,6 +910,8 @@ func continue_game() -> void:
 	p_hair_style = clampi(int(sv.get("hair_style", p_hair_style)), 0, 8)
 	p_beard = int(sv.get("beard", p_beard))
 	p_class = str(sv.get("class", "warrior"))
+	test_mode = bool(sv.get("test", false))
+	god_mode = test_mode and bool(sv.get("god", false))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	bar.from_save(sv.get("bar", null))
 	combat.set_class(p_class)
@@ -850,13 +967,15 @@ func continue_game() -> void:
 	_begin()
 	party.from_save(sv.get("party", []))
 	hud.chat("sys", "Welcome back, " + P.name + ".")
+	if test_mode:
+		_test_help()
 
 
 func _begin() -> void:
 	started = true
 	get_viewport().gui_release_focus()
 	hud.hide_title()
-	hud.show_game(P.name)
+	hud.show_game(P.name + ("  (Test)" if test_mode else ""))
 	hud.set_level(P.lv, combat.class_name_text())
 	hud.set_walk_label(walking)
 	for l in wd.landmarks:
@@ -871,10 +990,9 @@ func _begin() -> void:
 	sky.update(time_of_day, 0.0, true)
 
 
+## Deletes the character being played (Controls window) and goes back to the title screen.
 func delete_character() -> void:
-	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	delete_slot(slot)
 	get_tree().reload_current_scene()
 
 
@@ -2014,6 +2132,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				bar.use(slot)
 			return
+		if test_mode and _test_key(k.keycode):
+			return
 		if k.keycode == KEY_M and k.ctrl_pressed:
 			hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
 			_save_settings()
@@ -2072,6 +2192,37 @@ func _unhandled_input(event: InputEvent) -> void:
 					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 				else:
 					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+# ---------------- test characters ----------------
+func _test_help() -> void:
+	hud.chat("sys", "Test character: F1 gains a level, F2 gives 100 gold, F3 opens travel to anywhere, F4 turns off damage to you" + (" (on now)." if god_mode else "."))
+
+
+## The test keys. Gives back true when the key was one of them.
+func _test_key(key: int) -> bool:
+	match key:
+		KEY_F1:
+			if P.lv >= combat.max_level():
+				hud.chat("sys", "Test: already at the highest level.")
+			else:
+				P.xp = combat.xp_need(P.lv)
+				combat.level_check()
+				talent_ui.refresh()
+		KEY_F2:
+			items.money += 10000
+			items.dirty = true
+			inv_ui.refresh()
+			hud.chat("loot", "Test: you get 100g. You have " + items.money_text(items.money) + ".")
+		KEY_F3:
+			crypt.test_travel()
+		KEY_F4:
+			god_mode = not god_mode
+			hud.chat("sys", "Test: you take no damage." if god_mode else "Test: you take damage again.")
+			_save()
+		_:
+			return false
+	return true
 
 
 ## How far the cursor is from an entity's on-screen box, from its feet up to its nameplate.
@@ -2264,7 +2415,13 @@ func _click(mp: Vector2, right: bool = false) -> void:
 
 # ---------------- saving ----------------
 func _read_save() -> Dictionary:
-	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
+	return _read_slot(0)
+
+
+## Reads slot n's save (0 means the slot in play), falling back on the save before it.
+func _read_slot(n: int) -> Dictionary:
+	var at: String = SAVE_PATH if n == 0 else slot_path(n)
+	for path in [at, at + ".bak"]:
 		if not FileAccess.file_exists(path):
 			continue
 		var f := FileAccess.open(path, FileAccess.READ)
@@ -2290,6 +2447,7 @@ func _save() -> void:
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
 		"bar": bar.to_save(),
+		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
 	# A save cut off half-way (the game killed mid-write) can then never wipe the old one.

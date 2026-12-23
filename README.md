@@ -204,6 +204,14 @@ Unreal) reuses all of it; only the scripts would need rewriting.
 ## Saves
 Your character saves every 10 seconds and on quit, to Godot's user folder
 (Project > Open User Data Folder). Delete a character from the Help panel.
+- **Character slots:** the title screen lists up to six characters. Click one and press Enter World,
+  or New Character (or an empty slot) to make another. Delete asks for a second click first.
+  Each slot has its own files: `emberfall_slot_N.json` and its crypt progress `emberfall_deep_N.json`.
+  A save from before slots (`emberfall_save.json`) moves into the first free slot on the next start.
+- **Test characters:** turn on "Test character" when making one. It shows as TEST on the list and
+  "(Test)" by its name in game, and only it can use **F1** (gain a level), **F2** (100 gold),
+  **F3** (attune every waystone and travel to any of them or the fort) and **F4** (take no damage, on or off).
+  `tests/character_slots_check.gd` checks slots, the old save's move and the test keys.
 
 ## Art style (look update)
 - `scripts/stylized.gd` holds the painted look: soft wrap lighting, painted ground with cobbles and pebbles, brick, shingle and plank patterns, and the procedural trees (oak, birch, pine), bushes, rocks, grass clumps and wildflowers.

@@ -56,10 +56,15 @@ func _window(nm: String, p: Control) -> void:
 func _run() -> void:
 	await _frames(5)
 	hud = main.hud
-	hud.show_title(true, "Tester")
+	hud.show_create(true)
 	await _window("title", hud.title_box)
 	main.hud.sel_class = "warrior"
 	main.start_new("Tester", "#d5a074", "#2a1d14")
+	await _frames(5)
+	hud.show_select()
+	await _window("select", hud.select_box)
+	hud.hide_title()
+	hud.show_game(main.P.name)
 	await _frames(5)
 	hud.close_panels()
 	await _shot("hud")

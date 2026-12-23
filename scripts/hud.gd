@@ -23,7 +23,16 @@ var name_edit: LineEdit
 var skin_row: GridContainer
 var hair_row: GridContainer
 var eye_row: HBoxContainer
-var cont_btn: Button
+var cont_btn: Button          # on character creation: back to the character list
+var test_btn: Button          # on character creation: makes the new character a test character
+var sel_test := false
+var select_box: PanelContainer   # the character select screen
+var slot_box: VBoxContainer
+var slot_note: Label
+var play_btn: Button
+var new_btn: Button
+var del_slot_btn: Button
+var del_slot_armed := false
 var sel_skin := ""
 var sel_hair := ""
 var sel_eyes := ""
@@ -110,6 +119,7 @@ func setup(main_ref, world, game_data: Dictionary) -> void:
 	ui_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # painted frames and icons are shown small
 	add_child(ui_root)
 	_build_title()
+	_build_select()
 	_build_game()
 
 
@@ -348,6 +358,11 @@ func _build_title() -> void:
 	hair_style_btn = _chooser(looks, _cycle_hair_style)
 	beard_btn = _chooser(looks, _cycle_beard)
 	_refresh_appearance()
+	# Test characters: for trying things out without playing up to them (see main._test_key).
+	test_btn = _button("", _toggle_test)
+	test_btn.tooltip_text = "A test character can press F1 for a level, F2 for 100 gold, F3 to travel anywhere\nand F4 to take no damage. It shows as TEST on the character list."
+	v.add_child(test_btn)
+	_refresh_test_btn()
 	var go := HBoxContainer.new()
 	go.add_theme_constant_override("separation", 10)
 	v.add_child(go)
@@ -356,11 +371,142 @@ func _build_title() -> void:
 	start.add_theme_font_size_override("font_size", 18)
 	mark(start)
 	go.add_child(start)
-	cont_btn = _button("Continue", func(): main.continue_game())
+	cont_btn = _button("Back to Characters", show_select)
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
 	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+
+
+func _toggle_test() -> void:
+	sel_test = not sel_test
+	_refresh_test_btn()
+
+
+func _refresh_test_btn() -> void:
+	test_btn.text = "Test character: " + ("On  (F1 level, F2 gold, F3 travel, F4 no damage)" if sel_test else "Off")
+	test_btn.add_theme_color_override("font_color", Color("#ffb347") if sel_test else INK)
+	if sel_test:
+		mark(test_btn)
+	else:
+		test_btn.remove_theme_stylebox_override("normal")
+
+
+# ---------------- character select ----------------
+func _build_select() -> void:
+	select_box = PanelContainer.new()
+	select_box.add_theme_stylebox_override("panel", UiSkin.new("window"))
+	_place(select_box, 0, 0.5, 0, 0.5, 24, -400, 564, 400)
+	select_box.visible = false
+	ui_root.add_child(select_box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	select_box.add_child(v)
+	v.add_child(_label(str(game.get("title", "Emberfall")), 52, GOLD, true))
+	v.add_child(_label("Choose a character", 19, DIM, true))
+	slot_box = VBoxContainer.new()
+	slot_box.add_theme_constant_override("separation", 5)
+	slot_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(slot_box)
+	slot_note = _label("", 13, Color("#ffb347"))
+	slot_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	slot_note.custom_minimum_size = Vector2(480, 0)
+	v.add_child(slot_note)
+	var go := HBoxContainer.new()
+	go.add_theme_constant_override("separation", 10)
+	v.add_child(go)
+	play_btn = _button("Enter World", func(): main.continue_game())
+	play_btn.add_theme_font_override("font", serif)
+	play_btn.add_theme_font_size_override("font_size", 18)
+	mark(play_btn)
+	go.add_child(play_btn)
+	new_btn = _button("New Character", func(): _new_character(main.free_slot()))
+	new_btn.add_theme_font_size_override("font_size", 17)
+	go.add_child(new_btn)
+	del_slot_btn = _button("Delete", _on_delete_slot)
+	del_slot_btn.add_theme_font_size_override("font_size", 17)
+	go.add_child(del_slot_btn)
+	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+
+
+## The character list: one row for each slot, the picked one lit, test characters marked TEST.
+func show_select() -> void:
+	var list: Array = main.slot_list()
+	if list.all(func(c): return c.is_empty()):
+		show_create(false)
+		return
+	if list[main.slot - 1].is_empty():
+		for i in list.size():
+			if not list[i].is_empty():
+				main.select_slot(i + 1)
+				break
+	title_box.visible = false
+	game_box.visible = false
+	select_box.visible = true
+	_disarm_delete_slot()
+	_clear(slot_box)
+	for i in list.size():
+		var c: Dictionary = list[i]
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(480, 64)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if c.is_empty():
+			b.text = "   Empty slot\n   Click to make a new character"
+			b.add_theme_color_override("font_color", DIM)
+			b.pressed.connect(_new_character.bind(i + 1))
+		else:
+			b.text = "   " + str(c["name"]) + ("     TEST" if c["test"] else "") + "\n   Level " + str(c["lv"]) + " " + str(c["class"])
+			b.add_theme_font_size_override("font_size", 18)
+			if c["test"]:
+				b.add_theme_color_override("font_color", Color("#ffb347"))
+			b.pressed.connect(_pick_slot.bind(i + 1))
+		if i + 1 == main.slot:
+			mark(b)
+		slot_box.add_child(b)
+	var cur: Dictionary = list[main.slot - 1]
+	play_btn.text = "Enter World as " + str(cur["name"])
+	slot_note.text = "Test character: F1 gains a level, F2 gives 100 gold, F3 travels anywhere, F4 turns off damage." if cur["test"] else ""
+	new_btn.disabled = main.free_slot() == 0
+	new_btn.tooltip_text = "Every slot is taken. Delete a character to make room." if new_btn.disabled else ""
+
+
+func _pick_slot(n: int) -> void:
+	main.select_slot(n)
+	show_select()
+
+
+func _new_character(n: int) -> void:
+	if n < 1:
+		return
+	main.use_slot(n)
+	sel_test = false
+	_refresh_test_btn()
+	name_edit.text = str(game.get("default_name", "Aldric"))
+	main._title_look({})
+	show_create(true)
+
+
+func _on_delete_slot() -> void:
+	var list: Array = main.slot_list()
+	var cur: Dictionary = list[main.slot - 1]
+	if cur.is_empty():
+		return
+	if not del_slot_armed:
+		del_slot_armed = true
+		del_slot_btn.text = "Click again to delete " + str(cur["name"])
+		mark(del_slot_btn)
+		get_tree().create_timer(4.0).timeout.connect(_disarm_delete_slot)
+		return
+	main.delete_slot(main.slot)
+	show_select()
+
+
+func _disarm_delete_slot() -> void:
+	del_slot_armed = false
+	if del_slot_btn != null:
+		del_slot_btn.text = "Delete"
+		del_slot_btn.remove_theme_stylebox_override("normal")
 
 
 ## Highlights the chosen class on the title screen.
@@ -493,16 +639,25 @@ func _on_start() -> void:
 	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
 
 
-func show_title(has_save: bool, save_name: String) -> void:
+## Character creation. "back" shows the button back to the character list.
+func show_create(back: bool) -> void:
+	select_box.visible = false
 	title_box.visible = true
 	game_box.visible = false
-	cont_btn.visible = has_save
+	cont_btn.visible = back
+
+
+## Kept for older callers: the title screen with or without saved characters.
+func show_title(has_save: bool, _save_name: String = "") -> void:
 	if has_save:
-		cont_btn.text = "Continue as " + save_name
+		show_select()
+	else:
+		show_create(false)
 
 
 func hide_title() -> void:
 	title_box.visible = false
+	select_box.visible = false
 	get_viewport().gui_release_focus()
 
 
@@ -1206,6 +1361,7 @@ func _build_help() -> void:
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]M[/b] opens the map. There are ten landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
 		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger.\n" + \
+		"[b]Test characters[/b] (ticked when made): [b]F1[/b] gains a level, [b]F2[/b] gives 100 gold, [b]F3[/b] travels to any waystone or the fort, [b]F4[/b] turns damage to you off or on.\n" + \
 		"[b]F11[/b] toggles fullscreen. [b]F10[/b] runs a half-minute speed test and copies the result.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
 		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]"
