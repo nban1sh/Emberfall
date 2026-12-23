@@ -707,6 +707,14 @@
         "death": "Death01",
         "idle": "TreeChopping_Loop"
       },
+      "guard": {
+        "idle": "Idle_Loop",
+        "walk": "Walk_Loop",
+        "run": "ss_run",
+        "attack": "ss_slash",
+        "hit": "ss_impact",
+        "death": "ss_death"
+      },
       "arms_folded": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
@@ -895,6 +903,70 @@
       "prefix": "PT_Male_Armor_",
       "height_m": 1.85,
       "set": "sword",
+      "uniforms": {
+        "low_detail": 0.3,
+        "_note": "Uniforms for people of the world, worn with look.uniform in npcs.json (Nick's concepts, 2026-12-23; made by authoring/build_uniforms.py). suit is one mesh from collar to boots, hat its headgear (left off by look.bareheaded), hat_hides the parts the headgear covers. %s is male or female. colors win over the person's own. set is the moves unless the look has its own _set, and carry the weapon kind whose carry pose a long weapon borrows. low_detail is how soon the far versions take over on the Low preset (1 = as on the others).",
+        "watch": {
+          "set": "guard",
+          "carry": "staff",
+          "suit": "characters/uniforms/watch_%s_suit.glb",
+          "hat": "characters/uniforms/watch_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#1d3462",
+            "cloth2": "#8f7850",
+            "cloth3": "#3b3a30",
+            "leather1": "#5f3a22",
+            "leather2": "#38231a",
+            "leather3": "#b8a582",
+            "metal1": "#9c7a34",
+            "metal2": "#6c757d",
+            "metal3": "#ff9a38"
+          }
+        },
+        "veteran": {
+          "set": "guard",
+          "carry": "staff",
+          "suit": "characters/uniforms/veteran_%s_suit.glb",
+          "hat": "characters/uniforms/veteran_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#1d3462",
+            "cloth2": "#541d25",
+            "cloth3": "#2e2d33",
+            "leather1": "#5e3821",
+            "leather2": "#362218",
+            "leather3": "#2c2320",
+            "metal1": "#9c7a34",
+            "metal2": "#6f7881",
+            "metal3": "#5e656d"
+          }
+        },
+        "ranger": {
+          "set": "guard",
+          "suit": "characters/uniforms/ranger_%s_suit.glb",
+          "hat": "characters/uniforms/ranger_%s_hat.glb",
+          "hat_hides": [
+            "hair",
+            "beard"
+          ],
+          "colors": {
+            "cloth1": "#2b332c",
+            "cloth2": "#352f29",
+            "cloth3": "#1f4030",
+            "leather1": "#4e3827",
+            "leather2": "#241f1b",
+            "leather3": "#283025",
+            "metal1": "#62695d",
+            "metal2": "#3a403c",
+            "metal3": "#a89a7c"
+          }
+        }
+      },
       "variation": {
         "heads": [
           "head_01",

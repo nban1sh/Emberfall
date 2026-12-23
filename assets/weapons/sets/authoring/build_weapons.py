@@ -749,6 +749,65 @@ def templar_mace(m):
     m.gem((0, -0.114, 0), -Y, 0.011, 0.011, 0.008, RUBY, up=Z)
 
 
+# ================================================================ the fort's guards (armour: characters/authoring/build_uniforms.py)
+FBLUE, FRED, FGOLD, FSTEEL, FDARK = paint('#20386a'), paint('#5a212a'), steel('#b38b3e'), steel('#7d868e'), steel('#4d545b')
+ASHWOOD, OAK, OAKD = leather('#6b4a30'), paint('#7d5836'), paint('#5a3d26')
+
+
+def fort_star(m, dome, r, x0=0.0, y0=0.0, mat=FGOLD, w=0.30):
+    """The four-pointed star of Fort Aldmere, raised in the middle, on a shield's face."""
+    P = [((r if i % 2 == 0 else r * w) * math.sin(TAU * i / 8), (r if i % 2 == 0 else r * w) * math.cos(TAU * i / 8)) for i in range(8)]
+    m.loft([[(x0 + x * k, y0 + y * k, dome(x0 + x * k, y0 + y * k) + h) for x, y in P] for k, h in ((1.0, -0.004), (1.0, 0.004), (0.04, 0.012))], mat)
+
+
+@model
+def watch_halberd(m):
+    m.turned([(0.006, -0.66), (0.015, -0.645), (0.0165, -0.60), (0.0150, -0.595), (0.0150, 0.98)], [FDARK, FDARK, FDARK, ASHWOOD], 8)
+    m.grip(-0.10, 0.10, 0.0172, HIDE, OAKD, turns=6, flat=1.0, swell=0.03, seg=8)
+    m.turned([(0.0165, 0.90), (0.0215, 0.91), (0.0215, 1.17), (0.0165, 1.19), (0.012, 1.20)], [FGOLD, FDARK, FGOLD, FDARK], 8)
+    for z in (-1, 1):   # langets down the shaft
+        m.plate([(-0.008, 0.72), (0.008, 0.72), (0.010, 0.92), (-0.010, 0.92)], 0.005, FDARK, 0.001, xf=shift((0, 0, z * 0.0165)))
+    # the axe: a crescent with a cut in its back, the hook behind it, and a long four-sided point
+    axe = [(-0.012, 1.150), (-0.055, 1.140), (-0.105, 1.190), (-0.150, 1.240), (-0.176, 1.165), (-0.184, 1.080), (-0.172, 0.990), (-0.138, 0.900), (-0.105, 0.965), (-0.055, 1.005), (-0.012, 0.995)]
+    m.plate(axe, 0.013, FSTEEL, 0.005, EDGE)
+    m.plate([(0.012, 1.120), (0.055, 1.112), (0.098, 1.070), (0.122, 1.010), (0.088, 1.038), (0.050, 1.050), (0.012, 1.040)], 0.012, FSTEEL, 0.004, EDGE)
+    m.turned([(0.010, 1.18), (0.017, 1.22), (0.021, 1.28), (0.010, 1.40), (0.0015, 1.50)], [FDARK, FSTEEL, FSTEEL, EDGE], 4, 0.8)
+    m.turned([(0.0172, 0.835), (0.026, 0.850), (0.027, 0.885), (0.0172, 0.90)], FBLUE, 8)
+    for i in range(6):   # a short blue tassel under the head
+        n = turn_y(TAU * i / 6)
+        m.spike(n((0.021, 0.855, 0)), n((0.030, 0.765 - 0.012 * (i % 2), 0)), 0.0085, FBLUE, tuple(n((0.006, 0, 0))), 5, 4)
+
+
+@model
+def watch_shield(m):
+    dome = lambda x, y: 0.060 - 0.30 * (x * x + y * y)
+    m.shell(lambda a: 0.33, dome, lambda q, a: OAK if q < 0.78 else FBLUE, OAKD, FSTEEL, 0.015, rings=5, seg=28)
+    for x in (-0.19, -0.115, 0.115, 0.19):   # seams between the boards
+        h = math.sqrt(0.252 ** 2 - x * x)
+        m.band([(x, y) for y in np.linspace(-h, h, 6)], 0.004, dome, OAKD, 0.0015)
+    m.band([(0.255 * math.sin(t), 0.255 * math.cos(t)) for t in np.linspace(0, TAU, 33)], 0.009, dome, FGOLD, 0.004)
+    fort_star(m, lambda x, y: dome(x, y) + 0.003, 0.215, w=0.36)
+    m.turned([(0.080, 0.0), (0.080, 0.007), (0.062, 0.011), (0.054, 0.030), (0.034, 0.045), (0.008, 0.051)], [FDARK, FSTEEL, FSTEEL, FSTEEL, FSTEEL], 16, xf=lambda p: np.array([p[0], p[2], 0.058 + p[1]]))
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        m.dot(0.292 * math.sin(a), 0.292 * math.cos(a), dome, 0.0075, FGOLD, seg=6)
+    m.straps(dome, BROWN, FDARK)
+
+
+@model
+def veteran_shield(m):
+    out = [(-0.255, 0.315), (-0.13, 0.330), (0, 0.345), (0.13, 0.330), (0.255, 0.315), (0.262, 0.12), (0.238, -0.08), (0.165, -0.27), (0.075, -0.40), (0, -0.465), (-0.075, -0.40), (-0.165, -0.27), (-0.238, -0.08), (-0.262, 0.12)]
+    dome = lambda x, y: 0.072 - 0.85 * x * x - 0.10 * y * y
+    r = reach_of(out)
+    m.shell(r, dome, lambda q, a: FBLUE if (math.sin(a) > 0) == (math.cos(a) > 0) else FRED, HIDE, FSTEEL, 0.014, rings=4, seg=32)
+    m.band([(0, y) for y in np.linspace(-0.44, 0.33, 12)], 0.011, dome, FGOLD, 0.004)
+    m.band([(x, 0) for x in np.linspace(-0.245, 0.245, 11)], 0.011, dome, FGOLD, 0.004)
+    fort_star(m, lambda x, y: dome(x, y) + 0.004, 0.165)
+    for a in np.linspace(0, TAU, 12, endpoint=False) + 0.26:
+        m.dot(0.90 * r(a) * math.sin(a), 0.90 * r(a) * math.cos(a), dome, 0.0070, FGOLD, seg=6)
+    m.straps(dome, BROWN, FDARK)
+
+
 for name, fn in MADE.items():
     if ONLY and name not in ONLY:
         continue
