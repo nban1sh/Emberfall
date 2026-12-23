@@ -518,6 +518,30 @@ func _build_heights() -> void:
 			var index := y * W + x
 			cell_h[index] = lerpf(cell_h[index], terrace_height, weight)
 
+	# A level yard round the Hunter's Lodge (hunters_lodge.gd), blended into the slope round it, so
+	# the cabin and its porch sit on flat ground you can walk onto.
+	for bld in d["buildings"]:
+		if str(bld["kind"]) != "cabin":
+			continue
+		var yard := Vector2(float(bld["x"]) + float(bld["w"]) / 2.0, float(bld["y"]) + float(bld["h"]) / 2.0 + 1.0)
+		var level := 0.0
+		var level_n := 0
+		for y in range(int(yard.y) - 5, int(yard.y) + 6):
+			for x in range(int(yard.x) - 5, int(yard.x) + 6):
+				if x >= 0 and y >= 0 and x < W and y < H:
+					level += cell_h[y * W + x]
+					level_n += 1
+		level /= maxf(1.0, float(level_n))
+		for y in range(maxi(0, int(yard.y) - 10), mini(H, int(yard.y) + 11)):
+			for x in range(maxi(0, int(yard.x) - 10), mini(W, int(yard.x) + 11)):
+				if gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
+					continue
+				var dist := Vector2((float(x) + 0.5 - yard.x) / 7.5, (float(y) + 0.5 - yard.y) / 7.0).length()
+				if dist >= 1.25:
+					continue
+				var fade := clampf((1.25 - dist) / (1.25 - 0.7), 0.0, 1.0)
+				cell_h[y * W + x] = lerpf(cell_h[y * W + x], level, fade * fade * (3.0 - 2.0 * fade))
+
 	# vertex heights = average of the four cells around each corner, then smoothed
 	vh.resize(VW * (H + 1))
 	for j in range(H + 1):
