@@ -3,7 +3,7 @@ extends "res://tests/caster_talents_check.gd"
 ## real combat code: a made-up player who steps out of marked attacks (not always), breaks what has
 ## to be broken, heals and drinks potions. Prints one line a boss; this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"ashen_abbot": 29, "cinderhulk": 32, "vhalgrath": 34}
@@ -15,7 +15,7 @@ const PRESS := {
 	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
-var arg := {"boss": "", "spec": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": ""}
+var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": ""}
 var potions := 0
 
 
@@ -58,7 +58,7 @@ func _boss(b: String) -> void:
 ## Level, talents and gear someone would have at this boss: the last section's set, with the pieces
 ## the floors above in this section have dropped ("half"), none of those ("last"), or the whole set ("full").
 func _ready_up(sp: String, b: String) -> void:
-	var lv: int = LV[b]
+	var lv: int = _lv(b)
 	var cls: String = SPECS[sp]
 	main.P.xp = 0
 	_be(cls, lv)
@@ -177,7 +177,7 @@ func _play(sp: String, b: String) -> Array:
 			main.party._restat(e)
 			w.append("%s hp%d dmg%d ar%d" % [e.cls_id.left(4), e.max_hp, e.dmg, e.armor])
 			e.in_party = false
-		print("[dps] %s %s lv%d g%d me hp%d ar%d dps%d | boss hp%d hit%d | %s" % [sp, b, LV[b], main.items.gear_levels(), P.max_hp, P.armor, (m.max_hp - m.hp) / t, m.max_hp, m.dmg, str(w)])
+		print("[dps] %s %s lv%d g%d me hp%d ar%d dps%d | boss hp%d hit%d | %s" % [sp, b, _lv(b), main.items.gear_levels(), P.max_hp, P.armor, (m.max_hp - m.hp) / t, m.max_hp, m.dmg, str(w)])
 	if arg["log"] == "party":
 		print("[who] %s %s: %s" % [sp, b, str(who_t)])
 	var out := [m.dead, t, maxf(low, 0.0), left]
@@ -185,8 +185,12 @@ func _play(sp: String, b: String) -> Array:
 		fights.reset(m)
 	P.dead = false
 	main.hud.show_death(false)
-	P.lv = LV[b]
+	P.lv = _lv(b)
 	return out
+
+
+func _lv(b: String) -> int:
+	return int(arg["lv"]) if arg["lv"] != "" else int(LV[b])
 
 
 ## What the player does this instant.

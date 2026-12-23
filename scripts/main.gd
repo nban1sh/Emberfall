@@ -1691,7 +1691,9 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 		return
 	_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
 	var root: Node3D = e.m["root"]
-	if e.dead:
+	if e.dead and e.ex.get("kind", "") == "object" and e.m.get("kind", "") == "prop":
+		_sink_object(e, dt)
+	elif e.dead:
 		if not models.death_pose(e.m):
 			if e.m.has("fall_t"):
 				# Legs give out: speeds up as it tips, lands on its side, then settles with a small rock.
@@ -1723,6 +1725,25 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 		var want: String = str(e.label.get_meta("full", e.label.text)) if tgt else e.name
 		if e.label.text != want:
 			e.label.text = want
+
+
+## A broken thing in a boss fight (a bone heap, an egg) falls in on itself and sinks into the floor
+## instead of tipping over like a creature: a puff of dust, then it slumps and goes down.
+func _sink_object(e: Ent, dt: float) -> void:
+	var body: Node3D = e.m["body"]
+	if not e.m.has("sink_t"):
+		e.m["sink_t"] = 0.0
+		e.m["sink_scale"] = body.scale
+		combat._dust_burst(e, 1.4, 16)
+	var t: float = float(e.m["sink_t"]) + dt
+	e.m["sink_t"] = t
+	var k := clampf(t / 1.1, 0.0, 1.0)
+	var s0: Vector3 = e.m["sink_scale"]
+	# a quick shudder as it gives way, then it slumps flat and goes down
+	var shake := 0.04 * sin(t * 60.0) * (1.0 - clampf(t / 0.25, 0.0, 1.0))
+	body.position = Vector3(shake, -0.9 * s0.y * k * k, 0.0)
+	body.scale = Vector3(s0.x * (1.0 + 0.25 * k), s0.y * (1.0 - 0.6 * k), s0.z * (1.0 + 0.25 * k))
+	(e.m["root"] as Node3D).rotation.z = 0.0
 
 
 # ---------------- the barrow door ----------------

@@ -591,7 +591,8 @@ func _crumble(a) -> void:
 		main.P.auto = null
 
 
-## Bone heaps raise the dead, eggs hatch. Echoes and shards only stand there.
+## Bone heaps raise the dead, eggs hatch. Echoes and shards only stand there. With "bound" the dead a
+## heap raised fall apart when it is broken, so breaking the heaps is how a fight against them is won.
 func _things(m, st: Dictionary, _dt: float) -> void:
 	for o in st["objects"].duplicate():
 		if o.dead:
@@ -599,6 +600,11 @@ func _things(m, st: Dictionary, _dt: float) -> void:
 			if o.ex.get("echo", false) and not o.ex.get("spent", false):
 				# the wrong one: it bursts into a shriek
 				_mark(m, st, {"shape": "circle", "radius": 3.5, "mult": 1.1, "color": data[m.mob_type]["color"]}, Vector2(o.x, o.z), 0.0, 0.9)
+			if bool(o.ex.get("does", {}).get("every", {}).get("bound", false)):
+				for a in st["adds"]:
+					if not a.dead and a.ex.get("from") == o:
+						cb._dust_burst(a, 1.2, 10)
+						_crumble(a)
 			continue
 		var s: Dictionary = o.ex.get("does", {})
 		if s.has("hatch") and cb.now - float(o.ex["born"]) > float(s["hatch"]["after"]):
@@ -609,7 +615,8 @@ func _things(m, st: Dictionary, _dt: float) -> void:
 			var ev: Dictionary = s["every"]
 			o.ex["next"] = cb.now + float(ev["secs"])
 			if st["adds"].filter(func(a): return not a.dead).size() < int(ev["max"]):
-				_summon(m, st, str(ev["type"]), _open_near(Vector2(o.x, o.z + 1.6)))
+				var a = _summon(m, st, str(ev["type"]), _open_near(Vector2(o.x, o.z + 1.6)))
+				a.ex["from"] = o
 
 
 ## Puts out (or relights) the braziers of the boss's room.

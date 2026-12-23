@@ -11,7 +11,7 @@
 ##              (hold: how high to keep the hips, where a clip leaps or flies by itself and the
 ##              fight already moves the body)
 ##   poses      clips to hold while a fight script asks: channel, eat, stagger ...
-##   embers     bone and size of a drift of sparks rising off it
+##   embers     bone and size of a drift of sparks rising off it [, how many [, the colour they fade to]]
 ##   lamp       how strongly its own lamp shines on it (boss_motion.gd); more for dark iron and hide
 ##   heft       how heavy it is: footfalls shake the ground, turns lean, blows rock it back
 ## Cloth, hair, chains and keys hang on extra bones that nothing animates. They are added to the rig here
@@ -349,7 +349,7 @@ static func _embers(sk: Skeleton3D, bl: Dictionary) -> void:
 	p.scale_amount_max = 1.2
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(0.6, 0.1, 0.0, 0.0))
+	g.set_color(1, Color(str(e[3]), 0.0) if e.size() > 3 else Color(0.6, 0.1, 0.0, 0.0))
 	p.color_ramp = g
 	p.top_level = true         # in the world's metres, whatever the rig is stored in
 	p.name = "BossEmbers"
