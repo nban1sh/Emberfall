@@ -20,6 +20,8 @@ var max_gap_m := 0.45                         # palms further apart than this: u
 var lift_m := 0.0                             # the lower hand sits this far up from the grip point
 var right_axis := Vector3.ZERO                # the handle's direction through each fist, in its hand bone's frame
 var left_axis := Vector3.ZERO
+var strength := 1.0                           # how much of the reach is used (0 leaves the left arm to the clip)
+var close_palm := false                       # reach with the palm, not the wrist, and turn the hand to the handle
 var max_turn_deg := 75.0                      # a hand turns at most this far to line up with the handle
 
 
@@ -81,7 +83,26 @@ func _process_modification() -> void:
 		holder.transform = rh.affine_inverse() * w * weapon_local.affine_inverse()
 		return
 	holder.transform = holder_rest
-	_reach(sk, rh, units)
+	if strength < 0.01:
+		return
+	var bones := [upper, lower, hand]
+	var clip := bones.map(func(i): return sk.get_bone_pose_rotation(i))
+	var wp := rh * holder_rest * weapon_local
+	var hold_at := wp.origin + wp.basis.y.normalized() * (along_m / units)
+	_reach(sk, hold_at)
+	if close_palm:
+		# The palm sits off the wrist by an amount that depends on the hand's turn, so settle them together.
+		var t := hold_at
+		for i in 4:
+			var h := sk.get_bone_global_pose(hand)
+			h = _turn_hand(sk, hand, h, left_axis, h.origin, wp.basis.y.normalized())
+			t += hold_at - h * left_grip
+			_reach(sk, t)
+		var h1 := sk.get_bone_global_pose(hand)
+		_turn_hand(sk, hand, h1, left_axis, h1.origin, wp.basis.y.normalized())
+	if strength < 0.99:
+		for i in 3:
+			sk.set_bone_pose_rotation(bones[i], (clip[i] as Quaternion).slerp(sk.get_bone_pose_rotation(bones[i]), strength))
 
 
 ## Turns a hand about its palm point so its grip direction (hand frame) lines up with the handle.
@@ -99,10 +120,8 @@ func _turn_hand(sk: Skeleton3D, bone: int, pose: Transform3D, local_axis: Vector
 	return np
 
 
-## The left arm reaches to a point along_m up the handle from the right hand.
-func _reach(sk: Skeleton3D, rh: Transform3D, units: float) -> void:
-	var wp := rh * holder_rest * weapon_local
-	var t := wp.origin + wp.basis.y.normalized() * (along_m / units)
+## The left arm reaches until its wrist is at t (in skeleton space).
+func _reach(sk: Skeleton3D, t: Vector3) -> void:
 	var a := sk.get_bone_global_pose(upper).origin
 	var b := sk.get_bone_global_pose(lower).origin
 	var c := sk.get_bone_global_pose(hand).origin
