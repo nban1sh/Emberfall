@@ -926,6 +926,12 @@ func _buildings() -> void:
 		if kind == "keep" and bool(b.get("interior", false)) and _kit_mesh("Wall_UnevenBrick_Straight") != null:
 			kb.keep_hall(b)
 			continue
+		if kind == "cabin":
+			# Ranger Maeve's Hunter's Lodge: a full log cabin and yard (hunters_lodge.gd).
+			var lodge = preload("res://scripts/hunters_lodge.gd").new()
+			lodge.setup(self)
+			if lodge.build(b):
+				continue
 		if kind in ["farmhouse", "barracks", "chapel", "smithy"] and _kit_building(b, kind):
 			if kind == "smithy":
 				_smithy_yard(b)
@@ -2149,16 +2155,6 @@ func _landmarks() -> void:
 	_solid(part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 1.2, fq.z)))
 	part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 0.6, fq.z))
 	flag_pole(wp.x + 2.0, wp.z - 1.0, 5.0)
-
-	# Hunter's Lodge extras
-	var lodge := Vector2(30, 38)
-	for l in wd.landmarks:
-		if str(l["id"]) == "lodge":
-			lodge = Vector2(float(l["x"]), float(l["y"]))
-	var lp := tw(lodge.x, lodge.y + 2.0)
-	_solid(part(root, box(2, 1, 0.8), wood, Vector3(lp.x + 3.0, lp.y + 0.5, lp.z)))
-	for i in 3:
-		_solid(part(root, box(0.6, 0.6, 0.6), mat("#8a6a48"), Vector3(lp.x - 3.0 + i * 0.7, lp.y + 0.3, lp.z + 1.0)))
 
 	# Stillwater Pond reeds and lily pads
 	var rr := RandomNumberGenerator.new()
