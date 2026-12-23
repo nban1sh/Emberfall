@@ -191,7 +191,7 @@ func _bulwark() -> void:
 	P.cds = {}
 	P.rage = 100.0
 	cb.use_ability("bash")
-	_ok(t.resolve == 1, "Shield Bash should give 1 Resolve")
+	_ok(t.resolve == 1, "Pommel Strike should give 1 Resolve")
 	# a block rate near 30%, less damage when blocked, and bleeds can't be blocked
 	P.buffs = []
 	t.resolve = 0
@@ -219,7 +219,7 @@ func _reaver() -> void:
 	var P = main.P
 	_spec("reaver", 30)
 	_ok(cb.kit[2] == "pommel" and cb.kit[6] == "red_haze" and cb.kit.slice(7) == ["reave", "sever"], "Reaver bar is " + str(cb.kit))
-	_ok(int(cb.abil["red_haze"]["level"]) == 7, "Red Haze should come when Shield Wall did")
+	_ok(int(cb.abil["red_haze"]["level"]) == 7, "Red Haze should come when Ironclad did")
 	P.hp = P.max_hp
 	_ok(is_equal_approx(t.blood_bonus(), 0.0), "no Blood Price at full health")
 	P.hp = P.max_hp * 0.2

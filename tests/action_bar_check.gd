@@ -181,7 +181,7 @@ func _run() -> void:
 	main.P.lv = 20
 	main.P.combat_t = -100.0
 	main.talents.choose_spec("reaver")
-	_ok(bar.at(3) == "pommel" and bar.slot_of("wall") == bar.slot_of("red_haze"), "Pommel Strike takes Shield Bash's place")
+	_ok(bar.at(3) == "pommel" and bar.slot_of("wall") == bar.slot_of("red_haze"), "Skullcracker takes Pommel Strike's place")
 	_ok(bar.slot_of("reave") >= 0 and bar.slot_of("sever") >= 0, "the new abilities find a place")
 	_ok(bar.slot_of("charge") < 0, "what was taken off stays off")
 	_paintings()
