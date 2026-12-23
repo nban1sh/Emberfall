@@ -108,6 +108,9 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- From floor 7 down, monsters that stand alone, in a pair or in a three hit harder than those in big groups (`few_dmg`
+  in `level_info`), so every fight costs something. `tests/pull_sim.gd` fights each floor's real groups with every
+  specialization to set these numbers.
 - Each floor's boss waits in a closed room of its own in front of the stair down. Walk in and the gate shuts; the stair
   opens when the boss falls. Attacks are drawn on the ground before they land, so step out of them, and every boss
   changes how it fights as its health drops (the marks on the bar at the top of the screen). Fall in there and you wake
