@@ -439,6 +439,123 @@ func _solid_bark(mesh: Mesh) -> void:
 			(m as BaseMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 
 
+## Lighter far versions for leaves: [metres from which it is used, share of the leaf cards kept].
+## For a full-grown tree; bushes and flowers go over at down to half these distances.
+const LEAF_FAR := [[25.0, 0.5], [50.0, 0.25], [90.0, 0.12], [150.0, 0.07]]
+## The importer's own far versions of trunks and flowers are used from this share of the distance it
+## meant them for: it aims for no difference at all, even on a stem seen between other trees.
+const SOONER := 0.35
+
+
+## The importer can't thin out loose leaf cards, so every tree out to the horizon was drawn with all of
+## its 1000 to 3000 leaf triangles, most of them smaller than a pixel. That was most of the graphics
+## card's work outdoors. Far versions here keep some of the cards and make those bigger to match, so the
+## crown covers as much as before.
+func _leaf_lods(mesh: Mesh, tall: float) -> Mesh:
+	var leafy := false
+	for si in mesh.get_surface_count():
+		leafy = leafy or _is_plant(mesh, si)
+	if not leafy:
+		return mesh
+	var out := ArrayMesh.new()
+	var reach := clampf(tall / 12.0, 0.5, 1.0)
+	for si in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(si)
+		var lods := {}
+		if _is_leaves(mesh, si):
+			lods = _thin_leaves(arr, reach)
+		if lods.is_empty():
+			var wide: int = 4 if (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() > 65536 else 2
+			for l in RenderingServer.mesh_get_surface(mesh.get_rid(), si).get("lods", []):
+				var raw: PackedByteArray = l["index_data"]
+				var ix := PackedInt32Array()
+				ix.resize(raw.size() / wide)
+				for i in ix.size():
+					ix[i] = raw.decode_u16(i * 2) if wide == 2 else raw.decode_u32(i * 4)
+				lods[float(l["edge_length"]) * SOONER] = ix
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods, mesh.surface_get_format(si) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		out.surface_set_material(si, mesh.surface_get_material(si))
+	out.resource_name = mesh.resource_name
+	return out
+
+
+func _is_plant(mesh: Mesh, si: int) -> bool:
+	var m := mesh.surface_get_material(si)
+	var nm := str(m.resource_name).to_lower() if m is BaseMaterial3D else ""
+	return nm.begins_with("bark") or nm.begins_with("leaves") or nm.begins_with("flowers")
+
+
+func _is_leaves(mesh: Mesh, si: int) -> bool:
+	return _is_plant(mesh, si) and not str(mesh.surface_get_material(si).resource_name).to_lower().begins_with("bark") and mesh.surface_get_array_index_len(si) >= 600
+
+
+## Adds bigger copies of some leaf cards to the arrays and returns {edge length: indices} using them.
+func _thin_leaves(arr: Array, reach: float) -> Dictionary:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	# cards = triangles that share points
+	var up := PackedInt32Array(range(v.size()))
+	for t in range(0, idx.size(), 3):
+		var a := _top(up, idx[t])
+		up[_top(up, idx[t + 1])] = a
+		up[_top(up, idx[t + 2])] = a
+	var cards := {}
+	for t in range(0, idx.size(), 3):
+		var c := _top(up, idx[t])
+		if not cards.has(c):
+			cards[c] = PackedInt32Array()
+		cards[c].append_array(PackedInt32Array([idx[t], idx[t + 1], idx[t + 2]]))
+	var order: Array = cards.keys()
+	if order.size() < 40:
+		return {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in range(order.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var k = order[i]
+		order[i] = order[j]
+		order[j] = k
+	var lods := {}
+	for far in LEAF_FAR:
+		var grow := 1.0 / sqrt(float(far[1]))
+		var ix := PackedInt32Array()
+		var pick := PackedInt32Array()      # points copied, in order
+		var base: int = v.size()
+		var at := PackedVector3Array()
+		for c in order.slice(0, int(order.size() * float(far[1]))):
+			var new_of := {}
+			var mid := Vector3.ZERO
+			for q in cards[c]:
+				if not new_of.has(q):
+					new_of[q] = base + pick.size()
+					pick.append(q)
+					mid += v[q]
+				ix.append(new_of[q])
+			mid /= new_of.size()
+			for q in new_of:
+				at.append(mid + (v[q] - mid) * grow)
+		v.append_array(at)
+		for s in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+			if arr[s] == null:
+				continue
+			var per: int = arr[s].size() / base
+			var data = arr[s]
+			for q in pick:
+				for n in per:
+					data.append(data[q * per + n])
+			arr[s] = data
+		# Godot goes over to a version once its edge length would be under a pixel: about this at 1080p.
+		lods[float(far[0]) * reach * 0.0008] = ix
+	arr[Mesh.ARRAY_VERTEX] = v
+	return lods
+
+
+static func _top(up: PackedInt32Array, i: int) -> int:
+	while up[i] != i:
+		i = up[i]
+	return i
+
+
 func _has_override(mi: MeshInstance3D) -> bool:
 	if mi.material_override != null:
 		return true
@@ -486,6 +603,7 @@ func nature_sets() -> Dictionary:
 				continue
 			_solid_bark(r["mesh"])
 			r = r.duplicate()
+			r["mesh"] = _leaf_lods(r["mesh"], (r["aabb"] as AABB).size.y * float(spec.get("size", 1.0)))
 			r["file"] = p.get_file()
 			if spec.has("swap_textures") or spec.has("tint"):
 				r["mesh"] = _restyle(r["mesh"], spec, ROOT + str(nc.get("folder", "nature")))
