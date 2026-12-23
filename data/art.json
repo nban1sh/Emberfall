@@ -1094,7 +1094,29 @@
           147,
           0,
           0
-        ]
+        ],
+        "two_hand_m": 0.3,
+        "carry": {
+          "_note": "How people hold a staff (scripts/staff_modifier.gd). roles names a pose for each move; a move left out plays as animated. at: the fist from the shoulder in metres [out to the right, up, forward]. lean: degrees the staff's head tips [forward, toward the left]. out_min: how far to the right of the hips the fist stays. swing: how much the arm swings against the legs. aim: the hand follows the clip and only the staff is kept upright. two_hand: poses that differ for a staff held in both hands.",
+          "roles": {"idle": "stand", "hit": "stand", "walk": "walk", "walk_back": "walk", "strafe_left": "strafe", "strafe_right": "strafe", "run": "run", "run_back": "walk", "run_left": "run_side", "run_right": "run_side", "jump": "air", "fall": "air", "land": "walk", "attack": "strike", "cast": "strike"},
+          "poses": {
+            "stand": {"at": [0.14, -0.35, 0.34], "lean": [4, 7], "out_min": 0.5},
+            "walk": {"at": [0.12, -0.36, 0.2], "lean": [12, 5], "out_min": 0.44, "swing": 0.12},
+            "strafe": {"at": [0.14, -0.36, 0.22], "lean": [12, 3], "out_min": 0.48, "swing": 0.08},
+            "run": {"at": [0.12, -0.4, 0.1], "lean": [52, -2], "out_min": 0.4, "swing": 0.12},
+            "run_side": {"at": [0.12, -0.38, 0.18], "lean": [28, 5], "out_min": 0.5, "swing": 0.08},
+            "air": {"at": [0.18, -0.26, 0.2], "lean": [18, 12], "out_min": 0.54},
+            "strike": {"aim": true, "lean": [14, 0], "out_min": 0.34}
+          },
+          "two_hand": {
+            "walk": {"at": [-0.02, -0.38, 0.26], "lean": [10, 30], "out_min": 0.12},
+            "strafe": {"at": [-0.02, -0.38, 0.26], "lean": [10, 30], "out_min": 0.12},
+            "run": {"at": [-0.02, -0.38, 0.26], "lean": [15, 40], "out_min": 0.12},
+            "run_side": {"at": [-0.02, -0.38, 0.26], "lean": [10, 35], "out_min": 0.12},
+            "stand": {"at": [-0.02, -0.38, 0.26], "lean": [10, 25], "out_min": 0.12},
+            "air": {"at": [-0.02, -0.36, 0.28], "lean": [15, 35], "out_min": 0.12}
+          }
+        }
       },
       "bow": {
         "words": [
