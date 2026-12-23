@@ -1,102 +1,108 @@
 {
- "about": "Which sound plays for each game event. Files are under assets/audio/. Several files per event: one is picked at random. volume 0-1, pitch_vary adds a little variety, min_gap stops one event stacking up. Creature voices are named <art kind>_aggro, _hurt and _death (for example boar_death); pitch sets a base pitch.",
+ "about": "Which sound plays for each game event. Files are under assets/audio/ (foley/ is built by art-src/audio/build_sfx.py). Several files per event: one is picked at random, never the same twice running. volume 0-1, pitch_vary adds a little variety, pitch sets a base pitch, min_gap stops one event stacking up. <event>_fort, _woods or _crypt replaces an event in that place (step_crypt); <event>_f replaces the player's hurt and you_die for a woman.",
  "volume": 0.8,
  "events": {
   "swing": {
    "files": [
-    "combat/swing_01.wav",
-    "combat/swing_02.wav",
-    "combat/swing_03.wav"
+    "foley/swing_01.ogg",
+    "foley/swing_02.ogg",
+    "foley/swing_03.ogg",
+    "foley/swing_04.ogg",
+    "foley/swing_05.ogg",
+    "foley/swing_06.ogg"
    ],
-   "volume": 0.55,
-   "min_gap": 0.08
+   "volume": 0.5,
+   "min_gap": 0.08,
+   "pitch_vary": 0.08
   },
   "hit": {
    "files": [
-    "combat/hit_01.wav",
-    "combat/hit_02.wav",
-    "combat/hit_03.wav"
+    "foley/hit_01.ogg",
+    "foley/hit_02.ogg",
+    "foley/hit_03.ogg",
+    "foley/hit_04.ogg",
+    "foley/hit_05.ogg"
    ],
-   "volume": 0.6,
-   "min_gap": 0.06
+   "volume": 0.85,
+   "min_gap": 0.06,
+   "pitch_vary": 0.08
   },
   "hurt": {
    "files": [
-    "sfx/hit_hurt_01.wav"
+    "foley/hurt_m_01.ogg",
+    "foley/hurt_m_02.ogg",
+    "foley/hurt_m_03.ogg",
+    "foley/hurt_m_04.ogg",
+    "foley/hurt_m_05.ogg"
    ],
    "volume": 0.45,
-   "min_gap": 0.25
+   "min_gap": 0.9,
+   "pitch_vary": 0.04
   },
   "death": {
    "files": [
-    "combat/death_01.wav",
-    "combat/death_02.wav",
-    "combat/death_03.wav"
-   ],
-   "volume": 0.7
-  },
-  "you_die": {
-   "files": [
-    "sfx/game_over_01.wav"
+    "foley/fall_01.ogg",
+    "foley/fall_02.ogg"
    ],
    "volume": 0.6
   },
+  "you_die": {
+   "files": [
+    "foley/die_m_01.ogg"
+   ],
+   "volume": 0.7,
+   "pitch_vary": 0
+  },
   "magic": {
    "files": [
-    "sfx/magic_01.wav",
-    "sfx/magic_11.wav"
+    "foley/magic_01.ogg",
+    "foley/magic_02.ogg"
    ],
    "volume": 0.5,
-   "min_gap": 0.1
+   "min_gap": 0.25
   },
   "step": {
    "files": [
-    "sfx/footstep_01.wav",
-    "sfx/footstep_11.wav"
+    "foley/step_grass_01.ogg",
+    "foley/step_grass_02.ogg",
+    "foley/step_grass_03.ogg",
+    "foley/step_grass_04.ogg",
+    "foley/step_grass_05.ogg"
    ],
-   "volume": 0.22,
-   "pitch_vary": 0.12,
+   "volume": 0.16,
+   "pitch_vary": 0.08,
    "min_gap": 0.2
   },
   "coin": {
    "files": [
-    "sfx/pickup_coin_01.wav"
+    "foley/coins_01.ogg",
+    "foley/coins_02.ogg"
    ],
-   "volume": 0.45
+   "volume": 0.4
   },
   "level_up": {
    "files": [
-    "sfx/powerup_01.wav"
+    "foley/level_up_01.ogg",
+    "foley/level_up_02.ogg"
    ],
-   "volume": 0.6
-  },
-  "teleport": {
-   "files": [
-    "sfx/teleport_01.wav"
-   ],
-   "volume": 0.55
-  },
-  "whoosh": {
-   "files": [
-    "sfx/whoosh_01.wav"
-   ],
-   "volume": 0.5
+   "volume": 0.6,
+   "pitch_vary": 0
   },
   "ui_open": {
    "files": [
-    "ui/ui_blip_01.wav"
+    "foley/ui_open_01.ogg"
    ],
    "volume": 0.35
   },
   "ui_ok": {
    "files": [
-    "ui/ui_confirm_01.wav"
+    "foley/ui_ok_01.ogg"
    ],
-   "volume": 0.45
+   "volume": 0.35
   },
   "ui_error": {
    "files": [
-    "ui/ui_cancel_01.wav"
+    "foley/ui_error_01.ogg"
    ],
    "volume": 0.3,
    "min_gap": 0.6
@@ -115,7 +121,7 @@
     "crypt/ambush_02.ogg",
     "crypt/ambush_03.ogg"
    ],
-   "volume": 0.7,
+   "volume": 0.6,
    "min_gap": 2.0
   },
   "spikes": {
@@ -213,7 +219,508 @@
    "volume": 0.35,
    "pitch_vary": 0.08,
    "min_gap": 4.0
+  },
+  "hurt_f": {
+   "files": [
+    "foley/hurt_f_01.ogg",
+    "foley/hurt_f_02.ogg",
+    "foley/hurt_f_03.ogg",
+    "foley/hurt_f_04.ogg",
+    "foley/hurt_f_05.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.9,
+   "pitch_vary": 0.04
+  },
+  "you_die_f": {
+   "files": [
+    "foley/die_f_01.ogg"
+   ],
+   "volume": 0.7,
+   "pitch_vary": 0
+  },
+  "spell_hit": {
+   "files": [
+    "foley/fall_01.ogg",
+    "foley/fall_02.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 0.15,
+   "pitch_vary": 0.1
+  },
+  "step_fort": {
+   "files": [
+    "foley/step_stone_01.ogg",
+    "foley/step_stone_02.ogg",
+    "foley/step_stone_03.ogg",
+    "foley/step_stone_04.ogg",
+    "foley/step_stone_05.ogg"
+   ],
+   "volume": 0.16,
+   "pitch_vary": 0.08,
+   "min_gap": 0.2
+  },
+  "step_crypt": {
+   "files": [
+    "foley/step_stone_01.ogg",
+    "foley/step_stone_02.ogg",
+    "foley/step_stone_03.ogg",
+    "foley/step_stone_04.ogg",
+    "foley/step_stone_05.ogg"
+   ],
+   "volume": 0.18,
+   "pitch_vary": 0.08,
+   "min_gap": 0.2
+  },
+  "victory": {
+   "files": [
+    "foley/victory_01.ogg"
+   ],
+   "volume": 0.6,
+   "pitch_vary": 0
+  },
+  "quest_done": {
+   "files": [
+    "foley/quest_done_01.ogg"
+   ],
+   "volume": 0.45,
+   "pitch_vary": 0
+  },
+  "wonder": {
+   "files": [
+    "foley/wonder_01.ogg"
+   ],
+   "volume": 0.4,
+   "pitch_vary": 0.03,
+   "min_gap": 0.5
+  },
+  "forge": {
+   "files": [
+    "foley/forge_01.ogg",
+    "foley/forge_02.ogg"
+   ],
+   "volume": 0.55,
+   "pitch_vary": 0.03
+  },
+  "travel": {
+   "files": [
+    "foley/blink_01.ogg"
+   ],
+   "volume": 0.45
+  },
+  "brazier": {
+   "files": [
+    "foley/brazier_01.ogg"
+   ],
+   "volume": 0.5
+  },
+  "gust": {
+   "files": [
+    "foley/gust_01.ogg",
+    "foley/gust_02.ogg"
+   ],
+   "volume": 0.55
+  },
+  "fire_cast": {
+   "files": [
+    "foley/fire_cast_01.ogg",
+    "foley/fire_cast_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "fire_burst": {
+   "files": [
+    "foley/fire_burst_01.ogg",
+    "foley/fire_burst_02.ogg",
+    "foley/fire_burst_03.ogg"
+   ],
+   "volume": 0.75,
+   "min_gap": 0.1
+  },
+  "frost_cast": {
+   "files": [
+    "foley/frost_cast_01.ogg",
+    "foley/frost_cast_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "frost_break": {
+   "files": [
+    "foley/frost_break_01.ogg",
+    "foley/frost_break_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 0.1
+  },
+  "frost_wave": {
+   "files": [
+    "foley/frost_wave_01.ogg"
+   ],
+   "volume": 0.7
+  },
+  "holy_strike": {
+   "files": [
+    "foley/holy_strike_01.ogg",
+    "foley/holy_strike_02.ogg"
+   ],
+   "volume": 0.55,
+   "min_gap": 0.1
+  },
+  "heal": {
+   "files": [
+    "foley/heal_01.ogg",
+    "foley/heal_02.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 0.3,
+   "pitch_vary": 0.03
+  },
+  "ward": {
+   "files": [
+    "foley/ward_01.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 0.3
+  },
+  "blink": {
+   "files": [
+    "foley/blink_01.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.3
+  },
+  "ui_bag": {
+   "files": [
+    "foley/ui_bag_01.ogg",
+    "foley/ui_bag_02.ogg"
+   ],
+   "volume": 0.35
+  },
+  "ui_book": {
+   "files": [
+    "foley/ui_book_01.ogg",
+    "foley/ui_book_02.ogg",
+    "foley/ui_book_03.ogg"
+   ],
+   "volume": 0.3
+  },
+  "bone_aggro": {
+   "files": [
+    "foley/bone_aggro_01.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 1.5
+  },
+  "bone_hurt": {
+   "files": [
+    "foley/bone_hurt_01.ogg",
+    "foley/bone_hurt_02.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "bone_death": {
+   "files": [
+    "foley/bone_death_01.ogg",
+    "foley/bone_death_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "dead_aggro": {
+   "files": [
+    "foley/dead_aggro_01.ogg",
+    "foley/dead_aggro_02.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "dead_hurt": {
+   "files": [
+    "foley/dead_hurt_01.ogg",
+    "foley/dead_hurt_02.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "dead_death": {
+   "files": [
+    "foley/dead_death_01.ogg",
+    "foley/dead_death_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "goblin_aggro": {
+   "files": [
+    "foley/goblin_aggro_01.ogg",
+    "foley/goblin_aggro_02.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 1.5
+  },
+  "goblin_hurt": {
+   "files": [
+    "foley/goblin_hurt_01.ogg",
+    "foley/goblin_hurt_02.ogg",
+    "foley/goblin_hurt_03.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "goblin_death": {
+   "files": [
+    "foley/goblin_death_01.ogg",
+    "foley/goblin_death_02.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.1
+  },
+  "brute_aggro": {
+   "files": [
+    "foley/brute_aggro_01.ogg",
+    "foley/brute_aggro_02.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 1.5
+  },
+  "brute_hurt": {
+   "files": [
+    "foley/brute_hurt_01.ogg",
+    "foley/brute_hurt_02.ogg",
+    "foley/brute_hurt_03.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 2.5
+  },
+  "brute_death": {
+   "files": [
+    "foley/brute_death_01.ogg",
+    "foley/brute_death_02.ogg",
+    "foley/brute_death_03.ogg"
+   ],
+   "volume": 0.55,
+   "min_gap": 0.1
+  },
+  "boss_aggro": {
+   "files": [
+    "foley/boss_aggro_01.ogg",
+    "foley/boss_aggro_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5
+  },
+  "boss_hurt": {
+   "files": [
+    "foley/boss_hurt_01.ogg",
+    "foley/boss_hurt_02.ogg",
+    "foley/boss_hurt_03.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5
+  },
+  "boss_death": {
+   "files": [
+    "foley/boss_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1
+  },
+  "wraith_aggro": {
+   "files": [
+    "foley/wraith_aggro_01.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "wraith_hurt": {
+   "files": [
+    "foley/wraith_hurt_01.ogg",
+    "foley/wraith_hurt_02.ogg",
+    "foley/wraith_hurt_03.ogg"
+   ],
+   "volume": 0.35,
+   "min_gap": 2.5
+  },
+  "wraith_death": {
+   "files": [
+    "foley/wraith_death_01.ogg"
+   ],
+   "volume": 0.55,
+   "min_gap": 0.1
+  },
+  "wolf_aggro": {
+   "files": [
+    "foley/wolf_aggro_01.ogg",
+    "foley/wolf_aggro_02.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "wolf_hurt": {
+   "files": [
+    "foley/wolf_hurt_01.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "wolf_death": {
+   "files": [
+    "foley/wolf_death_01.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.1
+  },
+  "spider_aggro": {
+   "files": [
+    "foley/spider_aggro_01.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "spider_hurt": {
+   "files": [
+    "foley/spider_hurt_01.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "spider_death": {
+   "files": [
+    "foley/spider_death_01.ogg"
+   ],
+   "volume": 0.45,
+   "min_gap": 0.1
+  },
+  "dragon_aggro": {
+   "files": [
+    "foley/dragon_aggro_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 1.5
+  },
+  "dragon_hurt": {
+   "files": [
+    "foley/dragon_hurt_01.ogg",
+    "foley/dragon_hurt_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 2.5
+  },
+  "dragon_death": {
+   "files": [
+    "foley/dragon_death_01.ogg"
+   ],
+   "volume": 0.8,
+   "min_gap": 0.1
+  },
+  "stomp": {
+   "files": [
+    "foley/stomp_01.ogg"
+   ],
+   "volume": 0.75
+  },
+  "shield_up": {
+   "files": [
+    "foley/shield_up_01.ogg"
+   ],
+   "volume": 0.55
+  },
+  "dodge": {
+   "files": [
+    "foley/dodge_01.ogg",
+    "foley/dodge_02.ogg"
+   ],
+   "volume": 0.4
+  },
+  "net": {
+   "files": [
+    "foley/net_01.ogg"
+   ],
+   "volume": 0.4
+  },
+  "caltrops": {
+   "files": [
+    "foley/caltrops_01.ogg"
+   ],
+   "volume": 0.4
+  },
+  "trap_set": {
+   "files": [
+    "foley/trap_set_01.ogg"
+   ],
+   "volume": 0.4
+  },
+  "shout": {
+   "files": [
+    "foley/shout_m_01.ogg",
+    "foley/shout_m_02.ogg"
+   ],
+   "volume": 0.45
+  },
+  "shout_f": {
+   "files": [
+    "foley/shout_f_01.ogg",
+    "foley/shout_f_02.ogg"
+   ],
+   "volume": 0.45
   }
+ },
+ "spells_about": "The sound a caster's spell makes when it is let go, by its look (\"spell\" in classes.json and talents.json). Bursts of fire and breaking ice play where they land (scripts/spell_fx.gd).",
+ "spells": {
+  "fireball": "fire_cast",
+  "scorch": "fire_cast",
+  "fire_blast": "fire_cast",
+  "flashover": "",
+  "flamestrike": "fire_burst",
+  "cinderfall": "fire_cast",
+  "ice_lance": "frost_cast",
+  "rimebolt": "frost_cast",
+  "splinter": "frost_cast",
+  "hail": "frost_wave",
+  "shatter": "",
+  "frost_nova": "frost_wave",
+  "deep_winter": "frost_wave",
+  "ward": "ward",
+  "blink": "blink",
+  "smite": "holy_strike",
+  "sear": "holy_strike",
+  "holy_nova": "holy_strike",
+  "mend": "heal",
+  "renew": "heal",
+  "bulwark": "ward",
+  "guardian": "ward",
+  "sanctuary": "heal"
+ },
+ "voices_about": "Who sounds like what: a type from enemies.json, or else its \"model\", gives a voice whose events are <voice>_aggro, _hurt and _death. One that is not listed uses its art kind (boar).",
+ "voices": {
+  "skeleton": "bone",
+  "goblin": "goblin",
+  "orc": "brute",
+  "spider": "spider",
+  "wolf": "wolf",
+  "dragon": "dragon",
+  "zombie": "dead",
+  "ghoul": "dead",
+  "chained_thrall": "dead",
+  "starved_prisoner": "dead",
+  "cinder_ghoul": "dead",
+  "warden": "brute",
+  "gaol_warden": "brute",
+  "ember_brute": "brute",
+  "hollow_king": "boss",
+  "bonecaller": "boss",
+  "gutmaw": "boss",
+  "keeper_hollis": "boss",
+  "gaoler": "boss",
+  "gorrak": "boss",
+  "ashen_abbot": "boss",
+  "cinderhulk": "boss",
+  "gravewife": "wraith",
+  "mother_wrack": "wraith",
+  "wrack_echo": "wraith"
  },
  "music": {
   "about": "Background music per place. Files are under assets/audio/music/ (credits in CREDITS.txt there). Each track loops and fades into the next. Ctrl+M turns music on and off.",

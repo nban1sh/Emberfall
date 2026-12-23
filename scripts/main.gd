@@ -1835,7 +1835,7 @@ func teleport(q: Vector3, face: float) -> void:
 	P.auto = null
 	marker.visible = false
 	door_cd = 2.0
-	sfx("teleport")
+	sfx("travel")
 	var i := 0
 	for m in party.members():
 		i += 1
@@ -1862,6 +1862,11 @@ func _music_place() -> String:
 func sfx(event: String, vol: float = 1.0) -> void:
 	if audio != null:
 		audio.play(event, vol)
+
+
+## The same for a sound of the player's own voice, which has a second set for a woman ("hurt_f").
+func sfx_own(event: String) -> void:
+	sfx(event + "_f" if p_female and audio != null and audio.has(event + "_f") else event)
 
 
 func use_ability(id: String) -> void:
@@ -2071,7 +2076,7 @@ func use_service(e, sv: Dictionary) -> void:
 			P.hp = P.max_hp
 			if combat.res_kind() != "rage":
 				P.rage = combat.rage_max()
-			sfx("magic", 0.5)
+			sfx("heal")
 			hud.chat("sys", reply)
 			hud.dialog_say(e.name, reply)
 		"temper":
