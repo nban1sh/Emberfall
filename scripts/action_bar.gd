@@ -11,7 +11,7 @@ const POTION_SLOT := 5   # key 6, between the first five abilities and the rest
 
 var main
 # What each slot holds: the potion, an ability or "". An ability that a specialization swaps for
-# another (Shield Bash for Pommel Strike) is kept under the first one's id, so the new one takes over its place.
+# another (Pommel Strike for Skullcracker) is kept under the first one's id, so the new one takes over its place.
 var slots: Array = []
 var known: Dictionary = {}   # abilities that have had a place; one the player took off stays off
 

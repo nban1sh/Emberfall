@@ -1,6 +1,7 @@
 shader_type spatial;
 // A wave running out over the ground: UV.x is the distance from the middle (0..1), UV.y the angle.
-// style 0 frost creeping behind a bright edge, 1 embers and scorched cracks, 2 soft light.
+// style 0 frost creeping behind a bright edge, 1 embers and scorched cracks, 2 soft light,
+// 3 cracks that run outward with light in them.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"
 
@@ -39,6 +40,21 @@ void fragment() {
 		a = behind * (0.55 - 0.3 * r);
 		c = mix(vec3(0.05, 0.02, 0.01), col.rgb, clamp(crack * beat + band, 0.0, 1.0));
 		glow = 0.5 * crack + band;
+	} else if (style == 3) {
+		// jagged spokes, some of them short, that narrow as they run out
+		float along = r * size * 1.9;
+		float bend = abs(fract(along) - 0.5) * (noise3(vec3(floor(along), 2.0, 7.0)) - 0.2) * 1.3;
+		float turn = UV.y * 11.0 + bend / (0.6 + along * 0.5) + (noise3(vec3(along * 0.4, floor(UV.y * 11.0) * 3.1, 2.0)) - 0.5) * 0.7;
+		float spoke = abs(fract(turn) - 0.5) * 2.0;
+		float len = 0.55 + 0.45 * noise3(vec3(floor(turn) * 5.3, 1.0, 4.0));
+		float arc = max(spoke * r * size * 0.285, 0.0);
+		float wide = 0.11 * (1.0 - smoothstep(0.1, len, r)) * smoothstep(0.0, 0.03, r) * step(UV.y, 1.0);
+		float gap = (1.0 - smoothstep(wide * 0.7, wide + 0.02, arc)) * step(0.004, wide) * behind;
+		float core = (1.0 - smoothstep(0.0, wide * 0.45 + 0.004, arc)) * step(0.004, wide) * behind;
+		band *= 0.45;
+		a = max(gap * 0.95, behind * 0.12 * (1.0 - r));
+		c = mix(vec3(0.03, 0.02, 0.015), mix(col.rgb, edge.rgb, core * core * 0.5) * 1.2, core * (1.0 - fade));
+		glow = core;
 	} else {
 		a = behind * 0.16 * (0.6 + 0.8 * n);
 		glow = 0.7;

@@ -1665,7 +1665,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var wr := Node3D.new()
 		watt.add_child(wr)
 		wr.add_child(wmi)
-		root.set_meta("weapon_node", wmi)   # for the swing trail (main.gd _update_trail)
+		root.set_meta("weapon_node", wmi)   # for the swing trail (strike_fx.gd ribbon)
 		var wc: Dictionary = cfg.get("weapons", {})
 		var wkd: Dictionary = wc.get("kinds", {}).get(str(o.get("weapon", "")), {})
 		if o.has("_grip"):   # a body's own grip fit (art.json monsters kinds "grip"), e.g. bony hands

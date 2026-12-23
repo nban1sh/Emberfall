@@ -1569,71 +1569,7 @@ func _update_player(dt: float) -> void:
 		models.cast_pose(P.m, 1.0)
 	elif P.atk_t > 0.0:
 		models.attack_pose(P.m, P.atk_t / combat.SWING_ANIM)
-	_update_trail(dt)
-
-
-## A fading ribbon behind the player's blade during fast swings (data/feel.json "swing_trail").
-func _update_trail(dt: float) -> void:
-	if not bool(feel.get("swing_trail", true)) or P.m.is_empty():
-		return
-	var root: Node3D = P.m["root"]
-	if not root.has_meta("weapon_node"):
-		return
-	var w = root.get_meta("weapon_node")
-	if not (w is Node3D) or not is_instance_valid(w):
-		return
-	var wn: Node3D = w
-	if trail_mi == null:
-		trail_mesh = ImmediateMesh.new()
-		trail_mi = MeshInstance3D.new()
-		trail_mi.mesh = trail_mesh
-		trail_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.vertex_color_use_as_albedo = true
-		trail_mi.material_override = m
-		world_root.add_child(trail_mi)
-	if combat.spell_swing:
-		trail_pts.clear()
-		trail_mesh.clear_surfaces()
-		return
-	# The blade runs along the weapon's +Y from the grip; sample its middle and its tip.
-	var blade_len := 1.0
-	for c in wn.get_children():
-		if c is MeshInstance3D:
-			var ab: AABB = (c as MeshInstance3D).get_aabb()
-			blade_len = ((c as MeshInstance3D).transform * ab).end.y
-			break
-	var gx := wn.global_transform
-	var tip := gx * Vector3(0, blade_len, 0)
-	var base := gx * Vector3(0, blade_len * 0.45, 0)
-	trail_clock += dt
-	var now := trail_clock
-	trail_pts.append([now, base, tip])
-	var life := float(feel.get("trail_life", 0.16))
-	while not trail_pts.is_empty() and now - float(trail_pts[0][0]) > life:
-		trail_pts.pop_front()
-	trail_mesh.clear_surfaces()
-	if trail_pts.size() < 3:
-		return
-	# Only show it while the blade moves fast (a swing), not while walking.
-	var last: Vector3 = trail_pts[-1][2]
-	var prev: Vector3 = trail_pts[-2][2]
-	var dtp: float = maxf(float(trail_pts[-1][0]) - float(trail_pts[-2][0]), 0.001)
-	if last.distance_to(prev) / dtp < float(feel.get("trail_min_speed", 5.0)) and trail_mi.get_meta("on", false) == false:
-		return
-	trail_mi.set_meta("on", last.distance_to(prev) / dtp >= float(feel.get("trail_min_speed", 5.0)) * 0.5)
-	trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for p in trail_pts:
-		var a: float = clampf(1.0 - (now - float(p[0])) / life, 0.0, 1.0)
-		trail_mesh.surface_set_color(Color(1.0, 0.95, 0.85, 0.0))
-		trail_mesh.surface_add_vertex(p[1])
-		trail_mesh.surface_set_color(Color(1.0, 0.95, 0.85, 0.55 * a))
-		trail_mesh.surface_add_vertex(p[2])
-	trail_mesh.surface_end()
+	combat.strikes.ribbon(dt)
 
 
 ## The height an entity stands at, which also keeps track of whether it is on the watchtower.
@@ -2274,10 +2210,6 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Read from the drawn trees themselves, so any forest layout or tree size is covered.
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
-var trail_clock := 0.0
-var trail_pts: Array = []   # [time, base, tip] samples of the player's blade, for the swing trail
-var trail_mi: MeshInstance3D
-var trail_mesh: ImmediateMesh
 var auto_loot := true   # game menu setting: loot everything with one click
 var autorun := false    # R or Num Lock: keep running forward until you press back or forward
 var shake_amt := 0.0   # camera shake strength in metres, set by shake(), fades fast
