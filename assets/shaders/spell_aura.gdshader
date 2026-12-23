@@ -7,6 +7,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_d
 uniform vec4 col : source_color = vec4(0.35, 0.65, 1.0, 1.0);
 uniform float on = 0.0;
 uniform float hit = 0.0;
+uniform float cover = 0.3;  // how much of what is behind it a haze hides
 varying vec3 at;
 
 void vertex() {
@@ -27,7 +28,7 @@ void fragment() {
 	a += hit * (0.12 + soft * 0.35);
 	a = clamp(a, 0.0, 0.9) * on * smoothstep(0.0, 0.65, face);
 	vec3 c = mix(col.rgb, mix(col.rgb, vec3(1.0), 0.45), clamp(wisps * soft * 0.6 + hit * 0.4, 0.0, 1.0));
-	ALPHA = a * 0.3;
+	ALPHA = a * cover;
 	PREMUL_ALPHA_FACTOR = 1.0;
 	ALBEDO = c * a * 1.25;
 }

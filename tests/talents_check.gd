@@ -191,7 +191,7 @@ func _bulwark() -> void:
 	P.cds = {}
 	P.rage = 100.0
 	cb.use_ability("bash")
-	_ok(t.resolve == 1, "Shield Bash should give 1 Resolve")
+	_ok(t.resolve == 1, "Pommel Strike should give 1 Resolve")
 	# a block rate near 30%, less damage when blocked, and bleeds can't be blocked
 	P.buffs = []
 	t.resolve = 0

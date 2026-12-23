@@ -56,6 +56,7 @@
    "abilities": {
     "strike": {
      "name": "Sundering Strike",
+     "strike": "sunder",
      "cost": 12,
      "range": "melee",
      "damage": [
@@ -73,6 +74,7 @@
     },
     "charge": {
      "name": "Charge",
+     "strike": "charge",
      "cost": 0,
      "cooldown": 12,
      "range": 22,
@@ -90,7 +92,8 @@
      "desc": "Rush an enemy 5 to 22 yards away and stun it for 1 second. Builds 15 Rage."
     },
     "bash": {
-     "name": "Shield Bash",
+     "name": "Pommel Strike",
+     "strike": "bash",
      "cost": 10,
      "cooldown": 10,
      "range": "melee",
@@ -101,16 +104,16 @@
      "threat": 3,
      "stun": 1.5,
      "icon": [
-      "shield",
+      "fist",
       210,
-      "bash"
+      "pommel"
      ],
-     "desc": "Bash the target and stun it for 1.5 seconds.",
-     "vfx": "bash",
+     "desc": "Slam the target with the hilt of your weapon and stun it for 1.5 seconds.",
      "anim": "attack_kick"
     },
     "sweep": {
      "name": "Sweeping Blow",
+     "strike": "sweep",
      "cost": 20,
      "cooldown": 6,
      "range": "self",
@@ -125,11 +128,11 @@
       "sweep"
      ],
      "desc": "Hit every enemy around you.",
-     "vfx": "arc",
      "anim": "attack_spin"
     },
     "wind": {
      "name": "Second Wind",
+     "strike": "second_wind",
      "cost": 0,
      "cooldown": 45,
      "range": "self",
@@ -143,7 +146,8 @@
      "desc": "Recover 30% of your health."
     },
     "thunder": {
-     "name": "Thunder Clap",
+     "name": "Groundbreaker",
+     "strike": "thunder",
      "level": 4,
      "cost": 15,
      "cooldown": 8,
@@ -163,11 +167,11 @@
       "thunder"
      ],
      "desc": "Strike the ground: damage every enemy within 6 yards and slow them by half for 6 seconds.",
-     "vfx": "shockwave",
      "anim": "attack_leap"
     },
     "wall": {
      "name": "Shield Wall",
+     "strike": "guard",
      "level": 7,
      "cost": 0,
      "cooldown": 120,

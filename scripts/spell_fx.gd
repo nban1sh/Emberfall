@@ -250,10 +250,11 @@ func ice_burst(t, r: float) -> void:
 	_light(at, ICE, 2.5, 6.0, 0.35)
 
 
-## Solid splinters of ice that fall to the ground.
-func _chips(at: Vector3, n: int, speed: float) -> void:
+## Solid splinters that fall to the ground: ice, or whatever col makes of them.
+func _chips(at: Vector3, n: int, speed: float, col := Color("#b9e6fb"), size := 1.0) -> void:
 	var p := CPUParticles3D.new()
 	p.mesh = _chip()
+	p.color = col
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.one_shot = true
 	p.explosiveness = 1.0
@@ -268,8 +269,8 @@ func _chips(at: Vector3, n: int, speed: float) -> void:
 	p.angular_velocity_min = -500.0
 	p.angular_velocity_max = 500.0
 	p.particle_flag_rotate_y = true
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.5
+	p.scale_amount_min = 0.5 * size
+	p.scale_amount_max = 1.5 * size
 	p.scale_amount_curve = _shrink()
 	p.position = at
 	_once(p, 0.9)
@@ -570,8 +571,8 @@ func _ground(at: Vector3, r: float, style: int, col: Color, edge: Color, out_t: 
 	tw.tween_callback(mi.queue_free)
 
 
-func _sparks(at: Vector3, col: Color, n: int, speed: float) -> void:
-	var p := _particles(n, 0.5, _ramp(col.lerp(Color.WHITE, 0.6), Color(col, 0.0)))
+func _sparks(at: Vector3, col: Color, n: int, speed: float, white := 0.6) -> void:
+	var p := _particles(n, 0.5, _ramp(col.lerp(Color.WHITE, white), Color(col, 0.0)))
 	p.direction = Vector3.UP
 	p.spread = 95.0
 	p.initial_velocity_min = speed * 0.35
@@ -810,7 +811,8 @@ func _chip() -> Mesh:
 	if not _meshes.has("chip"):
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color("#b9e6fb")
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
 		var p := PrismMesh.new()
 		p.size = Vector3(0.09, 0.2, 0.06)
 		p.material = m
