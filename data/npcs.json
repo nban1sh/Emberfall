@@ -137,6 +137,10 @@
    "x": 124.2,
    "y": 130.2,
    "look": {
+    "uniform": "smith",
+    "uniform_colors": {
+     "cloth1": "#9a7432"
+    },
     "skin": "#d5a074",
     "hair": "#8c2f1c",
     "cloth": "#5a4636",
@@ -160,6 +164,7 @@
    "x": 107,
    "y": 130.1,
    "look": {
+    "uniform": "clergy",
     "skin": "#f1c9a5",
     "hair": "#d9d2c4",
     "cloth": "#e8e0c8",
@@ -167,12 +172,11 @@
     "hood": true,
     "role": "villager",
     "parts": {
-     "cape": "05_C_cape",
      "hair": "hair_20",
      "beard": "beard_20",
      "head": "head_10"
     },
-    "_set": "holy"
+    "_set": "talk"
    },
    "lines": [
     "May the dawn find you safe, traveler.",
@@ -194,6 +198,10 @@
    "x": 127.4,
    "y": 121.4,
    "look": {
+    "uniform": "groom",
+    "uniform_colors": {
+     "cloth1": "#5f6f3a"
+    },
     "skin": "#f1c9a5",
     "hair": "#c79a4b",
     "cloth": "#6a7a3a",
@@ -340,6 +348,11 @@
    "x": 193,
    "y": 76.6,
    "look": {
+    "uniform": "kitchen",
+    "uniform_colors": {
+     "cloth2": "#8f9aa0",
+     "cloth3": "#5c6a72"
+    },
     "skin": "#f1c9a5",
     "hair": "#d9d2c4",
     "cloth": "#8a7a5a",
@@ -364,6 +377,7 @@
    "x": 122.1,
    "y": 120.9,
    "look": {
+    "uniform": "garrison",
     "skin": "#e0b48c",
     "hair": "#4a2e1a",
     "long": true,
@@ -393,6 +407,7 @@
    "y": 118.5,
    "face": 90,
    "look": {
+    "uniform": "farmer",
     "skin": "#c98e62",
     "hair": "#6a3a1c",
     "cloth": "#7a6a48",
@@ -413,6 +428,12 @@
    "y": 121.5,
    "face": 200,
    "look": {
+    "uniform": "farmer",
+    "uniform_colors": {
+     "cloth1": "#7a4a2c",
+     "cloth3": "#4a5058",
+     "cloth2": "#b8b09a"
+    },
     "skin": "#d5a074",
     "hair": "#3a2a1a",
     "cloth": "#6a5a3a",
@@ -433,6 +454,7 @@
    "y": 107.0,
    "face": 0,
    "look": {
+    "uniform": "woodcutter",
     "skin": "#b07850",
     "hair": "#9a9a9a",
     "cloth": "#4a4a3a",
@@ -454,6 +476,12 @@
    "y": 105.8,
    "face": 0,
    "look": {
+    "uniform": "farmer",
+    "uniform_hat": "carter",
+    "uniform_colors": {
+     "cloth1": "#5a4a5a",
+     "cloth3": "#4a4438"
+    },
     "skin": "#c98e62",
     "hair": "#8a8070",
     "cloth": "#5a4a5a",
@@ -474,6 +502,14 @@
    "y": 117.5,
    "face": -90,
    "look": {
+    "uniform": "groom",
+    "uniform_hat": "farmer",
+    "uniform_colors": {
+     "cloth1": "#7d3b2c",
+     "cloth3": "#5a5a3c",
+     "leather1": "#5a5030",
+     "leather3": "#c9a552"
+    },
     "skin": "#c98e62",
     "hair": "#6a3a1c",
     "long": true,
@@ -495,6 +531,11 @@
    "y": 115.0,
    "face": 120,
    "look": {
+    "uniform": "farmer",
+    "uniform_colors": {
+     "cloth1": "#3f6078",
+     "cloth3": "#8a6a42"
+    },
     "skin": "#e0b08a",
     "hair": "#c9a060",
     "long": true,
@@ -515,6 +556,7 @@
    "y": 107.05,
    "face": 180,
    "look": {
+    "uniform": "steward",
     "skin": "#e8bf98",
     "hair": "#6a5a4a",
     "cloth": "#3e4a6a",
@@ -552,6 +594,7 @@
    "y": 109.6,
    "face": -95,
    "look": {
+    "uniform": "kitchen",
     "skin": "#d9a47c",
     "hair": "#7a3a22",
     "long": true,
@@ -716,6 +759,7 @@
    "y": 119.4,
    "face": 90,
    "look": {
+    "uniform": "garrison",
     "skin": "#e0b48c",
     "hair": "#4a2e1a",
     "cloth": "#5a6470",
@@ -735,6 +779,10 @@
    "y": 118.8,
    "face": 0,
    "look": {
+    "uniform": "garrison",
+    "uniform_colors": {
+     "cloth2": "#7a6a52"
+    },
     "skin": "#8a5a3a",
     "hair": "#1a1410",
     "cloth": "#5a6470",
@@ -758,6 +806,10 @@
    "y": 131.05,
    "face": -90,
    "look": {
+    "uniform": "clergy",
+    "uniform_colors": {
+     "cloth1": "#a9b0b4"
+    },
     "skin": "#f1c9a5",
     "hair": "#c79a4b",
     "long": true,
@@ -788,6 +840,11 @@
    "y": 128.5,
    "face": 180,
    "look": {
+    "uniform": "smith",
+    "uniform_colors": {
+     "cloth1": "#3f5560",
+     "cloth2": "#a8987a"
+    },
     "skin": "#d5a074",
     "hair": "#3a2a1a",
     "cloth": "#5a4636",
@@ -817,6 +874,7 @@
    "y": 131.4,
    "face": 90,
    "look": {
+    "uniform": "carter",
     "cloth": "#7a5a3a",
     "role": "villager",
     "_set": "arms_folded"
@@ -841,6 +899,12 @@
    "y": 122.1,
    "face": 180,
    "look": {
+    "uniform": "steward",
+    "uniform_colors": {
+     "cloth1": "#6a2a34",
+     "cloth2": "#a8842e",
+     "leather3": "#3a2c24"
+    },
     "cloth": "#4b76a8",
     "role": "villager",
     "_set": "sit_talk"
@@ -865,6 +929,12 @@
    "y": 126.2,
    "face": 0,
    "look": {
+    "uniform": "groom",
+    "uniform_hat": "carter",
+    "uniform_colors": {
+     "cloth1": "#4a6078",
+     "leather1": "#5e4430"
+    },
     "cloth": "#5f7d50",
     "role": "villager",
     "_set": "kneel_fix"
@@ -889,6 +959,7 @@
    "y": 122.4,
    "face": 10,
    "look": {
+    "uniform": "innkeeper",
     "skin": "#d5a074",
     "hair": "#7a3a1c",
     "long": true,
@@ -923,6 +994,7 @@
    "y": 130.6,
    "face": -20,
    "look": {
+    "uniform": "mason",
     "skin": "#a8724a",
     "hair": "#5a5048",
     "cloth": "#8a8474",
@@ -954,6 +1026,7 @@
    "face": -90,
    "ghost": "#9ff0d8",
    "look": {
+    "uniform": "prisoner",
     "skin": "#d8e8e0",
     "hair": "#8a9a94",
     "long": true,
@@ -983,6 +1056,7 @@
    "y": 83.2,
    "face": -90,
    "look": {
+    "uniform": "miner",
     "skin": "#b07850",
     "hair": "#6a5a4a",
     "cloth": "#5a4a3a",
@@ -1014,6 +1088,7 @@
    "face": 90,
    "ghost": "#ffc890",
    "look": {
+    "uniform": "offering",
     "skin": "#f0e0d0",
     "hair": "#c79a4b",
     "long": true,
@@ -1042,6 +1117,7 @@
    "y": 106.55,
    "face": 315,
    "look": {
+    "uniform": "embersmith",
     "skin": "#c08a62",
     "hair": "#d9d2c4",
     "cloth": "#4a2f26",
@@ -1085,6 +1161,7 @@
    "y": 32.0,
    "face": 127,
    "look": {
+    "uniform": "trader",
     "skin": "#b88a64",
     "hair": "#1e1814",
     "cloth": "#2a2438",
@@ -1185,6 +1262,11 @@
    "title": "Kitchen Boy",
    "speed": 1.8,
    "look": {
+    "uniform": "kitchen",
+    "uniform_colors": {
+     "cloth2": "#8a9a6a",
+     "cloth3": "#a8862e"
+    },
     "skin": "#e8bf98",
     "hair": "#8c5a2a",
     "cloth": "#6a5a3a",
@@ -1233,6 +1315,11 @@
    "title": "Porter",
    "speed": 1.6,
    "look": {
+    "uniform": "carter",
+    "uniform_colors": {
+     "cloth1": "#4a5a3c",
+     "cloth2": "#a88a45"
+    },
     "cloth": "#a88a45",
     "role": "villager",
     "_set": "carry",

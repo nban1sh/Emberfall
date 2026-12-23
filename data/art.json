@@ -971,6 +971,300 @@
             "metal2": "#3a403c",
             "metal3": "#a89a7c"
           }
+        },
+        "_townsfolk_note": "From smith on: what people wear at work (Nick, 2026-12-23; made by authoring/build_townsfolk.py). Some exist for one sex only, and some have a hat for one sex only; the others keep their own hair. look.uniform_hat in npcs.json borrows another entry's hat.",
+        "smith": {
+          "set": "guard",
+          "suit": "characters/townsfolk/smith_%s_suit.glb",
+          "hat": "characters/townsfolk/smith_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#7a2f22",
+            "cloth2": "#b8a98a",
+            "cloth3": "#3d3a36",
+            "leather1": "#5b3820",
+            "leather2": "#35231a",
+            "leather3": "#8a6a44",
+            "metal1": "#a8823e",
+            "metal2": "#5f666c",
+            "metal3": "#5e656d"
+          }
+        },
+        "embersmith": {
+          "set": "guard",
+          "suit": "characters/townsfolk/embersmith_%s_suit.glb",
+          "hat": "characters/townsfolk/embersmith_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#3a2422",
+            "cloth2": "#4a3a34",
+            "cloth3": "#2c2828",
+            "leather1": "#59301c",
+            "leather2": "#2e1e18",
+            "leather3": "#7a5a38",
+            "metal1": "#b8863a",
+            "metal2": "#54585e",
+            "metal3": "#ff7a1e"
+          }
+        },
+        "clergy": {
+          "set": "guard",
+          "suit": "characters/townsfolk/clergy_%s_suit.glb",
+          "hat": "characters/townsfolk/clergy_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#c9bd9c",
+            "cloth2": "#ece4d0",
+            "cloth3": "#243f74",
+            "leather1": "#6b4526",
+            "leather2": "#4a3020",
+            "leather3": "#a08a5c",
+            "metal1": "#c39a3e",
+            "metal2": "#8a9096",
+            "metal3": "#8a9096"
+          }
+        },
+        "farmer": {
+          "set": "guard",
+          "suit": "characters/townsfolk/farmer_%s_suit.glb",
+          "hat": "characters/townsfolk/farmer_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#5f6b3a",
+            "cloth2": "#c4b48e",
+            "cloth3": "#5a4630",
+            "leather1": "#6b4628",
+            "leather2": "#46301f",
+            "leather3": "#c9a552",
+            "metal1": "#8c7440",
+            "metal2": "#7a8086",
+            "metal3": "#7a8086"
+          }
+        },
+        "groom": {
+          "set": "guard",
+          "suit": "characters/townsfolk/groom_%s_suit.glb",
+          "colors": {
+            "cloth1": "#8a3a2a",
+            "cloth2": "#b9a987",
+            "cloth3": "#6a5a42",
+            "leather1": "#70482a",
+            "leather2": "#3f2a1c",
+            "leather3": "#a8875a",
+            "metal1": "#a8823e",
+            "metal2": "#6c757d",
+            "metal3": "#6c757d"
+          }
+        },
+        "kitchen": {
+          "set": "guard",
+          "suit": "characters/townsfolk/kitchen_%s_suit.glb",
+          "hat": "characters/townsfolk/kitchen_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#e2d9c4",
+            "cloth2": "#b9a583",
+            "cloth3": "#7a4032",
+            "leather1": "#6b4628",
+            "leather2": "#46352a",
+            "leather3": "#8f6a40",
+            "metal1": "#9c7a34",
+            "metal2": "#7a8086",
+            "metal3": "#7a8086"
+          }
+        },
+        "innkeeper": {
+          "set": "guard",
+          "suit": "characters/townsfolk/innkeeper_%s_suit.glb",
+          "hat": "characters/townsfolk/innkeeper_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#7a2c26",
+            "cloth2": "#ded0b0",
+            "cloth3": "#3f5a4a",
+            "leather1": "#6b4628",
+            "leather2": "#3f2a1c",
+            "leather3": "#a8875a",
+            "metal1": "#b08a3c",
+            "metal2": "#7a8086",
+            "metal3": "#7a8086"
+          }
+        },
+        "steward": {
+          "set": "guard",
+          "suit": "characters/townsfolk/steward_%s_suit.glb",
+          "hat": "characters/townsfolk/steward_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#2c3f66",
+            "cloth2": "#8f8468",
+            "cloth3": "#37332f",
+            "leather1": "#5f3a22",
+            "leather2": "#33241b",
+            "leather3": "#5a4636",
+            "metal1": "#c39a3e",
+            "metal2": "#a8adb2",
+            "metal3": "#a8adb2"
+          }
+        },
+        "garrison": {
+          "set": "guard",
+          "suit": "characters/townsfolk/garrison_%s_suit.glb",
+          "hat": "characters/townsfolk/garrison_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#1d3462",
+            "cloth2": "#8f7850",
+            "cloth3": "#3b3a30",
+            "leather1": "#5f3a22",
+            "leather2": "#38231a",
+            "leather3": "#b8a582",
+            "metal1": "#9c7a34",
+            "metal2": "#6c757d",
+            "metal3": "#6c757d"
+          }
+        },
+        "carter": {
+          "set": "guard",
+          "suit": "characters/townsfolk/carter_%s_suit.glb",
+          "hat": "characters/townsfolk/carter_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#6a4a2c",
+            "cloth2": "#a8946a",
+            "cloth3": "#4a4030",
+            "leather1": "#664326",
+            "leather2": "#40291b",
+            "leather3": "#8f7c56",
+            "metal1": "#8c7440",
+            "metal2": "#6c757d",
+            "metal3": "#6c757d"
+          }
+        },
+        "mason": {
+          "set": "guard",
+          "suit": "characters/townsfolk/mason_%s_suit.glb",
+          "hat": "characters/townsfolk/mason_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#8a5a34",
+            "cloth2": "#a39c8a",
+            "cloth3": "#55524a",
+            "leather1": "#6e4c30",
+            "leather2": "#453224",
+            "leather3": "#9a7a50",
+            "metal1": "#8c7440",
+            "metal2": "#7a8086",
+            "metal3": "#7a8086"
+          }
+        },
+        "woodcutter": {
+          "set": "guard",
+          "suit": "characters/townsfolk/woodcutter_%s_suit.glb",
+          "hat": "characters/townsfolk/woodcutter_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#5c2f24",
+            "cloth2": "#7a6a44",
+            "cloth3": "#3c3a2c",
+            "leather1": "#5f3e24",
+            "leather2": "#38271c",
+            "leather3": "#6f5d48",
+            "metal1": "#8c7440",
+            "metal2": "#6c757d",
+            "metal3": "#6c757d"
+          }
+        },
+        "miner": {
+          "set": "guard",
+          "suit": "characters/townsfolk/miner_%s_suit.glb",
+          "hat": "characters/townsfolk/miner_%s_hat.glb",
+          "hat_hides": [
+            "hair"
+          ],
+          "colors": {
+            "cloth1": "#8a6a30",
+            "cloth2": "#8a7a60",
+            "cloth3": "#44403a",
+            "leather1": "#5c3e26",
+            "leather2": "#33251c",
+            "leather3": "#9a8054",
+            "metal1": "#a8823e",
+            "metal2": "#5f666c",
+            "metal3": "#ffb040"
+          }
+        },
+        "prisoner": {
+          "set": "guard",
+          "suit": "characters/townsfolk/prisoner_%s_suit.glb",
+          "colors": {
+            "cloth1": "#8fa098",
+            "cloth2": "#76867e",
+            "cloth3": "#66756e",
+            "leather1": "#4a5450",
+            "leather2": "#3c4642",
+            "leather3": "#7c8a7c",
+            "metal1": "#7a8a84",
+            "metal2": "#59645f",
+            "metal3": "#59645f"
+          }
+        },
+        "offering": {
+          "set": "guard",
+          "suit": "characters/townsfolk/offering_%s_suit.glb",
+          "colors": {
+            "cloth1": "#d9cdb4",
+            "cloth2": "#efe6d2",
+            "cloth3": "#4e6a40",
+            "leather1": "#8a6a48",
+            "leather2": "#6a4c34",
+            "leather3": "#d28a8a",
+            "metal1": "#c9a24a",
+            "metal2": "#8a9096",
+            "metal3": "#8a9096"
+          }
+        },
+        "trader": {
+          "set": "guard",
+          "suit": "characters/townsfolk/trader_%s_suit.glb",
+          "hat": "characters/uniforms/ranger_%s_hat.glb",
+          "hat_hides": [
+            "hair",
+            "beard"
+          ],
+          "colors": {
+            "cloth1": "#2a2438",
+            "cloth2": "#3a3448",
+            "cloth3": "#221e2c",
+            "leather1": "#4a3226",
+            "leather2": "#2a1f1c",
+            "leather3": "#54483e",
+            "metal1": "#5a4c78",
+            "metal2": "#54505e",
+            "metal3": "#7a4ad0"
+          }
         }
       },
       "variation": {

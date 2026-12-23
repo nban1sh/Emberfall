@@ -1451,9 +1451,12 @@ func _put_on_uniform(o: Dictionary) -> Dictionary:
 		parts[k] = ""
 	models["suit"] = suit
 	parts["helmet"] = ""
-	if not bool(o.get("bareheaded", false)):
-		models["helmet"] = str(u["hat"]) % sex
-		for k in u.get("hat_hides", []):
+	# Headgear: the uniform's own or another one's (look.uniform_hat). Some outfits have none, or none for this sex.
+	var topped: Dictionary = all.get(str(o.get("uniform_hat", o["uniform"])), {})
+	var hat := str(topped.get("hat", "")).replace("%s", sex)
+	if hat != "" and not bool(o.get("bareheaded", false)) and ResourceLoader.exists(ROOT + hat):
+		models["helmet"] = hat
+		for k in topped.get("hat_hides", []):
 			parts[k] = ""
 	o["parts"] = parts
 	o["models"] = models
