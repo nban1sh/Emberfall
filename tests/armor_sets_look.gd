@@ -26,8 +26,8 @@ func _frames(n: int = 3) -> void:
 		await process_frame
 
 
-## A character wearing n pieces of a section's set, with one more in the bags.
-func _be(cls: String, spec: String, section: int, n: int) -> void:
+## A character wearing n pieces of a section's gear (of one set, if named), with one more in the bags.
+func _be(cls: String, spec: String, section: int, n: int, nm: String = "") -> void:
 	it.equip = {}
 	it._empty_bags()
 	main.p_class = cls
@@ -37,7 +37,8 @@ func _be(cls: String, spec: String, section: int, n: int) -> void:
 	main.combat.init_player(main.P, 34, 0)
 	for id in it.defs:
 		var d: Dictionary = it.defs[id]
-		if int(d.get("section", 0)) != section or not cls in d["classes"] or d["piece"] == "great" or (d.has("specs") and not spec in d["specs"]):
+		if int(d.get("section", 0)) != section or not cls in d["classes"] or d["piece"] == "great" or (d.has("specs") and not spec in d["specs"]) \
+				or (nm != "" and str(d.get("bonus_set", "")) != nm):
 			continue
 		for i in 2 if d.get("pair", false) else 1:
 			if n > 0:
@@ -69,16 +70,19 @@ func _run() -> void:
 	await _frames(5)
 	it = main.items
 	ui = main.inv_ui
-	_be("warrior", "bulwark", 1, 7)
-	await _tip("1_thanesworn_7", "thanesworn_helm", "worn")
-	_be("arcanist", "pyre", 4, 11)
-	await _tip("2_cinderweave_full", "cinderweave_robe", "worn")
-	_be("stalker", "assassin", 3, 2)
-	await _tip("3_chitinhide_2", "chitinhide_hood", "worn")
-	# nine pieces of one set and a piece of the next in hand: what a swap costs
-	_be("cleric", "vigil", 2, 9)
-	await _tip("4_swap_next_section", "skullshaman_cowl")
-	_be("warrior", "reaver", 4, 8)
-	it.equip.erase("offhand")
-	await _tip("5_swap_same_set", "emberforged_greatsword")
+	_be("warrior", "bulwark", 1, 5)
+	await _tip("1_seven_armor", "thanesworn_helm", "worn")
+	_be("arcanist", "pyre", 3, 5, "Deepglow")
+	await _tip("2_five_armor", "deepglow_robe", "worn")
+	_be("warrior", "bulwark", 1, 2, "Grave-King's Hoard")
+	await _tip("3_jewelry", "thanesworn_torc", "worn")
+	_be("stalker", "assassin", 2, 2, "Twin Manacles")
+	await _tip("4_two_rings", "gaolbreaker_band", "worn")
+	_be("stalker", "gladiator", 3, 3, "Lurker's Shroud")
+	await _tip("5_five_shroud", "riftscale_cloak", "worn")
+	_be("cleric", "vigil", 4, 1, "Dragon's Due")
+	await _tip("6_weapon_neck", "templar_mace", "worn")
+	# seven pieces of one set and a piece of the next in hand: what a swap costs
+	_be("cleric", "vigil", 2, 11)
+	await _tip("7_swap_next_section", "skullshaman_cowl")
 	quit(1 if fails > 0 else 0)

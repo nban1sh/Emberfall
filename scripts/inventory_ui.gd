@@ -165,7 +165,7 @@ func _show_tip(id: String, mode: String) -> void:
 	tip2_panel.visible = false
 	var worn := _worn_for(id) if mode != "worn" else ""
 	if worn != "":
-		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn", it.item(worn).get("set", "") == it.item(id).get("set", ""))
+		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn", it.item(worn).get("bonus_set", "") == it.item(id).get("bonus_set", ""))
 		tip2_panel.reset_size()
 		tip2_panel.visible = true
 	_move_tip()
@@ -268,23 +268,20 @@ func _fold(s: String, width: int = 46) -> String:
 ## waits in the bags and dark when not found yet, then the set's bonuses. brief leaves the pieces out.
 func _set_bb(id: String, brief: bool) -> String:
 	var sets = it.main.sets
-	var nm := str(it.item(id)["set"])
+	var nm := str(it.item(id)["bonus_set"])
 	var ps: Array = sets.pieces(id)
 	var n: int = sets.worn(nm)
-	var L: Array = [" ", "[font_size=16]" + _c(T_GOLD, "The %s Set" % nm) + "[/font_size]" + _c(T_DIM, "   %d of %d worn" % [n, ps.reduce(func(a, p): return a + int(p["need"]), 0)])]
+	var L: Array = [" ", "[font_size=16]" + _c(T_GOLD, sets.title(nm)) + "[/font_size]" + _c(T_DIM, "   %d of %d worn" % [n, ps.size()])]
 	if not brief:
 		L.append(_c(T_DIM, "[i]" + _fold(sets.lore(nm)) + "[/i]"))
 		var cells := ""
 		for p in ps:
-			var full: bool = p["worn"] >= p["need"]
-			var col := T_GOLD if full else (T_WHITE if p["owned"] > p["worn"] else T_FAR)
+			var col := T_GOLD if p["worn"] else (T_WHITE if p["owned"] > 0 else T_FAR)
 			var txt: String = sets.short_name(p["id"])
-			if p["need"] > 1:
-				txt += " %d/%d" % [p["worn"], p["need"]]
-			if p["owned"] > p["worn"] and not full:
+			if p["owned"] > 0 and not p["worn"]:
 				txt += " (in bags)"
 			var pic: Texture2D = hud.painting(str(it.item(p["id"])["icon"][0]), "gear")
-			var img := "" if pic == null else "[img=20x20 color=#%s]%s[/img] " % [("ffffff" if p["worn"] > 0 else ("b0b0b0" if p["owned"] > 0 else "4a4a4a")), pic.resource_path]
+			var img := "" if pic == null else "[img=20x20 color=#%s]%s[/img] " % [("ffffff" if p["worn"] else ("b0b0b0" if p["owned"] > 0 else "4a4a4a")), pic.resource_path]
 			cells += "[cell padding=0,1,16,1]" + img + _c(col, txt) + "[/cell]"
 		L.append("[table=2]" + cells + "[/table]")
 	for b in sets.bonuses(nm):
@@ -354,7 +351,7 @@ func tip_bb(id: String, mode: String = "", brief: bool = false) -> String:
 		L.append(_c(T_GREEN, _fold(str(c["desc"]))))
 		if c.has("flaw"):
 			L.append(_c(T_RED, _fold(str(c["flaw"]))))
-	if d.has("set"):
+	if d.has("bonus_set"):
 		L.append(_set_bb(id, brief))
 	var en: Dictionary = it.main.enchants.on_item(id)
 	if not en.is_empty():

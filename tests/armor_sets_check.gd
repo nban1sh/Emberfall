@@ -1,12 +1,15 @@
 extends SceneTree
-## Armour set bonuses check: the data fits together, every bonus wakes at its number of pieces and does
+## Armour set bonuses check: the data fits together, each set has its number of pieces, every bonus wakes when it should and does
 ## what it says in real blows, copies and tempered pieces count right, and the tooltip shows the whole set.
 ## "-- only=<class>" also measures what the bonuses are worth in fights, "-- only=rules" (or nothing)
 ## doesn't. Prints [sets] lines; exit code 1 if something fails.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 ## The specializations to try each set with.
 const SPECS := {"warrior": ["bulwark", "reaver"], "arcanist": ["pyre", "rime"], "stalker": ["assassin", "gladiator"], "cleric": ["vigil", "reckoning"]}
-const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen"]
+const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen", "gold_find", "gaolers_due"]
+## How many pieces each kind of set has, and when its bonuses wake.
+const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Dragon's Due": [2, [2]]}
+const FIVE := ["Deepstone", "Chitinhide", "Riftscale", "Deepglow", "Skull Shaman"]
 var main
 var it
 var cb
@@ -64,38 +67,51 @@ func _be(cls: String, spec: String, lv: int = 34) -> void:
 	cb.init_player(main.P, lv, 0)
 
 
-## The pieces of a section's set for the player's class and branch, in items.json's order.
-func _pieces(section: int) -> Array:
+## The pieces of a section's gear for the player's class and branch, in items.json's order. Give a set's
+## name for that set's alone.
+func _pieces(section: int, nm: String = "") -> Array:
 	var great: bool = main.talents.wants_two_hand()
 	return it.defs.keys().filter(func(id):
 		var d: Dictionary = it.defs[id]
 		return int(d.get("section", 0)) == section and main.p_class in d["classes"] and (not d.has("specs") or main.talents.spec in d["specs"]) \
-			and not str(d["piece"]) in (["weapon", "shield"] if great else ["great"]))
+			and not str(d["piece"]) in (["weapon", "shield"] if great else ["great"]) and (nm == "" or str(d.get("bonus_set", "")) == nm))
 
 
-func _wear(section: int, most: int = 99) -> void:
+func _wear(section: int, nm: String = "", most: int = 99) -> void:
 	it.equip = {}
-	var n := 0
-	for id in _pieces(section):
+	for id in _pieces(section, nm).slice(0, most):
 		for i in 2 if it.defs[id].get("pair", false) else 1:
-			if n < most:
-				it.equip[it.slot_for(id)] = id
-				n += 1
+			it.equip[it.slot_for(id)] = id
 	it._refresh_stats()
+
+
+## The sets a section has for the player's class and branch: the armour first.
+func _names(section: int) -> Array:
+	var out: Array = []
+	for id in _pieces(section):
+		var nm := str(it.defs[id].get("bonus_set", ""))
+		if nm != "" and not nm in out:
+			out.append(nm)
+	out.sort_custom(func(a, b): return not SMALL.has(a) and SMALL.has(b))
+	return out
+
+
+func _ats(nm: String) -> Array:
+	return SMALL[nm][1] if SMALL.has(nm) else ([2, 3, 5] if nm in FIVE else [3, 5, 7])
 
 
 func _data() -> void:
 	var names := {}
 	for id in it.defs:
-		if it.defs[id].has("set"):
-			names[str(it.defs[id]["set"])] = true
+		if it.defs[id].has("bonus_set"):
+			names[str(it.defs[id]["bonus_set"])] = true
 	for nm in names:
 		_ok(sets.data["sets"].has(nm), nm + " has bonuses")
 	var ids := {}
 	for nm in sets.data["sets"]:
 		_ok(names.has(nm), nm + " is a set in items.json")
 		_ok(sets.lore(nm) != "", nm + " has its line")
-		_ok(sets.bonuses(nm).map(func(b): return int(b["at"])) == [3, 6, 9], nm + " has bonuses at 3, 6 and 9")
+		_ok(sets.bonuses(nm).map(func(b): return int(b["at"])) == _ats(nm), "%s has bonuses at %s" % [nm, _ats(nm)])
 		for b in sets.bonuses(nm):
 			_ok(int(b.has("mods")) + int(b.has("abil")) + int(b.has("proc")) == 1, "%s: one kind of effect" % b["name"])
 			for k in b.get("mods", {}):
@@ -111,20 +127,25 @@ func _waking() -> void:
 		for spec in SPECS[cls]:
 			_be(cls, spec)
 			for sec in [1, 2, 3, 4]:
-				var all := _pieces(sec)
-				var nm := str(it.defs[all[0]]["set"])
-				for n in range(0, 13):
-					_wear(sec, n)
-					var want := int(n >= 3) + int(n >= 6) + int(n >= 9)
-					_ok(sets.on.size() == want, "%s %s: %d pieces wake %d bonuses, got %d" % [spec, nm, n, want, sets.on.size()])
-				var ps: Array = sets.pieces(all[0])
-				_ok(ps.map(func(p): return p["id"]) == all and ps.all(func(p): return p["worn"] == p["need"]), "%s %s: the tooltip lists what is worn" % [spec, nm])
+				var here := _names(sec)
+				_ok(here.size() == 2 and SMALL.has(here[1]), "%s section %d has an armour set and a small one: %s" % [spec, sec, here])
+				for nm in here:
+					var all := _pieces(sec, nm)
+					var want: int = SMALL[nm][0] if SMALL.has(nm) else (5 if nm in FIVE else 7)
+					_ok(all.size() == want, "%s %s has %d pieces, got %d" % [spec, nm, want, all.size()])
+					for n in range(0, want + 1):
+						_wear(sec, nm, n)
+						_ok(sets.on.size() == _ats(nm).filter(func(at): return n >= at).size(), "%s %s: %d pieces wake %d bonuses" % [spec, nm, n, sets.on.size()])
+					var ps: Array = sets.pieces(all[0])
+					_ok(ps.map(func(p): return p["id"]) == all and ps.all(func(p): return p["worn"]), "%s %s: the tooltip lists what is worn" % [spec, nm])
+				_wear(sec)
+				_ok(sets.on.size() == _ats(here[0]).size() + _ats(here[1]).size(), "%s section %d: both sets fit together" % [spec, sec])
 	# two of one ring are one piece; a tempered copy is still that piece
 	_be("warrior", "bulwark")
-	it.equip = {"ring1": "thanesworn_signet", "ring2": "thanesworn_signet", "head": "thanesworn_helm"}
+	it.equip = {"ring1": "thanesworn_signet", "ring2": "thanesworn_signet"}
 	it._refresh_stats()
-	_ok(sets.worn("Thanesworn") == 2 and sets.on.is_empty(), "the same ring twice is one piece")
-	it.equip["ring2"] = "thanesworn_oathring"
+	_ok(sets.worn("Grave-King's Hoard") == 1 and sets.on.is_empty(), "the same ring twice is one piece")
+	it.equip = {"head": "thanesworn_helm", "feet": "thanesworn_sabatons", "hands": "thanesworn_gauntlets"}
 	it._refresh_stats()
 	var arm: float = main.P.armor
 	_ok(sets.on.size() == 1, "three pieces wake the first bonus")
@@ -132,22 +153,17 @@ func _waking() -> void:
 	it._refresh_stats()
 	_ok(sets.worn("Thanesworn") == 3 and sets.on.size() == 1, "a tempered piece still counts")
 	# through the bags, as a player does it
-	it.unequip("ring2")
+	it.unequip("hands")
 	_ok(sets.on.is_empty() and main.P.armor < arm, "taking a piece off puts it to sleep")
-	var i: int = it.bags.find_custom(func(s): return s != null and s["id"] == "thanesworn_oathring")
-	_ok(sets.swap("thanesworn_oathring")[0].size() == 1, "the tooltip can tell what a piece would wake")
+	var i: int = it.bags.find_custom(func(s): return s != null and s["id"] == "thanesworn_gauntlets")
+	_ok(sets.swap("thanesworn_gauntlets")[0].size() == 1, "the tooltip can tell what a piece would wake")
 	it.equip_from_bag(i)
 	_ok(sets.on.size() == 1, "and putting it back wakes it")
 	# a fight's stored Resolve outlives a swap, and nothing is left on the next character
 	_wear(1)
 	main.talents.resolve = 3
-	it.unequip("head")
-	it.unequip("back")
-	it.unequip("chest")
-	it.unequip("wrists")
-	it.unequip("hands")
-	it.unequip("legs")
-	it.unequip("feet")
+	for slot in ["head", "back", "chest"]:
+		it.unequip(slot)
 	_ok(not cb.abil["charge"].has("absorb") and main.talents.resolve == 3, "an ability goes back to normal, stored Resolve stays")
 	_wear(1)
 	_ok(cb.abil["charge"].has("absorb"), "and changes again")
@@ -162,9 +178,10 @@ func _abilities() -> void:
 		for spec in SPECS[cls]:
 			_be(cls, spec)
 			for sec in [1, 2, 3, 4]:
-				_wear(sec, 5)
+				var nm: String = _names(sec)[0]
+				_wear(sec, nm, _ats(nm)[1] - 1)
 				var before: Dictionary = cb.abil.duplicate(true)
-				_wear(sec, 6)
+				_wear(sec, nm, _ats(nm)[1])
 				var b: Dictionary = sets.on[-1]
 				if not b.has("abil"):
 					continue
@@ -217,7 +234,17 @@ func _clear_foes() -> void:
 	cb.mobs.clear()
 
 
-## Every nine-piece power goes off, does each thing it lists, shows its icon and keeps its wait.
+## [section, set] for each set of the player's whose last bonus is a power.
+func _procs_here() -> Array:
+	var out: Array = []
+	for sec in [1, 2, 3, 4]:
+		for nm in _names(sec):
+			if sets.bonuses(nm)[-1].has("proc"):
+				out.append([sec, nm])
+	return out
+
+
+## Every full-set power goes off, does each thing it lists, shows its icon and keeps its wait.
 func _effects() -> void:
 	var row = load("res://scripts/status_row.gd").new(main)
 	var P = main.P
@@ -225,8 +252,8 @@ func _effects() -> void:
 	for cls in CLASSES:
 		for spec in SPECS[cls]:
 			_be(cls, spec)
-			for sec in [1, 2, 3, 4]:
-				_wear(sec)
+			for nm0 in _procs_here():
+				_wear(nm0[0], nm0[1])
 				var e: Dictionary = sets.on[-1]
 				var pr: Dictionary = e["proc"]
 				var nm := "%s %s" % [spec, e["name"]]
@@ -282,28 +309,33 @@ func _effects() -> void:
 
 func _tooltip() -> void:
 	_be("warrior", "bulwark")
-	_wear(1, 4)
+	_wear(1, "Thanesworn", 4)
 	it.add("thanesworn_greaves", 1)
 	var bb: String = it.ui.tip_bb("thanesworn_helm", "worn")
-	for p in ["The Thanesworn Set", "4 of 12 worn", "Breastplate", "Oathring", "Longsword", "Greaves (in bags)", "3 pieces: Cairn-Hardened", "6 pieces: Thane's Charge", "2 more to wake it", "9 pieces: Last of the Line"]:
+	for p in ["The Thanesworn Set", "4 of 7 worn", "Breastplate", "Greaves (in bags)", "3 pieces: Cairn-Hardened", "5 pieces: Thane's Charge", "1 more to wake it", "7 pieces: Last of the Line"]:
 		_ok(bb.contains(p), "the tooltip says " + p)
-	_ok(not bb.contains("Greatsword"), "a shield fighter isn't shown the greatsword")
-	bb = it.ui.tip_bb("thanesworn_greatsword")
-	_ok(bb.contains("of 11 worn") and not bb.contains("Longsword[/color]"), "pointing at the greatsword shows the set with it")
+	_ok(not bb.contains("Signet") and not bb.contains("Longsword"), "the armour set is armour only")
 	bb = it.ui.tip_bb("thanesworn_helm", "worn", true)
-	_ok(not bb.contains("Oathring") and bb.contains("Cairn-Hardened"), "the short form leaves the pieces out")
-	_wear(1, 3)
+	_ok(not bb.contains("Breastplate") and bb.contains("Cairn-Hardened"), "the short form leaves the pieces out")
+	bb = it.ui.tip_bb("thanesworn_signet")
+	_ok(bb.contains("The Grave-King's Hoard") and bb.contains("0 of 3 worn") and bb.contains(" [color=#%s]Torc" % it.ui.T_FAR.to_html(false)), "the jewellery is a set of its own")
+	_ok(not it.ui.tip_bb("thanesworn_longsword").contains("pieces:"), "a weapon without a set says nothing of sets")
+	bb = it.ui.tip_bb("emberforged_torc")
+	_ok(bb.contains("Longsword") and not bb.contains("Greatsword"), "a shield fighter is shown the longsword")
+	bb = it.ui.tip_bb("emberforged_greatsword")
+	_ok(bb.contains("0 of 2 worn") and not bb.contains("Longsword"), "pointing at the greatsword shows the set with it")
+	_wear(1, "Thanesworn", 3)
 	bb = it.ui.tip_bb("oathchain_helm")
 	_ok(bb.contains("Lose: Cairn-Hardened (Thanesworn, 3 pieces)"), "the comparison warns of a bonus lost")
 	it.unequip("head")
 	_ok(it.ui.tip_bb("thanesworn_helm").contains("Gain: Cairn-Hardened (Thanesworn, 3 pieces)"), "an empty slot shows the bonus a piece would wake")
-	_ok(not it.ui.tip_bb("warden_blade").contains("pieces:"), "a piece outside a set says nothing of sets")
 	_be("stalker", "assassin")
-	_wear(1)
-	_ok(it.ui.tip_bb("gravewind_hood").contains("Dagger 2/2"), "a pair of daggers counts as two")
+	_wear(4)
+	bb = it.ui.tip_bb("ashstalker_pendant")
+	_ok(bb.contains("2 of 2 worn") and bb.contains("Dagger") and not bb.contains("Crossblade"), "each branch sees its own weapon")
 
 
-## A plain creature of the next section fought with this section's whole set, with its bonuses and
+## A plain creature of the next section fought with this section's sets, with their bonuses and
 ## without. Prints how much shorter and less painful the fights get.
 func _power() -> void:
 	var kits := {"warrior": ["thunder", "strike"], "arcanist": ["blast", "splinter", "bolt", "rimebolt"], "stalker": ["evis", "twinstrike", "cut"], "cleric": ["hallowed_strike", "smite"]}
@@ -315,7 +347,7 @@ func _power() -> void:
 			var sec: int = (fl - 1) / 3 + int(fl == 12)
 			_be(only, spec, levels[fl])
 			_wear(sec)
-			var nm := str(sets.on[0]["set"])
+			var nm: String = " and ".join(_names(sec))
 			var with := _duel(fl, types[fl], kits[only])
 			sets.data["sets"] = {}
 			_wear(sec)
