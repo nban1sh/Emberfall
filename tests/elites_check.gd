@@ -40,7 +40,9 @@ func _foe(type: String, fl: int, powers: Array = [], dx := 0.0):
 	var li: Dictionary = main.wd.cr["level_info"][fl - 1]
 	var lv := int(li["mob_levels"][0])
 	var m = cb.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]), lv, lv])
+	m.elite = powers   # in the game this is chosen before the floor makes it tougher
 	main.crypt._floor_toughness(m)
+	m.elite = []
 	if not powers.is_empty():
 		el.promote(m, powers)
 	return m
