@@ -657,6 +657,8 @@ var _ticking := false   # true while a bleed or burn does its damage: that can't
 func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if not alive(t) or t.evading:
 		return 0
+	if t == main.P and main.god_mode:
+		return 0   # a test character with damage turned off (F4)
 	var P = main.P
 	var tal = main.talents
 	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) if src == P else 0.05)
