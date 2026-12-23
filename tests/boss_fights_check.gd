@@ -1,0 +1,208 @@
+extends "res://tests/talents_check.gd"
+## The rules of the scripted boss fights (scripts/boss_fights.gd, data/bosses.json), no balance:
+## every floor has a closed room before its stair down, the gate shuts and opens, a lost fight starts
+## over clean, a won one opens the stair, marks hurt only who stands in them, companions step out of
+## them, every move and step in the data works, and saves from before the boss rooms keep their way down.
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f == 5:
+		main.start_new("Tester", "#d5a074", "#2a1d14")
+	if f == 20:
+		main.set_process(false)
+		_be("warrior", 40)
+		_data()
+		_old_saves()
+		for b in main.fights.arenas:
+			_round(b)
+		_marks()
+		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+		quit(1 if fails > 0 else 0)
+	return false
+
+
+func _boss(b: String):
+	for m in main.combat.mobs:
+		if m.mob_type == b and not m.ex.get("add", false):
+			return m
+	return null
+
+
+func _put(at: Array) -> void:
+	var p: Vector3 = main.wd.ct(float(at[0]), float(at[1]))
+	main.P.x = p.x
+	main.P.z = p.z
+
+
+func _run(secs: float) -> void:
+	for i in int(secs / 0.05):
+		main.P.hp = main.P.max_hp
+		main.combat.tick(0.05)
+
+
+func _data() -> void:
+	var fi = main.fights
+	var types: Dictionary = main.combat.ed["types"]
+	_ok(fi.arenas.size() == 12 and fi.data.size() == 12, "twelve bosses with a room and a fight each")
+	for b in fi.data:
+		var a: Dictionary = fi.arenas.get(b, {})
+		_ok(not a.is_empty() and types.has(b) and types[b].get("boss", false), b + " has no room or is not marked as a boss")
+		var stair: Array = main.wd.cr["stairs"].filter(func(s): return str(s.get("sealed_by", "")) == b)
+		if int(a["level"]) < 12:
+			_ok(stair.size() == 1 and int(stair[0]["level"]) == int(a["level"]), b + " should hold the stair down")
+			if stair.size() == 1:
+				var s: Array = stair[0]["at"]
+				_ok(float(s[0]) >= a["x"] and float(s[0]) < a["x"] + a["w"] and float(s[1]) >= a["y"] and float(s[1]) < a["y"] + a["h"], b + "'s stair is not in the boss's room")
+		var moves: Dictionary = fi.data[b]["moves"]
+		var used := {}
+		for ph in fi.data[b]["phases"]:
+			var ids: Array = ph.get("moves", []).duplicate()
+			for d in ph.get("do", []):
+				ids += d.get("moves", [])
+				for k in ["summon", "object", "decoys"]:
+					if d.has(k):
+						_ok(types.has(d[k]), "%s calls a %s, which doesn't exist" % [b, d[k]])
+				if d.has("fail"):
+					ids.append(d["fail"])
+				if d.has("move"):
+					ids.append(d["move"])
+			for id in ids:
+				used[id] = true
+				_ok(moves.has(id), "%s has no move %s" % [b, id])
+		for id in moves:
+			_ok(used.has(id), "%s never uses %s" % [b, id])
+
+
+## One fight from the door to the end, against somebody who can't die until told to.
+func _round(b: String) -> void:
+	var fi = main.fights
+	var P = main.P
+	var a: Dictionary = fi.arenas[b]
+	main.crypt._park(int(a["level"]))   # creatures of the other floors are put away
+	var m = _boss(b)
+	_ok(m != null, b + " is not in the crypt")
+	if m == null:
+		return
+	main.crypt.level = int(a["level"])
+	fi._wipe_t = 0.0
+	var g: Array = a["gate"][a["gate"].size() / 2]
+	var gate: Vector3 = main.wd.ct(float(g[0]), float(g[1]))
+	_put([g[0], g[1] + 2])
+	_run(0.5)
+	_ok(not fi.busy() and main.wd.walkable(gate.x, gate.z, 0.3), b + ": the gate should stand open before the fight")
+	_put([a["inside"][0], a["inside"][1] - 1.0])
+	_run(0.5)
+	_ok(fi.active.has(m), b + ": the fight should start inside")
+	_ok(not main.wd.walkable(gate.x, gate.z, 0.3), b + ": the gate should shut")
+	_run(4.0)
+	# every phase, with everything it calls up
+	var mobs0: int = main.combat.mobs.filter(func(x): return x.ex.get("add", false)).size()
+	for i in fi.data[b]["phases"].size():
+		if not m.ex.has("st"):
+			break
+		for x in m.ex["st"]["objects"] + m.ex["st"]["adds"]:
+			fi._crumble(x)   # broken in time, so the boss moves on
+		_run(1.0)
+		m.hp = minf(m.hp, m.max_hp * (float(fi.data[b]["phases"][i]["at"]) - 0.02))
+		_run(14.0)
+		if m.ex.has("st"):
+			_ok(int(m.ex["st"]["phase"]) >= i, "%s: phase %d did not begin" % [b, i])
+	_ok(fi.active.has(m), b + ": the fight should still be on")
+	_ok(fi.in_arena(m, m.x, m.z), b + " left its room")
+	_ok(fi.in_arena(m, P.x, P.z), b + ": the player was thrown out of the room")
+	# the player falls: all of it starts over
+	P.hp = 0.0
+	P.dead = true
+	main.combat.tick(0.05)
+	_ok(not fi.busy() and m.hp == m.max_hp and not m.ex.has("st"), b + " should be whole again after a lost fight")
+	_ok(main.wd.walkable(gate.x, gate.z, 0.3), b + ": the gate should open after a lost fight")
+	main.combat.release()
+	var st: Array = main.wd.cr["level_info"][int(a["level"]) - 1]["start"]
+	var home: Vector3 = main.wd.ct(float(st[0]), float(st[1]))
+	_ok(not P.dead and Vector2(P.x - home.x, P.z - home.z).length() < 3.0, b + ": should wake at the start of the floor")
+	_run(6.0)
+	_ok(main.combat.mobs.filter(func(x): return x.ex.get("add", false)).size() <= mobs0, b + ": what it called should be gone")
+	_ok(Vector2(m.x - m.hx, m.z - m.hz).length() < 1.5, b + " should be back at its place")
+	# and once more, to the end
+	_put([a["inside"][0], a["inside"][1] - 1.0])
+	_run(4.0)
+	_ok(fi.active.has(m), b + ": the second try should start")
+	m.hp = 1.0
+	m.buffs = []
+	for i in 400:
+		if m.dead:
+			break
+		m.evading = false
+		main.combat.deal(P, m, 99999.0)
+		_run(0.1)
+	_run(1.0)
+	_ok(m.dead and not fi.busy(), b + " should be dead and the fight over")
+	_ok(main.wd.walkable(gate.x, gate.z, 0.3), b + ": the gate should open after the win")
+	if int(a["level"]) < 12:
+		main.crypt.cb.build_level(int(a["level"]))
+		main.crypt._seals()
+		_ok(main.crypt.deep["seals"].has(b), b + "'s stair should open")
+
+
+## A mark hurts whoever stands in it when it lands and nobody else; companions walk out.
+func _marks() -> void:
+	var fi = main.fights
+	var P = main.P
+	var b := "keeper_hollis"
+	var a: Dictionary = fi.arenas[b]
+	main.crypt.level = int(a["level"])
+	main.crypt._park(int(a["level"]))
+	fi._wipe_t = 0.0
+	var m = main.combat.spawn_mob(b, main.wd.cr["spawns"][b][0].duplicate())
+	m.x = main.wd.ct(float(main.wd.cr["spawns"][b][0][0]), float(main.wd.cr["spawns"][b][0][1])).x
+	m.z = main.wd.ct(float(main.wd.cr["spawns"][b][0][0]), float(main.wd.cr["spawns"][b][0][1])).z
+	m.hx = m.x
+	m.hz = m.z
+	var e = main.party.advs[0]
+	e.in_party = true
+	e.dead = false
+	_put([a["inside"][0], a["inside"][1] - 1.0])
+	main.combat.tick(0.05)
+	_ok(m.ex.has("st"), "the second Hollis should fight")
+	if not m.ex.has("st"):
+		return
+	m.ex["st"]["intro"] = 0.0
+	m.ex["st"]["gap"] = 99.0
+	m.swing = 99.0
+	P.hp = P.max_hp
+	P.buffs = []
+	var here := Vector2(P.x, P.z)
+	fi._mark(m, m.ex["st"], {"shape": "circle", "radius": 3.0, "mult": 1.0}, here + Vector2(8, 0), 0.0, 0.5)
+	for i in 14:
+		main.combat.tick(0.05)
+	_ok(P.hp == P.max_hp, "a mark somewhere else should not hurt")
+	fi._mark(m, m.ex["st"], {"shape": "circle", "radius": 3.0, "mult": 1.0}, here, 0.0, 0.5)
+	for i in 14:
+		main.combat.tick(0.05)
+	_ok(P.hp < P.max_hp, "a mark underfoot should hurt")
+	e.x = P.x
+	e.z = P.z - 1.0
+	fi._mark(m, m.ex["st"], {"shape": "circle", "radius": 3.0, "mult": 1.0}, here, 0.0, 1.8)
+	for i in 34:
+		main.combat.tick(0.05)
+		main.party.tick(0.05)
+	_ok(Vector2(e.x, e.z).distance_to(here) > 3.0, "a companion should step out of the mark")
+	fi.reset(m)
+
+
+## A character from before the boss rooms, whose deepest sign is on floor 6, may still go down to it.
+func _old_saves() -> void:
+	var cr = main.crypt
+	var way: Array = main.wd.cr["waystones"].filter(func(w): return int(w["level"]) == 6)
+	if way.is_empty():
+		way = main.wd.cr["waystones"].filter(func(w): return int(w["level"]) > 2)
+	var deep: int = int(way[0]["level"])
+	var fl := FileAccess.open(cr.DEEP_SAVE, FileAccess.WRITE)
+	fl.store_string(JSON.stringify({"name": main.P.name, "map": 3, "seals": [], "attuned": [way[0]["id"]], "read": [], "parts": [], "lit": [], "lifted": []}))
+	fl.close()
+	cr._load_deep()
+	for s in main.wd.cr["stairs"]:
+		if str(s.get("sealed_by", "")) != "":
+			_ok(cr.deep["seals"].has(s["sealed_by"]) == (int(s["level"]) < deep), "an old save that reached floor %d: stair %s" % [deep, s["id"]])
+	cr.deep["seals"] = []

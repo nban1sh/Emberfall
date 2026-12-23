@@ -171,6 +171,13 @@
    "pitch": 0.62,
    "pitch_vary": 0.05
   },
+  "wall_grind": {
+   "files": [
+    "crypt/wall_grind.ogg"
+   ],
+   "volume": 0.75,
+   "min_gap": 0.5
+  },
   "chest_open": {
    "files": [
     "crypt/chest_open.ogg"

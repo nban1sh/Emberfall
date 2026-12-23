@@ -211,8 +211,9 @@ func _raster(a: Vector3, b: Vector3, c: Vector3, idx: int) -> bool:
 	for j in range(maxi(z0, 0), mini(z1, gh - 1) + 1):
 		for i in range(maxi(x0, 0), mini(x1, gw - 1) + 1):
 			var p := Vector2((i + 0.5) * RES, (j + 0.5) * RES)
-			var inside := true
-			if absf(area) > 1e-5:
+			var inside := false
+			# (thinner than 1 cm, rounding decides what is inside, and a slanting wall would fill its whole box)
+			if absf(area) > longest * 0.01:
 				var w0 := (b2 - p).cross(c2 - p) / area
 				var w1 := (c2 - p).cross(a2 - p) / area
 				inside = w0 >= -0.15 and w1 >= -0.15 and (1.0 - w0 - w1) >= -0.15
