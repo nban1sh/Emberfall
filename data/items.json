@@ -105,7 +105,8 @@
     "barrow_ember": {"name": "Barrow Ember", "rarity": "uncommon", "stack": 50, "sell": 12, "icon": ["ember", "#8fe8ff", "ember_1"], "desc": "Blue and cold to hold. Ansgar can temper gear with it at the Ember Forge: it drains life."},
     "gaol_ember": {"name": "Gaol Ember", "rarity": "uncommon", "stack": 50, "sell": 20, "icon": ["ember", "#8cffc0", "ember_2"], "desc": "It pulls toward iron. Ansgar can temper gear with it at the Ember Forge: it chains and slows."},
     "deep_ember": {"name": "Deep Ember", "rarity": "rare", "stack": 50, "sell": 30, "icon": ["ember", "#e0c48a", "ember_3"], "desc": "Far heavier than it looks. Ansgar can temper gear with it at the Ember Forge: it hardens like stone."},
-    "vault_ember": {"name": "Vault Ember", "rarity": "rare", "stack": 50, "sell": 40, "icon": ["ember", "#ff8a3a", "ember_4"], "desc": "It is dreaming. Ansgar can temper gear with it at the Ember Forge: it burns."},
+    "vault_ember": {"name": "Vault Ember", "rarity": "rare", "stack": 50, "sell": 50, "icon": ["ember", "#ff8a3a", "ember_4"], "desc": "It is dreaming. Ansgar can temper gear with it at the Ember Forge: it burns."},
+    "pale_ember": {"name": "Pale Ember", "rarity": "rare", "stack": 50, "sell": 40, "icon": ["ember", "#f0e2b4", "ember_5"], "desc": "The end of a candle that never burned down. Ansgar can temper gear with it at the Ember Forge: it holds."},
     "worn_sword": {
       "name": "Worn Shortsword",
       "slot": "mainhand",
@@ -5275,6 +5276,38 @@
       ],
       "flavor": "Black, and still warm."
     },
+    "candle_stub": {
+      "name": "Candle Stub",
+      "rarity": "poor",
+      "stack": 20,
+      "price": 60,
+      "icon": [
+        "fang",
+        "#e8d8b0"
+      ]
+    },
+    "court_silver": {
+      "name": "Court Silver",
+      "rarity": "poor",
+      "stack": 5,
+      "price": 380,
+      "icon": [
+        "coin",
+        "#c8ccd0"
+      ],
+      "flavor": "A spoon with a crown on the handle. Somebody has polished it every day for a very long time."
+    },
+    "ysmeres_ring": {
+      "name": "The Queen's Signet",
+      "rarity": "poor",
+      "stack": 1,
+      "price": 2400,
+      "icon": [
+        "ring",
+        "#d8c48a"
+      ],
+      "flavor": "Too small for any living finger. The wax on it still takes her seal."
+    },
     "thanesworn_helm": {
       "name": "Thanesworn Helm",
       "slot": "head",
@@ -10307,19 +10340,19 @@
       "slot": "head",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "head",
-      "armor": 46,
+      "armor": 63,
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "head",
         "#b0583a"
@@ -10338,19 +10371,19 @@
       "name": "Emberforged Cloak",
       "slot": "back",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "back",
-      "armor": 46,
+      "armor": 63,
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "back",
         "#b0583a"
@@ -10366,19 +10399,19 @@
       "slot": "chest",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "chest",
-      "armor": 59,
+      "armor": 82,
       "stats": {
-        "str": 46,
-        "sta": 32
+        "str": 62,
+        "sta": 43
       },
-      "price": 1170,
+      "price": 2340,
       "icon": [
         "chest",
         "#b0583a"
@@ -10408,19 +10441,19 @@
       "slot": "wrists",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "wrists",
-      "armor": 36,
+      "armor": 50,
       "stats": {
-        "str": 28,
-        "sta": 20
+        "str": 38,
+        "sta": 26
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "wrists",
         "#b0583a"
@@ -10439,19 +10472,19 @@
       "slot": "hands",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "hands",
-      "armor": 36,
+      "armor": 50,
       "stats": {
-        "str": 28,
-        "sta": 20
+        "str": 38,
+        "sta": 26
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "hands",
         "#b0583a"
@@ -10470,19 +10503,19 @@
       "slot": "legs",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "legs",
-      "armor": 55,
+      "armor": 75,
       "stats": {
-        "str": 42,
-        "sta": 30
+        "str": 57,
+        "sta": 40
       },
-      "price": 1080,
+      "price": 2160,
       "icon": [
         "legs",
         "#b0583a"
@@ -10501,19 +10534,19 @@
       "slot": "feet",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "feet",
-      "armor": 41,
+      "armor": 57,
       "stats": {
-        "str": 32,
-        "sta": 22
+        "str": 43,
+        "sta": 29
       },
-      "price": 810,
+      "price": 1620,
       "icon": [
         "boots",
         "#b0583a"
@@ -10531,18 +10564,18 @@
       "name": "Emberforged Torc",
       "slot": "neck",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "neck",
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -10552,18 +10585,18 @@
       "name": "Emberforged Signet",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "ring_a",
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -10573,18 +10606,18 @@
       "name": "Emberforged Oathring",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "ring_b",
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -10594,14 +10627,14 @@
       "name": "Emberforged Longsword",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 3600,
       "icon": [
         "sword",
         "#b0583a"
@@ -10610,14 +10643,14 @@
         "weapon_model": "weapons/sets/emberforged_longsword.glb"
       },
       "dmg": [
-        41,
-        61
+        54,
+        80
       ],
       "speed": 2.4,
       "wkind": "sword",
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       }
     },
     "emberforged_shield": {
@@ -10625,15 +10658,15 @@
       "slot": "offhand",
       "weight": "heavy",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "shield",
-      "armor": 64,
-      "price": 900,
+      "armor": 87,
+      "price": 1800,
       "icon": [
         "shield",
         "#b0583a"
@@ -10642,22 +10675,22 @@
         "shield_model": "weapons/sets/emberforged_shield.glb"
       },
       "stats": {
-        "str": 35,
-        "sta": 25
+        "str": 48,
+        "sta": 33
       }
     },
     "emberforged_greatsword": {
       "name": "Emberforged Greatsword",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Emberforged",
-      "section": 4,
+      "section": 5,
       "classes": [
         "warrior"
       ],
       "piece": "great",
-      "price": 2700,
+      "price": 5400,
       "icon": [
         "sword",
         "#b0583a"
@@ -10666,14 +10699,14 @@
         "weapon_model": "weapons/sets/emberforged_greatsword.glb"
       },
       "dmg": [
-        63,
-        94
+        82,
+        123
       ],
       "speed": 3.3,
       "wkind": "sword",
       "stats": {
-        "str": 70,
-        "sta": 50
+        "str": 96,
+        "sta": 66
       },
       "two_hand": true
     },
@@ -10682,20 +10715,20 @@
       "slot": "head",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "head",
-      "armor": 31,
+      "armor": 42,
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "head",
         "#5a4440"
@@ -10718,20 +10751,20 @@
       "name": "Ashstalker Cloak",
       "slot": "back",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "back",
-      "armor": 31,
+      "armor": 42,
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "back",
         "#5a4440"
@@ -10751,20 +10784,20 @@
       "slot": "chest",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "chest",
-      "armor": 40,
+      "armor": 55,
       "stats": {
-        "agi": 46,
-        "sta": 27
+        "agi": 62,
+        "sta": 36
       },
-      "price": 1170,
+      "price": 2340,
       "icon": [
         "chest",
         "#5a4440"
@@ -10799,20 +10832,20 @@
       "slot": "wrists",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "wrists",
-      "armor": 24,
+      "armor": 34,
       "stats": {
-        "agi": 28,
-        "sta": 17
+        "agi": 38,
+        "sta": 22
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "wrists",
         "#5a4440"
@@ -10835,20 +10868,20 @@
       "slot": "hands",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "hands",
-      "armor": 24,
+      "armor": 34,
       "stats": {
-        "agi": 28,
-        "sta": 17
+        "agi": 38,
+        "sta": 22
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "hands",
         "#5a4440"
@@ -10871,20 +10904,20 @@
       "slot": "legs",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "legs",
-      "armor": 37,
+      "armor": 50,
       "stats": {
-        "agi": 42,
-        "sta": 25
+        "agi": 57,
+        "sta": 33
       },
-      "price": 1080,
+      "price": 2160,
       "icon": [
         "legs",
         "#5a4440"
@@ -10907,20 +10940,20 @@
       "slot": "feet",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "feet",
-      "armor": 27,
+      "armor": 38,
       "stats": {
-        "agi": 32,
-        "sta": 19
+        "agi": 43,
+        "sta": 25
       },
-      "price": 810,
+      "price": 1620,
       "icon": [
         "boots",
         "#5a4440"
@@ -10942,19 +10975,19 @@
       "name": "Ashstalker Pendant",
       "slot": "neck",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "neck",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -10968,19 +11001,19 @@
       "name": "Ashstalker Band",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "ring_a",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -10994,19 +11027,19 @@
       "name": "Ashstalker Loop",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger",
         "stalker"
       ],
       "piece": "ring_b",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11020,14 +11053,14 @@
       "name": "Ashstalker Longbow",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "ranger"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 3600,
       "icon": [
         "bow",
         "#5a4440"
@@ -11037,28 +11070,28 @@
         "weapon_length": 1.7
       },
       "dmg": [
-        47,
-        71
+        62,
+        93
       ],
       "speed": 2.8,
       "wkind": "bow",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       }
     },
     "ashstalker_knives": {
       "name": "Ashstalker Dagger",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Ashstalker",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 3600,
       "icon": [
         "dagger",
         "#5a4440"
@@ -11067,14 +11100,14 @@
         "weapon_model": "weapons/sets/ashstalker_dagger.glb"
       },
       "dmg": [
-        31,
-        46
+        40,
+        60
       ],
       "speed": 1.8,
       "wkind": "dagger",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
       "specs": [
         "",
@@ -11087,19 +11120,19 @@
       "slot": "head",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "head",
-      "armor": 31,
+      "armor": 42,
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "head",
         "#d8882c"
@@ -11121,19 +11154,19 @@
       "name": "Pyreborn Cloak",
       "slot": "back",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "back",
-      "armor": 31,
+      "armor": 42,
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "back",
         "#d8882c"
@@ -11152,19 +11185,19 @@
       "slot": "chest",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "chest",
-      "armor": 40,
+      "armor": 55,
       "stats": {
-        "agi": 46,
-        "sta": 27
+        "agi": 62,
+        "sta": 36
       },
-      "price": 1170,
+      "price": 2340,
       "icon": [
         "chest",
         "#d8882c"
@@ -11198,19 +11231,19 @@
       "slot": "wrists",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "wrists",
-      "armor": 24,
+      "armor": 34,
       "stats": {
-        "agi": 28,
-        "sta": 17
+        "agi": 38,
+        "sta": 22
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "wrists",
         "#d8882c"
@@ -11232,19 +11265,19 @@
       "slot": "hands",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "hands",
-      "armor": 24,
+      "armor": 34,
       "stats": {
-        "agi": 28,
-        "sta": 17
+        "agi": 38,
+        "sta": 22
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "hands",
         "#d8882c"
@@ -11266,19 +11299,19 @@
       "slot": "legs",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "legs",
-      "armor": 37,
+      "armor": 50,
       "stats": {
-        "agi": 42,
-        "sta": 25
+        "agi": 57,
+        "sta": 33
       },
-      "price": 1080,
+      "price": 2160,
       "icon": [
         "legs",
         "#d8882c"
@@ -11300,19 +11333,19 @@
       "slot": "feet",
       "weight": "medium",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "feet",
-      "armor": 27,
+      "armor": 38,
       "stats": {
-        "agi": 32,
-        "sta": 19
+        "agi": 43,
+        "sta": 25
       },
-      "price": 810,
+      "price": 1620,
       "icon": [
         "boots",
         "#d8882c"
@@ -11333,18 +11366,18 @@
       "name": "Pyreborn Pendant",
       "slot": "neck",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "neck",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -11357,18 +11390,18 @@
       "name": "Pyreborn Band",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "ring_a",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11381,18 +11414,18 @@
       "name": "Pyreborn Loop",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "ring_b",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11405,14 +11438,14 @@
       "name": "Pyreborn Crossblade",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Pyreborn",
-      "section": 4,
+      "section": 5,
       "classes": [
         "stalker"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 3600,
       "icon": [
         "sword",
         "#5a4440"
@@ -11421,14 +11454,14 @@
         "weapon_model": "weapons/sets/pyreborn_crossblade.glb"
       },
       "dmg": [
-        41,
-        61
+        54,
+        80
       ],
       "speed": 2.4,
       "wkind": "sword",
       "stats": {
-        "agi": 35,
-        "sta": 21
+        "agi": 48,
+        "sta": 28
       },
       "specs": [
         "gladiator"
@@ -11440,19 +11473,19 @@
       "slot": "head",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "head",
-      "armor": 21,
+      "armor": 29,
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "head",
         "#d0703a"
@@ -11471,19 +11504,19 @@
       "name": "Cinderweave Cloak",
       "slot": "back",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "back",
-      "armor": 21,
+      "armor": 29,
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "back",
         "#d0703a"
@@ -11499,19 +11532,19 @@
       "slot": "chest",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "chest",
-      "armor": 27,
+      "armor": 38,
       "stats": {
-        "int": 41,
-        "sta": 26
+        "int": 57,
+        "sta": 35
       },
-      "price": 1170,
+      "price": 2340,
       "icon": [
         "chest",
         "#d0703a"
@@ -11542,19 +11575,19 @@
       "slot": "wrists",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "wrists",
-      "armor": 16,
+      "armor": 23,
       "stats": {
-        "int": 25,
-        "sta": 16
+        "int": 35,
+        "sta": 21
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "wrists",
         "#d0703a"
@@ -11573,19 +11606,19 @@
       "slot": "hands",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "hands",
-      "armor": 16,
+      "armor": 23,
       "stats": {
-        "int": 25,
-        "sta": 16
+        "int": 35,
+        "sta": 21
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "hands",
         "#d0703a"
@@ -11604,19 +11637,19 @@
       "slot": "legs",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "legs",
-      "armor": 25,
+      "armor": 34,
       "stats": {
-        "int": 38,
-        "sta": 24
+        "int": 52,
+        "sta": 32
       },
-      "price": 1080,
+      "price": 2160,
       "icon": [
         "legs",
         "#d0703a"
@@ -11635,19 +11668,19 @@
       "slot": "feet",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "feet",
-      "armor": 18,
+      "armor": 25,
       "stats": {
-        "int": 28,
-        "sta": 18
+        "int": 39,
+        "sta": 24
       },
-      "price": 810,
+      "price": 1620,
       "icon": [
         "boots",
         "#d0703a"
@@ -11665,18 +11698,18 @@
       "name": "Cinderweave Amulet",
       "slot": "neck",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "neck",
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -11686,18 +11719,18 @@
       "name": "Cinderweave Seal",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "ring_a",
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11707,18 +11740,18 @@
       "name": "Cinderweave Circle",
       "slot": "ring",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "ring_b",
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11728,14 +11761,14 @@
       "name": "Cinderweave Staff",
       "slot": "mainhand",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Cinderweave",
-      "section": 4,
+      "section": 5,
       "classes": [
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 3600,
       "icon": [
         "staff",
         "#d0703a"
@@ -11744,14 +11777,14 @@
         "weapon_model": "weapons/sets/cinderweave_staff.glb"
       },
       "dmg": [
-        51,
-        76
+        66,
+        99
       ],
       "speed": 3.0,
       "wkind": "staff",
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       }
     },
     "templar_cowl": {
@@ -11759,19 +11792,19 @@
       "slot": "head",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "head",
-      "armor": 21,
+      "armor": 29,
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "head",
         "#e0b040"
@@ -11790,19 +11823,19 @@
       "name": "Gilded Templar Cloak",
       "slot": "back",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "back",
-      "armor": 21,
+      "armor": 29,
       "stats": {
-        "int": 32,
-        "sta": 20
+        "int": 44,
+        "sta": 26
       },
-      "price": 900,
+      "price": 1800,
       "icon": [
         "back",
         "#e0b040"
@@ -11818,19 +11851,19 @@
       "slot": "chest",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "chest",
-      "armor": 27,
+      "armor": 38,
       "stats": {
-        "int": 41,
-        "sta": 26
+        "int": 57,
+        "sta": 35
       },
-      "price": 1170,
+      "price": 2340,
       "icon": [
         "chest",
         "#e0b040"
@@ -11861,19 +11894,19 @@
       "slot": "wrists",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "wrists",
-      "armor": 16,
+      "armor": 23,
       "stats": {
-        "int": 25,
-        "sta": 16
+        "int": 35,
+        "sta": 21
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "wrists",
         "#e0b040"
@@ -11892,19 +11925,19 @@
       "slot": "hands",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "hands",
-      "armor": 16,
+      "armor": 23,
       "stats": {
-        "int": 25,
-        "sta": 16
+        "int": 35,
+        "sta": 21
       },
-      "price": 720,
+      "price": 1440,
       "icon": [
         "hands",
         "#e0b040"
@@ -11923,19 +11956,19 @@
       "slot": "legs",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "legs",
-      "armor": 25,
+      "armor": 34,
       "stats": {
-        "int": 38,
-        "sta": 24
+        "int": 52,
+        "sta": 32
       },
-      "price": 1080,
+      "price": 2160,
       "icon": [
         "legs",
         "#e0b040"
@@ -11954,19 +11987,19 @@
       "slot": "feet",
       "weight": "light",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
-      "section": 4,
+      "section": 5,
       "classes": [
         "cleric"
       ],
       "piece": "feet",
-      "armor": 18,
+      "armor": 25,
       "stats": {
-        "int": 28,
-        "sta": 18
+        "int": 39,
+        "sta": 24
       },
-      "price": 810,
+      "price": 1620,
       "icon": [
         "boots",
         "#e0b040"
@@ -11984,8 +12017,1779 @@
       "name": "Gilded Templar Amulet",
       "slot": "neck",
       "rarity": "epic",
-      "level": 27,
+      "level": 35,
       "set": "Gilded Templar",
+      "section": 5,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "neck",
+      "stats": {
+        "int": 44,
+        "sta": 26
+      },
+      "price": 1800,
+      "icon": [
+        "neck",
+        "#ff8a3a"
+      ]
+    },
+    "templar_seal": {
+      "name": "Gilded Templar Seal",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 35,
+      "set": "Gilded Templar",
+      "section": 5,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "int": 44,
+        "sta": 26
+      },
+      "price": 1800,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ]
+    },
+    "templar_circle": {
+      "name": "Gilded Templar Circle",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 35,
+      "set": "Gilded Templar",
+      "section": 5,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "int": 44,
+        "sta": 26
+      },
+      "price": 1800,
+      "icon": [
+        "ring",
+        "#ff8a3a"
+      ]
+    },
+    "templar_mace": {
+      "name": "Gilded Templar Mace",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 35,
+      "set": "Gilded Templar",
+      "section": 5,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "weapon",
+      "price": 3600,
+      "icon": [
+        "mace",
+        "#e0b040"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/templar_mace.glb"
+      },
+      "dmg": [
+        54,
+        80
+      ],
+      "speed": 2.4,
+      "wkind": "mace",
+      "stats": {
+        "int": 44,
+        "sta": 26
+      }
+    },
+    "throneguard_helm": {
+      "name": "Throneguard Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "head",
+      "armor": 46,
+      "stats": {
+        "str": 35,
+        "sta": 25
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/throneguard/throneguard_%s_helmet.glb"
+        }
+      }
+    },
+    "throneguard_cloak": {
+      "name": "Throneguard Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "back",
+      "armor": 46,
+      "stats": {
+        "str": 35,
+        "sta": 25
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
+    },
+    "throneguard_breastplate": {
+      "name": "Throneguard Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "chest",
+      "armor": 59,
+      "stats": {
+        "str": 46,
+        "sta": 32
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#968e84",
+          "metal2": "#3c3a3e",
+          "metal3": "#242226",
+          "cloth1": "#bfb5a4",
+          "cloth2": "#4c1420",
+          "leather1": "#3a2a26",
+          "leather2": "#241e1e",
+          "leather3": "#121012"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/throneguard/throneguard_%s_body.glb"
+        }
+      }
+    },
+    "throneguard_bracers": {
+      "name": "Throneguard Bracers",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "wrists",
+      "armor": 36,
+      "stats": {
+        "str": 28,
+        "sta": 20
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#8c8078"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/throneguard/throneguard_%s_bracers.glb"
+        }
+      }
+    },
+    "throneguard_gauntlets": {
+      "name": "Throneguard Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "hands",
+      "armor": 36,
+      "stats": {
+        "str": 28,
+        "sta": 20
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/throneguard/throneguard_%s_gloves.glb"
+        }
+      }
+    },
+    "throneguard_greaves": {
+      "name": "Throneguard Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "legs",
+      "armor": 55,
+      "stats": {
+        "str": 42,
+        "sta": 30
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/throneguard/throneguard_%s_legs.glb"
+        }
+      }
+    },
+    "throneguard_sabatons": {
+      "name": "Throneguard Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "feet",
+      "armor": 41,
+      "stats": {
+        "str": 32,
+        "sta": 22
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#8c8078"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/throneguard/throneguard_%s_boots.glb"
+        }
+      }
+    },
+    "throneguard_torc": {
+      "name": "Throneguard Torc",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "neck",
+      "stats": {
+        "str": 35,
+        "sta": 25
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ffcf86"
+      ]
+    },
+    "throneguard_signet": {
+      "name": "Throneguard Signet",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "str": 35,
+        "sta": 25
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ]
+    },
+    "throneguard_oathring": {
+      "name": "Throneguard Oathring",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "str": 35,
+        "sta": 25
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ]
+    },
+    "throneguard_longsword": {
+      "name": "Throneguard Longsword",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "sword",
+        "#8c8078"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/throneguard_longsword.glb"
+      },
+      "dmg": [
+        41,
+        61
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "str": 35,
+        "sta": 25
+      }
+    },
+    "throneguard_shield": {
+      "name": "Throneguard Shield",
+      "slot": "offhand",
+      "weight": "heavy",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "shield",
+      "armor": 64,
+      "price": 900,
+      "icon": [
+        "shield",
+        "#8c8078"
+      ],
+      "look": {
+        "shield_model": "weapons/sets/throneguard_shield.glb"
+      },
+      "stats": {
+        "str": 35,
+        "sta": 25
+      }
+    },
+    "throneguard_greatsword": {
+      "name": "Throneguard Greatsword",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Throneguard",
+      "section": 4,
+      "classes": [
+        "warrior"
+      ],
+      "piece": "great",
+      "price": 2700,
+      "icon": [
+        "sword",
+        "#8c8078"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/throneguard_greatsword.glb"
+      },
+      "dmg": [
+        63,
+        94
+      ],
+      "speed": 3.3,
+      "wkind": "sword",
+      "stats": {
+        "str": 70,
+        "sta": 50
+      },
+      "two_hand": true
+    },
+    "nighthound_hood": {
+      "name": "Nighthound Hood",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/nighthound/nighthound_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_cloak": {
+      "name": "Nighthound Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_jerkin": {
+      "name": "Nighthound Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 40,
+      "stats": {
+        "agi": 46,
+        "sta": 27
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#a08a68",
+          "metal2": "#4c4644",
+          "metal3": "#dcceae",
+          "cloth1": "#2e2624",
+          "cloth2": "#3c161e",
+          "cloth3": "#584638",
+          "leather1": "#46342a",
+          "leather2": "#2a201c",
+          "leather3": "#141010"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/nighthound/nighthound_%s_body.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_bracers": {
+      "name": "Nighthound Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#7c6450"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/nighthound/nighthound_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_gloves": {
+      "name": "Nighthound Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/nighthound/nighthound_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_leggings": {
+      "name": "Nighthound Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 37,
+      "stats": {
+        "agi": 42,
+        "sta": 25
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/nighthound/nighthound_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_boots": {
+      "name": "Nighthound Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 27,
+      "stats": {
+        "agi": 32,
+        "sta": 19
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#7c6450"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/nighthound/nighthound_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_pendant": {
+      "name": "Nighthound Pendant",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ffcf86"
+      ],
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_band": {
+      "name": "Nighthound Band",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ],
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_loop": {
+      "name": "Nighthound Loop",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger",
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ],
+      "specs": [
+        "",
+        "assassin"
+      ]
+    },
+    "nighthound_longbow": {
+      "name": "Nighthound Longbow",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "ranger"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "bow",
+        "#7c6450"
+      ],
+      "look": {
+        "weapon_model": "weapons/longbow/longbow.glb",
+        "weapon_length": 1.7
+      },
+      "dmg": [
+        47,
+        71
+      ],
+      "speed": 2.8,
+      "wkind": "bow",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      }
+    },
+    "nighthound_knives": {
+      "name": "Nighthound Dagger",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Nighthound",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "dagger",
+        "#7c6450"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/nighthound_dagger.glb"
+      },
+      "dmg": [
+        31,
+        46
+      ],
+      "speed": 1.8,
+      "wkind": "dagger",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "specs": [
+        "",
+        "assassin"
+      ],
+      "pair": true
+    },
+    "blackscale_hood": {
+      "name": "Blackscale Great Helm",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "head",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/blackscale/blackscale_%s_helmet.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_cloak": {
+      "name": "Blackscale Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "back",
+      "armor": 31,
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_jerkin": {
+      "name": "Blackscale Hauberk",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "chest",
+      "armor": 40,
+      "stats": {
+        "agi": 46,
+        "sta": 27
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#cabc9c",
+          "metal2": "#3a3638",
+          "metal3": "#2a282c",
+          "cloth1": "#4c1420",
+          "cloth2": "#1e1c20",
+          "cloth3": "#ffa040",
+          "leather1": "#40302a",
+          "leather2": "#2a201e",
+          "leather3": "#121010"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/blackscale/blackscale_%s_body.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_bracers": {
+      "name": "Blackscale Armguards",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "wrists",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#c4b698"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/blackscale/blackscale_%s_bracers.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_gloves": {
+      "name": "Blackscale Gauntlets",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "hands",
+      "armor": 24,
+      "stats": {
+        "agi": 28,
+        "sta": 17
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/blackscale/blackscale_%s_gloves.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_leggings": {
+      "name": "Blackscale Mail Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "legs",
+      "armor": 37,
+      "stats": {
+        "agi": 42,
+        "sta": 25
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/blackscale/blackscale_%s_legs.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_boots": {
+      "name": "Blackscale Greaves",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "feet",
+      "armor": 27,
+      "stats": {
+        "agi": 32,
+        "sta": 19
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#c4b698"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/blackscale/blackscale_%s_boots.glb"
+        }
+      },
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_pendant": {
+      "name": "Blackscale Pendant",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "neck",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ffcf86"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_band": {
+      "name": "Blackscale Band",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_loop": {
+      "name": "Blackscale Loop",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ],
+      "specs": [
+        "gladiator"
+      ]
+    },
+    "blackscale_thornblade": {
+      "name": "Blackscale Thornblade",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Blackscale",
+      "section": 4,
+      "classes": [
+        "stalker"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "sword",
+        "#c4b698"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/blackscale_thornblade.glb"
+      },
+      "dmg": [
+        41,
+        61
+      ],
+      "speed": 2.4,
+      "wkind": "sword",
+      "stats": {
+        "agi": 35,
+        "sta": 21
+      },
+      "specs": [
+        "gladiator"
+      ],
+      "pair": true
+    },
+    "candlewake_cowl": {
+      "name": "Candlewake Cowl",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "head",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "05_C_helmet"
+        },
+        "hood": true,
+        "fine": {
+          "helmet": "characters/arcanist_candlewake/candlewake_%s_helmet.glb"
+        }
+      }
+    },
+    "candlewake_cloak": {
+      "name": "Candlewake Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "back",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      }
+    },
+    "candlewake_robe": {
+      "name": "Candlewake Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "chest",
+      "armor": 27,
+      "stats": {
+        "int": 41,
+        "sta": 26
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "metal1": "#ffb850",
+          "metal2": "#80745e",
+          "metal3": "#b08a4c",
+          "cloth1": "#7c5a30",
+          "cloth2": "#b0a48e",
+          "cloth3": "#4c1624",
+          "leather1": "#4c342a",
+          "leather2": "#d8ccb0",
+          "leather3": "#1c1412"
+        },
+        "robe": true,
+        "fine": {
+          "body": "characters/arcanist_candlewake/candlewake_%s_body.glb"
+        }
+      }
+    },
+    "candlewake_bracers": {
+      "name": "Candlewake Bracers",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "wrists",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#f0d49c"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/arcanist_candlewake/candlewake_%s_bracers.glb"
+        }
+      }
+    },
+    "candlewake_handwraps": {
+      "name": "Candlewake Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "hands",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "hands": "cloth_00_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/arcanist_candlewake/candlewake_%s_gloves.glb"
+        }
+      }
+    },
+    "candlewake_leggings": {
+      "name": "Candlewake Leggings",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "legs",
+      "armor": 25,
+      "stats": {
+        "int": 38,
+        "sta": 24
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/arcanist_candlewake/candlewake_%s_legs.glb"
+        }
+      }
+    },
+    "candlewake_slippers": {
+      "name": "Candlewake Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "feet",
+      "armor": 18,
+      "stats": {
+        "int": 28,
+        "sta": 18
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#f0d49c"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/arcanist_candlewake/candlewake_%s_boots.glb"
+        }
+      }
+    },
+    "candlewake_amulet": {
+      "name": "Candlewake Amulet",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "neck",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "neck",
+        "#ffcf86"
+      ]
+    },
+    "candlewake_seal": {
+      "name": "Candlewake Seal",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "ring_a",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ]
+    },
+    "candlewake_circle": {
+      "name": "Candlewake Circle",
+      "slot": "ring",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "ring_b",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "ring",
+        "#ffcf86"
+      ]
+    },
+    "candlewake_staff": {
+      "name": "Candlewake Staff",
+      "slot": "mainhand",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Candlewake",
+      "section": 4,
+      "classes": [
+        "arcanist"
+      ],
+      "piece": "weapon",
+      "price": 1800,
+      "icon": [
+        "staff",
+        "#f0d49c"
+      ],
+      "look": {
+        "weapon_model": "weapons/sets/candlewake_staff.glb"
+      },
+      "dmg": [
+        51,
+        76
+      ],
+      "speed": 3.0,
+      "wkind": "staff",
+      "stats": {
+        "int": 32,
+        "sta": 20
+      }
+    },
+    "lampkeeper_cowl": {
+      "name": "Lampkeeper Crown",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "head",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "head",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "helmet": "01_A_helmet"
+        },
+        "helm": true,
+        "fine": {
+          "helmet": "characters/lampkeeper/lampkeeper_%s_helmet.glb"
+        }
+      }
+    },
+    "lampkeeper_cloak": {
+      "name": "Lampkeeper Cloak",
+      "slot": "back",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "back",
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 900,
+      "icon": [
+        "back",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      }
+    },
+    "lampkeeper_robe": {
+      "name": "Lampkeeper Breastplate",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "chest",
+      "armor": 27,
+      "stats": {
+        "int": 41,
+        "sta": 26
+      },
+      "price": 1170,
+      "icon": [
+        "chest",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "metal1": "#c08c3a",
+          "metal2": "#a59d8d",
+          "metal3": "#6c665c",
+          "cloth1": "#5c2418",
+          "cloth2": "#7c3122",
+          "cloth3": "#ff7a1c",
+          "leather1": "#6c4834",
+          "leather2": "#40342c",
+          "leather3": "#1c1814"
+        },
+        "armor_model": "knight",
+        "fine": {
+          "body": "characters/lampkeeper/lampkeeper_%s_body.glb"
+        }
+      }
+    },
+    "lampkeeper_bracers": {
+      "name": "Lampkeeper Vambraces",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "wrists",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "wrists",
+        "#ecd8a8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/lampkeeper/lampkeeper_%s_bracers.glb"
+        }
+      }
+    },
+    "lampkeeper_handwraps": {
+      "name": "Lampkeeper Gauntlets",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "hands",
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 720,
+      "icon": [
+        "hands",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/lampkeeper/lampkeeper_%s_gloves.glb"
+        }
+      }
+    },
+    "lampkeeper_leggings": {
+      "name": "Lampkeeper Greaves",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "legs",
+      "armor": 25,
+      "stats": {
+        "int": 38,
+        "sta": 24
+      },
+      "price": 1080,
+      "icon": [
+        "legs",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/lampkeeper/lampkeeper_%s_legs.glb"
+        }
+      }
+    },
+    "lampkeeper_slippers": {
+      "name": "Lampkeeper Sabatons",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
+      "section": 4,
+      "classes": [
+        "cleric"
+      ],
+      "piece": "feet",
+      "armor": 18,
+      "stats": {
+        "int": 28,
+        "sta": 18
+      },
+      "price": 810,
+      "icon": [
+        "boots",
+        "#ecd8a8"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/lampkeeper/lampkeeper_%s_boots.glb"
+        }
+      }
+    },
+    "lampkeeper_amulet": {
+      "name": "Lampkeeper Amulet",
+      "slot": "neck",
+      "rarity": "epic",
+      "level": 27,
+      "set": "Lampkeeper",
       "section": 4,
       "classes": [
         "cleric"
@@ -11998,15 +13802,15 @@
       "price": 900,
       "icon": [
         "neck",
-        "#ff8a3a"
+        "#ffcf86"
       ]
     },
-    "templar_seal": {
-      "name": "Gilded Templar Seal",
+    "lampkeeper_seal": {
+      "name": "Lampkeeper Seal",
       "slot": "ring",
       "rarity": "epic",
       "level": 27,
-      "set": "Gilded Templar",
+      "set": "Lampkeeper",
       "section": 4,
       "classes": [
         "cleric"
@@ -12019,15 +13823,15 @@
       "price": 900,
       "icon": [
         "ring",
-        "#ff8a3a"
+        "#ffcf86"
       ]
     },
-    "templar_circle": {
-      "name": "Gilded Templar Circle",
+    "lampkeeper_circle": {
+      "name": "Lampkeeper Circle",
       "slot": "ring",
       "rarity": "epic",
       "level": 27,
-      "set": "Gilded Templar",
+      "set": "Lampkeeper",
       "section": 4,
       "classes": [
         "cleric"
@@ -12040,15 +13844,15 @@
       "price": 900,
       "icon": [
         "ring",
-        "#ff8a3a"
+        "#ffcf86"
       ]
     },
-    "templar_mace": {
-      "name": "Gilded Templar Mace",
+    "lampkeeper_mace": {
+      "name": "Lampkeeper Mace",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 27,
-      "set": "Gilded Templar",
+      "set": "Lampkeeper",
       "section": 4,
       "classes": [
         "cleric"
@@ -12057,10 +13861,10 @@
       "price": 1800,
       "icon": [
         "mace",
-        "#e0b040"
+        "#ecd8a8"
       ],
       "look": {
-        "weapon_model": "weapons/sets/templar_mace.glb"
+        "weapon_model": "weapons/sets/lampkeeper_mace.glb"
       },
       "dmg": [
         41,
@@ -14777,7 +16581,7 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
+        4,
         2
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -14848,7 +16652,7 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
+        4,
         2
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -14919,7 +16723,7 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
+        4,
         2
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -14990,7 +16794,7 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
+        4,
         2
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
@@ -15483,8 +17287,8 @@
     },
     "ashen_abbot": {
       "money": [
-        30,
-        6
+        40,
+        8
       ],
       "junk": [
         [
@@ -15548,7 +17352,7 @@
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Champion.",
       "set_drop": {
-        "section": 4,
+        "section": 5,
         "pieces": [
           "feet",
           "hands",
@@ -15566,8 +17370,8 @@
     },
     "cinderhulk": {
       "money": [
-        30,
-        6
+        40,
+        8
       ],
       "junk": [
         [
@@ -15631,7 +17435,7 @@
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Champion.",
       "set_drop": {
-        "section": 4,
+        "section": 5,
         "pieces": [
           "legs",
           "back",
@@ -15924,8 +17728,8 @@
     },
     "vhalgrath": {
       "money": [
-        300,
-        20
+        400,
+        25
       ],
       "junk": [
         [
@@ -16004,7 +17808,7 @@
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Final boss.",
       "set_drop": {
-        "section": 4,
+        "section": 5,
         "pieces": [
           "chest",
           "neck",
@@ -16665,7 +18469,7 @@
           0.8
         ],
         [
-          "ember_shard",
+          "court_silver",
           0.25
         ]
       ],
@@ -16745,7 +18549,7 @@
           0.8
         ],
         [
-          "ember_shard",
+          "court_silver",
           0.25
         ]
       ],
@@ -16825,7 +18629,7 @@
           0.8
         ],
         [
-          "ember_shard",
+          "court_silver",
           0.25
         ]
       ],
@@ -17287,8 +19091,8 @@
     },
     "chest_vhalgrath": {
       "money": [
-        400,
-        20
+        440,
+        25
       ],
       "junk": [
         [
@@ -17375,6 +19179,1041 @@
         "count": 0,
         "min_rarity": "rare",
         "relic": 0.06
+      }
+    },
+    "palace_guard": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "bone_fragments",
+          0.3
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "waxen_ghoul": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "bone_fragments",
+          0.3
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "bone_weaver": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "bone_fragments",
+          0.3
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "marble_guard": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "bone_fragments",
+          0.3
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "pale_courtier": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "bone_fragments",
+          0.3
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "court_hound": {
+      "junk": [
+        [
+          "candle_stub",
+          0.5
+        ],
+        [
+          "court_silver",
+          0.05
+        ]
+      ],
+      "gear_chance": 0.18,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "money": [
+        3,
+        2
+      ]
+    },
+    "court_captain": {
+      "money": [
+        30,
+        6
+      ],
+      "junk": [
+        [
+          "court_silver",
+          0.6
+        ],
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "set_drop": {
+        "section": 4,
+        "pieces": [
+          "feet",
+          "hands",
+          "wrists",
+          "ring_a"
+        ],
+        "count": 1,
+        "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
+      }
+    },
+    "pale_huntsman": {
+      "money": [
+        30,
+        6
+      ],
+      "junk": [
+        [
+          "court_silver",
+          0.6
+        ],
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "set_drop": {
+        "section": 4,
+        "pieces": [
+          "legs",
+          "back",
+          "head",
+          "ring_b"
+        ],
+        "count": 1,
+        "extra": 0.35
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.05
+      }
+    },
+    "queen_ysmere": {
+      "money": [
+        300,
+        20
+      ],
+      "junk": [
+        [
+          "court_silver",
+          1.0
+        ],
+        [
+          "healing_draught",
+          1.0
+        ],
+        [
+          "ysmeres_ring",
+          1.0
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade"
+      ],
+      "extra_gear": [
+        "moonsilver_sabre",
+        "starlit_greatblade",
+        "moonsilver_axe",
+        "doomforge_hammer",
+        "tidecaller_trident",
+        "moonreap_scythe",
+        "dawnward_aegis",
+        "gilded_crossblade",
+        "stormglass_staff"
+      ],
+      "set_drop": {
+        "section": 4,
+        "pieces": [
+          "chest",
+          "neck",
+          "weapon",
+          "shield",
+          "great"
+        ],
+        "count": 3,
+        "extra": 0
+      },
+      "varied": {
+        "count": 0,
+        "min_rarity": "rare",
+        "relic": 0.12
+      }
+    },
+    "chest_13": {
+      "money": [
+        42,
+        3
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          0.8
+        ],
+        [
+          "ember_shard",
+          0.25
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade",
+        "moonsilver_sabre",
+        "starlit_greatblade",
+        "moonsilver_axe",
+        "doomforge_hammer",
+        "tidecaller_trident",
+        "moonreap_scythe",
+        "dawnward_aegis",
+        "gilded_crossblade",
+        "stormglass_staff"
+      ],
+      "_note": "Chest on level 13.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
+    },
+    "chest_14": {
+      "money": [
+        44,
+        3
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          0.8
+        ],
+        [
+          "ember_shard",
+          0.25
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade",
+        "moonsilver_sabre",
+        "starlit_greatblade",
+        "moonsilver_axe",
+        "doomforge_hammer",
+        "tidecaller_trident",
+        "moonreap_scythe",
+        "dawnward_aegis",
+        "gilded_crossblade",
+        "stormglass_staff"
+      ],
+      "_note": "Chest on level 14.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
+    },
+    "chest_15": {
+      "money": [
+        46,
+        3
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          0.8
+        ],
+        [
+          "ember_shard",
+          0.25
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade",
+        "moonsilver_sabre",
+        "starlit_greatblade",
+        "moonsilver_axe",
+        "doomforge_hammer",
+        "tidecaller_trident",
+        "moonreap_scythe",
+        "dawnward_aegis",
+        "gilded_crossblade",
+        "stormglass_staff"
+      ],
+      "_note": "Chest on level 15.",
+      "varied": {
+        "count": 0,
+        "relic": 0.02
+      }
+    },
+    "chest_ysmere": {
+      "money": [
+        300,
+        20
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ],
+        [
+          "court_silver",
+          1.0
+        ]
+      ],
+      "gear_chance": 1.0,
+      "gear": [
+        "fang_of_the_alpha",
+        "alphahide_hauberk",
+        "oathblade_of_morcant",
+        "hollow_kings_mantle",
+        "barrowbone_staff",
+        "stonewatch_longbow",
+        "gravelight_mace",
+        "shadowmarrow_knives",
+        "thanes_aegis",
+        "nightsteel_longsword",
+        "runed_greatsword",
+        "glass_throwing_knife",
+        "great_double_axe",
+        "wardens_double_axe",
+        "kingsguard_double_axe",
+        "twin_moon_halberd",
+        "great_moon_halberd",
+        "royal_moon_halberd",
+        "crystal_greataxe",
+        "gilded_flanged_mace",
+        "goldbound_maul",
+        "rootwood_hammer",
+        "goldbound_great_hammer",
+        "twistwood_great_hammer",
+        "needle_lance",
+        "glass_spear",
+        "willow_wand",
+        "templar_heater",
+        "templar_roundel",
+        "gilded_steel_kite",
+        "gilded_templar_kite",
+        "ravenwatch_shield",
+        "ravenwatch_roundel",
+        "ravenwatch_heater",
+        "ravenwatch_kite",
+        "sunlily_shield",
+        "sunlily_roundel",
+        "sunlily_heater",
+        "sunlily_kite",
+        "bloodmarch_shield",
+        "bloodmarch_roundel",
+        "bloodmarch_heater",
+        "bloodmarch_kite",
+        "verdant_kite",
+        "goldhilt_sword",
+        "bloodgroove_longsword",
+        "ebon_crossblade",
+        "moonsilver_sabre",
+        "starlit_greatblade",
+        "moonsilver_axe",
+        "doomforge_hammer",
+        "tidecaller_trident",
+        "moonreap_scythe",
+        "dawnward_aegis",
+        "gilded_crossblade",
+        "stormglass_staff"
+      ],
+      "_note": "The Queen's own chest, behind the Black Throne.",
+      "varied": {
+        "count": 1,
+        "min_rarity": "epic",
+        "relic": 0.15
+      }
+    },
+    "secret_5": {
+      "money": [
+        240,
+        14
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "rare",
+        "relic": 0.08
+      }
+    },
+    "cursed_5": {
+      "money": [
+        320,
+        16
+      ],
+      "junk": [
+        [
+          "healing_draught",
+          1.0
+        ]
+      ],
+      "gear_chance": 0.0,
+      "varied": {
+        "count": 2,
+        "min_rarity": "epic",
+        "relic": 0.3
       }
     }
   },

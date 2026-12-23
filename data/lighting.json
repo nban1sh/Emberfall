@@ -72,10 +72,21 @@
       "fog_density": 0.035,
       "fog_color": "#040507"
     },
-    "vault": {
+    "court": {
       "floors": [
         10,
         12
+      ],
+      "lamp_color": "#ffdcb4",
+      "ambient": "#66667e",
+      "ambient_energy": 0.95,
+      "fog_density": 0.036,
+      "fog_color": "#0a080b"
+    },
+    "vault": {
+      "floors": [
+        13,
+        15
       ],
       "lamp_color": "#ffb070",
       "ambient": "#7a4432",

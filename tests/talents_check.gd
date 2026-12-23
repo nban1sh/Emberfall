@@ -314,6 +314,15 @@ func _powers() -> void:
 					cb.deal(m, P, 1.0e6)
 					worked = worked and P.dead
 					P.dead = false
+				"mourners_touch":
+					var full: float = t.in_mult(false, m)
+					t.on_auto(m)
+					worked = m.buffs.any(func(x): return x.has("slow")) and is_equal_approx(t.in_mult(false, m), full - 0.06)
+				"queens_command":
+					cb.add_threat(m, P, 1.0)
+					P.hp = P.max_hp * 0.35
+					t.on_hurt()
+					worked = cb.rooted(m)
 			_ok(worked, "%s did not do its job" % o["id"])
 	main.hud.show_death(false)
 	done += 1
@@ -324,7 +333,7 @@ func _drops() -> void:
 	for sp in ["bulwark", "reaver"]:
 		_be("warrior", 35)
 		main.talents.choose_spec(sp)
-		for sec in [1, 2, 3, 4]:
+		for sec in [1, 2, 3, 4, 5]:
 			it._empty_bags()
 			it.equip = {}
 			for r in 40:
@@ -406,7 +415,7 @@ func _fight(floor_n: int, type: String, count: int, order: Array) -> Array:
 
 
 func _compare() -> void:
-	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "ember_dead", 28, 3]]:
+	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "palace_guard", 28, 3]]:
 		for count in [1, 3]:
 			var res := {}
 			for sp in ["", "bulwark", "reaver"]:

@@ -19,6 +19,7 @@ const DRESS := {
 	"gaol": [["crates", -1.9, -0.3, 1.0], ["sacks", 1.8, -0.4, 1.0], ["barrel", 2.0, 0.6, 1.0], ["candles_a", -1.2, 1.0, 1.2], ["candles_b", 1.2, 1.1, 1.2]],
 	"deep": [["crystals", -1.8, -0.4, 1.3], ["sacks", 1.8, -0.3, 1.0], ["shrooms_a", 1.3, 1.0, 1.2], ["candles_b", -1.2, 1.0, 1.2]],
 	"vault": [["candelabra", -1.7, -0.2, 1.1], ["obsidian_a", 1.9, -0.4, 1.1], ["grave_goods", 1.2, 1.0, 1.3], ["candles_a", -1.2, 1.0, 1.2]],
+	"court": [["candelabra", -1.7, -0.2, 1.1], ["candle_cluster_c", 1.9, -0.4, 1.0], ["grave_goods", 1.2, 1.0, 1.3], ["candle_cluster_b", -1.2, 1.0, 0.9]],
 }
 
 static var _crack_m: ShaderMaterial

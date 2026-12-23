@@ -44,12 +44,12 @@ func _run(secs: float) -> void:
 func _data() -> void:
 	var fi = main.fights
 	var types: Dictionary = main.combat.ed["types"]
-	_ok(fi.arenas.size() == 12 and fi.data.size() == 12, "twelve bosses with a room and a fight each")
+	_ok(fi.arenas.size() == 15 and fi.data.size() == 15, "fifteen bosses with a room and a fight each")
 	for b in fi.data:
 		var a: Dictionary = fi.arenas.get(b, {})
 		_ok(not a.is_empty() and types.has(b) and types[b].get("boss", false), b + " has no room or is not marked as a boss")
 		var stair: Array = main.wd.cr["stairs"].filter(func(s): return str(s.get("sealed_by", "")) == b)
-		if int(a["level"]) < 12:
+		if int(a["level"]) < 15:
 			_ok(stair.size() == 1 and int(stair[0]["level"]) == int(a["level"]), b + " should hold the stair down")
 			if stair.size() == 1:
 				var s: Array = stair[0]["at"]
@@ -139,7 +139,7 @@ func _round(b: String) -> void:
 	_run(1.0)
 	_ok(m.dead and not fi.busy(), b + " should be dead and the fight over")
 	_ok(main.wd.walkable(gate.x, gate.z, 0.3), b + ": the gate should open after the win")
-	if int(a["level"]) < 12:
+	if int(a["level"]) < 15:
 		main.crypt.cb.build_level(int(a["level"]))
 		main.crypt._seals()
 		_ok(main.crypt.deep["seals"].has(b), b + "'s stair should open")

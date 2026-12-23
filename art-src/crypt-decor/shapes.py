@@ -6,7 +6,8 @@ from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-MATS = [bpy.data.materials.new("decor"), bpy.data.materials.new("glow")]
+MATS = [bpy.data.materials.new("decor"), bpy.data.materials.new("glow"), bpy.data.materials.new("wax")]
+WAXY = 2       # add(..., glow=WAXY) for candle wax; True shines
 R = random.Random(7)
 T, S = Matrix.Translation, lambda x, y=None, z=None: Matrix.Diagonal((x, x if y is None else y, x if z is None else z, 1))
 RX, RY, RZ = (lambda a: Matrix.Rotation(a, 4, "X")), (lambda a: Matrix.Rotation(a, 4, "Y")), (lambda a: Matrix.Rotation(a, 4, "Z"))
@@ -47,7 +48,7 @@ class Model:
         for m in MATS:
             me.materials.append(m)
         for p, g in zip(me.polygons, self.g):
-            p.material_index = 1 if g else 0
+            p.material_index = int(g)
             p.use_smooth = True
         me.update()
         me.set_sharp_from_angle(angle=math.radians(38))
@@ -63,7 +64,7 @@ class Model:
         while len(dirs) < 22:
             d = Vector((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1))).normalized()
             dirs.append(d)
-        glowv = {i for f, g in zip(self.f, self.g) if g for i in f}
+        glowv = {i for f, g in zip(self.f, self.g) if g == 1 for i in f}
         ca = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
         for i, v in enumerate(me.vertices):
             r, g, b, a = self.c[i]

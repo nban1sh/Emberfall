@@ -442,7 +442,7 @@ func _battle(floor_n: int, type: String, count: int, order: Array, melee: bool) 
 
 
 func _fights(cls: String) -> void:
-	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "ember_dead", 30, 3]]:
+	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "palace_guard", 30, 3]]:
 		for count in [1, 3]:
 			var line := "[tal] floor %d, level %d, %d at once:" % [step[0], step[2], count]
 			var got := {}

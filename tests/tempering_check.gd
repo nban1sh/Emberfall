@@ -107,7 +107,7 @@ func _data() -> void:
 			_ok(not words.has(c["word"]), id + ": has a word of its own")
 			words[c["word"]] = true
 	for g in ["weapon", "armor", "jewel"]:
-		for n in 5:
+		for n in 6:
 			var k: int = tp.data["changes"].filter(func(c): return int(c["ember"]) == n and c["group"] == g).size()
 			# the same ember twice must still leave two to pick from
 			_ok(k >= 1 + int(tp.data["same_ember"]) if n > 0 else k >= 2, "ember %d has enough for %s: %d" % [n, g, k])
@@ -132,6 +132,7 @@ func _forge() -> void:
 	_be("warrior", 34)
 	main.quests = {}
 	main.forge.refresh()
+	main.P.lv = 36
 	_ok(not main.forge.light.visible, "the forge starts cold")
 	_ok(main.npc_services(smith).all(func(s): return s["kind"] != "temper"), "no tempering before it is lit")
 	var stage := 0
@@ -146,9 +147,9 @@ func _forge() -> void:
 		main.qs.complete(id)
 		if tp.opened_by(id) != "":
 			stage += 1
-		_ok(tp.stage() == stage and main.forge.shown == stage, "%s brings the forge to stage %d, is %d" % [id, stage, main.forge.shown])
+		_ok(tp.stage() == mini(stage, 5) and main.forge.shown == mini(stage, 5), "%s brings the forge to stage %d, is %d" % [id, mini(stage, 5), main.forge.shown])
 		_ok(main.forge.light.visible == (stage > 0), "lit when it should be")
-	_ok(stage == 5, "all five stages are reached")
+	_ok(stage == 6, "all five embers and the fourth heat are opened")
 	_ok(main.npc_services(smith).any(func(s): return s["kind"] == "temper"), "Ansgar offers tempering")
 
 
@@ -451,7 +452,7 @@ func _worth(c: Dictionary, seen: Dictionary) -> float:
 ## embers found so far, and tempered but one set behind. Runs differ by a few percent.
 func _power() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"], "cleric": ["smite"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard"}
 	var levels := {4: 12, 7: 20, 10: 28}
 	for cls in kits:
 		if only != "" and only != cls:

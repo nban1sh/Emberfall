@@ -749,6 +749,198 @@ def templar_mace(m):
     m.gem((0, -0.114, 0), -Y, 0.011, 0.011, 0.008, RUBY, up=Z)
 
 
+# ================================================================ The Buried Court (section 4), one family for every class
+RSTEEL, RSTEELE, RBLACK, RWINE = steel('#4a484c'), steel('#c8c2b8'), steel('#242226'), leather('#4c1822')
+BONEP, BONEL, CANDLE, ERMINE = paint('#c4b698', 0.05, 0.5), paint('#e6dcc4', 0.05, 0.4), light('#ffb050', 1.0), paint('#e4ddd0', 0, .95)
+
+
+def crown(m, c, z, R, r, mat):
+    """The kings' mark in wire, lying in the X-Y plane at height z in front of c."""
+    at = lambda x, y: np.array([c[0] + x * R, c[1] + y * R, z])
+    for y in (-0.62, -0.40):
+        m.tube([at(x, y - 0.10 * (1 - x * x)) for x in (-0.74, 0, 0.74)], r, mat, 5)
+    T = ((-0.95, 0.38), (-0.36, -0.02), (-0.52, 0.66), (-0.17, 0.02), (0, 0.95), (0.17, 0.02), (0.52, 0.66), (0.36, -0.02), (0.95, 0.38))
+    m.tube([at(-0.74, -0.40), *[at(x, y) for x, y in T], at(0.74, -0.40)], r * 0.9, mat, 5)
+
+
+def shard(m, base, d, r, L, mat, xf=None, seg=5):
+    """A cut thorn of metal or bone pointing along d."""
+    base, d = np.asarray(base, float), unit(d)
+    a = unit(np.cross(d, (0.31, 0.52, 0.79)))
+    b = np.cross(d, a)
+    m.loft([[base + d * L * k + (a * math.cos(q) + b * math.sin(q)) * r * w for q in np.linspace(0, TAU, seg, endpoint=False)]
+            for k, w in ((-0.08, 0.7), (0.0, 0.85), (0.55, 1.0), (1.0, 0.03))], mat, xf)
+
+
+def thorn_guard(m, y, w, r, up):
+    """A cross-guard whose arms sweep up into silver thorns."""
+    for k in (1, -1):
+        P = curve([(0, y, 0), (k * w * 0.5, y - 0.006, 0), (k * w, y + up * 0.45, 0)], 9)
+        m.tube(P, [r * (1 - 0.35 * t) for t in np.linspace(0, 1, 9)], RSTEEL, 8, flat=0.85, side=Z)
+        shard(m, P[-1], (k * 0.55, 1, 0), r * 0.85, up * 1.15, RSTEELE)
+        shard(m, P[5], (k * 0.20, 1, 0), r * 0.60, up * 0.70, RSTEELE)
+
+
+@model
+def throneguard_longsword(m):
+    # the queen's own guard: a dark straight blade with silver edges and a line of candlelight down the middle
+    m.blade([(0.07, 0.031, 0.031), (0.12, 0.026, 0.026), (0.62, 0.029, 0.029), (0.74, 0.025, 0.025), (0.89, 0.0, 0.0)], 0.013, RSTEEL, RSTEELE, CANDLE, 0.20, 0.17, 0.74, rows=26, smooth=False)
+    thorn_guard(m, 0.062, 0.098, 0.0120, 0.055)
+    m.turned([(0.020, 0.046), (0.027, 0.054), (0.027, 0.074), (0.020, 0.086)], RBLACK, 8, 0.66)
+    for z in (1, -1):
+        crown(m, (0, 0.064), z * 0.0190, 0.0155, 0.0014, RSTEELE)
+    m.grip(-0.062, 0.050, 0.0145, RWINE, RSTEELE, turns=6)
+    collar(m, -0.060, 0.0185, RSTEELE)
+    m.turned([(0.010, -0.066), (0.024, -0.078), (0.026, -0.090), (0.016, -0.106), (0.004, -0.120)], [RBLACK, RSTEEL, RSTEEL, RSTEELE], 6, 0.8)
+
+
+@model
+def throneguard_greatsword(m):
+    # broad towards the point, notched like a headsman's blade, with candlelight in the fuller
+    m.blade([(0.30, 0.040, 0.040), (0.40, 0.033, 0.033), (0.86, 0.042, 0.042), (0.90, 0.034, 0.034), (0.94, 0.047, 0.047), (1.12, 0.040, 0.040), (1.32, 0.0, 0.0)], 0.016, RSTEEL, RSTEELE, CANDLE, 0.19, 0.12, 0.82, rows=30, smooth=False)
+    for z in (1, -1):
+        for y in (0.44, 0.60, 0.76):
+            m.plate([(-0.020, y), (0, y + 0.022), (0.020, y), (0, y + 0.010)], 0.0034, RSTEELE, 0.0009, xf=shift((0, 0, z * 0.0076)))
+    for k in (1, -1):   # parrying hooks above the leather
+        shard(m, (k * 0.030, 0.405, 0), (k * 1.0, 0.75, 0), 0.0085, 0.062, RSTEELE)
+    thorn_guard(m, 0.290, 0.150, 0.0160, 0.085)
+    m.turned([(0.021, 0.266), (0.033, 0.280), (0.033, 0.306), (0.022, 0.324)], RBLACK, 8, 0.68)
+    for z in (1, -1):
+        crown(m, (0, 0.293), z * 0.0238, 0.0200, 0.0017, RSTEELE)
+    m.grip(-0.060, 0.268, 0.0152, RWINE, RSTEELE, turns=12)
+    for i in range(12):   # a twist of fur where the hands part
+        a = TAU * i / 12
+        m.spike((0.014 * math.cos(a), 0.116, 0.014 * math.sin(a)), (0.027 * math.cos(a), 0.088, 0.025 * math.sin(a)), 0.0062, ERMINE, seg=5)
+    collar(m, 0.118, 0.0195, RSTEELE, 0.010)
+    collar(m, -0.060, 0.0190, RSTEELE)
+    m.turned([(0.013, -0.066), (0.029, -0.080), (0.031, -0.094), (0.018, -0.114), (0.004, -0.134)], [RBLACK, RSTEEL, RSTEEL, RSTEELE], 6, 0.8)
+
+
+@model
+def throneguard_shield(m):
+    out = [(-0.28, 0.33), (-0.14, 0.37), (0, 0.46), (0.14, 0.37), (0.28, 0.33), (0.30, 0.08), (0.24, -0.20), (0.12, -0.40), (0, -0.54), (-0.12, -0.40), (-0.24, -0.20), (-0.30, 0.08)]
+    r = reach_of(out)
+    dome = lambda x, y: 0.080 - 0.42 * abs(x) ** 1.5 - 0.10 * y * y
+    m.shell(r, dome, lambda q, a: RSTEEL if q > 0.74 else paint('#4c1420', 0.2, 0.6), RWINE, RSTEELE, 0.015, rings=7, seg=44)
+    m.band([(math.sin(a) * r(a) * 0.75, math.cos(a) * r(a) * 0.75) for a in np.linspace(0, TAU, 49)], 0.0070, dome, RSTEELE, 0.008)
+    c = np.array([0, 0.03])
+    pts = [(-0.150, 0.075), (-0.205, 0.235), (-0.085, 0.140), (0, 0.300), (0.085, 0.140), (0.205, 0.235), (0.150, 0.075)]   # the crown, over the empty seat
+    for p, q in zip(pts, pts[1:]):
+        m.band([np.array(p) + (np.array(q) - np.array(p)) * t for t in np.linspace(0, 1, 6)], 0.0105, dome, RSTEELE, 0.010)
+    for y in (0.062, 0.036):
+        m.band([(x, y - 0.014 * (1 - (x / 0.15) ** 2)) for x in np.linspace(-0.155, 0.155, 11)], 0.0085, dome, RSTEELE, 0.010)
+    for x, y in pts[1::2]:
+        m.dot(x, y, dome, 0.0165, RSTEELE)
+    m.band([(0, y) for y in np.linspace(-0.09, -0.40, 9)], [0.0135 * (1 - 0.7 * t) for t in np.linspace(0, 1, 9)], dome, RSTEELE, 0.010)   # a sword under it, point down
+    m.band([(x, -0.135) for x in np.linspace(-0.065, 0.065, 5)], 0.0085, dome, RSTEELE, 0.010)
+    m.turned([(0.066, 0), (0.066, 0.012), (0.052, 0.020), (0.046, 0.022)], [RSTEELE, RSTEEL, RSTEELE], 6, xf=lambda p: np.array([p[0], p[2] - 0.045, 0.074 + p[1]]))
+    m.turned([(0.046, 0.018), (0.038, 0.034), (0.004, 0.050)], [RSTEELE, CANDLE], 6, xf=lambda p: np.array([p[0], p[2] - 0.045, 0.074 + p[1]]))
+    for k in (1, -1):
+        for x, y in ((0.235, 0.285), (0.262, 0.08), (0.210, -0.18), (0.10, -0.365)):
+            m.dot(k * x, y, dome, 0.011, RSTEELE)
+        for x, y, L in ((0.255, 0.320, 0.085), (0.150, 0.368, 0.065)):   # silver thorns along the upper rim
+            shard(m, (k * x, y, dome(x, y)), (k * 0.35, 1, 0.1), 0.0125, L, RSTEELE)
+    shard(m, (0, 0.445, dome(0, 0.445)), (0, 1, 0.1), 0.0150, 0.095, RSTEELE)
+    m.straps(dome, RWINE, RSTEEL)
+
+
+@model
+def nighthound_dagger(m):
+    # a hound's fang as long as a forearm, set in dark iron and bound with fur
+    TOOTH, TOOTHE, HGREY = paint('#c8bca0', 0.05, 0.45), paint('#ece2ca', 0.05, 0.35), steel('#4a4442')
+    bend = lambda y: -0.060 * (max(0, y - 0.05) / 0.34) ** 1.8 + 0.010 * math.sin(min(max(y - 0.05, 0) / 0.34, 1) * math.pi)
+    m.blade([(0.050, 0.024, 0.018), (0.10, 0.025, 0.017), (0.22, 0.019, 0.013), (0.32, 0.010, 0.007), (0.39, 0.0, 0.0)], 0.014, TOOTH, TOOTHE, None, 0.34, spine=True, rows=20, bend=bend)
+    for z in (1, -1):   # a crack of candlelight along the fang
+        q = np.linspace(0.085, 0.27, 9)
+        m.tube([(bend(y) + 0.003 * math.sin(y * 95), y, z * (0.0068 - 0.010 * (y - 0.085))) for y in q], [0.0006, 0.0017, 0.0022, 0.0020, 0.0022, 0.0018, 0.0015, 0.0011, 0.0004], CANDLE, 5, flat=0.5, side=X)
+    for k, L in ((1, 0.055), (-1, 0.042)):   # two smaller teeth make the guard
+        P = curve([(0, 0.048, 0), (k * L * 0.7, 0.047, 0), (k * L, 0.047 + L * 0.75, 0)], 8)
+        m.tube(P, [0.0085 * (1 - 0.9 * t ** 1.4) + 0.0005 for t in np.linspace(0, 1, 8)], TOOTH, 7, side=Z)
+    m.turned([(0.013, 0.035), (0.021, 0.040), (0.022, 0.054), (0.016, 0.064)], HGREY, 8, 0.72)
+    m.grip(-0.050, 0.034, 0.0135, leather('#4c1822'), HGREY, turns=6)
+    collar(m, -0.050, 0.0165, HGREY, 0.008)
+    m.turned([(0.012, -0.054), (0.018, -0.062), (0.016, -0.074), (0.005, -0.080)], HGREY, 8, 0.85)
+    for i in range(10):
+        a = TAU * i / 10
+        m.spike((0.009 * math.cos(a), -0.072, 0.008 * math.sin(a)), (0.021 * math.cos(a), -0.112 - 0.012 * (i % 2), 0.018 * math.sin(a)), 0.0062, leather('#2a2422') if i % 3 else leather('#4e4038'), seg=5)
+
+
+@model
+def blackscale_thornblade(m):
+    # a black blade with a row of bone thorns set down its back
+    b = lambda y: 0.030 * (max(0, y - 0.15) / 0.68) ** 2
+    m.blade([(0.07, 0.024, 0.018), (0.30, 0.025, 0.018), (0.58, 0.027, 0.017), (0.72, 0.020, 0.012), (0.85, 0.0, 0.0)], 0.012, RBLACK, RSTEELE, CANDLE, 0.20, 0.16, 0.66, spine=True, rows=24, bend=b)
+    for i, (y, L) in enumerate(((0.150, 0.050), (0.215, 0.064), (0.285, 0.072), (0.360, 0.070), (0.435, 0.062), (0.510, 0.050), (0.585, 0.038))):
+        shard(m, (b(y) + 0.008, y, 0), (0.62, 1, 0.10 * (-1) ** i), 0.0088 - 0.0004 * i, L, BONEP if i % 2 else BONEL)
+    m.plate([(0.0, 0.046), (0.046, 0.044), (0.084, 0.076), (0.050, 0.070), (0.030, 0.078), (0, 0.082), (-0.030, 0.074), (-0.060, 0.050), (-0.040, 0.044)], 0.022, RSTEEL, 0.003, RSTEELE)
+    P = curve([(-0.050, 0.052, 0), (-0.070, 0.012, 0), (-0.058, -0.048, 0), (-0.018, -0.072, 0)], 12)
+    m.tube(P, 0.0058, RSTEEL, 7, side=Z)
+    for i in (3, 5, 7):
+        shard(m, P[i], (-1, 0.25, 0), 0.0055, 0.028, BONEP)
+    for z in (1, -1):
+        m.gem((0.004, 0.062, z * 0.011), Z * z, 0.0095, 0.0120, 0.006, CANDLE, diamond=True)
+    m.grip(-0.056, 0.048, 0.0142, leather('#4c1822'), RSTEELE, turns=6)
+    m.turned([(0.016, -0.056), (0.021, -0.066), (0.018, -0.082), (0.004, -0.098)], [RSTEELE, RSTEEL, RSTEELE], 6, 0.85)
+
+
+@model
+def candlewake_staff(m):
+    WOOD, GOLDW, GOLDL, WAX, FLAME = leather('#3a2620'), steel('#b88c48'), steel('#ecd090'), paint('#e4d8bc', 0, .55), light('#ffb850', 1.5)
+
+    def candle(x, y, z, r, L):
+        m.turned([(r * 0.6, -0.014), (r * 1.7, -0.004), (r * 1.8, 0.004), (r * 1.0, 0.006)], GOLDW, 10, xf=shift((x, y, z)))
+        m.turned([(r * 1.05, 0.004), (r * 0.92, L * 0.5), (r * 1.04, L * 0.93), (r * 0.6, L), (r * 0.1, L * 0.97)], WAX, 9, xf=shift((x, y, z)))
+        for q in (0.4, 2.5, 4.4):   # wax that ran down
+            m.tube([(x + math.cos(q) * r * 0.95, y + L * k, z + math.sin(q) * r * 0.95) for k in (0.95, 0.75, 0.45 + 0.1 * math.sin(q * 3))], [r * 0.20, r * 0.24, r * 0.30], WAX, 5)
+        m.turned([(r * 0.10, L), (r * 0.52, L + r * 0.9), (r * 0.40, L + r * 1.9), (0.0004, L + r * 3.6)], FLAME, 7, xf=shift((x, y, z)))
+
+    P = shaft(m, -0.72, 0.70, 0.0155, WOOD, 0.003)
+    m.turned([(0.017, 0.630), (0.024, 0.645), (0.021, 0.660), (0.021, 0.685), (0.034, 0.706), (0.020, 0.728), (0.020, 0.752), (0.012, 0.764)], GOLDW, 10)
+    # a branched candlestick: one tall candle, four on arms, and a gold ring behind them like a crown
+    candle(0, 0.782, 0, 0.0170, 0.110)
+    for k in (1, -1):
+        for w, y, L in ((0.082, 0.790, 0.074), (0.148, 0.836, 0.056)):
+            Q = curve([(0, 0.735 - 0.02 * (w > 0.1), 0), (k * w * 0.6, 0.722 - 0.02 * (w > 0.1), 0), (k * w, y - 0.045, 0), (k * w, y - 0.010, 0)], 9)
+            m.tube(Q, [0.0085 - 0.0004 * i for i in range(9)], GOLDW, 7, side=Z)
+            candle(k * w, y, 0, 0.0130 if w < 0.1 else 0.0115, L)
+    c = np.array([0, 0.868, -0.012])
+    T = np.linspace(math.radians(-150), math.radians(150), 33)
+    m.tube([c + (0.112 * math.sin(a), 0.128 * math.cos(a), 0) for a in T], 0.0048, GOLDL, 6, side=Z)
+    for a in np.linspace(-1.2, 1.2, 5):
+        d = np.array([math.sin(a), math.cos(a) * 1.1, 0])
+        shard(m, c + d * 0.114, d, 0.0075, 0.046 if abs(a) > 0.1 else 0.064, GOLDL)
+    m.grip(-0.095, 0.095, 0.0162, paint('#5c1a28', 0, .85), GOLDL, turns=8, flat=1.0, swell=0.03)
+    for y in (-0.105, 0.105):
+        collar(m, y, 0.0210, GOLDW, 0.012, 1.0)
+    for y in (0.30, 0.46):
+        m.turned([(0.0165, -0.012), (0.0215, 0), (0.0165, 0.012)], GOLDW, 9, xf=shift((P[24 if y < 0.4 else 27][0], y, P[24 if y < 0.4 else 27][2])))
+    m.turned([(0.016, -0.68), (0.022, -0.695), (0.018, -0.735), (0.003, -0.800)], GOLDW, 6)
+
+
+@model
+def lampkeeper_mace(m):
+    # a hearth on a haft: an iron cage of white arches with the fire kept in
+    WGOLD, WGOLDL, IVORYW, FIRE, FIREL = steel('#c89a48'), steel('#f2d28c'), paint('#e6dfd0', 0.2, 0.5), light('#ff8420', 1.4), light('#ffc050', 1.5)
+    haft(m, -0.10, 0.43, 0.0132, leather('#6c4834'), WGOLDL)
+    m.turned([(0.014, 0.400), (0.026, 0.414), (0.022, 0.428), (0.044, 0.446), (0.052, 0.456), (0.044, 0.466)], [WGOLDL, WGOLD, WGOLD, WGOLDL, WGOLD], 12)
+    m.turned([(0.004, 0.462), (0.028, 0.478), (0.034, 0.505), (0.024, 0.545), (0.010, 0.575), (0.002, 0.592)], [FIRE, FIRE, FIREL, FIREL, FIREL], 8)
+    arch = [(0.038, 0.452), (0.062, 0.470), (0.079, 0.512), (0.064, 0.560), (0.030, 0.592), (0.012, 0.600), (0.012, 0.588), (0.030, 0.576), (0.050, 0.548), (0.057, 0.512), (0.048, 0.480), (0.034, 0.466)]
+    for i in range(6):
+        q = turn_y(TAU * i / 6)
+        m.plate(arch, 0.0125, IVORYW, 0.0030, WGOLDL, xf=q)
+        m.spike((0.074, 0.512, 0), (0.096, 0.516, 0), 0.0085, WGOLDL, seg=6, xf=q)
+        t = turn_y(TAU * (i + 0.5) / 6)
+        m.tube([t((0.046, 0.462, 0)), t((0.030, 0.500, 0)), t((0.018, 0.545, 0))], [0.0075, 0.0060, 0.0008], FIRE, 6)
+    m.ring((0, 0.512, 0), Y, 0.0600, 0.0050, WGOLD, 24, 6)
+    m.turned([(0.014, 0.590), (0.026, 0.598), (0.024, 0.610), (0.010, 0.618)], WGOLDL, 10)
+    m.turned([(0.006, 0.614), (0.013, 0.630), (0.009, 0.652), (0.001, 0.678)], [FIRE, FIREL, FIREL], 7)
+    for y in (0.20, 0.30):
+        m.turned([(0.0135, -0.010), (0.0190, 0), (0.0135, 0.010)], WGOLDL, 10, xf=shift((0, y, 0)))
+    m.grip(-0.080, 0.068, 0.0142, paint('#7c2c1c', 0, .85), WGOLDL, turns=7, flat=1.0, swell=0.06)
+    m.turned([(0.015, -0.080), (0.025, -0.090), (0.026, -0.102), (0.014, -0.116)], [WGOLDL, WGOLD, WGOLD], 10)
+    m.gem((0, -0.114, 0), -Y, 0.011, 0.011, 0.008, FIRE, up=Z)
+
+
 # ================================================================ the fort's guards (armour: characters/authoring/build_uniforms.py)
 FBLUE, FRED, FGOLD, FSTEEL, FDARK = paint('#20386a'), paint('#5a212a'), steel('#b38b3e'), steel('#7d868e'), steel('#4d545b')
 ASHWOOD, OAK, OAKD = leather('#6b4a30'), paint('#7d5836'), paint('#5a3d26')

@@ -743,5 +743,295 @@
   "parent": "RightForeArm",
   "n": 6,
   "kind": "heavy"
+ },
+ "HvSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HvFA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "HvCA": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HvCB": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HvCC": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HvCD": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HuSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "HuTA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "HuTB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "HuTC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "strap"
+ },
+ "HuCA": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HuCB": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HuCC": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HuCD": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "YsSA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSI": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsSJ": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOA": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOB": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOC": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOD": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOE": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOF": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOG": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsOH": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsLL": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsLR": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "cloth"
+ },
+ "YsCA": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "YsCB": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "YsCC": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "YsCD": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "YsHA": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "YsHB": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "YsHC": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "YsHD": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "YsHE": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
+ },
+ "YsHF": {
+  "parent": "Head",
+  "n": 5,
+  "kind": "hair"
  }
 }
