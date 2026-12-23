@@ -1387,6 +1387,7 @@ func clear_target() -> void:
 func tick(dt: float) -> void:
 	now += dt
 	var P = main.P
+	main._rest_far(dt)
 	if P.gcd > 0.0:
 		P.gcd -= dt
 	for k in P.cds:
@@ -1398,6 +1399,8 @@ func tick(dt: float) -> void:
 	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
 	for m in mobs:
+		if m.rest == 2:
+			continue
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
 
@@ -1480,7 +1483,10 @@ func tick(dt: float) -> void:
 			if now > m.respawn_at:
 				_respawn(m)
 			continue
-		_mob_ai(m, dt)
+		if m.rest == 0:
+			_mob_ai(m, dt)
+		elif m.step > 0.0:
+			_mob_ai(m, m.step)
 
 	var tg = P.target
 	if alive(tg):

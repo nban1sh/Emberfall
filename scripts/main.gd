@@ -123,6 +123,10 @@ class Ent:
 	var foe = null
 	var reach := 2.4
 	var ex: Dictionary = {}       # boss phases, summoned adds
+	# how much of it runs, by distance (_rest_far)
+	var rest := 0                 # 0 every frame, 1 every third frame, 2 asleep
+	var step := 0.0               # seconds it moves on this frame; 0 = left alone
+	var owed := 0.0               # seconds not yet moved on
 
 
 var game: Dictionary = {}
@@ -931,8 +935,10 @@ func _process(delta: float) -> void:
 	qs.tick(dt)
 	items.tick(dt)
 	for e in ents:
-		if e != P and e.kind != "adv":
-			_update_ent(e, dt)
+		if e != P and e.kind != "adv" and e.step > 0.0:
+			_update_ent(e, e.step)
+			if e.rest == 1 and e.m.get("anim") != null:
+				(e.m["anim"] as AnimationPlayer).advance(e.step)
 	_update_camera()
 	_update_marker(dt)
 
@@ -1366,6 +1372,68 @@ func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float) -> bool:
 
 
 # ---------------- villagers, guards, deer ----------------
+const SLOW_DIST := 45.0       # metres past which creatures and people move on every third frame
+const SLEEP_DIST := 110.0     # and past which they stand still until the player comes closer
+var _rest_n := 0
+var _rest_at := Vector2(INF, INF)   # where the player stood when last looked
+
+
+## The map holds several hundred creatures. Animating and steering all of them every frame cost more
+## than everything else the processor does, so only those near the player run in full. Whoever is
+## fighting, fleeing home or targeted always does. Called by combat.gd before the creatures act.
+func _rest_far(dt: float) -> void:
+	_rest_n += 1
+	var here := Vector2(P.x, P.z)
+	var jumped := here.distance_squared_to(_rest_at) > 25.0   # a teleport wakes everyone there at once
+	_rest_at = here
+	var i := -1
+	for e: Ent in ents:
+		i += 1
+		if e.rest == 2 and not jumped and (i + _rest_n) & 7 != 0 and e.threat.is_empty():
+			continue   # sleepers are looked at every eighth frame
+		if e == P or e.kind == "adv":
+			continue
+		var d := maxf(absf(P.x - e.x), absf(P.z - e.z))
+		var want := 0
+		if d > SLOW_DIST and e.threat.is_empty() and not e.evading and P.target != e and e.say_t <= 0.0 and e.atk_t <= 0.0 and e.buffs.is_empty():
+			want = 2 if d > SLEEP_DIST else 1
+		if want != e.rest:
+			_set_rest(e, want)
+		match e.rest:
+			0:
+				e.step = dt
+			1:
+				e.owed += dt
+				e.step = 0.0
+				if (i + _rest_n) % 3 == 0:
+					e.step = e.owed
+					e.owed = 0.0
+			_:
+				e.step = 0.0
+
+
+func _set_rest(e: Ent, want: int) -> void:
+	e.rest = want
+	e.owed = 0.0
+	var root = e.m.get("root")
+	if root == null or not is_instance_valid(root):
+		return
+	var ap = e.m.get("anim")
+	if ap != null and is_instance_valid(ap):
+		(ap as AnimationPlayer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if want == 1 else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if want == 2:   # left standing where it belongs, as it can still be in view
+		e.moving = false
+		if e.kind == "mob":
+			_place_mob(e, 0.0, 0.0)
+		else:
+			e.y = wd.floor_y(e.x, e.z)
+			_place(e, 0.0, 0.0)
+		if e.label != null:
+			e.label.visible = false
+	if not wd.in_crypt(e.x, e.z):   # crypt.gd looks after its own, floor by floor
+		(root as Node3D).process_mode = Node.PROCESS_MODE_DISABLED if want == 2 else Node.PROCESS_MODE_INHERIT
+
+
 func _update_ent(e: Ent, dt: float) -> void:
 	var pdx := P.x - e.x
 	var pdz := P.z - e.z
