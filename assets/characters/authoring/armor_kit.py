@@ -6,6 +6,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 X,Y,Z=np.eye(3)
+QUILT=200   # added to a mail coordinate: the armour shader draws quilting instead of rings
 def unit(v): v=np.asarray(v,float); return v/max(np.linalg.norm(v),1e-9)
 def smooth(a,n,closed=True):
     a=np.asarray(a,float)
@@ -30,13 +31,13 @@ class Shape:
         s.c+=cols if isinstance(cols,list) else [cols]*len(faces); s.m+=mail if mail else [None]*len(faces)
         s.w+=weights if isinstance(weights,list) else [weights(p) for p in pts] if callable(weights) else [weights]*len(pts)
     def grid(s,G,col,w,closed=False,mail=None):
-        """G: rows of points, a row runs round the shape. mail=(rings round, rings per metre): chainmail."""
+        """G: rows of points, a row runs round the shape. mail=(rings round, rings per metre): chainmail. A third number, QUILT, makes it quilting."""
         G=np.asarray(G,float); a,b=G.shape[:2]; F=[];C=[];M=[]
         if mail: L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(G,axis=0),axis=2).mean(1))])*mail[1]
         for i in range(a-1):
             for j in range(b if closed else b-1):
                 k=(j+1)%b; F.append((i*b+j,i*b+k,(i+1)*b+k,(i+1)*b+j)); C.append(col(i,j) if callable(col) else col)
-                if mail: u0,u1=(x/(b if closed else b-1)*mail[0] for x in(j,j+1)); M.append([(u0,L[i]),(u1,L[i]),(u1,L[i+1]),(u0,L[i+1])])
+                if mail: u0,u1=(x/(b if closed else b-1)*mail[0]+(mail[2] if len(mail)>2 else 0) for x in(j,j+1)); M.append([(u0,L[i]),(u1,L[i]),(u1,L[i+1]),(u0,L[i+1])])
         s.add(G.reshape(-1,3),F,C,w,M if mail else None)
     def cap(s,ring,col,w): s.add(ring,[tuple(range(len(ring)))],col,w)
     def sweep(s,path,side,up,prof,col,w,closed=False):
@@ -44,19 +45,20 @@ class Shape:
         if closed: G.append(G[0])
         s.grid(G,col,w,True)
         if not closed: s.cap(G[0],col,w); s.cap(G[-1],col,w)
-    def plate(s,fn,w,nu,nv,col,trim=None,rim=.010,lift=.0035,thick=.006,closed=False,edges='uv',only=None,solid=False):
-        """A metal plate: fn(u,v) gives its outer face for u,v in 0..1; the rim is a raised band of its own colour."""
-        P=lambda u,v: np.asarray(fn(u,v),float)
+    def plate(s,fn,w,nu,nv,col,trim=None,rim=.010,lift=.0035,thick=.006,closed=False,edges='uv',only=None,solid=False,mail=None):
+        """A metal plate: fn(u,v) gives its outer face for u,v in 0..1; the rim is a raised band of its own colour.
+        mail=(across, up[, QUILT]): rings or quilting on the outer face, inside the rim."""
+        P=lambda u,v: np.asarray(fn(u,v),float); R=s.rows
         def spread(n,length,on):
             if not on: return list(np.linspace(0,1,n+1)),[]
-            k=min(rim/max(length,1e-6),.22); e=min(.0022/max(length,1e-6),k*.4); mid=list(np.linspace(k+e,1-k-e,n+1)); return[0,k*.5,k]+mid+[1-k,1-k*.5,1],[0,1,2]
+            k=min(rim/max(length,1e-6),.22); e=min(.0022/max(length,1e-6),k*.4); mid=list(np.linspace(k+e,1-k-e,n+1)); return([0,k*.5,k]+mid+[1-k,1-k*.5,1] if R==3 else [0,k]+mid+[1-k,1]),[0,1,2]
         Lu=np.mean([sum(np.linalg.norm(P((i+1)/12,v)-P(i/12,v)) for i in range(12)) for v in(.1,.5,.9)]); Lv=np.mean([sum(np.linalg.norm(P(u,(i+1)/12)-P(u,i/12)) for i in range(12)) for u in(.1,.35,.65)])
         us,bu=(list(np.linspace(0,1,nu,endpoint=False)),[]) if closed else spread(nu,Lu,'u' in edges); vs,bv=spread(nv,Lv,'v' in edges)
         if only and bv:   # rim along one long edge only: 'top' or 'bottom'
-            bv=[]; k=min(rim/Lv,.22); e=min(.0022/Lv,k*.4); vs=list(np.linspace(0,1-k-e,nv+1))+[1-k,1-k*.5,1] if only=='top' else [0,k*.5,k]+list(np.linspace(k+e,1,nv+1))
-            edge=(lambda j:j>=len(vs)-3) if only=='top' else (lambda j:j<3)
-        else: edge=lambda j:bool(bv) and (j<3 or j>=len(vs)-3)
-        eu=lambda i:bool(bu) and (i<3 or i>=len(us)-3)
+            bv=[]; k=min(rim/Lv,.22); e=min(.0022/Lv,k*.4); vs=list(np.linspace(0,1-k-e,nv+1))+[1-k,1-k*.5,1][::1 if R==3 else 2] if only=='top' else [0,k*.5,k][::1 if R==3 else 2]+list(np.linspace(k+e,1,nv+1))
+            edge=(lambda j:j>=len(vs)-R) if only=='top' else (lambda j:j<R)
+        else: edge=lambda j:bool(bv) and (j<R or j>=len(vs)-R)
+        eu=lambda i:bool(bu) and (i<R or i>=len(us)-R)
         out=np.array([[P(u,v) for u in us] for v in vs]); nrm=np.zeros_like(out); h=.004
         cen=out.reshape(-1,3).mean(0)
         for j,v in enumerate(vs):
@@ -72,22 +74,22 @@ class Shape:
                     outer=(bv or only) and (j==len(vs)-1 if only=='top' else j==0 if only=='bottom' else j in(0,len(vs)-1)) or bu and i in(0,len(us)-1)
                     A[j,i]+=nrm[j,i]*(lift*.35 if outer else lift)
         B=out-nrm*thick; tc=trim or col; a,b=len(vs),len(us); n=a*b
-        band=lambda i,j:(edge(i) and edge(i+1) and (i<2 or i>=a-3)) or (not closed and eu(j) and eu(j+1) and (j<2 or j>=b-3))
-        F=[];C=[]
+        band=lambda i,j:(edge(i) and edge(i+1) and (i<R-1 or i>=a-R)) or (not closed and eu(j) and eu(j+1) and (j<R-1 or j>=b-R))
+        F=[];C=[];M=[]
         for i in range(a-1):
             for j in range(b if closed else b-1):
                 k=(j+1)%b; F.append((i*b+j,i*b+k,(i+1)*b+k,(i+1)*b+j)); C.append(tc if band(i,j) else col)
+                if mail: q=mail[2] if len(mail)>2 else 0; u0,u1=us[j]*mail[0]+q,(us[k] if k>j else 1)*mail[0]+q; M.append(None if band(i,j) else [(u0,vs[i]*mail[1]),(u1,vs[i]*mail[1]),(u1,vs[i+1]*mail[1]),(u0,vs[i+1]*mail[1])])
         # the back is only seen near the edge, so it stays coarse there and is left out deeper in
         for i in range(a-1):
             for j in range(b if closed else b-1):
                 if not solid and 1<=i<a-2 and (closed or 1<=j<b-2): continue
                 k=(j+1)%b; F.append((n+(i+1)*b+j,n+(i+1)*b+k,n+i*b+k,n+i*b+j)); C.append(col)
-        R=[(i,(i+1)%b) for i in range(b if closed else b-1)]
-        for x,y in R: F+=[(n+x,n+y,y,x),((a-1)*b+x,(a-1)*b+y,n+(a-1)*b+y,n+(a-1)*b+x)]; C+=[tc,tc]
+        for x,y in[(i,(i+1)%b) for i in range(b if closed else b-1)]: F+=[(n+x,n+y,y,x),((a-1)*b+x,(a-1)*b+y,n+(a-1)*b+y,n+(a-1)*b+x)]; C+=[tc,tc]
         if not closed:
             for i in range(a-1): F+=[(i*b,(i+1)*b,n+(i+1)*b,n+i*b),(n+i*b+b-1,n+(i+1)*b+b-1,(i+1)*b+b-1,i*b+b-1)]; C+=[tc,tc]
-        s.add(np.concatenate([A.reshape(-1,3),B.reshape(-1,3)]),F,C,w)
-    sign=None
+        s.add(np.concatenate([A.reshape(-1,3),B.reshape(-1,3)]),F,C,w,M+[None]*(len(F)-len(M)) if mail else None)
+    sign=None; rows=3   # rows=2 gives plates a plainer rim, for models that must stay light
     def tube(s,ring,r,col,w,seg=6,closed=True):
         """a round wire along a path"""
         P=np.asarray(ring); t=np.gradient(np.concatenate([P[-1:],P,P[:1]]) if closed else P,axis=0); t=t[1:-1] if closed else t; n=unit(np.cross(t[0],t[len(t)//3]) if np.linalg.norm(np.cross(t[0],t[len(t)//3]))>1e-9 else np.cross(t[0],[.3,.5,.8])); A=[];U=[]

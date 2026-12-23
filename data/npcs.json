@@ -7,12 +7,15 @@
    "x": 120.5,
    "y": 112.6,
    "look": {
+    "uniform": "veteran",
+    "bareheaded": true,
     "skin": "#d5a074",
     "hair": "#2a1d14",
     "long": true,
     "cloth": "#5a6470",
     "tabard": true,
     "shield": true,
+    "shield_model": "weapons/sets/veteran_shield.glb",
     "sword": true,
     "role": "guard",
     "female": true,
@@ -24,7 +27,6 @@
      "cape": "05_C_cape",
      "hair": "hair_01"
     },
-    "_set": "sword",
     "weapon": "sword",
     "weapon_length": 0.9
    },
@@ -48,14 +50,16 @@
    "x": 118,
    "y": 134.6,
    "look": {
+    "uniform": "veteran",
     "skin": "#a8724a",
     "cloth": "#5a6470",
     "helm": true,
     "tabard": true,
     "weapon": "spear",
-    "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
-    "weapon_length": 1.8,
+    "weapon_model": "weapons/sets/watch_halberd.glb",
+    "weapon_length": 2.16,
     "shield": true,
+    "shield_model": "weapons/sets/veteran_shield.glb",
     "role": "guard",
     "parts": {
      "body": "05_C_body",
@@ -90,14 +94,16 @@
    "x": 122,
    "y": 134.6,
    "look": {
+    "uniform": "watch",
     "skin": "#f1c9a5",
     "cloth": "#5a6470",
     "helm": true,
     "tabard": true,
     "weapon": "spear",
-    "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
-    "weapon_length": 1.8,
+    "weapon_model": "weapons/sets/watch_halberd.glb",
+    "weapon_length": 2.16,
     "shield": true,
+    "shield_model": "weapons/sets/watch_shield.glb",
     "role": "guard",
     "parts": {
      "body": "01_A_body",
@@ -208,6 +214,7 @@
    "x": 49,
    "y": 65.6,
    "look": {
+    "uniform": "ranger",
     "skin": "#a8724a",
     "hair": "#2a1d14",
     "long": true,
@@ -217,12 +224,10 @@
     "role": "villager",
     "female": true,
     "parts": {
-     "cape": "01_A_cape",
      "feet": "01_A_boots",
      "hands": "01_A_gauntlets",
      "hair": "hair_01"
-    },
-    "_set": "bow"
+    }
    },
    "lines": [
     "You found the lodge. Not many come out this far.",
@@ -481,13 +486,15 @@
    "y": 109.7,
    "face": 180,
    "look": {
+    "uniform": "veteran",
     "cloth": "#5a6470",
     "helm": true,
     "tabard": true,
     "weapon": "spear",
-    "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
-    "weapon_length": 1.8,
+    "weapon_model": "weapons/sets/watch_halberd.glb",
+    "weapon_length": 2.16,
     "shield": true,
+    "shield_model": "weapons/sets/veteran_shield.glb",
     "role": "guard",
     "parts": {
      "body": "05_C_body",
@@ -523,13 +530,15 @@
    "y": 109.7,
    "face": 180,
    "look": {
+    "uniform": "veteran",
     "cloth": "#5a6470",
     "helm": true,
     "tabard": true,
     "weapon": "spear",
-    "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
-    "weapon_length": 1.8,
+    "weapon_model": "weapons/sets/watch_halberd.glb",
+    "weapon_length": 2.16,
     "shield": true,
+    "shield_model": "weapons/sets/veteran_shield.glb",
     "role": "guard",
     "parts": {
      "body": "05_C_body",
@@ -567,6 +576,8 @@
    "y": 123.8,
    "face": 90,
    "look": {
+    "uniform": "veteran",
+    "bareheaded": true,
     "skin": "#a8724a",
     "hair": "#2a1d14",
     "cloth": "#5a6470",
@@ -575,6 +586,7 @@
     "weapon": "sword",
     "weapon_length": 0.9,
     "shield": true,
+    "shield_model": "weapons/sets/veteran_shield.glb",
     "parts": {
      "head": "head_10",
      "beard": "beard_20",
@@ -582,8 +594,7 @@
      "legs": "05_C_legs",
      "feet": "05_C_boots",
      "hands": "05_C_gauntlets"
-    },
-    "_set": "sword"
+    }
    },
    "lines": [
     "Keep your guard up and your boots laced. Most fights are lost to a loose boot.",
@@ -1152,13 +1163,15 @@
   }
  ],
  "guard_look": {
+  "uniform": "watch",
   "cloth": "#5a6470",
   "helm": true,
   "tabard": true,
   "weapon": "spear",
-  "weapon_model": "weapons/stylized-armory/Lance.001.fbx",
-  "weapon_length": 1.8,
+  "weapon_model": "weapons/sets/watch_halberd.glb",
+  "weapon_length": 2.16,
   "shield": true,
+  "shield_model": "weapons/sets/watch_shield.glb",
   "role": "guard",
   "parts": {
    "body": "01_A_body",
