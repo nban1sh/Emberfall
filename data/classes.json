@@ -204,6 +204,7 @@
    "regen_rest": 0.06,
    "auto_range": 24,
    "auto_fx": "#ff9a3a",
+   "auto_spell": "fire",
    "stats": {
     "health": [
      95,
@@ -235,6 +236,7 @@
    "abilities": {
     "bolt": {
      "name": "Ember Bolt",
+     "spell": "fireball",
      "cost": 14,
      "cast": 2.0,
      "range": 30,
@@ -252,6 +254,7 @@
     },
     "lance": {
      "name": "Frost Lance",
+     "spell": "ice_lance",
      "cost": 12,
      "cast": 1.5,
      "range": 30,
@@ -271,6 +274,7 @@
     },
     "nova": {
      "name": "Frost Nova",
+     "spell": "frost_nova",
      "cost": 18,
      "cooldown": 20,
      "range": "self",
@@ -290,6 +294,7 @@
     },
     "blink": {
      "name": "Blink",
+     "spell": "blink",
      "cost": 10,
      "cooldown": 15,
      "range": "self",
@@ -304,6 +309,7 @@
     },
     "ward": {
      "name": "Arcane Ward",
+     "spell": "ward",
      "cost": 20,
      "cooldown": 30,
      "range": "self",
@@ -321,6 +327,7 @@
     },
     "blast": {
      "name": "Fire Blast",
+     "spell": "fire_blast",
      "level": 4,
      "cost": 16,
      "cooldown": 8,
@@ -339,6 +346,7 @@
     },
     "flamestrike": {
      "name": "Flamestrike",
+     "spell": "flamestrike",
      "level": 7,
      "cost": 28,
      "cooldown": 12,
@@ -745,6 +753,7 @@
    "abilities": {
     "smite": {
      "name": "Smite",
+     "spell": "smite",
      "cost": 12,
      "cast": 2.0,
      "range": 30,
@@ -762,6 +771,7 @@
     },
     "sear": {
      "name": "Searing Word",
+     "spell": "sear",
      "status": "burn",
      "cost": 10,
      "range": 30,
@@ -780,6 +790,7 @@
     },
     "mend": {
      "name": "Mending Light",
+     "spell": "mend",
      "cost": 16,
      "cast": 2.0,
      "range": 40,
@@ -797,6 +808,7 @@
     },
     "renew": {
      "name": "Renewal",
+     "spell": "renew",
      "cost": 12,
      "range": 40,
      "target": "ally",
@@ -815,6 +827,7 @@
     },
     "bulwark": {
      "name": "Bulwark of Light",
+     "spell": "bulwark",
      "cost": 18,
      "cooldown": 12,
      "range": 40,
@@ -833,6 +846,7 @@
     },
     "holynova": {
      "name": "Holy Nova",
+     "spell": "holy_nova",
      "level": 4,
      "cost": 20,
      "cooldown": 10,
@@ -856,6 +870,7 @@
     },
     "sanctuary": {
      "name": "Sanctuary",
+     "spell": "sanctuary",
      "level": 7,
      "cost": 0,
      "cooldown": 90,

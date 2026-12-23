@@ -230,13 +230,14 @@
    "giver": "tess",
    "level": 1,
    "title": "The View from the Watchtower",
-   "text": "They say from the Ranger's Watchtower you can see half the woods. It's far to the southwest. Would you go look and tell me what it's like?",
+   "text": "They say from the Ranger's Watchtower you can see half the woods. It's far to the southwest, and a ramp winds all the way up it. Would you climb to the top and tell me what it's like?",
    "objectives": [
     {
      "kind": "visit",
      "target": "tower",
+     "top": true,
      "count": 1,
-     "label": "Reach the Ranger's Watchtower"
+     "label": "Climb to the top of the Ranger's Watchtower"
     }
    ],
    "xp": 200,

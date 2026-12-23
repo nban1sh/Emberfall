@@ -21,6 +21,8 @@ var rng := RandomNumberGenerator.new()
 var ring: MeshInstance3D
 var ring_mat: StandardMaterial3D
 var bolt_mesh: SphereMesh
+var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
+var spells = preload("res://scripts/spell_fx.gd").new()
 
 
 func load_data(world) -> void:
@@ -62,6 +64,7 @@ func setup(main_ref) -> void:
 	bolt_mesh.height = 0.32
 	bolt_mesh.radial_segments = 10
 	bolt_mesh.rings = 5
+	spells.setup(self)
 
 
 func class_ids() -> Array:
@@ -294,7 +297,9 @@ func on_side(e) -> bool:
 
 
 func dist(a, b) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
+	var flat := Vector2(a.x - b.x, a.z - b.z).length()
+	# On the watchtower someone can be right above someone else and still far away.
+	return Vector2(flat, a.y - b.y).length() if a.up or b.up else flat
 
 
 func stunned(e) -> bool:
@@ -1050,6 +1055,9 @@ func use_ability(id: String) -> void:
 		if a.has("min_range") and d < float(a["min_range"]):
 			hud.error("Too close")
 			return
+		if a.get("charge", false) and absf(P.y - t.y) > 2.0 and (P.up or t.up):
+			hud.error("No clear path")
+			return
 		if a.has("execute") and t.hp > t.max_hp * float(a["execute"]):
 			hud.error("Only below %d%% health" % roundi(float(a["execute"]) * 100.0))
 			return
@@ -1104,12 +1112,15 @@ func _resolve(id: String, t) -> void:
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
+	spell_swing = a.has("spell")
 	# The ability's own attack clip (classes.json "anim"), when the weapon's move set has it.
 	P.m["next_attack"] = str(a.get("anim", ""))
 	var thr := float(a.get("threat", 1))
 	var fxc := Color(str(a.get("fx", "#ffd7a0")))
 	if hostile or a.has("radius"):
 		P.combat_t = now
+	var ft = t if t != null and not hostile else P
+	var drawn: bool = spells.play(a, P, t if hostile else ft)
 	if a.get("charge", false):
 		P.charging = t
 		P.rage = minf(rage_max(), P.rage + float(a.get("rage_gain", 0)))
@@ -1123,18 +1134,18 @@ func _resolve(id: String, t) -> void:
 				if a.has("damage"):
 					_hit(a, m, thr)
 				_debuff(id, a, m, thr)
-		fx(P, fxc, r)
+		if not drawn or a.has("blink"):   # Shackle's chains keep their ring
+			fx(P, fxc, r)
 	elif a.has("target_radius"):
 		var r2 := float(a["target_radius"])
-		var cx: float = t.x
-		var cz: float = t.z
 		for m in mobs.duplicate():
-			if alive(m) and Vector2(m.x - cx, m.z - cz).length() < r2:
+			if alive(m) and dist(t, m) < r2:
 				_hit(a, m, thr)
 				_debuff(id, a, m, thr)
-		fx(t, fxc, r2)
+		if not drawn:
+			fx(t, fxc, r2)
 	elif hostile:
-		if a.has("fx"):
+		if a.has("fx") and not drawn:
 			bolt_fx(P, t, fxc)
 		if a.has("damage"):
 			for i in int(a.get("hits", 1)):
@@ -1159,19 +1170,22 @@ func _resolve(id: String, t) -> void:
 		main.talents.gain_resolve(int(a["resolve_gain"]))
 	if a.has("heal_pct"):
 		heal(P, P.max_hp * float(a["heal_pct"]))
-		fx(P, Color("#8fff8f"), 1.6)
-	var ft = t if t != null and not hostile else P
+		if not drawn:
+			fx(P, Color("#8fff8f"), 1.6)
 	if a.has("heal"):
 		heal(ft, _power_amount(a["heal"]), P)
-		fx(ft, Color("#8fff8f"), 1.6)
+		if not drawn:
+			fx(ft, Color("#8fff8f"), 1.6)
 	if a.has("hot"):
 		var h: Array = a["hot"]
 		var dur := float(h[2])
 		buff(ft, {"id": id, "dur": dur, "hot": _power_amount([h[0], h[1]]) / (dur / float(h[3])), "tick": float(h[3]), "acc": 0.0, "src": P})
-		fx(ft, Color("#8fff8f"), 1.2)
+		if not drawn:
+			fx(ft, Color("#8fff8f"), 1.2)
 	if a.has("absorb"):
 		buff(ft, {"id": "absorb", "from": id, "dur": float(a.get("dur", 30)), "absorb": _power_amount(a["absorb"])})
-		fx(ft, Color("#9fd8ff"), 1.4)
+		if not drawn:
+			fx(ft, Color("#9fd8ff"), 1.4)
 	if a.has("dr"):
 		var guard := {"id": id, "dur": float(a.get("dur", 10)), "dr": float(a["dr"])}
 		if a.has("riposte"):
@@ -1325,14 +1339,15 @@ func _hit(a: Dictionary, t, thr: float) -> void:
 func _blink(yards: float) -> void:
 	var P = main.P
 	var dirv := Vector2(sin(P.face), cos(P.face)) * signf(yards)
-	fx(P, Color("#c9a7ff"), 1.4)
+	spells.blink(Vector3(P.x, P.y, P.z))
 	var left := absf(yards)
 	while left > 0.0:
 		var step := minf(0.5, left)
-		if not wd.walkable(P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R):
+		if not wd.can_step(P.x, P.z, P.x + dirv.x * step, P.z + dirv.y * step, main.PLAYER_R, P.up):
 			break
 		P.x += dirv.x * step
 		P.z += dirv.y * step
+		main.floor_of(P)   # notes a step onto or off the watchtower
 		left -= step
 	main.approach = null
 	main.click_target = false
@@ -1341,7 +1356,7 @@ func _blink(yards: float) -> void:
 		if not b.has("slow") and not b.get("root", false):
 			keep.append(b)
 	P.buffs = keep
-	fx(P, Color("#c9a7ff"), 1.4)
+	spells.blink(Vector3(P.x, wd.floor_y(P.x, P.z), P.z))
 
 
 func tab_target() -> void:
@@ -1397,6 +1412,7 @@ func tick(dt: float) -> void:
 	_tick_zones(dt)
 	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
+	spells.tick(dt)
 	for m in mobs:
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
@@ -1424,10 +1440,14 @@ func tick(dt: float) -> void:
 			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
 				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
+				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
 				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
 				if cls.has("auto_fx") and dist(P, t) > 3.5:
-					bolt_fx(P, t, Color(str(cls["auto_fx"])))
+					if cls.get("auto_spell", "") == "fire":
+						spells.fireball(P, t, 0.2)
+					else:
+						bolt_fx(P, t, Color(str(cls["auto_fx"])))
 				var spread: Vector2 = P.get_meta("wspread", Vector2(0.9, 1.1))
 				deal(P, t, P.wdmg * rng.randf_range(spread.x, spread.y))
 				if res_kind() == "rage":
@@ -1942,7 +1962,7 @@ func _spread(m, dt: float) -> void:
 	var k := minf(1.0, dt * 4.0)
 	var nx: float = m.x + px * k
 	var nz: float = m.z + pz * k
-	if wd.walkable(nx, nz, 0.3):
+	if wd.can_step(m.x, m.z, nx, nz, 0.3, m.up):
 		m.x = nx
 		m.z = nz
 
@@ -2046,7 +2066,7 @@ func _mob_ai(m, dt: float) -> void:
 		if not rooted(m):
 			var ox: float = m.x
 			var oz: float = m.z
-			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt)
+			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt, tgt.up)
 			if Vector2(m.x - ox, m.z - oz).length() < m.speed * speed_mult(m) * dt * 0.3:
 				m.chase_stuck += dt
 			else:
@@ -2160,7 +2180,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 				_move_end(m)
 				return false
 			m.moving = true
-			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt)
+			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt, tgt.up)
 			_dust_burst(m, 1.0, 2)
 			return true
 		"rend":
@@ -2185,7 +2205,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			fx(m, Color("#ff6a3a"), r)
 			_dust_burst(m, r, 24)
 			for e in [main.P] + main.party.members() if main.party != null and main.party.has_method("members") else [main.P]:
-				if alive(e) and Vector2(e.x - m.x, e.z - m.z).length() <= r:
+				if alive(e) and dist(e, m) <= r:
 					deal(m, e, m.dmg * float(mv.get("mult", 2.2)))
 					if e == main.P:
 						main.shake(0.15)
