@@ -137,6 +137,23 @@ func _run() -> void:
 	list = main.slot_list()
 	_ok(list[1].is_empty() and not list[0].is_empty(), "deleting slot 2 leaves only slot 1")
 	_ok(not FileAccess.file_exists(main.deep_path(2)), "deleting slot 2 removes its crypt save")
+
+	# a Reckoning Cleric's plate stays on while they stand by the list, and on entering the world
+	var plate := ""
+	for id in main.items.defs:
+		var it: Dictionary = main.items.defs[id]
+		if str(it.get("slot", "")) == "chest" and str(it.get("weight", "")) == "heavy" and not it.has("classes"):
+			plate = str(id)
+			break
+	_write(main.slot_path(3), {"name": "Brother Oswin", "lv": 20, "class": "cleric", "map": 4,
+		"talents": {"picks": [], "spec": "reckoning", "powers": {}, "slain": []},
+		"items": {"bags": [], "equip": {"chest": plate}, "money": 0, "pairs": true}})
+	main.started = false
+	main.select_slot(3)
+	_ok(plate != "" and str(main.items.equip.get("chest", "")) == plate, "a Reckoning Cleric stands by the list in their plate")
+	main.continue_game()
+	_ok(str(main.items.equip.get("chest", "")) == plate, "a Reckoning Cleric enters the world in their plate")
+	main.delete_slot(3)
 	print("[slots] done, %d failed" % fails)
 	quit(1 if fails > 0 else 0)
 

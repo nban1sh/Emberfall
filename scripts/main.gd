@@ -379,11 +379,12 @@ func _title_look(sv: Dictionary) -> void:
 	p_hair_style = int(sv.get("hair_style", 1))
 	p_beard = int(sv.get("beard", 1))
 	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard)
-	# a saved character stands in the gear they wear
+	# a saved character stands in the gear they wear; their specialization decides some of what they can
+	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	var gear = sv.get("items", null)
 	if gear is Dictionary:
-		items.from_save(gear)
 		_keep_gear = true
+		items.from_save(gear)
 	preview_look(p_skin, p_hair, p_female, p_face, p_hair_style, p_beard, p_eye_color)
 	_keep_gear = false
 
