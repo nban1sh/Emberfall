@@ -43,6 +43,23 @@ uniform vec3 custom2 = vec3(0.5943, 0.3518, 0.1093);
 uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
 
+// Painted skin (authoring/build_people.py). UV2.x is 2 more than the place on the face's sheets, or 3 more
+// than the place on the body's.
+// face_mask: hair, iris, white of the eye, lips. face_paint: light and shade, blush, stubble, glint in the eye.
+// body_paint: light and shade, blush, underclothes. The ink and scar sheets hold one drawing per channel; a pick chooses it.
+uniform sampler2D face_mask : filter_linear_mipmap_anisotropic, hint_default_transparent;
+uniform sampler2D face_paint : filter_linear_mipmap_anisotropic, hint_default_white;
+uniform sampler2D face_ink : filter_linear_mipmap_anisotropic, hint_default_transparent;
+uniform sampler2D face_scars : filter_linear_mipmap, hint_default_transparent;
+uniform sampler2D body_paint : filter_linear_mipmap_anisotropic, hint_default_white;
+uniform sampler2D body_ink : filter_linear_mipmap_anisotropic, hint_default_transparent;
+uniform vec4 face_ink_pick = vec4(0.0);
+uniform vec4 face_scar_pick = vec4(0.0);
+uniform vec4 body_ink_pick = vec4(0.0);
+uniform vec3 ink = vec3(0.02, 0.03, 0.04);
+uniform float stubble = 0.1;
+uniform float scalp = 1.0;   // 0 = no painted roots: a bald head
+
 // Armour modelled for this game (authoring/armor_kit.py) marks itself with UV2.x over 5. Its vertex
 // colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, from 11.9 up quilting, 6 is bronze with green patches, 5.5 glows.
 vec2 mail(vec2 p) {
@@ -106,7 +123,37 @@ void fragment() {
 	c = mix(c, b * custom1, pick(m.b));
 	c = mix(c, b * custom2, pick(m.g));
 	c = mix(c, b * custom3, pick(m.r));
-	if (UV2.x > 5.0) {
+	if (UV2.x > 1.9 && UV2.x < 4.5) {
+		vec3 tone = skin * 0.73;   // the colour picked for the person, without the lift for the grey sheet
+		met = 0.0;
+		rough = 0.8;
+		if (UV2.x < 3.0) {
+			vec2 at = vec2(UV2.x - 2.0, UV2.y);
+			vec4 k = texture(face_mask, at);
+			vec4 p = texture(face_paint, at);
+			vec3 locks = hair * 0.73;
+			float brow = step(abs(at.x - 0.5), 0.24) * step(0.21, at.y);
+			k.r *= mix(scalp, 1.0, brow);
+			c = mix(tone, tone * vec3(1.08, 0.70, 0.62), p.g);
+			c = mix(c, tone * vec3(0.80, 0.42, 0.40), k.a * 0.75);
+			c = mix(c, locks * 0.8 + tone * 0.1, p.b * stubble);
+			c = mix(c, tone * vec3(1.12, 0.80, 0.74), 0.8 * dot(texture(face_scars, at), face_scar_pick));
+			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(face_ink, at), face_ink_pick));
+			c = mix(c, locks, k.r);
+			c = mix(c, vec3(0.46, 0.42, 0.385), k.b);
+			c = mix(c, eyes * 0.73, k.g);
+			c = mix(c * p.r * 1.25, vec3(1.0), p.a);
+			rough = mix(rough, 0.55, max(k.g + k.b, k.a * 0.6));
+		} else {
+			vec2 at = vec2(UV2.x - 3.0, UV2.y);
+			vec4 p = texture(body_paint, at);
+			c = mix(tone, tone * vec3(1.08, 0.70, 0.62), p.g);
+			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(body_ink, at), body_ink_pick));
+			c = mix(c, vec3(0.30, 0.24, 0.17), p.b);
+			c *= p.r * 1.25;
+			rough = 0.95;
+		}
+	} else if (UV2.x > 5.0) {
 		if (UV2.x > 11.9) {
 			c *= quilt(vec2(UV2.x - 12.0, 1.0 - UV2.y) * 100.0);
 		} else if (UV2.x > 9.0) {

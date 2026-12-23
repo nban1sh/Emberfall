@@ -928,6 +928,7 @@ func _roles_for(set_name: String) -> Dictionary:
 
 
 var _warned_modular := false
+const BALD := 13   # the hairstyle without even painted roots
 
 
 ## Which Mixamo model and animation set a character uses, from data/art.json "mixamo".
@@ -968,27 +969,9 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 			var beard_options: Array = variants.get("male_beards", [])
 			if not bool(o.get("female", false)) and not worn.has("beard") and not beard_options.is_empty():
 				parts["beard"] = beard_options[posmod(variant + 2, beard_options.size())]
-		var appearance: Dictionary = md.get("variation", {})
 		var is_female := bool(o.get("female", false))
-		var face_style := int(o.get("face_style", -1))
-		var face_models: Array = appearance.get("female_faces" if is_female else "male_faces", [])
-		if face_style >= 2 and face_style < face_models.size() and str(face_models[face_style]) != "":
-			ms["head_variant"] = str(face_models[face_style])
-		var hair_style := int(o.get("hair_style", -1))
-		if o.has("hair_style"):
-			if hair_style == 0:
-				parts["hair"] = ""
-			elif hair_style == 1:
-				parts["hair"] = "hair_01"
-			elif hair_style == 2:
-				parts["hair"] = "hair_30" if is_female else "hair_20"
-			elif hair_style >= 3 and str(parts.get("helmet", "")) == "" and not o.get("models", {}).has("helmet"):
-				var hair_models: Array = appearance.get("female_hair_models" if is_female else "male_hair_models", [])
-				if hair_style < hair_models.size() and str(hair_models[hair_style]) != "":
-					parts["hair"] = ""
-					ms["hair_variant"] = str(hair_models[hair_style])
-		if str(parts.get("helmet", "")) != "" or o.get("models", {}).has("helmet"):
-			parts["hair"] = ""
+		var hatted: bool = str(parts.get("helmet", "")) != "" or o.get("models", {}).has("helmet")
+		_people_parts(ms, o, parts, worn, is_female, hatted)
 		# Extra skinned pieces worn over the body (look.models: slot -> file, %s = male or female).
 		var extra: Array = []
 		for k in o.get("models", {}):
@@ -1133,6 +1116,75 @@ func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: 
 	return Transform3D(b.scaled(Vector3.ONE / gk), pos)
 
 
+## Swaps the pack's head, hair and beard for the painted ones (characters.modular.people). A look picks them by
+## number (face_style, hair_style, beard_style); the pack's old part names still work. An empty hair or beard
+## part means that something covers it.
+func _people_parts(ms: Dictionary, o: Dictionary, parts: Dictionary, worn: Dictionary, female: bool, hatted: bool) -> void:
+	var pp: Dictionary = cfg.get("characters", {}).get("modular", {}).get("people", {})
+	var sex := "female" if female else "male"
+	var old_hair := {"": 0, "hair_01": 1, "hair_20": 2, "hair_30": 1 if female else 2}
+	var old_beard := {"": 0, "beard_01": 1, "beard_20": 2}
+	var hair := int(o.get("hair_style", old_hair.get(str(parts.get("hair", "")), 1)))
+	var beard := int(o.get("beard_style", old_beard.get(str(parts.get("beard", "")), 1)))
+	ms["hair_style"] = hair
+	ms["beard_style"] = 0 if female else beard
+	if hatted:
+		parts["hair"] = ""
+	if pp.is_empty():
+		return
+	var face := posmod(int(o.get("face_style", 1 if str(parts.get("head", "")) == "head_10" else 0)), int(pp.get("faces", 1)))
+	if str(parts.get("head", "")) != "":
+		var head := ROOT + str(pp["head"]) % [sex, face]
+		if ResourceLoader.exists(head):
+			parts["head"] = ""
+			ms["people_skin"] = [head]
+	var covered: bool = hatted or (worn.has("hair") and str(worn["hair"]) == "")
+	var locks: Array = []
+	var hair_file := ROOT + str(pp["hair"]) % [sex, hair]
+	if not covered and ResourceLoader.exists(hair_file):
+		locks.append(hair_file)
+	var headgear := str(o.get("models", {}).get("helmet", ""))
+	covered = female or (worn.has("beard") and str(worn["beard"]) == "") or (pp.get("hide_beard", []) as Array).any(func(w) -> bool: return headgear.contains(str(w)))
+	var beard_file := ROOT + str(pp["beard"]) % [face, beard]   # shaped to the face, or a broad jaw would poke through
+	if not covered and ResourceLoader.exists(beard_file):
+		locks.append(beard_file)
+	parts["hair"] = ""
+	parts["beard"] = ""
+	ms["people_hair"] = locks
+
+
+## The painted skin's sheets and the person's tattoos, scars and stubble. o: tattoo and body_tattoo (1 to 8),
+## ink (a colour), scar (1 to 4); 0 is none.
+func _paint_skin(m: ShaderMaterial, mx: Dictionary, o: Dictionary) -> void:
+	var pp: Dictionary = cfg.get("characters", {}).get("modular", {}).get("people", {})
+	if pp.is_empty():
+		return
+	var sex := "female" if bool(o.get("female", false)) else "male"
+	var sheets: Dictionary = (pp.get("sheets", {}) as Dictionary).duplicate()
+	for k in ["face_ink", "body_ink"]:
+		var n := int(o.get("tattoo" if k == "face_ink" else "body_tattoo", 0))
+		var files: Array = pp.get(k, [])
+		if n >= 1 and n <= files.size() * 4:
+			sheets[k] = files[(n - 1) / 4]
+			var pick := Vector4.ZERO
+			pick[(n - 1) % 4] = 1.0
+			m.set_shader_parameter(k + "_pick", pick)
+	var scar := int(o.get("scar", 0))
+	if scar >= 1 and scar <= 4:
+		var cut := Vector4.ZERO
+		cut[scar - 1] = 1.0
+		m.set_shader_parameter("face_scar_pick", cut)
+	for k in sheets:
+		var f := ROOT + str(sheets[k]).replace("%s", sex)
+		if ResourceLoader.exists(f):
+			m.set_shader_parameter(str(k), load(f))
+	var ink := Color(str(o.get("ink", "#1d2a33"))).srgb_to_linear()
+	m.set_shader_parameter("ink", Vector3(ink.r, ink.g, ink.b))
+	var beard := int(mx.get("beard_style", 0))
+	m.set_shader_parameter("stubble", 0.0 if sex == "female" else (0.10 if beard == 0 else 0.85))
+	m.set_shader_parameter("scalp", 0.0 if int(mx.get("hair_style", 1)) == BALD else 1.0)
+
+
 ## The modular armour's paint: Polytope's mask shader with this character's skin and hair and
 ## the worn items' colours (look.colors in items.json, e.g. {"cloth1": "#6a1f1f"}).
 func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
@@ -1141,7 +1193,7 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 	var tex := ROOT + str(mx.get("texture", ""))
 	if not ResourceLoader.exists(sp) or not ResourceLoader.exists(tex):
 		return null
-	var key := str(o.get("skin", "")) + "|" + str(o.get("hair", "")) + "|" + str(o.get("colors", {}))
+	var key := "|".join([o.get("skin", ""), o.get("hair", ""), o.get("colors", {}), o.get("female", false), o.get("tattoo", 0), o.get("body_tattoo", 0), o.get("ink", ""), o.get("scar", 0), int(mx.get("beard_style", 0)) == 0, int(mx.get("hair_style", 1)) == BALD].map(func(v): return str(v)))
 	if _mod_mats.has(key):
 		return _mod_mats[key]
 	var m := ShaderMaterial.new()
@@ -1164,8 +1216,11 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 		# A colour in data is how the part should look; the grey sheet under it is darker
 		# (about 0.73 linear on faces and hair, 0.52 on armour), so lift it to land there.
 		var c := Color(str(cols[k])).srgb_to_linear()
+		if str(k) == "skin":   # fair skin turns chalk white in the sun, so it gets a little warmer and deeper
+			c *= Color.WHITE.lerp(Color(0.84, 0.75, 0.67), smoothstep(0.25, 0.7, c.g))
 		var under := 0.73 if str(k) in ["skin", "hair", "eyes", "lips", "sclera", "scars"] else 0.52
 		m.set_shader_parameter(str(k), Vector3(c.r, c.g, c.b) / under)
+	_paint_skin(m, mx, o)
 	_mod_mats[key] = m
 	return m
 
@@ -1356,6 +1411,19 @@ func _attach_outfit(path: String, skel: Skeleton3D, material_override: Material 
 	return added
 
 
+## Puts on one of the painted people's pieces. On the Low preset its plainer far versions take over sooner.
+func _attach_person(path: String, skel: Skeleton3D, material: Material) -> int:
+	var had := skel.get_child_count()
+	var added := _attach_outfit(path, skel, material)
+	if added == 0:
+		push_warning("[art] Could not attach " + path)
+	elif not smooth_parts:
+		var low := float(cfg.get("characters", {}).get("modular", {}).get("people", {}).get("low_detail", 1.0))
+		for i in range(had, skel.get_child_count()):
+			(skel.get_child(i) as MeshInstance3D).lod_bias = low
+	return added
+
+
 func _custom_hair_material(o: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = load("res://assets/shaders/custom_hair.gdshader")
@@ -1466,6 +1534,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			if str(mx["parts"][k]) != "":
 				want[(str(mx.get("prefix", "")) + str(mx["parts"][k])).to_lower()] = true
 		var modular_material := _modular_material(mx, o)
+		var people: Dictionary = cfg.get("characters", {}).get("modular", {}).get("people", {})
 		for mi0 in _own_meshes(model):
 			var mi_p: MeshInstance3D = mi0
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
@@ -1473,21 +1542,21 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				mi_p.material_override = modular_material
 			# The rounded version of the same piece (authoring/refine_parts.py) takes its place.
 			var smooth := str(cfg.get("characters", {}).get("modular", {}).get("smooth", ""))
-			if mi_p.visible and smooth_parts and smooth != "":
+			if not mi_p.visible:
+				continue
+			# Bare skin comes from the painted people, on every preset, so tattoos always show.
+			var bare := ROOT + str(people.get("bare", "")) % String(mi_p.name).to_lower() if people.has("bare") else ""
+			if bare != "" and ResourceLoader.exists(bare):
+				if _attach_person(bare, skel, modular_material) > 0:
+					mi_p.visible = false
+			elif smooth_parts and smooth != "":
 				var sf := ROOT + smooth % String(mi_p.name).to_lower()
 				if ResourceLoader.exists(sf) and _attach_outfit(sf, skel, modular_material) > 0:
 					mi_p.visible = false
 		if str(mx["parts"].get("cape", "")) != "":
 			CapeSim.attach(skel)
-		if mx.has("head_variant"):
-			var head_name := (str(mx.get("prefix", "")) + str(mx["parts"].get("head", ""))).to_lower()
-			for mi0 in _own_meshes(model):
-				var head_mesh: MeshInstance3D = mi0
-				if String(head_mesh.name).to_lower() == head_name:
-					head_mesh.visible = false
-			var head_added := _attach_outfit(ROOT + str(mx["head_variant"]), skel, modular_material)
-			if head_added == 0:
-				push_warning("[art] Could not attach face variant: " + str(mx["head_variant"]))
+		for f in mx.get("people_skin", []):
+			_attach_person(str(f), skel, modular_material)
 		var md_uniforms: Dictionary = cfg.get("characters", {}).get("modular", {}).get("uniforms", {})
 		for ef in mx.get("extra_models", []):
 			var had := skel.get_child_count()
@@ -1498,10 +1567,10 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 					skel.get_child(i).set_meta("uniform", true)
 					if not smooth_parts:   # the Low preset: the plainer far versions take over sooner
 						(skel.get_child(i) as MeshInstance3D).lod_bias = float(md_uniforms.get("low_detail", 1.0))
-		if mx.has("hair_variant"):
-			var hair_added := _attach_outfit(ROOT + str(mx["hair_variant"]), skel, _custom_hair_material(o))
-			if hair_added == 0:
-				push_warning("[art] Could not attach hairstyle: " + str(mx["hair_variant"]))
+		if not (mx.get("people_hair", []) as Array).is_empty():
+			var hair_material := _custom_hair_material(o)
+			for f in mx["people_hair"]:
+				_attach_person(str(f), skel, hair_material)
 	# Outfit on top of the base body: hide the bare body parts it covers, keep head, eyes and hair.
 	if bool(cc.get("use_outfits", true)) and not _outfit_files.is_empty() and not o.has("_path"):
 		var base_meshes: Array = []

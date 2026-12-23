@@ -6,7 +6,7 @@ extends SceneTree
 
 const Models = preload("res://scripts/models.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
-const MAX_TRIANGLES := 48000   # one person with weapon and shield up close; the far versions cut it down from a few metres on
+const MAX_TRIANGLES := 53000   # one person with weapon and shield up close; the far versions cut it down from a few metres on
 
 var shots := "user://uniforms"
 var only: PackedStringArray = []
