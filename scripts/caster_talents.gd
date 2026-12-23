@@ -15,9 +15,7 @@ const ICE := Color("#bfefff")
 var tal
 var _fire := 0       # Kindling the hit being worked out sets off
 var _broke := false  # and whether it breaks a frozen target
-var _ice_mat: StandardMaterial3D
 var _flame_mesh: QuadMesh
-var _crystal_mesh: ArrayMesh
 
 
 # ---------------- stacks ----------------
@@ -118,7 +116,7 @@ func after_hit(a: Dictionary, t, crit: bool) -> void:
 		kindle(t, int(a["kindle"]) + (int(tal.mod("crit_kindle")) if crit else 0))
 	if _broke:
 		t.buffs = t.buffs.filter(func(b): return not b.get("frozen", false))
-		cb.fx(t, ICE, float(a["shards"][0]))
+		cb.spells.ice_burst(t, float(a["shards"][0]))
 		for m in _foes_near(t, float(a["shards"][0])):
 			cb.deal(tal.main.P, m, cb._power_amount(a["damage"]) * float(a["shatter"]) * float(a["shards"][1]))
 		_mana(tal.mod("shatter_mana"))
@@ -132,10 +130,10 @@ func _leap(t, n: int) -> void:
 	var r: float = tal.mod("fire_reach")
 	var near := _foes_near(t, r)
 	for m in near:
-		tal.main.combat.bolt_fx(t, m, FIRE)
+		tal.main.combat.spells.fireball(t, m, 0.24)
 		kindle(m, n)
 	if not near.is_empty():
-		tal.main.combat.fx(t, FIRE, r)
+		tal.main.combat.spells.blast(tal.main.combat.spells._mid(t), 1.2)
 
 
 func _mana(share: float) -> void:
@@ -199,7 +197,7 @@ func rescue(t) -> void:
 		return
 	g["t"] = 0.0   # spent; the next tick clears it away
 	t.hp = roundf(t.max_hp * float(g["rescue"]))
-	tal.main.combat.fx(t, Color("#fff0a0"), 3.0)
+	tal.main.combat.spells.heal_glow(t, Color("#ffdc82"), 1.5)
 	tal.main.combat.float_text(t, "Guardian Light", Color("#ffe08a"), true)
 
 
@@ -216,14 +214,13 @@ func after_cast(id: String, a: Dictionary, ft) -> void:
 	if a.has("rescue"):
 		cb.buff(ft, {"id": id, "dur": float(a["dur"]), "rescue": float(a["rescue"]),
 			"text": "A killing blow brings them back to %d%% health instead." % roundi(float(a["rescue"]) * 100.0)})
-		cb.fx(ft, Color("#fff0a0"), 2.0)
 	if a.has("heal_all"):
 		for e in _friends(P, float(a["heal_all"])):
 			if a.has("heal_pct"):
 				cb.heal(e, e.max_hp * float(a["heal_pct"]), P)
 			else:
 				cb.heal(e, cb._power_amount(a["heal"]), P)
-			cb.fx(e, Color("#8fff8f"), 1.4)
+			cb.spells.heal_glow(e, Color("#9dffa0"), 0.7)
 	if a.has("chain_heal"):
 		var low = null
 		for e in _friends(ft, 20.0):
@@ -231,6 +228,7 @@ func after_cast(id: String, a: Dictionary, ft) -> void:
 				low = e
 		if low != null:
 			cb.bolt_fx(ft, low, Color("#8fff8f"))
+			cb.spells.heal_glow(low, Color("#9dffa0"), 0.7)
 			cb.heal(low, cb._power_amount(a["heal"]) * float(a["chain_heal"]), P)
 
 
@@ -248,9 +246,10 @@ func marks(m) -> void:
 		flames.emitting = n > 0
 		flames.scale_amount_max = 0.7 + 0.15 * n
 	var ice: Node3D = root.get_node_or_null("Ice")
-	var cold := near and frozen(m)
+	var cold: bool = near and (frozen(m) or m.buffs.any(func(b): return b["id"] == "root" and str(b.get("from", "")) == "nova"))
 	if cold and ice == null:
-		ice = _ice()
+		ice = tal.main.combat.spells.ice_block()
+		ice.name = "Ice"
 		root.add_child(ice)
 	if ice != null:
 		ice.visible = cold
@@ -288,52 +287,3 @@ func _flames() -> CPUParticles3D:
 	p.color_ramp = g
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
-
-
-## A ring of ice spikes leaning in over the creature's legs.
-func _ice() -> Node3D:
-	if _ice_mat == null:
-		_ice_mat = StandardMaterial3D.new()
-		_ice_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_ice_mat.albedo_color = Color(0.7, 0.9, 1.0, 0.55)
-		_ice_mat.roughness = 0.08
-		_ice_mat.emission_enabled = true
-		_ice_mat.emission = Color(0.2, 0.45, 0.7)
-		_ice_mat.emission_energy_multiplier = 0.35
-		_ice_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var holder := Node3D.new()
-	holder.name = "Ice"
-	for i in 11:
-		var mi := MeshInstance3D.new()
-		mi.mesh = _crystal()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var a := TAU * i / 11.0
-		var tall := 0.4 + 0.22 * ((i * 3) % 4)
-		mi.position = Vector3(cos(a), 0, sin(a)) * (0.34 + 0.07 * (i % 2))
-		mi.rotation = Vector3(sin(a) * 0.28, i * 1.3, -cos(a) * 0.28)
-		mi.scale = Vector3(1.0, tall, 1.0)
-		holder.add_child(mi)
-	return holder
-
-
-## One crystal a metre tall: six flat sides that narrow to an off-centre point.
-func _crystal() -> ArrayMesh:
-	if _crystal_mesh != null:
-		return _crystal_mesh
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
-	var tip := Vector3(0.03, 1.0, 0.02)
-	for i in 6:
-		var a := TAU * i / 6.0
-		var b := TAU * (i + 1) / 6.0
-		var a0 := Vector3(cos(a) * 0.09, 0, sin(a) * 0.09)
-		var b0 := Vector3(cos(b) * 0.09, 0, sin(b) * 0.09)
-		var a1 := Vector3(cos(a) * 0.11, 0.62, sin(a) * 0.11)
-		var b1 := Vector3(cos(b) * 0.11, 0.62, sin(b) * 0.11)
-		for v in [a0, a1, b0, b0, a1, b1, a1, tip, b1]:
-			st.add_vertex(v)
-	st.generate_normals()
-	st.set_material(_ice_mat)
-	_crystal_mesh = st.commit()
-	return _crystal_mesh

@@ -1535,7 +1535,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	if bool(mx.get("own_weapon", false)):
 		hb = -1
 	else:
-		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)), bool(o.get("weapon_flip", false)))
+		wmi = weapon_node(str(mx.get("weapon", o.get("weapon", ""))), str(o.get("weapon_model", "")), float(o.get("weapon_length", 0.0)), str(o.get("weapon_texture", "")), int(o.get("weapon_axis", -1)), bool(o.get("weapon_flip", false)), bool(o.get("two_hand", false)))
 		if wmi != null and str(o.get("weapon_tint", "")) != "":
 			for tm in [wmi] + wmi.find_children("*", "MeshInstance3D", true, false):
 				if tm is MeshInstance3D:
@@ -1729,8 +1729,8 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 ## with its long side along the hand's Y axis and its grip (the end named in data) at the origin.
 ## Returns null when assets/weapons has nothing that matches.
 ## file (under assets/) picks one model, for items that name their own (look "weapon_model");
-## length overrides the kind's length in metres.
-func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex: String = "", axis: int = -1, flip_end: bool = false) -> Node3D:
+## length overrides the kind's length in metres. two_hand leaves room under the guard for the second fist.
+func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex: String = "", axis: int = -1, flip_end: bool = false, two_hand: bool = false) -> Node3D:
 	var wc: Dictionary = cfg.get("weapons", {})
 	var spec: Dictionary = wc.get("kinds", {}).get(kind, {})
 	if spec.is_empty():
@@ -1817,6 +1817,13 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	var gy := rb.position.y + grip * rb.size.y
 	var sc := _slice_center(r["mesh"], b, gy - rb.size.y * 0.04, gy + rb.size.y * 0.04)
 	var pivot := Vector3(sc.x, gy, sc.y)
+	# Blades are held right under their guard. Handles differ too much in length for a set fraction: on a
+	# long one it puts the fist on the pommel. The bosses' own weapons are fitted to their hands already.
+	if spec.has("under_guard_m") and not path.begins_with(ROOT + BOSS_WEAPONS):
+		var below := float(spec["under_guard_m"]) + (float(spec.get("two_hand_gap_m", 0.13)) if two_hand else 0.0)
+		var hold = _under_guard(r["mesh"], b, rb, below / k, float(spec.get("end_min_m", 0.035)) / k)
+		if hold != null:
+			pivot = hold
 	# Models made with the grip at their own origin (data/art.json weapons "grip_at_origin") are held there.
 	for go in wc.get("grip_at_origin", []):
 		if path.ends_with(str(go)):
@@ -2013,6 +2020,106 @@ func _slice_center(mesh: Mesh, b: Basis, y0: float, y1: float) -> Vector2:
 	if lo.x > hi.x:
 		return Vector2.ZERO
 	return (lo + hi) * 0.5
+
+
+var _hold_cache := {}
+
+
+## Where a fist closes on a blade's handle: below (model units) under the guard, but at least end_min from
+## the handle's end, in the middle of the handle there. The blade points to +Y in b's frame. The guard is the
+## widest cut in the lower part of the weapon, and its underside is where the cuts narrow to the handle.
+## Null when no guard stands out.
+func _under_guard(mesh: Mesh, b: Basis, rb: AABB, below: float, end_min: float):
+	var key := "%d|%s|%.4f|%.4f" % [mesh.get_instance_id(), b, below, end_min]
+	if _hold_cache.has(key):
+		return _hold_cache[key]
+	var tris := mesh.get_faces()
+	for i in tris.size():
+		tris[i] = b * tris[i]
+	var cuts := 90
+	var step := rb.size.y * 0.45 / cuts
+	var pieces: Array = []   # per cut, [x from, x to] and z of every triangle it crosses
+	for c in cuts:
+		pieces.append([])
+	for i in range(0, tris.size(), 3):
+		var y0 := minf(tris[i].y, minf(tris[i + 1].y, tris[i + 2].y))
+		var y1 := maxf(tris[i].y, maxf(tris[i + 1].y, tris[i + 2].y))
+		for c in range(maxi(0, ceili((y0 - rb.position.y) / step - 0.5)), mini(cuts - 1, floori((y1 - rb.position.y) / step - 0.5)) + 1):
+			var part := _cut_triangle(tris, i, rb.position.y + (c + 0.5) * step)
+			if not part.is_empty():
+				pieces[c].append(part)
+	var width := PackedFloat32Array()
+	for c in cuts:
+		var w := _thickest_piece(pieces[c])
+		width.append(0.0 if w.is_empty() else w[1] - w[0])
+	# The end itself (a pommel's tip) tapers to nothing, so the handle's own width is read above it.
+	var first := ceili(end_min / step)
+	var peak := first
+	for c in range(first, cuts):
+		if width[c] > width[peak]:
+			peak = c
+	var thin := 1e9
+	for c in range(first, peak):
+		if width[c] > 0.0:
+			thin = minf(thin, width[c])
+	var wide := width[peak]
+	var out = null
+	if wide > thin * 1.3:
+		var g := peak
+		while g > first and width[g] > thin + (wide - thin) * 0.35:
+			g -= 1
+		# A guard that swells out of the handle starts lower: down to near the handle's usual width.
+		var usual := width.slice(first, g + 1)
+		usual.sort()
+		while g > first and width[g] > usual[usual.size() / 2] * 1.6:
+			g -= 1
+		var y := maxf(rb.position.y + (g + 1) * step - below, rb.position.y + end_min)
+		var mid := _handle_middle(tris, y)
+		if mid != Vector2.INF:
+			out = Vector3(mid.x, y, mid.y)
+	_hold_cache[key] = out
+	return out
+
+
+## The middle (x, z) of the handle at height y.
+func _handle_middle(tris: PackedVector3Array, y: float) -> Vector2:
+	var parts: Array = []
+	for i in range(0, tris.size(), 3):
+		var part := _cut_triangle(tris, i, y)
+		if not part.is_empty():
+			parts.append(part)
+	var best := _thickest_piece(parts)
+	return Vector2.INF if best.is_empty() else Vector2((best[0] + best[1]) / 2.0, (best[2] + best[3]) / 2.0)
+
+
+## Where the triangle starting at tris[i] crosses height y: [x from, x to, z from, z to], or empty.
+func _cut_triangle(tris: PackedVector3Array, i: int, y: float) -> Array:
+	var l := Vector2(1e9, 1e9)
+	var h := Vector2(-1e9, -1e9)
+	for e in 3:
+		var p := tris[i + e]
+		var q := tris[i + (e + 1) % 3]
+		if (p.y > y) != (q.y > y):
+			var v := p.lerp(q, (y - p.y) / (q.y - p.y))
+			l = l.min(Vector2(v.x, v.z))
+			h = h.max(Vector2(v.x, v.z))
+	return [] if l.x > h.x else [l.x, h.x, l.y, h.y]
+
+
+## A cut's triangles joined where they touch, and the widest piece of them: the handle, not the bow that
+## guards the knuckles beside it.
+func _thickest_piece(parts: Array) -> Array:
+	parts.sort_custom(func(a, c): return a[0] < c[0])
+	var best: Array = []
+	var cur: Array = []
+	for p in parts:
+		if cur.is_empty() or p[0] > cur[1] + 1e-5:
+			cur = p
+		else:
+			cur = [cur[0], maxf(cur[1], p[1]), minf(cur[2], p[2]), maxf(cur[3], p[3])]
+		if best.is_empty() or cur[1] - cur[0] > best[1] - best[0]:
+			best = cur
+	return best
 
 
 func _widest_slice_low(mesh: Mesh, b: Basis, rb: AABB) -> bool:

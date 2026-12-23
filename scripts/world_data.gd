@@ -20,7 +20,10 @@ const BRIDGE_Y := 1.15
 const BARROW_SURFACE_SHIFT_Y := 8 # Move the generated entrance off the forest map edge.
 const SANCTUARY_SITE_CENTER_Y_FROM_DOOR := 4.0
 
+const Watchtower = preload("res://scripts/watchtower.gd")
+
 var d: Dictionary = {}
+var tower = null   # the watchtower you can climb, see watchtower.gd
 var W := 150
 var H := 150
 var C := 2.0
@@ -261,7 +264,9 @@ func generate() -> void:
 		stones.append(Vector2i(sx, sy))
 		st(sx, sy, RO)
 	var wt: Dictionary = d["watchtower"]
-	fill_rect(int(wt["x"]) - 1, int(wt["y"]) - 1, 3, 3, WL)
+	# Trodden earth under the tower and up to the foot of its ramp.
+	fill_rect(int(wt["x"]) - 2, int(wt["y"]) - 2, 5, 5, PA)
+	fill_rect(int(wt["x"]) + 1, int(wt["y"]) - 5, 3, 5, PA)
 	for p in d["shrine"]["arches"]:
 		st(p[0], p[1], RO)
 	for p in d["camp"]["logs"]:
@@ -550,6 +555,29 @@ func _build_heights() -> void:
 				vh[j * VW + i] = minf(vh[j * VW + i], -1.1)
 
 	_fort_ground()
+	_tower_ground()
+
+
+## Levels the ground the watchtower and its ramp stand on, running out into the land round it.
+func _tower_ground() -> void:
+	var wt: Dictionary = d["watchtower"]
+	var at := tw(wt["x"], wt["y"])
+	var c := Vector2(at.x, at.z - 1.5)
+	const LEVEL := 9.0
+	const EDGE := 16.0
+	var x0 := int((c.x - EDGE) / C)
+	var x1 := int((c.x + EDGE) / C) + 1
+	var y0 := int((c.y - EDGE) / C)
+	var y1 := int((c.y + EDGE) / C) + 1
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			var k := y * VW + x
+			vh[k] = lerpf(at.y, vh[k], smoothstep(LEVEL, EDGE, Vector2(x * C, y * C).distance_to(c)))
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			cell_h[y * W + x] = (vh[y * VW + x] + vh[y * VW + x + 1] + vh[(y + 1) * VW + x] + vh[(y + 1) * VW + x + 1]) / 4.0
+	tower = Watchtower.new()
+	tower.setup(self, at.x, at.z)
 
 
 # ---------------- queries ----------------
@@ -692,14 +720,21 @@ func walkable(x: float, z: float, r: float) -> bool:
 	return x > 2.0 and z > 2.0 and x < W * C - 2.0 and z < H * C - 2.0
 
 
+## Whether someone at (x, z) can move to (nx, nz). up: they are on the watchtower, not on the ground.
+func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool) -> bool:
+	if tower != null and tower.near(x, z):
+		return tower.can_step(x, z, nx, nz, r, up)
+	return walkable(nx, nz, r)
+
+
 ## One step of movement that slides round what is in the way instead of stopping dead: the whole
 ## step if it's clear, else the step turned a little to the side (round a trunk or a boulder, or
 ## along a fence), else along one axis. side (+1 or -1) is the way it turned last time, tried
 ## first so it doesn't wobble. Returns Vector3(new x, new z, side); new x/z equal x/z if stuck.
-func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0) -> Vector3:
+func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0, up: bool = false) -> Vector3:
 	if dx == 0.0 and dz == 0.0:
 		return Vector3(x, z, side)
-	if walkable(x + dx, z + dz, r):
+	if can_step(x, z, x + dx, z + dz, r, up):
 		return Vector3(x + dx, z + dz, side)
 	var sd := 1.0 if side >= 0.0 else -1.0
 	for deg in [20.0, 40.0, 60.0, 75.0]:
@@ -711,13 +746,13 @@ func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0
 			var s := sin(ang)
 			var nx := (dx * c - dz * s) * k
 			var nz := (dx * s + dz * c) * k
-			if walkable(x + nx, z + nz, r):
+			if can_step(x, z, x + nx, z + nz, r, up):
 				return Vector3(x + nx, z + nz, sg)
 	var ox := x
 	var oz := z
-	if walkable(ox + dx, oz, r):
+	if can_step(ox, oz, ox + dx, oz, r, up):
 		ox += dx
-	if walkable(ox, oz + dz, r):
+	if can_step(ox, oz, ox, oz + dz, r, up):
 		oz += dz
 	return Vector3(ox, oz, side)
 
