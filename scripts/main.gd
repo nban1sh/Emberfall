@@ -1320,12 +1320,13 @@ func _creation_camera(root: Node3D) -> void:
 		ap.play(ap.current_animation, 0.0)
 		ap.seek(0.0, true)
 		ap.speed_scale = 0.0
-	root.rotation.y = look_turn - (_head_yaw(root) if face_view else 0.0)
+	const ASIDE := 0.27   # how far left of them the camera stands, against its distance: they face it, not past it
+	root.rotation.y = look_turn - atan(ASIDE) - (_head_yaw(root) if face_view else 0.0)
 	var tall := 1.72 if p_female else 1.85
 	var target := root.position + Vector3(0, tall * (0.91 if face_view else 0.52), 0)
 	var away := (0.85 if face_view else 3.9) * look_zoom
-	cam.position = target + Vector3(-away * 0.27, away * 0.04, away)
-	cam.look_at(target + Vector3(-away * 0.27, 0, 0), Vector3.UP)
+	cam.position = target + Vector3(-away * ASIDE, away * (-0.10 if face_view else 0.04), away)
+	cam.look_at(target + Vector3(-away * ASIDE, 0, 0), Vector3.UP)
 
 
 ## How far the standing pose turns the head from where the body faces.
