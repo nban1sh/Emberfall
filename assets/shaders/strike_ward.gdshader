@@ -1,5 +1,5 @@
 shader_type spatial;
-// Shields and blades of light that stand round somebody. UV2.x is 0 in the middle of the shape and 1
+// Shields and iron bands of light that stand round somebody. UV2.x is 0 in the middle of the shape and 1
 // at its rim, UV runs over it for the pattern.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"

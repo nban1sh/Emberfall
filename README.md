@@ -47,7 +47,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Warrior:
   - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
   - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
-    Skullcracker and Red Haze take the places of Pommel Strike and Shield Wall.
+    Skullcracker and Red Haze take the places of Pommel Strike and Ironclad.
 - Arcanist:
   - **Pyre**: fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
     and spreads it, Cinderfall (**0**, level 20) drops a burning rock. Scorch takes the place of Frost Lance.

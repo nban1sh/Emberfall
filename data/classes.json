@@ -174,8 +174,8 @@
      "anim": "attack_leap"
     },
     "wall": {
-     "sfx": "shield_up",
-     "name": "Shield Wall",
+     "sfx": "shout",
+     "name": "Ironclad",
      "strike": "guard",
      "level": 7,
      "cost": 0,
@@ -185,11 +185,11 @@
      "dr": 0.5,
      "dur": 10,
      "icon": [
-      "shield",
+      "fist",
       35,
-      "wall"
+      "thick_skin"
      ],
-     "desc": "Take half damage for 10 seconds."
+     "desc": "Brace yourself like iron. Take half damage for 10 seconds."
     }
    },
    "desc": "A shield-bearing fighter. Builds Rage by fighting and holds enemies' attention.",

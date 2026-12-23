@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the Warrior's moves look like, Bulwark and Reaver included. An ability names its look with "strike" (data/classes.json and data/talents.json); play() draws it.
-## Also the ribbon behind the player's blade and the shields that stand round a guarded player.
+## Also the ribbon behind the player's blade and the shields and bands of light round a guarded player.
 ## combat.gd holds this as "strikes". Purely visual, and built from the pieces in spell_fx.gd, with
 ## the same rules: one layer each, no shadows, few and small lights.
 
@@ -10,11 +10,11 @@ const DUST := Color("#b9a27c")
 const RAGE := Color("#ff4a2c")
 const BLOOD := Color(0.55, 0.03, 0.04)
 const CRIMSON := Color("#ff4058")
-const WARD := Color("#a9c6ff")
+const IRON := Color("#aab4c4")
 const SWING_DELAY := 0.07   # the clips wind up for a moment before the blade comes round
 
 ## Buffs of the player's that show for as long as they last: [what, colour].
-const GUARDS := {"wall": ["shields", WARD], "hold_line": ["front", GOLD], "red_haze": ["aura", Color(0.75, 0.02, 0.02)]}
+const GUARDS := {"wall": ["bands", IRON], "hold_line": ["front", GOLD], "red_haze": ["aura", Color(0.75, 0.02, 0.02)]}
 
 var cb
 var fx                       # spell_fx.gd
@@ -419,7 +419,7 @@ func _tick_wind() -> void:
 	_wind.scale = Vector3.ONE * (0.5 + 0.8 * clampf(float(P.cast["t"]) / float(P.cast["total"]), 0.0, 1.0))
 
 
-## Shields and hazes round the player while a guard lasts; they flare at each blow.
+## Shields, bands and hazes round the player while a guard lasts; they flare at each blow.
 func _tick_guards(dt: float) -> void:
 	var P = cb.main.P
 	var up := {}
@@ -442,7 +442,7 @@ func _tick_guards(dt: float) -> void:
 		var m: ShaderMaterial = g["mat"]
 		m.set_shader_parameter("on", g["on"])
 		m.set_shader_parameter("hit", g["hit"])
-		if GUARDS[id][0] == "shields":
+		if GUARDS[id][0] == "bands":
 			node.rotation.y += dt * 1.5
 		if GUARDS[id][0] != "aura":
 			node.scale = Vector3.ONE * lerpf(1.35, 1.0, float(g["on"]))
@@ -465,7 +465,7 @@ func _guard_color(a: Dictionary) -> Color:
 	for id in GUARDS:
 		if cb.abil.get(id, {}).get("name", "") == a["name"]:
 			return GUARDS[id][1]
-	return WARD
+	return STEEL
 
 
 # ---------------- pieces ----------------
@@ -551,9 +551,10 @@ func _ward_mesh(kind: String) -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		match kind:
-			"shields":
-				for i in 3:
-					_add_shield(st, Transform3D(Basis(Vector3.UP, TAU * i / 3.0), Vector3.ZERO), 0.42, 1.15, 1.1)
+			"bands":
+				for i in 6:
+					var turn := Basis(Vector3.RIGHT, 0.16 * (i / 2 - 1)) * Basis(Vector3.UP, PI * (i % 2) + (i / 2) * 1.1)
+					_add_band(st, Transform3D(turn, Vector3(0, (i / 2 - 1) * 0.5, 0)), 1.25, 0.24, 0.72)
 			"front":
 				_add_shield(st, Transform3D.IDENTITY, 0.72, 1.75, 0.95)
 		return st.commit())
@@ -578,6 +579,17 @@ func _add_shield(st: SurfaceTool, at: Transform3D, w: float, h: float, r: float)
 				st.add_vertex(p[0])
 
 
+## A plate bent round the middle at distance r: arc radians to each side, h tall and pointed at the ends.
+func _add_band(st: SurfaceTool, at: Transform3D, arc: float, h: float, r: float) -> void:
+	var n := 14
+	for i in n:
+		for q in [[0, -1.0], [1, -1.0], [0, 0.0], [0, 0.0], [1, -1.0], [1, 0.0], [0, 0.0], [1, 0.0], [0, 1.0], [0, 1.0], [1, 0.0], [1, 1.0]]:
+			var x: float = (i + q[0]) * 2.0 / n - 1.0
+			st.set_uv(Vector2(x * 3.0, q[1]))
+			st.set_uv2(Vector2(absf(q[1]), 0))
+			st.add_vertex(at * Vector3(sin(x * arc) * r, q[1] * h * 0.5 * sqrt(1.0 - x * x), cos(x * arc) * r))
+
+
 ## Hidden copies of the materials, so that the first blow doesn't stutter (see spell_fx.gd).
 func _warm() -> void:
 	var holder := Node3D.new()
@@ -585,7 +597,7 @@ func _warm() -> void:
 	holder.visible = false
 	holder.add_child(fx._mi(_crescent(), fx._mat("strike_slash", {})))
 	holder.add_child(fx._mi(_quad(), fx._mat("strike_burst", {})))
-	holder.add_child(fx._mi(_ward_mesh("shields"), fx._mat("strike_ward", {})))
+	holder.add_child(fx._mi(_ward_mesh("bands"), fx._mat("strike_ward", {})))
 	holder.add_child(fx._mi(_puff(), null))
 	holder.add_child(fx._mi(_streak(), null))
 	fx._world(holder)
