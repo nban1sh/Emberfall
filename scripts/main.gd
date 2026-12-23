@@ -192,6 +192,7 @@ var p_female := false
 var p_face := 0
 var p_hair_style := 1
 var p_beard := 1
+var p_marks := {"tattoo": 0, "body_tattoo": 0, "ink": "", "scar": 0}   # as in a look: art_assets.gd _paint_skin
 
 var time_of_day := 0.35
 var day_len := 1200.0
@@ -376,21 +377,22 @@ func _title_look(sv: Dictionary) -> void:
 	var skins: Array = game.get("skins", ["#f1c9a5"])
 	var hairs: Array = game.get("hairs", ["#2a1d14"])
 	var eyes: Array = game.get("eye_colors", ["#76502f"])
-	p_skin = str(sv.get("skin", skins[0]))
-	p_hair = str(sv.get("hair", hairs[0]))
+	p_skin = str(sv.get("skin", skins[mini(2, skins.size() - 1)]))
+	p_hair = str(sv.get("hair", hairs[mini(2, hairs.size() - 1)]))
 	p_eye_color = str(sv.get("eye_color", eyes[0]))
 	p_female = bool(sv.get("female", false))
-	p_face = clampi(int(sv.get("face_variant", 0)), 0, 5)
-	p_hair_style = int(sv.get("hair_style", 1))
-	p_beard = int(sv.get("beard", 1))
-	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard)
+	p_face = clampi(int(sv.get("face_variant", 0)), 0, hud.FACE_STYLE_NAMES.size() - 1)
+	p_hair_style = clampi(int(sv.get("hair_style", 1)), 0, hud.HAIR_STYLE_NAMES.size() - 1)
+	p_beard = clampi(int(sv.get("beard", 1)), 0, hud.BEARD_NAMES.size() - 1)
+	p_marks = _saved_marks(sv)
+	hud.set_title_appearance(p_skin, p_hair, p_eye_color, p_female, p_face, p_hair_style, p_beard, p_marks)
 	# a saved character stands in the gear they wear; their specialization decides some of what they can
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	var gear = sv.get("items", null)
 	if gear is Dictionary:
 		_keep_gear = true
 		items.from_save(gear)
-	preview_look(p_skin, p_hair, p_female, p_face, p_hair_style, p_beard, p_eye_color)
+	preview_look(p_skin, p_hair, p_female, p_face, p_hair_style, p_beard, p_eye_color, p_marks)
 	_keep_gear = false
 
 
@@ -549,6 +551,9 @@ func _add_ent(e: Ent) -> void:
 	ents.append(e)
 
 
+const NPC_HAIR := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12]   # no crests or shaved sides on townsfolk
+
+
 func _vary_npc_look(look: Dictionary, variant: int) -> Dictionary:
 	var lk := look.duplicate()
 	lk["variant"] = variant
@@ -557,9 +562,9 @@ func _vary_npc_look(look: Dictionary, variant: int) -> Dictionary:
 	if parts_value is Dictionary:
 		parts = parts_value
 	if not lk.has("face_style") and not parts.has("head"):
-		lk["face_style"] = variant % 6
+		lk["face_style"] = variant % 8
 	if not lk.has("hair_style") and not parts.has("hair") and str(parts.get("helmet", "")) == "":
-		lk["hair_style"] = variant % 9
+		lk["hair_style"] = NPC_HAIR[variant % NPC_HAIR.size()]
 	var skins: Array = game.get("skins", [])
 	var hairs: Array = game.get("hairs", [])
 	var eyes: Array = game.get("eye_colors", [])
@@ -758,7 +763,7 @@ func _spawn_life() -> void:
 
 
 # ---------------- title screen and character ----------------
-func preview_look(skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "") -> void:
+func preview_look(skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}) -> void:
 	p_skin = skin
 	p_hair = hair
 	p_female = female
@@ -767,6 +772,8 @@ func preview_look(skin: String, hair: String, female: bool = false, face: int = 
 	p_beard = beard
 	if eye_color != "":
 		p_eye_color = eye_color
+	if not marks.is_empty():
+		p_marks = marks.duplicate()
 	if not started and not _keep_gear:
 		items.reset_new(hud.sel_class)
 	if not preview.is_empty():
@@ -781,6 +788,17 @@ func preview_look(skin: String, hair: String, female: bool = false, face: int = 
 	root.rotation.y = 0.0
 
 
+const BARE_PARTS := {"chest": ["body", "naked_body_01"], "legs": ["legs", "naked_legs_01"], "feet": ["feet", "naked_boots_01"]}
+var hide_gear := false   # character creation can show the body without its starting gear
+
+
+## The tattoos, ink and scar of a saved character; none in saves from before there were any.
+func _saved_marks(sv: Dictionary) -> Dictionary:
+	var inks: Array = game.get("inks", ["#1d2a33"])
+	return {"tattoo": int(sv.get("tattoo", 0)), "body_tattoo": int(sv.get("body_tattoo", 0)),
+		"ink": str(sv.get("ink", inks[0])), "scar": int(sv.get("scar", 0))}
+
+
 func _player_look() -> Dictionary:
 	var look: Dictionary = game.get("player_look", {}).duplicate()
 	look["skin"] = p_skin
@@ -788,25 +806,25 @@ func _player_look() -> Dictionary:
 	look["role"] = p_class
 	look["female"] = p_female
 	var parts: Dictionary = look.get("parts", {}).duplicate()
-	parts["head"] = "head_10" if p_face == 1 else "head_01"
-	if p_hair_style == 0:
-		parts["hair"] = ""
-	elif p_hair_style == 2:
-		parts["hair"] = "hair_20" if not p_female else "hair_30"
-	elif p_hair_style >= 3:
-		parts["hair"] = ""
-	else:
-		parts["hair"] = "hair_01"
-	parts["beard"] = "" if p_female or p_beard == 0 else ("beard_20" if p_beard == 2 else "beard_01")
+	# Bare skin shows wherever nothing is worn.
+	for slot in BARE_PARTS:
+		if not items.equip.has(slot) or hide_gear:
+			var piece: Array = BARE_PARTS[slot]
+			parts[piece[0]] = piece[1]
 	look["parts"] = parts
 	look["face_style"] = p_face
 	look["hair_style"] = p_hair_style
+	look["beard_style"] = p_beard
+	look.merge(p_marks, true)
 	var colors: Dictionary = look.get("colors", {}).duplicate()
 	if p_eye_color != "":
 		colors["eyes"] = p_eye_color
 	look["colors"] = colors
 	# What the character wears shows on the model.
-	if items.equip.is_empty() and P == null:
+	if hide_gear or (items.equip.is_empty() and P == null):
+		if hide_gear:
+			look["weapon"] = ""
+			look["shield"] = false
 		return look
 	for slot in items.equip:
 		var d: Dictionary = items.item(str(items.equip[slot]))
@@ -920,8 +938,8 @@ func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
 	_add_ent(P)
 
 
-func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "") -> void:
-	preview_look(skin, hair, female, face, hair_style, beard, eye_color)
+func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}) -> void:
+	preview_look(skin, hair, female, face, hair_style, beard, eye_color, marks)
 	var clean := nm.strip_edges()
 	if clean == "":
 		clean = str(game.get("default_name", "Aldric"))
@@ -965,9 +983,10 @@ func continue_game() -> void:
 	p_hair = str(sv.get("hair", p_hair))
 	p_eye_color = str(sv.get("eye_color", p_eye_color))
 	p_female = bool(sv.get("female", p_female))
-	p_face = clampi(int(sv.get("face_variant", p_face)), 0, 5)
-	p_hair_style = clampi(int(sv.get("hair_style", p_hair_style)), 0, 8)
-	p_beard = int(sv.get("beard", p_beard))
+	p_face = clampi(int(sv.get("face_variant", p_face)), 0, hud.FACE_STYLE_NAMES.size() - 1)
+	p_hair_style = clampi(int(sv.get("hair_style", p_hair_style)), 0, hud.HAIR_STYLE_NAMES.size() - 1)
+	p_beard = clampi(int(sv.get("beard", p_beard)), 0, hud.BEARD_NAMES.size() - 1)
+	p_marks = _saved_marks(sv)
 	p_class = str(sv.get("class", "warrior"))
 	test_mode = bool(sv.get("test", false))
 	god_mode = test_mode and bool(sv.get("god", false))
@@ -1267,6 +1286,9 @@ func _animate_props(dt: float) -> void:
 		wr.rotation.z = -flap
 
 
+var face_view := false
+
+
 func _title_camera(dt: float) -> void:
 	yaw += dt * 0.08
 	if preview.is_empty():
@@ -1274,6 +1296,11 @@ func _title_camera(dt: float) -> void:
 	var root: Node3D = preview["root"]
 	var target := root.position + Vector3(0, 1.2, 0)
 	var off := Vector3(sin(yaw) * 0.95, 0.25, cos(yaw) * 0.95).normalized() * 5.5
+	if face_view:   # character creation, choosing a face: close by and nearly still, clear of the panel
+		var turn := sin(yaw * 4.0) * 0.7
+		target = root.position + Vector3(0, 1.28 if p_female else 1.42, 0)
+		off = Vector3(sin(turn), 0.05, cos(turn)) * 1.35
+		target -= Vector3(cos(turn), 0, -sin(turn)) * 0.36
 	cam.position = target + off
 	cam.look_at(target, Vector3.UP)
 	models.animate(preview, t_anim * 2.0, false, 1.0, dt)
@@ -2615,6 +2642,7 @@ func _save() -> void:
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
 		"hair_style": p_hair_style, "beard": p_beard,
+		"tattoo": p_marks["tattoo"], "body_tattoo": p_marks["body_tattoo"], "ink": p_marks["ink"], "scar": p_marks["scar"],
 		"x": P.x, "z": P.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),

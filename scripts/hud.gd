@@ -10,8 +10,14 @@ const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
 const DIM := Color("#b7a98f")
 const LINE := Color("#6d5530")
-const FACE_STYLE_NAMES := ["Classic", "Refined", "Square", "Tapered", "Long", "Broad"]
-const HAIR_STYLE_NAMES := ["Bald", "Short", "Tousled", "Fringe", "Swept", "Topknot", "Bob", "Ponytail", "Braid"]
+# Saved with characters by their place in these lists: add new ones at the end.
+const FACE_STYLE_NAMES := ["Steady", "Weathered", "Square", "Lean", "Long", "Broad", "Youthful", "Hawkish"]
+const HAIR_STYLE_NAMES := ["Shaved", "Swept back", "Tousled", "Fringe", "Side swept", "Topknot", "Bob", "Ponytail", "Braid", "Long", "Crest", "Shaved sides", "Curls", "Bald"]
+const HAIR_STYLE_NAMES_F := {1: "Shoulder length", 2: "Tied low"}
+const BEARD_NAMES := ["Clean", "Full", "Goatee", "Stubble", "Moustache", "Short", "Long", "Braided", "Chops"]
+const TATTOO_NAMES := ["None", "War band", "Claws", "Chin lines", "Brow dots", "Eye rune", "Curls", "Star", "Woven jaw"]
+const BODY_TATTOO_NAMES := ["None", "Arm bands", "Flame sleeve", "Serpents", "Wings", "Chest star", "Back runes", "Slashes", "Collar"]
+const SCAR_NAMES := ["None", "Eye", "Cheek", "Claw marks", "Nose and lip"]
 
 var main
 var wd
@@ -44,6 +50,11 @@ var gender_btn: Button
 var face_btn: Button
 var hair_style_btn: Button
 var beard_btn: Button
+var sel_marks := {"tattoo": 0, "body_tattoo": 0, "ink": "", "scar": 0}
+var mark_btns := {}
+var ink_row: HBoxContainer
+var gear_btn: Button
+var face_view_btn: Button
 var sel_class := "warrior"
 var class_row: HBoxContainer
 var class_desc: Label
@@ -280,7 +291,7 @@ func _build_title() -> void:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(v)
-	v.add_child(_label(str(game.get("title", "Emberfall")), 52, GOLD, true))
+	v.add_child(_label(str(game.get("title", "Emberfall")), 42, GOLD, true))
 	var tag := _label(str(game.get("tagline", "")), 16, DIM)
 	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(tag)
@@ -290,17 +301,20 @@ func _build_title() -> void:
 		v.add_child(fp)
 		var fv := VBoxContainer.new()
 		fp.add_child(fv)
-		fv.add_child(_label(str(f["name"]), 19, Color(str(f["color"])), true))
-		fv.add_child(_label(str(f["desc"]), 14, DIM))
+		var fh := HBoxContainer.new()
+		fh.add_theme_constant_override("separation", 12)
+		fv.add_child(fh)
+		fh.add_child(_label(str(f["name"]), 19, Color(str(f["color"])), true))
+		fh.add_child(_label(str(f["desc"]), 13, DIM))
 		var row := HBoxContainer.new()
 		fv.add_child(row)
 		for r in f["races"]:
 			var playable: bool = r["playable"]
 			var b := Button.new()
-			b.text = str(r["name"]) + ("\nPlayable" if playable else "\nLater")
+			b.text = str(r["name"]) + ("" if playable else " (later)")
 			b.disabled = not playable
 			b.focus_mode = Control.FOCUS_NONE
-			b.custom_minimum_size = Vector2(128, 46)
+			b.custom_minimum_size = Vector2(128, 32)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if playable:
 				mark(b)
@@ -328,27 +342,37 @@ func _build_title() -> void:
 	nrow.add_child(sv)
 	sv.add_child(_label("Skin", 13, DIM))
 	skin_row = GridContainer.new()
-	skin_row.columns = 4
+	skin_row.columns = 5
 	sv.add_child(skin_row)
 	var hv := VBoxContainer.new()
 	nrow.add_child(hv)
 	hv.add_child(_label("Hair", 13, DIM))
 	hair_row = GridContainer.new()
-	hair_row.columns = 4
+	hair_row.columns = 5
 	hv.add_child(hair_row)
 	var skins: Array = game.get("skins", ["#d5a074"])
 	var hairs: Array = game.get("hairs", ["#6b3e1e"])
 	sel_skin = str(skins[min(1, skins.size() - 1)])
 	sel_hair = str(hairs[min(1, hairs.size() - 1)])
 	_render_swatches()
+	var small_row := HBoxContainer.new()
+	small_row.add_theme_constant_override("separation", 18)
+	v.add_child(small_row)
 	var eyes_box := VBoxContainer.new()
-	v.add_child(eyes_box)
+	small_row.add_child(eyes_box)
 	eyes_box.add_child(_label("Eyes", 13, DIM))
 	eye_row = HBoxContainer.new()
 	eyes_box.add_child(eye_row)
 	var eyes: Array = game.get("eye_colors", ["#526f9d"])
 	sel_eyes = str(eyes[0])
 	_render_eye_swatches()
+	var ink_box := VBoxContainer.new()
+	small_row.add_child(ink_box)
+	ink_box.add_child(_label("Tattoo ink", 13, DIM))
+	ink_row = HBoxContainer.new()
+	ink_box.add_child(ink_row)
+	sel_marks["ink"] = str(game.get("inks", ["#1d2a33"])[0])
+	_render_ink_swatches()
 	var looks := GridContainer.new()
 	looks.columns = 2
 	looks.add_theme_constant_override("h_separation", 18)
@@ -357,6 +381,16 @@ func _build_title() -> void:
 	face_btn = _chooser(looks, _cycle_face)
 	hair_style_btn = _chooser(looks, _cycle_hair_style)
 	beard_btn = _chooser(looks, _cycle_beard)
+	for k in ["tattoo", "body_tattoo", "scar"]:
+		mark_btns[k] = _chooser(looks, _cycle_mark.bind(k))
+	var views := HBoxContainer.new()
+	looks.add_child(views)
+	gear_btn = _button("", _toggle_gear)
+	face_view_btn = _button("", _toggle_face_view)
+	for b in [gear_btn, face_view_btn]:
+		b.custom_minimum_size = Vector2(100, 36)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		views.add_child(b)
 	_refresh_appearance()
 	# Test characters: for trying things out without playing up to them (see main._test_key).
 	test_btn = _button("", _toggle_test)
@@ -375,7 +409,7 @@ func _build_title() -> void:
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
-	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+	go.add_child(_label("F11 toggles\nfullscreen.", 12, DIM))
 
 
 func _toggle_test() -> void:
@@ -431,6 +465,8 @@ func _build_select() -> void:
 
 ## The character list: one row for each slot, the picked one lit, test characters marked TEST.
 func show_select() -> void:
+	main.hide_gear = false
+	main.face_view = false
 	var list: Array = main.slot_list()
 	if list.all(func(c): return c.is_empty()):
 		show_create(false)
@@ -554,6 +590,13 @@ func _render_eye_swatches() -> void:
 		eye_row.add_child(_swatch(str(eye), str(eye) == sel_eyes, "eyes"))
 
 
+func _render_ink_swatches() -> void:
+	for c in ink_row.get_children():
+		c.queue_free()
+	for tint in game.get("inks", []):
+		ink_row.add_child(_swatch(str(tint), str(tint) == str(sel_marks["ink"]), "ink"))
+
+
 func _swatch(col: String, on: bool, category: String) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(34, 34)
@@ -570,6 +613,9 @@ func _pick_swatch(col: String, category: String) -> void:
 		sel_skin = col
 	elif category == "hair":
 		sel_hair = col
+	elif category == "ink":
+		sel_marks["ink"] = col
+		_render_ink_swatches()
 	else:
 		sel_eyes = col
 	_render_swatches()
@@ -577,14 +623,16 @@ func _pick_swatch(col: String, category: String) -> void:
 	_preview_character()
 
 
-func set_title_appearance(skin: String, hair: String, eyes: String, female: bool, face: int, hair_style: int, beard: int) -> void:
+func set_title_appearance(skin: String, hair: String, eyes: String, female: bool, face: int, hair_style: int, beard: int, marks: Dictionary = {}) -> void:
 	sel_skin = skin
 	sel_hair = hair
 	sel_eyes = eyes
 	sel_female = female
 	sel_face = clampi(face, 0, FACE_STYLE_NAMES.size() - 1)
 	sel_hair_style = clampi(hair_style, 0, HAIR_STYLE_NAMES.size() - 1)
-	sel_beard = clampi(beard, 0, 2)
+	sel_beard = clampi(beard, 0, BEARD_NAMES.size() - 1)
+	sel_marks.merge(marks, true)
+	_render_ink_swatches()
 	_render_swatches()
 	_render_eye_swatches()
 	_refresh_appearance()
@@ -593,13 +641,18 @@ func set_title_appearance(skin: String, hair: String, eyes: String, female: bool
 func _refresh_appearance() -> void:
 	gender_btn.text = "Model: " + ("Female" if sel_female else "Male")
 	face_btn.text = "Face: " + FACE_STYLE_NAMES[sel_face]
-	hair_style_btn.text = "Hair: " + HAIR_STYLE_NAMES[sel_hair_style]
-	beard_btn.text = "Beard: " + ("N/A" if sel_female else ["Clean", "Style 1", "Style 2"][sel_beard])
+	hair_style_btn.text = "Hair: " + (HAIR_STYLE_NAMES_F.get(sel_hair_style, HAIR_STYLE_NAMES[sel_hair_style]) if sel_female else HAIR_STYLE_NAMES[sel_hair_style])
+	beard_btn.text = "Beard: " + ("N/A" if sel_female else BEARD_NAMES[sel_beard])
 	beard_btn.disabled = sel_female
+	mark_btns["tattoo"].text = "Face tattoo: " + TATTOO_NAMES[sel_marks["tattoo"]]
+	mark_btns["body_tattoo"].text = "Body tattoo: " + BODY_TATTOO_NAMES[sel_marks["body_tattoo"]]
+	mark_btns["scar"].text = "Scar: " + SCAR_NAMES[sel_marks["scar"]]
+	gear_btn.text = "Gear: " + ("Off" if main.hide_gear else "On")
+	face_view_btn.text = "View: " + ("Face" if main.face_view else "Body")
 
 
 func _preview_character() -> void:
-	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
+	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
 
 
 func _cycle_gender(_by: int) -> void:
@@ -623,9 +676,30 @@ func _cycle_hair_style(by: int) -> void:
 func _cycle_beard(by: int) -> void:
 	if sel_female:
 		return
-	sel_beard = posmod(sel_beard + by, 3)
+	sel_beard = posmod(sel_beard + by, BEARD_NAMES.size())
 	_refresh_appearance()
 	_preview_character()
+
+
+func _cycle_mark(by: int, k: String) -> void:
+	var n: int = {"tattoo": TATTOO_NAMES, "body_tattoo": BODY_TATTOO_NAMES, "scar": SCAR_NAMES}[k].size()
+	sel_marks[k] = posmod(int(sel_marks[k]) + by, n)
+	# Show what was just picked: bare skin for a body tattoo, the face for the others.
+	main.hide_gear = k == "body_tattoo" and sel_marks[k] > 0
+	main.face_view = k != "body_tattoo"
+	_refresh_appearance()
+	_preview_character()
+
+
+func _toggle_gear() -> void:
+	main.hide_gear = not main.hide_gear
+	_refresh_appearance()
+	_preview_character()
+
+
+func _toggle_face_view() -> void:
+	main.face_view = not main.face_view
+	_refresh_appearance()
 
 
 func _on_start() -> void:
@@ -636,7 +710,9 @@ func _on_start() -> void:
 			clean += ch
 	if clean.strip_edges() == "":
 		clean = str(game.get("default_name", "Aldric"))
-	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes)
+	main.hide_gear = false
+	main.face_view = false
+	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
 
 
 ## Character creation. "back" shows the button back to the character list.

@@ -992,45 +992,40 @@
           "",
           "beard_01",
           "beard_20"
-        ],
-        "male_faces": [
-          "",
-          "",
-          "characters/variants/faces/male_square_jaw.glb",
-          "characters/variants/faces/male_tapered.glb",
-          "characters/variants/faces/male_long_face.glb",
-          "characters/variants/faces/male_broad_cheek.glb"
-        ],
-        "female_faces": [
-          "",
-          "",
-          "characters/variants/faces/female_square_jaw.glb",
-          "characters/variants/faces/female_tapered.glb",
-          "characters/variants/faces/female_long_face.glb",
-          "characters/variants/faces/female_broad_cheek.glb"
-        ],
-        "male_hair_models": [
-          "",
-          "",
-          "",
-          "characters/variants/hair/male_crop_fringe.glb",
-          "characters/variants/hair/male_swept_fringe.glb",
-          "characters/variants/hair/male_topknot.glb",
-          "characters/variants/hair/male_bob.glb",
-          "characters/variants/hair/male_ponytail.glb",
-          "characters/variants/hair/male_braid.glb"
-        ],
-        "female_hair_models": [
-          "",
-          "",
-          "",
-          "characters/variants/hair/female_crop_fringe.glb",
-          "characters/variants/hair/female_swept_fringe.glb",
-          "characters/variants/hair/female_topknot.glb",
-          "characters/variants/hair/female_bob.glb",
-          "characters/variants/hair/female_ponytail.glb",
-          "characters/variants/hair/female_braid.glb"
         ]
+      },
+      "people": {
+        "_note": "The painted people (made by authoring/build_people.py): heads, hair, beards and bare skin, %s is male or female and %d the number saved with the character (beards: the face, then the beard). hide_beard lists the closed and masked headgear (part of its file's path) that a beard would stick out of; hair goes under any headgear. low_detail is how soon the far versions take over on the Low preset (1 = as on the others). The ink and scar sheets hold four drawings each, one per colour channel.",
+        "faces": 8,
+        "head": "characters/people/head_%s_%d.glb",
+        "hair": "characters/people/hair_%s_%d.glb",
+        "beard": "characters/people/beard_%d_%d.glb",
+        "bare": "characters/people/%s.glb",
+        "sheets": {
+          "face_mask": "characters/people/face_%s_mask.png",
+          "face_paint": "characters/people/face_%s_paint.png",
+          "face_scars": "characters/people/face_%s_scars.png",
+          "body_paint": "characters/people/body_%s_paint.png"
+        },
+        "face_ink": [
+          "characters/people/face_%s_ink_a.png",
+          "characters/people/face_%s_ink_b.png"
+        ],
+        "body_ink": [
+          "characters/people/body_ink_a.png",
+          "characters/people/body_ink_b.png"
+        ],
+        "hide_beard": [
+          "oathchain/",
+          "gaolbreaker/",
+          "ironlash/",
+          "deepstone/",
+          "skullshaman/",
+          "emberforged/",
+          "ashstalker/",
+          "pyreborn/"
+        ],
+        "low_detail": 0.35
       },
       "base": {
         "head": "head_01",
