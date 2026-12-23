@@ -1463,6 +1463,24 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				skel.add_child(fist)
 			else:
 				fist.free()
+			# A staff is carried at the side whatever the clip does with an empty hand (scripts/staff_modifier.gd,
+			# data/art.json weapons kinds "carry"). Only people: bosses and monsters have holds of their own.
+			var carry: Dictionary = wkd.get("carry", {})
+			var hold = null
+			if not carry.is_empty() and mx.has("parts") and not roles_out.is_empty():
+				if bool(o.get("two_hand", false)) and carry.has("two_hand"):
+					carry = carry.duplicate()
+					carry["poses"] = (carry["poses"] as Dictionary).merged(carry["two_hand"], true)
+				var foot := 0.0
+				for c in wmi.get_children():
+					if c is MeshInstance3D:
+						foot = maxf(foot, -((c as MeshInstance3D).transform * (c as MeshInstance3D).mesh.get_aabb()).position.y)
+				hold = load("res://scripts/staff_modifier.gd").new()
+				if hold.setup(skel, hb, gf, ap, roles_out, carry, foot):
+					skel.add_child(hold)
+				else:
+					hold.free()
+					hold = null
 			# Two-handed weapons (items.json "two_hand"): scripts/two_hand_modifier.gd turns the weapon
 			# so its handle runs through both palms when the clip brings the hands together (the great
 			# sword moves), or reaches the left hand two_hand_m up the handle when it doesn't.
@@ -1477,6 +1495,10 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 					# Each hand turns so the handle runs through its fist the way its own grip frame says.
 					if lgf != null:
 						th.set_axes((gf as Transform3D).basis.y.normalized(), (lgf as Transform3D).basis.y.normalized())
+					if hold != null:
+						hold.reach = th
+						th.max_gap_m = 0.0   # the right arm has its hold already: only bring the left hand to it
+						th.close_palm = true
 					skel.add_child(th)
 					var lfist = load("res://scripts/fist_modifier.gd").new()
 					# The left thumb closes over its fingers the same way as the right.
@@ -1486,6 +1508,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 						laim = lt.origin + lt.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + lt.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
 					if lfist.setup(skel, lh, fc, float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), laim, lgf, tip_gap, thumb_tip):
 						skel.add_child(lfist)
+						if hold != null:
+							hold.left_fist = lfist
 					else:
 						lfist.free()
 				else:
