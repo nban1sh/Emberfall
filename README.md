@@ -66,6 +66,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
     Rouse Venom sets them all off at once, Snare Trap (level 20) holds the first enemy to step on it and poisons the
     rest. Caltrops (slow and hurt whoever stands on them) take the place of Gouge.
 - Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
+- A click only marks a choice (violet edge). **Accept** takes everything marked; closing the window forgets the marks.
 - **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
 - The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise. Set armour differs too: a

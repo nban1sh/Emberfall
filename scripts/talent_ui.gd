@@ -3,6 +3,7 @@ extends RefCounted
 ## into the two specializations; the boss powers stand beside it. Also the small meter over the
 ## experience bar: what the specialization stores (Resolve, Radiance, Zeal), the Kindling or Chill on
 ## the target, or a Reaver's Blood Price.
+## A click only marks a choice (plan). Accept takes everything marked; closing the window forgets it.
 
 const TREE_W := 800.0
 const ROW_H := 62.0
@@ -13,13 +14,17 @@ const HEAD_W := 384.0
 const DARK := Color("#4a3d2a")
 const FADED := Color("#8a7e6a")
 const OPEN := Color("#5fd06a")
+const MARKED := Color("#c99bff")   # chosen but not accepted yet
+const PATH := [DARK, MARKED, Color("#e6b85c")]   # the lines: not walked, marked, walked
 
 var hud
 var tal
 var box: VBoxContainer
 var body: HBoxContainer
 var head: Label
-var respec_btn: Button
+var accept_btn: Button
+var clear_btn: Button
+var plan := {"picks": {}, "spec": "", "powers": {}}   # like talents.gd keeps them, not taken yet
 var menu_btn: Button
 var meter: Control
 var _meter_seen := ""
@@ -34,8 +39,15 @@ func setup(hud_ref, tal_ref) -> void:
 	head = hud._label("", 15, hud.DIM)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(head)
-	respec_btn = hud._button("Reset talents", func(): tal.respec())
-	row.add_child(respec_btn)
+	row.add_theme_constant_override("separation", 14)
+	clear_btn = hud._button("Clear choices", func():
+		_forget()
+		refresh())
+	row.add_child(clear_btn)
+	accept_btn = hud._button("Accept", accept)
+	accept_btn.custom_minimum_size = Vector2(180, 0)
+	hud.mark(accept_btn)
+	row.add_child(accept_btn)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -56,6 +68,75 @@ func setup(hud_ref, tal_ref) -> void:
 
 func toggle() -> void:
 	hud.toggle_panel("talents")
+	_forget()
+	refresh()
+
+
+# ---------------- choosing ----------------
+func _forget() -> void:
+	plan = {"picks": {}, "spec": "", "powers": {}}
+
+
+func _marked() -> int:
+	return plan["picks"].size() + plan["powers"].size() + (1 if plan["spec"] != "" else 0)
+
+
+## Takes everything marked. In a fight nothing is taken and the marks stay.
+func accept() -> void:
+	if _marked() > 0 and tal.accept(plan["picks"].keys(), plan["spec"], plan["powers"]):
+		_forget()
+		refresh()
+
+
+## The specialization the player has, or the one marked.
+func _spec() -> String:
+	return tal.spec if tal.spec != "" else str(plan["spec"])
+
+
+## The talent marked on a row, or "".
+func _marked_on(row: Dictionary) -> String:
+	for o in row["options"]:
+		if plan["picks"].has(str(o["id"])):
+			return str(o["id"])
+	return ""
+
+
+## A click on a talent marks it in place of the row's other one; on a marked one, takes the mark off.
+func _click_talent(row: Dictionary, id: String) -> void:
+	if tal.picked_on(row) != "":
+		if tal.picked_on(row) != id:
+			hud.error("You already chose on this row")
+		return
+	if tal.main.P.lv < int(row["level"]):
+		hud.error("Opens at level %d" % int(row["level"]))
+		return
+	var was := _marked_on(row)
+	plan["picks"].erase(was)
+	if was != id:
+		plan["picks"][id] = true
+	_clicked()
+
+
+func _click_spec(id: String) -> void:
+	if plan["spec"] != "":   # the marks on its rows go with it
+		for r in tal.tree()["specs"][plan["spec"]]["rows"]:
+			plan["picks"].erase(_marked_on(r))
+	plan["spec"] = "" if plan["spec"] == id else id
+	_clicked()
+
+
+func _click_power(boss: String, id: String) -> void:
+	if tal.powers.has(boss) or not tal.slain.has(boss):
+		return
+	if plan["powers"].get(boss, "") == id:
+		plan["powers"].erase(boss)
+	else:
+		plan["powers"][boss] = id
+	_clicked()
+
+
+func _clicked() -> void:
+	tal.main.sfx("ui_open")
 	refresh()
 
 
@@ -67,15 +148,16 @@ func refresh() -> void:
 		return
 	hud._clear(body)
 	var t: Dictionary = tal.tree()
-	respec_btn.visible = not t.is_empty()
+	accept_btn.get_parent().visible = not t.is_empty()
+	var marked := _marked()
+	accept_btn.text = "Accept (%d)" % marked if marked > 0 else "Accept"
+	accept_btn.disabled = marked == 0
+	clear_btn.disabled = marked == 0
 	if t.is_empty():
 		head.text = ""
 		body.add_child(hud._wrap("The %s has no talents yet." % tal.main.combat.class_name_text(), 17))
 		return
-	var cost: int = tal.respec_cost()
-	respec_btn.text = "Reset talents (%s)" % ("free" if cost == 0 else tal.main.items.money_text(cost))
-	respec_btn.disabled = tal.picks.is_empty() and tal.spec == "" and tal.powers.is_empty()
-	head.text = "Take one talent on each row as you level. Hover to read what they do."
+	head.text = "Click one talent on each row, then press Accept. Until then nothing is final. Hover to read what they do."
 	# on a small screen or with a large interface the window shrinks and scrolls
 	var h := minf(880.0, hud.game_box.size.y - 40.0)
 	hud._place(hud.panels["talents"], 0.5, 0.5, 0.5, 0.5, -620, -h / 2.0, 620, h / 2.0)
@@ -97,7 +179,7 @@ func _tree(t: Dictionary) -> void:
 	c.custom_minimum_size = Vector2(TREE_W, rows_y + most * ROW_H)
 	body.add_child(c)
 	var mid := TREE_W / 2.0
-	var lines: Array = []   # [from, to, already walked]
+	var lines: Array = []   # [from, to, index into PATH]
 	_rows(c, lines, trunk, mid, 0.0, true)
 	var last := (trunk.size() - 0.5) * ROW_H
 	var turn := fork_y - 13.0
@@ -105,17 +187,18 @@ func _tree(t: Dictionary) -> void:
 		var id := str(ids[i])
 		var sd: Dictionary = t["specs"][id]
 		var x := TREE_W * (i + 0.5) / ids.size()
-		var mine: bool = tal.spec == id
-		lines.append([Vector2(mid, last), Vector2(mid, turn), mine])
-		lines.append([Vector2(mid, turn), Vector2(x, turn), mine])
-		lines.append([Vector2(x, turn), Vector2(x, rows_y + ROW_H / 2.0), mine])
+		var mine: bool = _spec() == id
+		var way := 0 if not mine else (2 if tal.spec == id else 1)
+		lines.append([Vector2(mid, last), Vector2(mid, turn), way])
+		lines.append([Vector2(mid, turn), Vector2(x, turn), way])
+		lines.append([Vector2(x, turn), Vector2(x, rows_y + ROW_H / 2.0), way])
 		_spec_box(c, id, sd, Vector2(x - HEAD_W / 2.0, fork_y), int(t["spec_level"]))
 		_rows(c, lines, sd["rows"], x, rows_y, mine)
 	c.draw.connect(func():
-		for walked in [false, true]:   # the walked path last, so it lies on top
+		for walked in PATH.size():   # the walked path last, so it lies on top
 			for l in lines:
 				if l[2] == walked:
-					c.draw_line(l[0], l[1], hud.GOLD if walked else DARK, 3.0))
+					c.draw_line(l[0], l[1], PATH[walked], 3.0))
 
 
 ## One stretch of rows going down from y, each a choice of two. mine: the player can walk it.
@@ -124,17 +207,20 @@ func _rows(c: Control, lines: Array, rows: Array, x: float, y: float, mine: bool
 		var r: Dictionary = rows[i]
 		var cy := y + ROW_H * (i + 0.5)
 		var got: String = tal.picked_on(r) if mine else ""
+		var wish := _marked_on(r)
 		var open: bool = mine and tal.main.P.lv >= int(r["level"])
 		if i > 0:
-			lines.append([Vector2(x, cy - ROW_H), Vector2(x, cy), got != ""])
+			lines.append([Vector2(x, cy - ROW_H), Vector2(x, cy), 2 if got != "" else (1 if wish != "" else 0)])
 		for k in 2:
 			var o: Dictionary = r["options"][k]
 			var side := -1.0 if k == 0 else 1.0
 			var id := str(o["id"])
 			var have := got == id
 			var lit: bool = have or (open and got == "")
-			var why := "Click to take this talent"
-			if have:
+			var why := "Click to choose this talent"
+			if wish == id:
+				why = "Chosen. Press Accept to take it, or click again to undo"
+			elif have:
 				why = "Yours"
 			elif not mine:
 				why = "Belongs to a specialization you haven't chosen"
@@ -142,19 +228,19 @@ func _rows(c: Control, lines: Array, rows: Array, x: float, y: float, mine: bool
 				why = "Opens at level %d" % int(r["level"])
 			elif got != "":
 				why = "You took the other one. Reset your talents to change it"
-			var b := _icon_button(o, why, have, lit)
+			var b := _icon_button(o, why, have, lit, wish == id)
 			b.position = Vector2(x + side * APART - NODE / 2.0, cy - NODE / 2.0)
 			if mine:
-				b.pressed.connect(tal.pick.bind(r, id))
+				b.pressed.connect(_click_talent.bind(r, id))
 			c.add_child(b)
-			lines.append([Vector2(x, cy), Vector2(x + side * (APART - NODE / 2.0), cy), have])
-			var l: Label = hud._label(str(o["name"]), 14, _name_col(have, lit))
+			lines.append([Vector2(x, cy), Vector2(x + side * (APART - NODE / 2.0), cy), 2 if have else (1 if wish == id else 0)])
+			var l: Label = hud._label(str(o["name"]), 14, _name_col(have, lit, wish == id))
 			l.size = Vector2(135, 22)
 			l.position = Vector2(x + APART + NODE / 2.0 + 8.0 if k == 1 else x - APART - NODE / 2.0 - 143.0, cy - 12.0)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if k == 1 else HORIZONTAL_ALIGNMENT_RIGHT
 			c.add_child(l)
 		if not open:
-			var lv: Label = hud._label("Level %d" % int(r["level"]), 12, Color("#c98a4a") if mine or tal.spec == "" else FADED)
+			var lv: Label = hud._label("Level %d" % int(r["level"]), 12, Color("#c98a4a") if mine or _spec() == "" else FADED)
 			lv.position = Vector2(x + APART + NODE / 2.0 + 8.0, cy + 6.0)
 			c.add_child(lv)
 
@@ -162,10 +248,11 @@ func _rows(c: Control, lines: Array, rows: Array, x: float, y: float, mine: bool
 ## The box at the head of a branch: what the specialization is, and the button that chooses it.
 func _spec_box(c: Control, id: String, sd: Dictionary, at: Vector2, need_lv: int) -> void:
 	var mine: bool = tal.spec == id
+	var wish: bool = plan["spec"] == id
 	var other: bool = tal.spec != "" and not mine
 	var col := Color(str(sd["color"]))
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", hud._sb(Color("#0f0b08"), DARK if other else col, 6, 2 if mine else 1, 8.0))
+	p.add_theme_stylebox_override("panel", hud._sb(Color("#0f0b08"), DARK if other else (MARKED if wish else col), 6, 2 if mine or wish else 1, 8.0))
 	p.position = at
 	p.size = Vector2(HEAD_W, HEAD_H)
 	if other:
@@ -181,7 +268,11 @@ func _spec_box(c: Control, id: String, sd: Dictionary, at: Vector2, need_lv: int
 	top.add_child(nm)
 	if tal.spec == "":
 		if tal.main.P.lv >= need_lv:
-			top.add_child(hud._button("Become a " + str(sd["name"]), tal.choose_spec.bind(id)))
+			var b: Button = hud._button(("Chosen: " if wish else "Become a ") + str(sd["name"]), _click_spec.bind(id))
+			if wish:
+				b.tooltip_text = "Press Accept to take this path, or click again to undo"
+				hud.mark(b)
+			top.add_child(b)
 		else:
 			top.add_child(hud._label("Level %d" % need_lv, 13, Color("#c98a4a")))
 	elif mine and not tal.gear_ok():
@@ -196,20 +287,21 @@ func _spec_box(c: Control, id: String, sd: Dictionary, at: Vector2, need_lv: int
 		v.add_child(l)
 
 
-func _name_col(have: bool, lit: bool) -> Color:
-	return hud.GOLD if have else (hud.INK if lit else FADED)
+func _name_col(have: bool, lit: bool, wish: bool) -> Color:
+	return MARKED if wish else hud.GOLD if have else (hud.INK if lit else FADED)
 
 
-## The button of a talent or power: its picture, dark when it can't be had, gold-edged once taken.
-func _icon_button(o: Dictionary, why: String, have: bool, lit: bool) -> Button:
+## The button of a talent or power: its picture, dark when it can't be had, violet-edged when
+## marked and gold-edged once taken.
+func _icon_button(o: Dictionary, why: String, have: bool, lit: bool, wish: bool) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(NODE, NODE)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = "%s\n%s\n\n%s" % [o["name"], o["desc"], why]
-	var border: Color = hud.GOLD if have else (OPEN if lit else DARK)
+	var border: Color = MARKED if wish else (hud.GOLD if have else (OPEN if lit else DARK))
 	for st in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(st, hud._sb(Color("#0f0b08"), Color.WHITE if st == "hover" else border, 6, 2, 0.0))
+		b.add_theme_stylebox_override(st, hud._sb(Color("#0f0b08"), Color.WHITE if st == "hover" else border, 6, 3 if wish else 2, 0.0))
 	b.draw.connect(func():
 		hud.draw_glyph(b, o["icon"])
 		if not lit:
@@ -237,8 +329,11 @@ func _powers(t: Dictionary) -> void:
 			var id := str(o["id"])
 			var have := got == id
 			var lit := have or (open and got == "")
-			var why := "Click to take this power"
-			if have:
+			var wish: bool = plan["powers"].get(boss, "") == id
+			var why := "Click to choose this power"
+			if wish:
+				why = "Chosen. Press Accept to take it, or click again to undo"
+			elif have:
 				why = "Yours"
 			elif not open:
 				why = "Beat %s to unlock this" % b["name"]
@@ -248,12 +343,23 @@ func _powers(t: Dictionary) -> void:
 			cell.custom_minimum_size = Vector2(172, 0)
 			cell.add_theme_constant_override("separation", 1)
 			row.add_child(cell)
-			var bt := _icon_button(o, why, have, lit)
-			bt.pressed.connect(tal.choose_power.bind(boss, id))
+			var bt := _icon_button(o, why, have, lit, wish)
+			bt.pressed.connect(_click_power.bind(boss, id))
 			cell.add_child(bt)
-			var l: Label = hud._label(str(o["name"]), 13, _name_col(have, lit))
+			var l: Label = hud._label(str(o["name"]), 13, _name_col(have, lit, wish))
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			cell.add_child(l)
+	# down here, away from Accept: it costs money and can't be undone
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	v.add_child(gap)
+	var cost: int = tal.respec_cost()
+	var reset: Button = hud._button("Reset talents (%s)" % ("free" if cost == 0 else tal.main.items.money_text(cost)), func():
+		if tal.respec():
+			_forget()
+			refresh())
+	reset.disabled = tal.picks.is_empty() and tal.spec == "" and tal.powers.is_empty()
+	v.add_child(reset)
 
 
 # ---------------- the meter ----------------

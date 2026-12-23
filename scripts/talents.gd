@@ -94,27 +94,41 @@ func _blocked() -> bool:
 	return false
 
 
-func pick(row: Dictionary, id: String) -> void:
-	if picks.has(id):
-		return
-	if picked_on(row) != "":
-		main.hud.error("You already chose on this row")
-		return
-	if _lv() < int(row["level"]):
-		main.hud.error("Opens at level %d" % int(row["level"]))
-		return
+## Takes everything chosen in the talent window at once: talents (a list of ids), a specialization
+## ("" for none) and boss powers (boss -> power id). What isn't open to the player is left out.
+## False, with nothing taken, when the player can't change talents right now.
+func accept(ids: Array, spec_id: String, power_ids: Dictionary) -> bool:
 	if _blocked():
-		return
-	picks[id] = true
+		return false
+	var t := tree()
+	var new_spec: bool = spec == "" and t.get("specs", {}).has(spec_id) and _lv() >= int(t["spec_level"])
+	if new_spec:
+		spec = spec_id   # first, so its rows are open too
+		main.items.dirty = true   # an open shop may sell by specialization (the Hooded Trader)
+	var changed := new_spec
+	for r in rows():
+		for o in r["options"]:
+			if ids.has(str(o["id"])) and _lv() >= int(r["level"]) and picked_on(r) == "":
+				picks[str(o["id"])] = true
+				changed = true
+	var taken: Array = []
+	for boss in power_ids:
+		var pw := power(boss, str(power_ids[boss]))
+		if slain.has(boss) and not powers.has(boss) and not pw.is_empty():
+			powers[boss] = str(power_ids[boss])
+			taken.append(str(pw["name"]))
+			changed = true
+	if not changed:
+		return true
 	_changed()
+	if new_spec:
+		_greet_spec()
+	for nm in taken:
+		main.hud.chat("sys", "You take a power from the crypt: " + nm + ".")
+	return true
 
 
-func choose_spec(id: String) -> void:
-	if spec != "" or not tree().get("specs", {}).has(id) or _lv() < int(tree()["spec_level"]) or _blocked():
-		return
-	spec = id
-	main.items.dirty = true   # an open shop may sell by specialization (the Hooded Trader)
-	_changed()
+func _greet_spec() -> void:
 	var sd := spec_data()
 	main.hud.banner(str(sd["name"]), "Your path is chosen.")
 	main.sfx("level_up")
@@ -126,12 +140,17 @@ func choose_spec(id: String) -> void:
 		main.hud.chat("sys", "A %s fights with a %s. Equip one to use your new skills." % [sd["name"], needs_text(str(sd["needs"]))])
 
 
+# one choice at a time, taken on the spot
+func pick(_row: Dictionary, id: String) -> void:
+	accept([id], "", {})
+
+
+func choose_spec(id: String) -> void:
+	accept([], id, {})
+
+
 func choose_power(boss: String, id: String) -> void:
-	if powers.has(boss) or not slain.has(boss) or power(boss, id).is_empty() or _blocked():
-		return
-	powers[boss] = id
-	_changed()
-	main.hud.chat("sys", "You take a power from the crypt: " + str(power(boss, id)["name"]) + ".")
+	accept([], "", {boss: id})
 
 
 func power(boss: String, id: String) -> Dictionary:
@@ -143,14 +162,14 @@ func power(boss: String, id: String) -> Dictionary:
 	return {}
 
 
-## Takes every talent, the specialization and the boss powers back, to be picked again.
-func respec() -> void:
+## Takes every talent, the specialization and the boss powers back, to be picked again. False if it was refused.
+func respec() -> bool:
 	if _blocked() or (picks.is_empty() and spec == "" and powers.is_empty()):
-		return
+		return false
 	var cost := respec_cost()
 	if main.items.money < cost:
 		main.hud.error("You need " + main.items.money_text(cost) + " to reset your talents")
-		return
+		return false
 	main.items.money -= cost
 	main.items.dirty = true
 	picks = {}
@@ -158,6 +177,7 @@ func respec() -> void:
 	powers = {}
 	_changed()
 	main.hud.chat("sys", "Your talents are reset." + (" You pay " + main.items.money_text(cost) + "." if cost > 0 else ""))
+	return true
 
 
 func _changed() -> void:
