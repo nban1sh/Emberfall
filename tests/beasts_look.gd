@@ -5,7 +5,7 @@ extends SceneTree
 ## Options after "--": one preset (Low Medium High), "lifts=own,1,0.7" to also try other "lift" values (art.json
 ## "look") on the beasts, "tods=0.42" for some times of day. Exit code 1 if a beast is too black.
 
-const BEASTS := ["wolf", "boar", "alpha", "boar_dead", "goblin"]   # the goblin is there to compare with
+const BEASTS := ["wolf", "boar", "alpha", "boar_dead", "goblin"]
 const TIMES := "0.42,0.0"   # late morning, midnight
 const BLACK := 10.0 / 255.0
 const MOST_BLACK := 0.25        # share of a beast's pixels that may be near black, seen from the sunny side or the shady one
@@ -76,7 +76,7 @@ func _run() -> void:
 			m["anim"].advance(5.0)
 		all.append(m["root"])
 	var own := {}   # each beast's material and the lift art.json gives it
-	for i in 4:
+	for i in all.size():
 		for mi in all[i].find_children("*", "MeshInstance3D", true, false):
 			var sm = mi.get_active_material(0)
 			if sm is ShaderMaterial:
@@ -135,7 +135,7 @@ func _measure(all: Array, what: String, out: String, judge: bool) -> void:
 		lum.sort()
 		var black := lum.bsearch(BLACK) / float(maxi(lum.size(), 1))
 		line += " | %s px=%d mid=%d black=%d%%" % [BEASTS[i], lum.size(), 255 * (lum[lum.size() / 2] if not lum.is_empty() else 0.0), black * 100]
-		if judge and i < 4 and (lum.size() < 200 or black > MOST_BLACK):
+		if judge and (lum.size() < 200 or black > MOST_BLACK):
 			bad += 1
 			line += " FAIL"
 	print("[beasts] ", what, line)

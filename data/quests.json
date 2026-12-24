@@ -505,7 +505,7 @@
    ],
    "xp": 350,
    "money": 15,
-   "end": "So it's Morcant's tomb, the thane from the old song. But then somebody else came along and cut \"Not his hill. His door\" underneath? A door to what? I don't like that at all.",
+   "end": "So it's Morcant's tomb, the thane from the old song. But somebody came along afterwards and wrote that he's guarding the way down? The way down to what? It's a tomb. There shouldn't be anything under it.",
    "item": [
     "healing_draught",
     2
@@ -519,7 +519,7 @@
    "requires": "wren_carvings",
    "level": 6,
    "title": "The Two Who Would Not Rest",
-   "text": "I keep thinking about that door. The thane swore an oath before he died, and it's written up down there, near his throne. Could you read it for me? I want to know what he promised. And there are two of his own people who won't let the others rest. The Gravewife steals from the dead she's sewn into their shrouds, and Gutmaw eats them. Please put a stop to it.",
+   "text": "I keep thinking about that stone. If Morcant's guarding something, I want to know what. He swore an oath before he died, and it's written up near his throne, on the third floor down. Could you read it for me? And there are two of his own people who won't let the others rest. The Gravewife steals from the dead she's sewn into their shrouds, and Gutmaw eats them. Please put a stop to it.",
    "objectives": [
     {
      "kind": "kill",
