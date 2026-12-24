@@ -172,6 +172,7 @@ func _marks() -> void:
 	var e = main.party.advs[0]
 	e.in_party = true
 	e.dead = false
+	main.party.tick(0.05)   # a companion in the party takes the player's level, as it does in play
 	_put([a["inside"][0], a["inside"][1] - 1.0])
 	main.combat.tick(0.05)
 	_ok(m.ex.has("st"), "the second Hollis should fight")
