@@ -2656,7 +2656,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Lance.003.fbx",
+        "weapon_model": "weapons/stylized-armory/Lance.004.fbx",
+        "weapon_flip": true,
         "weapon_length": 1.8
       },
       "two_hand": true,
@@ -2683,7 +2684,7 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Lance.004.fbx",
+        "weapon_model": "weapons/stylized-armory/Lance.003.fbx",
         "weapon_length": 1.8
       },
       "two_hand": true,
@@ -2711,6 +2712,7 @@
       "tier": 3,
       "look": {
         "weapon_model": "weapons/stylized-armory/SFML_Lance.fbx",
+        "weapon_flip": true,
         "weapon_length": 1.9
       },
       "power": 2,
@@ -2738,8 +2740,8 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Spear_002.fbx",
-        "weapon_length": 1.8
+        "weapon_model": "weapons/sets/glass_spear.glb",
+        "weapon_length": 2.03
       },
       "power": 2,
       "two_hand": true,
@@ -4734,9 +4736,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_1",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_blue.png"
+        "weapon_model": "weapons/sets/plain_spear.glb",
+        "weapon_length": 1.92
       },
       "two_hand": true,
       "dmg": [
@@ -4760,9 +4761,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_2",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_green.png"
+        "weapon_model": "weapons/sets/lugged_spear.glb",
+        "weapon_length": 2.02
       },
       "two_hand": true,
       "level": 1,
@@ -4788,9 +4788,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_3",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/sets/leaf_spear.glb",
+        "weapon_length": 1.98
       },
       "two_hand": true,
       "dmg": [
@@ -4814,9 +4813,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_4",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_green.png"
+        "weapon_model": "weapons/sets/bodkin_spear.glb",
+        "weapon_length": 2.03
       },
       "two_hand": true,
       "dmg": [
@@ -4840,9 +4838,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_5",
-        "weapon_length": 1.9,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/sets/awl_pike.glb",
+        "weapon_length": 2.17
       },
       "two_hand": true,
       "level": 1,

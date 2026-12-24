@@ -392,6 +392,8 @@ func static_mesh(path: String) -> Dictionary:
 			res = {"mesh": am}
 		sc.free()
 	if not res.is_empty():
+		if path.contains("/weapons/"):
+			_unwash(res["mesh"])
 		var mesh: Mesh = res["mesh"]
 		var tris := 0
 		for s in mesh.get_surface_count():
@@ -402,6 +404,23 @@ func static_mesh(path: String) -> Dictionary:
 		res["aabb"] = mesh.get_aabb()
 	_scene_cache[path] = res
 	return res
+
+
+## A pack's painted model can come with one flat glow over all of it (the free RPG weapons shine pale mint),
+## which washes its colours out to white, brightest in the dark. A glow with a map of its own is meant to be
+## there, and so is one on a part with no painting (a crystal blade), but over a white part it needs its own
+## colour under it to be seen as that colour.
+static func _unwash(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var m := mesh.surface_get_material(s) as BaseMaterial3D
+		if m == null or not m.emission_enabled or m.emission_texture != null or m.emission.get_luminance() < 0.02:
+			continue
+		if m.albedo_texture != null:
+			m.emission_enabled = false
+		elif not m.has_meta("unwashed"):
+			m.set_meta("unwashed", true)
+			m.albedo_color = Color.WHITE.lerp(m.emission, 0.8) * 0.75
+			m.emission_energy_multiplier = minf(m.emission_energy_multiplier, 0.45)
 
 
 ## Copies a mesh with its materials changed: "swap_textures" maps a material name word to another
@@ -709,6 +728,33 @@ func _load_anims() -> void:
 				_anims.append(a)
 				_anim_by_name[nm] = a
 		sc.free()
+	_make_held_clips()
+
+
+## Clips that are one moment of another clip held still (data/art.json characters "held_clips": from, at and
+## length in seconds): a time to fill for moves posed in code, such as the polearm strokes.
+func _make_held_clips() -> void:
+	var spec: Dictionary = cfg.get("characters", {}).get("held_clips", {})
+	for nm in spec:
+		if str(nm).begins_with("_") or not _anim_by_name.has(str(spec[nm].get("from", ""))):
+			continue
+		var src: Animation = _anim_by_name[str(spec[nm]["from"])]
+		var at := clampf(float(spec[nm].get("at", 0.0)), 0.0, src.length)
+		var a: Animation = src.duplicate(true)
+		a.resource_name = str(nm)
+		for t in a.get_track_count():
+			var v = null
+			match a.track_get_type(t):
+				Animation.TYPE_ROTATION_3D: v = src.rotation_track_interpolate(t, at)
+				Animation.TYPE_POSITION_3D: v = src.position_track_interpolate(t, at)
+				Animation.TYPE_SCALE_3D: v = src.scale_track_interpolate(t, at)
+			while v != null and a.track_get_key_count(t) > 0:
+				a.track_remove_key(t, a.track_get_key_count(t) - 1)
+			if v != null:
+				a.track_insert_key(t, 0.0, v)
+		a.length = float(spec[nm].get("length", 1.0))
+		_anims.append(a)
+		_anim_by_name[str(nm)] = a
 
 
 ## Rest pose of a Mixamo-style source skeleton, keyed by bone name, so its clips can be
@@ -1728,7 +1774,10 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			# Two-handed weapons (items.json "two_hand"): scripts/two_hand_modifier.gd turns the weapon
 			# so its handle runs through both palms when the clip brings the hands together (the great
 			# sword moves), or reaches the left hand two_hand_m up the handle when it doesn't.
-			if bool(o.get("two_hand", false)):
+			var pole = _polearm_hold(skel, ap, o, wr, wmi, hb, gf, gk, roles_out)
+			if pole != null:
+				root.set_meta("polearm", pole)
+			if bool(o.get("two_hand", false)) and (pole == null or pole.one_hand):
 				var lh := _hand_bone(skel, false)
 				var th = load("res://scripts/two_hand_modifier.gd").new()
 				# Palm points of both hands, where each fist closes round a handle.
@@ -1816,10 +1865,43 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			skel.add_child(gait)
 			skel.move_child(gait, 0)
 			gait.set_meta("size", gsc)
+			if root.has_meta("polearm"):
+				root.get_meta("polearm").gait = gait
 		else:
 			gait.free()
 			gait = null
-	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait}
+	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
+
+
+## The hold and strokes of a polearm (scripts/polearm_modifier.gd), when the look's moves are a polearm's:
+## in both hands, or in the right hand alone for someone with a shield. Null for any other weapon.
+func _polearm_hold(skel: Skeleton3D, ap: AnimationPlayer, o: Dictionary, hold: Node3D, wmi: Node3D, rh: int, rgf: Transform3D, gk: float, roles: Dictionary):
+	var wc: Dictionary = cfg.get("weapons", {})
+	var kd: Dictionary = wc.get("kinds", {}).get("polearm", {})
+	var one: bool = bool(o.get("shield", false)) or not bool(o.get("two_hand", false))
+	if not kd.has("moves") or not str(o.get("weapon", "")) in ["polearm", "spear"] or not roles.values().any(func(c): return str(c).begins_with("pole_")):
+		return null
+	var lh := -1 if one else _hand_bone(skel, false)
+	var lgf = _grip_frame(skel, lh, kd, wc, gk) if lh != -1 else null
+	var pole = load("res://scripts/polearm_modifier.gd").new()
+	if not pole.setup(skel, ap, roles, kd["moves"], hold, wmi.transform, rh, rgf, lh, lgf, one):
+		pole.free()
+		return null
+	for c in wmi.get_children():
+		if c is MeshInstance3D:
+			var bb: AABB = (c as MeshInstance3D).transform * (c as MeshInstance3D).mesh.get_aabb()
+			pole.measure(bb.position.y, bb.end.y)
+	skel.add_child(pole)
+	if lgf != null:
+		var aim: Vector3 = (lgf as Transform3D).origin + (lgf as Transform3D).basis.z.normalized() * float(wc.get("fist_thumb_over_m", 0.0)) + (lgf as Transform3D).basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
+		var tip: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
+		var fist = load("res://scripts/fist_modifier.gd").new()
+		if fist.setup(skel, lh, wc.get("fist_curl_deg", [70, 85, 60]), float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, lgf, float(wc.get("fist_tip_gap_m", 0.0)) / gk, Vector2(float(tip[0]), float(tip[1])) / gk):
+			skel.add_child(fist)
+			pole.left_fist = fist
+		else:
+			fist.free()
+	return pole
 
 
 ## A second weapon in the left hand (look "off_weapon" and off_weapon_model, _length, _texture, _axis,
@@ -1849,9 +1931,8 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 	skel.set_meta("off_weapon_node", node)
 	var grip: Transform3D = gf
 	holder.transform = grip
-	# The left hand mirrors the right, so a one-edged set weapon turns to lead with its edge there too.
-	if str(o.get("off_weapon_model", "")).begins_with(SET_WEAPONS):
-		node.rotation.y = PI
+	# The left hand mirrors the right, so the weapon turns to lead with its edge there too.
+	node.rotation.y = PI
 	var aim = null
 	if wc.has("fist_thumb_over_m"):
 		aim = grip.origin + grip.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + grip.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
@@ -1944,7 +2025,14 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	var grip := float(spec.get("grip_at", 0.12))
 	# Axes and the like: turn the head so it points the way the kind's "head_x" says (+1 or -1 along X,
 	# the way the knuckles face), so the cutting edge leads instead of facing the wrist.
-	if spec.has("head_x"):
+	# A one-edged model listed in data/art.json weapons "edge" says itself which way it cuts, in the file's
+	# own directions; that beats the guess from where the head's weight lies.
+	var cut := weapon_edge(path)
+	if cut != Vector3.ZERO:
+		if (b * cut).x > 0.0:
+			b = Basis(Vector3(0, 1, 0), PI) * b
+			rb = Transform3D(b, Vector3.ZERO) * bb
+	elif spec.has("head_x"):
 		var hc := _slice_center(r["mesh"], b, rb.position.y + rb.size.y * 0.7, rb.end.y)
 		var gc := _slice_center(r["mesh"], b, rb.position.y, rb.position.y + rb.size.y * 0.4)
 		if signf(hc.x - gc.x) != signf(float(spec["head_x"])) and absf(hc.x - gc.x) > rb.size.y * 0.02:
@@ -1970,7 +2058,18 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	_tex_override(mi, tex)
 	var holder := Node3D.new()
 	holder.add_child(mi)
+	holder.set_meta("file", path.trim_prefix(ROOT))
 	return holder
+
+
+## Which way a one-edged weapon model cuts, in its file's own directions (data/art.json weapons "edge").
+## Zero when it cuts both ways, or when its file isn't listed.
+func weapon_edge(path: String) -> Vector3:
+	var edges: Dictionary = cfg.get("weapons", {}).get("edge", {})
+	for f in edges:
+		if path.ends_with(str(f)):
+			return Vector3(edges[f][0], edges[f][1], edges[f][2])
+	return Vector3.ZERO
 
 
 ## The crypt set weapons and shields (assets/weapons/sets, made by its authoring/build_weapons.py) come at

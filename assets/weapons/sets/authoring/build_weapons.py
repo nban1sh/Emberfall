@@ -1000,6 +1000,80 @@ def veteran_shield(m):
     m.straps(dome, BROWN, FDARK)
 
 
+# ================================================================ Spears and pikes of the shops and the wild
+# The fist sits a quarter of the way up; scripts/polearm_modifier.gd slides the shaft through it.
+PINE, DRIFT = paint('#b48a58'), paint('#8c7d6a')
+BRONZE, IRON, COLD = paint('#a67c3e', 0.6, 0.45), paint('#59616b', 0.65, 0.55), paint('#9fb3bf', 0.65, 0.4)
+GLASSD, GLASSM, GLASSL = light('#2f8f96', 0.25), light('#63c9c6', 0.35), light('#d6fbf4', 0.5)
+NAVY, SILVER = paint('#26324a', 0.0, 0.6), paint('#b9c4cc', 0.7, 0.35)
+
+
+def shaft(m, top, wood, wrap, cord, butt, r=0.0168, foot=-0.46):
+    """A straight shaft from its shod foot up to `top`, bound where the hands go."""
+    m.turned([(0.003, foot - 0.045), (0.011, foot - 0.02), (r + 0.0025, foot), (r + 0.0025, foot + 0.05), (r, foot + 0.056), (r, foot + 0.4), (r, top)], [butt, butt, butt, butt, wood, wood], 10)
+    m.grip(-0.09, 0.09, r + 0.0016, wrap, cord, turns=7, flat=1.0, swell=0.03, seg=10)
+    m.grip(0.40, 0.56, r + 0.0014, wrap, cord, turns=6, flat=1.0, swell=0.02, seg=10)
+
+
+def socket(m, y, steel, trim, r=0.0168, h=0.11):
+    """The head's socket over the top of the shaft, with a pin through it."""
+    m.turned([(r, y - 0.004), (r + 0.006, y), (r + 0.006, y + 0.012), (r + 0.003, y + 0.016), (r, y + h), (0.009, y + h + 0.03)], [trim, trim, trim, steel, steel], 10)
+    m.turned([(0.001, -0.024), (0.005, -0.021), (0.005, 0.021), (0.001, 0.024)], trim, 6, xf=lambda p: np.array([p[0], y + 0.045 + p[2], p[1]]))
+
+
+@model
+def plain_spear(m):
+    shaft(m, 1.12, PINE, HIDE, OAKD, IRON)
+    socket(m, 1.06, IRON, IRON)
+    m.blade([(1.17, 0.014, 0.014), (1.20, 0.034, 0.034), (1.25, 0.048, 0.048), (1.33, 0.034, 0.034), (1.41, 0.0005, 0.0005)], 0.015, FSTEEL, EDGE, bevel=0.45, rows=14)
+
+
+@model
+def leaf_spear(m):
+    shaft(m, 1.08, ASHWOOD, BROWN, HIDE, BRONZE)
+    socket(m, 1.02, BRONZE, OAKD)
+    m.blade([(1.13, 0.014, 0.014), (1.18, 0.042, 0.042), (1.25, 0.064, 0.064), (1.32, 0.056, 0.056), (1.40, 0.028, 0.028), (1.47, 0.0005, 0.0005)], 0.018, BRONZE, EDGE, core=OAKD, fuller=0.16, fuller_end=0.75, bevel=0.35, rows=18)
+    m.turned([(0.0175, 0.93), (0.0235, 0.94), (0.0235, 0.97), (0.0175, 0.98)], FRED, 10)
+
+
+@model
+def lugged_spear(m):
+    shaft(m, 1.08, ASHWOOD, HIDE, FDARK, FDARK)
+    socket(m, 1.00, FSTEEL, FGOLD, h=0.15)
+    for sx in (-1, 1):   # the lugs that stop a boar, swept a little forward
+        m.plate([(sx * 0.012, 1.085), (sx * 0.052, 1.094), (sx * 0.096, 1.140), (sx * 0.090, 1.100), (sx * 0.056, 1.056), (sx * 0.012, 1.052)], 0.010, FSTEEL, 0.003, EDGE)
+    m.blade([(1.16, 0.017, 0.017), (1.20, 0.048, 0.048), (1.24, 0.056, 0.056), (1.36, 0.039, 0.039), (1.45, 0.022, 0.022), (1.51, 0.0005, 0.0005)], 0.017, FSTEEL, EDGE, core=FDARK, fuller=0.2, fuller_end=0.7, bevel=0.35, rows=20)
+
+
+@model
+def bodkin_spear(m):
+    shaft(m, 1.10, DRIFT, OAKD, HIDE, IRON)
+    socket(m, 1.04, IRON, FDARK)
+    m.turned([(0.013, 1.15), (0.018, 1.18), (0.031, 1.22), (0.024, 1.28), (0.012, 1.40), (0.001, 1.52)], [IRON, IRON, FSTEEL, FSTEEL, EDGE], 4)
+    for i in range(5):   # rawhide lashed under the head
+        m.ring((0, 1.005 - i * 0.012, 0), Y, 0.0185, 0.0046, HIDE, 12, 5)
+
+
+@model
+def awl_pike(m):
+    shaft(m, 1.02, OAK, FRED, OAKD, FDARK)
+    socket(m, 0.96, FDARK, FGOLD)
+    m.turned([(0.014, 1.075), (0.060, 1.082), (0.064, 1.087), (0.060, 1.092), (0.014, 1.102)], [FDARK, FSTEEL, FSTEEL, FDARK], 18)   # the round guard
+    m.turned([(0.017, 1.10), (0.020, 1.13), (0.015, 1.35), (0.001, 1.66)], [FDARK, FSTEEL, EDGE], 4)
+
+
+@model
+def glass_spear(m):
+    shaft(m, 1.06, NAVY, SILVER, NAVY, SILVER)
+    socket(m, 1.00, SILVER, COLD)
+    for i in range(3):   # silver claws hold the glass
+        n = turn_y(TAU * i / 3 + 0.5)
+        m.tube([n(p) for p in curve([(0.012, 1.10, 0), (0.044, 1.135, 0), (0.048, 1.18, 0), (0.028, 1.23, 0)], 8)], [0.006, 0.006, 0.0055, 0.005, 0.0045, 0.004, 0.003, 0.0012], SILVER, 6)
+    m.blade([(1.11, 0.017, 0.017), (1.17, 0.048, 0.048), (1.22, 0.056, 0.056), (1.36, 0.036, 0.036), (1.52, 0.0005, 0.0005)], 0.030, GLASSM, GLASSL, core=GLASSD, fuller=0.3, fuller_end=0.85, bevel=0.4, rows=16)
+    for y in (0.72, 0.80, 0.88):
+        collar(m, y, 0.0205, SILVER, 0.012, 1.0)
+
+
 for name, fn in MADE.items():
     if ONLY and name not in ONLY:
         continue
