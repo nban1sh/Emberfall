@@ -56,7 +56,8 @@ func picked_on(row: Dictionary) -> String:
 
 ## One bonus, from the talents picked and the enchantments, found gear, tempered gear and armour sets worn.
 func mod(key: String) -> float:
-	return float(mods.get(key, 0.0)) + main.enchants.mod(key) + main.items.mod(key) + main.tempering.mod(key) + main.sets.mod(key)
+	var k: float = float(mods.get(key, 0.0)) + main.enchants.mod(key) + main.items.mod(key) + main.tempering.mod(key) + main.sets.mod(key)
+	return k + main.crypt.surprises.mod(key) if main.crypt != null and main.crypt.surprises != null else k
 
 
 func _lv() -> int:

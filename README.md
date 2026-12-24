@@ -127,6 +127,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
+- Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
+  your health for power until you leave the floor, two pools of lamp oil to light with **T** under a pack, and floor traps
+  that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a
+  prisoner to walk back to the stairs. None of it adds loot. `tests/surprises_check.gd` checks it,
+  `tests/surprises_sim.gd` plays it with every specialization and `tests/surprises_look.gd` takes pictures.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
   section. Its models come from `art-src/crypt-decor/build_decor.py`, their painted wood, iron and bone from
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
