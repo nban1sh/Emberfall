@@ -690,28 +690,32 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Harvest"
+        "idle": "Farm_Harvest",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_water": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Watering"
+        "idle": "Farm_Watering",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_plant": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_PlantSeed"
+        "idle": "Farm_PlantSeed",
+        "rest": "Idle_Talking_Loop"
       },
       "woodcutter": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "TreeChopping_Loop"
+        "idle": "TreeChopping_Loop",
+        "rest": "Idle_Talking_Loop"
       },
       "guard": {
         "idle": "Idle_Loop",
@@ -761,7 +765,8 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Fixing_Kneeling"
+        "idle": "Fixing_Kneeling",
+        "rest": "Idle_Talking_Loop"
       },
       "torch": {
         "walk": "Walk_Loop",
@@ -1359,9 +1364,20 @@
       }
     },
     "shield_scale": 0.85,
-    "shield_along": 0.5,
-    "shield_out": 0.07,
-    "_shield_note": "The shield sits on the outside of the left forearm, measured from the arm and hand bones: shield_along is how far down the forearm its centre sits (0 elbow, 1 wrist), shield_out is metres off the arm. shield_rot_deg and shield_offset are only used for a model whose hand has no thumb bone.",
+    "shield_fit": {
+      "along": 0.8,
+      "lean_deg": 16.0,
+      "gap_m": 0.004,
+      "strap_along": 0.36,
+      "strap_width_m": 0.04,
+      "grip_half_m": 0.062,
+      "grip_radius_m": 0.011,
+      "strap_color": "#5a3a22",
+      "grip_color": "#4a2f1c",
+      "iron_color": "#55575c",
+      "strap_seen_m": 14.0
+    },
+    "_shield_note": "The shield lies against the back of the left forearm, as close as what the arm wears allows, with a strap round the forearm and a grip in the fist (scripts/shield_fit.gd; the straps in the shield models are taken off). along and strap_along are how far down the forearm the shield's middle and the strap sit (0 elbow, 1 wrist). lean_deg tips the elbow end outward so the upper arm doesn't go through the boards when the elbow bends. shield_rot_deg and shield_offset are only used for a model whose hand has no thumb bone.",
     "shield_model_size": 0.8,
     "_ual2_note": "assets/animations/extra holds the Quaternius Universal Animation Library 2 (CC0). Its clips stay out of the hero's base set and are used by name in anim_sets, for example the farmers' work loops. NPCs pick a set with \"_set\" in their look.",
     "_great_set_note": "great: Mixamo Great Sword Pack (Nick, Dec 21) for every two-handed melee weapon (items.json two_hand on sword, axe, hammer, mace, spear). attack, attack_2, attack_3 take turns on auto attacks; abilities pick attack_heavy / attack_spin / attack_kick / attack_leap / attack_slide with \"anim\" in classes.json, and fall back to attack in sets without them. jump/fall/land and idle_2..4 come from the Action Adventure and Great Sword packs (aa_*, gs_* in assets/animations/mixamo)."
@@ -1617,6 +1633,7 @@
           "rough_min": 0.9
         }
       },
+      "wight": {"file": "characters/mixamo/maw_j_leygo.fbx", "set": "guard", "height_m": 2.2, "hand_scale": 0.7, "_note": "The same dead standing at ease, for one you can talk to (Eadric in npcs.json).", "look": {"spec_strength": 0.01, "rim_strength": 0.08, "rough_min": 0.9}},
       "dead_soldier": {
         "file": "characters/mixamo/maw_j_leygo.fbx",
         "set": "sword",
@@ -1781,6 +1798,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.65,
           "spec_strength": 0.03
         },
         "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
@@ -1839,6 +1857,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.65,
           "spec_strength": 0.03
         },
         "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
@@ -1979,6 +1998,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.55,
           "spec_strength": 0.03
         },
         "_note_style": "Saddle and harness pressed back into a bare body, hide, bristles, scars and arrows added by art-src/beasts.",

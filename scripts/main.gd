@@ -49,6 +49,9 @@ const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
+const HAIL_RANGE := 9.0   # how near the player comes before someone with something to say calls out
+const Glance = preload("res://scripts/glance_modifier.gd")
+const HandTool = preload("res://scripts/hand_tool.gd")
 const PLAYER_R := 0.35
 
 
@@ -72,6 +75,8 @@ class Ent:
 	var hx := 0.0
 	var hz := 0.0
 	var home_face := 0.0
+	var on_post := false           # on guard: keeps watching the same way when the player comes near
+	var glance_t := 0.0            # seconds of looking up at the player still to go
 	var route: Array = []
 	var ri := 0
 	var patrol := false
@@ -701,12 +706,16 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 			lk["female"] = bool(lk.get("long", false))
 		e.m = models.make_human(lk)
 		_attach_npc_carry_prop(e.m, lk)
+		_attach_npc_tool(e.m, lk)
+		e.on_post = bool(lk.get("on_post", str(lk["role"]) == "guard" or str(lk.get("_set", "")) == "torch"))
+		_attach_glance(e.m)
 	var root: Node3D = e.m["root"]
 	e.label = _tag(nm + "\n<" + title + ">", label_y, Color("#ffe36b"), 40)
 	root.add_child(e.label)
-	e.bubble = _tag("", label_y + 0.6, Color.WHITE, 36)
+	e.bubble = _tag("", label_y + 0.4, Color.WHITE, 36)
 	e.bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	e.bubble.width = 420.0
+	e.bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM   # long lines grow upward, off the name
 	e.bubble.visible = false
 	root.add_child(e.bubble)
 	e.mark = _tag("!", label_y + 0.6, Color("#ffd23a"), 110)
@@ -758,6 +767,33 @@ func _attach_npc_carry_prop(model: Dictionary, look: Dictionary) -> void:
 	(model["root"] as Node3D).add_child(cargo)
 
 
+## Something held for a job that isn't a weapon (look "tool").
+func _attach_npc_tool(model: Dictionary, look: Dictionary) -> void:
+	var tool := str(look.get("tool", ""))
+	if tool == "":
+		return
+	for sk: Skeleton3D in (model["root"] as Node3D).find_children("*", "Skeleton3D", true, false):
+		var hand: int = art_assets._hand_bone(sk, HandTool.right_handed(tool))
+		if hand == -1:
+			continue
+		var held := HandTool.new()
+		sk.add_child(held)
+		if not held.setup(model, hand, tool):
+			push_warning("Unknown NPC tool: " + tool)
+			held.queue_free()
+		return
+
+
+func _attach_glance(model: Dictionary) -> void:
+	for sk: Skeleton3D in (model["root"] as Node3D).find_children("*", "Skeleton3D", true, false):
+		var gl := Glance.new()
+		if gl.setup(sk, model["root"]):
+			sk.add_child(gl)
+			model["glance"] = gl
+			return
+		gl.free()
+
+
 func _spawn_life() -> void:
 	var well: Array = wd.d["courtyard"]["well"]
 	var wp: Vector3 = wd.tw(float(well[0]), float(well[1]))
@@ -774,6 +810,8 @@ func _spawn_life() -> void:
 			_make_ghost(e, Color(str(n["ghost"])))
 		if n.has("services"):
 			e.set_meta("services", n["services"])
+		if n.has("by_depth"):
+			e.set_meta("by_depth", n["by_depth"])
 		if n.has("face"):
 			e.home_face = deg_to_rad(float(n["face"]))
 		elif float(n["y"]) > gate_y:
@@ -1458,20 +1496,23 @@ func _creation_input(event: InputEvent) -> bool:
 
 
 # ---------------- player ----------------
-var on_block := false     # the player is standing on a low block, not the ground
+var on_block := false     # the player is standing on something (a table, a fence, the watchtower), not the ground
+var fall_from := 0.0      # the highest their feet have been since they left the ground
 
 
 func _update_player(dt: float) -> void:
 	var root: Node3D = P.m["root"]
 	if P.dead:
 		P.moving = false
-		P.y = floor_of(P) + 0.25
+		_fall(dt)
+		P.y += 0.25   # the lying body's middle is that far above the floor
 		_place(P, dt, 0.0)
+		P.y -= 0.25
 		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
 		return
 	root.rotation.x = 0.0
 	if P.charging != null or combat.stunned(P):
-		P.y = floor_of(P)
+		_fall(dt)
 		_place(P, dt, 1.0 if P.moving else 0.0)
 		P.moving = false
 		return
@@ -1572,20 +1613,7 @@ func _update_player(dt: float) -> void:
 			click_target = false
 			pending_talk = null
 
-	var gy: float = floor_of(P)
-	if not P.air and on_block and P.y - gy > 0.3:
-		P.air = true      # walked off the edge of a low block: drop down
-		P.vy = 0.0
-	on_block = not P.up and gy > wd.floor_y(P.x, P.z) + 0.01
-	if P.air:
-		P.vy -= float(game.get("gravity", 18.0)) * dt
-		P.y += P.vy * dt
-		if P.y <= gy:
-			P.y = gy
-			P.air = false
-			P.vy = 0.0
-	else:
-		P.y = gy
+	_fall(dt)
 	# The model plays jump, fall and landing clips from these.
 	P.m["air"] = P.air
 	P.m["vy"] = P.vy
@@ -1602,11 +1630,56 @@ func _update_player(dt: float) -> void:
 	combat.strikes.ribbons(dt)
 
 
+## Keeps the player's feet on what is under them, or takes them through a jump or a drop.
+func _fall(dt: float) -> void:
+	var gy: float = floor_of(P)
+	if not P.air:
+		fall_from = P.y
+		if on_block and P.y - gy > 0.3:
+			P.air = true      # walked off the edge of what they stood on: drop down
+			P.vy = 0.0
+	on_block = gy > wd.floor_y(P.x, P.z) + 0.01
+	if not P.air:
+		P.y = gy
+		return
+	# Height gained is worked out exactly, so a jump is as high at 30 frames a second as at 120.
+	var g := float(game.get("gravity", 18.0))
+	P.y += P.vy * dt - 0.5 * g * dt * dt
+	P.vy -= g * dt
+	fall_from = maxf(fall_from, P.y)
+	if P.y <= gy:
+		P.y = gy
+		P.air = false
+		P.vy = 0.0
+		_landed(fall_from - gy)
+
+
+## A long fall hurts: past fall_safe metres, fall_hurt of the player's full health for each one more.
+## It never kills by itself.
+func _landed(drop: float) -> void:
+	var over := drop - float(game.get("fall_safe", 5.0))
+	if over <= 0.0 or P.dead or god_mode or wd.tile_at(P.x, P.z) == WorldData.WA:
+		return
+	var hurt := mini(roundi(P.max_hp * over * float(game.get("fall_hurt", 0.04))), int(P.hp) - 1)
+	if hurt < 1:
+		return
+	P.hp -= hurt
+	combat.float_text(P, str(hurt), Color("#ff5a4a"))
+	hud.chat("sys", "You land hard and lose %d health." % hurt)
+	sfx_own("hurt")
+	shake(0.15)
+
+
 ## The height an entity stands at, which also keeps track of whether it is on the watchtower.
 func floor_of(e: Ent) -> float:
 	if wd.tower == null or not wd.tower.near(e.x, e.z):
 		e.up = false
 		return _ground_of(e)
+	if e == P:
+		# On their feet they stay on the floor they are on; in the air it goes by how high they are.
+		var s: Array = wd.tower.stand(P.x, P.z, PLAYER_R, P.up, P.y if P.air else maxf(P.y, wd.tower.top_y(P.x, P.z)) if P.up else P.y)
+		P.up = s[1]
+		return s[0]
 	e.up = wd.tower.still_up(e.up, e.x, e.z)
 	return wd.tower.top_y(e.x, e.z) if e.up else _ground_of(e)
 
@@ -1842,22 +1915,9 @@ func _update_ent(e: Ent, dt: float) -> void:
 			if e.say_t <= 0.0:
 				e.bubble.visible = false
 		e.label.visible = pd < 30.0
-		var seated := str(e.m.get("set", "")) in ["sit", "sit_talk"]
-		if seated:
-			e.face = e.home_face
-		if pd < 2.6 or e.say_t > 0.0:
-			if pd < 8.0 and not seated:
-				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 5.0))
-		elif e.patrol:
-			var wp: Vector3 = e.route[e.ri]
-			if _move_toward(e, wp.x, wp.z, e.speed, dt):
-				e.ri = (e.ri + 1) % e.route.size()
-		elif pd < 6.0:
-			if not seated:
-				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 4.0))
-		else:
-			if not seated:
-				e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+		if pd < HAIL_RANGE and e.has_meta("by_depth"):
+			_hail(e)
+		_npc_attention(e, dt, pdx, pdz, pd)
 	elif e.kind == "deer":
 		_update_deer(e, dt, pdx, pdz, pd)
 	elif e.kind == "farm":
@@ -1865,6 +1925,66 @@ func _update_ent(e: Ent, dt: float) -> void:
 	e.y = floor_of(e)
 	if pd < gfx.view_distance + 20.0:
 		_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
+
+
+## Clip sets (data/art.json anim_sets) that show someone at a job, done facing the thing they work on.
+const JOB_SETS := ["farm_harvest", "farm_water", "farm_plant", "woodcutter", "kneel_fix"]
+const SEATS := ["sit", "sit_talk"]
+const GLANCE_M := 5.0          # someone with work to do looks up when the player comes this near
+const GLANCE_S := 2.4
+
+
+## True while the player has this person's attention: a talk, shop or forge window, or something they just said.
+func _in_talk(e: Ent) -> bool:
+	return e.say_t > 0.0 or (hud.dialog_open() and hud.dlg_npc == e) or (items.vendor_ent == e and hud.panels["vendor"].visible) \
+		or (temper_ui.smith == e and hud.panels["temper"].visible)
+
+
+## Which way a townsperson faces. People at a job, on guard or on an errand carry on when the player comes
+## near and only glance over; they turn round when spoken to, and go back to it afterwards. People with
+## nothing to do turn to look, as anyone would.
+func _npc_attention(e: Ent, dt: float, pdx: float, pdz: float, pd: float) -> void:
+	var clips := str(e.m.get("set", ""))
+	var to_player := atan2(pdx, pdz)
+	var talk := pd < 8.0 and _in_talk(e)
+	var job := clips in JOB_SETS
+	var look_up := false
+	if clips in SEATS:
+		e.face = e.home_face
+		look_up = pd < GLANCE_M
+	elif talk:
+		e.face = lerp_angle(e.face, to_player, minf(1.0, dt * 5.0))
+	elif e.patrol:
+		# Stops for someone standing in the way or walking up to talk.
+		var blocked := pd < 1.4 and absf(angle_difference(e.face, to_player)) < 1.0
+		if not blocked and not (pending_talk == e and pd < 6.0):
+			var wp: Vector3 = e.route[e.ri]
+			if _move_toward(e, wp.x, wp.z, e.speed, dt):
+				e.ri = (e.ri + 1) % e.route.size()
+		look_up = _glancing(e, dt, pd)
+	elif job or e.on_post:
+		e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 4.0))
+		look_up = _glancing(e, dt, pd)
+	elif pd < 6.0:
+		e.face = lerp_angle(e.face, to_player, minf(1.0, dt * 4.0))
+	else:
+		e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+	# Tools rest during a talk, and until they face the work again.
+	e.m["rest"] = job and (talk or absf(angle_difference(e.face, e.home_face)) > 0.3)
+	var gl = e.m.get("glance")
+	if gl != null:
+		gl.glance_at(Vector3(P.x, P.y + 1.6, P.z), look_up)
+		gl.step(dt)
+
+
+## One look at the player as they come near, then back to work until they have gone and come again.
+func _glancing(e: Ent, dt: float, pd: float) -> bool:
+	if pd > GLANCE_M + 2.0:
+		e.glance_t = GLANCE_S
+	elif pd < GLANCE_M and e.glance_t > 0.0:
+		e.glance_t -= dt
+		return true
+	return false
 
 
 func _place_mob(e: Ent, dt: float, pd: float) -> void:
@@ -1960,6 +2080,8 @@ func teleport(q: Vector3, face: float) -> void:
 	P.up = false
 	ct_up = false
 	P.y = wd.floor_y(q.x, q.z)
+	P.air = false
+	P.vy = 0.0
 	P.face = face
 	yaw = face + PI
 	approach = null
@@ -2175,7 +2297,9 @@ func on_creature_killed(t) -> void:
 
 
 func _talk(e: Ent) -> void:
-	e.face = atan2(P.x - e.x, P.z - e.z)
+	var told := _by_depth(e)
+	if told.has("lines"):
+		e.lines = told["lines"]
 	qs.on_talk(e.npc_id)
 	if qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
 		# A talk window with their greeting and a numbered list: quests, the shop, goodbye.
@@ -2186,10 +2310,38 @@ func _talk(e: Ent) -> void:
 		return
 	var line := str(e.lines[e.li % e.lines.size()])
 	e.li += 1
+	_say(e, line)
+
+
+## Puts a line in the bubble over someone's head and in the chat.
+func _say(e: Ent, line: String) -> void:
 	e.bubble.text = line
 	e.bubble.visible = true
 	e.say_t = 5.5
 	hud.chat("say", e.name + " says: " + line)
+
+
+## What someone with "by_depth" in data/npcs.json has to say to a player who has been as deep as this one.
+func _by_depth(e) -> Dictionary:
+	var out := {}
+	if e == null or not e.has_meta("by_depth"):
+		return out
+	var been: int = crypt.deepest_reached()
+	for d in e.get_meta("by_depth"):
+		if int(d["from"]) <= been:
+			out = d
+	return out
+
+
+## Calls out to a player who comes near, once for each new thing there is to say.
+func _hail(e: Ent) -> void:
+	if not started or P.dead or combat.in_combat() or hud.dialog_open():
+		return
+	var line := str(_by_depth(e).get("hail", ""))
+	if line == "" or line == str(e.get_meta("hailed", "")):
+		return
+	e.set_meta("hailed", line)
+	_say(e, line)
 
 
 ## What an NPC can do for the player besides quests and shopping (data/npcs.json "services").
@@ -2197,7 +2349,8 @@ func npc_services(e) -> Array:
 	if e == null or not e.has_meta("services"):
 		return []
 	# tempering waits until the quests have lit the forge
-	return e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	var out: Array = e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	return out + _by_depth(e).get("services", [])
 
 
 ## Runs one service from the talk window: "ask" answers a question, "rest" heals out of combat.
@@ -2490,7 +2643,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		match k.keycode:
 			KEY_SPACE:
-				if not P.air:
+				if not P.air and not P.dead and not combat.stunned(P):
 					P.air = true
 					P.vy = float(game.get("jump_speed", 6.4))
 			KEY_M:

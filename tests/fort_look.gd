@@ -4,7 +4,8 @@ extends SceneTree
 ## Options after "--": a preset (Low Medium High), "at=<spot>" for one or more spots (see SPOTS), "night".
 ## Saves user://fort_<spot>_<preset>.png
 
-## name: [camera tile x, y, metres above the ground, tile x, y looked at, metres above the ground]
+## name: [camera tile x, y, metres above the ground, tile x, y looked at, metres above the ground,
+## and for some the tile the player stands on, in the picture for scale]
 const SPOTS := {
 	"above": [126.0, 152.0, 34.0, 121.0, 118.0, 0.0],
 	"above_east": [152.0, 128.0, 24.0, 126.0, 117.0, 0.0],
@@ -18,6 +19,10 @@ const SPOTS := {
 	"ward": [126.4, 111.6, 2.8, 130.6, 105.4, 1.2],
 	"hall": [120.5, 109.6, 2.6, 120.5, 104.0, 1.6],
 	"yard": [113.0, 113.0, 3.0, 107.6, 103.0, 2.0],
+	"smithy": [120.6, 128.2, 3.0, 125.6, 130.2, 1.0],
+	"smithy_out": [127.6, 130.0, 1.9, 124.0, 130.0, 0.9],
+	"stable": [131.0, 126.2, 2.2, 131.0, 119.0, 1.6],
+	"dummies": [112.4, 107.4, 1.9, 109.6, 105.6, 0.9, 110.0, 105.3],
 	"west": [116.2, 123.6, 3.0, 106.0, 119.5, 3.4]}
 var game: Node
 
@@ -58,6 +63,9 @@ func _run() -> void:
 		var fs: Vector2 = game.wd.free_spot(back.x, back.z, 0.4)
 		game.P.x = fs.x
 		game.P.z = fs.y
+		if v.size() > 6:
+			game.P.x = game.wd.tw(v[6], v[7]).x
+			game.P.z = game.wd.tw(v[6], v[7]).z
 		game.time_of_day = 0.9 if args.has("night") else 0.4
 		cam.look_at_from_position(from, to)
 		cam.make_current()

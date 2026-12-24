@@ -540,8 +540,11 @@ func _fly(node: Node3D, src, t, speed: float, land: Callable, off := Vector3.ZER
 	for c in node.get_children():
 		if c is CPUParticles3D:
 			c.emitting = true
+	var secs := clampf(a.distance_to(b) / speed, 0.14, 0.9)
+	if src == cb.main.P:
+		cb.impact.expect(t, secs)
 	var tw := node.create_tween()
-	tw.tween_method(step, 0.0, 1.0, clampf(a.distance_to(b) / speed, 0.14, 0.9))
+	tw.tween_method(step, 0.0, 1.0, secs)
 	tw.tween_callback(func():
 		land.call(_mid(t))
 		node.queue_free())

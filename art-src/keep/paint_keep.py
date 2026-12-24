@@ -3,7 +3,7 @@
 
 Painted from scratch, tiling:
   assets/textures/keep_wall/    dressed stone for the fort's walls (albedo and normal), 4 m
-  assets/textures/painted/      planks, shingles, cobbles, plaster for paint() in stylized.gd
+  assets/textures/painted/      planks, shingles, cobbles, plaster for paint() in stylized.gd, straw for hay.gd
 These hold variation round mid grey, not colour: the material or the vertex colour supplies that.
 
 Painted over, from the originals (Quaternius, CC0), which are read out of the repository's history:
@@ -314,6 +314,18 @@ def plaster():
     save(os.path.join(TEX, "painted", "plaster.png"), centred(blur(g.astype(np.float32), 2.5)))
 
 
+def straw():
+    """Hay for scripts/hay.gd: long stalks lying along the texture, dark where they part, 1 m."""
+    n = 1024
+    bed = grey(0.36 + (noise(n, 10, 91, 3) - 0.5) * 0.22, 0.3).astype(np.float32)
+    im = strokes(bed, 1500, 260, 26, 0.0, 92, 0.10, 0.20)
+    r = np.random.default_rng(93)
+    for count, length, width, lift, wob in [(2200, 230, 15, 0.12, 0.10), (1500, 190, 11, 0.24, 0.13), (420, 150, 8, 0.36, 0.22)]:
+        tone = 0.38 + lift + (noise(n, 24, int(r.integers(1000)), 2) - 0.5) * 0.30
+        im = strokes(grey(tone, 0.5).astype(np.float32), count, length, width, 0.0, int(r.integers(1000)), wob, 0.10, im)
+    save(os.path.join(TEX, "painted", "straw.png"), centred(blur(im.astype(np.float32), 1.0)))
+
+
 # ---------------- the village kit, painted over ----------------
 def light_from(nrm, k):
     """Sun from above and a little to the left, read off a normal map: about -1 to 1."""
@@ -411,7 +423,7 @@ def wood_trim():
     save(path, p)
 
 
-ALL = [keep_wall, cobbles, planks, shingles, plaster, brick, rock_trim, uneven_brick, kit_plaster, round_tiles, wood_trim]
+ALL = [keep_wall, cobbles, planks, shingles, plaster, straw, brick, rock_trim, uneven_brick, kit_plaster, round_tiles, wood_trim]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

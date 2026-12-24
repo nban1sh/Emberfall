@@ -24,11 +24,11 @@ PEAK = 0.89       # never higher than about -1 dBFS
 OUT = Path(__file__).resolve().parents[2] / "assets/audio/foley"
 
 
-def L(src, gain=0.0, at=0.0, pitch=1.0, start=0.0, length=None, fade=0.05, low=None, high=None):
+def L(src, gain=0.0, at=0.0, pitch=1.0, start=0.0, length=None, fade=0.05, low=None, high=None, rise=0.003):
     """One layer. src: "o:", "f:" or "k:" and the clip's name. gain in dB against the layer's own loudest
     moment, at = when it starts, pitch 0.5 = an octave down and twice as long, start/length = the part used,
-    low/high = keep only what is below/above that many Hz."""
-    return dict(src=src, gain=gain, at=at, pitch=pitch, start=start, length=length, fade=fade, low=low, high=high)
+    low/high = keep only what is below/above that many Hz, rise = seconds to fade in."""
+    return dict(src=src, gain=gain, at=at, pitch=pitch, start=start, length=length, fade=fade, low=low, high=high, rise=rise)
 
 
 R = {}
@@ -105,6 +105,15 @@ many("gust", L("o:SWSH_Swoosh_OS_03", pitch=0.55), L("o:SWSH_Swoosh_OS_06", pitc
 many("forge", [L("o:METLImpt_HammerAnvil_OS_01"), L("f:burn", -5, at=0.2)],
      [L("o:METLImpt_HammerAnvil_OS_01", pitch=0.92), L("f:burn", -5, at=0.2, pitch=0.9)])
 
+# ---------------- the crypt's own noises ----------------
+many("crypt_drips",
+     L("f:environment/cave_droplets_loop", length=4.0, fade=0.6, high=900),
+     L("f:environment/cave_droplets_loop", start=5.2, length=4.0, fade=0.6, high=900, pitch=0.88))
+many("crypt_draught", L("f:environment/cave_wind_loop", start=8.0, length=7.0, fade=3.0, rise=2.0))
+many("crypt_stone",
+     L("f:environment/stone_open", pitch=0.6, low=700, fade=1.2, rise=0.4),
+     L("f:environment/stone_open", pitch=0.48, low=600, fade=1.6, rise=0.5))
+
 # ---------------- rewards and windows ----------------
 many("coins", L("k:handle_coins"), L("k:handle_coins_2"))
 many("level_up", L("o:MUSCStngr_LevelUpOrchestral_OS_01"), L("o:MUSCStngr_LevelUpOrchestral_OS_02"))
@@ -180,7 +189,7 @@ def read(path, ly):
     x = x.copy()
     n = min(int(ly["fade"] * RATE), len(x))
     x[len(x) - n:] *= np.linspace(1, 0, n) ** 1.5
-    m = min(int(0.003 * RATE), len(x))
+    m = min(int(ly["rise"] * RATE), len(x))
     x[:m] *= np.linspace(0, 1, m)
     return x / max(loudest(x), 1e-6) * 10 ** (ly["gain"] / 20)
 
