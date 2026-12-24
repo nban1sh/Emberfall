@@ -120,6 +120,12 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
+- No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
+  burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
+  that floor. Every floor boss you beat adds another tenth, up to a half, until you die or have been out of the crypt
+  for 20 seconds. Point at the plate at the top of the screen to read both. The omens and their numbers are in
+  `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
+  a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
   section. Its models come from `art-src/crypt-decor/build_decor.py`, their painted wood, iron and bone from
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
