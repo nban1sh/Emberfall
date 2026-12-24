@@ -314,7 +314,7 @@ func _frame() -> void:
 
 
 # ---------------- are they fair ----------------
-const FLOORS := {4: ["gaol_skeleton", 12], 7: ["deep_goblin", 20], 10: ["ember_dead", 28]}
+const FLOORS := {4: ["gaol_skeleton", 12], 7: ["deep_goblin", 20], 10: ["palace_guard", 28]}
 const KITS := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"]}
 
 

@@ -56,6 +56,7 @@
    "abilities": {
     "strike": {
      "name": "Sundering Strike",
+     "strike": "sunder",
      "cost": 12,
      "range": "melee",
      "damage": [
@@ -72,7 +73,9 @@
      "anim": "attack_heavy"
     },
     "charge": {
+     "sfx": "shout",
      "name": "Charge",
+     "strike": "charge",
      "cost": 0,
      "cooldown": 12,
      "range": 22,
@@ -90,7 +93,8 @@
      "desc": "Rush an enemy 5 to 22 yards away and stun it for 1 second. Builds 15 Rage."
     },
     "bash": {
-     "name": "Shield Bash",
+     "name": "Pommel Strike",
+     "strike": "bash",
      "cost": 10,
      "cooldown": 10,
      "range": "melee",
@@ -101,16 +105,17 @@
      "threat": 3,
      "stun": 1.5,
      "icon": [
-      "shield",
+      "fist",
       210,
-      "bash"
+      "pommel"
      ],
-     "desc": "Bash the target and stun it for 1.5 seconds.",
-     "vfx": "bash",
+     "desc": "Slam the target with the hilt of your weapon and stun it for 1.5 seconds.",
      "anim": "attack_kick"
     },
     "sweep": {
+     "sfx": "swing",
      "name": "Sweeping Blow",
+     "strike": "sweep",
      "cost": 20,
      "cooldown": 6,
      "range": "self",
@@ -125,11 +130,12 @@
       "sweep"
      ],
      "desc": "Hit every enemy around you.",
-     "vfx": "arc",
      "anim": "attack_spin"
     },
     "wind": {
+     "sfx": "shout",
      "name": "Second Wind",
+     "strike": "second_wind",
      "cost": 0,
      "cooldown": 45,
      "range": "self",
@@ -143,7 +149,9 @@
      "desc": "Recover 30% of your health."
     },
     "thunder": {
-     "name": "Thunder Clap",
+     "sfx": "stomp",
+     "name": "Groundbreaker",
+     "strike": "thunder",
      "level": 4,
      "cost": 15,
      "cooldown": 8,
@@ -163,11 +171,12 @@
       "thunder"
      ],
      "desc": "Strike the ground: damage every enemy within 6 yards and slow them by half for 6 seconds.",
-     "vfx": "shockwave",
      "anim": "attack_leap"
     },
     "wall": {
-     "name": "Shield Wall",
+     "sfx": "shout",
+     "name": "Ironclad",
+     "strike": "guard",
      "level": 7,
      "cost": 0,
      "cooldown": 120,
@@ -176,11 +185,11 @@
      "dr": 0.5,
      "dur": 10,
      "icon": [
-      "shield",
+      "fist",
       35,
-      "wall"
+      "thick_skin"
      ],
-     "desc": "Take half damage for 10 seconds."
+     "desc": "Brace yourself like iron. Take half damage for 10 seconds."
     }
    },
    "desc": "A shield-bearing fighter. Builds Rage by fighting and holds enemies' attention.",
@@ -194,6 +203,8 @@
    "armor_weight": "heavy"
   },
   "arcanist": {
+   "auto_sfx": "fire_cast",
+   "hit_sfx": "spell_hit",
    "name": "Arcanist",
    "desc": "A scholar of fire and frost. Casts powerful spells from range but wears only cloth.",
    "role": "damage",
@@ -491,6 +502,7 @@
      "desc": "Arrows rain on the target and everything within 5 yards of it."
     },
     "disengage": {
+     "sfx": "dodge",
      "name": "Disengage",
      "cost": 5,
      "cooldown": 20,
@@ -593,7 +605,8 @@
    ],
    "abilities": {
     "cut": {
-     "name": "Sinister Cut",
+     "name": "Sly Cut",
+     "strike": "cut",
      "cost": 40,
      "range": "melee",
      "damage": [
@@ -608,7 +621,8 @@
      "desc": "A vicious slash."
     },
     "garrote": {
-     "name": "Garrote",
+     "name": "Choke Wire",
+     "strike": "garrote",
      "cost": 30,
      "range": "melee",
      "dot": [
@@ -625,7 +639,8 @@
      "desc": "The target bleeds for 12 seconds."
     },
     "jab": {
-     "name": "Kidney Jab",
+     "name": "Low Blow",
+     "strike": "jab",
      "cost": 25,
      "cooldown": 20,
      "range": "melee",
@@ -642,7 +657,9 @@
      "desc": "Stun the target for 3 seconds."
     },
     "fan": {
-     "name": "Fan of Knives",
+     "sfx": "swing",
+     "name": "Ring of Knives",
+     "strike": "knives",
      "cost": 45,
      "cooldown": 6,
      "range": "self",
@@ -660,7 +677,9 @@
      "anim": "attack_spin"
     },
     "evasion": {
-     "name": "Evasion",
+     "sfx": "dodge",
+     "name": "Sidestep",
+     "strike": "guard",
      "cost": 0,
      "cooldown": 45,
      "range": "self",
@@ -675,7 +694,8 @@
      "desc": "Take half damage for 10 seconds."
     },
     "evis": {
-     "name": "Eviscerate",
+     "name": "Red Harvest",
+     "strike": "harvest",
      "level": 4,
      "cost": 35,
      "cooldown": 10,
@@ -694,7 +714,8 @@
      "anim": "attack_heavy"
     },
     "gouge": {
-     "name": "Gouge",
+     "name": "Blinding Sand",
+     "strike": "sand",
      "level": 7,
      "cost": 20,
      "cooldown": 30,
@@ -709,7 +730,7 @@
       300,
       "gouge"
      ],
-     "desc": "Stun the target for 4 seconds."
+     "desc": "Throw sand in the target's eyes and stun it for 4 seconds."
     }
    },
    "main_stat": "agi",
@@ -717,6 +738,7 @@
    "dual_wield": true
   },
   "cleric": {
+   "hit_sfx": "spell_hit",
    "name": "Cleric",
    "desc": "A healer of the Light who mends wounds, shields friends and smites foes.",
    "role": "healer",

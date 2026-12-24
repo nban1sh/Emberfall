@@ -61,7 +61,7 @@ uniform float stubble = 0.1;
 uniform float scalp = 1.0;   // 0 = no painted roots: a bald head
 
 // Armour modelled for this game (authoring/armor_kit.py) marks itself with UV2.x over 5. Its vertex
-// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, from 11.9 up quilting, 6 is bronze with green patches, 5.5 glows.
+// colour holds open or creased (red), worn edges (green) and mottling (blue); UV2.x from 10 up is chainmail, from 11.9 up quilting, 6 is bronze with green patches, 5.5 glows, 7.5 is the wearer's hair.
 vec2 mail(vec2 p) {
 	float row = floor(p.y);
 	float seen = clamp(1.6 - 2.2 * max(fwidth(p.x), fwidth(p.y)), 0.0, 1.0);
@@ -140,7 +140,7 @@ void fragment() {
 			c = mix(c, tone * vec3(1.12, 0.80, 0.74), 0.8 * dot(texture(face_scars, at), face_scar_pick));
 			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(face_ink, at), face_ink_pick));
 			c = mix(c, locks, k.r);
-			c = mix(c, vec3(0.46, 0.42, 0.385), k.b);
+			c = mix(c, vec3(0.56, 0.52, 0.48), k.b);
 			c = mix(c, eyes * 0.73, k.g);
 			c = mix(c * p.r * 1.25, vec3(1.0), p.a);
 			rough = mix(rough, 0.55, max(k.g + k.b, k.a * 0.6));
@@ -165,6 +165,9 @@ void fragment() {
 			EMISSION = c * 0.7;
 		} else if (UV2.x < 7.0) {   // old bronze: green patches, colour cloth3
 			c = mix(c, b * cloth3, 0.75 * smoothstep(0.60, 0.86, COLOR.b));
+		}
+		if (UV2.x > 7.2 && UV2.x < 7.8) {   // hair worn under a hat, as dark as the real hair
+			c = hair * 0.73;
 		}
 		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
 		c *= mix(0.28, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);

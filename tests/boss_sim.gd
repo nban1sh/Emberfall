@@ -6,7 +6,8 @@ extends "res://tests/caster_talents_check.gd"
 ##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
-	"ashen_abbot": 29, "cinderhulk": 32, "vhalgrath": 34}
+	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
+	"ashen_abbot": 36, "cinderhulk": 37, "vhalgrath": 39}
 const SPECS := {"bulwark": "warrior", "reaver": "warrior", "pyre": "arcanist", "rime": "arcanist", "gladiator": "stalker", "assassin": "stalker", "vigil": "cleric", "reckoning": "cleric"}
 const PRESS := {
 	"warrior": ["charge", "sweep", "strike"], "bulwark": ["charge", "retribution", "bash", "sweep", "strike"], "reaver": ["charge", "sever", "reave", "sweep", "strike"],

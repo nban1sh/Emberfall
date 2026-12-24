@@ -19,7 +19,7 @@ func _process(_d: float) -> bool:
 		arg["dmg"] = "1.0"
 		for a in OS.get_cmdline_user_args():
 			arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
-		for fl in range(1, 13):
+		for fl in range(1, 16):
 			if not arg.has("floors") or str(fl) in arg["floors"].split(","):
 				_floor(fl)
 		quit(0)

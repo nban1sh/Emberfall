@@ -143,7 +143,7 @@ func _drops() -> void:
 	_ok(fi.place_of(_body("gaoler", 6)) == [2, 2], "floor 6 is the end of section 2")
 	for t in it.data["loot"]:
 		it.corpses = []
-		var n: int = {"hollow_king": 3, "gaoler": 6, "skrag": 9, "vhalgrath": 12}.get(t, 0 if t in ["wolf", "boar", "alpha", "goblin"] else 5)
+		var n: int = {"hollow_king": 3, "gaoler": 6, "skrag": 9, "queen_ysmere": 12, "vhalgrath": 15}.get(t, 0 if t in ["wolf", "boar", "alpha", "goblin"] else 5)
 		for i in 5:
 			it.on_kill(_body(t, n))
 		for c in it.corpses:
@@ -465,7 +465,7 @@ func _duels() -> void:
 			continue
 		for sec in [1, 2, 3]:
 			var fl: int = sec * 3 + 1
-			var type: String = {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}[fl]
+			var type: String = {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard"}[fl]
 			var r := []
 			for kind in ["set", "found", "last"]:
 				var sum := [0.0, 0.0]

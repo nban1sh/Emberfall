@@ -874,21 +874,255 @@
    "end": "Feet apart. Feel for the rock, not the floor. There. Nothing down here will knock you over now, and I wish I'd taught it to the twins."
   },
   {
-   "id": "vault_gate",
-   "chain": "The Fallen Flame",
+   "id": "court_stair",
+   "chain": "The Long Supper",
    "section": 4,
    "giver": "tobin",
-   "turn_in": "wenna",
+   "turn_in": "sigga",
    "requires": "deep_shard",
    "level": 27,
-   "title": "Somebody Singing",
-   "text": "There's black stone below the altar, and a gate, and I've heard a girl singing behind it. I know how that sounds. She never sings when the other voice is talking. Go and see if she's real. If she's called Wenna, tell your friend upstairs.",
+   "title": "Candlelight Under the Altar",
+   "text": "With the Ember-Eater dead the stone behind the altar has cooled, and there's a stair in it. Proper stairs. Cut marble, swept. I went down nine steps and I could see candlelight, and I could smell supper, and I came straight back up. Nobody has lived down there since before there were thanes. So who is lighting the candles?",
    "objectives": [
     {
      "kind": "floor",
      "target": 10,
      "count": 1,
-     "label": "Reach the Ember Vault (floor 10)"
+     "label": "Go down the marble stair (floor 10)"
+    },
+    {
+     "kind": "talk",
+     "target": "sigga",
+     "count": 1,
+     "label": "Find whoever is lighting the candles"
+    }
+   ],
+   "xp": 600,
+   "money": 300,
+   "end": "Oh. You've got dirt on you. Real dirt. I'm Sigga, I see to the candles. You mustn't blow one out, please, not any of them. The Queen said the court would sit until the candles burned down, and I've never been told to let one.",
+   "item": [
+    "healing_draught",
+    5
+   ]
+  },
+  {
+   "id": "court_watch",
+   "chain": "The Long Supper",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_stair",
+   "level": 27,
+   "title": "Nobody Told Them",
+   "text": "The palace guard went on watch the night the hill came down over us, and they're on it still. Nobody told them to stop, so they haven't, and they won't take it from a candle girl. Send them off properly. Then read what their captain scratched on the pillar, so I'll know how long he counted.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "palace_guard",
+     "count": 12,
+     "label": "Palace Guards relieved"
+    },
+    {
+     "kind": "read",
+     "target": "last_watch",
+     "count": 1,
+     "label": "Read the Orders of the Last Watch (floor 10)"
+    }
+   ],
+   "xp": 1000,
+   "money": 380,
+   "end": "Forty years. And then he just stopped counting. I'd have said it was one long supper. He was always better at numbers than me."
+  },
+  {
+   "id": "court_breach",
+   "chain": "The Long Supper",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_watch",
+   "level": 28,
+   "title": "Captain Halvard",
+   "text": "Halvard is at the inner gate. He said he'd hold it until someone relieved him. I used to bring him his supper, and I still light the one on his helmet, he doesn't mind. If you hear him ask to be let off, that's not a trick. He means it. Please say yes.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "court_captain",
+     "count": 1,
+     "label": "Halvard of the Last Watch relieved"
+    }
+   ],
+   "xp": 1050,
+   "money": 400,
+   "end": "Did he say anything? No. He wouldn't. Thank you for going in with your weapon out. He'd have hated it if you'd been sorry for him.",
+   "item": [
+    "healing_draught",
+    5
+   ]
+  },
+  {
+   "id": "court_supper",
+   "chain": "The Long Supper",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_breach",
+   "level": 30,
+   "title": "Present, Present, Present",
+   "text": "Under us is the court. They sat down to supper the night the kings got the last chain on it. The dragon, I mean. The chain only holds while there's a crown above it and a court sitting, so the Queen said nobody was to get up. Nobody has. Be quick with them. And find the roll the clerk was keeping. I want to see if he wrote me down.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "pale_courtier",
+     "count": 10,
+     "label": "Pale Courtiers laid to rest"
+    },
+    {
+     "kind": "read",
+     "target": "court_roll",
+     "count": 1,
+     "label": "Read the Court Roll (floor 11)"
+    },
+    {
+     "kind": "read",
+     "target": "treaty",
+     "count": 1,
+     "label": "Read the Offer of the Thanes (floor 11)"
+    }
+   ],
+   "xp": 1100,
+   "money": 420,
+   "end": "He didn't. No, I didn't think so. So the thanes came down and asked her for the stair, and said they'd feed it instead. And she told them just what it would eat. And they took that as a yes."
+  },
+  {
+   "id": "court_hunt",
+   "chain": "The Long Supper",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_supper",
+   "level": 31,
+   "title": "The Master of Hounds",
+   "text": "There's a man in the kennels who was never one of us. The thanes sent him, with his dogs, to see that whoever they'd promised to the fire got there. Some of them ran. They'd come past my candles in their nice clean clothes, and then I'd hear the horn. He's between you and the Queen. He'll want you to run.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "court_hound",
+     "count": 8,
+     "label": "Court Hounds put down"
+    },
+    {
+     "kind": "kill",
+     "target": "pale_huntsman",
+     "count": 1,
+     "label": "The Pale Huntsman slain"
+    }
+   ],
+   "xp": 1200,
+   "money": 480,
+   "end": "All those years I walked faster past that door, and I thought I was being silly."
+  },
+  {
+   "id": "court_queen",
+   "chain": "The Long Supper",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_hunt",
+   "level": 33,
+   "title": "Ysmere",
+   "text": "She isn't wicked. I want you to know that before you go in. She put herself on top of the worst thing in the world and she hasn't stood up since. But you can't get by while she sits there, and she won't stand for you, she won't stand for anyone. When she puts the lights out, get to a brazier. And if there's anything left of her at the end, tell her Sigga kept the whole east hall lit.",
+   "objectives": [
+    {
+     "kind": "read",
+     "target": "queen_word",
+     "count": 1,
+     "label": "Read the Queen's Word (floor 12)"
+    },
+    {
+     "kind": "kill",
+     "target": "queen_ysmere",
+     "count": 1,
+     "label": "Ysmere, the Last Queen, laid to rest"
+    }
+   ],
+   "xp": 1900,
+   "money": 850,
+   "end": "They're burning down. All of them, look, they're finally getting shorter. That's her saying she heard you. Take this, it was meant for whoever kept the hall. And be quick on the stair, won't you? The chain was the court, and there isn't a court now. I can feel the floor getting warm.",
+   "set_piece": 4
+  },
+  {
+   "id": "court_lamps",
+   "chain": "The Queen's Lamps",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_stair",
+   "level": 28,
+   "title": "The East Hall",
+   "text": "I never finished my round. The big braziers by the wall, they're too high for me, and they've been out since the first night. If you're going that way, would you? The ghouls were kitchen people once. They come in close where it's dark, so you'd be doing yourself a kindness too.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 10,
+     "count": 6,
+     "label": "Braziers lit on floor 10"
+    },
+    {
+     "kind": "kill",
+     "target": "waxen_ghoul",
+     "count": 10,
+     "label": "Waxen Ghouls slain"
+    }
+   ],
+   "xp": 900,
+   "money": 340,
+   "end": "That's the east hall. I can see all the way down it. I'd forgotten it had a ceiling.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
+   "id": "court_feast",
+   "chain": "The Queen's Lamps",
+   "section": 4,
+   "giver": "sigga",
+   "requires": "court_lamps",
+   "level": 30,
+   "title": "Before the Soup Goes Cold",
+   "text": "Now the feasting hall. Two hundred candles and one of me, and every night they'd sit down in the light and never wonder where it came from. I didn't mind. I liked hearing them. Light it once more. The big guards will want to know who gave you leave. Say I did.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 11,
+     "count": 7,
+     "label": "Braziers lit in the Candle Court"
+    },
+    {
+     "kind": "kill",
+     "target": "marble_guard",
+     "count": 6,
+     "label": "Marble Guards slain"
+    }
+   ],
+   "xp": 1150,
+   "money": 450,
+   "end": "There. Do you know, that's the first time anyone ever did it for me. Watch my feet a moment. Heel, then toe, and you never shake a flame. Now you.",
+   "item": [
+    "healing_draught",
+    5
+   ]
+  },
+  {
+   "id": "vault_gate",
+   "chain": "The Fallen Flame",
+   "section": 5,
+   "giver": "sigga",
+   "turn_in": "wenna",
+   "requires": "court_queen",
+   "level": 35,
+   "title": "Somebody Singing",
+   "text": "There's a gate at the bottom of the Queen's stair. Black, and warm. They took people through it, one at a time, in their best clothes, and I used to hold the candle. The last was a girl, not much older than me. She sang the whole way down. I think I can still hear her. Would you go and see if she's real? If she's called Wenna, there's somebody on the stair above us who has been waiting.",
+   "objectives": [
+    {
+     "kind": "floor",
+     "target": 13,
+     "count": 1,
+     "label": "Reach the Ember Vault (floor 13)"
     },
     {
      "kind": "talk",
@@ -897,8 +1131,8 @@
      "label": "Find the singer"
     }
    ],
-   "xp": 600,
-   "money": 300,
+   "xp": 1500,
+   "money": 600,
    "end": "You know my name. Did Edda send you? I hoped she'd got out. I was the last one they brought, you know. After me it stopped waiting to be fed.",
    "item": [
     "healing_draught",
@@ -908,10 +1142,10 @@
   {
    "id": "vault_names",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_gate",
-   "level": 28,
+   "level": 35,
    "title": "One Life to the Stair",
    "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The first men of Aldmere wrote it, and they were not ashamed at all.",
    "objectives": [
@@ -925,20 +1159,20 @@
      "kind": "read",
      "target": "gate_script",
      "count": 1,
-     "label": "Read the Gate Script (floor 10)"
+     "label": "Read the Gate Script (floor 13)"
     }
    ],
-   "xp": 1000,
-   "money": 380,
+   "xp": 1500,
+   "money": 540,
    "end": "Every age, one life from the thane's own line. Morcant was the last who went himself. After him they built a gaol and sent us. It's so much easier to send somebody else."
   },
   {
    "id": "vault_priests",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_names",
-   "level": 30,
+   "level": 36,
    "title": "Those Who Love It",
    "text": "The ash priests were here before Aldmere. They aren't prisoners. They chose it. Their ghouls carry its coals about like lamps. Put out the coals, stop the priests, and read their testament on the burning floor. I want to know why it called me by name.",
    "objectives": [
@@ -960,11 +1194,11 @@
      "kind": "read",
      "target": "ash_testament",
      "count": 1,
-     "label": "Read the testament (floor 11)"
+     "label": "Read the testament (floor 14)"
     }
    ],
-   "xp": 1100,
-   "money": 420,
+   "xp": 1800,
+   "money": 660,
    "end": "Through bells. Through dreams. So it was the bells. I used to run to them. I thought they were for me, and they were.",
    "item": [
     "healing_draught",
@@ -974,10 +1208,10 @@
   {
    "id": "vault_hulk",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_priests",
-   "level": 32,
+   "level": 37,
    "title": "The Last Guard",
    "text": "Something stands between here and the heart. It was forty men once, or fifty, and it burned until they ran together. It still tries to salute. Please end it.",
    "objectives": [
@@ -994,17 +1228,17 @@
      "label": "Cinder Ghouls slain"
     }
    ],
-   "xp": 1200,
-   "money": 480,
+   "xp": 2000,
+   "money": 740,
    "end": "Brannoc's guards. When the prisoners ran short, they sent themselves. I hated them for so long."
   },
   {
    "id": "vault_emberfall",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_hulk",
-   "level": 33,
+   "level": 39,
    "title": "Emberfall",
    "text": "It's awake. It knows you're coming and it's pleased. It thinks you are the next one down the stair. Read the stone by its bed, so that somebody living knows all of it. Then show it that Aldmere has stopped paying.",
    "objectives": [
@@ -1012,7 +1246,7 @@
      "kind": "read",
      "target": "heart",
      "count": 1,
-     "label": "Read the Heart of Embers (floor 12)"
+     "label": "Read the Heart of Embers (floor 15)"
     },
     {
      "kind": "kill",
@@ -1021,19 +1255,19 @@
      "label": "Vhalgrath the Emberfall slain"
     }
    ],
-   "xp": 2000,
-   "money": 900,
+   "xp": 2700,
+   "money": 1400,
    "end": "It's cold. Oh, it's cold, it's lovely. Everyone's going up past me, can you see them? Take a little of the fire. It never belonged to it. It belonged to us.",
-   "set_piece": 4
+   "set_piece": 5
   },
   {
    "id": "vault_home",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "turn_in": "edda",
    "requires": "vault_emberfall",
-   "level": 33,
+   "level": 39,
    "title": "Tell Edda",
    "text": "I can go, I think. But I'd like to go with her. Would you tell Edda it didn't hurt for long, and that I'm on the stair? She'll say she isn't crying.",
    "objectives": [
@@ -1044,18 +1278,18 @@
      "label": "Bring word to Edda (floor 4)"
     }
    ],
-   "xp": 900,
-   "money": 400,
+   "xp": 1500,
+   "money": 600,
    "end": "I'm not crying. The dead can't. She's on the stair? I can hear her. She always did sing flat. Wait. Before I go, one more thing, and it's the living I want it said to."
   },
   {
    "id": "vault_truth",
    "chain": "The Fallen Flame",
-   "section": 4,
+   "section": 5,
    "giver": "edda",
    "turn_in": "harl",
    "requires": "vault_home",
-   "level": 33,
+   "level": 39,
    "title": "What Aldmere Was Built On",
    "text": "The lords of Aldmere signed for every one of us. Somebody up there keeps their books and somebody carries their name. Tell the steward what is in his ledgers. Tell old Harl whose name he has. I don't want them punished. I want it written down.",
    "objectives": [
@@ -1072,8 +1306,8 @@
      "label": "Tell Harl Aldmere at the farmstead"
     }
    ],
-   "xp": 1200,
-   "money": 1200,
+   "xp": 1700,
+   "money": 1600,
    "end": "My grandmother would never let us ring a bell after dark. She wouldn't say why. She knew, didn't she? Every name, then. We'll cut them in stone, up here, in the sun. Edda and Wenna first. Take this. It's the lord's share of the grain money, and it was never clean.",
    "item": [
     "healing_draught",
@@ -1083,16 +1317,16 @@
   {
    "id": "vault_coals",
    "chain": "Coals for the Abbot",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_gate",
-   "level": 28,
+   "level": 35,
    "title": "Our Own Light",
    "text": "All the light down here is its light. That's how it sees. Light the old braziers with honest fire and it goes blind in that room, I've watched it happen. The brutes will come to put them out.",
    "objectives": [
     {
      "kind": "light",
-     "target": 10,
+     "target": 13,
      "count": 5,
      "label": "Braziers lit at the Black Gate"
     },
@@ -1103,8 +1337,8 @@
      "label": "Ember Brutes slain"
     }
    ],
-   "xp": 900,
-   "money": 340,
+   "xp": 1500,
+   "money": 520,
    "end": "There. It doesn't like that one bit. I could sit here all day, if there were days.",
    "item": [
     "healing_draught",
@@ -1114,16 +1348,16 @@
   {
    "id": "vault_abbot",
    "chain": "Coals for the Abbot",
-   "section": 4,
+   "section": 5,
    "giver": "wenna",
    "requires": "vault_coals",
-   "level": 30,
+   "level": 36,
    "title": "The Ashen Abbot",
    "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Light his halls so that it can't watch, and then find him. I would like you to not be gentle.",
    "objectives": [
     {
      "kind": "light",
-     "target": 11,
+     "target": 14,
      "count": 6,
      "label": "Braziers lit in the Burning Halls"
     },
@@ -1134,8 +1368,8 @@
      "label": "The Ashen Abbot slain"
     }
    ],
-   "xp": 1200,
-   "money": 460,
+   "xp": 1900,
+   "money": 700,
    "end": "Give me your hands. He showed me how to hold fire without it hurting. He meant it for a kindness. You'll make better use of it."
   },
   {
@@ -1342,12 +1576,50 @@
    ]
   },
   {
-   "id": "ember_waking",
-   "chain": "The Fire That Dreams",
+   "id": "ember_pale",
+   "chain": "The Candle That Never Burned Down",
    "section": 4,
    "giver": "ansgar",
    "requires": "ember_deep",
-   "level": 28,
+   "level": 29,
+   "title": "A Patient Flame",
+   "text": "I lit my pipe off the forge last night, and set the candle down beside it, and this morning the candle was the same height. All night, and not a drip. My grandfather had a word for that. Pale fire. He said a queen's household had it, before the thanes, and that it burns on patience and not on wax. If that stair of yours goes down to a queen's household, bring me some candle ends.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "palace_guard",
+     "item": "Patient Candle",
+     "chance": 0.5,
+     "count": 8,
+     "label": "Patient Candles gathered",
+     "also": [
+      "waxen_ghoul",
+      "marble_guard",
+      "pale_courtier"
+     ]
+    },
+    {
+     "kind": "light",
+     "target": 10,
+     "count": 3,
+     "label": "Braziers lit on floor 10"
+    }
+   ],
+   "xp": 950,
+   "money": 360,
+   "end": "Look at that. It doesn't flicker. My father hit me with a ladle once for asking what the fifth hook in this forge was for. Pale Embers, then. They hold. Whatever they touch, they hold on to it, and they'll teach your gear to do the same.",
+   "item": [
+    "pale_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_waking",
+   "chain": "The Fire That Dreams",
+   "section": 5,
+   "giver": "ansgar",
+   "requires": "ember_pale",
+   "level": 35,
    "title": "It Knows My Name",
    "text": "I heard it last night. The forge. It said my name, and then it said my father's. I don't think we ever lit this fire. I think we borrowed it, and the owner is turning over in bed. I should tell you to stop. I won't, though. Bring me living fire from the vault, and read what's written on the black gate. If I'm going to be a fool I'd like to be one with my eyes open.",
    "objectives": [
@@ -1367,11 +1639,11 @@
      "kind": "read",
      "target": "gate_script",
      "count": 1,
-     "label": "Read the Gate Script (floor 10)"
+     "label": "Read the Gate Script (floor 13)"
     }
    ],
-   "xp": 950,
-   "money": 360,
+   "xp": 1500,
+   "money": 560,
    "end": "One life to the stair in every age. And the smiths of Aldmere stood here, warm all winter, and never once asked why. Well. Now I've asked.",
    "item": [
     "deep_ember",
@@ -1381,10 +1653,10 @@
   {
    "id": "ember_vault",
    "chain": "The Fire That Dreams",
-   "section": 4,
+   "section": 5,
    "giver": "ansgar",
    "requires": "ember_waking",
-   "level": 31,
+   "level": 37,
    "title": "The Last Color",
    "text": "There's a thing in the Burning Halls called Cinderhulk. It was a guard once. The fire filled it up until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever was in there will thank you.",
    "objectives": [
@@ -1396,14 +1668,14 @@
     },
     {
      "kind": "light",
-     "target": 11,
+     "target": 14,
      "count": 3,
      "label": "Braziers lit in the Burning Halls"
     }
    ],
-   "xp": 1100,
-   "money": 450,
-   "end": "There. That's how it looked in my grandfather's stories. Four fires in one bed, and every one of them carried up the stair by somebody who meant to come back. Vault Embers burn, and they'll teach your gear to burn. Take care who you stand next to.",
+   "xp": 1800,
+   "money": 700,
+   "end": "There. That's how it looked in my grandfather's stories. Five fires in one bed, and every one of them carried up the stair by somebody who meant to come back. Vault Embers burn, and they'll teach your gear to burn. Take care who you stand next to.",
    "item": [
     "vault_ember",
     3
@@ -1412,10 +1684,10 @@
   {
    "id": "ember_fourth",
    "chain": "The Fire That Dreams",
-   "section": 4,
+   "section": 5,
    "giver": "ansgar",
    "requires": "ember_vault",
-   "level": 33,
+   "level": 39,
    "title": "The Fourth Heat",
    "text": "Every smith learns it. Three heats and stop, because the fourth belongs to the fire. I know why now. The fire was somebody's. If Vhalgrath dies, there's nobody left to claim what goes in on the fourth, and I can finally find out what comes out. Go and end it. Then come and tell me the bed is empty.",
    "objectives": [
@@ -1426,8 +1698,8 @@
      "label": "Vhalgrath the Emberfall slain"
     }
    ],
-   "xp": 1400,
-   "money": 600,
+   "xp": 2100,
+   "money": 900,
    "end": "It's quiet. The forge is still burning, but nobody's breathing in it. It's just a fire now, and it's ours. So. The fourth heat. It takes one ember of every kind, and it will leave a mark that I can't hammer out. It's never the same twice. But I'll tell you this much: it won't break. I won't let it.",
    "item": [
     "vault_ember",

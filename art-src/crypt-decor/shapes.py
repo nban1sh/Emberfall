@@ -7,7 +7,8 @@ from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-MATS = [bpy.data.materials.new("decor"), bpy.data.materials.new("glow")]
+MATS = [bpy.data.materials.new("decor"), bpy.data.materials.new("glow"), bpy.data.materials.new("wax")]
+WAXY = 2       # add(..., glow=WAXY) for candle wax; True shines
 R = random.Random(7)
 T, S = Matrix.Translation, lambda x, y=None, z=None: Matrix.Diagonal((x, x if y is None else y, x if z is None else z, 1))
 RX, RY, RZ = (lambda a: Matrix.Rotation(a, 4, "X")), (lambda a: Matrix.Rotation(a, 4, "Y")), (lambda a: Matrix.Rotation(a, 4, "Z"))
@@ -24,14 +25,14 @@ KINDS = {"stone": (0, 0.8, 0.8), "wood": (1, 0.42, 1.1), "iron": (2, 0.4, 0.4), 
          "clay": (4, 0.45, 0.45), "cloth": (5, 0.4, 0.4), "plain": (6, 0.4, 0.4)}
 # What a colour is made of. Anything not named here is stone.
 MADE_OF = {
-    "wood": "#70543b #493829 #5e4735 #7f644a #634a33 #4a3423 #685341 #3e2a1c #5a4633 #4a3929 #6a5640 #7b2f20 #7a5c3c #1d1612",
-    "iron": "#50504f #684634 #9a9a98 #8e8c88 #7c7a75 #3a3937 #5e5c58 #8a6a34 #9c7c42 #c79a3e #6f675b #4a4947",
-    "bone": "#c9b68c #a88f62 #dccba4 #e4d8b8",
+    "wood": "#70543b #493829 #5e4735 #7f644a #634a33 #4a3423 #685341 #3e2a1c #5a4633 #4a3929 #6a5640 #7b2f20 #7a5c3c #1d1612 #4a3a2c",
+    "iron": "#50504f #684634 #9a9a98 #8e8c88 #7c7a75 #3a3937 #5e5c58 #8a6a34 #9c7c42 #c79a3e #6f675b #4a4947 #8f8b86 #6a645e #8a867e #6b6248 #55504a",
+    "bone": "#c9b68c #a88f62 #dccba4 #e4d8b8 #b0a488 #b8ab8c",
     "clay": "#a8683f #7c7466 #b58a5a #8f5a36 #4d5a40",
-    "cloth": "#96794a #84683e #7d6040 #6d6650 #5a3420",
+    "cloth": "#96794a #84683e #7d6040 #6d6650 #5a3420 #4e1622 #3c2c30",
     "plain": "#d9caa0 #c9b98e #c9b68a #b8a478 #2b2018 #0d0b0a #0c0a0a #0c0a09 #0c0909 #140e0d #1d1510 #1d130c #17110e #3d0f0b #b9b09a "
              "#2c3620 #262f1c #343a22 #3c3a22 #c9bfa2 #1f7f8a #2a6f8f #1c8a78 #1f8f86 #58b7c9 #3f9ab8 #1e1a20 #2a2228 #4a1d16 #2c3324 "
-             "#3a2a1a #26303a #55402a #7a1f18 #b59a55 #9b8247 #c6ad69 #86703c #5d5344 #6a5f50 #5a4f40 #54493b #4a3a26 #3a3320 #5a3126",
+             "#3a2a1a #26303a #55402a #7a1f18 #b59a55 #9b8247 #c6ad69 #86703c #5d5344 #6a5f50 #5a4f40 #54493b #4a3a26 #3a3320 #5a3126 #cfbb90 #b39a6c #7d6540",
 }
 MADE_OF = {h: k for k, hs in MADE_OF.items() for h in hs.split()}
 
@@ -85,7 +86,7 @@ class Model:
         uv, uv2 = me.uv_layers.new(name="UVMap"), me.uv_layers.new(name="Surface")
         i = 0
         for p, g, q, k in zip(me.polygons, self.g, self.uv, self.k):
-            p.material_index = 1 if g else 0
+            p.material_index = int(g)
             p.use_smooth = True
             for t in q:
                 uv.data[i].uv = t
@@ -105,7 +106,7 @@ class Model:
         while len(dirs) < 22:
             d = Vector((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1))).normalized()
             dirs.append(d)
-        glowv = {i for f, g in zip(self.f, self.g) if g for i in f}
+        glowv = {i for f, g in zip(self.f, self.g) if g == 1 for i in f}
         kind = [0] * len(self.v)
         for f, k in zip(self.f, self.k):
             for i in f:

@@ -8,7 +8,7 @@ const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const SPECS := {"warrior": ["bulwark", "reaver"], "arcanist": ["pyre", "rime"], "stalker": ["assassin", "gladiator"], "cleric": ["vigil", "reckoning"]}
 const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen", "gold_find", "gaolers_due"]
 ## How many pieces each kind of set has, and when its bonuses wake.
-const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Dragon's Due": [2, [2]]}
+const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Dragon's Due": [2, [2]]}
 const FIVE := ["Deepstone", "Chitinhide", "Riftscale", "Deepglow", "Skull Shaman"]
 var main
 var it
@@ -126,7 +126,7 @@ func _waking() -> void:
 	for cls in CLASSES:
 		for spec in SPECS[cls]:
 			_be(cls, spec)
-			for sec in [1, 2, 3, 4]:
+			for sec in [1, 2, 3, 4, 5]:
 				var here := _names(sec)
 				_ok(here.size() == 2 and SMALL.has(here[1]), "%s section %d has an armour set and a small one: %s" % [spec, sec, here])
 				for nm in here:
@@ -177,7 +177,7 @@ func _abilities() -> void:
 	for cls in CLASSES:
 		for spec in SPECS[cls]:
 			_be(cls, spec)
-			for sec in [1, 2, 3, 4]:
+			for sec in [1, 2, 3, 4, 5]:
 				var nm: String = _names(sec)[0]
 				_wear(sec, nm, _ats(nm)[1] - 1)
 				var before: Dictionary = cb.abil.duplicate(true)
@@ -205,7 +205,7 @@ func _abilities() -> void:
 	_ok(main.P.buffs.any(func(x): return float(x.get("absorb", 0.0)) > 20.0), "Charge leaves a shield")
 	main.P.charging = null
 	# White Heat burns
-	_wear(4)
+	_wear(5)
 	m = _foe()
 	main.P.target = m
 	main.P.gcd = 0.0
@@ -237,7 +237,7 @@ func _clear_foes() -> void:
 ## [section, set] for each set of the player's whose last bonus is a power.
 func _procs_here() -> Array:
 	var out: Array = []
-	for sec in [1, 2, 3, 4]:
+	for sec in [1, 2, 3, 4, 5]:
 		for nm in _names(sec):
 			if sets.bonuses(nm)[-1].has("proc"):
 				out.append([sec, nm])
@@ -329,8 +329,8 @@ func _tooltip() -> void:
 	_ok(bb.contains("Lose: Cairn-Hardened (Thanesworn, 3 pieces)"), "the comparison warns of a bonus lost")
 	it.unequip("head")
 	_ok(it.ui.tip_bb("thanesworn_helm").contains("Gain: Cairn-Hardened (Thanesworn, 3 pieces)"), "an empty slot shows the bonus a piece would wake")
-	_be("stalker", "assassin")
-	_wear(4)
+	_be("stalker", "assassin", 39)
+	_wear(5)
 	bb = it.ui.tip_bb("ashstalker_pendant")
 	_ok(bb.contains("2 of 2 worn") and bb.contains("Dagger") and not bb.contains("Crossblade"), "each branch sees its own weapon")
 
@@ -339,12 +339,12 @@ func _tooltip() -> void:
 ## without. Prints how much shorter and less painful the fights get.
 func _power() -> void:
 	var kits := {"warrior": ["thunder", "strike"], "arcanist": ["blast", "splinter", "bolt", "rimebolt"], "stalker": ["evis", "twinstrike", "cut"], "cleric": ["hallowed_strike", "smite"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead", 12: "ember_dead"}
-	var levels := {4: 12, 7: 20, 10: 28, 12: 33}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard", 13: "ember_dead", 15: "ember_dead"}
+	var levels := {4: 12, 7: 20, 10: 28, 13: 36, 15: 39}
 	var all: Dictionary = sets.data["sets"]
 	for spec in SPECS[only]:
 		for fl in types:
-			var sec: int = (fl - 1) / 3 + int(fl == 12)
+			var sec: int = (fl - 1) / 3 + int(fl == 15)
 			_be(only, spec, levels[fl])
 			_wear(sec)
 			var nm: String = " and ".join(_names(sec))

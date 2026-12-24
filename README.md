@@ -23,10 +23,10 @@ The first open takes a minute while Godot imports the project.
 
 ### Classes
 Pick a class on the title screen. Hover an action-bar button to read what it does.
-- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Shield Bash, Sweeping Blow, Second Wind. Has a talent tree (below).
+- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Pommel Strike, Sweeping Blow, Second Wind. Has a talent tree (below).
 - **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
 - **Stalker** (Energy, refills fast): a one-handed weapon in each hand, the off hand swinging for half damage.
-  Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion. Has a talent tree (below).
+  Sly Cut, Choke Wire (bleed), Low Blow (stun), Ring of Knives, Sidestep. Has a talent tree (below).
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
 - Spells with a cast time show a cast bar and stop if you move or jump.
@@ -47,7 +47,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Warrior:
   - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
   - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
-    Pommel Strike and Red Haze take the places of Shield Bash and Shield Wall.
+    Skullcracker and Red Haze take the places of Pommel Strike and Ironclad.
 - Arcanist:
   - **Pyre**: fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
     and spreads it, Cinderfall (**0**, level 20) drops a burning rock. Scorch takes the place of Frost Lance.
@@ -61,10 +61,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Stalker:
   - **Gladiator** (needs a weapon in each hand): every automatic hit builds Momentum, which makes you swing faster and
     take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 20) finishes
-    weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Evasion and Gouge.
-  - **Assassin** (needs a dagger in each hand): automatic attacks, Sinister Cut and Fan of Knives stack doses of venom.
+    weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Sidestep and Blinding Sand.
+  - **Assassin** (needs a dagger in each hand): automatic attacks, Sly Cut and Ring of Knives stack doses of venom.
     Rouse Venom sets them all off at once, Snare Trap (level 20) holds the first enemy to step on it and poisons the
-    rest. Caltrops (slow and hurt whoever stands on them) take the place of Gouge.
+    rest. Caltrops (slow and hurt whoever stands on them) take the place of Blinding Sand.
 - Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
 - A click only marks a choice (violet edge). **Accept** takes everything marked; closing the window forgets the marks.
 - **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
@@ -99,14 +99,15 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
-### The Barrow of the Stones (crypt, levels 4 to 35)
+### The Barrow of the Stones (crypt, levels 4 to 39)
 - The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
   walk onto the lit stair in the first hall to climb back out.
-- The crypt is twelve floors in four sections of three, each with its own look and each floor harder than the last:
+- The crypt is fifteen floors in five sections of three, each with its own look and each floor harder than the last:
   the Barrow (monsters level 4 to 11, ends with Morcant the Hollow King, 12), the Gaol of Oaths (12 to 19, the Gaoler, 20),
-  the Broken Deep (20 to 27, Skrag, 28) and the Ember Vault (27 to 34, Vhalgrath, 35).
+  the Broken Deep (20 to 27, Skrag, 28), the Buried Court (27 to 34, Queen Ysmere, 35) and the Ember Vault
+  (35 to 39, Vhalgrath, 40). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
-  12, 20, 28 and 35 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
+  12, 20, 28, 35 and 40 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
 - Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
   section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
 - From floor 7 down, monsters that stand alone, in a pair or in a three hit harder than those in big groups (`few_dmg`

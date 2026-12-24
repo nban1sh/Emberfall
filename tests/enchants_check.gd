@@ -6,7 +6,7 @@ extends SceneTree
 ## "-- only=rules" leaves out the measured fights, "-- only=<class>" runs just that class's, so the
 ## parts can run side by side.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
-const PLACES := {"mainhand": 2, "chest": 2, "hands": 2, "feet": 2}
+const PLACES := {"mainhand": 3, "chest": 2, "hands": 2, "feet": 3}
 var main
 var en
 var cb
@@ -38,7 +38,7 @@ func _process(_d: float) -> bool:
 		en = main.enchants
 		cb = main.combat
 		if only in ["", "rules"]:
-			for n in [1, 4, 5, 6, 8, 10, 11]:   # a floor's braziers come with the floor
+			for n in [1, 4, 5, 6, 8, 10, 11, 13, 14]:   # a floor's braziers come with the floor
 				main.crypt.cb.build_level(n)
 			_data()
 			_people()
@@ -92,7 +92,7 @@ func _data() -> void:
 			_ok(main.qs.by_id.has(str(e["quest"])), e["id"] + ": its quest exists")
 			_ok(main.hud.painting(str(e["icon"][2])) != null, e["id"] + ": its painting exists")
 			_ok(e.has("mods") != e.has("proc"), e["id"] + ": has one kind of effect")
-		_ok(n == PLACES, "%s has two for each slot, got %s" % [cls, n])
+		_ok(n == PLACES, "%s has the right number for each slot, got %s" % [cls, n])
 	var types: Dictionary = cb.ed["types"]
 	var lore: Array = main.wd.cr["lore"].map(func(l): return str(l["id"]))
 	var seen := []
@@ -120,9 +120,9 @@ func _data() -> void:
 
 
 func _people() -> void:
-	for fl in {"edda": 4, "tobin": 7, "wenna": 10}:
+	for fl in {"edda": 4, "tobin": 7, "sigga": 10, "wenna": 13}:
 		var e = main.qs._npc_ent(fl)
-		var want: int = {"edda": 4, "tobin": 7, "wenna": 10}[fl]
+		var want: int = {"edda": 4, "tobin": 7, "sigga": 10, "wenna": 13}[fl]
 		_ok(main.wd.crypt_level(e.x / main.wd.C - main.wd.CT0) == want, "%s is on floor %d" % [fl, want])
 		_ok(main.wd.walkable(e.x, e.z, 0.3), fl + " stands on open floor")
 		var near := INF
@@ -138,7 +138,7 @@ func _people() -> void:
 func _chains() -> void:
 	var qs = main.qs
 	for cls in CLASSES:
-		_be(cls, 34)
+		_be(cls, 40)
 		main.quests = {}
 		main.items._empty_bags()
 		main.items.equip = {}
@@ -160,17 +160,17 @@ func _chains() -> void:
 			qs.complete(id)
 			_ok(e.is_empty() or en.is_known(e), id + ": teaches its enchantment")
 			# the bags only hold 30 slots of draughts and set pieces
-		_ok(en.of_class().all(func(e): return en.is_known(e)), cls + " learns all eight")
+		_ok(en.of_class().all(func(e): return en.is_known(e)), cls + " learns all ten")
 		var got := 0
 		for s in main.items.bags:
 			if s != null and int(main.items.item(s["id"]).get("section", 0)) > 0:
 				got += 1
 				_ok(cls in main.items.item(s["id"])["classes"], "a set piece is for the player's class")
-		_ok(got == 4, "%s gets four set pieces, got %d" % [cls, got])
+		_ok(got == 5, "%s gets five set pieces, got %d" % [cls, got])
 		if cls == "warrior":
 			print("[ench] the chains pay %d silver" % (main.items.money - money))
 	# experience: each section's quests, as levels of someone at its middle
-	for sec in [1, 2, 3, 4]:
+	for sec in [1, 2, 3, 4, 5]:
 		var cap := int(main.wd.cr["xp_sections"]["soft_cap"][sec - 1])
 		main.P.lv = cap - 5
 		var xp := 0
@@ -214,9 +214,9 @@ func _play(q: Dictionary) -> void:
 
 func _placing() -> void:
 	var it = main.items
-	_be("warrior", 34)
+	_be("warrior", 39)
 	main.quests = {}
-	_wear(4)
+	_wear(5)   # a set whose bonuses leave armor alone
 	cb.now += 100.0
 	en.place("thanes_edge")
 	_ok(en.placed.is_empty(), "an unlearned enchantment can't be placed")
@@ -331,6 +331,8 @@ func _effects() -> void:
 					did = P.hp > hp0
 				if pr.has("resource") or pr.has("resource_pct"):
 					did = P.rage > 0.0
+				if pr.has("more") or pr.has("haste"):
+					did = P.buffs.any(func(x): return x.has("more") or x.has("haste"))
 				if did:
 					hits += 1
 					break
@@ -402,8 +404,8 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 ## happens near death (Penitent's Veil, Slipchain) is not in these numbers. Runs differ by a few percent.
 func _power() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"], "cleric": ["smite"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "ember_dead"}
-	var levels := {4: 12, 7: 20, 10: 28}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard", 13: "ember_dead"}
+	var levels := {4: 12, 7: 20, 10: 28, 13: 35}
 	for cls in kits:
 		if only != "" and only != cls:
 			continue

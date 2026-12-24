@@ -23,6 +23,7 @@ var ring_mat: StandardMaterial3D
 var bolt_mesh: SphereMesh
 var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
 var spells = preload("res://scripts/spell_fx.gd").new()
+var strikes = preload("res://scripts/strike_fx.gd").new()
 
 
 func load_data(world) -> void:
@@ -65,6 +66,7 @@ func setup(main_ref) -> void:
 	bolt_mesh.radial_segments = 10
 	bolt_mesh.rings = 5
 	spells.setup(self)
+	strikes.setup(self)
 
 
 func class_ids() -> Array:
@@ -185,11 +187,22 @@ func auto_range(t) -> float:
 
 
 # ---------------- creatures ----------------
+var _to_spawn: Array = []   # [type, spawn point] of the creatures still to come, last one first
+
+
+## Puts every creature in the world.
 func spawn_all() -> void:
+	plan_spawns()
+	spawn_rest()
+
+
+## Lists the creatures to come. Then spawn_some() puts them in the world a few a frame, or spawn_rest() all.
+func plan_spawns() -> void:
+	_to_spawn = []
 	var spawns: Dictionary = ed.get("spawns", {})
 	for t in spawns:
 		for pt in spawns[t]:
-			main.elites.roll(spawn_mob(str(t), pt))
+			_to_spawn.append([str(t), pt])
 	# the Barrow of the Stones: local crypt tiles to world tiles
 	if wd.has_crypt():
 		var cs: Dictionary = wd.cr.get("spawns", {})
@@ -201,7 +214,22 @@ func spawn_all() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				main.elites.roll(spawn_mob(str(t), q))
+				_to_spawn.append([str(t), q])
+	_to_spawn.reverse()
+
+
+## Spawns for about ms milliseconds, at least one creature while any are left.
+func spawn_some(ms: float) -> void:
+	var from := Time.get_ticks_usec()
+	while not _to_spawn.is_empty():
+		var s: Array = _to_spawn.pop_back()
+		main.elites.roll(spawn_mob(s[0], s[1]))
+		if Time.get_ticks_usec() - from >= ms * 1000.0:
+			return
+
+
+func spawn_rest() -> void:
+	spawn_some(INF)
 
 
 func spawn_mob(type: String, pt: Array):
@@ -341,12 +369,13 @@ func buff(e, b: Dictionary) -> void:
 	e.buffs = keep
 
 
-## A creature's own sound (audio.json "<art kind>_<what>", for example boar_death), if it has one.
+## A creature's own sound (audio.json "voices", then "<voice>_<what>", for example bone_death), if it has one.
 ## Green-area thread hook: hurt, aggro and death call it; false when there is none.
 func voice(m, what: String) -> bool:
 	if main.audio == null or not (m.m is Dictionary):
 		return false
-	var ev := str(m.m.get("set", "")) + "_" + what
+	var model := str(ed["types"].get(m.mob_type, {}).get("model", ""))
+	var ev: String = main.audio.voice_of(m.mob_type, model, str(m.m.get("set", ""))) + "_" + what
 	if ev == "_" + what or not main.audio.has(ev):
 		return false
 	main.sfx(ev)
@@ -482,13 +511,12 @@ func bolt_fx(src, t, col: Color) -> void:
 	tw.tween_callback(mi.queue_free)
 
 
-var _charge_dust_t := 0.0
 var _star_mat: StandardMaterial3D
 var _slow_mat: StandardMaterial3D
 
 
 ## Circling stars over a stunned monster and a cold blue ring at the feet of a slowed one,
-## so you can see at a glance what Shield Bash, Charge and Thunder Clap did.
+## so you can see at a glance what Pommel Strike, Charge and Groundbreaker did.
 func _status_marks(m, dt: float) -> void:
 	if m.m.is_empty():
 		return
@@ -715,10 +743,10 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	elif a > 0 and t == P and a >= P.max_hp * 0.08:
 		main.shake(float(cfg_fx("hurt_shake", 0.1)))
 	src.combat_t = now
-	if src == P or t == P:
-		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and dist(P, t) > 3.5 else "hit")
+	if (src == P or t == P) and not _ticking:   # a bleed or burn is no blow
+		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
 		if t == P and a > 0:
-			main.sfx("hurt")
+			main.sfx_own("hurt")
 	t.combat_t = now
 	if t.kind == "mob":
 		if a > 0 and t.hp > 0.0 and _near_player(t):
@@ -775,10 +803,10 @@ func kill(t) -> void:
 	if t.kind == "mob" and t.ex.has("mv_cur"):
 		_move_end(t)
 	if t == P:
-		main.sfx("you_die")
+		main.sfx_own("you_die")
 	elif _near_player(t):
-		if not voice(t, "death"):
-			main.sfx("death")
+		voice(t, "death")
+		main.sfx("death")   # the body falling
 	t.dead = true
 	t.hp = 0.0
 	if t.kind == "mob":
@@ -852,7 +880,7 @@ func section_xp(x: float, z: float) -> float:
 	return section_share(int(wd.cr["level_info"][floor_n - 1].get("section", 1))) if floor_n > 0 else 1.0
 
 
-## The same share for a section by its number (1 to 4); a crypt quest's experience falls off with it too.
+## The same share for a section by its number (1 to 5); a crypt quest's experience falls off with it too.
 func section_share(sec: int) -> float:
 	var xs: Dictionary = wd.cr.get("xp_sections", {})
 	if sec < 1 or xs.is_empty():
@@ -1116,7 +1144,12 @@ func _resolve(id: String, t) -> void:
 				a[key] = [float(a[key][0]) * spent, float(a[key][1]) * spent]
 		if main.talents.mod("full_stun") > 0.0 and spent >= 5:
 			a["stun"] = main.talents.mod("full_stun")
-	main.sfx("swing" if str(a.get("range", "melee")) == "melee" and float(a.get("cast", 0.0)) <= 0.0 else str(cls.get("auto_sfx", "magic")))
+	if a.has("spell"):
+		main.sfx(main.audio.spell(str(a["spell"])) if main.audio != null else "")
+	elif a.has("sfx"):
+		main.sfx_own(str(a["sfx"]))
+	else:
+		main.sfx("swing" if str(a.get("range", "melee")) == "melee" else str(cls.get("auto_sfx", "swing")))
 	if a.has("cooldown"):
 		P.cds[id] = float(a["cooldown"])
 	P.atk_t = SWING_ANIM
@@ -1128,7 +1161,7 @@ func _resolve(id: String, t) -> void:
 	if hostile or a.has("radius"):
 		P.combat_t = now
 	var ft = t if t != null and not hostile else P
-	var drawn: bool = spells.play(a, P, t if hostile else ft)
+	var drawn: bool = spells.play(a, P, t if hostile else ft) or strikes.play(a, P, t if hostile else ft)
 	if a.get("charge", false):
 		P.charging = t
 		P.rage = minf(rage_max(), P.rage + float(a.get("rage_gain", 0)))
@@ -1200,14 +1233,17 @@ func _resolve(id: String, t) -> void:
 			guard["riposte"] = a["riposte"]
 			guard["text"] = "Strikes back at whoever hits up close."
 		buff(P, guard)
-		fx(P, Color("#d0d0ff"), 1.4)
+		if not drawn:
+			fx(P, Color("#d0d0ff"), 1.4)
 	if a.has("guard"):
 		buff(P, {"id": id, "dur": float(a["dur"]), "guard": true})
-		fx(P, Color("#7fb2e6"), 1.8)
+		if not drawn:
+			fx(P, Color("#7fb2e6"), 1.8)
 	if a.has("leech"):
 		buff(P, {"id": id, "dur": float(a["dur"]), "leech": float(a["leech"]), "haste": float(a.get("haste", 0.0)),
 			"text": "Swings %d%% faster." % roundi(float(a["haste"]) * 100.0) if a.has("haste") else ""})
-		fx(P, Color("#e0654f"), 1.8)
+		if not drawn:
+			fx(P, Color("#e0654f"), 1.8)
 	if a.has("blink"):
 		_blink(float(a["blink"]))
 	main.talents.casters.after_cast(id, a, ft)
@@ -1217,48 +1253,14 @@ func _resolve(id: String, t) -> void:
 	hud.flash_slot(id)
 
 
-## Extra look for an ability (classes.json ability "vfx"): arc, shockwave, bash.
+## Extra look for an ability ("vfx" in the data): quake, net.
 func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 	var P = main.P
 	match kind:
-		"arc":
-			# A pale ring that sweeps round the player at waist height.
-			var mi := MeshInstance3D.new()
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.85
-			tm.outer_radius = 1.0
-			tm.rings = 32
-			tm.ring_segments = 3
-			var m := StandardMaterial3D.new()
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			m.albedo_color = Color(1.0, 0.95, 0.85, 0.7)
-			tm.material = m
-			mi.mesh = tm
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.position = Vector3(P.x, P.y + 1.0, P.z)
-			mi.scale = Vector3(0.6, 0.06, 0.6)
-			main.world_root.add_child(mi)
-			var r := float(a.get("radius", 3.0)) / 1.0
-			var tw: Tween = main.create_tween()
-			tw.set_parallel(true)
-			tw.tween_property(mi, "scale", Vector3(r, 0.06, r), 0.22)
-			tw.tween_property(mi, "rotation:y", PI, 0.22)
-			tw.tween_property(m, "albedo_color:a", 0.0, 0.3)
-			tw.chain().tween_callback(mi.queue_free)
-		"shockwave":
-			# Dust thrown out along the ground, and a thump in the camera.
-			_dust_burst(P, float(a.get("radius", 5.0)), 30)
-			main.shake(float(cfg_fx("ability_shake", 0.1)))
 		"quake":
-			# The same where the spell lands, with a heavier thump.
+			# Dust thrown out along the ground where the spell lands, and a thump in the camera.
 			_dust_burst(t if t != null else P, float(a.get("target_radius", a.get("radius", 5.0))), 30)
 			main.shake(float(cfg_fx("ability_shake", 0.1)) * 1.5)
-		"bash":
-			if t != null and alive(t):
-				impact_fx(t, true, Color(0.75, 0.85, 1.0))
-				main.shake(float(cfg_fx("ability_shake", 0.1)) * 0.7)
 		"net":
 			if t != null and alive(t):
 				for m in mobs:
@@ -1334,7 +1336,7 @@ func _cleave(a: Dictionary, t, thr: float) -> void:
 	for m in mobs.duplicate():
 		if m != t and alive(m) and dist(t, m) < r:
 			deal(main.P, m, _power_amount(a["damage"]) * float(a["cleave"][1]), thr)
-	fx(t, Color("#ffd7a0"), r)
+	strikes.cleave(t, r)
 
 
 func _hit(a: Dictionary, t, thr: float) -> void:
@@ -1422,6 +1424,7 @@ func tick(dt: float) -> void:
 	main.elites.tick_circles(dt)
 	main.enchants.tick(dt)
 	spells.tick(dt)
+	strikes.tick(dt)
 	for m in mobs:
 		if m.rest == 2:
 			continue
@@ -1452,7 +1455,7 @@ func tick(dt: float) -> void:
 				P.swing = P.swing_time / main.talents.haste()
 				P.atk_t = SWING_ANIM
 				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
-				main.sfx(str(cls.get("auto_sfx", "magic")) if cls.has("auto_fx") and dist(P, t) > 3.5 else "swing", 0.8)
+				main.sfx(str(cls.get("auto_sfx", "magic")) if spell_swing else "swing", 0.8)
 				P.face = atan2(t.x - P.x, t.z - P.z)
 				if cls.has("auto_fx") and dist(P, t) > 3.5:
 					if cls.get("auto_spell", "") == "fire":
@@ -1479,11 +1482,6 @@ func tick(dt: float) -> void:
 				P.charging = null
 			else:
 				var d := dist(P, c)
-				# Dust kicked up along the charge, and a thump when it lands.
-				_charge_dust_t -= dt
-				if _charge_dust_t <= 0.0:
-					_charge_dust_t = 0.06
-					_dust_burst(P, 1.2, 4)
 				if d < 2.2:
 					P.charging = null
 					var stun := float(abil.get("charge", {}).get("stun", 1.0))
@@ -1491,7 +1489,7 @@ func tick(dt: float) -> void:
 					impact_fx(c, true)
 					main.shake(float(cfg_fx("ability_shake", 0.1)))
 					float_text(c, "Stunned", Color("#ffd36b"))
-					fx(P, Color("#c8b090"), 1.6)
+					strikes.charge_lands(c)
 					_shackle(c)
 				else:
 					var step := minf(32.0 * dt, d - 2.0)

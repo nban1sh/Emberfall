@@ -8,7 +8,7 @@ extends SceneTree
 ## (also crypt waystones: at=barrow, at=gaol, at=deep, at=vault), "tile=120,80" to stand anywhere on the map.
 
 const SPOTS := ["ruins", "woods", "fort"]
-const CRYPT_SPOTS := ["barrow", "gaol", "deep", "vault"]   # measured only when asked for
+const CRYPT_SPOTS := ["barrow", "gaol", "deep", "vault", "court"]   # measured only when asked for
 var game: Node
 var args: Array = []
 

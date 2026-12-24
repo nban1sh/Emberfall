@@ -20,6 +20,7 @@ var crown := 0
 var crown_t := 0.0
 var guard_cd := 0.0
 var ember_cd := 0.0
+var still_cd := 0.0
 
 
 func load_data() -> void:
@@ -390,6 +391,8 @@ func in_mult(can_block: bool, src = null) -> float:
 	var k := 1.0
 	if mod("low_dr") > 0.0 and P.hp < P.max_hp * 0.35:
 		k -= mod("low_dr")
+	if src != null and mod("mourners_touch") > 0.0 and src.buffs.any(func(b): return b["id"] == "mourners_touch"):
+		k -= mod("mourners_touch")
 	k -= mod("momentum_dr") * momentum() + (mod("hit_dr") if can_block else 0.0)
 	if can_block and mod("block") > 0.0 and gear_ok():
 		var sure := false
@@ -437,6 +440,8 @@ func gain_momentum(n: int) -> void:
 ## An automatic attack of the player's, with either hand, has landed on t.
 func on_auto(t) -> void:
 	gain_momentum(1)
+	if mod("mourners_touch") > 0.0:
+		main.combat.buff(t, {"id": "mourners_touch", "status": "slow", "dur": 4.0, "slow": 0.3})
 	if gear_ok():
 		main.combat.add_venom(t, 1)
 
@@ -460,6 +465,13 @@ func on_hurt() -> void:
 		main.combat.buff(P, {"id": "thanes_guard", "dur": 15.0, "absorb": P.max_hp * mod("thanes_guard")})
 		main.combat.fx(P, Color("#8fe8ff"), 1.6)
 		main.combat.float_text(P, "Thane's Guard", Color("#8fe8ff"))
+	if P.hp > 0.0 and P.hp < P.max_hp * 0.4 and mod("queens_command") > 0.0 and still_cd <= 0.0:
+		still_cd = 60.0
+		for m in main.combat.mobs:
+			if main.combat.alive(m) and main.combat.dist(m, P) <= 8.0 and (not m.threat.is_empty() or m.target == P):
+				main.combat.buff(m, {"id": "queens_command", "status": "root", "dur": mod("queens_command"), "root": true, "stun": true})
+		main.combat.fx(P, Color("#a8e4ff"), 8.0)
+		main.combat.float_text(P, "The Queen's Command", Color("#a8e4ff"), true)
 
 
 ## A creature the player's side has the credit for has died.
@@ -499,6 +511,7 @@ func on_level() -> void:
 func tick(dt: float) -> void:
 	guard_cd = maxf(0.0, guard_cd - dt)
 	ember_cd = maxf(0.0, ember_cd - dt)
+	still_cd = maxf(0.0, still_cd - dt)
 	if crown > 0:
 		crown_t -= dt
 		if crown_t <= 0.0:

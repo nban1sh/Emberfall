@@ -6,6 +6,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 X,Y,Z=np.eye(3)
+HAIR=(.0928,.0327)   # a colour: the wearer's own hair, for hats that bring some (UV2.x 7.5 in the shader)
 QUILT=200   # added to a mail coordinate: the armour shader draws quilting instead of rings
 def unit(v): v=np.asarray(v,float); return v/max(np.linalg.norm(v),1e-9)
 def smooth(a,n,closed=True):
@@ -24,7 +25,7 @@ def hull(r,ang):
                 if abs(D)>1e-9: out[i]=max(out[i],(A[0]*e[1]-A[1]*e[0])/D)
     return out
 class Shape:
-    def __init__(s): s.v=[];s.f=[];s.c=[];s.w=[];s.m=[];s.own=None
+    def __init__(s): s.v=[];s.f=[];s.c=[];s.w=[];s.m=[];s.own=None;s.lit=[]
     def add(s,pts,faces,cols,weights,mail=None):
         """mail: per face, a list of ring coordinates per corner, or None for plain faces"""
         n=len(s.v); pts=[tuple(map(float,p)) for p in pts]; s.v+=pts; s.f+=[tuple(i+n for i in f) for f in faces]
@@ -180,8 +181,8 @@ class Body:
         def fn(t,f,off):
             g=np.clip((f-f0)/(f1-f0)*(n-1),0,n-1.001); i=int(g); g-=i; q=lambda r: np.interp(t%(2*np.pi),T,r,period=2*np.pi); return o+ax*f+(e1*math.cos(t)+e2*math.sin(t))*(q(R[i])*(1-g)+q(R[i+1])*g+off)
         return fn
-    def lend(s,sh,part,colour=None,move=None,keep=None):
-        """puts one of the body's own pieces into a shape"""
+    def lend(s,sh,part,colour=None,move=None,keep=None,lit=False):
+        """puts one of the body's own pieces into a shape; lit keeps it bright although it lies under other cloth"""
         if sh.own is None: sh.own=len(sh.f)
         b=s.base[part]; co=np.array([move(p) for p in b['co']]) if move else b['co']; me=b['ob'].data; ul=me.uv_layers[0].data; use={};F=[];K=[]
         for p in me.polygons:
@@ -189,7 +190,7 @@ class Body:
             if keep and not keep(c): continue
             for i in p.vertices: use.setdefault(i,len(use))
             F.append(tuple(use[i] for i in p.vertices)); K.append((colour(c) if callable(colour) else colour) if colour else tuple(ul[p.loop_start].uv))
-        ix=list(use); sh.add(co[ix],F,K,[b['W'][i] for i in ix])
+        ix=list(use); sh.lit+=[tuple(co[i]) for i in ix] if lit else []; sh.add(co[ix],F,K,[b['W'][i] for i in ix])
     def write(s,shapes,uvs,path,wear=1.,alone=(),patina=(),glow=()):
         """Welds, turns every piece the right way out, bakes creases and worn edges into the vertex colour, exports.
         Shapes named in alone take no shadow from the others (a helmet turns away from the shoulders).
@@ -200,7 +201,7 @@ class Body:
             uv=me.uv_layers.new(name='UVMap').data; u2=me.uv_layers.new(name='Rings').data
             for p,c,m in zip(me.polygons,sh.c,sh.m):
                 q=uvs[c] if isinstance(c,str) else c; p.use_smooth=True
-                for k,l in enumerate(p.loop_indices): uv[l].uv=q; u2[l].uv=(10+m[k][0]*.01,m[k][1]*.01) if m else (6 if c in patina else 5.5 if c in glow else 8,0)
+                for k,l in enumerate(p.loop_indices): uv[l].uv=q; u2[l].uv=(10+m[k][0]*.01,m[k][1]*.01) if m else (6 if c in patina else 5.5 if c in glow else 7.5 if c==HAIR else 8,0)
             gs={}
             for i,w in enumerate(sh.w):
                 for b,x in w.items():
@@ -224,6 +225,7 @@ class Body:
         every=tree
         for sl,o in obs.items():
             tree=BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]) if sl in alone else every
+            lit=KDTree(len(shapes[sl].lit)); [lit.insert(c,i) for i,c in enumerate(shapes[sl].lit)]; lit.balance()
             me=o.data; bm=bmesh.new(); bm.from_mesh(me); col=me.color_attributes.new('Col','FLOAT_COLOR','POINT'); bm.normal_update()
             for v in bm.verts:
                 p=v.co+v.normal*.003; hit=tot=0
@@ -232,6 +234,7 @@ class Body:
                     if c<=.05: continue
                     tot+=c; h=tree.ray_cast(p,d,.10)[3]
                     if h is not None: hit+=c*(1-h/.10)**.5
+                if shapes[sl].lit and lit.find(v.co)[2]<1e-5: hit=min(hit,.15*tot)
                 b=[e.calc_face_angle_signed(0) for e in v.link_edges if len(e.link_faces)==2]; k=max(b) if b else 0
                 n=.5+.5*math.sin(v.co.x*61+math.sin(v.co.z*47)*2)*math.sin(v.co.z*83+v.co.y*39)
                 col.data[v.index].color=(1-hit/max(tot,1e-6),min(max((k-.25)/.9,0),1)*(.45+.55*n)*wear,n,1)
@@ -256,3 +259,32 @@ def ribbon(sh,P,ref,w,t,col,wt,closed=False):
     P=np.asarray(P); T=np.gradient(P,axis=0) if not closed else np.roll(P,-1,0)-np.roll(P,1,0); U=[];Sd=[]
     for p,q in zip(P,T): q=unit(q); u=unit(p-ref(p)); u=unit(u-q*(u@q)); U.append(u); Sd.append(np.cross(u,q))
     sh.sweep(P,Sd,U,strap(w,t),col,wt,closed)
+# ---- ornaments, stones and fur
+def crystal(sh,p,d,r,L,wt,col='metal1',n=6):
+    """a six-sided point"""
+    d=unit(d); a=unit(np.cross(d,[.31,.52,.79])); b=np.cross(d,a); G=[[p+d*L*k+(a*math.cos(t)+b*math.sin(t))*r*q for t in np.linspace(0,2*np.pi,n,endpoint=False)] for k,q in((-.10,.8),(.0,.85),(.62,1.),(1.,.04))]; sh.grid(G,col,wt,True); sh.cap(G[-1],col,wt)
+def slab(sh,c,n,up,w,h,d,col,wt,p=2.6,seg=18):
+    """a flat rounded stone or plate"""
+    n=unit(n); a=unit(np.cross(up,n)); b=np.cross(n,a); sg=lambda x:math.copysign(abs(x)**(2/p),x); G=[[c+a*sg(math.cos(t))*w*k+b*sg(math.sin(t))*h*k+n*o for t in np.linspace(0,2*np.pi,seg,endpoint=False)] for k,o in((1.,-.004),(1.,d*.6),(.88,d),(.02,d))]; sh.grid(G,col,wt,True)
+def disc(sh,c,n,rings,wt,seg=22,shape=lambda t:1.):
+    """a round ornament: rings of (radius, height, colour) from the edge inwards; shape(angle) bends the outline"""
+    n=unit(n); a=unit(np.cross(Z,n)); b=np.cross(n,a); G=[[c+(a*math.sin(t)+b*math.cos(t))*r*shape(t)+n*h for t in np.linspace(0,2*np.pi,seg,endpoint=False)] for r,h,_ in rings]
+    sh.grid(G,lambda i,j:rings[i+1][2],wt,True); sh.cap(G[-1],rings[-1][2],wt)
+def lock(sh,p,d,L,r,col,wt):
+    """a flat lock of fur that falls away along d"""
+    d=unit(d); horn(sh,[p+d*L*t-Z*L*.45*t*t for t in(0,.35,.7,1.)],[r,r*.95,r*.6,.0008],col,wt,5,.45)
+def crown(sh,c,n,up,R,r,col,wt):
+    """the kings' mark in round wire: a band, and five points that each carry a bead"""
+    n=unit(n); a=unit(np.cross(up,n)); b=np.cross(n,a); at=lambda x,y:c+a*x*R+b*y*R
+    for y in(-.62,-.40): sh.tube([at(x,y-.10*(1-x*x)) for x in(-.74,-.40,0,.40,.74)],r,col,wt,5,False)
+    T=((-.95,.38),(-.36,-.02),(-.52,.66),(-.17,.02),(0,.95),(.17,.02),(.52,.66),(.36,-.02),(.95,.38)); sh.tube([at(-.74,-.40),*[at(x,y) for x,y in T],at(.74,-.40)],r*.9,col,wt,5,False)
+    for x,y in T[::2]: sh.stud(at(x,y),n,r*1.7,col,wt,.8,7)
+def pelt(sh,fn,nu,nv,L,r,cols,wt,ref,rs,lift=.30,closed=False,back=None):
+    """a thick fur: rows of locks over fn(u,v), combed along v and standing off from ref(p); a plain skin of cols[0] lies beneath.
+    back(u): how flat the fur lies there, 0..1, for the places a cloak covers"""
+    P=lambda u,v:np.asarray(fn(u,v),float); U=np.linspace(0,1,nu,endpoint=False) if closed else np.linspace(0,1,nu+1)
+    sh.grid([[P(u,v) for u in U] for v in np.linspace(0,1,nv+2)],cols[0],wt,closed)
+    for k in range(nv+1):
+        for i in range(nu):
+            u=(i+.5*(k%2)+rs.uniform(-.2,.2))/nu; u=u%1 if closed else min(max(u,0),1); v=min(k/nv,.97); f=back(u) if back else 0
+            p=P(u,v); d=unit(P(u,v)-P(u,v-.04)); n=unit(p-ref(p)); s=unit(np.cross(d,n)); lock(sh,p-n*.003,d+n*lift*(1-.8*f)+s*rs.uniform(-.25,.25),L*rs.uniform(.8,1.2)*(1-.3*f),r,cols[rs.randint(len(cols))],wt)

@@ -742,7 +742,7 @@ func _map_bone(bone: String, skel: Skeleton3D) -> String:
 		return bare
 	# Polytope's rig: Mixamo's names with PT_ in front and one more spine bone.
 	if skel.find_bone("PT_Hips") != -1:
-		var pt := {"Spine1": "Spine2", "Spine2": "Spine3"}
+		var pt := {"Spine1": "Spine2", "Spine2": "Spine3", "LeftToeBase": "LeftToe", "RightToeBase": "RightToe"}
 		var nm := "PT_" + str(pt.get(bare, bare))
 		if skel.find_bone(nm) != -1:
 			return nm
@@ -769,7 +769,7 @@ func _map_bone(bone: String, skel: Skeleton3D) -> String:
 					return pre + str(k)
 			# UE-style clip (pelvis, spine_01 ...) onto Polytope's PT_ rig.
 			if skel.find_bone("PT_Hips") != -1:
-				var nm2 := "PT_" + str({"Spine1": "Spine2", "Spine2": "Spine3"}.get(str(k), str(k)))
+				var nm2 := "PT_" + str({"Spine1": "Spine2", "Spine2": "Spine3", "LeftToeBase": "LeftToe", "RightToeBase": "RightToe"}.get(str(k), str(k)))
 				if skel.find_bone(nm2) != -1:
 					return nm2
 	return ""
@@ -1451,9 +1451,12 @@ func _put_on_uniform(o: Dictionary) -> Dictionary:
 		parts[k] = ""
 	models["suit"] = suit
 	parts["helmet"] = ""
-	if not bool(o.get("bareheaded", false)):
-		models["helmet"] = str(u["hat"]) % sex
-		for k in u.get("hat_hides", []):
+	# Headgear: the uniform's own or another one's (look.uniform_hat). Some outfits have none, or none for this sex.
+	var topped: Dictionary = all.get(str(o.get("uniform_hat", o["uniform"])), {})
+	var hat := str(topped.get("hat", "")).replace("%s", sex)
+	if hat != "" and not bool(o.get("bareheaded", false)) and ResourceLoader.exists(ROOT + hat):
+		models["helmet"] = hat
+		for k in topped.get("hat_hides", []):
 			parts[k] = ""
 	o["parts"] = parts
 	o["models"] = models
@@ -1665,7 +1668,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var wr := Node3D.new()
 		watt.add_child(wr)
 		wr.add_child(wmi)
-		root.set_meta("weapon_node", wmi)   # for the swing trail (main.gd _update_trail)
+		root.set_meta("weapon_node", wmi)   # for the swing trail (strike_fx.gd ribbons)
 		var wc: Dictionary = cfg.get("weapons", {})
 		var wkd: Dictionary = wc.get("kinds", {}).get(str(o.get("weapon", "")), {})
 		if o.has("_grip"):   # a body's own grip fit (art.json monsters kinds "grip"), e.g. bony hands
@@ -1799,7 +1802,19 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	proot.free()
 	var head := Node3D.new()
 	root.add_child(head)
-	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset}
+	# Feet that keep up with the ground (scripts/gait_modifier.gd). It goes before the other modifiers, since
+	# the hands, staff and cape hang from what it does to the body.
+	var gait = null
+	if not roles_out.is_empty() and not o.has("_boss"):
+		gait = load("res://scripts/gait_modifier.gd").new()
+		if gait.setup(skel, ap, String(holder.get_path_to(skel)), _xf_to(skel, holder).basis):
+			skel.add_child(gait)
+			skel.move_child(gait, 0)
+			gait.set_meta("size", gsc)
+		else:
+			gait.free()
+			gait = null
+	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait}
 
 
 ## A second weapon in the left hand (look "off_weapon" and off_weapon_model, _length, _texture, _axis,

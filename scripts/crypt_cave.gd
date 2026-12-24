@@ -21,6 +21,7 @@ const LOOKS := {
 	"gaol": {"big": 0.15, "sigma": 0.62, "iso": 0.45, "wall_h": 5.7, "dome": 2.4, "dome_r": 6.0, "amp": 0.16, "wobble": 0.06, "freq": 0.5, "sweep": 0.28},
 	"deep": {"big": 1.1, "sigma": 1.35, "iso": 0.40, "wall_h": 5.9, "dome": 6.5, "dome_r": 11.0, "amp": 0.7, "wobble": 0.22, "freq": 0.26, "sweep": 0.55},
 	"vault": {"big": 0.7, "sigma": 1.0, "iso": 0.42, "wall_h": 6.0, "dome": 5.5, "dome_r": 10.0, "amp": 0.3, "wobble": 0.14, "freq": 0.2, "sweep": 0.4},
+	"court": {"big": 0.9, "sigma": 1.15, "iso": 0.41, "wall_h": 6.4, "dome": 7.0, "dome_r": 11.0, "amp": 0.42, "wobble": 0.18, "freq": 0.22, "sweep": 0.65},
 }
 
 var wd

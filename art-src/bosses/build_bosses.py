@@ -7,20 +7,21 @@ Which boss wears what is in data/boss_looks.json.
 """
 import json, os, sys
 import kit
-import bosses_low, bosses_high, bosses_beasts, weapons
+import bosses_low, bosses_high, bosses_court, bosses_beasts, weapons
 
 OUT = sys.argv[-1]
 os.makedirs(OUT, exist_ok=True)
 for make in (bosses_low.bonecaller, bosses_low.gutmaw, bosses_low.king, bosses_low.hollis, bosses_low.wrack, bosses_low.gaoler,
-             bosses_high.gorrak, bosses_high.abbot, bosses_high.cinderhulk):
+             bosses_high.gorrak, bosses_high.abbot, bosses_high.cinderhulk, *bosses_court.ALL):
     make()
 # about 40k triangles a boss is the most the game should draw; those with a skeleton showing spend 14k on it
 for part, total, big in (("vurn", 22000, None), ("gutmaw", 32000, 15500), ("morcant", 27000, None), ("hollis", 25500, None),
-                         ("brannoc", 37000, 13000), ("gorrak", 37500, 15500), ("cinderhulk", 36000, 31000)):
+                         ("brannoc", 37000, 13000), ("gorrak", 37500, 15500), ("cinderhulk", 36000, 31000),
+                         ("halvard", 25500, None), ("huntsman", 24500, None), ("ysmere", 27000, None)):
     kit.slim(part, total, big)
 kit.write_glb(os.path.join(OUT, "boss_parts.glb"))
 json.dump(kit.CHAINS, open(os.path.join(OUT, "boss_chains.json"), "w"), indent=1)
-for make in weapons.ALL:
+for make in weapons.ALL + bosses_court.WEAPONS:
     kit.PARTS.clear()
     make()
     kit.write_glb(os.path.join(OUT, next(iter(kit.PARTS)) + ".glb"), rig=False)

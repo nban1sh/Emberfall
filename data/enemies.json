@@ -637,8 +637,8 @@
   "ember_dead": {
    "name": "Ember-Touched Dead",
    "level": [
-    27,
-    34
+    35,
+    39
    ],
    "model": "skeleton",
    "art_kind": "bone_soldier",
@@ -652,8 +652,8 @@
   "cinder_ghoul": {
    "name": "Cinder Ghoul",
    "level": [
-    27,
-    34
+    35,
+    39
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -678,8 +678,8 @@
   "ash_priest": {
    "name": "Ashen Priest",
    "level": [
-    27,
-    32
+    35,
+    38
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -703,8 +703,8 @@
   "ember_brute": {
    "name": "Ember Brute",
    "level": [
-    27,
-    32
+    35,
+    38
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -721,8 +721,8 @@
    "name": "The Ashen Abbot",
    "boss_look": "ashen_abbot",
    "level": [
-    30,
-    30
+    36,
+    36
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -753,8 +753,8 @@
    "name": "Cinderhulk",
    "boss_look": "cinderhulk",
    "level": [
-    33,
-    33
+    38,
+    38
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -783,8 +783,8 @@
   "vhalgrath": {
    "name": "Vhalgrath the Emberfall",
    "level": [
-    35,
-    35
+    40,
+    40
    ],
    "boss_look": "vhalgrath",
       "model": "dragon",
@@ -827,6 +827,19 @@
    "label_y": 1.5,
    "_note": "A thing to break in a boss fight (boss_fights.gd). It never moves or strikes.",
    "scale": 1.7
+  },
+  "king_heart": {
+   "name": "King's Heart",
+   "level": [
+    1,
+    1
+   ],
+   "model": "object",
+   "object": true,
+   "shape": "heart_urn",
+   "hp_mult": 1.0,
+   "label_y": 2.6,
+   "_note": "A thing to break in Ysmere's fight, like the ember shard."
   },
   "ember_shard": {
    "name": "Burning Shard",
@@ -871,6 +884,257 @@
     "cloth": "#788878",
     "eyes": "#90ffc0"
    }
+  },
+  "palace_guard": {
+   "name": "Palace Guard",
+   "level": [
+    27,
+    34
+   ],
+   "model": "skeleton",
+   "art_kind": "bone_soldier",
+   "color": "#9a948c",
+   "weapon": "sword",
+   "bone_armor": true,
+   "label_y": 2.2,
+   "respawn": 300,
+   "_note": "The Buried Court (floors 10 to 12), like the types down to queen_ysmere."
+  },
+  "waxen_ghoul": {
+   "name": "Waxen Ghoul",
+   "level": [
+    27,
+    32
+   ],
+   "model": "skeleton",
+   "art_kind": "dead",
+   "color": "#e0cfa8",
+   "weapon": "none",
+   "label_y": 2.2,
+   "speed": 1.15,
+   "hp_mult": 0.85,
+   "swing_time": 1.4,
+   "respawn": 300,
+   "moves": [
+    {
+     "kind": "rend",
+     "windup": 0.4,
+     "mult": 1.0,
+     "bleed": 0.12,
+     "dur": 6.0,
+     "cooldown": 12.0,
+     "first": 3.0
+    }
+   ],
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "rags"
+    ],
+    "skin": "#d8c69c",
+    "cloth": "#8a7a5c",
+    "eyes": "#ffc060"
+   }
+  },
+  "bone_weaver": {
+   "name": "Bone Weaver",
+   "level": [
+    27,
+    29
+   ],
+   "model": "spider",
+   "color": "#c8bca4",
+   "label_y": 1.4,
+   "speed": 1.2,
+   "hp_mult": 0.8,
+   "swing_time": 1.5,
+   "respawn": 300,
+   "moves": [
+    {
+     "kind": "rend",
+     "windup": 0.4,
+     "mult": 1.0,
+     "bleed": 0.12,
+     "dur": 6.0,
+     "cooldown": 10.0,
+     "first": 2.0
+    }
+   ]
+  },
+  "marble_guard": {
+   "name": "Marble Guard",
+   "level": [
+    27,
+    34
+   ],
+   "model": "skeleton",
+   "art_kind": "warrok",
+   "color": "#4a4648",
+   "weapon": "axe",
+   "bone_armor": true,
+   "helm": true,
+   "shield": true,
+   "scale": 1.25,
+   "label_y": 2.5,
+   "hp_mult": 1.5,
+   "swing_time": 2.4,
+   "respawn": 300,
+   "moves": [
+    {
+     "kind": "slam",
+     "say": "raises a marble fist!",
+     "radius": 4.0,
+     "windup": 1.4,
+     "mult": 1.8,
+     "cooldown": 14.0,
+     "first": 5.0
+    }
+   ]
+  },
+  "pale_courtier": {
+   "name": "Pale Courtier",
+   "level": [
+    30,
+    34
+   ],
+   "model": "skeleton",
+   "art_kind": "dead_soldier",
+   "color": "#d0c4b8",
+   "weapon": "sword",
+   "label_y": 2.3,
+   "hp_mult": 1.05,
+   "respawn": 300,
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "robe",
+     "mantle"
+    ],
+    "skin": "#c4b8a4",
+    "cloth": "#5c2438",
+    "eyes": "#ffd890"
+   }
+  },
+  "court_hound": {
+   "name": "Court Hound",
+   "level": [
+    30,
+    34
+   ],
+   "model": "wolf",
+   "art_kind": "court_hound",
+   "color": "#4c4440",
+   "scale": 1.15,
+   "speed": 1.25,
+   "hp_mult": 0.75,
+   "swing_time": 1.5,
+   "respawn": 300,
+   "moves": [
+    {
+     "kind": "rend",
+     "windup": 0.3,
+     "mult": 1.0,
+     "bleed": 0.12,
+     "dur": 6.0,
+     "cooldown": 12.0,
+     "first": 3.0
+    }
+   ]
+  },
+  "court_captain": {
+   "name": "Halvard of the Last Watch",
+   "boss_look": "court_captain",
+   "level": [
+    30,
+    30
+   ],
+   "model": "skeleton",
+   "art_kind": "dead_soldier",
+   "color": "#c8b890",
+   "weapon": "axe",
+   "scale": 1.5,
+   "label_y": 3.5,
+   "rare": true,
+   "hp_mult": 1.8,
+   "speed": 0.9,
+   "swing_time": 2.5,
+   "respawn": 900,
+   "aggro_yell": "Forty years. No one relieved us.",
+   "slain_text": "The last watch is over.",
+   "dead": {
+    "wear": [
+     "robe",
+     "mantle"
+    ],
+    "bones": true,
+    "bone": "#c4b89c",
+    "cloth": "#4c1c2c",
+    "eyes": "#ffc060"
+   },
+   "boss": true
+  },
+  "pale_huntsman": {
+   "name": "The Pale Huntsman",
+   "boss_look": "pale_huntsman",
+   "level": [
+    33,
+    33
+   ],
+   "model": "skeleton",
+   "art_kind": "dead_soldier",
+   "color": "#c4b8a4",
+   "weapon": "spear",
+   "scale": 1.35,
+   "label_y": 3.4,
+   "rare": true,
+   "hp_mult": 1.7,
+   "swing_time": 2.0,
+   "respawn": 900,
+   "aggro_yell": "Run, then. It is no sport if you stand there.",
+   "slain_text": "The horn falls quiet, and the hounds lie down.",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "rags",
+     "hood"
+    ],
+    "skin": "#b4a890",
+    "cloth": "#4c4238",
+    "eyes": "#ffe0a0"
+   },
+   "boss": true
+  },
+  "queen_ysmere": {
+   "name": "Ysmere, the Last Queen",
+   "boss_look": "queen_ysmere",
+   "level": [
+    35,
+    35
+   ],
+   "model": "skeleton",
+   "art_kind": "dead",
+   "color": "#d8587a",
+   "weapon": "none",
+   "scale": 1.45,
+   "label_y": 3.6,
+   "rare": true,
+   "hp_mult": 3.0,
+   "swing_time": 2.2,
+   "respawn": 1800,
+   "aggro_yell": "You are late. Sit down. The court is not dismissed.",
+   "slain_text": "The candles start to burn down. Far below, something very large lets go of a chain.",
+   "dead": {
+    "wear": [
+     "body_gaunt",
+     "gown",
+     "hair",
+     "crown"
+    ],
+    "skin": "#d4c8b8",
+    "cloth": "#4a1428",
+    "eyes": "#ffb850"
+   },
+   "boss": true
   }
  },
  "rules": {

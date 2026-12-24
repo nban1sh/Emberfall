@@ -6,6 +6,8 @@
 extends RefCounted
 
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
+const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
+const WAX_SHADER := preload("res://assets/shaders/crypt_wax.gdshader")
 const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
 const SURFACES := "res://assets/crypt/decor/crypt_decor_paint.png"   # painted wood, iron, bone... (paint_decor.py)
 const CHUNK := 16.0
@@ -16,6 +18,7 @@ const PAINT := {
 	"gaol": {"tint": Color(0.68, 0.73, 0.65), "other": Color(0.80, 0.86, 0.76)},
 	"deep": {"tint": Color(0.72, 0.68, 0.64), "other": Color(0.88, 0.86, 0.84)},
 	"vault": {"tint": Color(0.86, 0.77, 0.71), "other": Color(0.80, 0.70, 0.66)},
+	"court": {"tint": Color(0.80, 0.75, 0.72), "other": Color(0.90, 0.84, 0.80)},
 }
 
 # [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
@@ -38,12 +41,16 @@ const WALL := {
 	"vault": [["basalt_a", 5, 0.85, 0.8, 1.3], ["basalt_b", 6, 0.85, 0.8, 1.3], ["basalt_c", 2, 1.0, 0.9, 1.2],
 		["obsidian_a", 4, 0.8, 0.9, 1.4], ["obsidian_b", 4, 0.8, 0.9, 1.4], ["vault_rubble", 6, 0.9, 0.7, 1.2], ["ember_rocks", 5, 0.95, 0.8, 1.2],
 		["remains", 1, 1.1, 0.95, 1.05]],
+	"court": [["candle_cluster_a", 6, 0.85, 0.8, 1.3], ["candle_cluster_b", 6, 0.8, 0.8, 1.3], ["candle_cluster_c", 3, 0.95, 0.8, 1.1], ["wax_pool_a", 3, 0.85, 0.8, 1.3],
+		["wax_pool_b", 3, 0.75, 0.8, 1.4], ["wax_pool_c", 2, 1.05, 0.8, 1.1], ["rubble_wax_a", 3, 0.9, 0.8, 1.1], ["rubble_wax_b", 3, 0.95, 0.8, 1.1], ["wax_mound", 3, 1.0, 0.7, 1.2],
+		["candelabra", 4, 0.8, 1.0, 1.15], ["remains", 2, 1.1, 0.95, 1.05], ["chair_broken", 2, 0.95, 0.95, 1.05]],
 }
 # Underfoot, all of it low enough to walk over.
 const GROUND := {
 	"barrow": [["pebbles_a", 5, 0.8, 1.3], ["pebbles_b", 5, 0.8, 1.3], ["slabs_a", 3, 0.8, 1.1], ["slabs_b", 3, 0.8, 1.1], ["bones_a", 1, 0.8, 1.0], ["skull", 1, 1.0, 1.1]],
 	"gaol": [["straw_a", 5, 0.8, 1.3], ["pebbles_a", 3, 0.7, 1.1], ["slabs_a", 2, 0.8, 1.0], ["drain", 1, 0.9, 1.0], ["moss", 2, 0.7, 1.1], ["skull", 1, 1.0, 1.1]],
 	"deep": [["pebbles_a", 6, 0.9, 1.7], ["pebbles_b", 6, 0.9, 1.7], ["moss", 2, 0.7, 1.2], ["bones_a", 1, 0.8, 1.0]],
+	"court": [["candle_ends", 4, 0.8, 1.2], ["pebbles_b", 2, 0.8, 1.2], ["slabs_a", 1, 0.9, 1.1], ["bones_a", 1, 0.8, 1.0]],
 	"vault": [["pebbles_a", 3, 0.8, 1.3], ["slabs_a", 3, 0.9, 1.2], ["slabs_b", 3, 0.9, 1.2], ["pebbles_b", 3, 0.8, 1.3]],
 }
 # From the roof: [model, how often, scale]
@@ -52,10 +59,11 @@ const HANG := {
 	"gaol": [["chains_hang", 1, 0.9, 1.3]],
 	"deep": [["stalactites_a", 2, 0.9, 1.9], ["stalactites_b", 3, 0.9, 1.7]],
 	"vault": [["stalactites_b", 2, 1.0, 1.8], ["chains_hang", 1, 1.2, 1.6]],
+	"court": [["wax_hang_a", 2, 1.0, 1.8], ["wax_hang_b", 2, 1.0, 1.8], ["banner_a", 3, 1.0, 1.4], ["banner_b", 2, 1.0, 1.4]],
 }
-const WALL_EVERY := 0.62       # share of wall-side spots that hold something
-const GROUND_EVERY := {"barrow": 0.16, "gaol": 0.15, "deep": 0.18, "vault": 0.13}
-const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05}
+const WALL_EVERY := {"barrow": 0.62, "gaol": 0.62, "deep": 0.62, "vault": 0.62, "court": 0.46}       # share of wall-side spots that hold something
+const GROUND_EVERY := {"barrow": 0.16, "gaol": 0.15, "deep": 0.18, "vault": 0.13, "court": 0.1}
+const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05, "court": 0.06}
 # Models in the vault are cut from black stone, whatever they are elsewhere.
 const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactites_a", "stalactites_b", "rubble_a", "rubble_b", "rubble_c"]
 
@@ -68,10 +76,13 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	var sc: Node = (load(FILE) as PackedScene).instantiate()
-	for n in sc.find_children("*", "MeshInstance3D", true, false):
-		_raw[String(n.name)] = (n as MeshInstance3D).mesh
-	sc.free()
+	for f in [FILE, COURT]:
+		if not ResourceLoader.exists(f):
+			continue
+		var sc: Node = (load(f) as PackedScene).instantiate()
+		for n in sc.find_children("*", "MeshInstance3D", true, false):
+			_raw[String(n.name)] = (n as MeshInstance3D).mesh
+		sc.free()
 
 
 func _mat(theme: String, dark: bool) -> ShaderMaterial:
@@ -87,6 +98,14 @@ func _mat(theme: String, dark: bool) -> ShaderMaterial:
 	m.set_shader_parameter("paint", load(SURFACES))
 	_mats[key] = m
 	return m
+
+
+func _wax() -> ShaderMaterial:
+	if not _mats.has("wax"):
+		var m := ShaderMaterial.new()
+		m.shader = WAX_SHADER
+		_mats["wax"] = m
+	return _mats["wax"]
 
 
 func _glow() -> StandardMaterial3D:
@@ -110,8 +129,8 @@ func mesh(name: String, theme: String) -> Mesh:
 		var m: ArrayMesh = (_raw[name] as ArrayMesh).duplicate()
 		for s in m.get_surface_count():
 			var src: Material = m.surface_get_material(s)
-			var glows := src != null and src.resource_name.begins_with("glow")
-			m.surface_set_material(s, _glow() if glows else _mat(theme, theme == "vault" and VAULT_DARK.has(name)))
+			var kind := src.resource_name if src != null else ""
+			m.surface_set_material(s, _glow() if kind.begins_with("glow") else _wax() if kind.begins_with("wax") else _mat(theme, theme == "vault" and VAULT_DARK.has(name)))
 		_made[key] = m
 	return _made[key]
 
@@ -202,7 +221,7 @@ func scatter(cave) -> void:
 			var c: Vector3 = wd.ct(x, y)
 			var walled: bool = not (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y) and wd.crypt_floor(x, y - 1) and wd.crypt_floor(x, y + 1))
 			for go in 2 if walled else 0:
-				if r.randf() > WALL_EVERY:
+				if r.randf() > float(WALL_EVERY[theme]):
 					continue
 				var e := _pick(WALL[theme], r)
 				var p := Vector2(c.x + r.randf_range(-0.9, 0.9), c.z + r.randf_range(-0.9, 0.9))
@@ -308,7 +327,7 @@ func _flush(name: String, xfs: Array) -> void:
 			mm.set_instance_transform(i, groups[k][i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tall > 0.35 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tall > (0.9 if cb.theme == "court" else 0.35) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = reach(big) + CHUNK * 0.5
 		cb.wb.root.add_child(mi)
 

@@ -313,7 +313,7 @@ func _assassin() -> void:
 	_use("rouse")
 	_ok(P.rage == 100.0, "Rouse Venom should need venom")
 	_use("cut")
-	_ok(cb.venom_on(m) == 1, "Sinister Cut should leave a dose")
+	_ok(cb.venom_on(m) == 1, "Sly Cut should leave a dose")
 	for i in 7:
 		t.on_auto(m)
 	_ok(cb.venom_on(m) == 5, "venom should stop at 5 doses, not %d" % cb.venom_on(m))
@@ -509,7 +509,7 @@ func _fight(floor_n: int, type: String, count: int, order: Array) -> Array:
 
 
 func _compare() -> void:
-	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "ember_dead", 28, 3]]:
+	for step in [[4, "gaol_skeleton", 12, 1], [7, "deep_goblin", 20, 2], [10, "palace_guard", 28, 3]]:
 		for count in [1, 3]:
 			var res := {}
 			for sp in ["", "gladiator", "assassin"]:

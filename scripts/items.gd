@@ -1047,7 +1047,7 @@ func take_item(c, idx: int) -> void:
 	hud.chat("loot", "You receive loot: " + str(item(id)["name"]) + ".")
 	if item(id).has("relic"):
 		hud.banner(str(item(id)["name"]), "Relic found")
-		main.sfx("magic")
+		main.sfx("wonder")
 	if left > 0:
 		it[1] = left
 	else:

@@ -1,5 +1,5 @@
 extends SceneTree
-## Pictures of every caster spell, a few moments of each, in the woods or in the crypt, and what it adds
+## Pictures of every caster spell and every fighter's move, a few moments of each, in the woods or in the crypt, and what it adds
 ## to draw. Run it with a window and a fixed clock:
 ##   xvfb-run -a godot --path . --resolution 960x540 --fixed-fps 30 --script res://tests/spells_look.gd -- out=/tmp/shots
 ## Options after "--": "only=bolt,nova", "at=crypt", one preset (Low Medium High), "still" for no pictures.
@@ -20,7 +20,19 @@ const SPELLS := {
 	"mend": ["cleric", "", [0.14, 0.4]], "renew": ["cleric", "", [0.14, 0.4]], "bulwark": ["cleric", "", [0.2, 1.2]],
 	"holynova": ["cleric", "", [0.14, 0.34, 0.6]], "sanctuary": ["cleric", "", [0.2, 0.5]],
 	"daybreak": ["cleric", "vigil", [0.14, 0.4]], "guardian_light": ["cleric", "vigil", [0.2, 1.2]],
-	"wings_of_dawn": ["cleric", "reckoning", [0.2, 0.5]]}
+	"wings_of_dawn": ["cleric", "reckoning", [0.2, 0.5]],
+	"hallowed_strike": ["cleric", "reckoning", [0.14, 0.2]], "hammerfall": ["cleric", "reckoning", [0.14, 0.27, 0.5]],
+	"strike": ["warrior", "", [0.14, 0.2, 0.3]], "charge": ["warrior", "", [0.14, 0.34, 0.5]], "bash": ["warrior", "", [0.17, 0.27]],
+	"sweep": ["warrior", "", [0.14, 0.24, 0.34]], "wind": ["warrior", "", [0.2, 0.5]],
+	"thunder": ["warrior", "", [0.17, 0.27, 0.6]], "wall": ["warrior", "", [0.2, 1.0]],
+	"retribution": ["warrior", "bulwark", [0.14, 0.2, 0.34]], "hold_line": ["warrior", "bulwark", [0.2, 1.0]],
+	"reave": ["warrior", "reaver", [-0.1, 0.14, 0.24, 0.34]], "sever": ["warrior", "reaver", [0.14, 0.2, 0.34]],
+	"pommel": ["warrior", "reaver", [0.17, 0.27]], "red_haze": ["warrior", "reaver", [0.2, 1.0]],
+	"cut": ["stalker", "", [0.14, 0.2]], "garrote": ["stalker", "", [0.14, 0.27]], "jab": ["stalker", "", [0.1, 0.2]],
+	"fan": ["stalker", "", [0.14, 0.24]], "evasion": ["stalker", "", [0.2, 1.0]],
+	"evis": ["stalker", "", [0.14, 0.24, 0.34]], "gouge": ["stalker", "", [0.1, 0.24]],
+	"twinstrike": ["stalker", "gladiator", [0.14, 0.24, 0.34]], "thumbs_down": ["stalker", "gladiator", [0.14, 0.24]],
+	"crossguard": ["stalker", "gladiator", [0.2, 1.0]], "rouse": ["stalker", "assassin", [0.17, 0.27, 0.5]]}
 const STEP := 1.0 / 30.0
 const MOST_DRAWS := 30      # what one spell may add at its busiest moment
 const MOST_TRIS := 20000
@@ -105,6 +117,7 @@ func _run() -> void:
 				cb.now += 100.0   # not possible in a fight
 				P.buffs = []
 				game.talents.choose_spec(s[1])
+			_wear(s[0], s[1])
 			for x in cb.mobs.duplicate():
 				x.dead = true
 				x.respawn_at = INF
@@ -114,7 +127,7 @@ func _run() -> void:
 			_ok(false, id + " is not on the bar")
 			continue
 		var a: Dictionary = cb.abil[id]
-		_ok(a.has("spell"), id + " has no look")
+		_ok(a.has("spell") or a.has("strike"), id + " has no look")
 		P.x = home.x
 		P.z = home.z
 		P.y = home.y
@@ -133,7 +146,7 @@ func _run() -> void:
 		m.buffs = []
 		m.threat = {}
 		m.neutral = true
-		var far := 6.0
+		var far := 6.0 if a.has("spell") else (12.0 if id == "charge" else 2.2)   # blows are struck up close
 		m.x = P.x + sin(face) * far
 		m.z = P.z + cos(face) * far
 		m.y = game.wd.floor_y(m.x, m.z)
@@ -183,6 +196,22 @@ func _run() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+## The first crypt set of a class, with the weapons that a specialization's moves ask for.
+func _wear(cls: String, spec_id: String) -> void:
+	var it = game.items
+	it.equip = {}
+	for id in it.defs:
+		var d: Dictionary = it.defs[id]
+		if int(d.get("section", 0)) != 1 or not cls in d.get("classes", []) or (d.has("specs") and not spec_id in d["specs"]):
+			continue
+		if cls == "warrior" and str(d["piece"]) in (["weapon", "shield"] if spec_id == "reaver" else ["great"]):
+			continue
+		for i in 2 if d.get("pair", false) else 1:
+			it.equip[it.slot_for(id)] = id
+	it._refresh_stats()
+	game.refresh_gear_look()
+
+
 ## Open ground near w, so that no tree stands in the picture.
 func _clearing(w: Vector3) -> Vector2:
 	for n in 400:
@@ -201,7 +230,7 @@ func _clearing(w: Vector3) -> Vector2:
 func _leftovers() -> int:
 	var n := 0
 	for c in game.world_root.get_children():
-		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.contains("/spell_"):
+		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.get_file().get_slice("_", 0) in ["spell", "strike"]:
 			n += 1
 	return n
 

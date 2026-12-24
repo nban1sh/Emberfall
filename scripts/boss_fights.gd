@@ -1,5 +1,5 @@
 extends RefCounted
-## The twelve scripted boss fights (data/bosses.json), one per crypt floor, each in the closed room
+## The scripted boss fights (data/bosses.json), one per crypt floor, each in the closed room
 ## barrow.json lists under "arenas". A boss waits in its room until the player walks in; the gate
 ## shuts behind them and opens again when one side has fallen. A dead player sets the fight back.
 ##
@@ -226,7 +226,7 @@ func _close(m) -> void:
 func _won(m) -> void:
 	_close(m)
 	main.shake(0.2)
-	main.sfx("level_up", 0.6)
+	main.sfx("victory")
 
 
 ## The player fell or got away: the boss goes back to its place, whole again.
@@ -514,7 +514,7 @@ func _fly(m, st: Dictionary, s: Dictionary, tgt, t: float, dt: float, fresh: boo
 		st["name"] = str(s["name"])
 		st["cds"]["rain"] = 1.0
 		cb._dust_burst(m, 7.0, 40)
-		main.sfx("whoosh")
+		main.sfx("gust")
 	var dur := float(s["fly"])
 	var up := clampf(t / 1.5, 0.0, 1.0) * clampf((dur - t) / 1.2, 0.0, 1.0)
 	m.ex["lift"] = 6.0 * smoothstep(0.0, 1.0, up)
@@ -628,7 +628,7 @@ func _lights(m, on: bool) -> void:
 		if int(b["level"]) == int(m.ex["arena"]["level"]) and in_arena(m, b["pos"].x, b["pos"].z) and b["lit"]:
 			(b["flame"] as Node3D).visible = on
 			(b["light"] as OmniLight3D).visible = on
-	main.sfx("whoosh")
+	main.sfx("gust")
 
 
 ## The light the real Mother Wrack casts among her echoes.
@@ -668,6 +668,10 @@ func make_object(d: Dictionary) -> Dictionary:
 				c.props._eggs(Vector3(0.3, 0, 0.3), 2.0)
 			"shard":
 				c.props._ember_bowl(Vector3.ZERO)
+			"heart_urn":        # a king's heart in its urn, on a mound of wax
+				c.decor.place("wax_mound", Vector3.ZERO, 0.0, 1.1)
+				c.decor.place("urn_a", Vector3(0, 0.95, 0), 0.6, 1.3)
+				c.decor.place("candle_cluster_a", Vector3(0.1, 0.05, 0.2), 1.0, 1.0)
 		c.wb.root = keep
 		c.theme = th
 		body.scale = Vector3.ONE * float(d.get("scale", 1.0))

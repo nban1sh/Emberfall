@@ -1,9 +1,10 @@
-"""Models the four mail sets for the Stalker's Gladiator branch. Each is a mail shirt with a skirt, a broad belt, one heavy
+"""Models the five mail sets for the Stalker's Gladiator branch. Each is a mail shirt with a skirt, a broad belt, one heavy
 shoulder on the left and a guarded sword arm on the right, like an arena fighter; each set adds its own helm and ornaments:
   gravelink  section 1: iron mail, crossed leather straps with a bronze boss, fur collar, spectacle helm
   ironlash   section 2: dark mail, three brass discs on the chest, banded sword arm, chain round the other, crested arena helm
   riftscale  section 3: rows of sea-green scales over mail, tall shoulder guard, finned helm
   pyreborn   section 4: black mail, sunburst chest plate with a burning core, gold face mask under a crest of flames
+  blackscale  section 4: rows of black scales over mail, bone spikes on the shield shoulder and the sword arm, a horned helm of bone
 First make /tmp/smooth with refine_parts.py, then:
   python3 assets/characters/authoring/build_gladiator.py /tmp/smooth \\
       assets/characters/authoring/militia_uv.json assets/characters [set] [Male|Female]"""
@@ -14,19 +15,12 @@ from armor_kit import *
 PT,UVF,OUT=sys.argv[1:4]; UV=json.load(open(UVF))
 GOLD,MAIL,PLATE,TRIM,CLOTH,GLOW,HIDE,STRAP,DARK='metal1','metal2','metal3','cloth1','cloth2','cloth3','leather1','leather2','leather3'
 RING=.0125   # size of a mail ring
-def disc(sh,c,n,rings,wt,seg=22,shape=lambda t:1.):
-    """a round ornament: rings of (radius, height, colour) from the edge inwards; shape(angle) bends the outline"""
-    n=unit(n); a=unit(np.cross(Z,n)); b=np.cross(n,a); G=[[c+(a*math.sin(t)+b*math.cos(t))*r*shape(t)+n*h for t in np.linspace(0,2*np.pi,seg,endpoint=False)] for r,h,_ in rings]
-    sh.grid(G,lambda i,j:rings[i+1][2],wt,True); sh.cap(G[-1],rings[-1][2],wt)
-def lock(sh,p,d,L,r,col,wt):
-    """a flat lock of fur that falls away along d"""
-    d=unit(d); horn(sh,[p+d*L*t-Z*L*.45*t*t for t in(0,.35,.7,1.)],[r,r*.95,r*.6,.0008],col,wt,5,.45)
 def flame(sh,p,d,up,L,r,col,wt,lean=.35):
     """a tongue of fire: broad low down, bending towards up at the tip"""
     d=unit(d); up=unit(up); T=np.linspace(0,1,8); horn(sh,[p-d*.004+d*L*t+up*L*(lean*t*t-.16*math.sin(t*math.pi)) for t in T],[r*(.55+1.5*t)*(1-t)**.9+.0008 for t in T],col,wt,8,.5)
 def run(sex,LOOK):
     B=Body(PT,sex,['cloth_00_body','cloth_00_legs','cloth_00_boots','cloth_00_gauntlets','head_01']); J=B.J; S={k:Shape() for k in('helmet','body','bracers','gloves','legs','boots')}
-    ONE,TWO,THREE,FOUR=(LOOK==x for x in('gravelink','ironlash','riftscale','pyreborn'))
+    ONE,TWO,THREE,FOUR,FIVE=(LOOK==x for x in('gravelink','ironlash','riftscale','pyreborn','blackscale'))
     wT=B.near('cloth_00_body'); sh=S['body']; zsh=J['LeftArm'][2]; xsh=abs(J['LeftArm'][0]); axis=lambda p: np.array([0,B.C(p[2]),p[2]])
     head=B.base['head_01']['co']; nk=head[head[:,2]<head[:,2].min()+.07]; nc=(nk.min(0)+nk.max(0))/2; nr=(nk.max(0)-nk.min(0))/2; zc=max(zsh+.075,nk[:,2].min()+.03)
     bk=lambda a:.5-.5*math.tanh((math.cos(a)+.35)/.18); wC,wL,wB=(B.ring('cloth_00_body',z) for z in(1.27,1.09,1.0)); wP=lambda p:wC if p[2]>1.15 else wL
@@ -55,13 +49,13 @@ def run(sex,LOOK):
             x=lerp(-1,1,u); z=lerp(z0+point*abs(x),z1,v); a=lerp(a0,a1,v); p=on(a,z,g); r=max(math.hypot(p[0],p[1]-B.C(max(z,.8))),.08); return on(a+x*hw*(1-taper*v)/r,z,g)
         sh.plate(f,wt or wG,4,nv,col,trim,rim=rim,lift=.0015,thick=.004,solid=True); return f
     # ---- broad fighter's belt with a round buckle
-    zb=1.005; bw=.074; off=lambda a:.026-.016*bk(a); P=[B.torso(a,zb,off(a)) for a in B.A]; ribbon(sh,P,axis,bw,.008,HIDE if ONE or THREE else STRAP,wB,True); un=[unit(p-axis(p)) for p in P]
+    zb=1.005; bw=.074; off=lambda a:.026-.016*bk(a); P=[B.torso(a,zb,off(a)) for a in B.A]; ribbon(sh,P,axis,bw,.008,HIDE if ONE or THREE or FIVE else STRAP,wB,True); un=[unit(p-axis(p)) for p in P]
     for e in(-1,1): ribbon(sh,[p+Z*e*(bw/2-.004)+u*.004 for p,u in zip(P,un)],axis,.010,.007,PLATE if ONE else GOLD,wB,True)
     for i in range(5,68,5):
         if ONE: sh.stud(P[i]+un[i]*.007,un[i],.0075,PLATE,wB)
-        elif TWO or FOUR: disc(sh,P[i]+un[i]*.006,un[i],[(.018,0,GOLD),(.018,.003,GOLD),(.013,.0045,GOLD),(.009,.003,STRAP if TWO else GLOW),(.003,.0045,STRAP if TWO else GLOW)],wB,10)
+        elif TWO or FOUR or FIVE: disc(sh,P[i]+un[i]*.006,un[i],[(.018,0,GOLD),(.018,.003,GOLD),(.013,.0045,GOLD),(.009,.003,STRAP if TWO else GLOW),(.003,.0045,STRAP if TWO else GLOW)],wB,10)
         else: sh.stud(P[i]+un[i]*.006,un[i],.012,GOLD,wB,.55,10)
-    c=P[0]+un[0]*.008; core=PLATE if ONE else DARK if TWO else GLOW if FOUR else MAIL
+    c=P[0]+un[0]*.008; core=PLATE if ONE else DARK if TWO else GLOW if FOUR or FIVE else MAIL
     disc(sh,c,-Y,[(.046,-.004,GOLD),(.046,.006,GOLD),(.041,.011,GOLD),(.034,.011,GOLD),(.031,.006,core),(.018,.012 if not TWO else .008,core),(.004,.014,core)],wB)
     if TWO: sh.tube([c-Y*.012+X*.015*math.sin(t)+Z*.015*math.cos(t) for t in np.linspace(0,2*np.pi,14,endpoint=False)],.004,GOLD,wB,5)
     # ---- over the skirt: a cloth in front, and strips all round
@@ -92,6 +86,9 @@ def run(sex,LOOK):
                 a=a0+(a1-a0)*(i+.5*(k%2)+.25)/m
                 def at(x,y,q,a=a,zt=zt): p=on(a,zt-y,g+q); r=max(math.hypot(p[0],p[1]-B.C(max(zt-y,.8))),.08); return on(a+x/r,zt-y,g+q)
                 scale(sh,at,hw,L,cols[(i*7+k*3)%5==0],wt,GOLD if k==0 else None)
+    if FIVE:   # long pointed scales over the hips, a coat of them on the chest, and a fur edge under the belt
+        scales(.815,.962,4,20,.0340,.080,.012,wG); scales(1.075,zsh-.030,8,19,.0310,.062,.001,wT)
+        strip(0,0,KZ+.045,zt_,.052,.030,TRIM,GOLD,10,.007,.050,wF); p=on(0,.80,.036); crown(sh,p-Y*.004,-Y,Z,.036,.0026,GOLD,wG(p))
     if THREE:
         scales(.835,.965,5,26,.0265,.056,.012,wG)                      # over the hips
         scales(1.075,zsh-.035,9,22,.0265,.052,.001,wT)                 # over the chest
@@ -123,9 +120,14 @@ def run(sex,LOOK):
         p=sun(0,.001); disc(sh,p-Y*.001,-Y,[(.050,-.004,GOLD),(.050,.008,GOLD),(.043,.013,GOLD),(.037,.010,GOLD),(.034,.010,GLOW),(.022,.019,GLOW),(.008,.023,GLOW),(.001,.0235,GLOW)],wC,26)
         for s in(1,-1):
             for a0,a1,z0,z1 in((.78,2.5,1.215,1.215),): ribbon(sh,[pt_(s*lerp(a0,a1,t),lerp(z0,z1,t),.005) for t in np.linspace(0,1,14)],axis,.030,.006,STRAP,wC)
+    elif FIVE:   # splinters of bone round a burning heart
+        p=pt_(0,zsh-.150,.014); n=unit(p-axis(p))
+        for i in range(12): t=i*math.pi/6+.26; L=(.090,.062)[i%2]; d=X*math.sin(t)+Z*math.cos(t); crystal(sh,p+d*.034+n*.002,d+n*.12,.0125 if i%2==0 else .0095,L,wC,GOLD if i%2==0 else PLATE,5)
+        disc(sh,p,n,[(.046,-.012,GOLD),(.046,.008,GOLD),(.040,.014,GOLD),(.034,.011,GOLD),(.031,.012,GLOW),(.018,.024,GLOW),(.002,.030,GLOW)],wC,6)
     # ---- collar
     sh.sign=lambda p: np.array([nc[0],nc[1],p[2]]); wn=lambda p:{'PT_Spine3':1.}
-    if ONE:
+    if FIVE: rs=np.random.RandomState(9); pelt(sh,lambda u,v:(lambda a:ell(a,lerp(.030,.088-.036*bk(a),v),lerp(.030,.084-.044*bk(a),v),lerp(zc+.014,zc-.050,v)))(u*2*math.pi),25,3,.052,.0130,(STRAP,HIDE,HIDE),wn,lambda p:np.array([nc[0],nc[1],zc-.09]),rs,.45,True,lambda u:bk(u*2*math.pi))
+    elif ONE:
         rs=np.random.RandomState(4)
         for k,(g0,z,n,L) in enumerate(((.070,zc-.052,46,.072),(.050,zc-.026,40,.066),(.030,zc-.002,34,.055))):
             for i in range(n):
@@ -154,6 +156,10 @@ def run(sex,LOOK):
             elif TWO:
                 cap_(((.90,1.28,-.004,80,2),(.60,1.04,.004,86,2),(.26,.76,.012,92,2),(-.58,.44,.020,100,5)),PLATE,GOLD)
                 for ph in(-60,-20,20,60): p=cop(.12,math.radians(ph),.0265); sh.stud(p,p-cx,.0075,GOLD,wt)
+            elif FIVE:   # lapped plates with a ridge of bone spikes growing out of them
+                cap_(((.60,1.10,.002,86,2),(.24,.78,.011,92,2),(-.58,.42,.020,100,5)),PLATE,GOLD)
+                for ph,u_,L,r in((-58,.02,.085,.0135),(-30,-.06,.130,.0170),(0,-.12,.175,.0200),(30,-.06,.140,.0175),(58,.02,.090,.0140),(-44,.40,.075,.0120),(-14,.36,.105,.0140),(16,.36,.110,.0145),(46,.40,.078,.0120),(-28,.78,.055,.0095),(2,.76,.070,.0110),(32,.78,.055,.0095)):
+                    p=cop(u_,math.radians(ph),.018); crystal(sh,p,unit(p-cx)*.8+np.array([s*(.35+.35*u_),0,.55]),r,L,wt,GOLD,5)
             elif THREE:   # scales on the shoulder, ending in a broad gold-edged cap
                 cap_(((-.60,.02,.016,100,3),),PLATE,GOLD)
                 for k in range(5)[::-1]:
@@ -164,7 +170,7 @@ def run(sex,LOOK):
                 cap_(((.90,1.28,-.004,80,2),(.60,1.04,.004,86,2),(.26,.76,.012,92,2),(-.58,.44,.020,100,5)),PLATE,GOLD)
                 for u_,LL,phs in((.34,.070,(-55,-18,18,55)),(.68,.060,(-36,0,36))):
                     for ph in phs: p=cop(u_,math.radians(ph),.020-.010*u_); flame(sh,p,unit(p-cx)+np.array([s*.6,0,0]),[s*.1,0,1.],LL,.012,GLOW if u_<.5 else GOLD,wt)
-            if not ONE:   # the raised guard that covers the neck on the shield side
+            if not (ONE or FIVE):   # the raised guard that covers the neck on the shield side
                 H_={'ironlash':.085,'riftscale':.120,'pyreborn':.080}[LOOK]; sh.sign=lambda p:cx+np.array([s*.2,0,0]); fan_=(lambda ph:1+.10*math.cos(ph*9)) if THREE else (lambda ph:1.)
                 gd=lambda ph,v,g=0:cop(-.50-.10*v,ph,.020)+np.array([-s*(.004*v+g),0,H_*v*max(math.cos(ph),0)**(.6 if THREE else .8)*fan_(ph)])
                 sh.plate(lambda u,v:gd(math.radians(lerp(-76,76,u)),v),wt,30 if THREE else 16,4,CLOTH if THREE else PLATE,GOLD,rim=.011,lift=.004,solid=True)
@@ -172,7 +178,7 @@ def run(sex,LOOK):
                     for ph in(-.70,-.35,0,.35,.70): ribbon(sh,[gd(ph,v) for v in np.linspace(.05,.93,6)],lambda p:p+np.array([-s*.1,0,0]) if 0 else cx+np.array([s*.2,0,0]),.007,.006,GOLD,wt)
                 else: p=gd(0,.50); disc(sh,p+np.array([s*.0,0,0]),np.array([-s,0,.1]),[(.022,-.002,GOLD),(.022,.005,GOLD),(.012,.010,GLOW if FOUR else GOLD),(.001,.012,GLOW if FOUR else GOLD)],wt,16)
         elif ONE: cap_(((-.40,.42,.008,86,4),),HIDE,STRAP,14,.009)
-        elif THREE:   # a plain cap, and scales down the sleeve
+        elif THREE or FIVE:   # a plain cap, and scales down the sleeve
             cap_(((-.46,.36,.012,92,4),),PLATE,GOLD,14)
             for k in range(3)[::-1]:
                 n_=8+(k%2)
@@ -189,11 +195,13 @@ def run(sex,LOOK):
                 for t in(-1.05,-.35,.35,1.05): b.plate(lambda u,v:fn(t+(u-.5)*.34,lerp(.33,.82,v),.0175+.004*(1-v)),wb,3,4,PLATE,PLATE,rim=.004,lift=.001,thick=.004)
             for q in(.40,.74) if big else(.36,.48,.60,.72): ribbon(b,[fn(t,q+(0 if big else .03*math.sin(t)),.022 if big else .0165) for t in TT],b.sign,.018,.005,STRAP,wb,True)
             for q in(.40,.74): p=fn(1.6,q,.028 if big else .022); b.buckle(p,unit(fn(1.7,q,.02)-fn(1.5,q,.02)),unit(L),unit(p-b.sign(p)),.024,.024,.003,GOLD,wb)
-        elif THREE:
+        elif THREE or FIVE:
             b.plate(lambda u,v:(lambda t:fn(t,lerp(.22-.08*pk(t),.88,v),.011+.014*(1-v)**1.6))(u*2*math.pi),wb,32,5,PLATE,GOLD,rim=.011,lift=.004,closed=True)
             for k in range(4)[::-1]:
                 for i in range(5): t=lerp(-1.1,1.1,(i+.5*(k%2)+.25)/5); scale(b,lambda x,y,q,t=t,k=k:fn(t+x/.05,.30+.125*k+y/np.linalg.norm(L),.022+.013*(1-(.3+.125*k))**1.6+q),.0165,.046,(CLOTH,PLATE)[(i+k)%4==0],wb)
-            e0=lambda v,u:fn(-math.pi/2,lerp(.30,.80,u),.014+.052*v*(1-.75*u)*(1+.14*math.cos(u*22)))-L*.10*v; b.sign=lambda p:p-Z; b.plate(lambda u,v:e0(v,u),wb,16,2,CLOTH,GOLD,rim=.006,lift=.002,thick=.005,solid=True)
+            if FIVE:   # spikes in place of the fin
+                for q,l_ in((.34,.052),(.46,.066),(.58,.058),(.70,.044)): p=fn(-math.pi/2+.35,q,.022+.012*(1-q)); crystal(b,p,unit(p-b.sign(p))-unit(h-f_)*.75,.0105,l_,wb,GOLD,5)
+            else: e0=lambda v,u:fn(-math.pi/2,lerp(.30,.80,u),.014+.052*v*(1-.75*u)*(1+.14*math.cos(u*22)))-L*.10*v; b.sign=lambda p:p-Z; b.plate(lambda u,v:e0(v,u),wb,16,2,CLOTH,GOLD,rim=.006,lift=.002,thick=.005,solid=True)
         else:
             if big and TWO:   # a chain wound round the arm over leather
                 b.plate(lambda u,v:fn(u*2*math.pi,lerp(.18,.90,v),.009+.004*(1-v)),wb,28,4,STRAP,HIDE,rim=.012,closed=True)
@@ -210,7 +218,7 @@ def run(sex,LOOK):
         g_.plate(lambda u,v:(lambda t:h+X*s*lerp(-.066-.010*pk(t),.010,v)+(gn(t,-.02,0)-(h-X*s*.02))+unit(gn(t,-.02,0)-(h-X*s*.02))*(.010+.013*(1-v)**1.6))(u*2*math.pi),wc,26,3,HIDE if ONE else PLATE,STRAP if ONE else GOLD,rim=.009,closed=True)
         if ONE:
             for t in(-.75,-.25,.25,.75): p=gn(t,.070,.003); g_.stud(p,p-g_.sign(p),.008,PLATE,wh_)
-        for x0,x1,o_,pt in(((.010,.055,.0070,.0),) if ONE else ((.046,.090,.0070,.0),(.000,.062,.0100,.016))): g_.plate(lambda u,v:gn(math.radians(lerp(-74,74,u)),lerp(x0,x1-pt*abs(2*u-1),v),o_+.003*v),wh_,10,2,HIDE if ONE else CLOTH if THREE else PLATE,STRAP if ONE else GOLD if pt else PLATE,rim=.007,lift=.0025,thick=.004)
+        for x0,x1,o_,pt in(((.010,.055,.0070,.0),) if ONE else ((.046,.090,.0070,.0),(.000,.062,.0100,.016))): g_.plate(lambda u,v:gn(math.radians(lerp(-74,74,u)),lerp(x0,x1-pt*abs(2*u-1),v),o_+.003*v),wh_,10,2,HIDE if ONE else CLOTH if THREE or FIVE else PLATE,STRAP if ONE else GOLD if pt else PLATE,rim=.007,lift=.0025,thick=.004)
         # ---- legs: padded, with a knee cop
         l=S['legs']; K=J[Sd+'Leg']; ft=J[Sd+'Foot']
         def cen(z,co=LG,d=.03): m=co[(abs(co[:,2]-z)<d)&(co[:,0]*s>0)]; return (m.min(0)+m.max(0))/2
@@ -221,8 +229,10 @@ def run(sex,LOOK):
             for q,g in((kz+.060,.010),(kz+.085,.011)): ribbon(l,[lf(t,F(q+.010*math.sin(t+q*90)),g) for t in T28],l.sign,.026,.005,HIDE,wu,True)
         else: l.grid([[lf(t,F(z),.009) for t in T28] for z in np.linspace(kz+.045,.80,8)],MAIL,wu,True,mail=(40,1/RING)); l.grid([[lf(t,F(kz+.046),g) for t in T28] for g in(.009,-.002)],DARK,wu,True)
         kn=lambda u,v:(lambda x,y:lf(x*1.15,F(kz+y*(.074-(.026 if FOUR or TWO else .016)*abs(x)**(1 if FOUR or TWO else 2))),.018+.026*(1-y*y)*(1-.5*x*x)+rg(x*1.15)*(0 if ONE else 1)))(2*u-1,2*v-1)
-        l.plate(kn,wk,14,8,HIDE if ONE else CLOTH if THREE else PLATE,PLATE if ONE else GOLD,rim=.012,lift=.004,thick=.006,solid=True)
+        l.plate(kn,wk,14,8,HIDE if ONE else CLOTH if THREE or FIVE else PLATE,PLATE if ONE else GOLD,rim=.012,lift=.004,thick=.006,solid=True)
         if ONE: p=kn(.5,.5); l.stud(p,-Y,.014,GOLD,wk,.6,12)
+        elif FIVE:
+            for y,L in((.60,.050),(.80,.038)): p=kn(.5,y); crystal(l,p,-Y*.8+Z*.75,.0105,L,wk,GOLD,5)
         elif FOUR: p=kn(.5,.5); disc(l,p,-Y,[(.021,-.004,GOLD),(.021,.004,GOLD),(.014,.007,GLOW),(.001,.011,GLOW)],wk,10,lambda t:.8+.4*abs(math.cos(t)))
         ribbon(l,[lf(t,F(kz-.004),.010) for t in np.linspace(1.15,2*math.pi-1.15,14)],l.sign,.022,.005,HIDE if not ONE else STRAP,wk)
         # ---- greaves and shoes
@@ -237,7 +247,7 @@ def run(sex,LOOK):
             for z in(.205,.290,.365): ribbon(bo,[shin(t,z,.020) for t in T28],bo.sign,.018,.005,STRAP,wd,True); p=shin(1.35,z,.026); bo.buckle(p,unit(shin(1.45,z,.02)-shin(1.25,z,.02)),Z,unit(p-bo.sign(p)),.024,.024,.003,GOLD,wd)
         else:
             bo.plate(lambda u,v:(lambda t:shin(t,lerp(.128+.034*vee(t,.9),kz-.078+.030*math.cos(t)*(t>-1.6)*(t<1.6),v),.014+1.1*rg(t)+.006*(1-v)**4))(lerp(-1.95,1.95,u)),wd,20,8,PLATE,GOLD,rim=.012,lift=.0045)
-            if THREE:
+            if THREE or FIVE:
                 for k in range(5)[::-1]:
                     for i in range(4): t=lerp(-.85,.85,(i+.5*(k%2)+.25)/4); scale(bo,lambda x,y,q,t=t,k=k:shin(t+x/.055,.395-.046*k-y,.0165+1.1*rg(t)+q),.0190,.050,(CLOTH,PLATE)[(i+k)%4==0],wd)
             elif TWO:
@@ -246,18 +256,18 @@ def run(sex,LOOK):
                 for i,z in enumerate((.215,.270,.325)): p=shin(0,z,.0235); disc(bo,p,-Y,[(.017+.002*i,-.006,GOLD),(.017+.002*i,.002,GOLD),(.011+.002*i,.005,GLOW),(.001,.008,GLOW)],wd,8,lambda t:.75+.55*abs(math.cos(t)))
             for z in(.215,.33): Q=[shin(t,z,.012) for t in np.linspace(1.85,2*math.pi-1.85,12)]; ribbon(bo,Q,bo.sign,.020,.006,HIDE,wd); U=unit(Q[3]-bo.sign(Q[3])); bo.buckle(Q[3]+U*.009,unit(Q[4]-Q[2]),Z,U,.026,.026,.003,GOLD,wd)
         fy0,fy1=BC[:,1].min(),ft[1]-.035; ot=np.array([cen(.03,BC,.03)[0],fy1,.028]); Lf=fy1-fy0-.012; fl=B.limb('cloth_00_boots',ot,-Y,0.,Lf,12,28,Z,X*s,2,.16); bo.sign=lambda p: np.array([ot[0],p[1],.02]); low_=lambda q:np.array([q[0],q[1],max(q[2],.012)])
-        if ONE or THREE:   # straps over the foot and a toe cap
+        if ONE or THREE or FIVE:   # straps over the foot and a toe cap
             for y in(.18,.44): ribbon(bo,[low_(fl(math.radians(t),Lf*(y+.05*math.cos(math.radians(t))),.004)) for t in np.linspace(-84,84,13)],bo.sign,.022,.005,STRAP if ONE else GOLD,wo)
             bo.plate(lambda u,v:low_(fl(math.radians(lerp(-80,80,u)),lerp(Lf*(.62+.16*abs(2*u-1)),Lf*.95,v),.005)),wo,10,2,PLATE if ONE else CLOTH,PLATE if ONE else GOLD,rim=.007,lift=.002,thick=.004,solid=True)
         else:
             for k in range(5)[::-1]: y0,y1=.90*Lf*k/5-.004,.90*Lf*(k+1)/5+.010; bo.plate(lambda u,v:low_(fl(math.radians(lerp(-84,84,u)),min(max(lerp(y0,y1-.008*abs(2*u-1),v),0),Lf),.012+.004*v+.005*max(0,1-abs(2*u-1)/.3))),wo,12,1,PLATE,GOLD if k==4 else PLATE,rim=.008,lift=.003,thick=.004,only='top',edges='v')
-    helm(B,S['helmet'],head,ell,nc,nr,zc,J,(ONE,TWO,THREE,FOUR),vee)
+    helm(B,S['helmet'],head,ell,nc,nr,zc,J,(ONE,TWO,THREE,FOUR,FIVE),vee)
     # ---- what the body lends
-    LJ=J['LeftLeg'][2]; B.lend(S['legs'],'cloth_00_legs',DARK if not ONE else STRAP,None,(lambda p:p[2]>=LJ-.12) if ONE else lambda p:p[2]>=.13 and not LJ+.085<p[2]<.75); B.lend(S['boots'],'cloth_00_boots',STRAP if ONE or THREE else DARK,None,lambda p:p[2]<.165)
+    LJ=J['LeftLeg'][2]; B.lend(S['legs'],'cloth_00_legs',DARK if not ONE else STRAP,None,(lambda p:p[2]>=LJ-.12) if ONE else lambda p:p[2]>=.13 and not LJ+.085<p[2]<.75); B.lend(S['boots'],'cloth_00_boots',STRAP if ONE or THREE or FIVE else DARK,None,lambda p:p[2]<.165)
     B.lend(S['gloves'],'cloth_00_gauntlets',STRAP if ONE else DARK,None,lambda p:abs(p[0])>abs(J['LeftHand'][0])-.012); B.lend(S['body'],'cloth_00_body',DARK,None,lambda p:abs(p[0])>lerp(xsh,abs(J['LeftForeArm'][0]),.66))
-    B.write(S,UV,f'{OUT}/{LOOK}/{LOOK}_{sex.lower()}_{{}}.glb',alone=('helmet',),glow=(GLOW,) if FOUR else ())
+    B.write(S,UV,f'{OUT}/{LOOK}/{LOOK}_{sex.lower()}_{{}}.glb',alone=('helmet',),glow=(GLOW,) if FOUR or FIVE else ())
 def helm(B,H,head,ell,nc,nr,zc,J,which,vee):
-    ONE,TWO,THREE,FOUR=which; wh={'PT_Head':1.}; up=head[head[:,2]>head[:,2].max()-.15]; c=(up.min(0)+up.max(0))/2; hr=(up.max(0)-up.min(0))/2+np.array([.021,.022,0]); zt=head[:,2].max()+.024; ze=J['Head'][2]+.098; zb=ze+.034; hz=zt-zb; zlo=J['Head'][2]-.020; C1=np.array([c[0],c[1],zb])
+    ONE,TWO,THREE,FOUR,FIVE=which; wh={'PT_Head':1.}; up=head[head[:,2]>head[:,2].max()-.15]; c=(up.min(0)+up.max(0))/2; hr=(up.max(0)-up.min(0))/2+np.array([.021,.022,0]); zt=head[:,2].max()+.024; ze=J['Head'][2]+.098; zb=ze+.034; hz=zt-zb; zlo=J['Head'][2]-.020; C1=np.array([c[0],c[1],zb])
     base=lambda p: np.array([c[0],c[1],min(p[2],zb)])
     def skin(a,z,g,nose=.016):
         t=min(max((z-zb)/hz,0),1); r=(1-t**2.05)**(1/2.05); dn=max(zb-z,0)/(zb-zlo); x,y=math.sin(a),-math.cos(a); back=step((abs(wrap(a))-1.5)/1.1); k=1-.055*dn; fl_=.030*back*max(dn-.45,0)**1.6/.38
@@ -329,6 +339,23 @@ def helm(B,H,head,ell,nc,nr,zc,J,which,vee):
         H.plate(lambda u,v:at_(M,u)+at_(O,u)*(-.004+at_(hh,u)*v),wh,2*N-2,3,TRIM,GOLD,rim=.007,lift=.0025,thick=.005,solid=True,edges='v',only='top')
         for i in range(0,N,4):
             for x in(.0005,-.0055): H.tube([M[i]+O[i]*hh[i]*v+X*x for v in(0,.5,1.)],.0032,GOLD,wh,5,False)
+    elif FIVE:
+        # a skull-like visor with narrow burning eyes, a ridge of bone along the brow, and two bone horns that sweep back
+        vis=lambda a,z:skin(a,z,.008,.0)-Y*(.020*bump(a,.22)*step((z-(ze-.075))/.03)*step((ze+.028-z)/.05)+.018*bump(a,.42)*bump(z-(zlo+.020),.035)); bot=lambda a:zlo-.034*vee(a,.75)
+        H.plate(lambda u,v:skin(lerp(1.16,2*math.pi-1.16,u),lerp(zlo+.002,zb+.004,v),.001),wh,26,5,PLATE,GOLD,rim=.010,lift=.004,thick=.006,solid=True)
+        H.plate(lambda u,v:(lambda a:vis(a,lerp(bot(a),zb+.012+.026*vee(a,.5),v)))(lerp(-1.22,1.22,u)),wh,36,16,CLOTH,GOLD,rim=.009,lift=.003,thick=.006,solid=True)
+        off_=lambda g:(lambda a,z:(lambda p:p+unit(p-base(p))*g)(vis(a,z))); slit_eyes(off_(.0035),.54,.030,.040,DARK)
+        for s in(1,-1):
+            H.grid([[off_(.0050)(s*lerp(.24,.56,u),ze+.003+.005*u+(v-.5)*.011*math.sin(math.pi*min(max(u*.86+.10,0),1))**.6) for u in np.linspace(0,1,8)] for v in(0,.5,1)],GLOW,wh)
+            H.tube([off_(.005)(s*lerp(.08,.90,t),ze+.016+.030*t) for t in np.linspace(0,1,10)],.0080,GOLD,wh,7,False)
+            for k in range(3): H.tube([off_(.0035)(s*(.10+.10*k),ze-.082-.006*k+.028*(v-.5)) for v in(0,.5,1)],.0040,DARK,wh,5,False)
+            # the horn: out from the temple, back, then up
+            p=skin(s*1.30,zb+.012,.004); T=np.linspace(0,1,16); C=[p+X*s*(.082*math.sin(min(t*1.9,1.571)))+Y*(.012+.110*t-.030*math.sin(t*3.1))+Z*(.018*math.sin(t*3.0)+.170*t**2.1) for t in T]
+            horn(H,C,[(.0245*(1-t)**.62+.0009)*(1+.07*math.cos(t*46)) for t in T],GOLD,wh,10); H.tube([skin(s*1.30,zb+.012,.012)+X*s*.010+(Y*math.cos(q)+Z*math.sin(q))*.025 for q in np.linspace(0,2*np.pi,14,endpoint=False)],.0062,PLATE,wh,6)
+            for i,L in((3,.046),(6,.040),(9,.030)): crystal(H,C[i],Z*.9+X*s*.5,.0080,L,wh,GOLD,5)
+        M=mid(9,.62,.55,0)
+        for i,p in enumerate(M): n=unit((p-C1)*np.array([0,1,1])); crystal(H,p,n+Y*.55,.0125-.0006*i,(.062,.080,.090,.088,.080,.070,.058,.046,.036)[i],wh,GOLD,5)
+        ribbon(H,mid(24,.30,.02,0),lambda p:C1,.026,.007,PLATE,wh)
     else:
         vis=lambda a,z:skin(a,z,.006,.0)-Y*(.022*bump(a,.17)*step((z-(ze-.075))/.03)*step((ze+.030-z)/.05)+.012*bump(a,.45)*bump(z-(zlo+.010),.03)); bot=lambda a:zlo-.026*vee(a,.75)
         H.plate(lambda u,v:skin(lerp(1.20,2*math.pi-1.20,u),lerp(zlo+.002,zb+.004,v),.001),wh,26,5,PLATE,GOLD,rim=.010,lift=.004,thick=.006,solid=True)
@@ -347,6 +374,6 @@ def helm(B,H,head,ell,nc,nr,zc,J,which,vee):
     H.grid([[ell(a,g,g,z) for a in B.A[::3]] for z,g in((zc+.010,.016),(zc+.04,.016),(zlo+.012,.012),(zlo+.03,.004))],DARK,lambda p:{'PT_Neck':.7,'PT_Head':.3} if p[2]<zlo else wh,True)
 if __name__=='__main__':
     A_=sys.argv[4:]
-    for k in[x for x in A_ if x not in('Male','Female')] or['gravelink','ironlash','riftscale','pyreborn']:
+    for k in[x for x in A_ if x not in('Male','Female')] or['gravelink','ironlash','riftscale','pyreborn','blackscale']:
         os.makedirs(f'{OUT}/{k}',exist_ok=True)
         for s in[x for x in A_ if x in('Male','Female')] or['Male','Female']: run(s,k)
