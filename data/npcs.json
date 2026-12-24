@@ -1313,6 +1313,215 @@
      "reply": "Someone who goes down before the delvers and comes up with what they'd have died for. The keep's smith doesn't stock what I sell: the barrow's own armour, a step beyond you, and dearer for it."
     }
    ]
+  },
+  {
+   "id": "eadric",
+   "name": "Eadric",
+   "title": "Barrow Wight",
+   "x": 158.0,
+   "y": 32.0,
+   "face": -35,
+   "look": {
+    "monster": "skeleton",
+    "art_kind": "wight",
+    "color": "#b8b4a4",
+    "weapon": "none",
+    "scale": 1.04,
+    "label_y": 2.3,
+    "dead": {
+     "wear": [
+      "body_gaunt",
+      "robe",
+      "mantle",
+      "hair"
+     ],
+     "skin": "#c0c8c4",
+     "cloth": "#c2b49a",
+     "eyes": "#9fdcff"
+    }
+   },
+   "lines": [
+    "You can come closer. I know how I look."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Who are you?",
+     "reply": "Eadric. I was in the thane's guard, back when there was a thane here. I've been dead a good while. I'd been sitting against that stone for I don't know how long, and then three nights ago the seal cracked, and I found I could stand up. I won't hurt you. I'm not like the ones downstairs, though I couldn't tell you why."
+    }
+   ],
+   "by_depth": [
+    {
+     "from": 0,
+     "hail": "Don't be scared. I just want to talk.",
+     "lines": [
+      "You can come closer. I know how I look.",
+      "What time of year is it? I can't feel the cold any more, so I have to ask people."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What is this place?",
+       "reply": "It's a tomb, if you ask them at the fort. Morcant's buried on the third floor down, and his men are all around him. But the stairs don't stop at his tomb. They go down a lot further than we ever dug. I asked the thane about that once. He told me to go and see to the horses, and he didn't speak to me for a week."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Most of them near the door are slow, but the thin ones can run, so don't let them get round behind you. And there's a man called Vurn on the first floor who sings to the bones. If you can hear singing, that's him, and they'll keep getting up until you've stopped him. Come back up if you're hurt. It'll all still be there tomorrow."
+      },
+      {
+       "kind": "ask",
+       "label": "Is there anything I should know?",
+       "reply": "Have a look at the stone over the stair when you go in. I was there when they cut the thane's words into it, and I could tell you every letter. Somebody's been back since and added a line underneath. I never saw who it was, and I've been sitting right here."
+      }
+     ]
+    },
+    {
+     "from": 1,
+     "hail": "You came back up. I'm glad.",
+     "lines": [
+      "You came back up. I'm glad. I was listening for you.",
+      "I can hear you through the stone when you're down there. You walk very loudly."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What happened to the thane's guard?",
+       "reply": "There were forty of us going in with him, and I was the one who had to stay out here and set the stone. They went in on their own feet. They were singing when I closed it, and I could still hear them two days later. He told us the oath needed them. I asked him what the oath was for, and I never did get a straight answer."
+      },
+      {
+       "kind": "ask",
+       "label": "What was Morcant like?",
+       "reply": "He was a good man to work for. He always said it was his hill and nobody was going to take it off him. But when he'd had a drink, he'd get down and put his hand flat on the ground, and ask if it felt warm to me. I told him no. I wish I'd told him the truth."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "There's a big one called Gutmaw on the second floor. When he puts his head down to run at you, get a pillar between you. After him it's the thane. He was the best swordsman I ever saw, and he won't know you from a grave robber. If that sword goes up over his head, step to the side, because it comes down a long way in front of him."
+      }
+     ]
+    },
+    {
+     "from": 4,
+     "hail": "You got past the thane, then.",
+     "lines": [
+      "You got past the thane, then. Did he say anything about me?",
+      "I thought I'd feel different, now he's at rest. Maybe it takes a while."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who built the prison?",
+       "reply": "I don't know their names. It was after my time. I was dead by then, sitting here, but I saw the carts. They always came at night, with cloth tied round the wheels. They took people in through this door, and the carts went home empty. I counted them for the first few winters, and then I couldn't do it any more."
+      },
+      {
+       "kind": "ask",
+       "label": "Do you remember any of the prisoners?",
+       "reply": "Some of them. There were two sisters who held hands all the way from the cart to the door, and one of them was singing to the other. I tried to call out, but I didn't have a voice then. If you ever meet either of them down there, would you say that somebody saw them go in?"
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "The keepers down there still have their chains, and they'll use them on you. If one of them pulls you in, get away from him as soon as you've landed. And there's a woman who cries by the water. You'll think you can see several of her, but only one of them is really there."
+      }
+     ]
+    },
+    {
+     "from": 7,
+     "hail": "Is that smoke I can smell on you?",
+     "lines": [
+      "Is that smoke I can smell on you? I didn't think I could still smell anything.",
+      "There's digging, a long way down. It never stops, not even at night."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What are they digging for?",
+       "reply": "I only know what I can hear through the stone. We used to have miners in the village, and they'd follow a seam wherever it went, this way and that. These ones never turn. They've been going the same way for years, straight down. I'd like to know who told them where to dig."
+      },
+      {
+       "kind": "ask",
+       "label": "Why is the hill so warm?",
+       "reply": "You've noticed that, have you? Snow never used to settle up here, and we never had a bad harvest, not one, even when they were starving in the next valley. My mother said we were lucky. She said it in front of the thane once, and he went white and left the table."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Spiders, mostly. Get some light on them before you go in, because they like to come down on you from above. And there are goblins, but they're not all the same. If you find some sitting round a fire and chewing on a root, leave your sword where it is and sit down with them. The others can't hear you any more. They're listening to something else."
+      }
+     ]
+    },
+    {
+     "from": 10,
+     "hail": "You've got candle wax on your sleeve.",
+     "lines": [
+      "You've got candle wax on your sleeve. Where did you find candles down there?",
+      "I'm sure I heard music last night, very faint. It sounded like somebody's supper."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who lived below the caves?",
+       "reply": "There was a queen here, long before there were any thanes. We had a rhyme about her when I was a boy. Her whole court sat down to supper, and nobody was ever allowed to leave the table. I thought my mother had made it up so that I'd finish my food."
+      },
+      {
+       "kind": "ask",
+       "label": "What do the old songs say?",
+       "reply": "That there were three kings, and they carried a chain down into the hill. There are about thirty verses, and most of them are about the chain, how long it was and how many men it took to lift it. Not one of them says what was on the other end. I asked the man who taught it to me, and he said I had a nice voice and I should leave it at that."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Stay near a flame. I think that's what the candles are for, whatever anybody down there tells you. If the lights go out, find a brazier before you do anything else. And there's somebody with dogs. I used to hear his horn, on the same nights the carts came. He'll want you to run from him, so don't."
+      }
+     ]
+    },
+    {
+     "from": 13,
+     "hail": "Can you hear the stones humming?",
+     "lines": [
+      "The stones are humming again. Can you hear it?",
+      "The ground's hot. I had to move, I was standing nearer the door before."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who rang the chapel bells?",
+       "reply": "I don't think anybody did, not with their hands. It was the same night I stood up, and I wasn't the only one, there were hundreds of us, all the way down. I think it was calling us. I'd got as far as the door myself, and I had my hand on it, when I remembered I was supposed to be keeping it shut."
+      },
+      {
+       "kind": "ask",
+       "label": "Is there anything that could help me?",
+       "reply": "There's a shrine in the woods, southeast of here. It was old even when I was young. In my day nobody went down past the thane's hall without stopping there first. The priests wouldn't tell us why. They only said that the last door would know if you hadn't. I'd go and stand in it for a while, if I were you."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "It'll be kind to you. That's what frightened me about it, when it was calling. It knew my name, and it told me how well I'd done. Don't answer it. And if you meet something big down there that breathes like a lot of men at once, make it quick, would you? I think I might know some of them."
+      }
+     ]
+    },
+    {
+     "from": 16,
+     "hail": "It's gone quiet down there.",
+     "lines": [
+      "It's gone quiet down there. I'd forgotten what quiet was like.",
+      "There was frost on the steps this morning. I've never seen frost here before."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What will you do now?",
+       "reply": "I thought I'd just fall over, to be honest, once it was finished. I sat down and waited for it. But I'm still here, so I suppose I'll look after the door. People are still going in and out, and I'm used to it."
+      },
+      {
+       "kind": "ask",
+       "label": "Did you hear the others leave?",
+       "reply": "Yes, I did. They came up past me in the night, all of them, right out through the door. I couldn't see much, but some of them were singing, and I knew the song. I counted forty. I got up to go with them, and then I thought somebody ought to tell you, so I stayed."
+      }
+     ]
+    }
+   ]
   }
  ],
  "patrols": [
@@ -1578,5 +1787,6 @@
  "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service). temper opens the tempering window (temper_ui.gd) once the forge is lit.",
  "_up_note": "up puts someone on the watchtower's ramp or deck instead of the ground under it.",
  "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour.",
+ "_depth_note": "by_depth (Eadric at the crypt door): what someone says and answers changes with the deepest crypt floor the player has reached. The entry with the highest from not past that floor is used; from 16 means Vhalgrath is dead. hail is called out once when the player first comes near, lines replace the usual ones, services come after the usual ones.",
  "_monster_note": "look.monster gives someone a monster's model and moves instead of a person's (the Sourroot goblins on floor 7 use \"goblin\"): look.color tints it, look.scale sizes it and look.label_y sets the height of the name over it. They are friends like any other NPC, never something to fight."
 }
