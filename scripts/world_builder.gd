@@ -73,7 +73,6 @@ var far_trees: FarTrees        # only while the woods are planted
 var flames: Array = []
 var torch_lights: Array = []
 var mills: Array = []
-var glows: Array = []
 var flags: Array = []
 var stalled: Array = []     # the horses in the stable
 
@@ -154,7 +153,7 @@ func clear_play(scenery: Dictionary) -> void:
 	for n in root.get_children():
 		if not scenery.has(n):
 			n.free()
-	for list in [flames, torch_lights, crypt_lights, mills, glows, flags]:
+	for list in [flames, torch_lights, crypt_lights, mills, flags]:
 		for i in range(list.size() - 1, -1, -1):
 			if not is_instance_valid(list[i]):
 				list.remove_at(i)
@@ -162,7 +161,6 @@ func clear_play(scenery: Dictionary) -> void:
 		(l as OmniLight3D).shadow_enabled = false   # main.gd _torch_shadows gives it to the nearest few
 	for it in fort.insides:
 		it["node"].visible = false
-	tower_roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	grass_mat.set_shader_parameter("pusher", Vector3(0, -1000, 0))
 
 
@@ -520,8 +518,13 @@ func _vegetation() -> void:
 	for p in wd.d["camp"]["logs"]:
 		skip[Vector2i(int(p[0]), int(p[1]))] = true
 	var ws: Dictionary = wd.d["waystone"]
-	skip[Vector2i(int(ws["x"]), int(ws["y"]))] = true
+	skip[Vector2i(int(ws["at"][0]), int(ws["at"][1]))] = true
 	var flower_cols := [Color("#f2e46b"), Color("#f4f0fa"), Color("#d96bd0"), Color("#ff8a5a"), Color("#8ab8ff")]
+	# No bushes where the woodcutter swings his axe.
+	var axe_room := Rect2()
+	var chop: Array = wd.d.get("farm", {}).get("woodcutting", [])
+	if chop.size() == 3:
+		axe_room = Rect2(float(chop[0]) - 2.5, float(chop[1]) - 2.5, 5.0, 5.0)
 	for y in H:
 		for x in W:
 			var t: int = wd.gt(x, y)
@@ -604,7 +607,9 @@ func _vegetation() -> void:
 				if r.randf() < 0.1:
 					var a2 := 0.7 + r.randf() * 0.6
 					var v3 := r.randf()
-					_add(bk, "bush%d" % (1 if r.randf() < 0.25 else 0), Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
+					var bush := "bush%d" % (1 if r.randf() < 0.25 else 0)
+					if not axe_room.has_point(Vector2(x, y)):
+						_add(bk, bush, Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
 	far_trees = FarTrees.new()
@@ -853,15 +858,6 @@ func torch(x: float, y: float, z: float, with_light: bool) -> void:
 		l.position = Vector3(x, y + 0.8, z)
 		root.add_child(l)
 		torch_lights.append(l)
-
-
-func glow(pos: Vector3, col: String) -> void:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(col)
-	var pm := PrismMesh.new()
-	pm.size = Vector3(0.5, 0.8, 0.5)
-	glows.append(part(root, pm, m, pos, Vector3.ZERO, Vector3.ONE, false))
 
 
 func tw(x: float, y: float) -> Vector3:
@@ -1198,6 +1194,12 @@ func _farm() -> void:
 		y += 0.5
 		row += 1
 	_flush(bk)
+	# The dead tree Pell Ashby is felling: [tile x, tile y, the way he faces in degrees], as in npcs.json.
+	var wc: Array = fm.get("woodcutting", [])
+	if wc.size() == 3:
+		var stand := tw(float(wc[0]), float(wc[1]))
+		stand.y = wd.ground_y(stand.x, stand.z)
+		preload("res://scripts/woodcutting.gd").new().build(self, stand, deg_to_rad(float(wc[2])))
 	# Hay bales and a trough
 	if fm.has("windmill"):
 		_soften_rect(int(fm["windmill"][0]) - 1, int(fm["windmill"][1]) - 1, int(fm["windmill"][0]) + 1, int(fm["windmill"][1]) + 1)
@@ -2055,9 +2057,6 @@ func _stone_mat(key: String, flat: String, tint: Color) -> Material:
 	return mat(flat)
 
 
-var tower_roof: MeshInstance3D   # hidden, all but its shadow, while the player is up there
-
-
 ## A beam from a to b.
 func _beam(g: Node3D, a: Vector3, b: Vector3, w: float, h: float, m: Material, shadow: bool = true) -> MeshInstance3D:
 	var v := b - a
@@ -2080,7 +2079,7 @@ func _watchtower() -> void:
 	var leg := 2.98
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			_solid(part(g, box(0.34, top + 3.4, 0.34), wood, Vector3(sx * leg, (top + 3.0) / 2.0, sz * leg)))
+			_solid(part(g, box(0.34, t.EAVES + 0.2, 0.34), wood, Vector3(sx * leg, t.EAVES / 2.0, sz * leg)))
 	for hh in [3.6, 6.4, 9.2, top - 0.35]:
 		for s in [-1.0, 1.0]:
 			part(g, box(leg * 2.0, 0.22, 0.2), darkw, Vector3(0, hh, s * leg))
@@ -2148,9 +2147,24 @@ func _watchtower() -> void:
 			var p := v0.lerp(v1, float(k) / n)
 			part(g, box(0.12, 1.15, 0.12), wood, p + Vector3(0, 0.5, 0), Vector3.ZERO, Vector3.ONE, false)
 	# roof and flag
-	tower_roof = part(g, cyl(0.0, 5.1, 2.6, 4), roof_r, Vector3(0, top + 4.5, 0), Vector3(0, PI / 4.0, 0))
-	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, top + 6.9, 0))
-	flags.append(banner(t.mid.x + 0.6, t.base_y + top + 7.8, t.mid.y, 0.0, 0.6))
+	# four flat slopes, so the tiles lie straight, with a boarded underside and an edge beam
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var ro: float = t.ROOF
+	for k in 4:
+		var turn := Basis(Vector3.UP, k * PI / 2.0)
+		for v in [Vector3(-ro, 0, ro), Vector3(0, t.ROOF_H, 0), Vector3(ro, 0, ro)]:
+			st.add_vertex(turn * v)
+	st.generate_normals()
+	st.index()
+	part(g, st.commit(), roof_r, Vector3(0, t.EAVES, 0))
+	part(g, box(ro * 2.0 - 0.1, 0.06, ro * 2.0 - 0.1), planks, Vector3(0, t.EAVES + 0.04, 0), Vector3.ZERO, Vector3.ONE, false)
+	for s in [-1.0, 1.0]:
+		part(g, box(ro * 2.0, 0.16, 0.12), darkw, Vector3(0, t.EAVES, s * (ro - 0.06)))
+		part(g, box(0.12, 0.16, ro * 2.0 - 0.24), darkw, Vector3(s * (ro - 0.06), t.EAVES, 0))
+	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, t.EAVES + t.ROOF_H + 1.1, 0))
+	flags.append(banner(t.mid.x + 0.6, t.base_y + t.EAVES + t.ROOF_H + 2.0, t.mid.y, 0.0, 0.6))
 
 
 func _landmarks() -> void:
@@ -2202,60 +2216,40 @@ func _landmarks() -> void:
 	var a2: Array = sh["arches"][2]
 	part(root, box(13, 1, 1), am, Vector3(sc.x, sc.y + 4.8, tw(0, a0[1]).z))
 	_solid(part(root, box(9, 1, 1), _stone_mat("wall", "#8a867c", Color("#8e9680")), Vector3(sc.x - 2.0, sc.y + 3.2, tw(0, a2[1]).z), Vector3(0, 0, 0.32)))   # its low end hangs at head height
-	_solid(part(root, box(2, 1, 1.4), _stone_mat("wall", "#a8a498", Color("#c2bcaa")), Vector3(sc.x, sc.y + 0.5, sc.z)))
-	glow(Vector3(sc.x, sc.y + 1.6, sc.z), "#ffe8a0")
+	# The altar, with a stone bowl for its flame (shrine.gd) and what is left of old candles.
+	var altar := _stone_mat("wall", "#a8a498", Color("#c2bcaa"))
+	var slab := _stone_mat("rock", "#8a8a86", GREY_ROCK)
+	_solid(part(root, box(2.5, 0.3, 1.9), slab, Vector3(sc.x, sc.y + 0.1, sc.z)))
+	_solid(part(root, box(1.8, 0.75, 1.2), altar, Vector3(sc.x, sc.y + 0.6, sc.z)))
+	_solid(part(root, box(2.15, 0.16, 1.55), slab, Vector3(sc.x, sc.y + 1.05, sc.z)))
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.33
+	rim.outer_radius = 0.45
+	rim.rings = 20
+	rim.ring_segments = 8
+	part(root, cyl(0.42, 0.22, 0.3, 20), am, Vector3(sc.x, sc.y + 1.27, sc.z))
+	part(root, rim, am, Vector3(sc.x, sc.y + 1.42, sc.z), Vector3.ZERO, Vector3.ONE, false)
+	part(root, cyl(0.36, 0.36, 0.03, 16), mat("#17120e"), Vector3(sc.x, sc.y + 1.42, sc.z), Vector3.ZERO, Vector3.ONE, false)
+	var wax := mat("#a8987a", "", 0.7)
+	for q in [[-0.82, 0.42, 0.2], [-0.7, 0.56, 0.11], [-0.88, -0.3, 0.14], [0.78, 0.5, 0.16], [0.9, 0.34, 0.09], [0.8, -0.45, 0.22]]:
+		part(root, cyl(0.034, 0.038, q[2], 10), wax, Vector3(sc.x + q[0], sc.y + 1.13 + q[2] * 0.5, sc.z + q[1]), Vector3.ZERO, Vector3.ONE, false)
 
-	# Kingsroad Waystone
+	# The Kingsroad's waystone and the fort's: only what blocks the way. crypt.gd puts up the stones.
 	var ws: Dictionary = d["waystone"]
-	var wp := tw(ws["x"], ws["y"])
-	wd.soften(int(ws["x"]), int(ws["y"]))
+	var wp := tw(ws["at"][0], ws["at"][1])
+	wd.soften(int(ws["at"][0]), int(ws["at"][1]))
 	_soften_rect(int(ws["fence_x0"]), int(ws["fence_y"]), int(ws["fence_x1"]), int(ws["fence_y"]))
-	var waystone_base := _stone_mat("rock", "#666b75", Color("#7d8490"))
-	var waystone_body := _stone_mat("rock", "#8a8a86", GREY_ROCK)
-	var waystone := Node3D.new()
-	waystone.position = Vector3(wp.x, wp.y, wp.z)
-	root.add_child(waystone)
-	_solid(part(waystone, cyl(0.28, 0.42, 2.4, 8), waystone_body, Vector3(0, 1.45, 0)))
-	part(waystone, cyl(0.78, 0.9, 0.18, 8), waystone_base, Vector3(0, 0.09, 0))
-	part(waystone, cyl(0.62, 0.76, 0.15, 8), waystone_body, Vector3(0, 0.24, 0))
-	var base_trim := TorusMesh.new()
-	base_trim.inner_radius = 0.56
-	base_trim.outer_radius = 0.61
-	base_trim.rings = 24
-	base_trim.ring_segments = 6
-	part(waystone, base_trim, mat("#b58d50", "", 0.5), Vector3(0, 0.33, 0), Vector3.ZERO, Vector3.ONE, false)
-	var halo := TorusMesh.new()
-	halo.inner_radius = 0.34
-	halo.outer_radius = 0.4
-	halo.rings = 32
-	halo.ring_segments = 6
-	part(waystone, halo, mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.31), Vector3(PI * 0.5, 0, 0), Vector3.ONE, false)
-	var crystal := SphereMesh.new()
-	crystal.radius = 0.16
-	crystal.height = 0.44
-	crystal.radial_segments = 8
-	crystal.rings = 5
-	part(waystone, crystal, mat("#9fcaff", "#4c91ff", 0.3), Vector3(0, 1.72, 0.34), Vector3.ZERO, Vector3(0.8, 1.0, 0.55), false)
-	part(waystone, box(0.07, 0.68, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.4), Vector3.ZERO, Vector3.ONE, false)
-	var gold := mat("#b58d50", "", 0.5)
-	for side in [-1, 1]:
-		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 1.15, 0.12), Vector3(0, 0, side * -0.3), Vector3.ONE, false)
-		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 2.28, 0.12), Vector3(0, 0, side * 0.3), Vector3.ONE, false)
-	for k in 4:
-		var a := k / 4.0 * TAU
-		part(waystone, box(0.05, 0.16, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(cos(a) * 0.4, 0.62 + k * 0.12, sin(a) * 0.4), Vector3(0, -a, 0), Vector3.ONE, false)
-	var beacon := OmniLight3D.new()
-	beacon.light_color = Color("#7fb4ff")
-	beacon.light_energy = 1.7
-	beacon.omni_range = 8.0
-	beacon.position = Vector3(0, 1.8, 0.55)
-	waystone.add_child(beacon)
+	wd.add_shape(0, wp.x, wp.z, 0.62, 0.0)
+	if wd.cr.has("fort_waystone"):
+		var fw: Array = wd.cr["fort_waystone"]["at"]
+		var fp := tw(float(fw[0]), float(fw[1]))
+		wd.add_shape(0, fp.x, fp.z, 0.62, 0.0)
 	var fq := tw((float(ws["fence_x0"]) + float(ws["fence_x1"])) / 2.0, float(ws["fence_y"]) - 1.0)
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x - 2.5, fq.y + 0.7, fq.z)))
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x + 2.5, fq.y + 0.7, fq.z)))
 	_solid(part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 1.2, fq.z)))
 	part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 0.6, fq.z))
-	flag_pole(wp.x + 2.0, wp.z - 1.0, 5.0)
+	flag_pole(wp.x - 1.8, wp.z - 1.2, 5.0)
 
 	# Stillwater Pond reeds and lily pads
 	var rr := RandomNumberGenerator.new()

@@ -33,7 +33,7 @@ func setup(hud_ref, quests) -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/lore.json"))
 	if parsed is Dictionary:
 		lore = parsed
-	var box: VBoxContainer = hud._panel(PANEL, "Journal (J)", W, H)
+	var box: VBoxContainer = hud._panel(PANEL, "Journal ({journal})", W, H)
 	var tabs := HBoxContainer.new()
 	box.add_child(tabs)
 	for t in TABS:
@@ -92,15 +92,26 @@ func _active() -> Array:
 	var out: Array = []
 	for q in qs.active():
 		var ready: bool = qs.is_ready(q)
-		out.append({"id": str(q["id"]), "title": str(q["title"]) + ("  (Complete)" if ready else ""), "col": DONE if ready else hud.INK})
-	return out
+		out.append({"id": str(q["id"]), "title": qs.mark_of(q) + str(q["title"]) + ("  (Complete)" if ready else ""), "col": DONE if ready else qs.colour_of(q), "main": qs.is_main(q)})
+	return _by_kind(out)
 
 
 func _done() -> Array:
 	var out: Array = []
 	for q in qs.list:
 		if str(qs.st(str(q["id"])).get("s", "")) == "d":
-			out.append({"id": str(q["id"]), "title": str(q["title"]), "col": hud.INK})
+			out.append({"id": str(q["id"]), "title": qs.mark_of(q) + str(q["title"]), "col": qs.colour_of(q), "main": qs.is_main(q)})
+	return _by_kind(out)
+
+
+## Main story quests under one heading, side quests under another; a heading with nothing under it is left out.
+func _by_kind(lines: Array) -> Array:
+	var out: Array = []
+	for story in [true, false]:
+		var some := lines.filter(func(e): return e["main"] == story)
+		if not some.is_empty():
+			out.append({"group": "Main Story" if story else "Side Quests", "col": qs.MAIN_COL if story else qs.SIDE_COL})
+			out.append_array(some)
 	return out
 
 
@@ -170,7 +181,7 @@ func refresh() -> void:
 
 func _line(e: Dictionary) -> Control:
 	if e.has("group"):
-		return hud._label(str(e["group"]), 17, hud.GOLD, true)
+		return hud._label(str(e["group"]), 17, e.get("col", hud.GOLD), true)
 	if e["id"] == "":
 		return hud._label("   ◇ " + str(e["title"]), 14, e["col"])
 	var b: Button = hud._button(str(e["title"]), _turn_to.bind(str(e["id"])))
@@ -206,6 +217,7 @@ func _quest_page(q: Dictionary) -> void:
 	var id := str(q["id"])
 	var done := tab == "done"
 	_head(str(q["title"]), 24)
+	_text(("◆ Main story" if qs.is_main(q) else "◇ Side quest"), 14, qs.colour_of(q))
 	var giver := _npc_name(str(q["giver"]))
 	var taker := _npc_name(qs.turn_in_of(q))
 	_text("Given by %s.%s" % [giver, "" if taker == giver else (" Handed in to %s." if done else " Hand it in to %s.") % taker], 14, hud.DIM)
@@ -261,6 +273,8 @@ func _lore_page(kind: String, id: String) -> void:
 					_head(str(l["name"]), 24)
 					_text(str(l["desc"]), 14, hud.DIM)
 					_text(str(lore.get("places", {}).get(id, "")))
+					if id == "shrine" and main.crypt.has_mark("shrine"):
+						_text(str(lore["shrine_after"]))
 		"text":
 			for l in main.wd.cr.get("lore", []):
 				if str(l["id"]) == id:

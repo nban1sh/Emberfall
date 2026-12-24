@@ -1,11 +1,15 @@
 extends CanvasLayer
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
+const RewardView = preload("res://scripts/reward_view.gd")
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
 const TargetPortrait = preload("res://scripts/target_portrait.gd")
+const LootFeed = preload("res://scripts/loot_feed.gd")
+const SettingsUI = preload("res://scripts/settings_ui.gd")
 const DeathRecap = preload("res://scripts/death_recap.gd")
+const UnitFrame = preload("res://scripts/unit_frame.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -60,7 +64,6 @@ var sel_class := "warrior"
 var class_row: HBoxContainer
 var class_desc: Label
 var game_box: Control
-var pf_name: Label
 var fps_label: Label
 var zone_label: Label
 var mini: Control
@@ -72,8 +75,8 @@ var walk_btn: Button
 var ui_btn: Button
 var menu_gfx: Button
 var menu_ui: Button
-var menu_music: Button
 var menu_loot: Button
+var menu_tips: Button
 var banner_label: Label
 var death_text: Label
 var banner_tween: Tween
@@ -85,18 +88,12 @@ var crypt_tex: ImageTexture
 const CRYPT_FLOOR := Color("#6e675c")
 var del_btn: Button
 var del_armed := false
-var pf_sub: Label
-var hp_bar: Control
-var rage_bar: Control
 var xp_bar: Control
-var tf_box: PanelContainer
-var tf_name: Label
-var tf_lvl: Label
-var tf_bar: Control
-var pf_box: PanelContainer
+var tf_box: UnitFrame         # the target's frame
+var pf_box: UnitFrame         # the player's own frame
 var pf_status: StatusRow     # active effects under the player's frame, and under the target's
 var tf_status: StatusRow
-var tf_portrait: TargetPortrait   # the round picture beside the target's frame
+var tf_portrait: TargetPortrait   # the round picture in the target's frame
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
@@ -112,9 +109,96 @@ var death_tint: ColorRect
 var qref
 var dlg_box: VBoxContainer
 var dlg_npc = null
+var dlg_say := ""
 var tracker: VBoxContainer
 var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
+var settings                # settings_ui.gd: sound, mouse and keys
+var loot_feed = null        # loot_feed.gd: pop-ups for what the player gets
+var ask_box: VBoxContainer
+var ask_yes := Callable()
+var pause_cover: ColorRect
+var map_title: Label
+var _keyed: Array = []      # [control, property, text with keys in braces]: rewritten when a key changes
+const PAUSING := ["menu", "settings", "help"]   # windows that stop the game while they are up
+const WAY_BLUE := Color("#7fb4ff")
+
+
+## Writes the keys into a control's text, now and again whenever the player changes them (keys.gd fill()).
+func keyed(c: Object, prop: String, text: String) -> void:
+	_keyed.append([c, prop, text])
+	c.set(prop, main.keys.fill(text))
+
+
+func rewrite_keys() -> void:
+	for k in _keyed:
+		if is_instance_valid(k[0]):
+			k[0].set(k[1], main.keys.fill(k[2]))
+	for i in bar_btns.size():
+		bar_btns[i].set_meta("k", main.bar.key_name(i))
+		bar_btns[i].queue_redraw()
+	main.spellbook_ui.refresh()
+
+
+## What needs the rest of the game to be there first (main.gd _ready).
+func setup_extras() -> void:
+	loot_feed = LootFeed.new()
+	loot_feed.setup(self)
+	settings = SettingsUI.new()
+	add_child(settings)
+	settings.setup(self)
+	ask_box = _panel("ask", "Are you sure?", 420, 200)
+	pause_cover = ColorRect.new()
+	pause_cover.color = Color(0, 0, 0, 0.45)
+	pause_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_cover.visible = false
+	game_box.add_child(pause_cover)
+	for k in PAUSING:
+		panels[k].visibility_changed.connect(_sync_pause)
+
+
+## The world stands still while the game menu, the settings or the help are open. A dark sheet over
+## the rest of the screen keeps the action bar and the other windows from being used meanwhile.
+func _sync_pause() -> void:
+	var on: bool = main.started and PAUSING.any(func(k): return panels[k].visible)
+	if on == get_tree().paused:
+		return
+	get_tree().paused = on
+	pause_cover.visible = on
+	if on:
+		main._end_drag()
+		if main.crypt.panel != null:
+			main.crypt.panel.visible = false
+		pause_cover.move_to_front()
+		for k in PAUSING:
+			panels[k].move_to_front()
+
+
+## Asks before something that is hard to undo. on_yes runs when the player agrees.
+func ask(text: String, yes: String, on_yes: Callable) -> void:
+	_clear(ask_box, 1)
+	var l := _wrap(text, 16)
+	l.custom_minimum_size = Vector2(360, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask_box.add_child(l)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	ask_box.add_child(row)
+	ask_yes = on_yes
+	for b in [_button(yes, answer.bind(true)), _button("Cancel", answer.bind(false))]:
+		b.custom_minimum_size = Vector2(140, 42)
+		row.add_child(b)
+	panels["ask"].visible = true
+	panels["ask"].move_to_front()
+
+
+func answer(yes: bool) -> void:
+	close_panel("ask")
+	var cb := ask_yes
+	ask_yes = Callable()
+	if yes and cb.is_valid():
+		cb.call()
 
 
 func setup(main_ref, world, game_data: Dictionary) -> void:
@@ -763,24 +847,13 @@ func _build_game() -> void:
 	game_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(game_box)
 
-	var pf := PanelContainer.new()
-	_place(pf, 0, 0, 0, 0, 10, 10, 260, 112)
-	game_box.add_child(pf)
-	pf_box = pf
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 0)
-	pf.add_child(pv)
-	pf_name = _label("", 18, INK, true)
-	pv.add_child(pf_name)
-	pf_sub = _label("Level 1 Human Warrior", 13, DIM)
-	pv.add_child(pf_sub)
-	hp_bar = _bar(Color("#2f9e3a"), Vector2(230, 16))
-	pv.add_child(hp_bar)
-	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 3)
-	pv.add_child(sp)
-	rage_bar = _bar(Color("#b3261e"), Vector2(230, 12))
-	pv.add_child(rage_bar)
+	pf_box = UnitFrame.new(self)
+	_place(pf_box, 0, 0, 0, 0, 62, 20, 304, 100)
+	pf_box.tooltip_text = "Click to target yourself"
+	pf_box.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			main.P.target = main.P)
+	game_box.add_child(pf_box)
 	fps_label = _label("", 12, Color("#cfe8c8"))
 	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place(fps_label, 1, 0, 1, 0, -296, 12, -216, 32)
@@ -849,7 +922,7 @@ func _build_game() -> void:
 	var mbtn := _button("Menu", func(): toggle_panel("menu"))
 	menu.add_child(mbtn)
 	for mb in menu.get_children():
-		(mb as Button).tooltip_text = {"Map": "Map (M)", "Bags": "Bags (B)", "Character": "Character (C)", "Journal": "Journal: quests and lore (J)", "Group": "Group Finder (G)", "Help": "Help (H)", "Menu": "Game menu (Esc)"}.get((mb as Button).text, "")
+		keyed(mb, "tooltip_text", {"Map": "Map ({map})", "Bags": "Bags ({bags})", "Character": "Character ({character})", "Journal": "Journal: quests and lore ({journal})", "Group": "Group Finder ({group})", "Help": "Help ({help})", "Menu": "Game menu (Esc)"}.get((mb as Button).text, (mb as Button).tooltip_text))
 
 	banner_label = _label("", 44, GOLD, true)
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -862,35 +935,15 @@ func _build_game() -> void:
 	game_box.add_child(banner_label)
 
 	# target frame
-	tf_box = PanelContainer.new()
-	_place(tf_box, 0, 0, 0, 0, 270, 24, 526, 100)
+	tf_box = UnitFrame.new(self, true)
+	_place(tf_box, 0, 0, 0, 0, 318, 20, 548, 100)
 	tf_box.visible = false
-	tf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(tf_box)
-	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 0)
-	var tr := HBoxContainer.new()   # the text, and room for the edge of the portrait
-	tr.add_theme_constant_override("separation", 0)
-	tf_box.add_child(tr)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.add_child(tv)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(26, 0)
-	tr.add_child(gap)
-	tf_name = _label("", 16, INK, true)
-	tf_name.clip_text = true
-	tv.add_child(tf_name)
-	tf_lvl = _label("", 13, DIM)
-	tv.add_child(tf_lvl)
-	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
-	tv.add_child(tf_bar)
+	tf_portrait = tf_box.portrait
 	pf_status = StatusRow.new(main)
 	game_box.add_child(pf_status)
 	tf_status = StatusRow.new(main)
 	game_box.add_child(tf_status)
-	tf_portrait = TargetPortrait.new(main)
-	tf_portrait.position = Vector2(542, 62)
-	game_box.add_child(tf_portrait)
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
@@ -966,10 +1019,7 @@ func _bar(col: Color, sz: Vector2) -> Control:
 
 func _draw_bar(c: Control) -> void:
 	var sz := c.size
-	c.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6))
-	var v: float = c.get_meta("v")
-	c.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x * clampf(v, 0.0, 1.0), sz.y)), c.get_meta("col"))
-	c.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 1.0)
+	UnitFrame.paint_bar(c, Rect2(Vector2.ZERO, sz), c.get_meta("v"), c.get_meta("col"))
 	var txt: String = c.get_meta("txt")
 	if txt != "":
 		var fs := int(sz.y) - 3
@@ -990,8 +1040,6 @@ func _set_bar(c: Control, v: float, mx: float, txt: String) -> void:
 
 func setup_combat(cb) -> void:
 	combat_ref = cb
-	rage_bar.set_meta("col", cb.res_color())
-	rage_bar.queue_redraw()
 	main.bar.sync()
 	refresh_bar()
 
@@ -1004,7 +1052,7 @@ func _build_bar() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		for st in [["normal", Color.WHITE], ["hover", Color(1.5, 1.4, 1.2)], ["pressed", Color(0.7, 0.7, 0.7)]]:
 			b.add_theme_stylebox_override(st[0], UiSkin.new("slot", st[1]))
-		b.set_meta("k", main.bar.KEY_NAMES[i])
+		b.set_meta("k", main.bar.key_name(i))
 		b.pressed.connect(main.bar.use.bind(i))
 		b.draw.connect(_draw_slot.bind(b))
 		b.set_drag_forwarding(
@@ -1271,35 +1319,15 @@ func flash_slot(id: String) -> void:
 
 
 func update_combat(p, t, cb) -> void:
-	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)])
+	_show_target(p, t, cb)   # before the player: only one portrait can be taken a frame
+	_show_player(p, cb)
 	if main.talent_ui != null:
 		main.talent_ui.update_meter()
-	if cb.res_kind() == "mana":
-		_set_bar(rage_bar, p.rage, cb.rage_max(), "Mana %d / %d" % [int(p.rage), int(cb.rage_max())])
-	else:
-		_set_bar(rage_bar, p.rage, cb.rage_max(), "%s %d" % [cb.res_name(), int(p.rage)])
 	if p.lv >= cb.max_level():
 		_set_bar(xp_bar, 1.0, 1.0, "Max level")
 	else:
 		var need: int = cb.xp_need(p.lv)
 		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
-	if t != null and cb.friendly(t):
-		tf_box.visible = true
-		_fit_name(t.name)
-		tf_name.add_theme_color_override("font_color", Color("#7fff7f"))
-		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + " " + (cb.class_name_text() if t == p else t.title))
-		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
-	elif t != null and t.kind == "mob":
-		tf_box.visible = true
-		_fit_name(t.name)
-		tf_name.add_theme_color_override("font_color", main.elites.name_color(t))
-		tf_lvl.text = "Dead" if t.dead else ("Level %d %s" % [t.lv, main.elites.rank_text(t)]).rstrip(" ")
-		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
-	else:
-		tf_box.visible = false
-	pf_status.show_for(p, pf_box)
-	tf_status.show_for(t if tf_box.visible else null, tf_box)
-	tf_portrait.show_for(t if tf_box.visible else null)
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
@@ -1335,19 +1363,41 @@ func update_combat(p, t, cb) -> void:
 			b.queue_redraw()
 
 
-## The target's name, smaller if it is too long to end before the portrait.
-func _fit_name(nm: String) -> void:
-	if tf_name.text == nm:
-		return
-	tf_name.text = nm
-	var fs := 16
-	while fs > 11 and tf_name.get_theme_font("font").get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 196.0:
-		fs -= 1
-	tf_name.add_theme_font_size_override("font_size", fs)
+func _show_player(p, cb) -> void:
+	var words: String = "%s %d" % [cb.res_name(), int(p.rage)]
+	if cb.res_kind() == "mana":
+		words = "Mana %d / %d" % [int(p.rage), int(cb.rage_max())]
+	pf_box.show_for(p, {"beside": cb.class_name_text(), "fight": cb.in_combat() and not p.dead,
+		"res": [p.rage / maxf(cb.rage_max(), 1.0), cb.res_color(), words]})
+	pf_status.show_for(p, pf_box.position + Vector2(16, pf_box.size.y + 4))
 
 
-func set_level(lv: int, cls_name: String) -> void:
-	pf_sub.text = "Level " + str(lv) + " Human " + cls_name
+func _show_target(p, t, cb) -> void:
+	var look := {}
+	if t != null and cb.friendly(t):
+		look = {"name_col": Color("#7fff7f"), "sub": "Dead" if t.dead else (cb.class_name_text() if t == p else t.title)}
+	elif t != null and t.kind == "mob":
+		var rank: String = main.elites.rank_text(t)
+		look = {"name_col": main.elites.name_color(t), "bar": UnitFrame.NEUTRAL if t.neutral else UnitFrame.FOE,
+			"level_col": UnitFrame.danger_color(cb, t, p),
+			"sub": "Dead" if t.dead else (rank if rank != "" else ("Neutral" if t.neutral else "Hostile"))}
+		# with companions along: who it is after
+		var prey = null if t.dead or main.party.members().is_empty() else _prey(t)
+		if prey != null:
+			look["note"] = ["on you", Color("#ff9a6a")] if prey == p else ["on " + prey.name.get_slice(" ", 0), Color("#9fe09a")]
+	else:
+		t = null
+	tf_box.show_for(t, look)
+	tf_status.show_for(t, tf_box.position + Vector2(4, tf_box.size.y + 4))
+
+
+## Whoever a creature is angriest at, or null.
+func _prey(m):
+	var best = null
+	for e in m.threat:
+		if not e.dead and (best == null or float(m.threat[e]) > float(m.threat[best])):
+			best = e
+	return best
 
 
 func error(msg: String) -> void:
@@ -1399,22 +1449,23 @@ func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
 	game_box.add_child(p)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	window_head(v, title, func(): close_panel(key))
+	keyed(window_head(v, title, func(): close_panel(key)), "text", title)
 	panels[key] = p
 	return v
 
 
 ## The Esc menu: save, options and quitting. The game saves itself every 10 seconds too.
 func _build_game_menu() -> void:
-	var v := _panel("menu", "Game Menu", 300, 515)
+	var v := _panel("menu", "Game Menu", 300, 561)
 	v.add_theme_constant_override("separation", 6)
 	var list: Array = [
 		["Resume", func(): close_panel("menu")],
 		["Save Game", func(): main.save_now()],
+		["Settings", func(): toggle_panel("settings"); close_panel("menu")],
 		["Graphics", func(): main.cycle_gfx(); refresh_menu()],
 		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
-		["Music", func(): main.toggle_music_setting()],
 		["Auto Loot", func(): main.toggle_auto_loot()],
+		["Tips", func(): main.toggle_tips()],
 		["Controls", func(): close_panel("menu"); toggle_panel("help")],
 		["Save and Quit to Title", func(): main.quit_to_title()],
 		["Save and Quit Game", func(): main.quit_game()],
@@ -1427,9 +1478,9 @@ func _build_game_menu() -> void:
 		match str(it[0]):
 			"Graphics": menu_gfx = b
 			"Interface Size": menu_ui = b
-			"Music": menu_music = b
 			"Auto Loot": menu_loot = b
-	var note := _label("Your game also saves itself every 10 seconds.", 12, DIM)
+			"Tips": menu_tips = b
+	var note := _label("The game is paused. It also saves itself every 10 seconds.", 12, DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(260, 0)
 	v.add_child(note)
@@ -1441,10 +1492,11 @@ func refresh_menu() -> void:
 	if main.gfx != null:
 		menu_gfx.text = "Graphics: " + str(main.gfx.current)
 	menu_ui.text = "Interface Size: %d%%" % roundi(float(main.ui_scale) * 100.0)
-	var on: bool = main.audio == null or main.audio.music_on
-	menu_music.text = "Music: " + ("On" if on else "Off")
+	if settings != null:
+		settings.refresh()
 	if menu_loot != null:
 		menu_loot.text = "Auto Loot: " + ("On" if main.auto_loot else "Off")
+	menu_tips.text = "Tips: " + ("On" if main.lessons.on else "Off")
 
 
 func _build_help() -> void:
@@ -1453,29 +1505,29 @@ func _build_help() -> void:
 	txt.bbcode_enabled = true
 	txt.fit_content = true
 	txt.custom_minimum_size = Vector2(590, 300)
-	txt.text = "[b]W[/b] runs forward, [b]S[/b] backs up, [b]A[/b] and [b]D[/b] strafe. [b]Q[/b] and [b]E[/b] turn the camera.\n" + \
+	keyed(txt, "text", "[b]{forward}[/b] runs forward, [b]{back}[/b] backs up, [b]{left}[/b] and [b]{right}[/b] strafe. [b]{turn_left}[/b] and [b]{turn_right}[/b] turn the camera. You can change every key in Settings, in the game menu.\n" + \
 		"Drag with the mouse to look around. Scroll to zoom.\n" + \
 		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
-		"[b]Space[/b] jumps. [b]Shift[/b] or the Running button switches between running and walking. [b]R[/b] or [b]Num Lock[/b] runs forward on its own until you press W or S.\n" + \
-		"[b]F[/b], or click someone, to talk to them.\n" + \
-		"[b]Combat:[/b] click a creature or press [b]Tab[/b] to target it. Right-click it to attack. The keys [b]1[/b] to [b]0[/b], [b]-[/b] and [b]=[/b] use what is on your action bar (more abilities are learned at levels 4 and 5, and with your specialization). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit).\n" + \
+		"[b]{jump}[/b] jumps. [b]{walk}[/b] or the Running button switches between running and walking. [b]{autorun}[/b] or [b]Num Lock[/b] runs forward on its own until you press {forward} or {back}.\n" + \
+		"[b]{interact}[/b] does whatever is beside you: talk, loot, gather, open a cracked wall, light a brazier, read or break an urn. Clicking works too.\n" + \
+		"[b]Combat:[/b] click a creature or press [b]{target}[/b] to target it. Right-click it to attack. The keys [b]{slot1}[/b] to [b]{slot12}[/b] use what is on your action bar (more abilities are learned at levels 4 and 5, and with your specialization). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit). The game stands still while the menu, the settings or this page is open.\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
-		"[b]Talents:[/b] [b]N[/b] opens them. You pick one of two talents at levels 1, 3, 4, 5 and 6, then choose a specialization at level 7. The last boss of each crypt section gives you a power to pick. Click your choices, then press Accept to make them final.\n" + \
-		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]C[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
-		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]T[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
+		"[b]Talents:[/b] [b]{talents}[/b] opens them. You pick one of two talents at levels 1, 3, 4, 5 and 6, then choose a specialization at level 7. The last boss of each crypt section gives you a power to pick. Click your choices, then press Accept to make them final.\n" + \
+		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]{character}[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
+		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]{interact}[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
-		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
-		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. A Healing Draught drinks from your bags or the action bar.\n" + \
-		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
-		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
-		"[b]M[/b] opens the map. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
-		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger.\n" + \
+		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. [b]{journal}[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
+		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. A Healing Draught drinks from your bags or the action bar.\n" + \
+		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Both buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
+		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]{group}[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
+		"[b]{map}[/b] opens the map. In the crypt it shows the floor you are on. The waystone in the fort's square takes you to any waystone you have touched, in the crypt or on the Kingsroad, and back. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
+		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger. The game menu turns the tips for new things on or off.\n" + \
 		"[b]Test characters[/b] (ticked when made): [b]F1[/b] gains a level, [b]F2[/b] gives 100 gold, [b]F3[/b] travels to any waystone or the fort, [b]F4[/b] turns damage to you off or on.\n" + \
 		"[b]F11[/b] toggles fullscreen. [b]F10[/b] runs a half-minute speed test and copies the result.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
-		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]"
+		"[color=#8f8574]Music: Glorytales by 0xabad1dea (Melissa Elliott), github.com/0xabad1dea/glorytales, CC BY 4.0. Full credits are in CREDITS.md.[/color]")
 	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1502,9 +1554,11 @@ func _disarm_delete() -> void:
 
 func _build_map() -> void:
 	var v := _panel("map", str(wd.d["zone"]), 600, 700)
+	map_title = v.get_child(0).get_child(1)
 	big_map = Control.new()
 	big_map.custom_minimum_size = Vector2(560, 560)
 	big_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	big_map.clip_contents = true   # quest spots elsewhere stay off it
 	big_map.draw.connect(_draw_big_map)
 	v.add_child(big_map)
 	disc_grid = GridContainer.new()
@@ -1514,9 +1568,8 @@ func _build_map() -> void:
 
 
 # ---------------- public API ----------------
-func show_game(player_name: String) -> void:
+func show_game(_player_name: String) -> void:
 	game_box.visible = true
-	pf_name.text = player_name
 
 
 func chat(kind: String, msg: String) -> void:
@@ -1619,6 +1672,8 @@ func map_tiles(tiles: Array) -> void:
 
 func refresh_minimap() -> void:
 	mini.queue_redraw()
+	if panels["map"].visible and _map_floor != _floor():
+		refresh_map()
 	if panels["map"].visible:
 		big_map.queue_redraw()
 
@@ -1627,9 +1682,44 @@ func refresh_map() -> void:
 	big_map.queue_redraw()
 	for c in disc_grid.get_children():
 		c.queue_free()
+	_map_floor = _floor()
+	map_title.text = str(wd.d["zone"]) if _map_floor == 0 else "%s, floor %d" % [wd.cr["level_info"][_map_floor - 1]["name"], _map_floor]
+	if _map_floor > 0:
+		_crypt_legend()
+		return
 	for l in wd.landmarks:
 		var on: bool = main.disc.has(l["id"])
 		disc_grid.add_child(_label(("◆ " + str(l["name"])) if on else "◇ Undiscovered", 14, INK if on else Color("#6f6656")))
+
+
+var _map_floor := 0   # what the big map shows: a crypt floor, or 0 for the woods
+
+
+## The crypt floor the player is on, 0 outdoors.
+func _floor() -> int:
+	if main.P == null or not wd.in_crypt(main.P.x, main.P.z):
+		return 0
+	return wd.crypt_level(main.P.x / wd.C - wd.CT0)
+
+
+## Under the map of a crypt floor: what the marks mean, and which other floors quests lead to.
+func _crypt_legend() -> void:
+	for m in [["▲ Stairs up", INK], ["▼ Stairs down", GOLD], ["◆ Waystone", WAY_BLUE], ["○ Quest spot, ? quest to hand in", Color("#ffd23f")]]:
+		disc_grid.add_child(_label(m[0], 14, m[1]))
+	var other := {}
+	for a in qref.areas:
+		var p: Vector2 = a["p"]
+		var n: int = wd.crypt_level(p.x / wd.C - wd.CT0) if wd.in_crypt(p.x, p.y) else 0
+		if n != _map_floor:
+			other[n] = true
+	if other.is_empty():
+		return
+	var floors: Array = other.keys().filter(func(n): return n > 0)
+	floors.sort()
+	var where: Array = ["on floor " + ", ".join(floors.map(func(n): return str(n)))] if not floors.is_empty() else []
+	if other.has(0):
+		where.append("above ground")
+	disc_grid.add_child(_label("More quest spots " + " and ".join(where), 14, DIM))
 
 
 # ---------------- map drawing ----------------
@@ -1692,18 +1782,87 @@ func _draw_minimap() -> void:
 		if lp.x < 4 or lp.y < 4 or lp.x > sz.x - 4 or lp.y > sz.y - 4:
 			continue
 		_diamond(mini, lp, 5.0, Color.WHITE)
+	_draw_ways(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, 5.0, false)
 	_draw_quest_areas(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, sc / C, true)
+	main.guide.draw_small(mini, ctr, sc / C)
 	_arrow(mini, ctr, main.P.face, 8.0, Color.WHITE)
 	mini.draw_string(ThemeDB.fallback_font, Vector2(sz.x / 2.0 - 5, 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 2.0)
 
 
+func _stair(c: Control, at: Vector2, up: bool, s: float, col: Color) -> void:
+	var k := -1.0 if up else 1.0
+	var pts := PackedVector2Array([at + Vector2(0, s * k), at + Vector2(s, -s * 0.7 * k), at + Vector2(-s, -s * 0.7 * k)])
+	c.draw_colored_polygon(pts, col)
+	pts.append(pts[0])
+	c.draw_polyline(pts, Color.BLACK, 1.5)
+
+
+## A name on the map, kept inside its edges.
+func _map_name(c: Control, at: Vector2, txt: String, col: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var p := Vector2(clampf(at.x - w / 2.0, 4.0, maxf(4.0, c.size.x - w - 4.0)), at.y)
+	c.draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
+	c.draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+
+
+## The stairs and waystones where the player is: this crypt floor's, or the stones outdoors.
+func _draw_ways(c: Control, to_px: Callable, s: float, named: bool) -> void:
+	var cr = main.crypt
+	if cr == null or cr.cb == null:
+		return
+	var fl := _floor()
+	var box := Rect2(Vector2.ZERO, c.size).grow(-s)
+	if fl > 0:
+		var out: Array = []
+		for st in cr.cb.stairs:
+			if int(st["level"]) == fl:
+				out.append([st["pos"], str(st["dir"]) == "up", str(st["label"]) + (" (sealed)" if cr.is_sealed(st) else "")])
+		if fl == 1:
+			var e: Dictionary = wd.cr["entrance"]
+			out.append([wd.ct(float(e["exit_tile"][0]), float(e["exit_tile"][1])), true, str(e["exit_label"])])
+		for o in out:
+			var p: Vector2 = to_px.call(Vector2(o[0].x, o[0].z))
+			if box.has_point(p):
+				_stair(c, p, o[1], s, INK if o[1] else GOLD)
+				if named:
+					_map_name(c, p + Vector2(0, s + 16.0 if p.y < c.size.y - 30.0 else -s - 6.0), o[2], INK if o[1] else GOLD)
+	for w in cr.ways():
+		if int(w["level"]) != fl:
+			continue
+		var p: Vector2 = to_px.call(Vector2(w["pos"].x, w["pos"].z))
+		if box.has_point(p):
+			_diamond(c, p, s * 1.2, WAY_BLUE)
+			if named:
+				_map_name(c, p + Vector2(0, -s * 1.2 - 6.0), "Waystone", WAY_BLUE)
+
+
+## The floor of the crypt the player is on, as large as fits.
+func _draw_crypt_map(fl: int) -> void:
+	var li: Dictionary = wd.cr["level_info"][fl - 1]
+	var from := Rect2(float(li["x"]), float(li["y"]), float(li["w"]), float(li["h"]))
+	var sz := big_map.size
+	big_map.draw_rect(Rect2(Vector2.ZERO, sz), Color("#141210"))
+	var k := minf(sz.x / from.size.x, sz.y / from.size.y)
+	var at := (sz - from.size * k) / 2.0
+	big_map.draw_texture_rect_region(crypt_tex, Rect2(at, from.size * k), from)
+	var C: float = wd.C
+	var origin := Vector2(wd.CT0, wd.CZ0) + from.position
+	var to_px := func(w: Vector2) -> Vector2: return at + (w / C - origin) * k
+	_draw_quest_areas(big_map, to_px, k / C, false, fl)
+	_draw_ways(big_map, to_px, 9.0, true)
+	_arrow(big_map, to_px.call(Vector2(main.P.x, main.P.z)), main.P.face, 10.0, Color("#ff5a3a"))
+
+
 ## Gold circles where open quest objectives are, and a "?" over whoever takes a finished quest.
-func _draw_quest_areas(c: Control, to_px: Callable, px_per_m: float, small: bool) -> void:
+func _draw_quest_areas(c: Control, to_px: Callable, px_per_m: float, small: bool, only_floor: int = -1) -> void:
 	if qref == null:
 		return
 	var font := ThemeDB.fallback_font
 	for a in qref.areas:
+		if only_floor > 0 and wd.crypt_level(a["p"].x / wd.C - wd.CT0) != only_floor:
+			continue
 		var p: Vector2 = to_px.call(a["p"])
 		if bool(a["ready"]):
 			var fs := 16 if small else 20
@@ -1717,6 +1876,10 @@ func _draw_quest_areas(c: Control, to_px: Callable, px_per_m: float, small: bool
 
 func _draw_big_map() -> void:
 	if main.P == null:
+		return
+	var fl := _floor()
+	if fl > 0 and crypt_tex != null:
+		_draw_crypt_map(fl)
 		return
 	var sz := big_map.size
 	big_map.draw_texture_rect(map_tex, Rect2(Vector2.ZERO, sz), false)
@@ -1733,6 +1896,8 @@ func _draw_big_map() -> void:
 		big_map.draw_string(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe9a8") if on else Color("#bbbbbb"))
 	var C: float = wd.C
 	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), sx / C, false)
+	_draw_ways(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), 5.0, false)
+	main.guide.draw_big(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy))
 	_arrow(big_map, Vector2(main.P.x / C * sx, main.P.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
 
 
@@ -1747,6 +1912,10 @@ func setup_quests(q) -> void:
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.add_theme_constant_override("separation", 1)
 	_place(tracker, 1, 0, 1, 0, -260, 262, -12, 620)
+	var th := Theme.new()   # a dark edge, so the words can be read against a bright wall or the sky
+	th.set_constant("outline_size", "Label", 5)
+	th.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.85))
+	tracker.theme = th
 	game_box.add_child(tracker)
 	journal = JournalUI.new()
 	journal.setup(self, q)
@@ -1790,24 +1959,35 @@ func _obj_lines(q: Dictionary) -> Array:
 func refresh_quests() -> void:
 	if qref == null or tracker == null:
 		return
-	_clear(tracker)
+	_clear(tracker, 1)   # the first line is the guide's (guide.gd)
+	main.guide.refresh()
 	var act: Array = qref.active()
 	var n := 0
-	for q in act:
+	# main story first under its own heading, then side quests: a filled amber diamond and a larger
+	# serif title for the story, a hollow grey-blue one for the rest (quests.gd is_main)
+	var kind := -1
+	for q in qref.main_first(act):
 		if n >= 5:
 			break
 		n += 1
 		var ready: bool = qref.is_ready(q)
-		tracker.add_child(_label(str(q["title"]) + ("  (Complete)" if ready else ""), 15, GOLD))
+		var story: bool = qref.is_main(q)
+		if int(story) != kind:
+			kind = int(story)
+			var head := _label("MAIN STORY" if story else "SIDE QUESTS", 11, qref.colour_of(q).darkened(0.25))
+			tracker.add_child(head)
+		tracker.add_child(_label(qref.mark_of(q) + str(q["title"]) + ("  (Complete)" if ready else ""), 16 if story else 14, qref.colour_of(q), story))
 		for line in _obj_lines(q):
-			tracker.add_child(_label("  - " + line, 13, Color("#9fe08a") if ready else INK))
+			tracker.add_child(_label("     - " + line, 13, Color("#9fe08a") if ready else INK))
 	journal.refresh()
 	if panels.has("dialog") and panels["dialog"].visible and dlg_npc != null:
 		_dialog_list()
 
 
-func open_dialog(npc) -> void:
+## say: what they have to say about a quest that sent the player to them, in place of a greeting.
+func open_dialog(npc, say: String = "") -> void:
 	dlg_npc = npc
+	dlg_say = say
 	panels["dialog"].visible = true
 	_dialog_list()
 
@@ -1854,7 +2034,11 @@ func _dialog_list() -> void:
 	var npc = dlg_npc
 	_dialog_head(npc.name)
 	dlg_opts = []
-	if not npc.lines.is_empty():
+	if dlg_say != "":
+		var said := _wrap(dlg_say, 16)
+		said.custom_minimum_size = Vector2(360, 0)
+		dlg_box.add_child(said)
+	elif not npc.lines.is_empty():
 		var greet := _wrap(str(npc.lines[npc.li % npc.lines.size()]), 15, DIM)
 		greet.custom_minimum_size = Vector2(360, 0)
 		dlg_box.add_child(greet)
@@ -1924,7 +2108,8 @@ func _dialog_quest(qid: String) -> void:
 	else:
 		for o in q["objectives"]:
 			dlg_box.add_child(_label("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
-	dlg_box.add_child(_label("Reward: " + main.items.reward_text(q), 14, Color("#c9a7ff")))
+	dlg_box.add_child(_label("You will receive" if ready else "Rewards", 17, GOLD, true))
+	dlg_box.add_child(RewardView.build(self, q, ready))
 	dlg_opts = []
 	if not active:
 		_dialog_opt("Accept", _on_accept.bind(qid), Color("#ffd24a"))

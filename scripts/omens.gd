@@ -229,10 +229,10 @@ func elite_odds(m) -> float:
 	return float(now["odds"]) if now.has("odds") and touches(m) else 1.0
 
 
-## Whether a brazier burns, given whether it would without an omen. Those that light a room by
-## themselves always do.
+## Whether a brazier burns, given whether it would without an omen. (The fire bowls hung in boss
+## rooms aren't braziers, and always burn.)
 func burns(b: Dictionary, on: bool) -> bool:
-	if not current().has("burn") or int(b["level"]) != floor_n or main.crypt._start_lit(b):
+	if not current().has("burn") or int(b["level"]) != floor_n:
 		return on
 	return burning.has(str(b["id"]))
 

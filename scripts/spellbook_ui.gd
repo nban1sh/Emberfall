@@ -14,11 +14,11 @@ var rows: Dictionary = {}   # ability id or the potion -> its row
 func setup(hud_ref, bar_ref) -> void:
 	hud = hud_ref
 	bar = bar_ref
-	var box: VBoxContainer = hud._panel("spellbook", "Spellbook (P)", 860, 660)
+	var box: VBoxContainer = hud._panel("spellbook", "Spellbook ({spellbook})", 860, 660)
 	hud._place(hud.panels["spellbook"], 0.5, 0.5, 0.5, 0.5, -430, -390, 430, 270)   # clear of the bar
 	var top := HBoxContainer.new()
 	box.add_child(top)
-	var how: Label = hud._wrap("Drag an ability onto the bar, or point at it here and press the key you want (1 to 0, - or =). Drag things along the bar to move them, or off it to take them away.", 14, hud.DIM)
+	var how: Label = hud._wrap("Drag an ability onto the bar, or point at it here and press the key you want. Drag things along the bar to move them, or off it to take them away.", 14, hud.DIM)
 	how.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(how)
 	var reset: Button = hud._button("Reset bar", func(): bar.restore_default())
@@ -32,7 +32,7 @@ func setup(hud_ref, bar_ref) -> void:
 	grid.columns = 2
 	scroll.add_child(grid)
 	var btn: Button = hud._button("Spellbook", toggle)
-	btn.tooltip_text = "Spellbook (P)"
+	hud.keyed(btn, "tooltip_text", "Spellbook ({spellbook})")
 	hud.menu_grid.add_child(btn)
 
 
@@ -97,7 +97,7 @@ func _row(id: String) -> void:
 	var where := "Level %d" % need_lv
 	var col := Color("#c98a4a")
 	if not locked:
-		where = "Key " + bar.KEY_NAMES[slot] if slot >= 0 else "Not on the bar"
+		where = "Key " + bar.key_name(slot) if slot >= 0 else "Not on the bar"
 		col = hud.GOLD if slot >= 0 else hud.DIM
 	top.add_child(hud._label(where, 13, col))
 	var txt: Label = hud._wrap(str(a.get("desc", "")) if potion else hud._ability_text(a), 13, hud.DIM)

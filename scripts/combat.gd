@@ -980,7 +980,6 @@ func level_check() -> void:
 			P.rage = rage_max()
 		hud.banner("Level " + str(P.lv), "You feel stronger.")
 		main.sfx("level_up")
-		hud.set_level(P.lv, class_name_text())
 		fx(P, Color("#ffd860"), 3.0)
 		_level_pillar(P)
 		hud.chat("sys", "You have reached level " + str(P.lv) + "!")
@@ -989,6 +988,7 @@ func level_check() -> void:
 			var ka: Dictionary = abil.get(str(kid), {})
 			if int(ka.get("level", 1)) == P.lv:
 				hud.chat("sys", "You have learned a new ability: " + str(ka.get("name", kid)) + ".")
+				main.lessons.learned = str(kid)
 				learned = true
 		main.talents.on_level()
 		if learned and hud.has_method("setup_combat"):

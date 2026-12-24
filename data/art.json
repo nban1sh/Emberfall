@@ -567,6 +567,16 @@
     },
     "_mixamo_note": "Mixamo FBX clips (with or without skin) dropped into assets/animations are picked up by file name, and their mixamorig bones are mapped onto the Quaternius rig with this table and retargeted by rest pose. Name roles by file: Walking Backward, Left Strafe, Right Strafe, Standing Idle and so on match the words lists.",
     "_anim_sets_note": "Each set names one clip per role (file name without .fbx, from assets/animations/mixamo). A set can borrow clips from another pack, since all Mixamo clips share one skeleton. Roles: idle, walk, run, walk_back, run_back, strafe_left, strafe_right, run_left, run_right, attack, cast, hit, death.",
+    "_held_clips_note": "Clips made from one moment (at, seconds) of another clip (from), held for length seconds. The polearm strokes play over them: the pose comes from weapons kinds polearm moves (scripts/polearm_modifier.gd), and the clip only gives the time and where the feet stand.",
+    "held_clips": {
+      "pole_thrust": {"from": "gs_idle", "at": 0, "length": 0.95},
+      "pole_thrust_high": {"from": "gs_idle", "at": 0, "length": 0.95},
+      "pole_sweep": {"from": "gs_idle", "at": 0, "length": 1.05},
+      "pole_chop": {"from": "gs_idle", "at": 0, "length": 1.1},
+      "pole_lunge": {"from": "gs_idle", "at": 0, "length": 1.15},
+      "pole_cleave": {"from": "gs_idle", "at": 0, "length": 1.25},
+      "pole_butt": {"from": "gs_idle", "at": 0, "length": 0.95}
+    },
     "anim_sets": {
       "holy": {
         "idle": "ss_idle",
@@ -690,34 +700,38 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Harvest"
+        "idle": "Farm_Harvest",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_water": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Watering"
+        "idle": "Farm_Watering",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_plant": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_PlantSeed"
+        "idle": "Farm_PlantSeed",
+        "rest": "Idle_Talking_Loop"
       },
       "woodcutter": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "TreeChopping_Loop"
+        "idle": "TreeChopping_Loop",
+        "rest": "Idle_Talking_Loop"
       },
       "guard": {
         "idle": "Idle_Loop",
         "walk": "Walk_Loop",
         "run": "ss_run",
-        "attack": "ss_slash",
+        "attack": "pole_thrust",
         "hit": "ss_impact",
         "death": "ss_death"
       },
@@ -761,7 +775,8 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Fixing_Kneeling"
+        "idle": "Fixing_Kneeling",
+        "rest": "Idle_Talking_Loop"
       },
       "torch": {
         "walk": "Walk_Loop",
@@ -783,6 +798,57 @@
         "hit": "Hit_Chest",
         "death": "Death01",
         "idle": "Idle_Loop"
+      },
+      "polearm": {
+        "_note": "polearm (spears, tridents: mostly thrusts) and polearm_axe (halberds, poleaxes: mostly cuts) are for items with wkind polearm. idle_ready is the stance in a fight.",
+        "walk": "Walk_Loop",
+        "run": "mag_standing_run_forward",
+        "walk_back": "mag_standing_walk_back",
+        "run_back": "mag_standing_run_back",
+        "strafe_left": "mag_standing_walk_left",
+        "strafe_right": "mag_standing_walk_right",
+        "run_left": "mag_standing_run_left",
+        "run_right": "mag_standing_run_right",
+        "idle": "bow_unarmed_idle_01",
+        "idle_ready": "gs_idle",
+        "cast": "gs_spell_cast",
+        "hit": "ss_impact",
+        "death": "gs_death",
+        "jump": "gs_jump_2",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing",
+        "attack_spin": "gs_high_spin_attack",
+        "attack_kick": "pole_butt",
+        "attack_leap": "gs_jump_attack",
+        "attack": "pole_thrust",
+        "attack_2": "pole_thrust_high",
+        "attack_3": "pole_sweep",
+        "attack_heavy": "pole_lunge"
+      },
+      "polearm_axe": {
+        "walk": "Walk_Loop",
+        "run": "mag_standing_run_forward",
+        "walk_back": "mag_standing_walk_back",
+        "run_back": "mag_standing_run_back",
+        "strafe_left": "mag_standing_walk_left",
+        "strafe_right": "mag_standing_walk_right",
+        "run_left": "mag_standing_run_left",
+        "run_right": "mag_standing_run_right",
+        "idle": "bow_unarmed_idle_01",
+        "idle_ready": "gs_idle",
+        "cast": "gs_spell_cast",
+        "hit": "ss_impact",
+        "death": "gs_death",
+        "jump": "gs_jump_2",
+        "fall": "aa_fall_idle",
+        "land": "aa_hard_landing",
+        "attack_spin": "gs_high_spin_attack",
+        "attack_kick": "pole_butt",
+        "attack_leap": "gs_jump_attack",
+        "attack": "pole_chop",
+        "attack_2": "pole_sweep",
+        "attack_3": "pole_thrust",
+        "attack_heavy": "pole_cleave"
       },
       "great": {
         "idle": "gs_idle",
@@ -1463,6 +1529,89 @@
         ],
         "two_hand_m": 0.38
       },
+      "polearm": {
+        "words": ["halberd", "spear", "lance"],
+        "skip": [],
+        "length_m": 1.8,
+        "grip_at": 0.25,
+        "head_x": -1,
+        "rot_deg": [147, 0, 0],
+        "moves": {
+          "_note": "Seen from the body. at: the right (rear) fist from the middle of the shoulders in metres [left, up, ahead]. aim: where the head points, degrees [toward the left, up]. roll: how far the edge is turned from straight down, 90 leads to the left. gap: metres from the right fist to the left one, which slides along the shaft to stay in reach; left 0 lets go. slide: metres the shaft is pushed ahead through the right fist. chest: degrees it turns [to the left, forward], torso: how much of that is used. lunge: metres the left foot steps ahead. swing: how much the arm swings with the legs. roles: a pose, or [pose, pose in a fight], or a stroke by name. Stroke keys: t is the share of the clip, a key names only what changes from the one before, ease in / out / line. Blows land at about 0.15 s, when the hit shows.",
+          "roles": {"idle": ["stand", "ready"], "idle_ready": ["ready"], "walk": ["walk", "ready"], "walk_back": ["walk", "ready"], "strafe_left": ["walk", "ready"], "strafe_right": ["walk", "ready"], "run": ["run", "port"], "run_back": ["port"], "run_left": ["port"], "run_right": ["port"], "jump": ["port"], "fall": ["port"], "land": ["port"], "hit": ["ready"], "cast": ["raise"], "attack_spin": "spin", "attack_leap": "leap"},
+          "one_hand": {"attack": "guard_thrust"},
+          "poses": {
+            "stand": {"at": [-0.36, -0.4, 0.16], "aim": [0, 88], "slide": -0.5, "left": 0},
+            "walk": {"at": [-0.34, -0.42, 0.14], "aim": [0, 72], "slide": -0.4, "left": 0, "swing": 0.1},
+            "run": {"at": [-0.32, -0.5, 0.02], "aim": [4, 20], "slide": -0.35, "left": 0, "swing": 0.15},
+            "port": {"at": [-0.17, -0.44, 0.2], "aim": [48, 46], "gap": 0.5, "left": 1},
+            "raise": {"at": [-0.3, 0.12, 0.2], "aim": [0, 86], "slide": -0.3, "left": 0},
+            "ready": {"at": [-0.2, -0.42, 0.08], "aim": [12, 14], "gap": 0.55, "left": 1, "chest": [-42, 8], "torso": 0.85}
+          },
+          "strokes": {
+            "pole_thrust": {"keys": [
+              {"t": 0.1, "at": [-0.24, -0.36, -0.18], "aim": [9, 5], "chest": [-50, 4], "torso": 1, "gap": 0.62},
+              {"t": 0.23, "ease": "in", "at": [-0.1, -0.2, 0.33], "aim": [4, 0], "chest": [12, 16], "gap": 0.4, "lunge": 0.36},
+              {"t": 0.4, "at": [-0.1, -0.22, 0.31]},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_thrust_high": {"keys": [
+              {"t": 0.1, "at": [-0.29, -0.08, -0.12], "aim": [9, -4], "chest": [-48, 0], "torso": 1, "gap": 0.6},
+              {"t": 0.23, "ease": "in", "at": [-0.13, -0.06, 0.3], "aim": [6, -13], "chest": [12, 18], "gap": 0.4, "lunge": 0.3},
+              {"t": 0.4},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_lunge": {"keys": [
+              {"t": 0.12, "at": [-0.26, -0.4, -0.24], "aim": [10, 8], "chest": [-62, 2], "torso": 1, "gap": 0.66},
+              {"t": 0.23, "ease": "in", "at": [-0.09, -0.18, 0.36], "aim": [4, 0], "chest": [16, 24], "gap": 0.42, "lunge": 0.55},
+              {"t": 0.45},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_sweep": {"keys": [
+              {"t": 0.11, "at": [-0.1, -0.28, 0.18], "aim": [-88, 10], "roll": 90, "chest": [-58, 4], "torso": 1, "gap": 0.42},
+              {"t": 0.27, "ease": "in", "at": [0.0, -0.34, 0.34], "aim": [30, -4], "chest": [26, 12], "lunge": 0.2},
+              {"t": 0.4, "ease": "out", "at": [0.02, -0.34, 0.28], "aim": [84, 0], "chest": [48, 8]},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_chop": {"keys": [
+              {"t": 0.11, "at": [-0.11, -0.2, 0.22], "aim": [14, 110], "chest": [-34, -8], "torso": 1, "gap": 0.42},
+              {"t": 0.25, "ease": "in", "at": [-0.06, -0.42, 0.34], "aim": [4, -14], "chest": [18, 24], "lunge": 0.28},
+              {"t": 0.42, "at": [-0.06, -0.45, 0.32], "aim": [5, -20]},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_cleave": {"keys": [
+              {"t": 0.12, "at": [-0.1, -0.12, 0.22], "aim": [30, 124], "chest": [-40, -10], "torso": 1, "gap": 0.38},
+              {"t": 0.25, "ease": "in", "at": [-0.04, -0.46, 0.38], "aim": [8, -20], "chest": [26, 32], "lunge": 0.45},
+              {"t": 0.45, "at": [-0.04, -0.5, 0.34], "aim": [10, -28]},
+              {"t": 1, "to": "ready"}
+            ]},
+            "pole_butt": {"keys": [
+              {"t": 0.1, "at": [-0.22, -0.4, -0.1], "aim": [10, 60], "chest": [-40, 4], "torso": 1, "gap": 0.5},
+              {"t": 0.24, "ease": "in", "at": [-0.02, -0.12, 0.42], "aim": [30, 155], "chest": [30, 14], "gap": 0.4, "lunge": 0.3},
+              {"t": 0.38},
+              {"t": 1, "to": "ready"}
+            ]},
+            "spin": {"keys": [
+              {"t": 0.1, "at": [-0.1, -0.36, 0.26], "aim": [10, 0], "roll": 90, "follow": 1, "torso": 0, "gap": 0.42},
+              {"t": 0.8},
+              {"t": 1, "to": "ready"}
+            ]},
+            "leap": {"keys": [
+              {"t": 0.3, "at": [-0.16, -0.02, 0.14], "aim": [14, 112], "follow": 0.5, "torso": 0, "gap": 0.42},
+              {"t": 0.5, "ease": "in", "at": [-0.06, -0.42, 0.36], "aim": [4, -16]},
+              {"t": 0.7},
+              {"t": 1, "to": "ready"}
+            ]},
+            "guard_thrust": {"keys": [
+              {"t": 0.1, "at": [-0.3, -0.3, -0.12], "aim": [4, 10], "chest": [-34, 2], "torso": 0.9},
+              {"t": 0.23, "ease": "in", "at": [-0.16, -0.18, 0.46], "aim": [2, 0], "chest": [26, 12], "lunge": 0.25},
+              {"t": 0.42},
+              {"t": 0.8, "at": [-0.34, -0.38, 0.2], "aim": [0, 80], "chest": [0, 2], "lunge": 0},
+              {"t": 1, "on": 0}
+            ]}
+          }
+        }
+      },
       "staff": {
         "words": [
           "staff",
@@ -1538,10 +1687,67 @@
       "jeweled_dagger_low.glb"
     ],
     "align_axis": {
-      "dwarven_war_axe_low.glb": [0.7537, 0.6573, 0.0],
+      "dwarven_war_axe_low.glb": [0.483, 0.875, 0.0],
       "warhammer_low.glb": [0.6152, 0.7865, -0.0549]
     },
     "_align_note": "The *_low.glb models lean corner to corner in their files. Sized as they lie, they come out 1.2 to 1.6 times too big and sit crooked in the hand, so they are stood upright first: align_long_axis uses the line between the two farthest points, align_axis names the handle's own direction where a wide head pulls that line off. The hunting spear's tassel is wider than its blade, so give it weapon_flip or it is held upside down. tests/weapon_size_check.gd checks everyone's weapon.",
+    "edge": {
+      "weapons/stylized-armory/BT_Axe_002.fbx": [0, 0, 1],
+      "weapons/stylized-armory/BT_Axe.fbx": [0, 0, 1],
+      "weapons/stylized-armory/SFNP_Axe_002.fbx": [0, 0, 1],
+      "weapons/stylized-armory/Axe.002.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Axe.004.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Axe2.002.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Axe2.003.fbx": [1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_1": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_2": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_3": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#axe_4": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#dagger_5": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_3": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_1": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_4": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_1": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_3": [-1, 0, 0],
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#sword_5": [-1, 0, 0],
+      "weapons/rpg-free/PP_Theme_10_Dagger_002.fbx": [-1, 0, 0],
+      "props/farm/mdvl_props_axe_01.glb": [1, 0, 0],
+      "weapons/bosses/gutmaw_cleaver.glb": [1, 0, 0],
+      "weapons/bosses/brannoc_hook.glb": [1, 0, 0],
+      "weapons/bosses/gorrak_cleaver.glb": [1, 0, 0],
+      "weapons/bosses/halvard_axe.glb": [1, 0, 0],
+      "weapons/stylized-armory/SFCL_Scimitar_001.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Knife.002.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Knife.fbx": [1, 0, 0],
+      "weapons/stylized-armory/SFML_Katana.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Broadsword.001.fbx": [1, 0, 0],
+      "weapons/stylized-armory/Broadsword.002.fbx": [1, 0, 0],
+      "weapons/rpg-free/PP_Theme_11_Axe_One_Handed_002.fbx": [1, 0, 0],
+      "weapons/rpg-free/PP_Theme_01_Axe_Two_Handed_002.fbx": [1, 0, 0],
+      "weapons/stylized-armory/HammerSmall.001.fbx": [0, 0, 1],
+      "weapons/stylized-armory/HammerSmall.002.fbx": [0, 0, 1],
+      "weapons/stylized-armory/HammerSmall.003.fbx": [0, 0, 1],
+      "weapons/dwarven_war_axe_low.glb": [1, 0, 0],
+      "weapons/warhammer_low.glb": [1, 0, 0]
+    },
+    "edge_either": [
+      "weapons/halfpucked/sword_01_red.fbx",
+      "weapons/halfpucked/sword_03_grey.fbx",
+      "weapons/halfpucked/sword_03_orange.fbx",
+      "weapons/halfpucked/sword_05_yellow.fbx",
+      "weapons/halfpucked/sword_06_black.fbx",
+      "weapons/halfpucked/sword_06_yellow.fbx",
+      "weapons/stylized-armory/BT_Longsword.fbx",
+      "weapons/stylized-armory/Broadsword.003.fbx",
+      "weapons/stylized-armory/HammerShort.001.fbx",
+      "weapons/stylized-armory/HammerShort.002.fbx",
+      "weapons/stylized-armory/HammerShort.003.fbx",
+      "weapons/stylized-armory/HammerShort.004.fbx",
+      "weapons/stylized-armory/Stylized_Hammer_001.fbx",
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_5",
+      "weapons/jeweled_dagger_low.glb"
+    ],
+    "_edge_note": "edge names the way a one-edged weapon cuts (or a hammer's face strikes), in its own file's directions after any align step, so it is turned to lead with that side in either hand. edge_either lists lopsided models that cut both ways. weapons/sets need no entry: they are made with the edge at -X. tests/weapon_edge_check.gd fails on a lopsided model in neither list.",
     "fist_thumb_deg": 30.0,
     "fist_thumb_base_deg": -55.0,
     "fist_thumb_wrap": true,
@@ -1628,6 +1834,7 @@
           "rough_min": 0.9
         }
       },
+      "wight": {"file": "characters/mixamo/maw_j_leygo.fbx", "set": "guard", "height_m": 2.2, "hand_scale": 0.7, "_note": "The same dead standing at ease, for one you can talk to (Eadric in npcs.json).", "look": {"spec_strength": 0.01, "rim_strength": 0.08, "rough_min": 0.9}},
       "dead_soldier": {
         "file": "characters/mixamo/maw_j_leygo.fbx",
         "set": "sword",

@@ -239,7 +239,7 @@ func _make_human_proc(o: Dictionary) -> Dictionary:
 	var wood := mat("#4a3121")
 	var steel := mat("#d4dae0", 0.25)
 	var wep: String = _o(o, "weapon", "")
-	if wep == "spear":
+	if wep in ["spear", "polearm"]:
 		part(hand, cyl(0.025, 0.025, 2.4, 8), wood, Vector3(0, 0.5, 0))
 		part(hand, cyl(0.0, 0.06, 0.32, 10), steel, Vector3(0, 1.86, 0))
 	elif wep == "hammer":
@@ -507,6 +507,8 @@ func _play_gait(mdl: Dictionary) -> void:
 func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) -> void:
 	var ap: AnimationPlayer = mdl["anim"]
 	var on_foot := _set_gait(mdl, moving, dt)
+	if mdl.get("polearm") != null:
+		mdl["polearm"].fighting = bool(mdl.get("fighting", false))
 	# In the air (jumping or falling): the jump clip on the way up, then the falling loop.
 	if bool(mdl.get("air", false)) and art.anim_name("fall", mdl) != "":
 		mdl["air_t"] = float(mdl.get("air_t", 0.0)) + dt
@@ -575,6 +577,11 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 	else:
 		# Standing still a while: now and then one of the set's other idles (idle_2, idle_3 ...)
 		# plays once, then back to the plain idle.
+		if bool(mdl.get("fighting", false)) and art.anim_name("idle_ready", mdl) != "":
+			mdl["still_t"] = 0.0
+			_play(mdl, "idle_ready")
+			ap.speed_scale = 1.0
+			return
 		mdl["still_t"] = float(mdl.get("still_t", 0.0)) + dt
 		if float(mdl["still_t"]) > float(mdl.get("next_fidget", 9.0)):
 			mdl["still_t"] = 0.0
@@ -589,7 +596,11 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 				mdl["act"] = "fidget"
 				mdl["act_t"] = maxf(0.0, ln - 0.3)
 				return
-		_play(mdl, "idle")
+		# Someone at a job stands easy while they talk (main.gd _npc_attention).
+		if bool(mdl.get("rest", false)) and art.anim_name("rest", mdl) != "":
+			_play(mdl, "rest", 0.35)
+		else:
+			_play(mdl, "idle", 0.35 if mdl.has("rest") else 0.2)
 		ap.speed_scale = 1.0
 
 

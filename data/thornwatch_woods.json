@@ -639,9 +639,9 @@
    "id": "way",
    "name": "Kingsroad Waystone",
    "x": 120,
-   "y": 234,
+   "y": 231,
    "r": 6,
-   "desc": "The road south to the Kingsvale. It's closed for now."
+   "desc": "A travel stone beside the road south to the Kingsvale. The road is closed for now."
   },
   {
    "id": "farm",
@@ -1273,8 +1273,10 @@
   ]
  },
  "waystone": {
-  "x": 122,
-  "y": 234,
+  "id": "kingsroad",
+  "name": "Kingsroad",
+  "at": [118, 230],
+  "to": [119.5, 228],
   "fence_y": 237,
   "fence_x0": 117,
   "fence_x1": 123
@@ -1537,6 +1539,14 @@
     1
    ],
    [
+    "props/farm/mdvl_props_water_trough_01.glb",
+    131.2,
+    126.56,
+    0,
+    0.55,
+    1
+   ],
+   [
     "props/farm/mdvl_props_barrel_01.glb",
     132.0,
     127.6,
@@ -1676,6 +1686,11 @@
     100,
     25
    ]
+  ],
+  "woodcutting": [
+   256.6,
+   104.0,
+   90
   ],
   "trough": [
    249,

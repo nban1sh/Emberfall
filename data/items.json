@@ -1033,7 +1033,7 @@
       "name": "Bone Fragments",
       "rarity": "poor",
       "stack": 20,
-      "price": 9,
+      "price": 1,
       "icon": [
         "fang",
         "#d9d2bc"
@@ -1043,7 +1043,7 @@
       "name": "Grave Dust",
       "rarity": "poor",
       "stack": 20,
-      "price": 12,
+      "price": 2,
       "icon": [
         "fur",
         "#8a8478"
@@ -1053,7 +1053,7 @@
       "name": "Rusted Barrow Crest",
       "rarity": "poor",
       "stack": 10,
-      "price": 27,
+      "price": 4,
       "icon": [
         "shield",
         "#7a5a3a"
@@ -1063,7 +1063,7 @@
       "name": "Hollow Crown Shard",
       "rarity": "poor",
       "stack": 5,
-      "price": 180,
+      "price": 27,
       "icon": [
         "fang",
         "#d4ad52"
@@ -2656,7 +2656,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Lance.003.fbx",
+        "weapon_model": "weapons/stylized-armory/Lance.004.fbx",
+        "weapon_flip": true,
         "weapon_length": 1.8
       },
       "two_hand": true,
@@ -2683,7 +2684,7 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Lance.004.fbx",
+        "weapon_model": "weapons/stylized-armory/Lance.003.fbx",
         "weapon_length": 1.8
       },
       "two_hand": true,
@@ -2711,6 +2712,7 @@
       "tier": 3,
       "look": {
         "weapon_model": "weapons/stylized-armory/SFML_Lance.fbx",
+        "weapon_flip": true,
         "weapon_length": 1.9
       },
       "power": 2,
@@ -2738,8 +2740,8 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_07_Spear_002.fbx",
-        "weapon_length": 1.8
+        "weapon_model": "weapons/sets/glass_spear.glb",
+        "weapon_length": 2.03
       },
       "power": 2,
       "two_hand": true,
@@ -3991,7 +3993,7 @@
     "broken_sword": {
       "name": "Broken Sword",
       "rarity": "poor",
-      "price": 2,
+      "price": 1,
       "icon": [
         "sword",
         "#8a8a8a"
@@ -4734,9 +4736,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_1",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_blue.png"
+        "weapon_model": "weapons/sets/plain_spear.glb",
+        "weapon_length": 1.92
       },
       "two_hand": true,
       "dmg": [
@@ -4760,9 +4761,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_2",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_green.png"
+        "weapon_model": "weapons/sets/lugged_spear.glb",
+        "weapon_length": 2.02
       },
       "two_hand": true,
       "level": 1,
@@ -4788,9 +4788,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_3",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/sets/leaf_spear.glb",
+        "weapon_length": 1.98
       },
       "two_hand": true,
       "dmg": [
@@ -4814,9 +4813,8 @@
       ],
       "tier": 1,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_4",
-        "weapon_length": 1.8,
-        "weapon_texture": "weapons/medieval/tex_green.png"
+        "weapon_model": "weapons/sets/bodkin_spear.glb",
+        "weapon_length": 2.03
       },
       "two_hand": true,
       "dmg": [
@@ -4840,9 +4838,8 @@
       ],
       "tier": 2,
       "look": {
-        "weapon_model": "weapons/medieval/lowPoly_medievalWeapons.fbx#spear_5",
-        "weapon_length": 1.9,
-        "weapon_texture": "weapons/medieval/tex_red.png"
+        "weapon_model": "weapons/sets/awl_pike.glb",
+        "weapon_length": 2.17
       },
       "two_hand": true,
       "level": 1,
@@ -5183,7 +5180,7 @@
       "name": "Rusted Shackle",
       "rarity": "poor",
       "stack": 20,
-      "price": 22,
+      "price": 3,
       "icon": [
         "fang",
         "#7a5a40"
@@ -5193,7 +5190,7 @@
       "name": "Turnkey's Tally Stick",
       "rarity": "poor",
       "stack": 10,
-      "price": 35,
+      "price": 5,
       "icon": [
         "fur",
         "#a08a60"
@@ -5204,7 +5201,7 @@
       "name": "Cave Spider Silk",
       "rarity": "poor",
       "stack": 20,
-      "price": 30,
+      "price": 4,
       "icon": [
         "fur",
         "#d8d2bc"
@@ -5214,7 +5211,7 @@
       "name": "Goblin Firestone",
       "rarity": "poor",
       "stack": 10,
-      "price": 48,
+      "price": 7,
       "icon": [
         "potion",
         "#d06a30"
@@ -5225,7 +5222,7 @@
       "name": "Ember Ash",
       "rarity": "poor",
       "stack": 20,
-      "price": 40,
+      "price": 6,
       "icon": [
         "fang",
         "#5a4a42"
@@ -5235,7 +5232,7 @@
       "name": "Ember Shard",
       "rarity": "poor",
       "stack": 5,
-      "price": 260,
+      "price": 39,
       "icon": [
         "potion",
         "#ff6a20"
@@ -5246,7 +5243,7 @@
       "name": "Brannoc's Ring of Keys",
       "rarity": "poor",
       "stack": 1,
-      "price": 400,
+      "price": 60,
       "icon": [
         "fang",
         "#b0a080",
@@ -5258,7 +5255,7 @@
       "name": "Skrag's Ember Crown",
       "rarity": "poor",
       "stack": 1,
-      "price": 600,
+      "price": 90,
       "icon": [
         "potion",
         "#d48a40"
@@ -5269,7 +5266,7 @@
       "name": "Horn of Vhalgrath",
       "rarity": "poor",
       "stack": 5,
-      "price": 1500,
+      "price": 225,
       "icon": [
         "potion",
         "#3a1a14"
@@ -5280,7 +5277,7 @@
       "name": "Candle Stub",
       "rarity": "poor",
       "stack": 20,
-      "price": 60,
+      "price": 9,
       "icon": [
         "fang",
         "#e8d8b0"
@@ -5290,7 +5287,7 @@
       "name": "Court Silver",
       "rarity": "poor",
       "stack": 5,
-      "price": 380,
+      "price": 57,
       "icon": [
         "coins",
         "#c8ccd0"
@@ -5301,7 +5298,7 @@
       "name": "The Queen's Signet",
       "rarity": "poor",
       "stack": 1,
-      "price": 2400,
+      "price": 360,
       "icon": [
         "ring",
         "#d8c48a"
@@ -5326,7 +5323,7 @@
         "str": 6,
         "sta": 8
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "head",
         "#8a8272"
@@ -5355,7 +5352,7 @@
         "str": 6,
         "sta": 8
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "back",
         "#8a8272"
@@ -5384,7 +5381,7 @@
         "str": 8,
         "sta": 10
       },
-      "price": 78,
+      "price": 50,
       "icon": [
         "chest",
         "#8a8272"
@@ -5427,7 +5424,7 @@
         "str": 5,
         "sta": 6
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "wrists",
         "#8a8272"
@@ -5456,7 +5453,7 @@
         "str": 5,
         "sta": 6
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "hands",
         "#8a8272"
@@ -5488,7 +5485,7 @@
         "str": 8,
         "sta": 9
       },
-      "price": 72,
+      "price": 46,
       "icon": [
         "legs",
         "#8a8272"
@@ -5520,7 +5517,7 @@
         "str": 6,
         "sta": 7
       },
-      "price": 54,
+      "price": 35,
       "icon": [
         "boots",
         "#8a8272"
@@ -5550,7 +5547,7 @@
         "str": 6,
         "sta": 8
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "neck",
         "#c8b070"
@@ -5572,7 +5569,7 @@
         "str": 6,
         "sta": 8
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -5594,7 +5591,7 @@
         "str": 6,
         "sta": 8
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -5611,7 +5608,7 @@
         "warrior"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "sword",
         "#8a8272"
@@ -5643,7 +5640,7 @@
       ],
       "piece": "shield",
       "armor": 15,
-      "price": 60,
+      "price": 38,
       "icon": [
         "shield",
         "#8a8272"
@@ -5667,7 +5664,7 @@
         "warrior"
       ],
       "piece": "great",
-      "price": 180,
+      "price": 115,
       "icon": [
         "sword",
         "#8a8272"
@@ -5706,7 +5703,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "head",
         "#6e6a50"
@@ -5743,7 +5740,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "back",
         "#6e6a50"
@@ -5777,7 +5774,7 @@
         "agi": 8,
         "sta": 9
       },
-      "price": 78,
+      "price": 50,
       "icon": [
         "chest",
         "#6e6a50"
@@ -5825,7 +5822,7 @@
         "agi": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "wrists",
         "#6e6a50"
@@ -5862,7 +5859,7 @@
         "agi": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "hands",
         "#6e6a50"
@@ -5899,7 +5896,7 @@
         "agi": 8,
         "sta": 8
       },
-      "price": 72,
+      "price": 46,
       "icon": [
         "legs",
         "#6e6a50"
@@ -5936,7 +5933,7 @@
         "agi": 6,
         "sta": 6
       },
-      "price": 54,
+      "price": 35,
       "icon": [
         "boots",
         "#6e6a50"
@@ -5971,7 +5968,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "neck",
         "#c8b070"
@@ -5998,7 +5995,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6025,7 +6022,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6046,7 +6043,7 @@
         "ranger"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "bow",
         "#6e6a50"
@@ -6078,7 +6075,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "dagger",
         "#6e6a50"
@@ -6120,7 +6117,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "head",
         "#8b8f94"
@@ -6155,7 +6152,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "back",
         "#8b8f94"
@@ -6187,7 +6184,7 @@
         "agi": 8,
         "sta": 9
       },
-      "price": 78,
+      "price": 50,
       "icon": [
         "chest",
         "#8b8f94"
@@ -6234,7 +6231,7 @@
         "agi": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "wrists",
         "#8b8f94"
@@ -6269,7 +6266,7 @@
         "agi": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "hands",
         "#8b8f94"
@@ -6304,7 +6301,7 @@
         "agi": 8,
         "sta": 8
       },
-      "price": 72,
+      "price": 46,
       "icon": [
         "legs",
         "#8b8f94"
@@ -6339,7 +6336,7 @@
         "agi": 6,
         "sta": 6
       },
-      "price": 54,
+      "price": 35,
       "icon": [
         "boots",
         "#8b8f94"
@@ -6372,7 +6369,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "neck",
         "#c8b070"
@@ -6397,7 +6394,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6422,7 +6419,7 @@
         "agi": 6,
         "sta": 7
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6442,7 +6439,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "sword",
         "#6e6a50"
@@ -6484,7 +6481,7 @@
         "int": 6,
         "sta": 6
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "head",
         "#8a8ab0"
@@ -6517,7 +6514,7 @@
         "int": 6,
         "sta": 6
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "back",
         "#8a8ab0"
@@ -6547,7 +6544,7 @@
         "int": 8,
         "sta": 8
       },
-      "price": 78,
+      "price": 50,
       "icon": [
         "chest",
         "#8a8ab0"
@@ -6592,7 +6589,7 @@
         "int": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "wrists",
         "#8a8ab0"
@@ -6625,7 +6622,7 @@
         "int": 5,
         "sta": 5
       },
-      "price": 48,
+      "price": 31,
       "icon": [
         "hands",
         "#8a8ab0"
@@ -6658,7 +6655,7 @@
         "int": 7,
         "sta": 7
       },
-      "price": 72,
+      "price": 46,
       "icon": [
         "legs",
         "#8a8ab0"
@@ -6691,7 +6688,7 @@
         "int": 5,
         "sta": 6
       },
-      "price": 54,
+      "price": 35,
       "icon": [
         "boots",
         "#8a8ab0"
@@ -6722,7 +6719,7 @@
         "int": 6,
         "sta": 6
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "neck",
         "#c8b070"
@@ -6745,7 +6742,7 @@
         "int": 6,
         "sta": 6
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6768,7 +6765,7 @@
         "int": 6,
         "sta": 6
       },
-      "price": 60,
+      "price": 38,
       "icon": [
         "ring",
         "#c8b070"
@@ -6785,7 +6782,7 @@
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "staff",
         "#8a8ab0"
@@ -6815,7 +6812,7 @@
         "cleric"
       ],
       "piece": "weapon",
-      "price": 120,
+      "price": 77,
       "icon": [
         "mace",
         "#8a8ab0"
@@ -6852,7 +6849,7 @@
         "str": 14,
         "sta": 12
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "head",
         "#6f7a86"
@@ -6884,7 +6881,7 @@
         "str": 14,
         "sta": 12
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "back",
         "#6f7a86"
@@ -6913,7 +6910,7 @@
         "str": 18,
         "sta": 15
       },
-      "price": 208,
+      "price": 100,
       "icon": [
         "chest",
         "#6f7a86"
@@ -6956,7 +6953,7 @@
         "str": 11,
         "sta": 10
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "wrists",
         "#6f7a86"
@@ -6988,7 +6985,7 @@
         "str": 11,
         "sta": 10
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "hands",
         "#6f7a86"
@@ -7020,7 +7017,7 @@
         "str": 16,
         "sta": 14
       },
-      "price": 192,
+      "price": 92,
       "icon": [
         "legs",
         "#6f7a86"
@@ -7052,7 +7049,7 @@
         "str": 12,
         "sta": 11
       },
-      "price": 144,
+      "price": 69,
       "icon": [
         "boots",
         "#6f7a86"
@@ -7081,7 +7078,7 @@
         "str": 14,
         "sta": 12
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "neck",
         "#c0c8d0"
@@ -7103,7 +7100,7 @@
         "str": 14,
         "sta": 12
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7125,7 +7122,7 @@
         "str": 14,
         "sta": 12
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7142,7 +7139,7 @@
         "warrior"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "sword",
         "#6f7a86"
@@ -7174,7 +7171,7 @@
       ],
       "piece": "shield",
       "armor": 28,
-      "price": 160,
+      "price": 77,
       "icon": [
         "shield",
         "#6f7a86"
@@ -7198,7 +7195,7 @@
         "warrior"
       ],
       "piece": "great",
-      "price": 480,
+      "price": 230,
       "icon": [
         "sword",
         "#6f7a86"
@@ -7237,7 +7234,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "head",
         "#5a5048"
@@ -7274,7 +7271,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "back",
         "#5a5048"
@@ -7308,7 +7305,7 @@
         "agi": 18,
         "sta": 13
       },
-      "price": 208,
+      "price": 100,
       "icon": [
         "chest",
         "#5a5048"
@@ -7356,7 +7353,7 @@
         "agi": 11,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "wrists",
         "#5a5048"
@@ -7393,7 +7390,7 @@
         "agi": 11,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "hands",
         "#5a5048"
@@ -7430,7 +7427,7 @@
         "agi": 16,
         "sta": 12
       },
-      "price": 192,
+      "price": 92,
       "icon": [
         "legs",
         "#5a5048"
@@ -7467,7 +7464,7 @@
         "agi": 12,
         "sta": 9
       },
-      "price": 144,
+      "price": 69,
       "icon": [
         "boots",
         "#5a5048"
@@ -7501,7 +7498,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "neck",
         "#c0c8d0"
@@ -7528,7 +7525,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7555,7 +7552,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7576,7 +7573,7 @@
         "ranger"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "bow",
         "#5a5048"
@@ -7609,7 +7606,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "dagger",
         "#5a5048"
@@ -7651,7 +7648,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "head",
         "#b08a48"
@@ -7686,7 +7683,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "back",
         "#b08a48"
@@ -7718,7 +7715,7 @@
         "agi": 18,
         "sta": 13
       },
-      "price": 208,
+      "price": 100,
       "icon": [
         "chest",
         "#b08a48"
@@ -7765,7 +7762,7 @@
         "agi": 11,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "wrists",
         "#b08a48"
@@ -7800,7 +7797,7 @@
         "agi": 11,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "hands",
         "#b08a48"
@@ -7835,7 +7832,7 @@
         "agi": 16,
         "sta": 12
       },
-      "price": 192,
+      "price": 92,
       "icon": [
         "legs",
         "#b08a48"
@@ -7870,7 +7867,7 @@
         "agi": 12,
         "sta": 9
       },
-      "price": 144,
+      "price": 69,
       "icon": [
         "boots",
         "#b08a48"
@@ -7902,7 +7899,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "neck",
         "#c0c8d0"
@@ -7927,7 +7924,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7952,7 +7949,7 @@
         "agi": 14,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -7972,7 +7969,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "sword",
         "#5a5048"
@@ -8013,7 +8010,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "head",
         "#a89878"
@@ -8045,7 +8042,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "back",
         "#a89878"
@@ -8074,7 +8071,7 @@
         "int": 16,
         "sta": 12
       },
-      "price": 208,
+      "price": 100,
       "icon": [
         "chest",
         "#a89878"
@@ -8118,7 +8115,7 @@
         "int": 10,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "wrists",
         "#a89878"
@@ -8150,7 +8147,7 @@
         "int": 10,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "hands",
         "#a89878"
@@ -8182,7 +8179,7 @@
         "int": 15,
         "sta": 11
       },
-      "price": 192,
+      "price": 92,
       "icon": [
         "legs",
         "#a89878"
@@ -8214,7 +8211,7 @@
         "int": 11,
         "sta": 9
       },
-      "price": 144,
+      "price": 69,
       "icon": [
         "boots",
         "#a89878"
@@ -8243,7 +8240,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "neck",
         "#c0c8d0"
@@ -8265,7 +8262,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -8287,7 +8284,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -8304,7 +8301,7 @@
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "staff",
         "#a89878"
@@ -8341,7 +8338,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "head",
         "#5a86c8"
@@ -8373,7 +8370,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "back",
         "#5a86c8"
@@ -8402,7 +8399,7 @@
         "int": 16,
         "sta": 12
       },
-      "price": 208,
+      "price": 100,
       "icon": [
         "chest",
         "#5a86c8"
@@ -8446,7 +8443,7 @@
         "int": 10,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "wrists",
         "#5a86c8"
@@ -8478,7 +8475,7 @@
         "int": 10,
         "sta": 8
       },
-      "price": 128,
+      "price": 61,
       "icon": [
         "hands",
         "#5a86c8"
@@ -8510,7 +8507,7 @@
         "int": 15,
         "sta": 11
       },
-      "price": 192,
+      "price": 92,
       "icon": [
         "legs",
         "#5a86c8"
@@ -8542,7 +8539,7 @@
         "int": 11,
         "sta": 9
       },
-      "price": 144,
+      "price": 69,
       "icon": [
         "boots",
         "#5a86c8"
@@ -8571,7 +8568,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "neck",
         "#c0c8d0"
@@ -8593,7 +8590,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -8615,7 +8612,7 @@
         "int": 12,
         "sta": 10
       },
-      "price": 160,
+      "price": 77,
       "icon": [
         "ring",
         "#c0c8d0"
@@ -8632,7 +8629,7 @@
         "cleric"
       ],
       "piece": "weapon",
-      "price": 320,
+      "price": 154,
       "icon": [
         "mace",
         "#5a86c8"
@@ -8669,7 +8666,7 @@
         "str": 23,
         "sta": 18
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "head",
         "#7a8a8e"
@@ -8701,7 +8698,7 @@
         "str": 23,
         "sta": 18
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "back",
         "#7a8a8e"
@@ -8730,7 +8727,7 @@
         "str": 30,
         "sta": 23
       },
-      "price": 520,
+      "price": 182,
       "icon": [
         "chest",
         "#7a8a8e"
@@ -8773,7 +8770,7 @@
         "str": 18,
         "sta": 14
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "wrists",
         "#7a8a8e"
@@ -8805,7 +8802,7 @@
         "str": 18,
         "sta": 14
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "hands",
         "#7a8a8e"
@@ -8837,7 +8834,7 @@
         "str": 28,
         "sta": 21
       },
-      "price": 480,
+      "price": 168,
       "icon": [
         "legs",
         "#7a8a8e"
@@ -8869,7 +8866,7 @@
         "str": 21,
         "sta": 16
       },
-      "price": 360,
+      "price": 126,
       "icon": [
         "boots",
         "#7a8a8e"
@@ -8899,7 +8896,7 @@
         "str": 23,
         "sta": 18
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "neck",
         "#5ac8b8"
@@ -8921,7 +8918,7 @@
         "str": 23,
         "sta": 18
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -8943,7 +8940,7 @@
         "str": 23,
         "sta": 18
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -8960,7 +8957,7 @@
         "warrior"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "sword",
         "#7a8a8e"
@@ -8992,7 +8989,7 @@
       ],
       "piece": "shield",
       "armor": 43,
-      "price": 400,
+      "price": 140,
       "icon": [
         "shield",
         "#7a8a8e"
@@ -9016,7 +9013,7 @@
         "warrior"
       ],
       "piece": "great",
-      "price": 1200,
+      "price": 420,
       "icon": [
         "sword",
         "#7a8a8e"
@@ -9055,7 +9052,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "head",
         "#4a5a48"
@@ -9092,7 +9089,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "back",
         "#4a5a48"
@@ -9126,7 +9123,7 @@
         "agi": 30,
         "sta": 19
       },
-      "price": 520,
+      "price": 182,
       "icon": [
         "chest",
         "#4a5a48"
@@ -9175,7 +9172,7 @@
         "agi": 18,
         "sta": 12
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "wrists",
         "#4a5a48"
@@ -9212,7 +9209,7 @@
         "agi": 18,
         "sta": 12
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "hands",
         "#4a5a48"
@@ -9249,7 +9246,7 @@
         "agi": 28,
         "sta": 18
       },
-      "price": 480,
+      "price": 168,
       "icon": [
         "legs",
         "#4a5a48"
@@ -9286,7 +9283,7 @@
         "agi": 21,
         "sta": 13
       },
-      "price": 360,
+      "price": 126,
       "icon": [
         "boots",
         "#4a5a48"
@@ -9321,7 +9318,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "neck",
         "#5ac8b8"
@@ -9348,7 +9345,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -9375,7 +9372,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -9396,7 +9393,7 @@
         "ranger"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "bow",
         "#4a5a48"
@@ -9427,7 +9424,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "dagger",
         "#4a5a48"
@@ -9469,7 +9466,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "head",
         "#3f8f8a"
@@ -9504,7 +9501,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "back",
         "#3f8f8a"
@@ -9536,7 +9533,7 @@
         "agi": 30,
         "sta": 19
       },
-      "price": 520,
+      "price": 182,
       "icon": [
         "chest",
         "#3f8f8a"
@@ -9583,7 +9580,7 @@
         "agi": 18,
         "sta": 12
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "wrists",
         "#3f8f8a"
@@ -9618,7 +9615,7 @@
         "agi": 18,
         "sta": 12
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "hands",
         "#3f8f8a"
@@ -9653,7 +9650,7 @@
         "agi": 28,
         "sta": 18
       },
-      "price": 480,
+      "price": 168,
       "icon": [
         "legs",
         "#3f8f8a"
@@ -9688,7 +9685,7 @@
         "agi": 21,
         "sta": 13
       },
-      "price": 360,
+      "price": 126,
       "icon": [
         "boots",
         "#3f8f8a"
@@ -9721,7 +9718,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "neck",
         "#5ac8b8"
@@ -9746,7 +9743,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -9771,7 +9768,7 @@
         "agi": 23,
         "sta": 15
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -9791,7 +9788,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "sword",
         "#4a5a48"
@@ -9832,7 +9829,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "head",
         "#4a9a9a"
@@ -9864,7 +9861,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "back",
         "#4a9a9a"
@@ -9893,7 +9890,7 @@
         "int": 27,
         "sta": 18
       },
-      "price": 520,
+      "price": 182,
       "icon": [
         "chest",
         "#4a9a9a"
@@ -9937,7 +9934,7 @@
         "int": 17,
         "sta": 11
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "wrists",
         "#4a9a9a"
@@ -9969,7 +9966,7 @@
         "int": 17,
         "sta": 11
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "hands",
         "#4a9a9a"
@@ -10001,7 +9998,7 @@
         "int": 25,
         "sta": 17
       },
-      "price": 480,
+      "price": 168,
       "icon": [
         "legs",
         "#4a9a9a"
@@ -10033,7 +10030,7 @@
         "int": 19,
         "sta": 13
       },
-      "price": 360,
+      "price": 126,
       "icon": [
         "boots",
         "#4a9a9a"
@@ -10063,7 +10060,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "neck",
         "#5ac8b8"
@@ -10085,7 +10082,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -10107,7 +10104,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -10124,7 +10121,7 @@
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "staff",
         "#4a9a9a"
@@ -10161,7 +10158,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "head",
         "#c6b68e"
@@ -10193,7 +10190,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "back",
         "#c6b68e"
@@ -10222,7 +10219,7 @@
         "int": 27,
         "sta": 18
       },
-      "price": 520,
+      "price": 182,
       "icon": [
         "chest",
         "#c6b68e"
@@ -10264,7 +10261,7 @@
         "int": 17,
         "sta": 11
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "wrists",
         "#c6b68e"
@@ -10296,7 +10293,7 @@
         "int": 17,
         "sta": 11
       },
-      "price": 320,
+      "price": 112,
       "icon": [
         "hands",
         "#c6b68e"
@@ -10328,7 +10325,7 @@
         "int": 25,
         "sta": 17
       },
-      "price": 480,
+      "price": 168,
       "icon": [
         "legs",
         "#c6b68e"
@@ -10360,7 +10357,7 @@
         "int": 19,
         "sta": 13
       },
-      "price": 360,
+      "price": 126,
       "icon": [
         "boots",
         "#c6b68e"
@@ -10390,7 +10387,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "neck",
         "#5ac8b8"
@@ -10412,7 +10409,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -10434,7 +10431,7 @@
         "int": 21,
         "sta": 14
       },
-      "price": 400,
+      "price": 140,
       "icon": [
         "ring",
         "#5ac8b8"
@@ -10451,7 +10448,7 @@
         "cleric"
       ],
       "piece": "weapon",
-      "price": 800,
+      "price": 280,
       "icon": [
         "mace",
         "#c6b68e"
@@ -10488,7 +10485,7 @@
         "str": 48,
         "sta": 33
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "head",
         "#b0583a"
@@ -10520,7 +10517,7 @@
         "str": 48,
         "sta": 33
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "back",
         "#b0583a"
@@ -10549,7 +10546,7 @@
         "str": 62,
         "sta": 43
       },
-      "price": 2340,
+      "price": 468,
       "icon": [
         "chest",
         "#b0583a"
@@ -10592,7 +10589,7 @@
         "str": 38,
         "sta": 26
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "wrists",
         "#b0583a"
@@ -10624,7 +10621,7 @@
         "str": 38,
         "sta": 26
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "hands",
         "#b0583a"
@@ -10656,7 +10653,7 @@
         "str": 57,
         "sta": 40
       },
-      "price": 2160,
+      "price": 432,
       "icon": [
         "legs",
         "#b0583a"
@@ -10688,7 +10685,7 @@
         "str": 43,
         "sta": 29
       },
-      "price": 1620,
+      "price": 324,
       "icon": [
         "boots",
         "#b0583a"
@@ -10718,7 +10715,7 @@
         "str": 48,
         "sta": 33
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -10739,7 +10736,7 @@
         "str": 48,
         "sta": 33
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -10760,7 +10757,7 @@
         "str": 48,
         "sta": 33
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -10778,7 +10775,7 @@
         "warrior"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "sword",
         "#b0583a"
@@ -10810,7 +10807,7 @@
       ],
       "piece": "shield",
       "armor": 87,
-      "price": 1800,
+      "price": 360,
       "icon": [
         "shield",
         "#b0583a"
@@ -10835,7 +10832,7 @@
         "warrior"
       ],
       "piece": "great",
-      "price": 5400,
+      "price": 1080,
       "icon": [
         "sword",
         "#b0583a"
@@ -10874,7 +10871,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "head",
         "#5a4440"
@@ -10911,7 +10908,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "back",
         "#5a4440"
@@ -10945,7 +10942,7 @@
         "agi": 62,
         "sta": 36
       },
-      "price": 2340,
+      "price": 468,
       "icon": [
         "chest",
         "#5a4440"
@@ -10994,7 +10991,7 @@
         "agi": 38,
         "sta": 22
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "wrists",
         "#5a4440"
@@ -11031,7 +11028,7 @@
         "agi": 38,
         "sta": 22
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "hands",
         "#5a4440"
@@ -11068,7 +11065,7 @@
         "agi": 57,
         "sta": 33
       },
-      "price": 2160,
+      "price": 432,
       "icon": [
         "legs",
         "#5a4440"
@@ -11105,7 +11102,7 @@
         "agi": 43,
         "sta": 25
       },
-      "price": 1620,
+      "price": 324,
       "icon": [
         "boots",
         "#5a4440"
@@ -11140,7 +11137,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -11166,7 +11163,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11192,7 +11189,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11214,7 +11211,7 @@
         "ranger"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "bow",
         "#5a4440"
@@ -11246,7 +11243,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "dagger",
         "#5a4440"
@@ -11288,7 +11285,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "head",
         "#d8882c"
@@ -11323,7 +11320,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "back",
         "#d8882c"
@@ -11355,7 +11352,7 @@
         "agi": 62,
         "sta": 36
       },
-      "price": 2340,
+      "price": 468,
       "icon": [
         "chest",
         "#d8882c"
@@ -11402,7 +11399,7 @@
         "agi": 38,
         "sta": 22
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "wrists",
         "#d8882c"
@@ -11437,7 +11434,7 @@
         "agi": 38,
         "sta": 22
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "hands",
         "#d8882c"
@@ -11472,7 +11469,7 @@
         "agi": 57,
         "sta": 33
       },
-      "price": 2160,
+      "price": 432,
       "icon": [
         "legs",
         "#d8882c"
@@ -11507,7 +11504,7 @@
         "agi": 43,
         "sta": 25
       },
-      "price": 1620,
+      "price": 324,
       "icon": [
         "boots",
         "#d8882c"
@@ -11540,7 +11537,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -11564,7 +11561,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11588,7 +11585,7 @@
         "agi": 48,
         "sta": 28
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11609,7 +11606,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "sword",
         "#5a4440"
@@ -11650,7 +11647,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "head",
         "#d0703a"
@@ -11682,7 +11679,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "back",
         "#d0703a"
@@ -11711,7 +11708,7 @@
         "int": 57,
         "sta": 35
       },
-      "price": 2340,
+      "price": 468,
       "icon": [
         "chest",
         "#d0703a"
@@ -11755,7 +11752,7 @@
         "int": 35,
         "sta": 21
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "wrists",
         "#d0703a"
@@ -11787,7 +11784,7 @@
         "int": 35,
         "sta": 21
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "hands",
         "#d0703a"
@@ -11819,7 +11816,7 @@
         "int": 52,
         "sta": 32
       },
-      "price": 2160,
+      "price": 432,
       "icon": [
         "legs",
         "#d0703a"
@@ -11851,7 +11848,7 @@
         "int": 39,
         "sta": 24
       },
-      "price": 1620,
+      "price": 324,
       "icon": [
         "boots",
         "#d0703a"
@@ -11881,7 +11878,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -11902,7 +11899,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11923,7 +11920,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -11941,7 +11938,7 @@
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "staff",
         "#d0703a"
@@ -11978,7 +11975,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "head",
         "#e0b040"
@@ -12010,7 +12007,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "back",
         "#e0b040"
@@ -12039,7 +12036,7 @@
         "int": 57,
         "sta": 35
       },
-      "price": 2340,
+      "price": 468,
       "icon": [
         "chest",
         "#e0b040"
@@ -12083,7 +12080,7 @@
         "int": 35,
         "sta": 21
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "wrists",
         "#e0b040"
@@ -12115,7 +12112,7 @@
         "int": 35,
         "sta": 21
       },
-      "price": 1440,
+      "price": 288,
       "icon": [
         "hands",
         "#e0b040"
@@ -12147,7 +12144,7 @@
         "int": 52,
         "sta": 32
       },
-      "price": 2160,
+      "price": 432,
       "icon": [
         "legs",
         "#e0b040"
@@ -12179,7 +12176,7 @@
         "int": 39,
         "sta": 24
       },
-      "price": 1620,
+      "price": 324,
       "icon": [
         "boots",
         "#e0b040"
@@ -12209,7 +12206,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "neck",
         "#ff8a3a"
@@ -12230,7 +12227,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -12251,7 +12248,7 @@
         "int": 44,
         "sta": 26
       },
-      "price": 1800,
+      "price": 360,
       "icon": [
         "ring",
         "#ff8a3a"
@@ -12269,7 +12266,7 @@
         "cleric"
       ],
       "piece": "weapon",
-      "price": 3600,
+      "price": 720,
       "icon": [
         "mace",
         "#e0b040"
@@ -12306,7 +12303,7 @@
         "str": 35,
         "sta": 25
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "head",
         "#8c8078"
@@ -12338,7 +12335,7 @@
         "str": 35,
         "sta": 25
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "back",
         "#8c8078"
@@ -12367,7 +12364,7 @@
         "str": 46,
         "sta": 32
       },
-      "price": 1170,
+      "price": 304,
       "icon": [
         "chest",
         "#8c8078"
@@ -12410,7 +12407,7 @@
         "str": 28,
         "sta": 20
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "wrists",
         "#8c8078"
@@ -12442,7 +12439,7 @@
         "str": 28,
         "sta": 20
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "hands",
         "#8c8078"
@@ -12474,7 +12471,7 @@
         "str": 42,
         "sta": 30
       },
-      "price": 1080,
+      "price": 281,
       "icon": [
         "legs",
         "#8c8078"
@@ -12506,7 +12503,7 @@
         "str": 32,
         "sta": 22
       },
-      "price": 810,
+      "price": 211,
       "icon": [
         "boots",
         "#8c8078"
@@ -12536,7 +12533,7 @@
         "str": 35,
         "sta": 25
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "neck",
         "#ffcf86"
@@ -12558,7 +12555,7 @@
         "str": 35,
         "sta": 25
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -12580,7 +12577,7 @@
         "str": 35,
         "sta": 25
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -12597,7 +12594,7 @@
         "warrior"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "sword",
         "#8c8078"
@@ -12629,7 +12626,7 @@
       ],
       "piece": "shield",
       "armor": 64,
-      "price": 900,
+      "price": 234,
       "icon": [
         "shield",
         "#8c8078"
@@ -12653,7 +12650,7 @@
         "warrior"
       ],
       "piece": "great",
-      "price": 2700,
+      "price": 702,
       "icon": [
         "sword",
         "#8c8078"
@@ -12692,7 +12689,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "head",
         "#7c6450"
@@ -12729,7 +12726,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "back",
         "#7c6450"
@@ -12763,7 +12760,7 @@
         "agi": 46,
         "sta": 27
       },
-      "price": 1170,
+      "price": 304,
       "icon": [
         "chest",
         "#7c6450"
@@ -12812,7 +12809,7 @@
         "agi": 28,
         "sta": 17
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "wrists",
         "#7c6450"
@@ -12849,7 +12846,7 @@
         "agi": 28,
         "sta": 17
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "hands",
         "#7c6450"
@@ -12886,7 +12883,7 @@
         "agi": 42,
         "sta": 25
       },
-      "price": 1080,
+      "price": 281,
       "icon": [
         "legs",
         "#7c6450"
@@ -12923,7 +12920,7 @@
         "agi": 32,
         "sta": 19
       },
-      "price": 810,
+      "price": 211,
       "icon": [
         "boots",
         "#7c6450"
@@ -12958,7 +12955,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "neck",
         "#ffcf86"
@@ -12985,7 +12982,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13012,7 +13009,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13033,7 +13030,7 @@
         "ranger"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "bow",
         "#7c6450"
@@ -13064,7 +13061,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "dagger",
         "#7c6450"
@@ -13106,7 +13103,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "head",
         "#c4b698"
@@ -13141,7 +13138,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "back",
         "#c4b698"
@@ -13173,7 +13170,7 @@
         "agi": 46,
         "sta": 27
       },
-      "price": 1170,
+      "price": 304,
       "icon": [
         "chest",
         "#c4b698"
@@ -13220,7 +13217,7 @@
         "agi": 28,
         "sta": 17
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "wrists",
         "#c4b698"
@@ -13255,7 +13252,7 @@
         "agi": 28,
         "sta": 17
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "hands",
         "#c4b698"
@@ -13290,7 +13287,7 @@
         "agi": 42,
         "sta": 25
       },
-      "price": 1080,
+      "price": 281,
       "icon": [
         "legs",
         "#c4b698"
@@ -13325,7 +13322,7 @@
         "agi": 32,
         "sta": 19
       },
-      "price": 810,
+      "price": 211,
       "icon": [
         "boots",
         "#c4b698"
@@ -13358,7 +13355,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "neck",
         "#ffcf86"
@@ -13383,7 +13380,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13408,7 +13405,7 @@
         "agi": 35,
         "sta": 21
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13428,7 +13425,7 @@
         "stalker"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "sword",
         "#c4b698"
@@ -13469,7 +13466,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "head",
         "#f0d49c"
@@ -13501,7 +13498,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "back",
         "#f0d49c"
@@ -13530,7 +13527,7 @@
         "int": 41,
         "sta": 26
       },
-      "price": 1170,
+      "price": 304,
       "icon": [
         "chest",
         "#f0d49c"
@@ -13574,7 +13571,7 @@
         "int": 25,
         "sta": 16
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "wrists",
         "#f0d49c"
@@ -13606,7 +13603,7 @@
         "int": 25,
         "sta": 16
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "hands",
         "#f0d49c"
@@ -13638,7 +13635,7 @@
         "int": 38,
         "sta": 24
       },
-      "price": 1080,
+      "price": 281,
       "icon": [
         "legs",
         "#f0d49c"
@@ -13670,7 +13667,7 @@
         "int": 28,
         "sta": 18
       },
-      "price": 810,
+      "price": 211,
       "icon": [
         "boots",
         "#f0d49c"
@@ -13700,7 +13697,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "neck",
         "#ffcf86"
@@ -13722,7 +13719,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13744,7 +13741,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -13761,7 +13758,7 @@
         "arcanist"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "staff",
         "#f0d49c"
@@ -13798,7 +13795,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "head",
         "#ecd8a8"
@@ -13830,7 +13827,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "back",
         "#ecd8a8"
@@ -13859,7 +13856,7 @@
         "int": 41,
         "sta": 26
       },
-      "price": 1170,
+      "price": 304,
       "icon": [
         "chest",
         "#ecd8a8"
@@ -13903,7 +13900,7 @@
         "int": 25,
         "sta": 16
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "wrists",
         "#ecd8a8"
@@ -13935,7 +13932,7 @@
         "int": 25,
         "sta": 16
       },
-      "price": 720,
+      "price": 187,
       "icon": [
         "hands",
         "#ecd8a8"
@@ -13967,7 +13964,7 @@
         "int": 38,
         "sta": 24
       },
-      "price": 1080,
+      "price": 281,
       "icon": [
         "legs",
         "#ecd8a8"
@@ -13999,7 +13996,7 @@
         "int": 28,
         "sta": 18
       },
-      "price": 810,
+      "price": 211,
       "icon": [
         "boots",
         "#ecd8a8"
@@ -14029,7 +14026,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "neck",
         "#ffcf86"
@@ -14051,7 +14048,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -14073,7 +14070,7 @@
         "int": 32,
         "sta": 20
       },
-      "price": 900,
+      "price": 234,
       "icon": [
         "ring",
         "#ffcf86"
@@ -14090,7 +14087,7 @@
         "cleric"
       ],
       "piece": "weapon",
-      "price": 1800,
+      "price": 468,
       "icon": [
         "mace",
         "#ecd8a8"
@@ -14676,6 +14673,2691 @@
         "str": 3,
         "sta": 3
       }
+    },
+    "smith1_heavy_head": {
+      "name": "Ironbound Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 8,
+      "stats": {
+        "str": 4,
+        "sta": 6
+      },
+      "price": 60,
+      "worth": 0.5,
+      "icon": [
+        "head",
+        "#8a8272"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_back": {
+      "name": "Ironbound Mantle",
+      "slot": "back",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 8,
+      "stats": {
+        "str": 4,
+        "sta": 6
+      },
+      "price": 54,
+      "worth": 0.5,
+      "icon": [
+        "back",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_chest": {
+      "name": "Ironbound Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 10,
+      "stats": {
+        "str": 6,
+        "sta": 7
+      },
+      "price": 75,
+      "worth": 0.5,
+      "icon": [
+        "chest",
+        "#8a8272"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#4a4440"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_wrists": {
+      "name": "Ironbound Vambraces",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 6,
+      "stats": {
+        "str": 4,
+        "sta": 4
+      },
+      "price": 45,
+      "worth": 0.5,
+      "icon": [
+        "wrists",
+        "#8a8272"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_hands": {
+      "name": "Ironbound Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 6,
+      "stats": {
+        "str": 4,
+        "sta": 4
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "hands",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_legs": {
+      "name": "Ironbound Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 10,
+      "stats": {
+        "str": 6,
+        "sta": 6
+      },
+      "price": 69,
+      "worth": 0.5,
+      "icon": [
+        "legs",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_heavy_feet": {
+      "name": "Ironbound Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 7,
+      "stats": {
+        "str": 4,
+        "sta": 5
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "boots",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_head": {
+      "name": "Hardened Cap",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 6,
+      "stats": {
+        "agi": 4,
+        "sta": 5
+      },
+      "price": 60,
+      "worth": 0.5,
+      "icon": [
+        "head",
+        "#8a8272"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_back": {
+      "name": "Hardened Cloak",
+      "slot": "back",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 6,
+      "stats": {
+        "agi": 4,
+        "sta": 5
+      },
+      "price": 54,
+      "worth": 0.5,
+      "icon": [
+        "back",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_chest": {
+      "name": "Hardened Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 7,
+      "stats": {
+        "agi": 6,
+        "sta": 6
+      },
+      "price": 75,
+      "worth": 0.5,
+      "icon": [
+        "chest",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#5a4a36"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_wrists": {
+      "name": "Hardened Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      },
+      "price": 45,
+      "worth": 0.5,
+      "icon": [
+        "wrists",
+        "#8a8272"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_hands": {
+      "name": "Hardened Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "hands",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_legs": {
+      "name": "Hardened Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 6,
+      "stats": {
+        "agi": 6,
+        "sta": 6
+      },
+      "price": 69,
+      "worth": 0.5,
+      "icon": [
+        "legs",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "legs": "05_C_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_medium_feet": {
+      "name": "Hardened Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 5,
+      "stats": {
+        "agi": 4,
+        "sta": 4
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "boots",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "feet": "05_C_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_head": {
+      "name": "Woven Hood",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      },
+      "price": 60,
+      "worth": 0.5,
+      "icon": [
+        "head",
+        "#8a8272"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_back": {
+      "name": "Woven Shawl",
+      "slot": "back",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      },
+      "price": 54,
+      "worth": 0.5,
+      "icon": [
+        "back",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_chest": {
+      "name": "Woven Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 5,
+      "stats": {
+        "int": 6,
+        "sta": 6
+      },
+      "price": 75,
+      "worth": 0.5,
+      "icon": [
+        "chest",
+        "#8a8272"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#5a5a78",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_wrists": {
+      "name": "Woven Cuffs",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 3,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      },
+      "price": 45,
+      "worth": 0.5,
+      "icon": [
+        "wrists",
+        "#8a8272"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_hands": {
+      "name": "Woven Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 3,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "hands",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_legs": {
+      "name": "Woven Trousers",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "int": 5,
+        "sta": 5
+      },
+      "price": 69,
+      "worth": 0.5,
+      "icon": [
+        "legs",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith1_light_feet": {
+      "name": "Woven Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "uncommon",
+      "level": 4,
+      "shop_from": 2,
+      "armor": 4,
+      "stats": {
+        "int": 4,
+        "sta": 4
+      },
+      "price": 51,
+      "worth": 0.5,
+      "icon": [
+        "boots",
+        "#8a8272"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_head": {
+      "name": "Tempered Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 14,
+      "stats": {
+        "str": 9,
+        "sta": 9
+      },
+      "price": 67,
+      "worth": 1.35,
+      "icon": [
+        "head",
+        "#7a8a96"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_back": {
+      "name": "Tempered Mantle",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 14,
+      "stats": {
+        "str": 9,
+        "sta": 9
+      },
+      "price": 60,
+      "worth": 1.35,
+      "icon": [
+        "back",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_chest": {
+      "name": "Tempered Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 19,
+      "stats": {
+        "str": 12,
+        "sta": 12
+      },
+      "price": 83,
+      "worth": 1.35,
+      "icon": [
+        "chest",
+        "#7a8a96"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#5a2e2a"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_wrists": {
+      "name": "Tempered Vambraces",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 11,
+      "stats": {
+        "str": 7,
+        "sta": 7
+      },
+      "price": 50,
+      "worth": 1.35,
+      "icon": [
+        "wrists",
+        "#7a8a96"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_hands": {
+      "name": "Tempered Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 11,
+      "stats": {
+        "str": 7,
+        "sta": 7
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "hands",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_legs": {
+      "name": "Tempered Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 18,
+      "stats": {
+        "str": 11,
+        "sta": 11
+      },
+      "price": 77,
+      "worth": 1.35,
+      "icon": [
+        "legs",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_heavy_feet": {
+      "name": "Tempered Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 13,
+      "stats": {
+        "str": 8,
+        "sta": 8
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "boots",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_head": {
+      "name": "Studded Cap",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 10,
+      "stats": {
+        "agi": 9,
+        "sta": 8
+      },
+      "price": 67,
+      "worth": 1.35,
+      "icon": [
+        "head",
+        "#7a8a96"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_back": {
+      "name": "Studded Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 10,
+      "stats": {
+        "agi": 9,
+        "sta": 8
+      },
+      "price": 60,
+      "worth": 1.35,
+      "icon": [
+        "back",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_chest": {
+      "name": "Studded Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 12,
+      "stats": {
+        "agi": 12,
+        "sta": 10
+      },
+      "price": 83,
+      "worth": 1.35,
+      "icon": [
+        "chest",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#3f4a3a"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_wrists": {
+      "name": "Studded Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 8,
+      "stats": {
+        "agi": 7,
+        "sta": 6
+      },
+      "price": 50,
+      "worth": 1.35,
+      "icon": [
+        "wrists",
+        "#7a8a96"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_hands": {
+      "name": "Studded Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 8,
+      "stats": {
+        "agi": 7,
+        "sta": 6
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "hands",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_legs": {
+      "name": "Studded Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 11,
+      "stats": {
+        "agi": 11,
+        "sta": 9
+      },
+      "price": 77,
+      "worth": 1.35,
+      "icon": [
+        "legs",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "legs": "05_C_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_medium_feet": {
+      "name": "Studded Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 9,
+      "stats": {
+        "agi": 8,
+        "sta": 7
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "boots",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "feet": "05_C_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_head": {
+      "name": "Silk-Lined Hood",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 6,
+      "stats": {
+        "int": 8,
+        "sta": 7
+      },
+      "price": 67,
+      "worth": 1.35,
+      "icon": [
+        "head",
+        "#7a8a96"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_back": {
+      "name": "Silk-Lined Shawl",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 6,
+      "stats": {
+        "int": 8,
+        "sta": 7
+      },
+      "price": 60,
+      "worth": 1.35,
+      "icon": [
+        "back",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_chest": {
+      "name": "Silk-Lined Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 9,
+      "stats": {
+        "int": 11,
+        "sta": 9
+      },
+      "price": 83,
+      "worth": 1.35,
+      "icon": [
+        "chest",
+        "#7a8a96"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#2e4468",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_wrists": {
+      "name": "Silk-Lined Cuffs",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 5,
+      "stats": {
+        "int": 7,
+        "sta": 6
+      },
+      "price": 50,
+      "worth": 1.35,
+      "icon": [
+        "wrists",
+        "#7a8a96"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_hands": {
+      "name": "Silk-Lined Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 5,
+      "stats": {
+        "int": 7,
+        "sta": 6
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "hands",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_legs": {
+      "name": "Silk-Lined Trousers",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 8,
+      "stats": {
+        "int": 10,
+        "sta": 8
+      },
+      "price": 77,
+      "worth": 1.35,
+      "icon": [
+        "legs",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith2_light_feet": {
+      "name": "Silk-Lined Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 7,
+      "shop_from": 5,
+      "armor": 6,
+      "stats": {
+        "int": 7,
+        "sta": 7
+      },
+      "price": 57,
+      "worth": 1.35,
+      "icon": [
+        "boots",
+        "#7a8a96"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_head": {
+      "name": "Blackiron Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 24,
+      "stats": {
+        "str": 17,
+        "sta": 14
+      },
+      "price": 133,
+      "worth": 2.35,
+      "icon": [
+        "head",
+        "#5a5a66"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_back": {
+      "name": "Blackiron Mantle",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 24,
+      "stats": {
+        "str": 17,
+        "sta": 14
+      },
+      "price": 120,
+      "worth": 2.35,
+      "icon": [
+        "back",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_chest": {
+      "name": "Blackiron Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 31,
+      "stats": {
+        "str": 22,
+        "sta": 18
+      },
+      "price": 167,
+      "worth": 2.35,
+      "icon": [
+        "chest",
+        "#5a5a66"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#26242a"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_wrists": {
+      "name": "Blackiron Vambraces",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 19,
+      "stats": {
+        "str": 13,
+        "sta": 11
+      },
+      "price": 100,
+      "worth": 2.35,
+      "icon": [
+        "wrists",
+        "#5a5a66"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_hands": {
+      "name": "Blackiron Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 19,
+      "stats": {
+        "str": 13,
+        "sta": 11
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "hands",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_legs": {
+      "name": "Blackiron Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 29,
+      "stats": {
+        "str": 20,
+        "sta": 16
+      },
+      "price": 153,
+      "worth": 2.35,
+      "icon": [
+        "legs",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_heavy_feet": {
+      "name": "Blackiron Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 22,
+      "stats": {
+        "str": 15,
+        "sta": 13
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "boots",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_head": {
+      "name": "Ringscale Cap",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 16,
+      "stats": {
+        "agi": 17,
+        "sta": 12
+      },
+      "price": 133,
+      "worth": 2.35,
+      "icon": [
+        "head",
+        "#5a5a66"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_back": {
+      "name": "Ringscale Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 16,
+      "stats": {
+        "agi": 17,
+        "sta": 12
+      },
+      "price": 120,
+      "worth": 2.35,
+      "icon": [
+        "back",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_chest": {
+      "name": "Ringscale Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 20,
+      "stats": {
+        "agi": 22,
+        "sta": 15
+      },
+      "price": 167,
+      "worth": 2.35,
+      "icon": [
+        "chest",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#3a3a44"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_wrists": {
+      "name": "Ringscale Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 13,
+      "stats": {
+        "agi": 13,
+        "sta": 9
+      },
+      "price": 100,
+      "worth": 2.35,
+      "icon": [
+        "wrists",
+        "#5a5a66"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_hands": {
+      "name": "Ringscale Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 13,
+      "stats": {
+        "agi": 13,
+        "sta": 9
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "hands",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_legs": {
+      "name": "Ringscale Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 19,
+      "stats": {
+        "agi": 20,
+        "sta": 14
+      },
+      "price": 153,
+      "worth": 2.35,
+      "icon": [
+        "legs",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "legs": "05_C_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_medium_feet": {
+      "name": "Ringscale Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 14,
+      "stats": {
+        "agi": 15,
+        "sta": 10
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "boots",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "feet": "05_C_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_head": {
+      "name": "Runed Hood",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 11,
+      "stats": {
+        "int": 15,
+        "sta": 11
+      },
+      "price": 133,
+      "worth": 2.35,
+      "icon": [
+        "head",
+        "#5a5a66"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_back": {
+      "name": "Runed Shawl",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 11,
+      "stats": {
+        "int": 15,
+        "sta": 11
+      },
+      "price": 120,
+      "worth": 2.35,
+      "icon": [
+        "back",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_chest": {
+      "name": "Runed Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 14,
+      "stats": {
+        "int": 20,
+        "sta": 14
+      },
+      "price": 167,
+      "worth": 2.35,
+      "icon": [
+        "chest",
+        "#5a5a66"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#3a2a4a",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_wrists": {
+      "name": "Runed Cuffs",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 8,
+      "stats": {
+        "int": 12,
+        "sta": 9
+      },
+      "price": 100,
+      "worth": 2.35,
+      "icon": [
+        "wrists",
+        "#5a5a66"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_hands": {
+      "name": "Runed Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 8,
+      "stats": {
+        "int": 12,
+        "sta": 9
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "hands",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_legs": {
+      "name": "Runed Trousers",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 13,
+      "stats": {
+        "int": 18,
+        "sta": 13
+      },
+      "price": 153,
+      "worth": 2.35,
+      "icon": [
+        "legs",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith3_light_feet": {
+      "name": "Runed Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 10,
+      "shop_from": 8,
+      "armor": 10,
+      "stats": {
+        "int": 14,
+        "sta": 10
+      },
+      "price": 113,
+      "worth": 2.35,
+      "icon": [
+        "boots",
+        "#5a5a66"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_head": {
+      "name": "Silvered Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 36,
+      "stats": {
+        "str": 27,
+        "sta": 20
+      },
+      "price": 200,
+      "worth": 3.35,
+      "icon": [
+        "head",
+        "#b0b8c8"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_back": {
+      "name": "Silvered Mantle",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 36,
+      "stats": {
+        "str": 27,
+        "sta": 20
+      },
+      "price": 180,
+      "worth": 3.35,
+      "icon": [
+        "back",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_chest": {
+      "name": "Silvered Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 47,
+      "stats": {
+        "str": 36,
+        "sta": 26
+      },
+      "price": 250,
+      "worth": 3.35,
+      "icon": [
+        "chest",
+        "#b0b8c8"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#3a4a6a"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_wrists": {
+      "name": "Silvered Vambraces",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 29,
+      "stats": {
+        "str": 22,
+        "sta": 16
+      },
+      "price": 150,
+      "worth": 3.35,
+      "icon": [
+        "wrists",
+        "#b0b8c8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_hands": {
+      "name": "Silvered Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 29,
+      "stats": {
+        "str": 22,
+        "sta": 16
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "hands",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_legs": {
+      "name": "Silvered Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 43,
+      "stats": {
+        "str": 33,
+        "sta": 24
+      },
+      "price": 230,
+      "worth": 3.35,
+      "icon": [
+        "legs",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_heavy_feet": {
+      "name": "Silvered Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 33,
+      "stats": {
+        "str": 25,
+        "sta": 18
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "boots",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_head": {
+      "name": "Duskhide Cap",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 24,
+      "stats": {
+        "agi": 27,
+        "sta": 17
+      },
+      "price": 200,
+      "worth": 3.35,
+      "icon": [
+        "head",
+        "#b0b8c8"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_back": {
+      "name": "Duskhide Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 24,
+      "stats": {
+        "agi": 27,
+        "sta": 17
+      },
+      "price": 180,
+      "worth": 3.35,
+      "icon": [
+        "back",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_chest": {
+      "name": "Duskhide Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 32,
+      "stats": {
+        "agi": 36,
+        "sta": 22
+      },
+      "price": 250,
+      "worth": 3.35,
+      "icon": [
+        "chest",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#4a3a52"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_wrists": {
+      "name": "Duskhide Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 19,
+      "stats": {
+        "agi": 22,
+        "sta": 14
+      },
+      "price": 150,
+      "worth": 3.35,
+      "icon": [
+        "wrists",
+        "#b0b8c8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_hands": {
+      "name": "Duskhide Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 19,
+      "stats": {
+        "agi": 22,
+        "sta": 14
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "hands",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_legs": {
+      "name": "Duskhide Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 29,
+      "stats": {
+        "agi": 33,
+        "sta": 20
+      },
+      "price": 230,
+      "worth": 3.35,
+      "icon": [
+        "legs",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "legs": "05_C_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_medium_feet": {
+      "name": "Duskhide Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 22,
+      "stats": {
+        "agi": 25,
+        "sta": 15
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "boots",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "feet": "05_C_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_head": {
+      "name": "Moonweave Hood",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 200,
+      "worth": 3.35,
+      "icon": [
+        "head",
+        "#b0b8c8"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_back": {
+      "name": "Moonweave Shawl",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 16,
+      "stats": {
+        "int": 25,
+        "sta": 16
+      },
+      "price": 180,
+      "worth": 3.35,
+      "icon": [
+        "back",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_chest": {
+      "name": "Moonweave Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 21,
+      "stats": {
+        "int": 32,
+        "sta": 21
+      },
+      "price": 250,
+      "worth": 3.35,
+      "icon": [
+        "chest",
+        "#b0b8c8"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#5a6a8a",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_wrists": {
+      "name": "Moonweave Cuffs",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 13,
+      "stats": {
+        "int": 20,
+        "sta": 13
+      },
+      "price": 150,
+      "worth": 3.35,
+      "icon": [
+        "wrists",
+        "#b0b8c8"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_hands": {
+      "name": "Moonweave Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 13,
+      "stats": {
+        "int": 20,
+        "sta": 13
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "hands",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_legs": {
+      "name": "Moonweave Trousers",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 20,
+      "stats": {
+        "int": 30,
+        "sta": 19
+      },
+      "price": 230,
+      "worth": 3.35,
+      "icon": [
+        "legs",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith4_light_feet": {
+      "name": "Moonweave Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 14,
+      "shop_from": 12,
+      "armor": 15,
+      "stats": {
+        "int": 22,
+        "sta": 15
+      },
+      "price": 170,
+      "worth": 3.35,
+      "icon": [
+        "boots",
+        "#b0b8c8"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_head": {
+      "name": "Emberwrought Helm",
+      "slot": "head",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 52,
+      "stats": {
+        "str": 40,
+        "sta": 28
+      },
+      "price": 333,
+      "worth": 4.35,
+      "icon": [
+        "head",
+        "#d0783a"
+      ],
+      "look": {
+        "helm": true,
+        "parts": {
+          "helmet": "01_A_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_back": {
+      "name": "Emberwrought Mantle",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 52,
+      "stats": {
+        "str": 40,
+        "sta": 28
+      },
+      "price": 300,
+      "worth": 4.35,
+      "icon": [
+        "back",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_chest": {
+      "name": "Emberwrought Breastplate",
+      "slot": "chest",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 67,
+      "stats": {
+        "str": 52,
+        "sta": 36
+      },
+      "price": 417,
+      "worth": 4.35,
+      "icon": [
+        "chest",
+        "#d0783a"
+      ],
+      "look": {
+        "armor_model": "knight",
+        "parts": {
+          "body": "01_A_body"
+        },
+        "colors": {
+          "cloth2": "#7a3a1e"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_wrists": {
+      "name": "Emberwrought Vambraces",
+      "slot": "wrists",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 41,
+      "stats": {
+        "str": 32,
+        "sta": 22
+      },
+      "price": 250,
+      "worth": 4.35,
+      "icon": [
+        "wrists",
+        "#d0783a"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_hands": {
+      "name": "Emberwrought Gauntlets",
+      "slot": "hands",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 41,
+      "stats": {
+        "str": 32,
+        "sta": 22
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "hands",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "hands": "01_A_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_legs": {
+      "name": "Emberwrought Greaves",
+      "slot": "legs",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 62,
+      "stats": {
+        "str": 47,
+        "sta": 34
+      },
+      "price": 383,
+      "worth": 4.35,
+      "icon": [
+        "legs",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "legs": "01_A_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_heavy_feet": {
+      "name": "Emberwrought Sabatons",
+      "slot": "feet",
+      "weight": "heavy",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 47,
+      "stats": {
+        "str": 36,
+        "sta": 24
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "boots",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "feet": "01_A_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_head": {
+      "name": "Cinderscale Cap",
+      "slot": "head",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 35,
+      "stats": {
+        "agi": 40,
+        "sta": 23
+      },
+      "price": 333,
+      "worth": 4.35,
+      "icon": [
+        "head",
+        "#d0783a"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_back": {
+      "name": "Cinderscale Cloak",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 35,
+      "stats": {
+        "agi": 40,
+        "sta": 23
+      },
+      "price": 300,
+      "worth": 4.35,
+      "icon": [
+        "back",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "cape": "05_C_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_chest": {
+      "name": "Cinderscale Jerkin",
+      "slot": "chest",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 45,
+      "stats": {
+        "agi": 52,
+        "sta": 30
+      },
+      "price": 417,
+      "worth": 4.35,
+      "icon": [
+        "chest",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "body": "05_C_body"
+        },
+        "colors": {
+          "cloth2": "#6a3424"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_wrists": {
+      "name": "Cinderscale Bracers",
+      "slot": "wrists",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 28,
+      "stats": {
+        "agi": 32,
+        "sta": 19
+      },
+      "price": 250,
+      "worth": 4.35,
+      "icon": [
+        "wrists",
+        "#d0783a"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_hands": {
+      "name": "Cinderscale Gloves",
+      "slot": "hands",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 28,
+      "stats": {
+        "agi": 32,
+        "sta": 19
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "hands",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_legs": {
+      "name": "Cinderscale Leggings",
+      "slot": "legs",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 42,
+      "stats": {
+        "agi": 47,
+        "sta": 28
+      },
+      "price": 383,
+      "worth": 4.35,
+      "icon": [
+        "legs",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "legs": "05_C_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_medium_feet": {
+      "name": "Cinderscale Boots",
+      "slot": "feet",
+      "weight": "medium",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 31,
+      "stats": {
+        "agi": 36,
+        "sta": 21
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "boots",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "feet": "05_C_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_head": {
+      "name": "Emberweave Hood",
+      "slot": "head",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 24,
+      "stats": {
+        "int": 36,
+        "sta": 22
+      },
+      "price": 333,
+      "worth": 4.35,
+      "icon": [
+        "head",
+        "#d0783a"
+      ],
+      "look": {
+        "hood": true,
+        "parts": {
+          "helmet": "05_C_helmet"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_back": {
+      "name": "Emberweave Shawl",
+      "slot": "back",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 24,
+      "stats": {
+        "int": 36,
+        "sta": 22
+      },
+      "price": 300,
+      "worth": 4.35,
+      "icon": [
+        "back",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "cape": "01_A_cape"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_chest": {
+      "name": "Emberweave Robe",
+      "slot": "chest",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 31,
+      "stats": {
+        "int": 47,
+        "sta": 29
+      },
+      "price": 417,
+      "worth": 4.35,
+      "icon": [
+        "chest",
+        "#d0783a"
+      ],
+      "look": {
+        "robe": true,
+        "parts": {
+          "body": "cloth_00_body"
+        },
+        "colors": {
+          "cloth3": "#8a3a22",
+          "cloth1": "#c0c8d8"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_wrists": {
+      "name": "Emberweave Cuffs",
+      "slot": "wrists",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 18,
+      "stats": {
+        "int": 28,
+        "sta": 18
+      },
+      "price": 250,
+      "worth": 4.35,
+      "icon": [
+        "wrists",
+        "#d0783a"
+      ],
+      "look": {
+        "models": {
+          "wrists": "characters/militia/militia_%s_bracers.glb"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_hands": {
+      "name": "Emberweave Handwraps",
+      "slot": "hands",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 18,
+      "stats": {
+        "int": 28,
+        "sta": 18
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "hands",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "hands": "05_C_gauntlets"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_legs": {
+      "name": "Emberweave Trousers",
+      "slot": "legs",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 28,
+      "stats": {
+        "int": 43,
+        "sta": 27
+      },
+      "price": 383,
+      "worth": 4.35,
+      "icon": [
+        "legs",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "legs": "cloth_00_legs"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
+    },
+    "smith5_light_feet": {
+      "name": "Emberweave Slippers",
+      "slot": "feet",
+      "weight": "light",
+      "rarity": "rare",
+      "level": 17,
+      "shop_from": 15,
+      "armor": 20,
+      "stats": {
+        "int": 32,
+        "sta": 20
+      },
+      "price": 283,
+      "worth": 4.35,
+      "icon": [
+        "boots",
+        "#d0783a"
+      ],
+      "look": {
+        "parts": {
+          "feet": "cloth_00_boots"
+        }
+      },
+      "desc": "Smithy work from Hilde's forge in Fort Aldmere."
     }
   },
   "loot": {
@@ -14790,8 +17472,8 @@
     },
     "skeleton": {
       "money": [
-        2,
-        1
+        0.16,
+        0.08
       ],
       "junk": [
         [
@@ -14819,8 +17501,8 @@
     },
     "warden": {
       "money": [
-        4,
-        2
+        0.32,
+        0.16
       ],
       "junk": [
         [
@@ -14847,8 +17529,8 @@
     },
     "hollow_king": {
       "money": [
-        45,
-        8
+        3.6,
+        0.64
       ],
       "junk": [
         [
@@ -14887,8 +17569,8 @@
     },
     "zombie": {
       "money": [
-        2,
-        1
+        0.16,
+        0.08
       ],
       "junk": [
         [
@@ -14916,8 +17598,8 @@
     },
     "ghoul": {
       "money": [
-        2,
-        1
+        0.16,
+        0.08
       ],
       "junk": [
         [
@@ -14945,8 +17627,8 @@
     },
     "bonecaller": {
       "money": [
-        18,
-        4
+        1.44,
+        0.32
       ],
       "junk": [
         [
@@ -15026,8 +17708,8 @@
     },
     "gravewife": {
       "money": [
-        20,
-        4
+        1.6,
+        0.32
       ],
       "junk": [
         [
@@ -15106,8 +17788,8 @@
     },
     "gutmaw": {
       "money": [
-        24,
-        5
+        1.92,
+        0.4
       ],
       "junk": [
         [
@@ -15265,8 +17947,8 @@
     },
     "chest_1": {
       "money": [
-        8,
-        2
+        0.64,
+        0.16
       ],
       "junk": [
         [
@@ -15366,8 +18048,8 @@
     },
     "chest_2": {
       "money": [
-        12,
-        3
+        0.96,
+        0.24
       ],
       "junk": [
         [
@@ -15511,8 +18193,8 @@
     },
     "chest_3": {
       "money": [
-        16,
-        3
+        1.28,
+        0.24
       ],
       "junk": [
         [
@@ -15577,8 +18259,8 @@
     },
     "chest_king": {
       "money": [
-        60,
-        10
+        4.8,
+        0.8
       ],
       "junk": [
         [
@@ -15658,8 +18340,8 @@
     },
     "urn": {
       "money": [
-        1,
-        1
+        0.08,
+        0.08
       ],
       "junk": [
         [
@@ -15848,8 +18530,8 @@
         "ringed_roundshield"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -15949,8 +18631,8 @@
         "ringed_roundshield"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16050,8 +18732,8 @@
         "ringed_roundshield"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16151,8 +18833,8 @@
         "ringed_roundshield"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16299,8 +18981,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16447,8 +19129,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16595,8 +19277,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16806,8 +19488,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        4,
-        2
+        0.32,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16877,8 +19559,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        4,
-        2
+        0.32,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -16948,8 +19630,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        4,
-        2
+        0.32,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
@@ -17019,15 +19701,15 @@
         "ebon_crossblade"
       ],
       "money": [
-        4,
-        2
+        0.32,
+        0.16
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
     "keeper_hollis": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -17184,8 +19866,8 @@
     },
     "mother_wrack": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -17342,8 +20024,8 @@
     },
     "gorrak": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -17423,8 +20105,8 @@
     },
     "brood_queen": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -17504,8 +20186,8 @@
     },
     "ashen_abbot": {
       "money": [
-        40,
-        8
+        3.2,
+        0.64
       ],
       "junk": [
         [
@@ -17585,8 +20267,8 @@
     },
     "cinderhulk": {
       "money": [
-        40,
-        8
+        3.2,
+        0.64
       ],
       "junk": [
         [
@@ -17666,8 +20348,8 @@
     },
     "gaoler": {
       "money": [
-        80,
-        10
+        6.4,
+        0.8
       ],
       "junk": [
         [
@@ -17798,8 +20480,8 @@
     },
     "skrag": {
       "money": [
-        100,
-        12
+        8,
+        0.96
       ],
       "junk": [
         [
@@ -17939,8 +20621,8 @@
     },
     "vhalgrath": {
       "money": [
-        400,
-        25
+        32,
+        2
       ],
       "junk": [
         [
@@ -18037,8 +20719,8 @@
     },
     "chest_4": {
       "money": [
-        22,
-        3
+        1.76,
+        0.24
       ],
       "junk": [
         [
@@ -18181,8 +20863,8 @@
     },
     "chest_5": {
       "money": [
-        24,
-        3
+        1.92,
+        0.24
       ],
       "junk": [
         [
@@ -18325,8 +21007,8 @@
     },
     "chest_6": {
       "money": [
-        26,
-        3
+        2.08,
+        0.24
       ],
       "junk": [
         [
@@ -18469,8 +21151,8 @@
     },
     "chest_7": {
       "money": [
-        28,
-        3
+        2.24,
+        0.24
       ],
       "junk": [
         [
@@ -18536,8 +21218,8 @@
     },
     "chest_8": {
       "money": [
-        30,
-        3
+        2.4,
+        0.24
       ],
       "junk": [
         [
@@ -18603,8 +21285,8 @@
     },
     "chest_9": {
       "money": [
-        32,
-        3
+        2.56,
+        0.24
       ],
       "junk": [
         [
@@ -18670,8 +21352,8 @@
     },
     "chest_10": {
       "money": [
-        34,
-        3
+        2.72,
+        0.24
       ],
       "junk": [
         [
@@ -18750,8 +21432,8 @@
     },
     "chest_11": {
       "money": [
-        36,
-        3
+        2.88,
+        0.24
       ],
       "junk": [
         [
@@ -18830,8 +21512,8 @@
     },
     "chest_12": {
       "money": [
-        38,
-        3
+        3.04,
+        0.24
       ],
       "junk": [
         [
@@ -18910,8 +21592,8 @@
     },
     "secret_1": {
       "money": [
-        60,
-        8
+        4.8,
+        0.64
       ],
       "junk": [
         [
@@ -18928,8 +21610,8 @@
     },
     "secret_2": {
       "money": [
-        90,
-        9
+        7.2,
+        0.72
       ],
       "junk": [
         [
@@ -18946,8 +21628,8 @@
     },
     "secret_3": {
       "money": [
-        130,
-        10
+        10.4,
+        0.8
       ],
       "junk": [
         [
@@ -18964,8 +21646,8 @@
     },
     "secret_4": {
       "money": [
-        180,
-        12
+        14.4,
+        0.96
       ],
       "junk": [
         [
@@ -18982,8 +21664,8 @@
     },
     "cursed_1": {
       "money": [
-        90,
-        10
+        7.2,
+        0.8
       ],
       "junk": [
         [
@@ -19000,8 +21682,8 @@
     },
     "cursed_2": {
       "money": [
-        130,
-        11
+        10.4,
+        0.88
       ],
       "junk": [
         [
@@ -19018,8 +21700,8 @@
     },
     "cursed_3": {
       "money": [
-        180,
-        12
+        14.4,
+        0.96
       ],
       "junk": [
         [
@@ -19036,8 +21718,8 @@
     },
     "cursed_4": {
       "money": [
-        240,
-        14
+        19.2,
+        1.12
       ],
       "junk": [
         [
@@ -19054,8 +21736,8 @@
     },
     "chest_gaoler": {
       "money": [
-        90,
-        10
+        7.2,
+        0.8
       ],
       "junk": [
         [
@@ -19171,8 +21853,8 @@
     },
     "chest_skrag": {
       "money": [
-        120,
-        12
+        9.6,
+        0.96
       ],
       "junk": [
         [
@@ -19301,8 +21983,8 @@
     },
     "chest_vhalgrath": {
       "money": [
-        440,
-        25
+        35.2,
+        2
       ],
       "junk": [
         [
@@ -19457,8 +22139,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "waxen_ghoul": {
@@ -19527,8 +22209,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "bone_weaver": {
@@ -19597,8 +22279,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "marble_guard": {
@@ -19667,8 +22349,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "pale_courtier": {
@@ -19737,8 +22419,8 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "court_hound": {
@@ -19803,14 +22485,14 @@
         "ebon_crossblade"
       ],
       "money": [
-        3,
-        2
+        0.24,
+        0.16
       ]
     },
     "court_captain": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -19889,8 +22571,8 @@
     },
     "pale_huntsman": {
       "money": [
-        30,
-        6
+        2.4,
+        0.48
       ],
       "junk": [
         [
@@ -19969,8 +22651,8 @@
     },
     "queen_ysmere": {
       "money": [
-        300,
-        20
+        24,
+        1.6
       ],
       "junk": [
         [
@@ -20066,8 +22748,8 @@
     },
     "chest_13": {
       "money": [
-        42,
-        3
+        3.36,
+        0.24
       ],
       "junk": [
         [
@@ -20146,8 +22828,8 @@
     },
     "chest_14": {
       "money": [
-        44,
-        3
+        3.52,
+        0.24
       ],
       "junk": [
         [
@@ -20226,8 +22908,8 @@
     },
     "chest_15": {
       "money": [
-        46,
-        3
+        3.68,
+        0.24
       ],
       "junk": [
         [
@@ -20306,8 +22988,8 @@
     },
     "chest_ysmere": {
       "money": [
-        300,
-        20
+        24,
+        1.6
       ],
       "junk": [
         [
@@ -20387,8 +23069,8 @@
     },
     "secret_5": {
       "money": [
-        240,
-        14
+        19.2,
+        1.12
       ],
       "junk": [
         [
@@ -20405,8 +23087,8 @@
     },
     "cursed_5": {
       "money": [
-        320,
-        16
+        25.6,
+        1.28
       ],
       "junk": [
         [
@@ -20432,18 +23114,18 @@
         },
         "uncommon": {
           "level": 3,
-          "price": 1.5
+          "price": 2.0
         },
         "rare": {
           "level": 5,
-          "price": 2.0
+          "price": 3.0
         },
         "epic": {
           "level": 7,
-          "price": 2.5
+          "price": 4.0
         }
       },
-      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Rares come out at level 6 and epics at 10, so the woods can't buy past their level.",
+      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Her crypt armour (smith<section>_<weight>_<slot>, made by art-src/economy/smith_stock.py) is one plain line per crypt section and armour weight: it comes out at its shop_from level, two levels before it can be worn, and beats nearly every piece that section drops while staying well under its set (tests/smith_stock_check.gd).",
       "goods": [
         "militia_longsword",
         "ironbound_shield",
@@ -20639,7 +23321,112 @@
         "cryptstone_greaves",
         "ranger_leggings",
         "scuffed_boots",
-        "pathfinder_boots"
+        "pathfinder_boots",
+        "smith1_heavy_head",
+        "smith1_heavy_back",
+        "smith1_heavy_chest",
+        "smith1_heavy_wrists",
+        "smith1_heavy_hands",
+        "smith1_heavy_legs",
+        "smith1_heavy_feet",
+        "smith1_medium_head",
+        "smith1_medium_back",
+        "smith1_medium_chest",
+        "smith1_medium_wrists",
+        "smith1_medium_hands",
+        "smith1_medium_legs",
+        "smith1_medium_feet",
+        "smith1_light_head",
+        "smith1_light_back",
+        "smith1_light_chest",
+        "smith1_light_wrists",
+        "smith1_light_hands",
+        "smith1_light_legs",
+        "smith1_light_feet",
+        "smith2_heavy_head",
+        "smith2_heavy_back",
+        "smith2_heavy_chest",
+        "smith2_heavy_wrists",
+        "smith2_heavy_hands",
+        "smith2_heavy_legs",
+        "smith2_heavy_feet",
+        "smith2_medium_head",
+        "smith2_medium_back",
+        "smith2_medium_chest",
+        "smith2_medium_wrists",
+        "smith2_medium_hands",
+        "smith2_medium_legs",
+        "smith2_medium_feet",
+        "smith2_light_head",
+        "smith2_light_back",
+        "smith2_light_chest",
+        "smith2_light_wrists",
+        "smith2_light_hands",
+        "smith2_light_legs",
+        "smith2_light_feet",
+        "smith3_heavy_head",
+        "smith3_heavy_back",
+        "smith3_heavy_chest",
+        "smith3_heavy_wrists",
+        "smith3_heavy_hands",
+        "smith3_heavy_legs",
+        "smith3_heavy_feet",
+        "smith3_medium_head",
+        "smith3_medium_back",
+        "smith3_medium_chest",
+        "smith3_medium_wrists",
+        "smith3_medium_hands",
+        "smith3_medium_legs",
+        "smith3_medium_feet",
+        "smith3_light_head",
+        "smith3_light_back",
+        "smith3_light_chest",
+        "smith3_light_wrists",
+        "smith3_light_hands",
+        "smith3_light_legs",
+        "smith3_light_feet",
+        "smith4_heavy_head",
+        "smith4_heavy_back",
+        "smith4_heavy_chest",
+        "smith4_heavy_wrists",
+        "smith4_heavy_hands",
+        "smith4_heavy_legs",
+        "smith4_heavy_feet",
+        "smith4_medium_head",
+        "smith4_medium_back",
+        "smith4_medium_chest",
+        "smith4_medium_wrists",
+        "smith4_medium_hands",
+        "smith4_medium_legs",
+        "smith4_medium_feet",
+        "smith4_light_head",
+        "smith4_light_back",
+        "smith4_light_chest",
+        "smith4_light_wrists",
+        "smith4_light_hands",
+        "smith4_light_legs",
+        "smith4_light_feet",
+        "smith5_heavy_head",
+        "smith5_heavy_back",
+        "smith5_heavy_chest",
+        "smith5_heavy_wrists",
+        "smith5_heavy_hands",
+        "smith5_heavy_legs",
+        "smith5_heavy_feet",
+        "smith5_medium_head",
+        "smith5_medium_back",
+        "smith5_medium_chest",
+        "smith5_medium_wrists",
+        "smith5_medium_hands",
+        "smith5_medium_legs",
+        "smith5_medium_feet",
+        "smith5_light_head",
+        "smith5_light_back",
+        "smith5_light_chest",
+        "smith5_light_wrists",
+        "smith5_light_hands",
+        "smith5_light_legs",
+        "smith5_light_feet"
       ]
     },
     "pell": {
@@ -20731,7 +23518,7 @@
       "_note": "sets: sells one set piece the player misses for each crypt section whose last boss they have beaten, and a new one only after that boss falls again (loot_odds.gd trader_goods), at price_mult times the listed price. He makes up for bad luck and is no way round the crypt."
     }
   },
-  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts.",
+  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts. The woods pay about 3 to 4 gold; a full first trip through the crypt about 7 gold in section 1 and some 110 gold over all five sections, with quests, chests and selling loot (Dec 24 economy pass, which cut crypt coin to about a ninth). Hilde's crypt armour costs about 1.2 gold a piece for section 1 up to about 10 gold for section 5.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
   "armor_weights": {"light": "Light", "medium": "Medium", "heavy": "Heavy"},

@@ -701,7 +701,8 @@
    "heft": 0.9,
    "girth": 1.2,
    "held": {
-    "weapon": "spear",
+    "weapon": "polearm",
+    "two_hand": true,
     "weapon_model": "weapons/bosses/huntsman_spear.glb",
     "weapon_length": 2.43
    },
@@ -709,8 +710,8 @@
     "idle": "ss_idle",
     "walk": "ss_walk",
     "run": "ss_run",
-    "attack": "ss_slash",
-    "attack_2": "ss_attack_4",
+    "attack": "pole_thrust",
+    "attack_2": "pole_sweep",
     "hit": "ss_impact_2",
     "death": "ss_death"
    },
@@ -720,8 +721,8 @@
    },
    "moves": {
     "thrust": {
-     "clip": "ss_attack_4",
-     "at": 0.7,
+     "clip": "pole_lunge",
+     "at": 0.27,
      "force": 0.1
     },
     "throw": {

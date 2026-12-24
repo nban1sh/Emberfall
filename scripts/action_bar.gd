@@ -4,16 +4,24 @@ extends RefCounted
 ## the layout is kept in the character's save.
 
 const SIZE := 12
-const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
-const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const POTION := "potion"
-const POTION_SLOT := 5   # key 6, between the first five abilities and the rest
+const POTION_SLOT := 5   # the sixth place, between the first five abilities and the rest
 
 var main
 # What each slot holds: the potion, an ability or "". An ability that a specialization swaps for
 # another (Pommel Strike for Skullcracker) is kept under the first one's id, so the new one takes over its place.
 var slots: Array = []
 var known: Dictionary = {}   # abilities that have had a place; one the player took off stays off
+
+
+## The slot that an action of keys.gd stands for ("slot1" is 0), or -1.
+func slot_for_action(act: String) -> int:
+	return int(act.trim_prefix("slot")) - 1 if act.begins_with("slot") else -1
+
+
+## The key of slot i, as the player reads it.
+func key_name(i: int) -> String:
+	return main.keys.name_of("slot%d" % (i + 1))
 
 
 func _init() -> void:
@@ -118,6 +126,8 @@ func _changed() -> void:
 
 ## A key or click on slot i.
 func use(i: int) -> void:
+	if main.get_tree().paused:
+		return
 	var id := at(i)
 	if id == POTION:
 		main.items.drink_potion()

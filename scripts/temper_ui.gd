@@ -155,6 +155,9 @@ func _scrap() -> void:
 	if got.is_empty() or it.count(chosen) < 1:
 		return
 	side.add_child(HSeparator.new())
+	if it.is_locked(chosen):
+		side.add_child(_text("You have locked this piece, so Ansgar won't break it down. Ctrl-click it in your bags to unlock it.", 13, hud.DIM))
+		return
 	side.add_child(_text("Or have Ansgar break it down. The piece is gone for good, and you get %d %s." % [int(got[1]), it.item(got[0])["name"]], 13, hud.DIM))
 	side.add_child(hud._button("Yes, destroy it" if sure == chosen else "Break it down", func():
 		if sure != chosen:
