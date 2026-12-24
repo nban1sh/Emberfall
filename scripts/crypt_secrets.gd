@@ -280,12 +280,12 @@ func hud_text() -> String:
 	var t := "\nHidden rooms found %d / %d" % [got, all.size()] if not all.is_empty() else ""
 	var s := _in_reach()
 	if not s.is_empty():
-		t += "    [T] " + ("Break the curse" if is_open(str(s["id"])) else "Push the cracked wall")
+		t += main.keys.fill("    [{interact}] ") + ("Break the curse" if is_open(str(s["id"])) else "Push the cracked wall")
 	return t
 
 
 # ---------------- using them ----------------
-## T: open the wall or break the curse in reach. True if there was one.
+## The "interact" key: open the wall or break the curse in reach. True if there was one.
 func use() -> bool:
 	var s := _in_reach()
 	if s.is_empty() or main.P.dead:

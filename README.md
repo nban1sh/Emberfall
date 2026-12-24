@@ -20,9 +20,12 @@ The first open takes a minute while Godot imports the project.
 - **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
 - **Mouse drag** (left or right button): look around. Right drag also turns your character.
 - **Both mouse buttons**: run forward. **Left click** the ground: walk there.
-- **Click a villager** or press **F** near one: talk.
+- **F** uses whatever is beside you: talk, loot, gather, open a cracked wall, light a brazier, read, break an urn. Clicking works too.
 - **Space**: jump. **Shift** (hold): walk instead of run. **Mouse wheel**: zoom.
-- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **L**: quest log. **P**: spellbook. **H**: help. **Esc**: close panels. **F11**: full screen.
+- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **J**: journal. **P**: spellbook. **H**: help. **Esc**: close panels, then the game menu. **F11**: full screen.
+- Every key can be changed in **Settings** (in the game menu), next to mouse speed and the volume of music and effects. The keys
+  live in `scripts/keys.gd`: ask it for an action, never for a key, and write `{bags}` in a text where a key's name belongs.
+- The game stands still while the game menu, Settings or the help page is open.
 - **Graphics** button (bottom right): cycle Low / Medium / High.
 
 ### Classes
@@ -144,7 +147,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   ten seconds (`scripts/hurt_log.gd`). A new kind of attack sets `combat.cause` just before it deals its blow.
 - Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
   (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
-- Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
+- Braziers start cold. Click one, or press **F** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
   burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
@@ -153,7 +156,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
   a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
 - Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
-  your health for power until you leave the floor, two pools of lamp oil to light with **T** under a pack, and floor traps
+  your health for power until you leave the floor, two pools of lamp oil to light with **F** under a pack, and floor traps
   that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a
   prisoner to walk back to the stairs. None of it adds loot. `tests/surprises_check.gd` checks it,
   `tests/surprises_sim.gd` plays it with every specialization and `tests/surprises_look.gd` takes pictures.
@@ -181,13 +184,21 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Enchanted gear shows a gem in its corner, and an enchanted weapon glows.
 - Everything they do is in `data/enchants.json`, with the format explained at its top; `scripts/enchants.gd` runs it.
 - If you die down there, you come back to life by the barrow door.
+- The map (**M**) shows the crypt floor you are on. The waystone in the fort's square goes to every waystone you have touched, and
+  they all lead back to it (`fort_waystone` in `data/barrow.json`). So does the stone on the closed road south (`waystone` in
+  `data/thornwatch_woods.json`), once touched.
 - Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.
   With the packs in `assets/monsters`, `assets/dungeon` and `textures/crypt_*`, the crypt uses them; without them it uses code-made art.
 
 ### Loot, gear and vendors
-- Creatures that drop something show a spinning gold gem. Press **F** near the body or click it to open the loot window.
-- **B** opens your bags (30 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
+- The body of a creature that drops something sparkles in the colour of the best thing on it (`scripts/loot_sparkle.gd`), and
+  a rare find or better shows its name. Press **F** near the body or click it. With Auto Loot on (game menu), that takes everything from every body within
+  8 m. What you get pops up right of the middle of the screen (`scripts/loot_feed.gd`).
+- **B** opens your bags (50 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
+- A green arrow marks gear better than yours. **Ctrl-click** locks a piece, so it can't be sold or broken down. **Sort** puts the
+  bags in order. At a merchant, epics, relics, set pieces and gear you have worked on are asked about before they are sold, and
+  **Sell worse gear** clears out the rest. `tests/qol_check.gd` checks all this, the pause, the crypt map and the keys.
 - Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
 - Armour comes in three weights, shown on its tooltip (red when you can't wear it): **Light** for the Arcanist and Cleric,
   **Medium** for the Stalker (leather or mail), **Heavy** for the Warrior, shields included. Each class wears only its own

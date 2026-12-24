@@ -468,7 +468,7 @@ func _chatter(e, dt: float) -> void:
 
 # ---------------- interface ----------------
 func _build_ui() -> void:
-	gf_box = hud._panel("group", "Group Finder (G)", 480, 470)
+	gf_box = hud._panel("group", "Group Finder ({group})", 480, 470)
 	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion.", 13, hud.DIM))
 	gf_list = VBoxContainer.new()
 	gf_list.add_theme_constant_override("separation", 4)

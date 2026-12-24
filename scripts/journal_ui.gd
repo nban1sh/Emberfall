@@ -33,7 +33,7 @@ func setup(hud_ref, quests) -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/lore.json"))
 	if parsed is Dictionary:
 		lore = parsed
-	var box: VBoxContainer = hud._panel(PANEL, "Journal (J)", W, H)
+	var box: VBoxContainer = hud._panel(PANEL, "Journal ({journal})", W, H)
 	var tabs := HBoxContainer.new()
 	box.add_child(tabs)
 	for t in TABS:

@@ -304,6 +304,9 @@ func scrap_of(id: String) -> Array:
 ## Breaks a piece in the bags down into embers. It is gone for good. Returns whether it was done.
 func scrap(id: String) -> bool:
 	var got := scrap_of(id)
+	if main.items.is_locked(id):
+		main.hud.error("That is locked. Ctrl-click it in your bags to unlock it.")
+		return false
 	if _blocked() or got.is_empty() or main.items.count(id) < 1:
 		return false
 	var nm := str(main.items.item(id)["name"])

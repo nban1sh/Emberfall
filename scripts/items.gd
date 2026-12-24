@@ -13,12 +13,13 @@ var money := 0
 var potion_cd := 0.0
 var vendor_id := ""
 var vendor_ent = null
-var buyback: Array = []   # what was sold lately, newest first: {"id", "n", "paid"}; kept until a load or a new character
-const BUYBACK_MAX := 12
+var buyback: Array = []   # what was sold lately, newest first: {"id", "n", "paid"}; saved with the character
+const BUYBACK_MAX := 30
+var locked: Dictionary = {}   # ids of the items the player has locked: they can't be sold or broken down
+const LOOT_REACH := 8.0       # metres round the player that one press or click loots
+const LootSparkle := preload("res://scripts/loot_sparkle.gd")
 var corpses: Array = []
 var open_corpse = null
-var spark_mesh: Mesh
-var spark_mat: StandardMaterial3D
 var clock := 0.0
 var dirty := false
 var rng := RandomNumberGenerator.new()
@@ -44,18 +45,6 @@ func load_data() -> void:
 func setup(main_ref) -> void:
 	main = main_ref
 	hud = main.hud
-	var sm := SphereMesh.new()
-	sm.radius = 0.13
-	sm.height = 0.34
-	sm.radial_segments = 4
-	sm.rings = 2
-	spark_mesh = sm
-	spark_mat = StandardMaterial3D.new()
-	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spark_mat.albedo_color = Color("#ffe27a")
-	spark_mat.emission_enabled = true
-	spark_mat.emission = Color("#ffcc40")
-	spark_mat.emission_energy_multiplier = 2.0
 
 
 func _empty_bags() -> void:
@@ -73,6 +62,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	equip = {}
 	finds.reset()
 	odds.reset()
+	locked = {}
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
 		sg = sg.get(cls_id, sg.get("warrior", []))
@@ -94,8 +84,11 @@ func to_save() -> Dictionary:
 	for s in bags:
 		if s != null:
 			held.append(s["id"])
+	var locks: Array = locked.keys().filter(func(id): return id in held)
+	for s in buyback:
+		held.append(s["id"])
 	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"odds": odds.to_save()}
+		"odds": odds.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -126,6 +119,12 @@ func from_save(sv) -> void:
 	money = maxi(0, int(sv.get("money", 0)))
 	unwear_misfits()   # a save from before armour weights may wear what the class no longer can
 	_clear_world()
+	locked = {}
+	for id in sv.get("locked", []):
+		locked[str(id)] = true
+	for s in sv.get("buyback", []):
+		if s is Array and s.size() == 3 and known(str(s[0])):
+			buyback.append({"id": str(s[0]), "n": maxi(1, int(s[1])), "paid": maxi(0, int(s[2]))})
 
 
 func _clear_world() -> void:
@@ -268,6 +267,10 @@ func make_own(id: String) -> String:
 				s["id"] = own
 				break
 	main.enchants.item_renamed(id, own)
+	if locked.has(id):
+		locked[own] = true
+		if not owns(id):
+			locked.erase(id)
 	_changed()
 	return own
 
@@ -524,6 +527,77 @@ func unwear_misfits() -> void:
 	_changed()
 
 
+# ---------------- locks and order ----------------
+func is_locked(id: String) -> bool:
+	return locked.has(id)
+
+
+## Locks an item against being sold or broken down, or frees it again. All copies of a plain item go together.
+func toggle_lock(id: String) -> void:
+	if id == "":
+		return
+	if locked.has(id):
+		locked.erase(id)
+	else:
+		locked[id] = true
+	main.sfx("ui_ok")
+	hud.chat("loot", str(item(id)["name"]) + (" is locked: it can't be sold or broken down." if locked.has(id) else " is unlocked."))
+	_changed()
+
+
+## Gear nobody should lose to a slip of the mouse: epics, relics, set pieces, and anything the player
+## has tempered or enchanted.
+func precious(id: String) -> bool:
+	var d := item(id)
+	return str(d.get("rarity", "")) in ["epic", "relic"] or d.has("set") or not d.get("tempers", []).is_empty() \
+		or not main.enchants.on_item(id).is_empty()
+
+
+## Moves what is in one bag slot to another. Dropped on the same thing it fills up that stack, and on
+## anything else the two change places.
+func move_bag(from: int, to: int) -> void:
+	if from == to or bags[from] == null:
+		return
+	var a: Dictionary = bags[from]
+	var b = bags[to]
+	var room: int = stack_max(a["id"]) - int(b["n"]) if b != null and b["id"] == a["id"] else 0
+	if room > 0:
+		var k := mini(room, int(a["n"]))
+		b["n"] = int(b["n"]) + k
+		a["n"] = int(a["n"]) - k
+		if int(a["n"]) <= 0:
+			bags[from] = null
+	else:
+		bags[from] = b
+		bags[to] = a
+	main.sfx("ui_bag")
+	_changed()
+
+
+## Puts the bags in order: what can be used, then gear by the place it is worn and the finest first,
+## then everything else, and junk last. Stacks of the same thing are joined.
+func sort_bags() -> void:
+	var n := {}
+	for s in bags:
+		if s != null:
+			n[s["id"]] = int(n.get(s["id"], 0)) + int(s["n"])
+	var ids: Array = n.keys()
+	var rank := {}
+	var rarities: Array = data["rarity"].keys()
+	var places: Array = data["slot_order"].map(func(s): return slot_kind(str(s)))
+	for id in ids:
+		var d := item(id)
+		var group := 0 if d.has("use") else 1 if d.has("slot") else 3 if str(d.get("rarity", "")) == "poor" else 2
+		rank[id] = [group, places.find(str(d.get("slot", ""))), -rarities.find(str(d.get("rarity", "common"))),
+			-int(d.get("level", 1)), str(d["name"]), str(id)]
+	ids.sort_custom(func(a, b): return rank[a] < rank[b])
+	_empty_bags()
+	for id in ids:
+		add(id, n[id])
+	main.sfx("ui_bag")
+	_changed()
+
+
 ## Clicking a bag slot: sell at a vendor, otherwise equip gear or drink a potion.
 func use_bag(i: int) -> void:
 	var s = bags[i]
@@ -531,7 +605,7 @@ func use_bag(i: int) -> void:
 		return
 	var id: String = s["id"]
 	if vendor_open():
-		sell(i)
+		ui.ask_sell(i)
 		return
 	var d := item(id)
 	if str(d.get("use", "")) == "potion":
@@ -646,9 +720,11 @@ func vendor_goods(v: Dictionary) -> Array:
 	return v.get("goods", [])
 
 
-## The level a smith with "tiers" starts selling an item at, by its rarity (items.json vendors).
+## The level a smith with "tiers" starts selling an item at: its rarity's level, or later for a
+## piece with "shop_from" (Hilde's crypt armour comes out a section at a time).
 func tier_level(v: Dictionary, id: String) -> int:
-	return int(v.get("tiers", {}).get(str(item(id).get("rarity", "common")), {}).get("level", 1))
+	var d := item(id)
+	return maxi(int(v.get("tiers", {}).get(str(d.get("rarity", "common")), {}).get("level", 1)), int(d.get("shop_from", 1)))
 
 
 ## The next level at which this vendor puts out finer goods, and that rarity, or [0, ""] when
@@ -661,6 +737,11 @@ func next_tier(v: Dictionary) -> Array:
 		var at := int(tiers[r].get("level", 1))
 		if at > lv and (best[0] == 0 or at < int(best[0])):
 			best = [at, str(r)]
+	# a line of goods that comes out later than its rarity (shop_from)
+	for id in v.get("goods", []):
+		var at := tier_level(v, str(id))
+		if at > lv and (best[0] == 0 or at < int(best[0])):
+			best = [at, str(item(str(id)).get("rarity", "common"))]
 	return best
 
 
@@ -707,6 +788,9 @@ func sell(i: int) -> void:
 	if s == null:
 		return
 	var id: String = s["id"]
+	if is_locked(id):
+		hud.error("That is locked. Ctrl-click it to unlock it.")
+		return
 	var got := sell_price(id) * int(s["n"])
 	money += got
 	bags[i] = null
@@ -720,7 +804,7 @@ func sell_junk() -> void:
 	var got := 0
 	for i in bags.size():
 		var s = bags[i]
-		if s != null and str(item(s["id"]).get("rarity", "")) == "poor":
+		if s != null and str(item(s["id"]).get("rarity", "")) == "poor" and not is_locked(s["id"]):
 			got += sell_price(s["id"]) * int(s["n"])
 			_to_buyback(str(s["id"]), int(s["n"]), sell_price(s["id"]) * int(s["n"]))
 			bags[i] = null
@@ -736,15 +820,21 @@ func sell_junk() -> void:
 func junk_value() -> int:
 	var got := 0
 	for s in bags:
-		if s != null and str(item(s["id"]).get("rarity", "")) == "poor":
+		if s != null and str(item(s["id"]).get("rarity", "")) == "poor" and not is_locked(s["id"]):
 			got += sell_price(s["id"]) * int(s["n"])
 	return got
 
 
 func _to_buyback(id: String, n: int, paid: int) -> void:
 	buyback.push_front({"id": id, "n": n, "paid": paid})
-	if buyback.size() > BUYBACK_MAX:
-		buyback.resize(BUYBACK_MAX)
+	while buyback.size() > BUYBACK_MAX:
+		# junk goes first, so that selling a bagful of it doesn't push out a piece sold by mistake
+		var out := buyback.size() - 1
+		for k in range(buyback.size() - 1, -1, -1):
+			if str(item(str(buyback[k]["id"])).get("rarity", "")) == "poor":
+				out = k
+				break
+		buyback.remove_at(out)
 
 
 ## Buys back something sold lately, for what it was sold for.
@@ -829,6 +919,7 @@ func grant_reward(q: Dictionary) -> void:
 	var m := int(q.get("money", 0))
 	if m > 0:
 		money += m
+		_pop_coins(m)
 		hud.chat("loot", "You receive " + money_text(m) + ".")
 	var it = quest_item(q)
 	if it is Array and defs.has(str(it[0])):
@@ -836,23 +927,26 @@ func grant_reward(q: Dictionary) -> void:
 		var n := int(it[1])
 		var left := add(id, n)
 		if left < n:
+			_pop(id, n - left)
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + (" x%d" % (n - left) if n - left > 1 else "") + ".")
 		if left > 0:
 			hud.error("Your bags are full. Some of the reward was lost.")
 	if q.has("set_piece"):
 		var id := missing_piece(int(q["set_piece"]))
 		if id != "":
-			add(id, 1)
+			if add(id, 1) == 0:
+				_pop(id, 1)
 			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
 		else:
 			var pay := full_set_pay(int(q["set_piece"]))
 			money += pay
+			_pop_coins(pay)
 			hud.chat("loot", "You already have the whole set. You receive " + money_text(pay) + " instead.")
 	var en: Dictionary = main.enchants.from_quest(str(q["id"]))
 	main.tempering.quest_done(str(q["id"]))
 	if not en.is_empty():
 		hud.banner(str(en["name"]), "New enchantment")
-		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (C) to place it." % str(en["name"]))
+		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (%s) to place it." % [str(en["name"]), main.keys.name_of("character")])
 	_changed()
 
 
@@ -920,19 +1014,55 @@ func on_kill(t) -> void:
 	got.append_array(main.tempering.dropped_by(t, tb))
 	if m <= 0 and got.is_empty():
 		return
-	var fx := MeshInstance3D.new()
-	fx.mesh = spark_mesh
-	fx.material_override = spark_mat
-	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	corpses.append({"e": t, "money": m, "items": got, "fx": _mark_drop(t, got, best)})
+
+
+## The pop-ups for what the player gets (loot_feed.gd).
+func _pop(id: String, n: int) -> void:
+	if hud.loot_feed != null:
+		hud.loot_feed.item(id, n)
+
+
+func _pop_coins(m: int) -> void:
+	if hud.loot_feed != null and m > 0:
+		hud.loot_feed.coins(m)
+
+
+## The body sparkles in the colour of the best thing it holds (gold for coins and plain things), and a
+## rare find or better has its name over it, so it can be seen lying there before it is looted.
+## shaft: the epic piece or relic that sends up a shaft of light, or "".
+func _mark_drop(t, got: Array, shaft := "") -> Node3D:
+	var fx := LootSparkle.new()
 	main.world_root.add_child(fx)
-	fx.position = Vector3(t.x, t.y + 1.0, t.z)
-	if best != "":
-		_light_beam(fx, rarity_color(best))
-	corpses.append({"e": t, "money": m, "items": got, "fx": fx})
+	fx.position = Vector3(t.x, t.y, t.z)
+	if shaft != "":
+		_light_beam(fx, rarity_color(shaft))
+	var chest: bool = t.kind == "chest"   # a chest keeps what it holds to itself
+	var order: Array = data["rarity"].keys()
+	var top := ""
+	for g in got:
+		if not chest and (top == "" or order.find(str(item(str(g[0]))["rarity"])) > order.find(str(item(top)["rarity"]))):
+			top = str(g[0])
+	var rank: int = order.find(str(item(top)["rarity"])) if top != "" else -1
+	var fine: bool = rank >= order.find("rare")
+	if fine:
+		for c in corpses:   # bodies often lie close together: each name goes above the one before
+			var other = c["fx"]
+			if is_instance_valid(other) and other.tag != null and other.position.distance_to(fx.position) < 4.0:
+				fx.tag_lift = maxf(fx.tag_lift, other.tag_lift + 0.3)
+		if fx.tag_lift > 1.0:
+			fx.tag_lift = 0.0
+		fx.tag = main._tag(str(item(top)["name"]), 1.3 + fx.tag_lift, rarity_color(top), 34)
+		fx.tag.visibility_range_end = 30.0
+		fx.add_child(fx.tag)
+	if rank >= order.find("epic"):
+		main.sfx("wonder", 0.7)
+	fx.start(t.m.get("root") if t.m is Dictionary and not chest else null, rarity_color(top) if rank >= order.find("uncommon") else Color("#ffd866"), fine)
+	return fx
 
 
 ## A shaft of light over a body or chest that holds an epic piece or a relic, in its colour.
-func _light_beam(fx: MeshInstance3D, col: Color) -> void:
+func _light_beam(fx: Node3D, col: Color) -> void:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.02
 	cyl.bottom_radius = 0.09
@@ -948,7 +1078,7 @@ func _light_beam(fx: MeshInstance3D, col: Color) -> void:
 	beam.mesh = cyl
 	beam.material_override = mat
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position.y = 1.4
+	beam.position.y = 1.7
 	fx.add_child(beam)
 
 
@@ -1000,19 +1130,57 @@ func open_loot(c) -> void:
 	# opposite of the setting, and the window still opens for whatever doesn't fit in the bags.
 	var auto: bool = bool(main.auto_loot) != Input.is_key_pressed(KEY_CTRL)
 	if auto:
-		take_all(c)
+		take_around(c)
 		if not corpses.has(c):
 			return
 	open_corpse = c
 	ui.show_loot(c)
 
 
+## Takes everything from c and from every other body within reach. Chests are opened one by one.
+func take_around(c) -> void:
+	var P = main.P
+	var near: Array = [c]
+	for o in corpses:
+		var e = o["e"]
+		if o != c and (e.kind != "chest" or e.name == "Shards") and absf(e.y - P.y) < 3.0 \
+				and Vector2(e.x - P.x, e.z - P.z).length() < LOOT_REACH:
+			near.append(o)
+	var coins := 0
+	for o in near:
+		coins += int(o["money"])
+		o["money"] = 0
+	_get_coins(coins)
+	for o in near:
+		take_all(o)
+
+
+## Takes what is left in a loot window that is already open. False when nothing more fits.
+func take_more(c) -> bool:
+	var before := _left_in(c)
+	take_all(c)
+	return _left_in(c) < before
+
+
+func _left_in(c) -> int:
+	var n := int(c["money"])
+	for i in c["items"]:
+		n += int(i[1])
+	return n
+
+
+func _get_coins(m: int) -> void:
+	if m <= 0:
+		return
+	money += m
+	main.sfx("coin")
+	hud.chat("loot", "You loot " + money_text(m) + ".")
+	_pop_coins(m)
+
+
 func take_money(c) -> void:
-	if int(c["money"]) > 0:
-		money += int(c["money"])
-		main.sfx("coin")
-		hud.chat("loot", "You loot " + money_text(int(c["money"])) + ".")
-		c["money"] = 0
+	_get_coins(int(c["money"]))
+	c["money"] = 0
 	_after_take(c)
 
 
@@ -1023,6 +1191,7 @@ func take_item(c, idx: int) -> void:
 	if left == int(it[1]):
 		hud.error("Your bags are full.")
 		return
+	_pop(id, int(it[1]) - left)
 	hud.chat("loot", "You receive loot: " + str(item(id)["name"]) + ".")
 	if item(id).has("relic"):
 		hud.banner(str(item(id)["name"]), "Relic found")
@@ -1075,9 +1244,6 @@ func tick(dt: float) -> void:
 		if not c.get("container", false) and (not e.dead or not mobs.has(e)):
 			_drop_corpse(c)
 			continue
-		var fx: MeshInstance3D = c["fx"]
-		fx.position = Vector3(e.x, e.y + 0.95 + sin(clock * 3.0 + e.x) * 0.12, e.z)
-		fx.rotation.y = clock * 2.2
 	var P = main.P
 	if open_corpse != null and P != null:
 		var e2 = open_corpse["e"]

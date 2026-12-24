@@ -225,6 +225,7 @@ func on_kill(mob) -> void:
 				prog(str(q["id"]), i, 1)
 			elif str(o["kind"]) == "loot" and prog_of(str(q["id"]), i) < int(o["count"]) and randf() < float(o.get("chance", 1.0)):
 				hud.chat("loot", "You receive: " + str(o["item"]))
+				hud.loot_feed.plain(str(o["item"]))
 				prog(str(q["id"]), i, 1)
 
 
@@ -363,6 +364,7 @@ func tick(dt: float) -> void:
 				gather = null
 				hud.set_cast(-1.0, "")
 				hud.chat("loot", "You receive: " + str(nd["name"]))
+				hud.loot_feed.plain(str(nd["name"]))
 				for q in active():
 					var objs: Array = q["objectives"]
 					for i in objs.size():

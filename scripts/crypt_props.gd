@@ -1015,44 +1015,50 @@ func _set_in(h: Node3D, name: String, sc: float) -> bool:
 
 
 func _waystone(pos: Vector3) -> Node3D:
-	var wb = _wb()
-	var h := _holder(pos, 0.0)
-	var m: Material = cb.theme_mat("stone4", Color(0.35, 0.36, 0.42), 2.0)
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.28
-	cm.bottom_radius = 0.42
-	cm.height = 2.4
-	cm.radial_segments = 8
-	wb.part(h, wb.cyl(0.78, 0.9, 0.18, 8), cb.theme_mat("stone4", Color(0.22, 0.23, 0.29), 2.0), Vector3(0, 0.09, 0))
-	wb.part(h, wb.cyl(0.62, 0.76, 0.15, 8), m, Vector3(0, 0.24, 0))
-	wb.part(h, cm, m, Vector3(0, 1.45, 0))
-	var trim := TorusMesh.new()
-	trim.inner_radius = 0.56
-	trim.outer_radius = 0.61
-	trim.rings = 24
-	trim.ring_segments = 6
-	_part(h, trim, "waystone_gold", Vector3(0, 0.33, 0), Vector3.ZERO, false)
+	return waystone_at(_root(), pos)
+
+
+## How far the middle of a waystone's side is from its axis, at a height.
+func _way_side(y: float) -> float:
+	return lerpf(0.42, 0.28, (y - 0.25) / 2.4) * cos(PI / 8.0)
+
+
+func _hoop(inner: float, outer: float) -> TorusMesh:
 	var t := TorusMesh.new()
-	t.inner_radius = 0.34
-	t.outer_radius = 0.4
-	t.rings = 32
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = 24
 	t.ring_segments = 6
-	var ring := _part(h, t, "rune_blue", Vector3(0, 1.72, 0.31), Vector3(PI * 0.5, 0, 0), false)
-	ring.name = "ring"
+	return t
+
+
+## A waystone under any parent; crypt.gd puts two outdoors.
+func waystone_at(parent: Node3D, pos: Vector3, footing := 0.0) -> Node3D:
+	var wb = _wb()
+	var h := Node3D.new()
+	h.position = pos
+	parent.add_child(h)
+	var m: Material = cb.theme_mat("stone4", Color(0.35, 0.36, 0.42), 2.0)
+	var foot: Material = cb.theme_mat("stone4", Color(0.22, 0.23, 0.29), 2.0)
+	if footing > 0.0:   # on a slope the plinth goes down to the lowest ground under it
+		wb.part(h, wb.cyl(0.9, 0.96, footing, 8), foot, Vector3(0, -footing / 2.0, 0))
+	wb.part(h, wb.cyl(0.78, 0.9, 0.18, 8), foot, Vector3(0, 0.09, 0))
+	wb.part(h, wb.cyl(0.62, 0.76, 0.15, 8), m, Vector3(0, 0.24, 0))
+	# the pillar has eight sides and is turned so that one looks each way; its marks lie on those sides
+	wb.part(h, wb.cyl(0.28, 0.42, 2.4, 8), m, Vector3(0, 1.45, 0), Vector3(0, PI / 8.0, 0))
+	_part(h, _hoop(0.56, 0.61), "waystone_gold", Vector3(0, 0.33, 0), Vector3.ZERO, false)
+	_part(h, _hoop(0.325, 0.385), "rune_blue", Vector3(0, 2.05, 0), Vector3.ZERO, false)
+	_part(h, _hoop(0.36, 0.41), "waystone_gold", Vector3(0, 1.12, 0), Vector3.ZERO, false)
 	var core := SphereMesh.new()
-	core.radius = 0.16
-	core.height = 0.44
+	core.radius = 0.1
+	core.height = 0.4
 	core.radial_segments = 8
 	core.rings = 5
-	var crystal := _part(h, core, "waystone_core", Vector3(0, 1.72, 0.34), Vector3.ZERO, false)
-	crystal.scale = Vector3(0.8, 1.0, 0.55)
-	_part(h, wb.box(0.07, 0.68, 0.025), "rune_blue", Vector3(0, 1.72, 0.4), Vector3.ZERO, false)
-	for side in [-1, 1]:
-		_part(h, wb.box(0.045, 0.24, 0.025), "waystone_gold", Vector3(side * 0.34, 1.15, 0.12), Vector3(0, 0, side * -0.3), false)
-		_part(h, wb.box(0.045, 0.24, 0.025), "waystone_gold", Vector3(side * 0.34, 2.28, 0.12), Vector3(0, 0, side * 0.3), false)
 	for k in 4:
-		var a := k / 4.0 * TAU
-		_part(h, wb.box(0.05, 0.16, 0.025), "rune_blue", Vector3(cos(a) * 0.4, 0.62 + k * 0.12, sin(a) * 0.4), Vector3(0, -a, 0), false)
+		var turn := Basis(Vector3.UP, k / 4.0 * TAU)
+		var lean := Vector3(-atan(0.14 / 2.4), k / 4.0 * TAU, 0)   # the sides lean in toward the top
+		_part(h, core, "waystone_core", turn * Vector3(0, 1.6, _way_side(1.6)), lean, false).scale = Vector3(0.8, 1.0, 0.4)
+		_part(h, wb.box(0.05, 0.3, 0.03), "rune_blue", turn * Vector3(0, 0.72, _way_side(0.72)), lean, false)
 	_light(h, Vector3(0, 1.8, 0.55), "#7fb4ff", 8.0, 2.0, false)
 	var tag := Label3D.new()
 	tag.text = "Waystone"

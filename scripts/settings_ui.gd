@@ -1,0 +1,164 @@
+extends Node
+## The Settings window (Esc, then Settings): loudness, mouse speed and keys. It also keeps an ear on the
+## keyboard while the game is paused, when main.gd hears nothing, and while a new key is being picked.
+
+const PANEL := "settings"
+const SLIDER_W := 260.0
+
+var hud
+var main
+var waiting := ""            # the action whose new key is being picked
+var key_btns := {}           # action -> its button
+var sliders := {}            # "all", "music", "effects" and "mouse" -> HSlider
+var music_btn: Button
+var note: Label
+
+
+func setup(hud_ref) -> void:
+	hud = hud_ref
+	main = hud.main
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var box: VBoxContainer = hud._panel(PANEL, "Settings", 640, 700)
+	hud.panels[PANEL].visibility_changed.connect(_stop_waiting)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
+
+	v.add_child(hud._label("Sound", 18, hud.GOLD, true))
+	for s in [["all", "Everything"], ["music", "Music"], ["effects", "Effects and surroundings"]]:
+		_slider(v, s[0], s[1], 0.0, 1.0, main.audio.levels[s[0]], func(x): main.audio.set_level(s[0], x))
+	music_btn = hud._button("", func(): main.toggle_music_setting())
+	music_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(music_btn)
+
+	v.add_child(hud._label("Mouse", 18, hud.GOLD, true))
+	_slider(v, "mouse", "Looking around", 0.25, 3.0, main.mouse_speed, func(x): main.mouse_speed = x)
+
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var h: Label = hud._label("Keys", 18, hud.GOLD, true)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(h)
+	top.add_child(hud._button("Standard keys", _standard))
+	note = hud._label("", 14, hud.DIM)
+	v.add_child(note)
+	var grid: GridContainer = null
+	var head := ""
+	for a in main.keys.LIST:
+		if a[3] != head:
+			head = a[3]
+			v.add_child(hud._label(head, 15, hud.INK, true))
+			grid = GridContainer.new()
+			grid.columns = 4
+			grid.add_theme_constant_override("h_separation", 12)
+			v.add_child(grid)
+		var nm: Label = hud._label(a[1], 14)
+		nm.custom_minimum_size = Vector2(145, 0)
+		grid.add_child(nm)
+		var b: Button = hud._button("", _pick.bind(a[0]))
+		b.custom_minimum_size = Vector2(108, 34)
+		grid.add_child(b)
+		key_btns[a[0]] = b
+	refresh()
+
+
+func _slider(into: Control, id: String, nm: String, lo: float, hi: float, now: float, on_change: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	into.add_child(row)
+	var l: Label = hud._label(nm, 15)
+	l.custom_minimum_size = Vector2(200, 30)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.05
+	s.value = now
+	s.focus_mode = Control.FOCUS_NONE   # or the arrow keys would move it instead of the player
+	s.scrollable = false                # the wheel scrolls the window
+	s.custom_minimum_size = Vector2(SLIDER_W, 30)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.add_theme_stylebox_override("slider", hud._sb(Color(0, 0, 0, 0.5), hud.LINE, 4, 1, 4.0))
+	for st in ["grabber_area", "grabber_area_highlight"]:
+		s.add_theme_stylebox_override(st, hud._sb(Color("#a87a3c"), hud.LINE, 4, 1, 4.0))
+	row.add_child(s)
+	var pc: Label = hud._label("%d%%" % roundi(now * 100.0), 15, hud.DIM)
+	row.add_child(pc)
+	s.value_changed.connect(func(x):
+		on_change.call(x)
+		pc.text = "%d%%" % roundi(x * 100.0))
+	s.drag_ended.connect(func(_changed):
+		main._save_settings()
+		if id in ["all", "effects"]:
+			main.sfx("coin"))   # to hear how loud it is now
+	sliders[id] = s
+
+
+func refresh() -> void:
+	music_btn.text = "Music: " + ("On" if main.audio.music_on else "Off")
+	for a in key_btns:
+		var b: Button = key_btns[a]
+		b.text = "Press a key" if a == waiting else main.keys.name_of(a)
+		b.add_theme_color_override("font_color", hud.GOLD if a == waiting else hud.INK)
+	if waiting != "":
+		note.text = "Press the new key for \"%s\". Esc keeps the old one." % main.keys.title_of(waiting)
+
+
+func _pick(act: String) -> void:
+	waiting = "" if waiting == act else act
+	note.text = ""
+	refresh()
+
+
+func _stop_waiting() -> void:
+	waiting = ""
+	note.text = "Click a key to change it."
+	refresh()
+
+
+func _standard() -> void:
+	main.keys.reset()
+	_stop_waiting()
+	hud.rewrite_keys()
+	main._save_settings()
+
+
+## A key pressed while one is being picked. Heard before anything else, so it does nothing but that.
+func _input(event: InputEvent) -> void:
+	if waiting == "" or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	get_viewport().set_input_as_handled()
+	take(event.keycode)
+
+
+func take(key: int) -> void:
+	var act := waiting
+	if key == KEY_ESCAPE:
+		_stop_waiting()
+		return
+	if key in main.keys.FIXED:
+		note.text = "That key always does the same thing. Press another."
+		return
+	var other: String = main.keys.put(act, key)
+	_stop_waiting()
+	if other != "":
+		note.text = "\"%s\" had that key, so it now has %s." % [main.keys.title_of(other), main.keys.name_of(other)]
+	hud.rewrite_keys()
+	main._save_settings()
+
+
+## While the game is paused: Esc and the help key close the window, and F11 still works.
+func _unhandled_input(event: InputEvent) -> void:
+	if not get_tree().paused or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_F11:
+		main.toggle_fullscreen()
+	elif event.keycode == KEY_ESCAPE or (main.keys.action(event.keycode) == "help" and hud.panels["help"].visible):
+		hud.close_panels()
+	else:
+		return
+	get_viewport().set_input_as_handled()
