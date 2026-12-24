@@ -433,7 +433,7 @@ func _build_world() -> void:
 	shrine = Shrine.new()
 	shrine.build(self)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.flags + forge.moving + shrine.moving + [wb.tower_roof]
+	var moving: Array = wb.flames + wb.mills + wb.flags + forge.moving + shrine.moving
 	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
 	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
@@ -2527,11 +2527,25 @@ func _canopy_at(q: Vector3, skip: Array) -> bool:
 	return false
 
 
+var roof_k := 0.0   # how far the camera has come down for the watchtower's roof, 0 to 1
+
+
 func _update_camera() -> void:
 	var target := Vector3(P.x, P.y + 1.6, P.z)
 	var dirv := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	# Pull the camera in when a tree trunk, wall or building is between it and the player.
-	var allowed := dist
+	var far := dist
+	if wd.tower != null and wd.tower.near(P.x, P.z):
+		# Under the watchtower's roof the camera keeps its distance but stays below the eaves.
+		var end := target + dirv * dist
+		var under_roof: bool = P.up and wd.tower.on_deck(P.x, P.z)
+		roof_k = move_toward(roof_k, 1.0 if under_roof or wd.tower.roof_between(target, end) else 0.0, get_process_delta_time() * 4.0)
+		end = wd.tower.under_eaves(end, smoothstep(0.0, 1.0, roof_k))
+		far = maxf(target.distance_to(end), 0.1)
+		dirv = (end - target) / far
+	else:
+		roof_k = 0.0
+	var allowed := far
 	# Inside a walk-in building the camera also stays under its ceiling (keep_builder.gd).
 	var room: Dictionary = wd.interior_at(P.x, P.z)
 	var ceil_y := 1e9
@@ -2548,7 +2562,7 @@ func _update_camera() -> void:
 		if dx0 * dx0 + dz0 * dz0 < e[2] and target.y + 1.0 > e[3]:
 			under.append(e)
 	var t := 0.4
-	while t < dist:
+	while t < far:
 		var q := target + dirv * t
 		# Tilted up, the camera dips towards the ground and slides in along it rather than sticking.
 		if q.y < _cam_floor(q.x, q.z) + 0.45:
@@ -2581,13 +2595,12 @@ func _update_camera() -> void:
 		cam_d = lerpf(cam_d, allowed, minf(1.0, dtc * 18.0))
 	else:
 		cam_d = lerpf(cam_d, allowed, minf(1.0, dtc * 3.0))
+	if roof_k > 0.0:
+		cam_d = minf(cam_d, far)   # past its place it would be up in the roof
 	var pos := target + dirv * cam_d
 	# Never under the ground or above a ceiling, even while cam_d is still easing in.
 	pos.y = maxf(pos.y, _cam_floor(pos.x, pos.z) + 0.25)
 	pos.y = minf(pos.y, ceil_y)
-	# High on the watchtower its roof would fill the view, so only its shadow stays.
-	var high: bool = P.up and P.y > wd.tower.base_y + 5.0
-	wb.tower_roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if high else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	cam.position = pos
 	# Looking up, aim a little over the head so the player drops lower in the view and the sky opens up.
 	cam.look_at(target + Vector3.UP * maxf(0.0, -sin(pitch)) * 0.8, Vector3.UP)
