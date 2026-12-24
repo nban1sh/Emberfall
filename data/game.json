@@ -92,7 +92,9 @@
  "start_time_of_day": 0.35,
  "run_speed": 7.5,
  "walk_speed": 2.4,
- "jump_speed": 6.4,
+ "jump_speed": 7.0,
+ "fall_safe": 5.0,
+ "fall_hurt": 0.04,
  "gravity": 18.0,
  "player_class": "warrior",
  "backpedal_speed": 4.0

@@ -6,6 +6,7 @@ extends RefCounted
 
 const ROOT := "res://assets/"
 const BossModel = preload("res://scripts/boss_model.gd")
+const ShieldFit = preload("res://scripts/shield_fit.gd")
 
 var cfg: Dictionary = {}
 var report: Array = []
@@ -1276,19 +1277,10 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 	return m
 
 
-## Where a shield sits on the left forearm, in the forearm bone's own frame: [basis, origin].
-## The shield's face (its +Y) points out of the back of the forearm, away from the palm, and its
-## centre sits `along` of the way to the wrist, `out` (skeleton units) off the arm. Empty when the
-## hand has no thumb and middle finger to measure from.
-func _shield_fix(skel: Skeleton3D, fb: int, along: float, out: float) -> Array:
-	var hb := -1
-	for c in skel.get_bone_children(fb):
-		var n := skel.get_bone_name(c).to_lower()
-		if n.contains("hand") and not n.contains("twist"):
-			hb = c
-			break
-	if hb == -1:
-		return []
+## The frame a shield is worn in, in the forearm bone's own frame: X down the arm to the hand, Y out of the
+## back of the forearm, away from the palm (the shield's face). Null when the hand has no thumb and middle
+## finger to measure from.
+func _shield_frame(skel: Skeleton3D, fb: int, hb: int):
 	var tb := -1
 	var mb := -1
 	for c in skel.get_bone_children(hb):
@@ -1298,23 +1290,73 @@ func _shield_fix(skel: Skeleton3D, fb: int, along: float, out: float) -> Array:
 		if mb == -1 and n.contains("middle"):
 			mb = c
 	if tb == -1 or mb == -1:
-		return []
+		return null
 	var gf := skel.get_bone_global_rest(fb)
 	var gh := skel.get_bone_global_rest(hb).origin
 	var f := (skel.get_bone_global_rest(mb).origin - gh).normalized()
 	var t := (skel.get_bone_global_rest(tb).origin - gh).normalized()
 	var d := t.cross(f).normalized()  # back of the left hand, in skeleton space
-	var a := gh - gf.origin
 	var inv := gf.basis.inverse()
-	var al := (inv * a)
+	var ax := (inv * (gh - gf.origin)).normalized()
 	var dl := (inv * d).normalized()
-	var ax := al.normalized()
 	dl = (dl - ax * dl.dot(ax)).normalized()
 	if ax.length() < 0.5 or dl.length() < 0.5:
-		return []
-	var bas := Basis(ax, dl, ax.cross(dl))
-	var sc := gf.basis.get_scale().x
-	return [bas, al * along + dl * out / maxf(sc, 0.0001)]
+		return null
+	return Basis(ax, dl, ax.cross(dl))
+
+
+## Lays a shield against the left forearm, with the arm through a strap and the fist on a grip
+## (scripts/shield_fit.gd). sr is the shield's holder under the forearm, plate a mesh in it to measure, or
+## null for the code-made one. sg is the skeleton's size. False on a rig that has no hand to do it with.
+func _wear_shield(root: Node3D, skel: Skeleton3D, fb: int, sr: Node3D, sh: Node3D, key: String, plate: MeshInstance3D, o: Dictionary, sg: float) -> bool:
+	var hb := -1
+	for c in skel.get_bone_children(fb):
+		var n := skel.get_bone_name(c).to_lower()
+		if n.contains("hand") and not n.contains("twist"):
+			hb = c
+			break
+	if hb == -1:
+		return false
+	var wc: Dictionary = cfg.get("weapons", {}).duplicate()
+	wc.merge(o.get("_grip", {}), true)
+	var frame = _shield_frame(skel, fb, hb)
+	var gf = _grip_frame(skel, hb, {}, wc, sg)
+	if frame == null or gf == null:
+		return false
+	var cc: Dictionary = cfg.get("characters", {})
+	var sf: Dictionary = cc.get("shield_fit", {})
+	var rest := skel.get_bone_global_rest(fb)
+	sr.transform = Transform3D((frame as Basis).scaled(Vector3.ONE / (sg * rest.basis.get_scale().x)), Vector3.ZERO)
+	var to_arm := (rest * sr.transform).affine_inverse()
+	var back := {}
+	if plate != null:
+		var r: Dictionary = ShieldFit.plate(key, plate.mesh, plate.transform)
+		plate.mesh = r["mesh"]
+		back = r["back"]
+	else:
+		back = ShieldFit.plate("code", _code_shield(), Transform3D.IDENTITY)["back"]
+	var hand := to_arm * skel.get_bone_global_rest(hb)
+	var fit: Dictionary = ShieldFit.seat(back, float(cc.get("shield_scale", 0.85)), ShieldFit.measure(root, skel, fb, hb, to_arm), hand.origin.x, hand * (gf as Transform3D), sf)
+	sh.transform = fit["at"]
+	var strap := _set_piece(fit["strap"], Basis.IDENTITY)
+	var smi: MeshInstance3D = strap.get_child(0)
+	smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	smi.visibility_range_end = float(sf.get("strap_seen_m", 14.0))
+	sr.add_child(strap)
+	root.set_meta("shield_strap", smi)
+	var wrist = ShieldFit.new()
+	wrist.setup(skel, hb)
+	skel.add_child(wrist)
+	_left_fist(skel, hb, gf, wc, sg)
+	return true
+
+
+## The code-made shield's outline (models.gd make_human), to measure it by.
+func _code_shield() -> Mesh:
+	var m := SphereMesh.new()
+	m.radius = 0.38
+	m.height = 0.12
+	return m
 
 
 ## The first knuckle bones under a hand: its direct children first, then their children.
@@ -1841,15 +1883,11 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		satt.add_child(sr)
 		sr.add_child(sh)
 		root.set_meta("shield_node", sh)   # for its glow (enchants.gd)
-		var srd: Array = cc.get("shield_rot_deg", [0, 0, 90])
-		var soff: Array = cc.get("shield_offset", [0.07, 0.14, 0.0])
 		var sg: float = maxf(_xf_to(skel, holder).basis.get_scale().x * s, 0.0001)
-		var sfix := _shield_fix(skel, fb, float(cc.get("shield_along", 0.5)), float(cc.get("shield_out", 0.07)) / sg)
-		if sfix.size() == 2:
-			# Measured from the arm: face out from the back of the forearm, centred along it.
-			sh.transform = Transform3D(Basis(sfix[0]).scaled(Vector3.ONE * float(cc.get("shield_scale", 0.85))), Vector3.ZERO)
-			sr.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / sg), sfix[1])
-		else:
+		var plate: MeshInstance3D = smn.get_child(0) if smn != null else null
+		if not _wear_shield(root, skel, fb, sr, sh, "%s|%s|%s" % [o.get("shield_model", ""), o.get("shield_size", 0.0), o.get("shield_flip", false)], plate, o, sg):
+			var srd: Array = cc.get("shield_rot_deg", [0, 0, 90])
+			var soff: Array = cc.get("shield_offset", [0.07, 0.14, 0.0])
 			sh.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(srd[0]), deg_to_rad(srd[1]), deg_to_rad(srd[2]))).scaled(Vector3.ONE * float(cc.get("shield_scale", 0.85))), Vector3.ZERO)
 			sr.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / sg), Vector3(soff[0], soff[1], soff[2]) / sg)
 	var proot: Node3D = proc["root"]
@@ -1933,6 +1971,11 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 	holder.transform = grip
 	# The left hand mirrors the right, so the weapon turns to lead with its edge there too.
 	node.rotation.y = PI
+	_left_fist(skel, lh, grip, wc, gk)
+
+
+## Closes the left hand round a handle (its grip frame), with the fist settings of data/art.json weapons.
+func _left_fist(skel: Skeleton3D, lh: int, grip: Transform3D, wc: Dictionary, gk: float) -> void:
 	var aim = null
 	if wc.has("fist_thumb_over_m"):
 		aim = grip.origin + grip.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + grip.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))

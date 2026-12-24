@@ -62,11 +62,14 @@ func kit(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3 = Ve
 
 
 ## A box (local centre c, size sx by sz) that the player and NPCs walk round; hgt stops the camera.
-func solid(g: Node3D, c: Vector3, sx: float, sz: float, hgt: float = 1.2) -> void:
+## stand: how high above c the feet rest for the player who jumps onto it (a table top, a barrel),
+## or 0 for a piece nobody gets over.
+func solid(g: Node3D, c: Vector3, sx: float, sz: float, hgt: float = 1.2, stand: float = 0.0) -> void:
 	var bas := Basis(Vector3.UP, g.rotation.y)
 	var wc := g.position + bas * c
 	var ext := (bas * Vector3(sx, 0, sz)).abs()
-	wd.add_solid(Rect2(wc.x - ext.x / 2.0, wc.z - ext.z / 2.0, ext.x, ext.z), hgt)
+	wd.add_solid(Rect2(wc.x - ext.x / 2.0, wc.z - ext.z / 2.0, ext.x, ext.z), hgt,
+		wc.y + stand if stand > 0.0 else INF)
 
 
 ## A warm lamp light that burns day and night (main.gd flickers it with the crypt lights).
@@ -163,8 +166,13 @@ func long_table(g: Node3D, c: Vector3, length: float, ry: float = 0.0, benches: 
 			_part(n, wb.box(0.36, 0.07, length - 0.3), wb.planks, Vector3(sx * 0.85, 0.45, 0))
 			for sz in [-1.0, 1.0]:
 				_part(n, wb.box(0.3, 0.42, 0.08), wb.darkw, Vector3(sx * 0.85, 0.21, sz * (length / 2.0 - 0.4)))
-	var w := 2.4 if benches else 1.1
-	solid(g, c, absf(cos(ry)) * w + absf(sin(ry)) * length, absf(sin(ry)) * w + absf(cos(ry)) * length, 1.0)
+	var turn := Basis(Vector3.UP, ry)
+	var size := (turn * Vector3(1.1, 0, length)).abs()
+	solid(g, c, size.x, size.z, 1.0, 0.83)
+	if benches:
+		size = (turn * Vector3(0.36, 0, length - 0.3)).abs()
+		for sx in [-1.0, 1.0]:
+			solid(g, c + turn * Vector3(sx * 0.85, 0, 0), size.x, size.z, 1.0, 0.49)
 
 
 ## Plates, cups, bread and bottles spread along a table top at height y.
@@ -247,7 +255,7 @@ func pew(g: Node3D, c: Vector3, length: float) -> void:
 	_part(g, wb.box(length, 0.55, 0.06), wb.wood, c + Vector3(0, 0.78, 0.2))
 	for sx in [-1.0, 1.0]:
 		_part(g, wb.box(0.07, 0.95, 0.45), wb.darkw, c + Vector3(sx * (length / 2.0 - 0.05), 0.47, 0.02))
-	solid(g, c, length, 0.6, 1.0)
+	solid(g, c, length, 0.6, 1.0, 1.06)
 
 
 func hearth(g: Node3D, c: Vector3, ry: float, top: float) -> void:
@@ -436,7 +444,8 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 		var xk := -2.4 + k * 1.2
 		var big := k == 2
 		chair(g, Vector3(xk, 0.3, -hz + 1.05), 0.0, 1.5 if big else 1.0)
-	solid(g, Vector3(0, 0, -hz + 1.6), 10.0, 3.0, 1.2)
+	solid(g, Vector3(0, 0, -hz + 1.6), 10.0, 3.0, 1.2, 0.34)
+	solid(g, Vector3(0, 0.3, -hz + 1.05), 5.4, 0.5, 1.2, 0.51)   # the seats behind the high table
 	for k in 3:
 		wall_banner(g, Vector3(-3.0 + k * 3.0, 4.6, -hz + 0.36), 0.0, 1.1)
 	# Pillars holding the beams.
@@ -469,10 +478,10 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	solid(g, Vector3(-hx + 0.55, 0, hz - 4.6), 0.8, 1.8, 2.0)
 	for k in 3:
 		prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 4.0 + k * 0.85, 0, hz - 0.75), k * 0.9, 1.0)
-	solid(g, Vector3(-hx + 4.85, 0, hz - 0.75), 2.8, 0.9, 1.0)
+	solid(g, Vector3(-hx + 4.85, 0, hz - 0.75), 2.8, 0.9, 1.0, 1.0)
 	for k in 3:
 		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(-hx + 0.7, 0, hz - 0.8 - k * 0.7), k * 1.3, 0.7)
-	solid(g, Vector3(-hx + 0.7, 0, hz - 1.5), 0.9, 2.2, 0.8)
+	solid(g, Vector3(-hx + 0.7, 0, hz - 1.5), 0.9, 2.2, 0.8, 0.65)
 	long_table(g, Vector3(-hx + 4.2, 0, hz - 3.0), 2.4, PI / 2.0, false)
 	prop(g, "props/farm/mdvl_props_basket_01.glb", Vector3(-hx + 3.6, 0.83, hz - 3.0), 0.3, 0.35)
 	prop(g, "props/stylized-armory/Vase.008.fbx", Vector3(-hx + 4.6, 0.83, hz - 2.9), 0.0, 0.35)
@@ -531,7 +540,7 @@ func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> vo
 		bunk(g, Vector3(xb, 0, -hz + 1.45), 0.0, cols[k % cols.size()])
 		prop(g, "props/stylized-armory/ChestS.00%d.fbx" % [1 + k % 2], Vector3(xb, 0, -hz + 2.9), 0.0, 0.5)
 		k += 1
-	solid(g, Vector3(0, 0, -hz + 2.9), lw - 1.0, 0.6, 0.6)
+	solid(g, Vector3(0, 0, -hz + 2.9), lw - 1.0, 0.6, 0.6, 0.5)
 	# A stove on the west end with a kettle; weapon racks by the door.
 	hearth(g, Vector3(-hx + 0.75, 0, 0.6), PI / 2.0, top)
 	prop(g, "props/stylized-armory/WeaponRack.001.fbx", Vector3(-4.6, 0, hz - 0.55), PI, 1.7)
@@ -545,16 +554,17 @@ func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> vo
 	long_table(g, ct, 1.6, PI / 2.0, false)
 	for o in [Vector3(-0.0, 0, -0.95), Vector3(0.0, 0, 0.95), Vector3(-1.2, 0, 0), Vector3(1.2, 0, 0)]:
 		stool(g, ct + o)
+		solid(g, ct + o, 0.4, 0.4, 1.0, 0.49)
 	prop(g, "props/stylized-armory/Coin.fbx", ct + Vector3(0.2, 0.83, 0.1), 0.0, 0.03)
 	prop(g, "props/stylized-armory/MoneyBag.fbx", ct + Vector3(-0.4, 0.83, -0.1), 0.6, 0.18)
 	prop(g, "props/stylized-armory/Bottle.004.fbx", ct + Vector3(0.5, 0.83, -0.15), 0.0, 0.28)
 	for k2 in 5:
 		_part(g, wb.box(0.07, 0.005, 0.1), _m("#e8e0cc"), ct + Vector3(-0.4 + k2 * 0.18, 0.835, 0.2), Vector3(0, k2 * 0.4, 0), false)
-	solid(g, ct, 2.8, 2.6, 1.0)
 	for k3 in 2:
 		prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(hx - 0.7, 0, hz - 0.7 - k3 * 0.9), k3, 1.0)
 	prop(g, "props/farm/mdvl_props_crate_01.glb", Vector3(hx - 0.7, 0, hz - 2.6), 0.3, 0.8)
-	solid(g, Vector3(hx - 0.7, 0, hz - 1.6), 1.0, 2.6, 1.0)
+	solid(g, Vector3(hx - 0.7, 0, hz - 1.2), 1.0, 1.8, 1.0, 1.0)
+	solid(g, Vector3(hx - 0.7, 0, hz - 2.5), 1.0, 0.8, 1.0, 0.8)
 	prop(g, "props/stylized-armory/Shelve.002.fbx", Vector3(hx - 0.5, 0, -0.6), -PI / 2.0, 2.0)
 	solid(g, Vector3(hx - 0.5, 0, -0.6), 0.8, 1.8, 2.0)
 	prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(door_x + 1.2, 0, hz - 0.4), 0.0, 1.3)
@@ -626,10 +636,10 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	_part(g, wb.box(0.7, 0.35, 0.9), _m("#5a3a28"), fp + Vector3(1.45, 0.9, 0.2), Vector3(0, 0, 0.25))
 	solid(g, fp, 3.0, 2.0, top)
 	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-0.6, 0, -1.2), 0.4, 0.8)
-	solid(g, Vector3(-0.6, 0, -1.2), 1.0, 0.8, 0.9)
+	solid(g, Vector3(-0.6, 0, -1.2), 1.0, 0.8, 0.9, 0.8)
 	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, 0.6), 0.0, 1.0)
 	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, 0.6), Vector3.ZERO, false)
-	solid(g, Vector3(-hx + 0.7, 0, 0.6), 0.9, 0.9, 1.0)
+	solid(g, Vector3(-hx + 0.7, 0, 0.6), 0.9, 0.9, 1.0, 1.0)
 	# The workbench, racks of finished blades and a chest of stock.
 	prop(g, "props/stylized-armory/SFWC2_Crafting_Table.fbx", Vector3(hx - 1.6, 0, -hz + 0.9), 0.0, 1.3)
 	solid(g, Vector3(hx - 1.6, 0, -hz + 0.9), 2.6, 1.3, 1.3)
@@ -638,7 +648,7 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	solid(g, Vector3(hx - 0.55, 0, 1.6), 0.9, 3.6, 1.7)
 	prop(g, "props/stylized-armory/ChestL.002.fbx", Vector3(-hx + 0.8, 0, hz - 1.4), PI / 2.0, 0.7)
 	prop(g, "props/stylized-armory/Box.001.fbx", Vector3(-hx + 0.8, 0, hz - 2.6), 0.2, 0.6)
-	solid(g, Vector3(-hx + 0.8, 0, hz - 2.0), 1.0, 2.0, 0.8)
+	solid(g, Vector3(-hx + 0.8, 0, hz - 2.0), 1.0, 2.0, 0.8, 0.65)
 	prop(g, "props/farm/mdvl_props_hammer_01.glb", Vector3(-0.3, 0.8, -1.2), 1.0, 0.1)
 	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -1.2), PI / 2.0, 1.0)
 	lamp(g, Vector3(1.0, top - 1.0, 1.0), "#ffc27a", 7.0)
