@@ -533,6 +533,7 @@ func _hide_hunter() -> void:
 		return
 	main.combat.mobs.erase(e)
 	main.ents.erase(e)
+	main.ents_changed = true
 	e.m["root"].visible = false
 	e.m["root"].process_mode = Node.PROCESS_MODE_DISABLED
 	e.threat.clear()
@@ -562,6 +563,7 @@ func _show_hunter(at: Vector3) -> void:
 	e.face = atan2(main.P.x - at.x, main.P.z - at.z)
 	e.m.erase("was_at")
 	main.ents.append(e)
+	main.ents_changed = true
 	e.m["root"].visible = true
 	e.m["root"].process_mode = Node.PROCESS_MODE_INHERIT
 
@@ -735,6 +737,7 @@ func _drop_captive() -> void:
 	for m in main.combat.mobs:
 		m.threat.erase(e)
 	main.ents.erase(e)
+	main.ents_changed = true
 	if main.P != null and main.P.target == e:
 		main.P.target = null
 	e.dead = true

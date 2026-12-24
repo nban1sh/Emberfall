@@ -73,6 +73,7 @@ var torch_lights: Array = []
 var mills: Array = []
 var glows: Array = []
 var flags: Array = []
+var stalled: Array = []     # the horses in the stable
 
 var _mats := {}
 var _meshes := {}
@@ -1043,6 +1044,7 @@ func _buildings() -> void:
 					horse_root.name = "StableHorse_%d" % (i + 1)
 					horse_root.position = Vector3(sx * 2.45, 0.5, -1.6)
 					g.add_child(horse_root)
+					stalled.append(horse_root)
 		else:
 			var wallh := 4.0 if kind == "mill" else (4.8 if kind == "barn" else 3.2)
 			var log_wall := kind == "cabin" or kind == "mill" or kind == "barn"

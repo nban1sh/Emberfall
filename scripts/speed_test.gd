@@ -61,7 +61,7 @@ func run() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var size := get_window().size
 	_clock(true)
-	var lines: Array = ["Chained Embers speed test, version " + _version(), "%s, %d x %d, %s, at tile %d, %d" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C)]]
+	var lines: Array = ["Chained Embers speed test, version " + _version(), "%s, %d x %d, %s, at tile %d, %d%s" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C), ", crypt floor %d" % main.crypt.level if main.crypt.level > 0 else ""]]
 	var warm: Array = []
 	await _sample(rid, warm)
 	var base: Array = []
@@ -158,6 +158,8 @@ func _steps(vp: Viewport) -> Array:
 		people.append(e.m["root"])
 	var moving: Array = people.filter(func(n): return is_instance_valid(n) and n.process_mode != Node.PROCESS_MODE_DISABLED)
 	var lights: Array = main.world_root.find_children("*", "OmniLight3D", true, false)
+	if main.crypt.level > 0:
+		return _crypt_steps(vp, env, people, moving, lights)
 	var world: Array = []
 	for n in main.world_root.get_children():
 		if not n in small and not n in big and not n in people and not n in lights and n is Node3D and n.name != "Terrain":
@@ -173,6 +175,31 @@ func _steps(vp: Viewport) -> Array:
 		["movement of people and animals", _set_all.bind(moving, "process_mode", Node.PROCESS_MODE_DISABLED)],
 		["buildings and ruins", _hide.bind(world)],
 		["the ground", _hide.bind([main.world_root.get_node("Terrain")])],
+		["glow", _swap.bind(env, "glow_enabled", false)],
+		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
+		["fog", _swap.bind(env, "fog_enabled", false)],
+		["edge smoothing (FXAA)", _swap.bind(vp, "screen_space_aa", Viewport.SCREEN_SPACE_AA_DISABLED)],
+		["edge smoothing (MSAA)", _swap.bind(vp, "msaa_3d", Viewport.MSAA_DISABLED)],
+		["all lighting", _swap.bind(vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED)],
+		["three pixels in four", _swap.bind(vp, "scaling_3d_scale", vp.scaling_3d_scale * 0.5)],
+		["the interface", _swap.bind(main.hud, "visible", false)],
+	]
+
+
+## In the crypt there is no sun, grass or forest: the floor's own parts count instead.
+func _crypt_steps(vp: Viewport, env: Environment, people: Array, moving: Array, lights: Array) -> Array:
+	var walls: Array = []
+	var props: Array = []
+	for n in main.crypt.cb.levels[main.crypt.level].get_children():
+		if n is Node3D and not n in lights:
+			(walls if n.has_meta("shell") else props).append(n)
+	return [
+		["lamps and braziers", _hide.bind(lights)],
+		["shadows of lamps and braziers", _set_all.bind(lights, "shadow_enabled", false)],
+		["people and creatures", _hide.bind(people)],
+		["movement of people and creatures", _set_all.bind(moving, "process_mode", Node.PROCESS_MODE_DISABLED)],
+		["walls, floor and ceiling", _hide.bind(walls)],
+		["furniture, bones and clutter", _hide.bind(props)],
 		["glow", _swap.bind(env, "glow_enabled", false)],
 		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
 		["fog", _swap.bind(env, "fog_enabled", false)],

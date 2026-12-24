@@ -129,6 +129,8 @@ func _process(delta: float) -> void:
 		parked_once = true
 		_park(level)
 	main.omens.tick(dt)
+	if going != "":
+		_set_out_tick(dt)
 	t_slow -= dt
 	if t_slow <= 0.0:
 		t_slow = 0.5
@@ -138,9 +140,9 @@ func _process(delta: float) -> void:
 		_seals()
 		_beacons()
 		# make the next level's walls ahead of time, so its stair doesn't stall
-		if level > 0 and not cb.prebuild_busy():
+		if level > 0 and going == "" and not cb.prebuild_busy():
 			for n in [level + 1, level - 1]:
-				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.levels.has(n):
+				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.ready(n):
 					cb.prebuild(n)
 					break
 	surprises.tick(dt)
@@ -530,7 +532,12 @@ const SEE_MOBS := 80.0   # metres; the crypt's dark has swallowed a creature wel
 ## Mobs on other crypt levels, or in the crypt while the player is outside, are hidden so the
 ## renderer skips them. Their AI still runs; nothing out there can reach the player anyway.
 func _cull() -> void:
+	if main.speed_test != null and main.speed_test.running:
+		return   # it hides and stops creatures itself
 	var P = main.P
+	for h: Node3D in main.wb.stalled:   # the stable's horses only move while someone is near
+		var close := Vector2(h.global_position.x - P.x, h.global_position.z - P.z).length() < 110.0
+		h.process_mode = Node.PROCESS_MODE_INHERIT if close else Node.PROCESS_MODE_DISABLED
 	var my: int = level
 	for m in main.combat.mobs:
 		if m.m == null:
@@ -544,8 +551,7 @@ func _cull() -> void:
 		var ml: int = wd.crypt_level((m.x / wd.C) - wd.CT0)
 		var on := my > 0 and ml == my
 		root.visible = on and Vector2(m.x - P.x, m.z - P.z).length() < SEE_MOBS
-		# off-level monsters stop animating too (their AI still runs, nothing can reach them)
-		root.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		main._set_running(m)   # and whoever is hidden stops animating too
 
 
 # ---------------- deep-crypt save ----------------
@@ -557,6 +563,7 @@ func open_found() -> void:
 
 
 func _load_deep() -> void:
+	going = ""
 	if main.P == null:
 		return
 	deep_loaded = true
@@ -718,6 +725,45 @@ func _camp() -> void:
 		main.hud.chat("sys", "You are in %s. %s" % [str(c["name"]), str(c.get("text", ""))])
 
 
+## Working out a floor's walls takes seconds. It is done on a worker thread while the light gathers,
+## and the player goes when it is ready; a floor that is ready already takes no time at all.
+var going := ""   # the waystone the player is on the way to
+var going_t := 0.0
+
+func set_out(id: String) -> void:
+	for w in cb.waystones:
+		if str(w["id"]) == id:
+			if cb.ready(int(w["level"])):
+				travel(id)
+				return
+			going = id
+			going_t = 0.0
+			if panel != null:
+				panel.visible = false
+
+
+func _set_out_tick(dt: float) -> void:
+	var P = main.P
+	if P.moving or P.dead:
+		going = ""
+		main.hud.set_cast(-1.0, "")
+		main.hud.error("Interrupted")
+		return
+	for w in cb.waystones:
+		if str(w["id"]) != going:
+			continue
+		var n := int(w["level"])
+		if cb.ready(n):
+			var id := going
+			going = ""
+			main.hud.set_cast(-1.0, "")
+			travel(id)
+			return
+		cb.prebuild(n)   # waits its turn if another floor is being worked out
+	going_t += dt
+	main.hud.set_cast(1.0 - exp(-going_t * 0.5), "The waystone's light gathers")
+
+
 func travel(id: String) -> void:
 	for w in cb.waystones:
 		if str(w["id"]) == id:
@@ -800,7 +846,7 @@ func _open_waystone(here: String) -> void:
 			continue
 		var b := Button.new()
 		b.text = str(w["name"]) + "  (level " + str(w["level"]) + ")"
-		b.pressed.connect(travel.bind(id))
+		b.pressed.connect(set_out.bind(id))
 		vb.add_child(b)
 	if vb.get_child_count() == 2:
 		sub.text = "No other waystone is attuned yet. Touch the waystones deeper down to travel between them."

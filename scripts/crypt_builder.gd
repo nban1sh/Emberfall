@@ -587,8 +587,12 @@ var _pre_done := {}        # n -> meshes made ahead for a level not built yet
 
 
 func prebuild(n: int) -> void:
-	if levels.has(n) or not _pre.is_empty():
+	if ready(n) or prebuild_busy():
 		return
+	if not _pre.is_empty():   # done, but not built yet: keep it for when it is
+		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
+		_pre_done[int(_pre["n"])] = _pre["meshes"]
+		_pre = {}
 	var infos: Array = wd.cr.get("level_info", [])
 	if n < 1 or n > infos.size():
 		return
@@ -599,6 +603,11 @@ func prebuild(n: int) -> void:
 	var x1 := int(li["x"]) + int(li["w"])
 	var th := str(li.get("theme", "barrow"))
 	job["task"] = WorkerThreadPool.add_task(func(): job["meshes"] = _rough_compute(x0, x1, th))
+
+
+## Whether level n can be shown without working out its walls first.
+func ready(n: int) -> bool:
+	return levels.has(n) or _pre_done.has(n) or (int(_pre.get("n", 0)) == n and not prebuild_busy())
 
 
 func prebuild_busy() -> bool:

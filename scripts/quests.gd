@@ -150,6 +150,26 @@ func npc_mark(npc_id: String) -> Dictionary:
 	return m
 
 
+## The same for everybody at once: npc id -> mark. Asking person by person went through every quest
+## for each of them, a hitch twice a second.
+func npc_marks() -> Dictionary:
+	var out := {}
+	var rank := {}   # npc id -> 3 to hand in, 2 to offer, 1 under way
+	for q in list:
+		var who := ""
+		var r := 0
+		if str(st(str(q["id"])).get("s", "")) == "a":
+			who = turn_in_of(q)
+			r = 3 if is_ready(q) else 1
+		elif available(q):
+			who = str(q["giver"])
+			r = 2
+		if who != "" and r > int(rank.get(who, 0)):
+			rank[who] = r
+			out[who] = [{}, {"s": "?", "c": GREY}, {"s": "!", "c": YELLOW}, {"s": "?", "c": YELLOW}][r]
+	return out
+
+
 func has_business(npc_id: String) -> bool:
 	return not npc_mark(npc_id).is_empty()
 
@@ -464,13 +484,15 @@ func _clusters(pts: Array, reach: float) -> Array:
 
 func refresh_marks() -> void:
 	main.forge.refresh()
+	var marks := npc_marks()
 	for e in main.ents:
 		if e.kind != "npc" or e.mark == null:
 			continue
-		var m := npc_mark(e.npc_id)
+		var m: Dictionary = marks.get(str(e.npc_id), {})
 		if m.is_empty():
 			e.mark.visible = false
 		else:
-			e.mark.text = m["s"]
+			if e.mark.text != m["s"]:
+				e.mark.text = m["s"]
 			e.mark.modulate = m["c"]
 			e.mark.visible = e.say_t <= 0.0
