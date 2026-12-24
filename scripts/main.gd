@@ -240,6 +240,9 @@ func _ready() -> void:
 	rng.seed = 7
 	get_tree().set_auto_accept_quit(false)
 	game = WorldData.load_json("res://data/game.json")
+	# The window shows the game's title from game.json. project.godot keeps config/name="Emberfall"
+	# on purpose: Godot names the save folder after it, so changing it would hide existing saves.
+	get_window().title = str(game.get("title", "Chained Embers"))
 	npcd = WorldData.load_json("res://data/npcs.json")
 	day_len = float(game.get("day_length_seconds", 1200.0))
 	time_of_day = float(game.get("start_time_of_day", 0.35))
@@ -1056,7 +1059,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	party.from_save([])
 	yaw = 0.0
 	_begin()
-	hud.banner(str(game.get("title", "Emberfall")), "Fort Aldmere, Thornwatch Woods")
+	hud.banner(str(game.get("title", "Chained Embers")), "Fort Aldmere, Thornwatch Woods")
 	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
 	hud.chat("sys", "Press H for controls.")
 	if test_mode:

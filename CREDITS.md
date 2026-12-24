@@ -1,6 +1,6 @@
-# Emberfall credits
+# Chained Embers credits
 
-Emberfall is an original game. Third-party art, sound and music are used under the licences below.
+Chained Embers is an original game. Third-party art, sound and music are used under the licences below.
 Each pack's own licence file is kept next to its files under assets/.
 
 ## Music (CC BY 4.0, credit required)
@@ -45,7 +45,7 @@ Each pack's own licence file is kept next to its files under assets/.
 ## Not yet used, credit needed if added later (CC BY 4.0)
 - Music by Tanner Helland (https://github.com/tannerhelland/free-music), CC BY 4.0.
 
-## Made for Emberfall
+## Made for Chained Embers
 - Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py (with shapes.py and furnishings.py); their painted surfaces by paint_decor.py.
 - Painted castle stone, cobbles, planks, shingles and plaster (assets/textures/keep_wall and painted), and the brushwork over the Medieval Village kit's textures: made by art-src/keep/paint_keep.py.
 - Painted stone, rock, earth and ash of the crypt (assets/textures/crypt_wall and crypt_floor, assets/crypt/textures): made by art-src/crypt-paint/paint_crypt.py.
@@ -58,11 +58,11 @@ Each pack's own licence file is kept next to its files under assets/.
 - War Boar by Almighty (almighty.you), CC0.
 - Painted ability, gear and menu icons (assets/icons/abilities, gear and menu): made by Nick with Gemini.
 - Painted interface frames and round buttons (assets/ui): made by Nick with Gemini.
-- Longbow and arrow (assets/weapons/longbow): made for Emberfall, CC0.
-- Crypt set weapons and shields (assets/weapons/sets, source in its authoring folder): made for Emberfall, CC0.
-- Uniforms of the fort's guards and the rangers (assets/characters/uniforms, source assets/characters/authoring/build_uniforms.py) and the guards' halberd and shields (assets/weapons/sets): made for Emberfall after Nick's concept sheets.
-- Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Emberfall, CC0.
-- The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Emberfall, CC0.
+- Longbow and arrow (assets/weapons/longbow): made for Chained Embers, CC0.
+- Crypt set weapons and shields (assets/weapons/sets, source in its authoring folder): made for Chained Embers, CC0.
+- Uniforms of the fort's guards and the rangers (assets/characters/uniforms, source assets/characters/authoring/build_uniforms.py) and the guards' halberd and shields (assets/weapons/sets): made for Chained Embers after Nick's concept sheets.
+- Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Chained Embers, CC0.
+- The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Chained Embers, CC0.
 
 ## Other licences
 - Polytope Studio modular armour and weapons, Mixamo characters and animations, Dire Wolf (Literock),

@@ -291,7 +291,7 @@ func _build_title() -> void:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(v)
-	v.add_child(_label(str(game.get("title", "Emberfall")), 42, GOLD, true))
+	v.add_child(_label(str(game.get("title", "Chained Embers")), 42, GOLD, true))
 	var tag := _label(str(game.get("tagline", "")), 16, DIM)
 	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(tag)
@@ -436,7 +436,7 @@ func _build_select() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	select_box.add_child(v)
-	v.add_child(_label(str(game.get("title", "Emberfall")), 52, GOLD, true))
+	v.add_child(_label(str(game.get("title", "Chained Embers")), 52, GOLD, true))
 	v.add_child(_label("Choose a character", 19, DIM, true))
 	slot_box = VBoxContainer.new()
 	slot_box.add_theme_constant_override("separation", 5)
