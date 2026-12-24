@@ -58,6 +58,8 @@ func _run() -> void:
 		main.items.bags.fill(null)
 		for q in main.qs.list:
 			await _quest(q, cls)
+	main.p_class = "warrior"
+	await _full_bags()
 	print("[qr] tallest window %d; %s" % [tallest, "PASS" if fails == 0 else "%d FAILED" % fails])
 	quit(1 if fails > 0 else 0)
 
@@ -113,6 +115,29 @@ func _quest(q: Dictionary, cls: String) -> void:
 	var en: Dictionary = main.enchants.from_quest(id)
 	_ok(en.is_empty() or done.contains(str(en["name"])), nm + " shows its enchantment")
 	_ok(not q.has("set_piece") or offer.contains("Set piece") or pay > 0, nm + " promises a set piece")
+	hud.close_dialog()
+
+
+## With no room for the reward the quest stays open and nothing is paid; with room it all comes.
+func _full_bags() -> void:
+	var it = main.items
+	for id in ["wolves", "gaol_wenna", "mendroot"]:   # gear, a set piece, and draughts that stack
+		var q: Dictionary = main.qs.by_id[id]
+		for i in it.bags.size():
+			it.bags[i] = {"id": "warden_blade", "n": 1}
+		main.quests[id] = {"s": "a", "p": q["objectives"].map(func(o): return int(o["count"]))}
+		var purse: int = it.money
+		var said: String = await _open(q, id + " with full bags")
+		_ok(said.contains("too full"), id + ": the window says the bags are too full")
+		await _shot(id + "_full")
+		hud._on_complete(id)
+		await _frames(2)
+		_ok(str(main.qs.st(id)["s"]) == "a" and it.money == purse, id + ": the quest waits and pays nothing yet")
+		_ok(hud.panels["dialog"].visible and _words().contains("too full"), id + ": the window stays open")
+		it.bags[3] = {"id": "healing_draught", "n": 1} if id == "mendroot" else null
+		var had := _bags()
+		hud._on_complete(id)
+		_ok(str(main.qs.st(id)["s"]) == "d" and it.money > purse and _bags() != had, id + ": it pays once there is room")
 	hud.close_dialog()
 
 
