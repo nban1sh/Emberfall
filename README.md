@@ -146,6 +146,14 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, three people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7) and Wenna (floor 10). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
+- **Sourroot Camp** (floor 7, halfway down, where the Broken Deep waystone sets you down): a few Sourroot goblins who chew a
+  bitter root so the Ember can't talk to them in their sleep, and who hate Skrag for it. Three hide tents, a fire and their junk.
+  It is safe ground: no monster lives near it, monsters don't notice you inside and give up a chase into it, the hunter
+  won't come in and no surprise lands there. Rikket sells healing draughts and buys anything; Snib lets you rest by the
+  fire; Grandmother Vosk gives the Sourroot Grudge once you have found Tobin (three quests over floors 7 to 9, levels 20 to
+  25: root bundles off the diggers, the orc slavers and the slave pens, the Ember Shrine's braziers and Skrag's cutthroats).
+  The camp is `camps` in `data/barrow.json` (its tents and fire are in `props`), the goblins are in `data/npcs.json`
+  (`look.monster` gives an NPC a monster's model). `tests/goblin_camp_check.gd` checks it; `tests/goblin_camp_look.gd` takes pictures.
 
 ### Enchantments
 - The last quest of each crypt chain teaches your class an enchantment for good: eight in all, two each for weapon, chest,

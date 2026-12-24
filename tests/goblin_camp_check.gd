@@ -1,0 +1,279 @@
+extends SceneTree
+## Sourroot Camp check: the neutral goblin camp on floor 7 by the Broken Deep waystone. Its goblins stand
+## in it and are friends, not something to fight; no monster lives in or wanders into it; monsters don't
+## notice the player there and give up a chase into it; Rikket sells and buys; the waystone lands you in
+## it; and the Sourroot Grudge can be taken and finished.
+##   godot --headless --path . --script res://tests/goblin_camp_check.gd
+## Prints [camp] lines; exit code 1 if something fails.
+const GOBLINS := ["vosk", "rikket", "snib"]
+const WANDER := 8.0 + 2.0    # how far an ordinary monster wanders from home (combat.gd), and a little more
+var main
+var f := 0
+var fails := 0
+var camp: Dictionary
+var mid: Vector3
+
+
+func _initialize() -> void:
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+
+
+func _ok(cond: bool, msg: String) -> void:
+	if not cond:
+		fails += 1
+		print("[camp] FAIL ", msg)
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f == 5:
+		main.start_new("Camp Tester", "#d5a074", "#2a1d14")
+	if f == 20:
+		main.set_process(false)
+		main.crypt._load_deep()
+		main.crypt.cb.build_level(7)
+		_place()
+		_goblins()
+		_spawns()
+		_safe()
+		_shop()
+		_quests()
+		print("[camp] ", "PASS" if fails == 0 else "%d FAILED" % fails)
+		quit(1 if fails > 0 else 0)
+	return false
+
+
+func _r() -> float:
+	return float(camp["r"]) * main.wd.C
+
+
+func _in_camp(x: float, z: float) -> bool:
+	return Vector2(x - mid.x, z - mid.z).length() <= _r()
+
+
+## The camp is on floor 7, right by the waystone, and the waystone sets you down in it.
+func _place() -> void:
+	var wd = main.wd
+	var list: Array = wd.cr.get("camps", {}).get("list", [])
+	_ok(list.size() == 1, "one camp in barrow.json")
+	if list.is_empty():
+		return
+	camp = list[0]
+	mid = wd.ct(float(camp["at"][0]), float(camp["at"][1]))
+	_ok(int(camp["level"]) == 7 and wd.crypt_level(float(camp["at"][0])) == 7, "the camp is on floor 7")
+	_ok(wd.walkable(mid.x, mid.z, 0.4), "the camp's middle is open floor")
+	var way: Dictionary = {}
+	for w in wd.cr["waystones"]:
+		if str(w["id"]) == "deep":
+			way = w
+	_ok(not way.is_empty(), "floor 7 has its waystone")
+	var wp: Vector3 = wd.ct(float(way["at"][0]), float(way["at"][1]))
+	var lands: Vector3 = wd.ct(float(way["to"][0]), float(way["to"][1]))
+	var wd_edge := Vector2(wp.x - mid.x, wp.z - mid.z).length() - _r()
+	_ok(wd_edge < 8.0, "the waystone stands right by the camp (%.1f m from its edge)" % wd_edge)
+	_ok(_in_camp(lands.x, lands.z), "the waystone sets you down in the camp")
+	# the fight tests stand at the floor's start, where monsters must still fight
+	var li: Dictionary = wd.cr["level_info"][6]
+	var st: Vector3 = wd.ct(float(li["start"][0]), float(li["start"][1]))
+	_ok(Vector2(st.x - mid.x, st.z - mid.z).length() > _r() + 4.0, "the foot of floor 7's stair is outside the camp")
+	_ok(wd.zone_at(mid.x / wd.C, mid.z / wd.C) == str(camp["name"]), "the zone name says Sourroot Camp")
+	_ok(wd.zone_at(st.x / wd.C, st.z / wd.C) != str(camp["name"]), "and not at the stair")
+	var fires: Array = wd.cr["props"].filter(func(p): return str(p["kind"]) == "campfire" and int(p["level"]) == 7)
+	_ok(fires.any(func(p): var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1])); return _in_camp(q.x, q.z)), "a fire burns in the camp")
+	var tents: Array = wd.cr["props"].filter(func(p): var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1])); return str(p["kind"]) == "tent" and int(p["level"]) == 7 and _in_camp(q.x, q.z))
+	_ok(tents.size() >= 3, "the camp has its tents, %d" % tents.size())
+	for p in wd.cr["props"]:
+		if int(p["level"]) == 7 and str(p.get("_note", "")).contains("Sourroot"):
+			var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1]))
+			_ok(wd.walkable(q.x, q.z, 0.3), "the camp's %s stands on open floor" % p["kind"])
+	print("[camp] %s at %.0f, %.0f, %.0f m across; waystone %.1f m from the middle" % [camp["name"], mid.x, mid.z, _r() * 2.0, Vector2(wp.x - mid.x, wp.z - mid.z).length()])
+
+
+## Vosk, Rikket and Snib stand in the camp, look like goblins and are people to talk to, not to fight.
+func _goblins() -> void:
+	var wd = main.wd
+	var mobs: Array = main.crypt.all_mobs()
+	for id in GOBLINS:
+		var e = main.qs._npc_ent(id)
+		_ok(e != null, id + " is in the world")
+		if e == null:
+			continue
+		_ok(e.kind == "npc", id + " is someone to talk to")
+		_ok(not mobs.has(e) and not main.combat.mobs.has(e), id + " is not a creature to fight")
+		_ok(wd.crypt_level(e.x / wd.C - wd.CT0) == 7, id + " is on floor 7")
+		_ok(_in_camp(e.x, e.z), id + " stands in the camp")
+		_ok(wd.walkable(e.x, e.z, 0.3), id + " stands on open floor")
+		_ok(e.m.get("anim") != null, id + " has a goblin's moves")
+		var near := INF
+		for m in mobs:
+			near = minf(near, Vector2(m.x - e.x, m.z - e.z).length())
+		_ok(near > _r(), "%s has a creature %.0f m away" % [id, near])
+		for o in GOBLINS:
+			var e2 = main.qs._npc_ent(o)
+			if o != id and e2 != null:
+				_ok(Vector2(e2.x - e.x, e2.z - e.z).length() > 5.0, "%s and %s stand apart, so talking picks the right one" % [id, o])
+	var snib = main.qs._npc_ent("snib")
+	if snib != null:
+		_ok(main.npc_services(snib).any(func(s): return str(s["kind"]) == "rest"), "Snib lets you rest by the fire")
+		main.P.hp = 1.0
+		main.use_service(snib, main.npc_services(snib).filter(func(s): return str(s["kind"]) == "rest")[0])
+		_ok(main.P.hp == main.P.max_hp, "resting by the fire heals")
+	var tobin = main.qs._npc_ent("tobin")
+	_ok(tobin != null and main.npc_services(tobin).any(func(s): return str(s.get("reply", "")).contains("Sourroot")), "Tobin can tell you about the camp")
+
+
+## No monster lives in the camp or close enough to wander into it.
+func _spawns() -> void:
+	var wd = main.wd
+	var near := INF
+	for t in wd.cr["spawns"]:
+		for s in wd.cr["spawns"][t]:
+			if wd.crypt_level(float(s[0])) != 7:
+				continue
+			var p: Vector3 = wd.tw(float(wd.CT0) + float(s[0]), float(wd.CZ0) + float(s[1]))
+			var d := Vector2(p.x - mid.x, p.z - mid.z).length()
+			near = minf(near, d)
+			_ok(d > _r() + WANDER, "%s at %s lives %.0f m from the camp's middle" % [t, str(s), d])
+	for m in main.crypt.all_mobs():
+		_ok(not _in_camp(m.x, m.z), "%s stands in the camp" % m.name)
+	for ev in wd.cr.get("events", []):
+		var q: Vector3 = wd.ct(float(ev["at"][0]), float(ev["at"][1]))
+		_ok(not _in_camp(q.x, q.z), "no ambush in the camp")
+	print("[camp] nearest monster home %.0f m from the middle (the camp reaches %.0f m)" % [near, _r()])
+
+
+## Monsters don't notice the player in the camp, and give up a chase into it; outside it they do.
+func _safe() -> void:
+	var cb = main.combat
+	var P = main.P
+	main.crypt._park(7)
+	_ok(cb.near_fort(mid.x, mid.z), "the camp counts as safe ground")
+	var out: Vector3 = mid + Vector3(_r() + 6.0, 0, 0)
+	_ok(not cb.near_fort(out.x, out.z), "the cave past the camp does not")
+	var m = null
+	for x in main.crypt.all_mobs():
+		if not x.dead and str(x.mob_type) == "deep_goblin" and main.wd.crypt_level(x.x / main.wd.C - main.wd.CT0) == 7:
+			m = x
+			break
+	_ok(m != null, "a goblin digger lives on floor 7")
+	if m == null:
+		return
+	P.lv = 20
+	P.dead = false
+	var keep := Vector3(m.x, 0, m.z)
+	# the player in the camp, a digger at arm's length: it does not notice
+	main.teleport(mid, 0.0)
+	m.x = P.x + 2.0
+	m.z = P.z
+	m.threat.clear()
+	m.evading = false
+	m.scan = 0.0
+	cb._mob_ai(m, 0.05)
+	_ok(m.threat.is_empty(), "a digger at arm's length doesn't notice the player in the camp")
+	# a digger chasing the player into the camp gives up
+	cb.add_threat(m, P, 1.0)
+	cb._mob_ai(m, 0.05)
+	_ok(m.evading and m.threat.is_empty(), "a digger that chases the player into the camp gives up")
+	# outside the camp, the same digger notices
+	m.evading = false
+	m.threat.clear()
+	main.teleport(out, 0.0)
+	m.x = P.x + 2.0
+	m.z = P.z
+	m.scan = 0.0
+	cb._mob_ai(m, 0.05)
+	_ok(not m.threat.is_empty(), "outside the camp a digger notices the player")
+	m.threat.clear()
+	m.evading = false
+	m.x = keep.x
+	m.z = keep.z
+	_ok(main.crypt.surprises._by_fire(mid), "the hunter keeps out of the camp")
+	_ok(main.crypt.surprises._kept_clear(7).any(func(k): return Vector2(k[0].x - mid.x, k[0].z - mid.z).length() < 1.0 and float(k[1]) >= _r()), "surprises are kept out of the camp")
+
+
+## Rikket sells draughts and buys like any shop.
+func _shop() -> void:
+	var it = main.items
+	var r = main.qs._npc_ent("rikket")
+	_ok(it.is_vendor("rikket"), "Rikket is a vendor")
+	var v: Dictionary = it.data["vendors"].get("rikket", {})
+	var goods: Array = it.vendor_goods(v)
+	_ok(goods.has("healing_draught"), "Rikket sells healing draughts")
+	_ok(goods.all(func(id): return it.defs.has(str(id))), "everything Rikket sells exists")
+	if r == null:
+		return
+	it.open_vendor(r)
+	it.ui.refresh()
+	_ok(it.vendor_id == "rikket", "Rikket's shop opens")
+	it._empty_bags()
+	it.money = 1000
+	var before: int = it.count("healing_draught")
+	it.buy("healing_draught")
+	_ok(it.count("healing_draught") == before + 1, "a draught bought from Rikket")
+	_ok(it.money == 1000 - it.price("healing_draught"), "for its price")
+	it.add("goblin_ear", 3)
+	var slot := -1
+	for i in it.bags.size():
+		if it.bags[i] != null and str(it.bags[i]["id"]) == "goblin_ear":
+			slot = i
+	var m0: int = it.money
+	it.sell(slot)
+	_ok(it.money > m0 and it.count("goblin_ear") == 0, "Rikket buys goblin ears")
+	it.close_vendor()
+
+
+## The Sourroot Grudge: Vosk's three quests open one after another once Tobin is found, and finish.
+func _quests() -> void:
+	var qs = main.qs
+	var cr = main.crypt
+	var chain: Array = qs.list.filter(func(q): return str(q.get("chain", "")) == "The Sourroot Grudge")
+	_ok(chain.size() >= 2 and chain.size() <= 3, "the chain has 2 or 3 quests, %d" % chain.size())
+	_ok(chain.all(func(q): return str(q["giver"]) == "vosk" and qs.turn_in_of(q) == "vosk"), "Vosk gives and takes them all")
+	_ok(chain.all(func(q): return int(q["section"]) == 3 and int(q["level"]) >= 19 and int(q["level"]) <= 26), "set in the Broken Deep, at its levels")
+	_ok(chain.all(func(q): return not q.has("set_piece")), "no set piece: Tobin's chain gives section 3's")
+	_ok(chain.all(func(q): return main.enchants.from_quest(str(q["id"])).is_empty()), "no enchantment: the eight stay where they are")
+	if chain.is_empty():
+		return
+	main.P.lv = 25
+	_ok(not qs.available(chain[0]), "%s waits until Tobin is found" % chain[0]["id"])
+	main.quests[str(chain[0]["requires"])] = {"s": "d", "p": []}
+	_ok(not qs.quests_for("vosk").is_empty(), "Vosk has something for you then")
+	for q in chain:
+		var id := str(q["id"])
+		main.P.lv = int(q["level"])
+		_ok(qs.available(q), id + " can be taken")
+		qs.accept(id)
+		var objs: Array = q["objectives"]
+		for i in objs.size():
+			var o: Dictionary = objs[i]
+			match str(o["kind"]):
+				"kill", "loot":
+					var types: Array = [str(o["target"])] + o.get("also", [])
+					var here: Array = cr.all_mobs().filter(func(m): var fl: int = main.wd.crypt_level(m.x / main.wd.C - main.wd.CT0); return types.has(str(m.mob_type)) and fl >= 7 and fl <= 9)
+					_ok(not here.is_empty(), "%s: %s live on floors 7 to 9" % [id, o["target"]])
+					for k in 400:
+						if here.is_empty() or qs.prog_of(id, i) >= int(o["count"]):
+							break
+						qs.on_kill(here[k % here.size()])
+				"read":
+					var at := 0
+					for l in cr.cb.lore:
+						if str(l["id"]) == str(o["target"]):
+							at = int(l["level"])
+							var p: Vector3 = l["pos"]
+							_ok(main.wd.walkable(p.x, p.z, 0.3), "%s: %s stands on open floor" % [id, o["target"]])
+					_ok(at >= 7 and at <= 9, "%s: %s is on floors 7 to 9" % [id, o["target"]])
+					cr.deep["read"].append(str(o["target"]))
+				"light":
+					main.crypt.cb.build_level(int(o["target"]))
+					for b in cr.cb.beacons:
+						if int(b["level"]) == int(o["target"]):
+							cr.deep["lit"].append(str(b["id"]))
+		qs._check_visit()
+		_ok(qs.is_ready(q), "%s can be handed in (%s)" % [id, str(main.quests[id]["p"])])
+		var money: int = main.items.money
+		qs.complete(id)
+		_ok(str(qs.st(id).get("s", "")) == "d", id + " is finished")
+		_ok(main.items.money == money + int(q.get("money", 0)), id + " pays its coin")
+	print("[camp] %s: %s" % [chain[0]["chain"], ", ".join(chain.map(func(q): return "%s (level %d, %d xp)" % [q["title"], q["level"], q["xp"]]))])
