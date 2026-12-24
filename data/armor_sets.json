@@ -42,7 +42,7 @@
    ]
   },
   "Blackscale": {
-   "lore": "Cut from a dragon's shed skin, before anyone knew whose.",
+   "lore": "Cut from a hide the thing below the hill once sloughed off, before anyone knew whose.",
    "bonuses": [
     {"at": 3, "name": "Scale on Scale", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
     {"at": 5, "name": "Royal Bout", "desc": "Twinstrike does 15% more damage.", "abil": {"twinstrike": {"mul": {"damage": 0.15}}}},
@@ -228,12 +228,12 @@
     {"at": 3, "id": "by_her_command", "name": "By Her Command", "desc": "Your hits have a 15% chance to bid the enemy kneel: extra damage, and it is held in place for 2 seconds. Once every 12 seconds.", "icon": ["nova", 20, "hollow_crown"], "color": "#ffcf86", "proc": {"on": "hit", "chance": 0.15, "cd": 12, "damage": [6, 0.4], "root": 2}}
    ]
   },
-  "Dragon's Due": {
-   "title": "The Dragon's Due",
-   "prefix": "Dragon's",
+  "Demon's Due": {
+   "title": "The Demon's Due",
+   "prefix": "Demon's",
    "lore": "A tooth to strike with, and a scale to keep it from striking back.",
    "bonuses": [
-    {"at": 2, "id": "dragons_breath", "name": "Dragon's Breath", "desc": "Your hits breathe fire into the wound: the enemy burns for 6 seconds. Once every 10 seconds.", "icon": ["nova", 20, "dragonfire"], "color": "#ff8a3a", "proc": {"on": "hit", "cd": 10, "status": "burn", "dot": [8, 0.5, 6, 2]}}
+    {"at": 2, "id": "dragons_breath", "name": "Demon's Breath", "desc": "Your hits breathe hellfire into the wound: the enemy burns for 6 seconds. Once every 10 seconds.", "icon": ["nova", 20, "dragonfire"], "color": "#ff8a3a", "proc": {"on": "hit", "cd": 10, "status": "burn", "dot": [8, 0.5, 6, 2]}}
    ]
   }
  }

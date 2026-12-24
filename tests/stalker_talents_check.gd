@@ -413,7 +413,7 @@ func _powers() -> void:
 						_ok(m2.hp < m2.max_hp, "Fire in the Wound should burn the others")
 					"dragon_knives":
 						_use("fan")
-						_ok(m2.buffs.any(func(x): return x["id"] == "fan" and x.has("dot")), "Dragonfire should leave them burning")
+						_ok(m2.buffs.any(func(x): return x["id"] == "fan" and x.has("dot")), "Hellfire should leave them burning")
 	done += 1
 
 

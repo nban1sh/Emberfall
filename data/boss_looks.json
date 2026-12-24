@@ -598,79 +598,26 @@
    "lamp": 6
   },
   "vhalgrath": {
-   "body": "crypt/deep/bosses/vhalgrath",
+   "_note": "The demon under Aldmere (art-src/bosses/bosses_demon.py), on the undead's rig. Its wings are fixed to the upper back; the tail and the broken chains swing.",
+   "parts": ["vhalgrath"],
+   "under": "none",
    "eyes": "#ffc040",
    "glow": "#ff5210",
-   "skin": "#b8aca6",
-   "grain": 2.4,
+   "skin": "#a89a94",
+   "iron": "#5e5854",
    "heft": 2.4,
-   "embers": [
-    "spine_2",
-    1.2
-   ],
-   "rig": {
-    "spine": [
-     "spine_2",
-     "spine_3",
-     "spine_4"
-    ],
-    "head": "head",
-    "feet": [
-     "front_toes_l",
-     "front_toes_r",
-     "back_toes_l",
-     "back_toes_r"
-    ],
-    "tail": [
-     "tail_1",
-     "tail_2",
-     "tail_3",
-     "tail_4",
-     "tail_5",
-     "tail_6"
-    ],
-    "hips": "hips"
-   },
-   "solid": [
-    [
-     "spine_2",
-     "head",
-     0.17
-    ]
-   ],
-   "anims": {},
-   "pace": {},
+   "girth": 2.2,
+   "held": {"weapon": "none"},
+   "anims": {"idle": "zom_idle", "attack": "zom_attack", "attack_2": "Zombie_Scratch"},
+   "pace": {"walk": 0.42, "run": 2.2},
    "moves": {
-    "breath": {
-     "clip": "Fire_Breath",
-     "at": 1.2,
-     "heat": 1.0
-    },
-    "tail": {
-     "clip": "Idle",
-     "at": 0.9,
-     "sweep": 2.2,
-     "force": 0.2
-    },
-    "buffet": {
-     "clip": "Fly Flap",
-     "at": 0.6,
-     "force": 0.25,
-     "hold": 1.0
-    },
-    "roar": {
-     "clip": "Roar",
-     "at": 1.6,
-     "force": 0.2,
-     "heat": 0.6
-    }
+    "breath": {"clip": "mag_standing_2h_magic_attack_01", "at": 1.2, "heat": 1.0},
+    "tail": {"clip": "gs_high_spin_attack", "at": 1.12, "force": 0.2},
+    "buffet": {"clip": "mag_standing_2h_magic_area_attack_01", "at": 1.35, "force": 0.3},
+    "roar": {"clip": "zom_scream", "at": 1.6, "force": 0.2, "heat": 0.6}
    },
-   "poses": {
-    "fly": {
-     "clip": "Fly Flap",
-     "hold": 0.78
-    }
-   },
+   "poses": {"fly": {"clip": "mag_standing_2h_cast_spell_01", "speed": 0.5}},
+   "embers": ["Spine2", 1.2],
    "lamp": 12
   },
   "court_captain": {

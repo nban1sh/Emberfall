@@ -29,8 +29,8 @@ const BONY := {"skeleton": Color(1.0, 0.5, 0.15), "warden": Color(1.0, 0.35, 0.1
 	"gaol_skeleton": Color(0.55, 1.0, 0.75), "gaol_warden": Color(0.45, 0.95, 0.65), "keeper_hollis": Color(0.7, 1.0, 0.8),
 	"ember_dead": Color(1.0, 0.45, 0.05), "ember_brute": Color(1.0, 0.3, 0.0),
 	"palace_guard": Color(1.0, 0.72, 0.3), "marble_guard": Color(1.0, 0.6, 0.2)}
-# Deep creatures that get a look of their own: dark chitin for the spiders, the dragon's size.
-const DEEP_LOOK := {"cave_lurker": "chitin", "bone_weaver": "bone", "brood_queen": "chitin", "vhalgrath": "dragon"}
+# Deep creatures that get a look of their own: dark chitin for the spiders, the demon's size.
+const DEEP_LOOK := {"cave_lurker": "chitin", "bone_weaver": "bone", "brood_queen": "chitin", "vhalgrath": "demon"}
 var _chitin: StandardMaterial3D
 var _pale: ShaderMaterial
 
@@ -868,8 +868,10 @@ func _dress_deep(m) -> void:
 				_pale.shader = load("res://assets/shaders/pale_coat.gdshader")
 			for mi in root.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_overlay = _pale
+		"demon":
+			# a big body with wings: melee reaches it from further out, and nothing walks inside it
+			m.r = 1.6
 		"dragon":
-			# a big body: melee reaches it from further out, and nothing walks inside it
 			m.r = 2.2
 			# embers glowing along its edges, so the black hide reads against the dark
 			var sh := Shader.new()

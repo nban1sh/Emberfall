@@ -80,7 +80,7 @@ func _run() -> void:
 	await _tip("4_two_rings", "gaolbreaker_band", "worn")
 	_be("stalker", "gladiator", 3, 3, "Lurker's Shroud")
 	await _tip("5_five_shroud", "riftscale_cloak", "worn")
-	_be("cleric", "vigil", 4, 1, "Dragon's Due")
+	_be("cleric", "vigil", 4, 1, "Demon's Due")
 	await _tip("6_weapon_neck", "templar_mace", "worn")
 	# seven pieces of one set and a piece of the next in hand: what a swap costs
 	_be("cleric", "vigil", 2, 11)
