@@ -2,7 +2,8 @@ extends SceneTree
 ## Crypt walls check: on every floor the rock between two halls stays solid, so no wall shows a gap
 ## that can be seen through but not walked through, and every floor tile is still open ground.
 ## Works out each floor's cave outline the way crypt_cave.gd does (no meshes) and looks at the middle
-## of every rock tile. Prints [walls] lines; exit code 1 if something fails.
+## of every rock tile and at every place where two rock tiles meet only at a corner.
+## Prints [walls] lines; exit code 1 if something fails.
 const CryptCave := preload("res://scripts/crypt_cave.gd")
 var main
 var f := 0
@@ -75,7 +76,34 @@ func _floor(li: Dictionary) -> void:
 				gaps += 1
 				if first == "":
 					first = "%d,%d" % [tx, ty]
-	print("[walls] floor %d (%s): %d thin walls, %d rock tiles open in the middle%s, %d floor tiles shut" %
-			[int(li["n"]), c.th, thin, gaps, (" (first at " + first + ")") if gaps > 0 else "", shut])
+	# two rock tiles meeting only at a corner, floor in the other two: the rock must join there
+	var pinches := 0
+	var slits := 0
+	var first_slit := ""
+	for ty in range(-1, int(wd.CH)):
+		for tx in range(x0 - 1, x1):
+			var i: int = (tx - c.tx0) * sub + sub - 1
+			var j: int = (ty + CryptCave.PAD) * sub + sub - 1
+			var q := [c._idx(i, j), c._idx(i + 1, j), c._idx(i + 1, j + 1), c._idx(i, j + 1)]
+			var r := []
+			for k in q:
+				r.append(c.mask[k] < 0.5)
+			var rock: Array = []
+			if r[0] and r[2] and not r[1] and not r[3]:
+				rock = [q[0], q[2]]
+			elif r[1] and r[3] and not r[0] and not r[2]:
+				rock = [q[1], q[3]]
+			else:
+				continue
+			pinches += 1
+			var mid: float = (c.f[q[0]] + c.f[q[1]] + c.f[q[2]] + c.f[q[3]]) * 0.25
+			if mid > 0.0 or c.f[rock[0]] > 0.0 or c.f[rock[1]] > 0.0:
+				slits += 1
+				if first_slit == "":
+					first_slit = "%d,%d" % [tx + 1, ty + 1]
+	print("[walls] floor %d (%s): %d thin walls, %d rock tiles open in the middle%s, %d corner meetings open%s, %d floor tiles shut" %
+			[int(li["n"]), c.th, thin, gaps, (" (first at " + first + ")") if gaps > 0 else "", slits,
+			(" (first at " + first_slit + ")") if slits > 0 else "", shut])
+	_ok(slits == 0, "floor %d: %d of %d places where rock meets at a corner leave a slit, first at %s" % [int(li["n"]), slits, pinches, first_slit])
 	_ok(gaps == 0, "floor %d: %d rock tiles have a see-through gap, first at %s" % [int(li["n"]), gaps, first])
 	_ok(shut == 0, "floor %d: %d floor tiles drawn as rock" % [int(li["n"]), shut])

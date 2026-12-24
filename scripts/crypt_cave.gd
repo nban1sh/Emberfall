@@ -230,6 +230,24 @@ func _blur_part(m: PackedFloat32Array, box: Rect2i) -> void:
 			var q := _idx(i, j)
 			if m[q] < 0.5 and _all_rock(m, i, j):
 				f[q] = minf(f[q], -0.08)
+	# where two rock tiles meet only at a corner, with floor in the other two, the rock joins up: nobody
+	# can squeeze through there, so nobody should see through either
+	for j in range(box.position.y + posmod(SUB - 1 - box.position.y, SUB), mini(box.end.y, ny - 1), SUB):
+		for i in range(box.position.x + posmod(SUB - 1 - box.position.x, SUB), mini(box.end.x, nx - 1), SUB):
+			var a := _idx(i, j)
+			var b := _idx(i + 1, j)
+			var c := _idx(i + 1, j + 1)
+			var d := _idx(i, j + 1)
+			var rock_ac := m[a] < 0.5 and m[c] < 0.5 and m[b] > 0.5 and m[d] > 0.5
+			var rock_bd := m[b] < 0.5 and m[d] < 0.5 and m[a] > 0.5 and m[c] > 0.5
+			if rock_ac:
+				var low := minf(-0.04, -maxf(f[b], f[d]) - 0.04)
+				f[a] = minf(f[a], low)
+				f[c] = minf(f[c], low)
+			elif rock_bd:
+				var low := minf(-0.04, -maxf(f[a], f[c]) - 0.04)
+				f[b] = minf(f[b], low)
+				f[d] = minf(f[d], low)
 
 
 ## Whether the cell and the four beside it are all rock in m.
