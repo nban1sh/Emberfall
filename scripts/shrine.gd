@@ -124,7 +124,7 @@ func tick() -> void:
 	var here: bool = near() and not main.P.dead
 	tag.visible = here
 	if here:
-		tag.text = "Forgotten Shrine\n[F] " + ("Follow the flame back to the crypt" if blessed() else "Receive the blessing" if ready() else "Look at the flame")
+		tag.text = "Forgotten Shrine\n" + main.keys.fill("[{interact}] ") + ("Follow the flame back to the crypt" if blessed() else "Receive the blessing" if ready() else "Look at the flame")
 		if pending:
 			pending = false
 			main.click_target = false
