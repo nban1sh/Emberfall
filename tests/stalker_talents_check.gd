@@ -40,6 +40,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	main.talents.reset()
 	main.P.dead = false

@@ -5,8 +5,10 @@
   "base": 100,
   "per_level": 95,
   "early": [200, 320, 440, 560, 650, 720, 780, 830],
-  "_early_note": "Experience for levels 1 to 8 (one number each), steeper than base + per_level; level 9 on uses the formula (860, 955, ...)."
+  "_early_note": "The old curve, counted in power (see power_curve): power 1 to 8 take one number each, steeper than base + per_level; power 9 on uses the formula (860, 955, ...). A level takes the experience between its power and the next level's, so a level worth 2.25 powers takes 2.25 steps of this curve."
  },
+ "power_curve": [[1, 1], [4, 4], [20, 40], [50, 107.5]],
+ "_power_curve_note": "How strong each level is, as [level, power] points joined by straight lines (scripts/combat.gd power). Player stats, creature health, damage and armour, kill experience, coin, level gaps and companions are all worked out from power, not from the level itself. Levels 1 to 4 are the woods and stay as they were; the crypt's levels 4 to 20 carry the strength the old levels 4 to 40 had, so the crypt ends at 20 and later zones have 20 to 50. Past 20 the line keeps its slope until a later zone sets its own points.",
  "release_point": [
   113.0,
   129.4
@@ -177,7 +179,7 @@
      "sfx": "shout",
      "name": "Ironclad",
      "strike": "guard",
-     "level": 7,
+     "level": 5,
      "cost": 0,
      "cooldown": 120,
      "range": "self",
@@ -361,7 +363,7 @@
     "flamestrike": {
      "name": "Flamestrike",
      "spell": "flamestrike",
-     "level": 7,
+     "level": 5,
      "cost": 28,
      "cooldown": 12,
      "cast": 2.0,
@@ -536,7 +538,7 @@
     },
     "binding": {
      "name": "Binding Shot",
-     "level": 7,
+     "level": 5,
      "cost": 10,
      "cooldown": 25,
      "range": 30,
@@ -716,7 +718,7 @@
     "gouge": {
      "name": "Blinding Sand",
      "strike": "sand",
-     "level": 7,
+     "level": 5,
      "cost": 20,
      "cooldown": 30,
      "range": "melee",
@@ -899,7 +901,7 @@
     "sanctuary": {
      "name": "Sanctuary",
      "spell": "sanctuary",
-     "level": 7,
+     "level": 5,
      "cost": 0,
      "cooldown": 90,
      "range": "self",

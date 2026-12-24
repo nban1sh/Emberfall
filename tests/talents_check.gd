@@ -40,6 +40,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	main.talents.reset()
 	main.P.dead = false
@@ -128,7 +129,7 @@ func _picking() -> void:
 	_ok(t.spec != "", "a respec without money should be refused")
 	main.items.money = 100000
 	t.respec()
-	_ok(t.spec == "" and t.picks.is_empty() and main.items.money == 100000 - 500, "a respec at 50 should cost 5 gold and clear it all")
+	_ok(t.spec == "" and t.picks.is_empty() and main.items.money == 100000 - roundi(main.combat.power(main.P.lv)) * 10, "a respec at the top should cost 10 silver a power and clear it all")
 	_ok(main.combat.kit.size() == 7, "the action bar should be back to seven")
 	# a fight blocks changes
 	_be("warrior", 5)
@@ -151,10 +152,10 @@ func _saves() -> void:
 	_ok(t.powers == {"gaoler": "shackle"}, "a power needs its boss beaten first")
 	var sv: Dictionary = JSON.parse_string(JSON.stringify(t.to_save()))
 	var before: Dictionary = t.picks.duplicate()
-	t.from_save(sv, 50)
+	t.from_save(sv, main.combat.level_for_power(50))
 	_ok(t.picks == before and t.spec == "reaver" and t.powers == {"gaoler": "shackle"}, "talents should survive a save")
-	t.from_save(sv, 6)
-	_ok(t.spec == "" and t.picks.size() == 3, "a save with more than the level allows should be trimmed")
+	t.from_save(sv, 5)
+	_ok(t.spec == "" and t.picks.size() == t.tree()["trunk"].filter(func(r): return int(r["level"]) <= 5).size(), "a save with more than the level allows should be trimmed")
 	t.from_save({"picks": ["thick_skin", "sharpened_edge", "nonsense"], "spec": "nope", "powers": {"skrag": "x"}, "slain": ["skrag"]}, 50)
 	_ok(t.picks.keys() == ["thick_skin"] and t.spec == "" and t.powers.is_empty(), "a broken save should be cleaned")
 	t.from_save(null, 50)
@@ -219,7 +220,7 @@ func _reaver() -> void:
 	var P = main.P
 	_spec("reaver", 30)
 	_ok(cb.kit[2] == "pommel" and cb.kit[6] == "red_haze" and cb.kit.slice(7) == ["reave", "sever"], "Reaver bar is " + str(cb.kit))
-	_ok(int(cb.abil["red_haze"]["level"]) == 7, "Red Haze should come when Ironclad did")
+	_ok(int(cb.abil["red_haze"]["level"]) == int(cb.class_data("warrior")["abilities"]["wall"]["level"]), "Red Haze should come when Ironclad did")
 	P.hp = P.max_hp
 	_ok(is_equal_approx(t.blood_bonus(), 0.0), "no Blood Price at full health")
 	P.hp = P.max_hp * 0.2

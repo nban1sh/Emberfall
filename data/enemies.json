@@ -94,7 +94,7 @@
    "name": "Barrow Skeleton",
    "level": [
     4,
-    11
+    7
    ],
    "model": "skeleton",
    "art_kind": "ghoul",
@@ -107,8 +107,8 @@
   "warden": {
    "name": "Barrow Warden",
    "level": [
-    6,
-    11
+    5,
+    7
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -125,8 +125,8 @@
    "name": "Morcant the Hollow King",
    "boss_look": "hollow_king",
    "level": [
-    12,
-    12
+    8,
+    8
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -160,7 +160,7 @@
    "name": "Rotting Thrall",
    "level": [
     4,
-    8
+    6
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -186,7 +186,7 @@
    "name": "Barrow Ghoul",
    "level": [
     4,
-    11
+    7
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -211,8 +211,8 @@
    "name": "Vurn the Bonecaller",
    "boss_look": "bonecaller",
    "level": [
-    7,
-    7
+    5,
+    5
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -231,8 +231,8 @@
   "gravewife": {
    "name": "The Gravewife",
    "level": [
-    9,
-    9
+    6,
+    6
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -261,8 +261,8 @@
    "name": "Gutmaw",
    "boss_look": "gutmaw",
    "level": [
-    9,
-    9
+    6,
+    6
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -305,8 +305,8 @@
   "gaol_skeleton": {
    "name": "Oathbound Gaoler",
    "level": [
-    12,
-    19
+    8,
+    11
    ],
    "model": "skeleton",
    "art_kind": "bone_soldier",
@@ -320,8 +320,8 @@
   "gaol_warden": {
    "name": "Gaol Warden",
    "level": [
-    12,
-    19
+    8,
+    11
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -339,8 +339,8 @@
   "chained_thrall": {
    "name": "Chained Thrall",
    "level": [
-    12,
-    19
+    8,
+    11
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -366,8 +366,8 @@
   "starved_prisoner": {
    "name": "Starved Prisoner",
    "level": [
-    12,
-    19
+    8,
+    11
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -394,8 +394,8 @@
    "name": "Keeper Hollis",
    "boss_look": "keeper_hollis",
    "level": [
-    15,
-    15
+    9,
+    9
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -417,8 +417,8 @@
    "name": "Mother Wrack",
    "boss_look": "mother_wrack",
    "level": [
-    17,
-    17
+    10,
+    10
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -450,8 +450,8 @@
    "name": "Brannoc the Gaoler",
    "boss_look": "gaoler",
    "level": [
-    20,
-    20
+    11,
+    11
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -484,8 +484,8 @@
   "deep_goblin": {
    "name": "Deepdelve Goblin",
    "level": [
-    20,
-    27
+    11,
+    14
    ],
    "model": "goblin",
    "color": "#6f8a48",
@@ -497,8 +497,8 @@
   "goblin_cutthroat": {
    "name": "Goblin Cutthroat",
    "level": [
-    20,
-    27
+    11,
+    14
    ],
    "model": "goblin",
    "color": "#5a7a3a",
@@ -524,8 +524,8 @@
   "goblin_brute": {
    "name": "Orc Slaver",
    "level": [
-    20,
-    27
+    11,
+    14
    ],
    "model": "orc",
    "color": "#6a8a40",
@@ -548,8 +548,8 @@
   "cave_lurker": {
    "name": "Cave Lurker",
    "level": [
-    20,
-    27
+    11,
+    14
    ],
    "model": "spider",
    "color": "#3a2e28",
@@ -574,8 +574,8 @@
   "gorrak": {
    "name": "Gorrak the Cave-Butcher",
    "level": [
-    23,
-    23
+    12,
+    12
    ],
    "boss_look": "gorrak",
       "model": "skeleton",
@@ -595,8 +595,8 @@
   "brood_queen": {
    "name": "The Brood Queen",
    "level": [
-    25,
-    25
+    13,
+    13
    ],
    "boss_look": "brood_queen",
       "model": "spider",
@@ -614,8 +614,8 @@
   "skrag": {
    "name": "Skrag the Ember-Eater",
    "level": [
-    28,
-    28
+    15,
+    15
    ],
    "boss_look": "skrag",
       "model": "goblin",
@@ -637,8 +637,8 @@
   "ember_dead": {
    "name": "Ember-Touched Dead",
    "level": [
-    35,
-    39
+    18,
+    20
    ],
    "model": "skeleton",
    "art_kind": "bone_soldier",
@@ -652,8 +652,8 @@
   "cinder_ghoul": {
    "name": "Cinder Ghoul",
    "level": [
-    35,
-    39
+    18,
+    20
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -678,8 +678,8 @@
   "ash_priest": {
    "name": "Ashen Priest",
    "level": [
-    35,
-    38
+    18,
+    19
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -703,8 +703,8 @@
   "ember_brute": {
    "name": "Ember Brute",
    "level": [
-    35,
-    38
+    18,
+    19
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -721,8 +721,8 @@
    "name": "The Ashen Abbot",
    "boss_look": "ashen_abbot",
    "level": [
-    36,
-    36
+    18,
+    18
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -753,8 +753,8 @@
    "name": "Cinderhulk",
    "boss_look": "cinderhulk",
    "level": [
-    38,
-    38
+    19,
+    19
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -783,8 +783,8 @@
   "vhalgrath": {
    "name": "Vhalgrath the Emberfall",
    "level": [
-    40,
-    40
+    20,
+    20
    ],
    "boss_look": "vhalgrath",
       "model": "dragon",
@@ -859,8 +859,8 @@
    "name": "Mother Wrack",
    "boss_look": "mother_wrack",
    "level": [
-    17,
-    17
+    10,
+    10
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -888,8 +888,8 @@
   "palace_guard": {
    "name": "Palace Guard",
    "level": [
-    27,
-    34
+    14,
+    17
    ],
    "model": "skeleton",
    "art_kind": "bone_soldier",
@@ -903,8 +903,8 @@
   "waxen_ghoul": {
    "name": "Waxen Ghoul",
    "level": [
-    27,
-    32
+    14,
+    16
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -939,8 +939,8 @@
   "bone_weaver": {
    "name": "Bone Weaver",
    "level": [
-    27,
-    29
+    14,
+    15
    ],
    "model": "spider",
    "color": "#c8bca4",
@@ -964,8 +964,8 @@
   "marble_guard": {
    "name": "Marble Guard",
    "level": [
-    27,
-    34
+    14,
+    17
    ],
    "model": "skeleton",
    "art_kind": "warrok",
@@ -994,8 +994,8 @@
   "pale_courtier": {
    "name": "Pale Courtier",
    "level": [
-    30,
-    34
+    16,
+    17
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -1018,8 +1018,8 @@
   "court_hound": {
    "name": "Court Hound",
    "level": [
-    30,
-    34
+    16,
+    17
    ],
    "model": "wolf",
    "art_kind": "court_hound",
@@ -1045,8 +1045,8 @@
    "name": "Halvard of the Last Watch",
    "boss_look": "court_captain",
    "level": [
-    30,
-    30
+    16,
+    16
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -1077,8 +1077,8 @@
    "name": "The Pale Huntsman",
    "boss_look": "pale_huntsman",
    "level": [
-    33,
-    33
+    17,
+    17
    ],
    "model": "skeleton",
    "art_kind": "dead_soldier",
@@ -1108,8 +1108,8 @@
    "name": "Ysmere, the Last Queen",
    "boss_look": "queen_ysmere",
    "level": [
-    35,
-    35
+    18,
+    18
    ],
    "model": "skeleton",
    "art_kind": "dead",
@@ -1163,7 +1163,7 @@
   "rare_xp_mult": 3,
   "grey_level_gap": 4,
   "world_xp_mult": 0.8,
-  "_world_xp_note": "Kills outside the crypt give this share of the usual experience, so the woods take a new character to about level 5, not 8, before the crypt (whose first floor is levels 4 to 6)."
+  "_world_xp_note": "Kills outside the crypt give this share of the usual experience, so the woods take a new character to about level 4 or 5 before the crypt (whose first floor is levels 4 to 5)."
  },
  "spawns": {
   "wolf": [

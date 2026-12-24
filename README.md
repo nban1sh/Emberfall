@@ -42,32 +42,32 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 
 ### Talents
 - Every class has its own tree.
-- **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 5, 7 and 9 you take one of two talents.
-- At level 10 it splits, and you choose a branch with its own rows at 14, 18, 24 and 30.
+- **N** opens the talent window. The tree starts as one trunk: at levels 1, 3, 4, 5 and 6 you take one of two talents.
+- At level 7 it splits, and you choose a branch with its own rows at 8, 10, 13 and 16.
 - Warrior:
-  - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 20) blocks everything for a few seconds.
-  - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 20) finishes weak enemies.
+  - **Bulwark** (needs a shield): blocks store Resolve, and Retribution (**9**) spends it all in one blow. Hold the Line (**0**, level 11) blocks everything for a few seconds.
+  - **Reaver** (needs a two-handed weapon): hits harder the lower your health is. Reave (**9**) is a slow swing paid for in health, Sever (**0**, level 11) finishes weak enemies.
     Skullcracker and Red Haze take the places of Pommel Strike and Ironclad.
 - Arcanist:
   - **Pyre**: fire spells stack Kindling, a burn that leaps on when its bearer dies. Flashover (**9**) sets it all off
-    and spreads it, Cinderfall (**0**, level 20) drops a burning rock. Scorch takes the place of Frost Lance.
+    and spreads it, Cinderfall (**0**, level 11) drops a burning rock. Scorch takes the place of Frost Lance.
   - **Rime**: frost spells stack Chill until the enemy freezes solid, and Shatter (**9**) breaks it for big damage.
-    Deep Winter (**0**, level 20) freezes everyone near. Ice spells take the places of the fire ones.
+    Deep Winter (**0**, level 11) freezes everyone near. Ice spells take the places of the fire ones.
 - Cleric:
   - **Vigil**: heals and Smite store Radiance, and Daybreak (**9**) spends it to heal friends and burn enemies at once.
-    Guardian Light (**0**, level 20) saves its bearer from one killing blow.
-  - **Reckoning**: a mace fighter. Swings store Zeal, and Hammerfall (**9**) spends it. Wings of Dawn (**0**, level 20)
+    Guardian Light (**0**, level 11) saves its bearer from one killing blow.
+  - **Reckoning**: a mace fighter. Swings store Zeal, and Hammerfall (**9**) spends it. Wings of Dawn (**0**, level 11)
     makes you swing faster and heal as you hit. Hallowed Strike takes the place of Smite.
 - Stalker:
   - **Gladiator** (needs a weapon in each hand): every automatic hit builds Momentum, which makes you swing faster and
-    take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 20) finishes
+    take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 11) finishes
     weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Sidestep and Blinding Sand.
   - **Assassin** (needs a dagger in each hand): automatic attacks, Sly Cut and Ring of Knives stack doses of venom.
-    Rouse Venom sets them all off at once, Snare Trap (level 20) holds the first enemy to step on it and poisons the
+    Rouse Venom sets them all off at once, Snare Trap (level 11) holds the first enemy to step on it and poisons the
     rest. Caltrops (slow and hurt whoever stands on them) take the place of Blinding Sand.
 - Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
 - A click only marks a choice (violet edge). **Accept** takes everything marked; closing the window forgets the marks.
-- **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
+- **Reset talents** gives everything back. It is free below level 7 and costs 10 silver a level after that.
 - The crypt's Warrior sets have a greatsword for Reavers; bosses drop it in place of the longsword and shield.
 - The Stalker's set weapons drop twice, one for each hand: swords for a Gladiator, daggers otherwise. Set armour differs too: a
   Gladiator gets mail (Gravelink, Ironlash, Riftscale, Pyreborn), everyone else leather, with the same stats.
@@ -99,15 +99,19 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
-### The Barrow of the Stones (crypt, levels 4 to 39)
+### The Barrow of the Stones (crypt, levels 4 to 20)
 - The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
   walk onto the lit stair in the first hall to climb back out.
 - The crypt is fifteen floors in five sections of three, each with its own look and each floor harder than the last:
-  the Barrow (monsters level 4 to 11, ends with Morcant the Hollow King, 12), the Gaol of Oaths (12 to 19, the Gaoler, 20),
-  the Broken Deep (20 to 27, Skrag, 28), the Buried Court (27 to 34, Queen Ysmere, 35) and the Ember Vault
-  (35 to 39, Vhalgrath, 40). The court's floors, marble and candles are made in `art-src/court/`.
+  the Barrow (monsters level 4 to 7, ends with Morcant the Hollow King, 8), the Gaol of Oaths (8 to 11, the Gaoler, 11),
+  the Broken Deep (11 to 14, Skrag, 15), the Buried Court (14 to 17, Queen Ysmere, 18) and the Ember Vault
+  (18 to 20, Vhalgrath, 20). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
-  12, 20, 28, 35 and 40 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
+  8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
+- **Levels and power:** a crypt level is worth about two of the old ones. `power_curve` in `data/classes.json` says how
+  strong each level is, and stats, monsters, experience and coin are worked out from that power: levels 1 to 4 are as
+  before, and levels 4 to 20 carry the strength the old levels 4 to 40 had. Characters saved before this keep their
+  strength: on loading, their level becomes the new level of the same power (`_rescale_levels` in `scripts/main.gd`).
 - A floor boss may drop a piece of that section's armour set for your class, never one you already have. It is a chance
   (50% for the first two floors, 70% for the third, where a second piece can come with it), every miss adds 20% to the next
   boss's chance in that section, and it always leaves a rare find at least. Most of a set takes about three or four trips.
@@ -190,14 +194,14 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
 - Hilde the blacksmith is the main gear vendor. She sells common gear from the start, then brings out uncommon
-  pieces at level 3, rare at 6 and epic at 10, marked up 1.5, 2 and 2.5 times (`items.json` vendors, `tiers`).
+  pieces at level 3, rare at 5 and epic at 7, marked up 1.5, 2 and 2.5 times (`items.json` vendors, `tiers`).
   Marta the quartermaster keeps plain common gear and draughts; Pell the merchant sells draughts.
 - The shop window has three pages. **Buy** lists the goods in tabs, shows only gear for your class (press
   **For my class** to see all of it), sorts cheapest first, upgrades first or best first, and says under each
   piece how it compares with what you wear. **Sell** lists your bags, junk first, with **Sell all junk**.
   **Buy back** holds the last 12 things you sold, for what you got. Clicking items in your bags still sells them.
-- Levelling: the woods' quests and kills take a new character to about level 5 before the crypt (its first floor is
-  levels 4 to 6). Levels 1 to 8 need more experience than the old curve (`classes.json` xp_to_level `early`), and
+- Levelling: the woods' quests and kills take a new character to about level 4 or 5 before the crypt (its first floor is
+  levels 4 to 5). Levels 1 to 8 need more experience than the old curve (`classes.json` xp_to_level `early`), and
   kills outside the crypt give 80% of the usual (`enemies.json` rules `world_xp_mult`).
 - Quests now also pay coin, and some give gear or draughts. The woods pay about 4 gold before the crypt.
 - The Thornwatch Alpha always drops a rare (blue) item.

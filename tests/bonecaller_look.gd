@@ -35,8 +35,8 @@ func _run() -> void:
 	var fi = main.fights
 	var cb = main.combat
 	var P = main.P
-	P.lv = 30
-	cb.init_player(P, 30, 0)
+	P.lv = main.combat.level_for_power(30)
+	cb.init_player(P, main.combat.level_for_power(30), 0)
 	P.max_hp = 99999.0
 	var a: Dictionary = fi.arenas["bonecaller"]
 	fi._wipe_t = 0.0

@@ -60,6 +60,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	cb.set_class(cls)
 	main.P.dead = false
@@ -394,7 +395,7 @@ func _ceiling(cls: String) -> void:
 		for what in ["best", "relics", "finds"]:
 			var sum := 0.0
 			for n in 6:
-				_be(cls, int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))
+				_be(cls, roundi(main.combat.power(int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))))
 				if what == "finds":
 					_wear_finds(sec + 2)
 				else:

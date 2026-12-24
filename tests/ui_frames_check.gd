@@ -128,7 +128,7 @@ func _run() -> void:
 	await _shot("tooltip")
 	hud.close_panels()
 	# full bags of rolled gear beside the character sheet, and a relic's tooltip next to what is worn
-	main.P.lv = 30
+	main.P.lv = main.combat.level_for_power(30)
 	main.items.rng.seed = 5
 	for slot in main.items.data["slot_order"]:
 		main.items.equip.erase(slot)

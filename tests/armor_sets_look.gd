@@ -34,7 +34,7 @@ func _be(cls: String, spec: String, section: int, n: int, nm: String = "") -> vo
 	main.talents.reset()
 	main.talents.spec = spec
 	main.combat.set_class(cls)
-	main.combat.init_player(main.P, 34, 0)
+	main.combat.init_player(main.P, main.combat.level_for_power(34), 0)
 	for id in it.defs:
 		var d: Dictionary = it.defs[id]
 		if int(d.get("section", 0)) != section or not cls in d["classes"] or d["piece"] == "great" or (d.has("specs") and not spec in d["specs"]) \

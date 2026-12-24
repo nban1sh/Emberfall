@@ -121,7 +121,7 @@ func _shrine(n: int) -> void:
 
 func _foe(at: Vector3, kind := "skeleton"):
 	var wd = main.wd
-	var m = main.combat.spawn_mob(kind, [at.x / wd.C - 0.5, at.z / wd.C - 0.5, 5, 5])
+	var m = main.combat.spawn_mob(kind, [at.x / wd.C - 0.5, at.z / wd.C - 0.5, 4, 4])
 	m.x = at.x
 	m.z = at.z
 	return m

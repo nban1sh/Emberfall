@@ -162,7 +162,7 @@ func beaten(t) -> void:
 	var a: Dictionary = main.fights.arenas.get(t.mob_type, {}) if main.fights != null else {}
 	if a.is_empty() or not trip["on"] or t.ex.get("echo", false) or int(a["level"]) != floor_n or str(floor_n) in trip["won"]:
 		return
-	if main.P.lv - t.lv >= int(main.combat.rules.get("grey_level_gap", 4)):
+	if main.combat.power(main.P.lv) - main.combat.power(t.lv) >= float(main.combat.rules.get("grey_level_gap", 4)):
 		main.hud.chat("sys", t.name + " was no match for you, so your loot luck stays as it is.")
 		return
 	var was := trip_luck()

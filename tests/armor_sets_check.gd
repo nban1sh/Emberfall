@@ -56,6 +56,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, spec: String, lv: int = 34) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	it.equip = {}
 	it._empty_bags()
 	main.p_class = cls
@@ -219,7 +220,7 @@ func _foe(dx: float = 0.0, dz: float = 1.0):
 	var at: Vector3 = main.wd.ct(float(li["start"][0]), float(li["start"][1]))
 	main.P.x = at.x
 	main.P.z = at.z
-	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 	m.x = at.x + dx
 	m.z = at.z - dz
 	m.max_hp = 1.0e6

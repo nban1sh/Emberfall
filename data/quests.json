@@ -330,7 +330,7 @@
    "section": 1,
    "giver": "aldous",
    "requires": "barrow_dead",
-   "level": 6,
+   "level": 5,
    "title": "The Bonecaller's Song",
    "text": "You quieted the halls, but the dead are rising again behind you. Someone is singing them up. The oldest chapel book names him: Vurn, who called bones for the thane. Silence him, and look for the embalmer's ledger on the floor below. I want to know what was done to those men.",
    "objectives": [
@@ -358,7 +358,7 @@
   {
    "id": "hollow_king",
    "giver": "vane",
-   "level": 8,
+   "level": 6,
    "title": "The Hollow King",
    "text": "Old songs say a thane named Morcant was buried under those stones with his sworn guard, and that he swore never to yield his hill. If he has risen, the woods will not be safe until he falls again. Find his throne at the bottom of the barrow and end him. Take friends if you can find them.",
    "objectives": [
@@ -385,7 +385,7 @@
    "chain": "Words for the Dead",
    "section": 1,
    "giver": "wren",
-   "level": 5,
+   "level": 4,
    "title": "Words for the Dead",
    "text": "Brother Aldous prays for the dead under the hill. I would like to know their names first. There's a carving over the stair where the barrow begins. Read it for me, and light the braziers as you go. Nobody should lie in the dark that long.",
    "objectives": [
@@ -416,7 +416,7 @@
    "section": 1,
    "giver": "wren",
    "requires": "wren_carvings",
-   "level": 8,
+   "level": 6,
    "title": "The Two Who Would Not Rest",
    "text": "Two of the thane's household broke faith after the stones were set. The Gravewife robbed the dead she had sewn into their shrouds. Gutmaw did worse. While they walk, the others can't lie still. Put them down, then read the thane's own oath and tell me what he swore.",
    "objectives": [
@@ -450,7 +450,7 @@
    "giver": "vane",
    "turn_in": "edda",
    "requires": "hollow_king",
-   "level": 11,
+   "level": 7,
    "title": "The Door Beneath the Throne",
    "text": "With Morcant gone, my scouts found a stair behind his throne. They went down one floor and came back white as milk. They say there is a prison under the barrow, and a dead girl by the stair who asks every one of them the same question. Go and hear her out.",
    "objectives": [
@@ -481,7 +481,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_shade",
-   "level": 12,
+   "level": 8,
    "title": "Eyes Down",
    "text": "The gaolers swore an oath to this place, and it still holds them to their posts. Break it for them, one at a time. One of the turnkeys used to weep at night. He wrote things down. Find his note, and see what I scratched on the wall of my cell, so you know I'm not making this up.",
    "objectives": [
@@ -514,7 +514,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_names",
-   "level": 14,
+   "level": 8,
    "title": "The Keeper of No Names",
    "text": "Keeper Hollis took our names at the door. He tore the page out in front of you and told you that you had none now. His gaolers still carry the pages. Bring them to me, and make Hollis answer for it.",
    "objectives": [
@@ -550,7 +550,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_ledger",
-   "level": 16,
+   "level": 9,
    "title": "Nine This Winter",
    "text": "There was a woman here the others called Mother Wrack. She chose who went down, and she kept count. Her tally is on the floor below. She still walks beside it. Read it when she can't stop you.",
    "objectives": [
@@ -577,7 +577,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_tally",
-   "level": 18,
+   "level": 10,
    "title": "Where They Took Wenna",
    "text": "Brannoc kept the last door. Every one of us who went down went past him. He had an order, and he would have written it out, he was proud of that. Kill him, read it, and tell me what is under this place.",
    "objectives": [
@@ -605,7 +605,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_shade",
-   "level": 13,
+   "level": 8,
    "title": "Every Cell Open",
    "text": "The ones in the cells didn't die all at once. They got thin, and then they forgot. They'll come at you, because they don't know what else a visitor could be for. Please be quick about it. And give them some light to go by.",
    "objectives": [
@@ -639,7 +639,7 @@
    "section": 2,
    "giver": "edda",
    "requires": "gaol_mercy",
-   "level": 16,
+   "level": 9,
    "title": "The Wardens' Keys",
    "text": "The wardens carry the keys to the chain pit, and there are people still hanging there. Take the keys from them, light the pit, and I'll show you how the gaolers held a man so he couldn't run. Use it on them.",
    "objectives": [
@@ -669,7 +669,7 @@
    "giver": "edda",
    "turn_in": "tobin",
    "requires": "gaol_wenna",
-   "level": 19,
+   "level": 11,
    "title": "Past the Last Door",
    "text": "There's a living man on the other side of Brannoc's door. I hear him talking to himself at night. He sounds frightened, and he has a pick, so call out before you come round the corner. If Wenna went that way, he may have seen something.",
    "objectives": [
@@ -700,7 +700,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_stair",
-   "level": 20,
+   "level": 11,
    "title": "Twelve Went Down",
    "text": "The goblins took my crew's tags for trinkets. I'd like to bring them home to their people. Six will do, the rest I buried myself. And there's a mason's warning cut by the broken wall. I walked straight past it. Read it, so one of us has.",
    "objectives": [
@@ -732,7 +732,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_crew",
-   "level": 21,
+   "level": 12,
    "title": "The Cave-Butcher",
    "text": "Gorrak runs the slave gangs on this floor. He's the one who picked who dug and who was dinner. His slavers do the whipping. I'm no fighter. You are.",
    "objectives": [
@@ -763,7 +763,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_butcher",
-   "level": 23,
+   "level": 12,
    "title": "The Red Eye",
    "text": "They don't want the ore. They never did. They dig where it's hottest, and they paint what they dream. There's a painted totem in the warrens, and my partner Hask kept a page near it. Read them both, and thin the diggers out before they get where they're going.",
    "objectives": [
@@ -799,7 +799,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_crown",
-   "level": 26,
+   "level": 14,
    "title": "The Ember-Eater",
    "text": "Skrag wears a crown of the stuff now, and he eats it. He's on the floor below, by an altar with a red stone in it. Read what's cut there if you can stand the heat. Then kill him, before he digs through to whatever is dreaming.",
    "objectives": [
@@ -827,7 +827,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_stair",
-   "level": 20,
+   "level": 11,
    "title": "What Spins Below",
    "text": "I can hold a tunnel against a goblin. I can't hold one against those spiders, they come along the ceiling. Clear some of them off and I might shut my eyes for an hour.",
    "objectives": [
@@ -852,7 +852,7 @@
    "section": 3,
    "giver": "tobin",
    "requires": "deep_webs",
-   "level": 24,
+   "level": 13,
    "title": "The Brood Queen",
    "text": "They'll keep coming while she's laying. She's in the warrens, and even the goblins leave her a wide road. Burn the dark back so she can't drop on you, and finish her. A miner learns to stand where the rock won't move. I'll teach you, if you come back.",
    "objectives": [
@@ -880,7 +880,7 @@
    "giver": "tobin",
    "turn_in": "sigga",
    "requires": "deep_shard",
-   "level": 27,
+   "level": 14,
    "title": "Candlelight Under the Altar",
    "text": "With the Ember-Eater dead the stone behind the altar has cooled, and there's a stair in it. Proper stairs. Cut marble, swept. I went down nine steps and I could see candlelight, and I could smell supper, and I came straight back up. Nobody has lived down there since before there were thanes. So who is lighting the candles?",
    "objectives": [
@@ -911,7 +911,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_stair",
-   "level": 27,
+   "level": 14,
    "title": "Nobody Told Them",
    "text": "The palace guard went on watch the night the hill came down over us, and they're on it still. Nobody told them to stop, so they haven't, and they won't take it from a candle girl. Send them off properly. Then read what their captain scratched on the pillar, so I'll know how long he counted.",
    "objectives": [
@@ -938,7 +938,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_watch",
-   "level": 28,
+   "level": 15,
    "title": "Captain Halvard",
    "text": "Halvard is at the inner gate. He said he'd hold it until someone relieved him. I used to bring him his supper, and I still light the one on his helmet, he doesn't mind. If you hear him ask to be let off, that's not a trick. He means it. Please say yes.",
    "objectives": [
@@ -963,7 +963,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_breach",
-   "level": 30,
+   "level": 16,
    "title": "Present, Present, Present",
    "text": "Under us is the court. They sat down to supper the night the kings got the last chain on it. The dragon, I mean. The chain only holds while there's a crown above it and a court sitting, so the Queen said nobody was to get up. Nobody has. Be quick with them. And find the roll the clerk was keeping. I want to see if he wrote me down.",
    "objectives": [
@@ -996,7 +996,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_supper",
-   "level": 31,
+   "level": 16,
    "title": "The Master of Hounds",
    "text": "There's a man in the kennels who was never one of us. The thanes sent him, with his dogs, to see that whoever they'd promised to the fire got there. Some of them ran. They'd come past my candles in their nice clean clothes, and then I'd hear the horn. He's between you and the Queen. He'll want you to run.",
    "objectives": [
@@ -1023,7 +1023,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_hunt",
-   "level": 33,
+   "level": 17,
    "title": "Ysmere",
    "text": "She isn't wicked. I want you to know that before you go in. She put herself on top of the worst thing in the world and she hasn't stood up since. But you can't get by while she sits there, and she won't stand for you, she won't stand for anyone. When she puts the lights out, get to a brazier. And if there's anything left of her at the end, tell her Sigga kept the whole east hall lit.",
    "objectives": [
@@ -1051,7 +1051,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_stair",
-   "level": 28,
+   "level": 15,
    "title": "The East Hall",
    "text": "I never finished my round. The big braziers by the wall, they're too high for me, and they've been out since the first night. If you're going that way, would you? The ghouls were kitchen people once. They come in close where it's dark, so you'd be doing yourself a kindness too.",
    "objectives": [
@@ -1082,7 +1082,7 @@
    "section": 4,
    "giver": "sigga",
    "requires": "court_lamps",
-   "level": 30,
+   "level": 16,
    "title": "Before the Soup Goes Cold",
    "text": "Now the feasting hall. Two hundred candles and one of me, and every night they'd sit down in the light and never wonder where it came from. I didn't mind. I liked hearing them. Light it once more. The big guards will want to know who gave you leave. Say I did.",
    "objectives": [
@@ -1114,7 +1114,7 @@
    "giver": "sigga",
    "turn_in": "wenna",
    "requires": "court_queen",
-   "level": 35,
+   "level": 18,
    "title": "Somebody Singing",
    "text": "There's a gate at the bottom of the Queen's stair. Black, and warm. They took people through it, one at a time, in their best clothes, and I used to hold the candle. The last was a girl, not much older than me. She sang the whole way down. I think I can still hear her. Would you go and see if she's real? If she's called Wenna, there's somebody on the stair above us who has been waiting.",
    "objectives": [
@@ -1145,7 +1145,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_gate",
-   "level": 35,
+   "level": 18,
    "title": "One Life to the Stair",
    "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The first men of Aldmere wrote it, and they were not ashamed at all.",
    "objectives": [
@@ -1172,7 +1172,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_names",
-   "level": 36,
+   "level": 18,
    "title": "Those Who Love It",
    "text": "The ash priests were here before Aldmere. They aren't prisoners. They chose it. Their ghouls carry its coals about like lamps. Put out the coals, stop the priests, and read their testament on the burning floor. I want to know why it called me by name.",
    "objectives": [
@@ -1211,7 +1211,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_priests",
-   "level": 37,
+   "level": 19,
    "title": "The Last Guard",
    "text": "Something stands between here and the heart. It was forty men once, or fifty, and it burned until they ran together. It still tries to salute. Please end it.",
    "objectives": [
@@ -1238,7 +1238,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_hulk",
-   "level": 39,
+   "level": 20,
    "title": "Emberfall",
    "text": "It's awake. It knows you're coming and it's pleased. It thinks you are the next one down the stair. Read the stone by its bed, so that somebody living knows all of it. Then show it that Aldmere has stopped paying.",
    "objectives": [
@@ -1267,7 +1267,7 @@
    "giver": "wenna",
    "turn_in": "edda",
    "requires": "vault_emberfall",
-   "level": 39,
+   "level": 20,
    "title": "Tell Edda",
    "text": "I can go, I think. But I'd like to go with her. Would you tell Edda it didn't hurt for long, and that I'm on the stair? She'll say she isn't crying.",
    "objectives": [
@@ -1289,7 +1289,7 @@
    "giver": "edda",
    "turn_in": "harl",
    "requires": "vault_home",
-   "level": 39,
+   "level": 20,
    "title": "What Aldmere Was Built On",
    "text": "The lords of Aldmere signed for every one of us. Somebody up there keeps their books and somebody carries their name. Tell the steward what is in his ledgers. Tell old Harl whose name he has. I don't want them punished. I want it written down.",
    "objectives": [
@@ -1320,7 +1320,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_gate",
-   "level": 35,
+   "level": 18,
    "title": "Our Own Light",
    "text": "All the light down here is its light. That's how it sees. Light the old braziers with honest fire and it goes blind in that room, I've watched it happen. The brutes will come to put them out.",
    "objectives": [
@@ -1351,7 +1351,7 @@
    "section": 5,
    "giver": "wenna",
    "requires": "vault_coals",
-   "level": 36,
+   "level": 18,
    "title": "The Ashen Abbot",
    "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Light his halls so that it can't watch, and then find him. I would like you to not be gentle.",
    "objectives": [
@@ -1377,7 +1377,7 @@
    "chain": "The Ember Forge",
    "section": 1,
    "giver": "ansgar",
-   "level": 5,
+   "level": 4,
    "title": "The Cold Forge",
    "text": "You're looking at the oldest thing in Aldmere, and the deadest. My family tended this forge when the keep was still a fence. It never burned wood or coal. It burned embers, carried up out of the hill, and it has been cold for longer than I've been alive. I want to see it lit once before I go. The dead down there still have a little warmth in their ribs. Bring me some, and I'll know if the old fire can still be woken.",
    "objectives": [
@@ -1414,7 +1414,7 @@
    "section": 1,
    "giver": "ansgar",
    "requires": "ember_cold",
-   "level": 7,
+   "level": 5,
    "title": "First Breath",
    "text": "Cinders will smoke, but they won't catch. We need one that somebody has kept. The Gravewife wraps the dead on the second floor and she never lets them go cold. She'll have a true ember on her. Take it. Then stop at the smithy and ask Hilde for the long bellows. She'll say no. Ask twice.",
    "objectives": [
@@ -1445,7 +1445,7 @@
    "section": 2,
    "giver": "ansgar",
    "requires": "ember_barrow",
-   "level": 12,
+   "level": 8,
    "title": "Iron That Remembers",
    "text": "The forge is asking for something else now. Don't look at me like that, you'd hear it too if you stood here all night. There's a gaol under the barrow. Iron that has held people for a hundred years takes on some of the holding. Bring me links from their chains, and read me what the gaol's charter says. I'd like to know who paid for all that iron.",
    "objectives": [
@@ -1482,7 +1482,7 @@
    "section": 2,
    "giver": "ansgar",
    "requires": "ember_links",
-   "level": 15,
+   "level": 9,
    "title": "The Binding Coal",
    "text": "My grandfather left a note in the flue. It says the gaolers kept a coal of their own to seal their locks, and that whoever kept the names kept the coal. That will be Keeper Hollis. Light the lower cells on your way. An ember comes easier out of a place that's already warm.",
    "objectives": [
@@ -1513,7 +1513,7 @@
    "section": 3,
    "giver": "ansgar",
    "requires": "ember_gaol",
-   "level": 20,
+   "level": 11,
    "title": "What the Goblins Dug",
    "text": "Two colors, and it still isn't full. The hill goes down further than the gaol. Goblins are digging there, and goblins don't dig for nothing. Bring me the warm stones they carry. And there's an old carving down there, older than the fort. Look at it for me and tell me what it shows. My knees won't do those stairs.",
    "objectives": [
@@ -1550,7 +1550,7 @@
    "section": 3,
    "giver": "ansgar",
    "requires": "ember_chips",
-   "level": 23,
+   "level": 12,
    "title": "The Heart of the Stone",
    "text": "These stones have ember in them, but it's locked in tight. I need one that has cracked open on its own, and it would take a great deal of hitting to crack one. Gorrak the Cave-Butcher does a great deal of hitting. See what's stuck to the maul. Light the warrens as you go, so I know the way is warm.",
    "objectives": [
@@ -1581,7 +1581,7 @@
    "section": 4,
    "giver": "ansgar",
    "requires": "ember_deep",
-   "level": 29,
+   "level": 15,
    "title": "A Patient Flame",
    "text": "I lit my pipe off the forge last night, and set the candle down beside it, and this morning the candle was the same height. All night, and not a drip. My grandfather had a word for that. Pale fire. He said a queen's household had it, before the thanes, and that it burns on patience and not on wax. If that stair of yours goes down to a queen's household, bring me some candle ends.",
    "objectives": [
@@ -1619,7 +1619,7 @@
    "section": 5,
    "giver": "ansgar",
    "requires": "ember_pale",
-   "level": 35,
+   "level": 18,
    "title": "It Knows My Name",
    "text": "I heard it last night. The forge. It said my name, and then it said my father's. I don't think we ever lit this fire. I think we borrowed it, and the owner is turning over in bed. I should tell you to stop. I won't, though. Bring me living fire from the vault, and read what's written on the black gate. If I'm going to be a fool I'd like to be one with my eyes open.",
    "objectives": [
@@ -1656,7 +1656,7 @@
    "section": 5,
    "giver": "ansgar",
    "requires": "ember_waking",
-   "level": 37,
+   "level": 19,
    "title": "The Last Color",
    "text": "There's a thing in the Burning Halls called Cinderhulk. It was a guard once. The fire filled it up until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever was in there will thank you.",
    "objectives": [
@@ -1687,7 +1687,7 @@
    "section": 5,
    "giver": "ansgar",
    "requires": "ember_vault",
-   "level": 39,
+   "level": 20,
    "title": "The Fourth Heat",
    "text": "Every smith learns it. Three heats and stop, because the fourth belongs to the fire. I know why now. The fire was somebody's. If Vhalgrath dies, there's nobody left to claim what goes in on the fourth, and I can finally find out what comes out. Go and end it. Then come and tell me the bed is empty.",
    "objectives": [
