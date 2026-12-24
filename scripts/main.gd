@@ -629,6 +629,7 @@ func _add_ent(e: Ent) -> void:
 	root.position = Vector3(e.x, e.y, e.z)
 	root.rotation.y = e.face
 	ents.append(e)
+	ents_changed = true
 
 
 const NPC_HAIR := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12]   # no crests or shaved sides on townsfolk
@@ -1229,7 +1230,7 @@ func _process(delta: float) -> void:
 	party.tick(dt)
 	qs.tick(dt)
 	items.tick(dt)
-	for e in ents:
+	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
 		if e != P and e.kind != "adv" and e.step > 0.0:
 			_update_ent(e, e.step)
 			if e.rest == 1 and not e.unseen and e.m.get("anim") != null:
@@ -1714,6 +1715,9 @@ const SLOW_DIST := 45.0       # metres past which creatures and people move on e
 const UNSEEN_DIST := 18.0     # the same for those nearer that are out of the picture; closer, a shadow could show
 const SLEEP_DIST := 110.0     # and past which they stand still until the player comes closer
 var _rest_n := 0
+var _awake: Array = []      # everyone but the player and the sleepers, as of this frame
+var _awake_of := 0          # how many ents there were then
+var ents_changed := true    # set when someone is added, removed or roused: everyone is looked at again
 var _rest_at := Vector2(INF, INF)   # where the player stood when last looked
 
 
@@ -1733,16 +1737,26 @@ func _rest_far(dt: float) -> void:
 	var axis := -cam.global_transform.basis.z
 	var tip := cam.global_position - axis * (5.0 / sin(cone))
 	var cone_cos := cos(cone)
+	# Most of the map sleeps, and going through all of it every frame just to skip them took longer
+	# than looking after those awake. So: the ones awake, and an eighth of everybody for sleepers.
+	var look: Array = ents
+	if not (jumped or ents_changed or ents.size() != _awake_of):
+		look = _awake
+		for k in range(_rest_n & 7, ents.size(), 8):
+			if ents[k].rest == 2:
+				look.append(ents[k])
+	ents_changed = false
+	_awake_of = ents.size()
+	var awake: Array = []
 	var i := -1
-	for e: Ent in ents:
+	for e: Ent in look:
 		i += 1
-		if e.rest == 2 and not jumped and (i + _rest_n) & 7 != 0 and e.threat.is_empty():
-			continue   # sleepers are looked at every eighth frame
 		if e == P:
 			continue
 		var to := Vector3(e.x, e.y + 1.0, e.z) - tip
 		var out := to.dot(axis) < to.length() * cone_cos and not e.dead
 		if e.kind == "adv":   # party.gd moves these; only their animation can wait
+			awake.append(e)
 			_set_unseen(e, out and not e.in_party and here.distance_squared_to(Vector2(e.x, e.z)) > UNSEEN_DIST * UNSEEN_DIST)
 			continue
 		var d := maxf(absf(P.x - e.x), absf(P.z - e.z))
@@ -1764,17 +1778,30 @@ func _rest_far(dt: float) -> void:
 					e.owed = 0.0
 			_:
 				e.step = 0.0
+		if want < 2:
+			awake.append(e)
+	_awake = awake
 
 
-## Stops or starts what a body does by itself: its animation, grip and cape. Crypt.gd looks after its
-## own creatures, floor by floor.
+## Stops or starts what a body does by itself: its animation, grip and cape.
 func _set_unseen(e: Ent, on: bool) -> void:
 	if e.unseen == on:
 		return
 	e.unseen = on
+	_set_running(e)
+
+
+func _set_running(e: Ent) -> void:
 	var root = e.m.get("root")
-	if root != null and is_instance_valid(root) and e.rest < 2 and not wd.in_crypt(e.x, e.z):
-		(root as Node3D).process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	if root == null or not is_instance_valid(root):
+		return
+	var on: bool = e.rest < 2 and not e.unseen
+	if wd.in_crypt(e.x, e.z):
+		if e.kind == "adv":
+			return
+		if e.kind == "mob":
+			on = on and (root as Node3D).visible   # crypt.gd hides those on other floors or lost in the dark
+	(root as Node3D).process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 func _set_rest(e: Ent, want: int) -> void:
@@ -1796,8 +1823,7 @@ func _set_rest(e: Ent, want: int) -> void:
 			_place(e, 0.0, 0.0)
 		if e.label != null:
 			e.label.visible = false
-	if not wd.in_crypt(e.x, e.z):   # crypt.gd looks after its own, floor by floor
-		(root as Node3D).process_mode = Node.PROCESS_MODE_DISABLED if want == 2 else Node.PROCESS_MODE_INHERIT
+	_set_running(e)
 
 
 func _update_ent(e: Ent, dt: float) -> void:

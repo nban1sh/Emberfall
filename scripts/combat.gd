@@ -341,6 +341,7 @@ func _respawn(m) -> void:
 	else:
 		root.queue_free()
 	main.ents.erase(m)
+	main.ents_changed = true
 	mobs.erase(m)
 	var P = main.P
 	if P.target == m:
@@ -434,6 +435,8 @@ func in_combat() -> bool:
 func add_threat(m, e, v: float) -> void:
 	if m.dead or m.evading:
 		return
+	if m.rest == 2:
+		main.ents_changed = true   # it slept, and has to wake
 	m.threat[e] = float(m.threat.get(e, 0.0)) + v
 	m.combat_t = now
 	e.combat_t = now
