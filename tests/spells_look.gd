@@ -21,6 +21,7 @@ const SPELLS := {
 	"holynova": ["cleric", "", [0.14, 0.34, 0.6]], "sanctuary": ["cleric", "", [0.2, 0.5]],
 	"daybreak": ["cleric", "vigil", [0.14, 0.4]], "guardian_light": ["cleric", "vigil", [0.2, 1.2]],
 	"wings_of_dawn": ["cleric", "reckoning", [0.2, 0.5]],
+	"hallowed_strike": ["cleric", "reckoning", [0.14, 0.2]], "hammerfall": ["cleric", "reckoning", [0.14, 0.27, 0.5]],
 	"strike": ["warrior", "", [0.14, 0.2, 0.3]], "charge": ["warrior", "", [0.14, 0.34, 0.5]], "bash": ["warrior", "", [0.17, 0.27]],
 	"sweep": ["warrior", "", [0.14, 0.24, 0.34]], "wind": ["warrior", "", [0.2, 0.5]],
 	"thunder": ["warrior", "", [0.17, 0.27, 0.6]], "wall": ["warrior", "", [0.2, 1.0]],
