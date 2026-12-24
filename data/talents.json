@@ -171,7 +171,7 @@
       {
        "id": "mourners_touch",
        "name": "Mourner's Touch",
-       "icon": ["drops", 200, "grim"],
+       "icon": ["drops", 200, "frosthand"],
        "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
        "mods": {
         "mourners_touch": 0.06
@@ -180,7 +180,7 @@
       {
        "id": "queens_command",
        "name": "The Queen's Command",
-       "icon": ["crown", 200, "crown"],
+       "icon": ["crown", 200, "hollow_crown"],
        "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
        "mods": {
         "queens_command": 4.0
@@ -366,7 +366,7 @@
       {
        "id": "mourners_touch",
        "name": "Mourner's Touch",
-       "icon": ["drops", 200, "grim"],
+       "icon": ["drops", 200, "frosthand"],
        "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
        "mods": {
         "mourners_touch": 0.06
@@ -375,7 +375,7 @@
       {
        "id": "queens_command",
        "name": "The Queen's Command",
-       "icon": ["crown", 200, "crown"],
+       "icon": ["crown", 200, "hollow_crown"],
        "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
        "mods": {
         "queens_command": 4.0
@@ -562,7 +562,7 @@
       {
        "id": "mourners_touch",
        "name": "Mourner's Touch",
-       "icon": ["drops", 200, "grim"],
+       "icon": ["drops", 200, "frosthand"],
        "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
        "mods": {
         "mourners_touch": 0.06
@@ -571,7 +571,7 @@
       {
        "id": "queens_command",
        "name": "The Queen's Command",
-       "icon": ["crown", 200, "crown"],
+       "icon": ["crown", 200, "hollow_crown"],
        "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
        "mods": {
         "queens_command": 4.0
@@ -762,7 +762,7 @@
       {
        "id": "mourners_touch",
        "name": "Mourner's Touch",
-       "icon": ["drops", 200, "grim"],
+       "icon": ["drops", 200, "frosthand"],
        "desc": "Your automatic attacks weigh on the target: it moves 30% slower for 4 seconds and does 6% less damage.",
        "mods": {
         "mourners_touch": 0.06
@@ -771,7 +771,7 @@
       {
        "id": "queens_command",
        "name": "The Queen's Command",
-       "icon": ["crown", 200, "crown"],
+       "icon": ["crown", 200, "hollow_crown"],
        "desc": "When you fall below 40% health, every enemy within 8 yards stops where it stands for 4 seconds. Once every 60 seconds.",
        "mods": {
         "queens_command": 4.0
