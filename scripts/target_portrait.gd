@@ -1,14 +1,13 @@
 extends Control
-## The round picture beside the target's frame, in a ring that tells what it is: plain iron, silver
+## The round picture in someone's frame (unit_frame.gd), in a ring that tells what it is: plain iron, silver
 ## wings for an elite or a named rare, a horned skull for a boss (elites.gd rank()).
 ##
 ## The picture is taken once, when the target changes, by a small camera in front of its head, so it
-## costs nothing while you fight. Only the target is in the shot: for that one frame it is also put on
+## costs nothing while you fight. Two frames never take theirs at once: they share the layer. Only the target is in the shot: for that one frame it is also put on
 ## a layer of its own, which this camera and its lamps have to themselves.
 ## The rings are assets/ui/portrait_<rank>.png (art-src/ui/cut_portraits.py): 512 pixels square with an
 ## opening of 128 pixels radius in the middle.
 const LAYER := 1 << 19
-const HOLE := 32.0                 # radius of the opening on screen
 const SHOT := 192
 const RING := 512.0 / 128.0        # width of a ring picture, in radii of its opening
 const BACK := {"normal": Color("#3a3129"), "elite": Color("#33414f"), "boss": Color("#5a2413")}
@@ -27,7 +26,11 @@ const FRAMING := {
 }
 
 static var _rings: Dictionary = {}
+var _again := 0                    # when to take a friend's picture once more (ms), 0 = never
+static var _shot_at := -1          # the frame the last picture was taken in
 var main
+var hole := 32.0                   # radius of the opening on screen
+var turn := 1.0                    # -1 takes the picture from the other side, so it faces the other way
 var target = null
 var rank := "normal"
 var _body = null                   # the model in the picture
@@ -100,9 +103,14 @@ func show_for(e) -> void:
 		rank = rk
 		queue_redraw()
 	modulate = Color(0.55, 0.55, 0.55) if e.dead else Color.WHITE
-	if e != target or e.m["root"] != _body:
+	var fresh: bool = e != target or e.m["root"] != _body
+	# a friend's picture stays up for long: once more when they stand still and their pose has settled
+	var retake: bool = _again > 0 and Time.get_ticks_msec() > _again and not e.moving and not e.dead
+	if (fresh or retake) and _shot_at != Engine.get_process_frames():
+		_again = Time.get_ticks_msec() + 600 if fresh and e.kind != "mob" else 0
 		target = e
 		_body = e.m["root"]
+		_shot_at = Engine.get_process_frames()
 		_take(e)
 
 
@@ -136,31 +144,44 @@ func _take(e) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_release()
+	for v in (e.m["root"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
+		if not (v is Label3D or v is CPUParticles3D or v is GPUParticles3D):
+			v.layers |= LAYER
+			_lit.append(v)
+	for l in _lamps:
+		l.visible = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# aimed right before it is drawn: by then this frame's animation has moved the head
+	if not RenderingServer.frame_pre_draw.is_connected(_aim):
+		RenderingServer.frame_pre_draw.connect(_aim, CONNECT_ONE_SHOT)
+	if not RenderingServer.frame_post_draw.is_connected(_release):
+		RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
+	queue_redraw()
+
+
+## Points the camera and its lamps at the target's head.
+func _aim() -> void:
+	var e = target
+	if e == null or not is_instance_valid(e.m["root"]) or not e.m["root"].is_inside_tree():
+		return
 	var how: Dictionary = FRAMING.get(str(e.m.get("set", "")), {})
 	var f := _frame(e, how)
 	var at: Vector3 = f[0]
 	var wide: float = f[1]
 	# from in front and a little to one side
-	var face: float = (e.m["root"] as Node3D).global_rotation.y + float(how.get("side", 0.45))
+	var face: float = (e.m["root"] as Node3D).global_rotation.y + float(how.get("side", 0.45)) * turn
 	var out := Vector3(sin(face), float(how.get("high", 0.08)), cos(face)).normalized()
 	var d := wide * 0.5 / tan(deg_to_rad(_cam.fov * 0.5))
 	_cam.global_position = at + out * d
 	_cam.look_at(at)
+	_cam.force_update_transform()
 	var side := out.cross(Vector3.UP)
 	_lamps[0].global_position = at + (out * 1.2 + side * 0.9 + Vector3(0, 1.1, 0)) * wide
 	_lamps[1].global_position = at + (-out * 0.7 - side * 1.3 + Vector3(0, 0.8, 0)) * wide
 	for l in _lamps:
 		l.light_energy = float(l.get_meta("energy")) * float(how.get("light", 1.0))
 		l.omni_range = wide * 5.0
-		l.visible = true
-	for v in (e.m["root"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
-		if not (v is Label3D or v is CPUParticles3D or v is GPUParticles3D):
-			v.layers |= LAYER
-			_lit.append(v)
-	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	if not RenderingServer.frame_post_draw.is_connected(_release):
-		RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
-	queue_redraw()
+		l.force_update_transform()
 
 
 ## Takes the target off the picture's layer again.
@@ -174,7 +195,7 @@ func _release() -> void:
 
 
 func _draw() -> void:
-	var r := HOLE * 1.05   # a little under the ring's edge
+	var r := hole * 1.05   # a little under the ring's edge
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -187,5 +208,5 @@ func _draw() -> void:
 	draw_polygon(pts, cols)
 	if _vp != null:
 		draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, _vp.get_texture())
-	var w := HOLE * RING
+	var w := hole * RING
 	draw_texture_rect(ring(rank), Rect2(-w / 2.0, -w / 2.0, w, w), false)
