@@ -137,6 +137,12 @@ func _light() -> void:
 				b = q
 	_ok(b != null and not b["lit"], "floor 2's braziers should start cold")
 	_ok(cr.cb.beacons.filter(func(q): return int(q["level"]) == 2 and q["lit"]).is_empty(), "every brazier on floor 2 should start cold")
+	# quests that ask for braziers start from nothing: none of them may be lit before the player comes
+	for q in main.qs.list:
+		for o in q["objectives"]:
+			if str(o["kind"]) == "light":
+				cr.deep_loaded = true
+				_ok(main.qs._crypt_count(o) == 0, "%s: %d braziers count before any is lit" % [q["id"], main.qs._crypt_count(o)])
 	_ok((b["ember"] as Node3D).visible and not (b["flame"] as Node3D).visible, "a cold brazier should show its embers")
 	main.P.x = b["pos"].x + 9.0
 	main.P.z = b["pos"].z
@@ -144,6 +150,9 @@ func _light() -> void:
 	main.P.x = b["pos"].x + 1.5
 	cr.light_key()
 	_ok(b["lit"] and (b["light"] as OmniLight3D).visible, "T beside a brazier should light it")
+	cr.deep["spotted"] = []
+	cr._spot_braziers()
+	_ok(cr.deep["spotted"].has(str(b["id"])) and cr.deep["spotted"].size() < 10, "only the braziers near the player go on the maps (%d)" % cr.deep["spotted"].size())
 	_ok(not (b["ember"] as Node3D).visible, "a lit brazier should hide its embers")
 	_ok(not main.wb.crypt_lights.has((b["ember"] as Node3D).get_child(-1)), "an ember glow shouldn't be in crypt_lights")
 	_moved()
@@ -164,7 +173,7 @@ func _moved() -> void:
 	_ok(cr.deep["lit"].has(ids[0]) and cr.deep["lit"].has(ids[1]), "a gone brazier should light the nearest cold one on its floor (%s)" % str(cr.deep["lit"]))
 	_ok(cr.deep["lit"].all(func(id): return main.wd.crypt_level(float(str(id).trim_prefix("b").get_slice("_", 0)) * 0.5) == 1), "and stay on its floor")
 	_ok(cr.deep["lit"].size() == 3 and cr.cold_braziers(1) == 7, "each gone one lights one, once (%d cold)" % cr.cold_braziers(1))
-	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 4.0 * 0.49), "seven cold braziers make the boss 196%% stronger (%.2f)" % cr.boss_mult(1))
+	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 0.15 * 7.0), "seven cold braziers make the boss 105%% stronger (%.2f)" % cr.boss_mult(1))
 	cr.deep["lit"] = keep
 
 

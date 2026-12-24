@@ -1156,12 +1156,49 @@ func _embers(h: Node3D) -> Node3D:
 		wb.part(e, wb.box(sz, sz * 0.7, sz), coal, Vector3(cos(a) * d, 1.15, sin(a) * d), Vector3(rng.randf(), rng.randf() * TAU, rng.randf()), Vector3.ONE, false)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ff4e1a")
-	l.omni_range = 4.5
-	l.light_energy = 0.9
+	l.omni_range = 7.0
+	l.light_energy = 1.8
 	l.omni_attenuation = 1.6
 	l.position = Vector3(0, 1.5, 0)
 	e.add_child(l)
+	# a soft red haze over the bowl that the crypt's black fog doesn't swallow, so it shows across a room
+	var haze := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	haze.mesh = quad
+	haze.material_override = _haze_mat()
+	haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	haze.position = Vector3(0, 1.35, 0)
+	e.add_child(haze)
 	return e
+
+
+var _haze: StandardMaterial3D
+
+
+## The glow over a cold brazier's embers, one material for all of them.
+func _haze_mat() -> StandardMaterial3D:
+	if _haze == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1.0, 0.42, 0.12, 0.5))
+		g.add_point(0.3, Color(1.0, 0.32, 0.08, 0.2))
+		g.add_point(0.6, Color(1.0, 0.26, 0.05, 0.05))
+		g.set_color(g.get_point_count() - 1, Color(1.0, 0.18, 0.02, 0.0))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)   # out to the edge of the picture, so the glow has no straight sides
+		t.fill_to = Vector2(0.5, 0.0)
+		t.width = 64
+		t.height = 96
+		_haze = StandardMaterial3D.new()
+		_haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_haze.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_haze.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_haze.disable_fog = true
+		_haze.albedo_texture = t
+	return _haze
 
 
 ## A fire bowl hung on chains from the roof. Boss rooms (and Barrow Steps) are lit by these, never by

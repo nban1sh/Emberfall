@@ -4,7 +4,7 @@ extends "res://tests/caster_talents_check.gd"
 ## to be broken, heals and drinks potions. Prints one line a boss
 ## (hit: marked blows taken a fight / how often they filled the wound, see boss_fights.gd _strike); this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  lit=10 (braziers lit on the boss's floor; cold ones make the boss stronger)  cold_max=3 curve=2 (instead of barrow.json's)  log=hits|1|party|dps|gear
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  lit=10 (braziers lit on the boss's floor; cold ones make the boss stronger)  per_cold=0.2 (instead of barrow.json's)  log=hits|1|party|dps|gear
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
@@ -18,7 +18,7 @@ const PRESS := {
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
 const SPEC_LV := 7   # where the specializations begin (spec_level in data/talents.json)
-var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "10", "cold_max": "", "curve": ""}
+var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "10", "per_cold": ""}
 var potions := 0
 
 
@@ -30,11 +30,8 @@ func _process(_d: float) -> bool:
 		main.set_process(false)
 		for a in OS.get_cmdline_user_args():
 			arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
-		var ll: Dictionary = main.wd.cr["light_loop"]
-		if arg["cold_max"] != "":
-			ll["boss_cold_max"] = float(arg["cold_max"])
-		if arg["curve"] != "":
-			ll["boss_cold_curve"] = float(arg["curve"])
+		if arg["per_cold"] != "":
+			main.wd.cr["light_loop"]["boss_per_cold"] = float(arg["per_cold"])
 		if arg["sets"] == "off":
 			main.sets.data["sets"] = {}
 		for b in LV:
