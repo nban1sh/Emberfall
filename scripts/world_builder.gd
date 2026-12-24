@@ -618,7 +618,7 @@ func _vegetation() -> void:
 					var rpts := PackedVector2Array()
 					_band_mesh(veg_meshes[rk], rxf, Vector2(wx, wz), rpts)
 					wd.soften(x, y)
-					_fit(rpts, 3, v2 * TAU)
+					_fit(rpts, 3, v2 * TAU, wd.low_top(wx, wz, (rxf * veg_meshes[rk].get_aabb()).end.y))
 			elif t == WD.PA:
 				if r.randf() < 0.35:
 					var px := x * C + r.randf() * C
@@ -1725,8 +1725,8 @@ func _band_node(n: Node, base: Vector2, out: PackedVector2Array) -> void:
 
 
 ## Fits one shape to points: 0 circle (most of the points inside), 1 box or 2 ellipse turned by yaw,
-## 3 a rough ellipse for boulders (most of the outline inside).
-func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0) -> void:
+## 3 a rough ellipse for boulders (most of the outline inside). top: see world_data.add_shape.
+func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0, top: float = INF) -> void:
 	if pts.size() < 3:
 		return
 	var cs := cos(yaw)
@@ -1750,15 +1750,15 @@ func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0) -> void:
 			zs.append(absf(d.x * sn + d.y * cs))
 		xs.sort()
 		zs.sort()
-		wd.add_shape(2, c.x, c.y, xs[int(xs.size() * 0.93)], zs[int(zs.size() * 0.93)], yaw)
+		wd.add_shape(2, c.x, c.y, xs[int(xs.size() * 0.93)], zs[int(zs.size() * 0.93)], yaw, top)
 	elif mode == 0:
 		var ds := PackedFloat32Array()
 		for p in pts:
 			ds.append(p.distance_to(c))
 		ds.sort()
-		wd.add_shape(0, c.x, c.y, ds[int(ds.size() * 0.8)], 0.0)
+		wd.add_shape(0, c.x, c.y, ds[int(ds.size() * 0.8)], 0.0, 0.0, top)
 	else:
-		wd.add_shape(mode, c.x, c.y, (mx.x - mn.x) / 2.0, (mx.y - mn.y) / 2.0, yaw)
+		wd.add_shape(mode, c.x, c.y, (mx.x - mn.x) / 2.0, (mx.y - mn.y) / 2.0, yaw, top)
 
 
 ## The yaw of a node as Node3D.rotation.y would give it.
@@ -1768,14 +1768,24 @@ func _yaw_of(n: Node3D) -> float:
 
 
 ## Makes a drawn node solid: a box (mode 1), circle (0) or ellipse (2) fitted to what it shows
-## at body height.
+## at body height. If it is low enough, the player can jump onto and over it.
 func _solid(n: Node3D, mode: int = 1) -> void:
 	if n == null:
 		return
 	var o := _xf(n).origin
 	var pts := PackedVector2Array()
 	_band_node(n, Vector2(o.x, o.z), pts)
-	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0)
+	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0, wd.low_top(o.x, o.z, _top_of(n)))
+
+
+## The highest point, in the world, of all that is drawn under n (n included).
+func _top_of(n: Node) -> float:
+	var top := -INF
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).visible:
+		top = (_xf(n as Node3D) * (n as MeshInstance3D).get_aabb()).end.y
+	for c in n.get_children():
+		top = maxf(top, _top_of(c))
+	return top
 
 
 const CELL := 0.25
@@ -1936,8 +1946,11 @@ func _courtyard() -> void:
 	for cpos in cy["crates"]:
 		var q3 := tw(cpos[0], cpos[1])
 		var f: String = crate_files[ci % crate_files.size()]
-		if _sprop(f, Vector3(q3.x, q3.y, q3.z), cr.randf() * TAU, 1.0) == null:
-			part(root, box(1.2, 1.2, 1.2), mat("#7a5a3a"), Vector3(q3.x, q3.y + 0.6, q3.z), Vector3(0, cr.randf(), 0))
+		var crate: Node3D = _sprop(f, Vector3(q3.x, q3.y, q3.z), cr.randf() * TAU, 1.0)
+		if crate == null:
+			crate = part(root, box(1.2, 1.2, 1.2), mat("#7a5a3a"), Vector3(q3.x, q3.y + 0.6, q3.z), Vector3(0, cr.randf(), 0))
+		wd.soften(int(cpos[0]), int(cpos[1]))
+		_solid(crate, 0 if f.to_lower().contains("barrel") else 1)
 		ci += 1
 	for fp in cy["flagpoles"]:
 		var q4 := tw(fp[0], fp[1])
@@ -2122,6 +2135,7 @@ func _watchtower() -> void:
 		var at := Vector2(q[0], q[1]) * 0.985
 		var h: float = t._h(t.piece(at), at) - 0.16
 		_solid(part(g, box(0.26, h, 0.26), wood, Vector3(at.x, h / 2.0, at.y)))
+		wd.obs[-1][7] = t.base_y + h   # it ends under the ramp, so whoever jumps off the ramp clears it
 		_beam(g, Vector3(at.x, h - 0.3, at.y), Vector3(q[2], h - 0.3, q[3]), 0.18, 0.2, darkw)
 	# boards close off the low end, where nobody fits under it
 	var z1: float = t.FOOT_Z + t.HEADROOM / t.SLOPE
@@ -2139,9 +2153,8 @@ func _watchtower() -> void:
 		var p0: Vector2 = s[0]
 		var p1: Vector2 = s[1]
 		var inward := (p0 + p1) / 2.0 * 0.004
-		# the floor under a railing, looked up a little to its walkable side
-		var h0 := _rail_h(t, p0, p1)
-		var h1 := _rail_h(t, p1, p0)
+		var h0: float = t.rail_foot(p0, p1)
+		var h1: float = t.rail_foot(p1, p0)
 		var v0 := Vector3(p0.x - inward.x, h0, p0.y - inward.y)
 		var v1 := Vector3(p1.x - inward.x, h1, p1.y - inward.y)
 		for up in [0.55, 1.05]:
@@ -2154,14 +2167,6 @@ func _watchtower() -> void:
 	tower_roof = part(g, cyl(0.0, 5.1, 2.6, 4), roof_r, Vector3(0, top + 4.5, 0), Vector3(0, PI / 4.0, 0))
 	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, top + 6.9, 0))
 	flags.append(banner(t.mid.x + 0.6, t.base_y + top + 7.8, t.mid.y, 0.0, 0.6))
-
-
-## Height of the floor a railing stands on at its end p; to is its other end.
-func _rail_h(t, p: Vector2, to: Vector2) -> float:
-	var q := p.lerp(to, 0.02)
-	var n := (to - p).orthogonal().normalized() * 0.05
-	# Where two floors meet at a railing (the top landing beside the first flight) it is the higher one's.
-	return maxf(t._h(t.piece(q + n), q) if t.piece(q + n) >= 0 else 0.0, t._h(t.piece(q - n), q) if t.piece(q - n) >= 0 else 0.0)
 
 
 func _landmarks() -> void:
