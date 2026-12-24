@@ -12,7 +12,6 @@ extends RefCounted
 const WD := preload("res://scripts/world_data.gd")
 const NEAR := 3.2           # how close the player stands to use a shrine or free a prisoner
 const RED := Color("#ff4a34")
-const PALE := Color("#ffe2a8")
 const SHRINE := {"barrow": "altar", "gaol": "altar", "deep": "carving_stone", "court": "altar", "vault": "ember_altar"}
 
 var crypt
@@ -104,10 +103,11 @@ func _roll(n: int) -> Dictionary:
 	cb.levels[n].add_child(p["node"])
 	var taken: Array = _kept_clear(n)
 	var homes: Array = crypt._homes(n)
-	var at = _spot(n, taken, 1.5, 14, 999, homes, 7.0, 999.0, true)
+	var at = _spot(n, taken, 1.5, 14, 999, homes, 7.0, 999.0, true, true)
 	if at != null:
 		taken.append([at, 6.0])
 		p["shrine"] = _build_shrine(p["node"], at, n)
+		_maps.erase(n)   # ways round it from here on
 	for i in int(data["oil"]["count"]):
 		at = _spot(n, taken, float(data["oil"]["radius"]) * 0.75, 8, 999, homes, 4.0, 15.0, false)
 		if at != null:
@@ -225,8 +225,9 @@ func _kept_clear(n: int) -> Array:
 
 ## A place on floor n with open floor for room metres round it, lo to hi steps from the start, and the
 ## nearest monster's home between near and far metres off. by_wall: with rock close behind it.
+## solid: what goes there blocks its tile, so it may not cut off any part of the floor.
 ## Asks for less when nothing fits; null if there is nowhere at all.
-func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, near: float, far: float, by_wall: bool):
+func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, near: float, far: float, by_wall: bool, solid := false):
 	var got := _reached(n)
 	var tiles: Array = got.keys().filter(func(t): return int(got[t][0]) >= lo and int(got[t][0]) <= hi)
 	for ease in 3:
@@ -244,8 +245,23 @@ func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, ne
 				continue
 			if by_wall and ease < 1 and _wall_dir(t, 2) == Vector2i.ZERO:
 				continue
+			if solid and _cuts_off(n, t):
+				continue
 			return p
 	return null
+
+
+## Whether something solid on tile t would leave any other place on floor n out of reach. The tiles right
+## beside it don't count: it is only too tight to stand there.
+func _cuts_off(n: int, t: Vector2i) -> bool:
+	var before := _reached(n)
+	var was: int = wd.cmap[t.y * wd.CW + t.x]
+	wd._cset(t.x, t.y, WD.RO)
+	_maps.erase(n)
+	var after := _reached(n)
+	wd._cset(t.x, t.y, was)
+	_maps[n] = before
+	return before.keys().any(func(q): return not after.has(q) and maxi(absi(q.x - t.x), absi(q.y - t.y)) > 1)
 
 
 ## Toward the nearest rock from tile t, up to reach tiles off, or zero.
@@ -701,14 +717,45 @@ func _roll_captive(n: int, taken: Array, homes: Array) -> Dictionary:
 	var at = _spot(n, taken, 1.2, int(c["far"][0]), int(c["far"][1]), homes, 5.0, 999.0, true)
 	if at == null:
 		return {}
-	return {"at": at, "who": c["people"][rng.randi() % c["people"].size()], "done": false, "tries": 0}
+	return {"at": at, "who": _pick_captive(), "done": false, "tries": 0}
+
+
+## Anyone who hasn't been led out already; once they all have, somebody passing through.
+func _pick_captive() -> Dictionary:
+	var c: Dictionary = data["prisoner"]
+	var left: Array = c["people"].filter(func(w): return not crypt.deep["rescued"].has(w["name"]))
+	if left.is_empty():
+		left = c["others"]
+	return left[rng.randi() % left.size()]
+
+
+func _look_of(who: Dictionary) -> Dictionary:
+	return {"uniform": who["uniform"], "skin": who["skin"], "hair": who["hair"], "female": who["female"], "long": who["female"], "role": "villager"}
+
+
+## Puts everyone who has been led out where they live now, in the fort.
+func settle() -> void:
+	for w: Dictionary in data["prisoner"]["people"]:
+		var id := "rescued_" + str(w["name"]).to_lower()
+		if not crypt.deep["rescued"].has(w["name"]) or main.ents.any(func(o): return o.npc_id == id):
+			continue
+		var h: Dictionary = w["home"]
+		var at: Vector3 = wd.tw(float(h["x"]), float(h["y"]))
+		var e = main._make_npc(str(w["name"]), str(h["title"]), _look_of(w), h["lines"], at.x, at.z)
+		e.npc_id = id
+		e.home_face = deg_to_rad(float(h["face"]))
+		e.face = e.home_face
+		main._add_ent(e)
+		main.ents_changed = true
 
 
 func _put_captive(p: Dictionary) -> void:
 	if p["done"]:
 		return
+	if crypt.deep["rescued"].has(p["who"]["name"]):
+		p["who"] = _pick_captive()    # led out of another floor on this same trip
 	var who: Dictionary = p["who"]
-	var e = main._make_npc(str(who["name"]), str(who["title"]), {"uniform": who["uniform"], "female": who["female"], "long": who["female"], "role": "villager"}, [], p["at"].x, p["at"].z)
+	var e = main._make_npc(str(who["name"]), str(who["title"]), _look_of(who), [], p["at"].x, p["at"].z)
 	e.kind = "adv"               # monsters can hurt it, and it is on the player's side
 	e.lv = main.P.lv
 	e.label.modulate = Color("#9fd8ff")
@@ -822,10 +869,12 @@ func _lead(dt: float) -> void:
 			_ambush(k)
 		if _flat(_exit(), _pos(e)) < 5.0 and not cmb.in_combat():
 			_delivered()
-	elif escort["state"] == "saved" and escort["t"] > 6.0:
-		cmb.fx(e, PALE, 1.2)
-		_drop_captive()
-		return
+	elif escort["state"] == "saved" and escort["t"] > 3.0:
+		# they have said their thanks, and go up the stair
+		var out := _exit()
+		if main._move_toward(e, out.x, out.z, float(data["prisoner"]["speed"]) * 0.6, dt) or _flat(out, _pos(e)) < 0.8 or escort["t"] > 9.0:
+			_drop_captive()
+			return
 	_place_captive(dt)
 
 
@@ -894,6 +943,10 @@ func _delivered() -> void:
 	escort["state"] = "saved"
 	escort["t"] = 0.0
 	escort["p"]["done"] = true
+	if escort["who"].has("home"):
+		crypt.deep["rescued"].append(escort["who"]["name"])
+		settle()
+		crypt._save_deep()
 	for m in cmb.mobs:
 		m.threat.erase(e)
 	_say(str(escort["who"]["thanks"]))

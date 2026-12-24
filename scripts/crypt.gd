@@ -6,6 +6,7 @@ extends Node
 const SkeletonModel = preload("res://scripts/skeleton_model.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
+const CryptFallen = preload("res://scripts/crypt_fallen.gd")
 const LastDoor = preload("res://scripts/last_door.gd")
 const LAST_DOOR := "last_door"   # a place set_out() can go to besides the waystones
 
@@ -23,6 +24,7 @@ var pending_urn = null
 var events := {}          # id -> {"armed": bool, "mobs": Array, "t": float}
 var secrets               # crypt_secrets.gd: the hidden rooms
 var surprises             # crypt_surprises.gd: shrines, oil, the hunter, prisoners
+var fallen                # crypt_fallen.gd: who has died on this trip and stays dead
 var last_door             # last_door.gd: the door to the last boss
 var chest_state: Array = []   # per chest: {"c": corpse dict or null, "looted": bool}
 var cfg := {}
@@ -53,6 +55,7 @@ const PART_TEXT := {
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
 	"found": [], "uncursed": [], "looted": [],     # hidden rooms opened, their curses broken, their chests emptied
 	"walked": [],      # floors the player has set foot on
+	"rescued": [],     # prisoners led out, who live in the fort now (crypt_surprises.gd)
 	"blessed": []}     # "shrine" once blessed there, "door_seen" and "door_open" for the last door
 var deep_loaded := false
 var seal_msg_t := 0.0
@@ -94,6 +97,8 @@ func setup(main_ref) -> void:
 	secrets.setup(self)
 	surprises = CryptSurprises.new()
 	surprises.setup(self)
+	fallen = CryptFallen.new()
+	fallen.setup(main)
 	_outdoor_waystones()
 	last_door = LastDoor.new()
 	last_door.setup(main)
@@ -173,6 +178,7 @@ func _process(delta: float) -> void:
 	t_slow -= dt
 	if t_slow <= 0.0:
 		t_slow = 0.5
+		fallen.flush()
 		_dress_undead()
 		_chests()
 		_cull()
@@ -185,6 +191,8 @@ func _process(delta: float) -> void:
 					cb.prebuild(n)
 					break
 	surprises.tick(dt)
+	if not inside:
+		fallen.tick()
 	if not inside and not P.dead:
 		_waystones()
 	last_door.tick(dt)
@@ -303,14 +311,19 @@ func _seals() -> void:
 func _events(dt: float) -> void:
 	var P = main.P
 	for ev in wd.cr.get("events", []):
+		if fallen.is_sprung(str(ev["id"])):
+			continue
 		var st: Dictionary = events[str(ev["id"])]
 		if not st["armed"]:
-			# Re-arm once every mob from the last ambush is gone and the time has passed.
+			# Killed to the last, they are done for this trip. If they only crumbled because the player
+			# fell, it arms itself again once the time has passed.
 			st["t"] -= dt
 			var alive := 0
 			for m in st["mobs"]:
 				if main.combat.mobs.has(m) and not m.dead:
 					alive += 1
+			if alive == 0:
+				fallen.ambush_over(str(ev["id"]), st["mobs"])
 			if alive == 0 and st["t"] <= 0.0:
 				st["armed"] = true
 				st["mobs"] = []
@@ -632,7 +645,7 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "blessed"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "rescued", "blessed"]:
 					deep[k] = d.get(k, [])
 				trip = d.get("trip", {})
 				# read back from the file as floats
@@ -653,10 +666,12 @@ func _load_deep() -> void:
 			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
+	surprises.settle()
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
 	secrets.restore()
 	main.omens.from_save(trip)
+	fallen.from_save()
 
 
 ## Since map 5 the Buried Court lies on floors 10 to 12 and the Ember Vault, which used to, on 13 to 15.
@@ -744,6 +759,7 @@ func forget_deep() -> void:
 			deep[k] = []
 	deep.erase("trip")
 	main.omens.from_save({})
+	fallen.from_save()
 	deep_loaded = false
 	for i in chest_state.size():
 		if str(cb.chests[i]["secret"]) != "":
