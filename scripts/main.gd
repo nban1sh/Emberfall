@@ -1042,6 +1042,12 @@ func _player_look() -> Dictionary:
 	# Two-handed melee weapons use the great sword moves (Mixamo Great Sword Pack).
 	if bool(look.get("two_hand", false)) and wk2 in ["sword", "axe", "hammer", "mace", "spear"]:
 		look["_set"] = "great"
+	# Spears, halberds and the like have a hold and moves of their own (scripts/polearm_modifier.gd): the
+	# pointed ones mostly thrust, the ones with a blade on the side mostly cut.
+	var pole: Dictionary = items.item(str(items.equip.get("mainhand", "")))
+	if str(pole.get("wkind", "")) == "polearm":
+		look["weapon"] = "polearm"
+		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"
 	return look
 
 
@@ -1625,6 +1631,7 @@ func _update_player(dt: float) -> void:
 	_fall(dt)
 	# The model plays jump, fall and landing clips from these.
 	P.m["air"] = P.air
+	P.m["fighting"] = combat.in_combat() or P.auto != null
 	P.m["vy"] = P.vy
 	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
 	if P.moving and not P.air:
@@ -2022,6 +2029,8 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 	else:
 		root.rotation.z = 0.0
 		models.revive(e.m)
+		if e.m.get("polearm") != null:
+			e.m["fighting"] = not e.threat.is_empty()
 		var act: Dictionary = e.ex.get("act", {})
 		if fights.owns(e) and models.has_method("act_pose") and (not act.is_empty() or str(e.ex.get("pose", "")) != "" or e.atk_t <= 0.0):
 			models.act_pose(e.m, act, str(e.ex.get("pose", "")))
