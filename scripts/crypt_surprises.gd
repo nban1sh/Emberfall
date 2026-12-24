@@ -712,6 +712,10 @@ func _pick_captive() -> Dictionary:
 	return left[rng.randi() % left.size()]
 
 
+func _look_of(who: Dictionary) -> Dictionary:
+	return {"uniform": who["uniform"], "skin": who["skin"], "hair": who["hair"], "female": who["female"], "long": who["female"], "role": "villager"}
+
+
 ## Puts everyone who has been led out where they live now, in the fort.
 func settle() -> void:
 	for w: Dictionary in data["prisoner"]["people"]:
@@ -720,7 +724,7 @@ func settle() -> void:
 			continue
 		var h: Dictionary = w["home"]
 		var at: Vector3 = wd.tw(float(h["x"]), float(h["y"]))
-		var e = main._make_npc(str(w["name"]), str(h["title"]), {"uniform": w["uniform"], "female": w["female"], "long": w["female"], "role": "villager"}, h["lines"], at.x, at.z)
+		var e = main._make_npc(str(w["name"]), str(h["title"]), _look_of(w), h["lines"], at.x, at.z)
 		e.npc_id = id
 		e.home_face = deg_to_rad(float(h["face"]))
 		e.face = e.home_face
@@ -734,7 +738,7 @@ func _put_captive(p: Dictionary) -> void:
 	if crypt.deep["rescued"].has(p["who"]["name"]):
 		p["who"] = _pick_captive()    # led out of another floor on this same trip
 	var who: Dictionary = p["who"]
-	var e = main._make_npc(str(who["name"]), str(who["title"]), {"uniform": who["uniform"], "female": who["female"], "long": who["female"], "role": "villager"}, [], p["at"].x, p["at"].z)
+	var e = main._make_npc(str(who["name"]), str(who["title"]), _look_of(who), [], p["at"].x, p["at"].z)
 	e.kind = "adv"               # monsters can hurt it, and it is on the player's side
 	e.lv = main.P.lv
 	e.label.modulate = Color("#9fd8ff")
