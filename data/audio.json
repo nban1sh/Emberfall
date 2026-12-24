@@ -177,6 +177,14 @@
    "pitch": 0.62,
    "pitch_vary": 0.05
   },
+  "stone_lands": {
+   "files": [
+    "foley/fall_01.ogg",
+    "foley/fall_02.ogg"
+   ],
+   "volume": 0.8,
+   "min_gap": 0.15
+  },
   "wall_grind": {
    "files": [
     "crypt/wall_grind.ogg"
