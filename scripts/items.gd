@@ -918,6 +918,23 @@ func full_set_pay(section: int) -> int:
 	return 0
 
 
+## Whether everything a quest gives fits in the bags. Tried out on a copy of them, so that a draught
+## can still go on a stack when no slot is free.
+func reward_fits(q: Dictionary) -> bool:
+	var real := bags
+	bags = bags.duplicate(true)
+	var left := 0
+	var it = quest_item(q)
+	if it is Array and defs.has(str(it[0])):
+		left += add(str(it[0]), int(it[1]))
+	if q.has("set_piece"):
+		var piece := missing_piece(int(q["set_piece"]), str(q["id"]))
+		if piece != "":
+			left += add(piece, 1)
+	bags = real
+	return left == 0
+
+
 func grant_reward(q: Dictionary) -> void:
 	var piece := missing_piece(int(q["set_piece"]), str(q["id"])) if q.has("set_piece") else ""
 	var m := int(q.get("money", 0))
