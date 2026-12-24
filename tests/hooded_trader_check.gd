@@ -1,10 +1,9 @@
 extends SceneTree
-## Hooded Trader check: he stands on open ground beside the crypt door, and for each class and
-## level he sells only that class's set pieces from the section its level has reached and the next
-## one up, at three times the listed price, never pieces already owned.
+## Hooded Trader check: he stands on open ground beside the crypt door, and sells each class one of its
+## missing set pieces for every section whose last boss has fallen, at ten times the listed price.
+## What he has to sell after each boss is checked in loot_check.gd.
 ## Run with: godot --headless --path . --script res://tests/hooded_trader_check.gd
 const CLASSES := ["warrior", "arcanist", "cleric", "stalker"]
-const LEVELS := [1, 4, 11, 19, 27, 45]
 var main
 var f := 0
 var fails := 0
@@ -55,56 +54,36 @@ func _place() -> void:
 	print("[trader] at %.1f, %.1f, %.1f m from the door" % [t.x, t.z, dist])
 
 
-func _need() -> Dictionary:
-	var need := {}
-	for id in main.items.defs:
-		var d: Dictionary = main.items.defs[id]
-		var sec := int(d.get("section", 0))
-		if sec > 0 and d.has("set"):
-			need[sec] = mini(int(need.get(sec, 999)), int(d.get("level", 1)))
-	return need
-
-
 func _stock() -> void:
 	var it = main.items
 	var t = _trader()
-	var need := _need()
+	var hooded: Dictionary = it.data["vendors"]["hooded"]
 	for cls in CLASSES:
-		for lv in LEVELS:
-			main.p_class = cls
-			main.combat.set_class(cls)
-			main.P.dead = false
-			main.combat.init_player(main.P, lv, 0)
-			var cur := 1
-			for sec in need:
-				if lv >= int(need[sec]):
-					cur = maxi(cur, int(sec))
-			var goods: Array = it.vendor_goods(it.data["vendors"]["hooded"])
-			var secs := {}
-			for id in goods:
-				var d: Dictionary = it.item(str(id))
-				secs[int(d.get("section", 0))] = true
-				_ok(cls in d.get("classes", []), "%s lv%d: %s is for this class" % [cls, lv, id])
-				_ok(d.has("set"), "%s lv%d: %s is a set piece" % [cls, lv, id])
-			var want := {cur: true}
-			if need.has(cur + 1):
-				want[cur + 1] = true
-			_ok(secs.keys().size() == want.keys().size() and secs.keys().all(func(s): return want.has(s)),
-				"%s lv%d: sells sections %s, wanted %s" % [cls, lv, str(secs.keys()), str(want.keys())])
-			print("[trader] %s lv%d: %d pieces from sections %s" % [cls, lv, goods.size(), str(secs.keys())])
-	# prices: three times the list price while his window is open, the list price elsewhere
+		main.p_class = cls
+		main.combat.set_class(cls)
+		main.P.dead = false
+		main.combat.init_player(main.P, 45, 0)
+		it.odds.reset()
+		_ok(it.vendor_goods(hooded).is_empty(), "%s: nothing to sell before a section is beaten" % cls)
+		it.odds.beaten = [1, 2, 3, 4, 5]
+		var goods: Array = it.vendor_goods(hooded)
+		_ok(goods.map(func(id): return int(it.item(str(id))["section"])) == [1, 2, 3, 4, 5], "%s: one piece a section" % cls)
+		_ok(goods.all(func(id): return cls in it.item(str(id))["classes"] and it.item(str(id)).has("set")), "%s: set pieces for this class" % cls)
+	it.odds.reset()
+	it.odds.beaten = [1, 2, 3, 4, 5]
+	# prices: ten times the list price while his window is open, the list price elsewhere
 	main.p_class = "warrior"
 	main.combat.set_class("warrior")
 	main.combat.init_player(main.P, 11, 0)
-	var goods: Array = it.vendor_goods(it.data["vendors"]["hooded"])
-	_ok(not goods.is_empty(), "the warrior at level 11 is offered something")
+	var goods: Array = it.vendor_goods(hooded)
+	_ok(not goods.is_empty(), "the warrior is offered something")
 	if goods.is_empty() or t == null:
 		return
 	var id := str(goods[0])
 	var base := int(it.item(id).get("price", 0))
 	_ok(it.price(id) == base, "list price with no vendor open")
 	it.vendor_id = "hooded"
-	_ok(it.price(id) == base * 3, "the Hooded Trader charges three times (%d vs %d)" % [it.price(id), base])
+	_ok(it.price(id) == base * 10, "the Hooded Trader charges ten times (%d vs %d)" % [it.price(id), base])
 	# buying a piece takes it off his list
 	it.money = it.price(id) + 5
 	it.buy(id)
@@ -126,23 +105,24 @@ func _stock() -> void:
 	it.vendor_id = ""
 
 
-## The shop window: it never opens on an empty tab, and it follows a specialization picked while open.
+## The shop window: with something to sell, sold out, and following a specialization picked while open.
 func _window(t) -> void:
 	var it = main.items
 	it.open_vendor(t)
-	var goods: Array = it.vendor_goods(it.vendor())
-	for id in goods:
-		if str(it.item(id).get("slot", "")) == "mainhand":
-			it.add(id, 1)
-	it.ui.vend_tab = "mainhand"
 	it.ui.refresh()
-	_ok(it.vendor_goods(it.vendor()).size() > 10, "enough goods left for tabs")
-	_ok(it.ui.vend_tab != "mainhand", "an empty tab is skipped")
+	_ok(_says(it.ui.vend_box, "One piece for each section"), "the window tells his rule")
 	it.dirty = false
 	main.talents.choose_spec(str(main.talents.tree()["specs"].keys()[0]))
 	_ok(main.talents.spec != "", "a specialization was picked")
 	_ok(it.dirty, "picking a specialization redraws the open shop")
+	it.odds.stall = {1: "", 2: "", 3: "", 4: "", 5: ""}
+	it.ui.refresh()
+	_ok(_says(it.ui.vend_box, "Nothing for you today"), "and what to do when he has nothing")
 	it.close_vendor()
+
+
+func _says(box: Node, words: String) -> bool:
+	return box.find_children("*", "Label", true, false).any(func(l): return not l.is_queued_for_deletion() and l.text.contains(words))
 
 
 ## A quest that gives a missing set piece pays coin once the whole set is owned.

@@ -108,8 +108,15 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   (35 to 39, Vhalgrath, 40). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   12, 20, 28, 35 and 40 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
-- Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
-  section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- A floor boss may drop a piece of that section's armour set for your class, never one you already have. It is a chance
+  (50% for the first two floors, 70% for the third, where a second piece can come with it), every miss adds 20% to the next
+  boss's chance in that section, and it always leaves a rare find at least. Most of a set takes about three or four trips.
+  Now and then the piece is a **masterwork**, with one bonus of its own. All these chances are in `data/loot_odds.json`
+  (`scripts/loot_odds.gd`), the rarity of other finds in `data/finds.json`. Luck raises chances and never how strong gear is.
+  `tests/loot_check.gd` plays many trips and prints what they bring.
+- The Hooded Trader by the crypt door has one missing set piece for each section whose last boss you have beaten, at ten
+  times its price, and a new one after that boss falls again. Ansgar breaks spare crypt gear down into embers at his forge.
+- Each section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
 - From floor 7 down, monsters that stand alone, in a pair or in a three hit harder than those in big groups (`few_dmg`
   in `level_info`), so every fight costs something. `tests/pull_sim.gd` fights each floor's real groups with every
   specialization to set these numbers.
