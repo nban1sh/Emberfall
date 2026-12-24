@@ -603,22 +603,22 @@
     {
      "level": 3,
      "options": [
-      {"id": "open_veins", "name": "Open Veins", "icon": ["drops", 340, "garrote"], "desc": "Garrote does 25% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.25}}}},
-      {"id": "cheap_blow", "name": "Cheap Blow", "icon": ["fist", 30, "jab"], "desc": "Kidney Jab is ready 5 seconds sooner.", "abil": {"jab": {"add": {"cooldown": -5}}}}
+      {"id": "open_veins", "name": "Open Veins", "icon": ["drops", 340, "garrote"], "desc": "Choke Wire does 25% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.25}}}},
+      {"id": "cheap_blow", "name": "Cheap Blow", "icon": ["fist", 30, "jab"], "desc": "Low Blow is ready 5 seconds sooner.", "abil": {"jab": {"add": {"cooldown": -5}}}}
      ]
     },
     {
      "level": 5,
      "options": [
       {"id": "second_skin", "name": "Second Skin", "icon": ["shield", 120, "hold_line"], "desc": "12% more armor.", "mods": {"armor": 0.12}},
-      {"id": "practiced_cut", "name": "Practiced Cut", "icon": ["dagger", 350, "cut"], "desc": "Sinister Cut does 16% more damage.", "abil": {"cut": {"mul": {"damage": 0.16}}}}
+      {"id": "practiced_cut", "name": "Practiced Cut", "icon": ["dagger", 350, "cut"], "desc": "Sly Cut does 16% more damage.", "abil": {"cut": {"mul": {"damage": 0.16}}}}
      ]
     },
     {
      "level": 7,
      "options": [
-      {"id": "clean_finish", "name": "Clean Finish", "icon": ["dagger", 0, "evis"], "desc": "Eviscerate is ready 3 seconds sooner.", "abil": {"evis": {"add": {"cooldown": -3}}}},
-      {"id": "wide_fan", "name": "Wide Fan", "icon": ["fan", 300, "fan"], "desc": "Fan of Knives does 20% more damage and reaches 1 yard further.", "abil": {"fan": {"mul": {"damage": 0.2}, "add": {"radius": 1}}}}
+      {"id": "clean_finish", "name": "Clean Finish", "icon": ["dagger", 0, "evis"], "desc": "Red Harvest is ready 3 seconds sooner.", "abil": {"evis": {"add": {"cooldown": -3}}}},
+      {"id": "wide_fan", "name": "Wide Ring", "icon": ["fan", 300, "fan"], "desc": "Ring of Knives does 20% more damage and reaches 1 yard further.", "abil": {"fan": {"mul": {"damage": 0.2}, "add": {"radius": 1}}}}
      ]
     },
     {
@@ -677,7 +677,7 @@
      "color": "#8fd14f",
      "needs": "dual_dagger",
      "blurb": "Two daggers, poison and prepared ground. Weaken a fight before it starts and let the venom finish it.",
-     "passive": "Venom: with a dagger in each hand, your automatic attacks, Sinister Cut and Fan of Knives each leave a dose of poison, up to 5 on one enemy. Every dose makes the poison hurt more. It wears off after 12 seconds without a new dose.",
+     "passive": "Venom: with a dagger in each hand, your automatic attacks, Sly Cut and Ring of Knives each leave a dose of poison, up to 5 on one enemy. Every dose makes the poison hurt more. It wears off after 12 seconds without a new dose.",
      "mods": {"max_venom": 5},
      "add": ["rouse", "snare"],
      "replace": {"gouge": "caltrops"},
@@ -718,11 +718,11 @@
     }
    },
    "abilities": {
-    "twinstrike": {"name": "Twinstrike", "level": 10, "cost": 30, "cooldown": 8, "range": "melee", "needs": "dual_wield", "damage": [9, 0.95], "hits": 2, "momentum": 3, "icon": ["sword", 30, "crossed_blades"], "desc": "Strike with both weapons at once, for two hits. Builds 3 Momentum.", "vfx": "bash", "anim": "attack_spin"},
-    "thumbs_down": {"name": "Thumbs Down", "level": 20, "cost": 25, "cooldown": 6, "range": "melee", "needs": "dual_wield", "execute": 0.3, "damage": [24, 2.5], "kill_energy": 50, "icon": ["fist", 0, "sever"], "desc": "The crowd has decided. Only works on an enemy that is nearly dead. If it kills, you get 50 Energy back.", "vfx": "bash", "anim": "attack_heavy"},
-    "crossguard": {"sfx": "shield_up", "name": "Crossguard", "base": "evasion", "cost": 0, "cooldown": 45, "range": "self", "gcd": false, "needs": "dual_wield", "dr": 0.5, "dur": 8, "riposte": [5, 0.45], "icon": ["shield", 30, "retribution"], "desc": "Cross your weapons for 8 seconds. You take half damage, and strike back at everyone who hits you up close."},
+    "twinstrike": {"name": "Twinstrike", "strike": "twinstrike", "level": 10, "cost": 30, "cooldown": 8, "range": "melee", "needs": "dual_wield", "damage": [9, 0.95], "hits": 2, "momentum": 3, "icon": ["sword", 30, "crossed_blades"], "desc": "Strike with both weapons at once, for two hits. Builds 3 Momentum.", "anim": "attack_spin"},
+    "thumbs_down": {"name": "Thumbs Down", "strike": "thumbs_down", "level": 20, "cost": 25, "cooldown": 6, "range": "melee", "needs": "dual_wield", "execute": 0.3, "damage": [24, 2.5], "kill_energy": 50, "icon": ["fist", 0, "sever"], "desc": "The crowd has decided. Only works on an enemy that is nearly dead. If it kills, you get 50 Energy back.", "anim": "attack_heavy"},
+    "crossguard": {"sfx": "shield_up", "name": "Crossguard", "strike": "guard", "base": "evasion", "cost": 0, "cooldown": 45, "range": "self", "gcd": false, "needs": "dual_wield", "dr": 0.5, "dur": 8, "riposte": [5, 0.45], "icon": ["shield", 30, "retribution"], "desc": "Cross your weapons for 8 seconds. You take half damage, and strike back at everyone who hits you up close."},
     "net": {"sfx": "net", "name": "Net", "base": "gouge", "cost": 20, "cooldown": 20, "range": 15, "root": 5, "root_text": "Netted", "threat": 5, "fx": "#c8b48a", "icon": ["ward", 30, "binding"], "desc": "Throw a weighted net up to 15 yards. The target is held in place for 5 seconds.", "vfx": "net"},
-    "rouse": {"name": "Rouse Venom", "level": 10, "cost": 30, "cooldown": 8, "range": "melee", "needs": "dual_dagger", "venom_burst": [6, 0.62], "icon": ["bolt", 110, "venom"], "desc": "Make all the venom in the target act at once. Uses up its doses and does damage for each one.", "vfx": "bash", "anim": "attack_heavy"},
+    "rouse": {"name": "Rouse Venom", "strike": "rouse", "level": 10, "cost": 30, "cooldown": 8, "range": "melee", "needs": "dual_dagger", "venom_burst": [6, 0.62], "icon": ["bolt", 110, "venom"], "desc": "Make all the venom in the target act at once. Uses up its doses and does damage for each one.", "anim": "attack_heavy"},
     "caltrops": {"sfx": "caltrops", "name": "Caltrops", "base": "gouge", "cost": 25, "cooldown": 20, "range": "self", "zone": "caltrops", "zone_radius": 4.0, "zone_damage": [3, 0.3], "dur": 10, "zone_slow": 0.5, "icon": ["nova", 40, "swift_step"], "desc": "Scatter spikes around your feet for 10 seconds. Enemies on them are slowed by half and hurt every second."},
     "snare": {"sfx": "trap_set", "name": "Snare Trap", "level": 20, "cost": 20, "cooldown": 25, "range": "self", "zone": "snare", "zone_radius": 1.6, "dur": 60, "root": 4, "cloud": 4.0, "zone_doses": 3, "icon": ["dash", 30, "snare"], "desc": "Set a trap where you stand. The first enemy to step on it is held for 4 seconds, and a cloud leaves 3 doses of venom on everyone within 4 yards. Lasts a minute, one at a time."}
    },
@@ -741,7 +741,7 @@
      "name": "Brannoc the Gaoler",
      "where": "The Gaol of Oaths, floor 6",
      "options": [
-      {"id": "chained_jab", "name": "Shackle", "icon": ["dash", 220, "shackle"], "desc": "Kidney Jab throws out chains that hold every enemy within 5 yards of the target in place for 3 seconds.", "mods": {"shackle": 3.0}, "abil": {"jab": {"set": {"chains": true}, "note": "Holds every enemy within 5 yards of the target for 3 seconds."}}},
+      {"id": "chained_jab", "name": "Shackle", "icon": ["dash", 220, "shackle"], "desc": "Low Blow throws out chains that hold every enemy within 5 yards of the target in place for 3 seconds.", "mods": {"shackle": 3.0}, "abil": {"jab": {"set": {"chains": true}, "note": "Holds every enemy within 5 yards of the target for 3 seconds."}}},
       {"id": "gaolers_due", "name": "Gaoler's Due", "icon": ["fist", 45, "hamstring"], "desc": "You do 15% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.15}}
      ]
     },
@@ -750,7 +750,7 @@
      "name": "Skrag the Ember-Eater",
      "where": "The Broken Deep, floor 9",
      "options": [
-      {"id": "fire_in_the_wound", "name": "Fire in the Wound", "icon": ["nova", 20, "reflect"], "desc": "Eviscerate bursts into flame: it also burns every other enemy within 5 yards of the target for 80% of its damage.", "abil": {"evis": {"set": {"cleave": [5.0, 0.8]}, "note": "Burns other enemies within 5 yards of the target for 80%."}}},
+      {"id": "fire_in_the_wound", "name": "Fire in the Wound", "icon": ["nova", 20, "reflect"], "desc": "Red Harvest bursts into flame: it also burns every other enemy within 5 yards of the target for 80% of its damage.", "abil": {"evis": {"set": {"cleave": [5.0, 0.8]}, "note": "Burns other enemies within 5 yards of the target for 80%."}}},
       {"id": "ember_blood", "name": "Ember Blood", "icon": ["drops", 25, "ember_blood"], "desc": "Your automatic attacks set the target alight for 6 seconds.", "mods": {"ember_blood": 1}}
      ]
     },
@@ -784,7 +784,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 15",
      "options": [
-      {"id": "dragon_knives", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Fan of Knives breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"fan": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragon_knives", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Ring of Knives breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"fan": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
