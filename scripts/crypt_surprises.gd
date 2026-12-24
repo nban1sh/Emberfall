@@ -621,7 +621,7 @@ func _stalk(dt: float) -> void:
 		if e == null:
 			_make_hunter(at)
 			main.hud.chat("sys", "Something is following you.")
-			main.sfx("crypt_ambient")
+			main.sfx("crypt_whisper")
 		hunt["seen"] += 1
 		_show_hunter(at)
 		hunt["e"].label.layers = 0        # no name over it until it strikes

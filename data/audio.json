@@ -138,7 +138,11 @@
     "crypt/ambient_whispers.ogg",
     "crypt/ambient_chains_01.ogg",
     "crypt/ambient_chains_02.ogg",
-    "crypt/ambient_creak.ogg",
+    "foley/crypt_drips_01.ogg",
+    "foley/crypt_drips_02.ogg",
+    "foley/crypt_draught_01.ogg",
+    "foley/crypt_stone_01.ogg",
+    "foley/crypt_stone_02.ogg",
     "crypt/ambient_groan_01.ogg",
     "crypt/ambient_groan_02.ogg",
     "crypt/bone_crack.ogg",
@@ -148,6 +152,22 @@
    ],
    "volume": 0.3,
    "min_gap": 8.0,
+   "pitch_vary": 0.1
+  },
+  "crypt_whisper": {
+   "files": [
+    "crypt/ambient_whispers.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 4.0,
+   "pitch_vary": 0.1
+  },
+  "crypt_draught": {
+   "files": [
+    "foley/crypt_draught_01.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 4.0,
    "pitch_vary": 0.1
   },
   "boar_aggro": {
@@ -800,7 +820,7 @@
   "day": {
    "fort": "ambience/farm_day.ogg",
    "woods": "ambience/forest_day.ogg",
-   "meadow": "ambience/meadow_day.ogg",
+   "meadow": "ambience/forest_day.ogg",
    "farm": "ambience/farm_day.ogg"
   },
   "night": "ambience/forest_night.ogg",
