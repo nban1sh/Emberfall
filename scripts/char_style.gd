@@ -134,6 +134,8 @@ func _set_look(s: ShaderMaterial, o: Dictionary) -> void:
 			s.set_shader_parameter(k, float(o[k]))
 	if o.has("saturation"):
 		s.set_shader_parameter("saturation", float(o["saturation"]))
+	if o.has("lift"):
+		s.set_shader_parameter("lift", float(o["lift"]))
 	if o.has("rough_min"):
 		s.set_shader_parameter("rough_min", float(o["rough_min"]))
 	if o.has("tint"):
