@@ -18,6 +18,9 @@ const GATE_X1 := 2.8          # the gap in the deck's railing runs from TOP_X to
 const RAIL_Z := FOOT_Z + 0.3  # the railings start a little up the ramp
 const RAIL_H := 1.1           # top of a railing above its floor: low enough to jump
 const BODY := 1.2             # someone whose feet are less than this under a floor bumps into its edge
+const EAVES := DECK_H + 3.8    # the roof: its lower edge, half its width there and its height
+const ROOF := 3.6
+const ROOF_H := 2.6
 const LOW := 0.45             # up to this height you step between ground and ramp
 const HEADROOM := 2.4         # less than this under the ramp and nobody walks there
 const SLOPE := DECK_H / ((IN - FOOT_Z) + 2.0 * (2.0 * IN) + (TOP_X + IN))
@@ -259,6 +262,32 @@ func _door(i: int, from: int) -> Vector2:
 	var along := Vector2(float(floors[i][2]), float(floors[i][3])).normalized()
 	var half := absf(along.dot(r.size)) / 2.0 - 0.8
 	return c + along * half * (-1.0 if from < i else 1.0)
+
+
+## Whether the straight line between two places in the world passes through the roof.
+func roof_between(from: Vector3, to: Vector3) -> bool:
+	var o := from - Vector3(mid.x, base_y + EAVES, mid.y)
+	var d := to - from
+	var lo := 0.0
+	var hi := 1.0
+	# inside is below 0 for each side: the underside and the four slopes
+	var k := ROOF / ROOF_H
+	for n in [Vector3(0, -1, 0), Vector3(1, k, 0), Vector3(-1, k, 0), Vector3(0, k, 1), Vector3(0, k, -1)]:
+		var at: float = n.dot(o) - (ROOF if n.y > 0.0 else 0.0)
+		var step: float = n.dot(d)
+		if absf(step) < 0.00001:
+			if at > 0.0:
+				return false
+		elif step > 0.0:
+			hi = minf(hi, -at / step)
+		else:
+			lo = maxf(lo, -at / step)
+	return lo < hi
+
+
+## A camera place brought down below the eaves, by how much k says (0 not at all, 1 fully).
+func under_eaves(p: Vector3, k: float) -> Vector3:
+	return Vector3(p.x, lerpf(p.y, minf(p.y, base_y + EAVES - 0.35), k), p.z)
 
 
 ## How far along a ray the ramp or deck is hit from above, or INF.
