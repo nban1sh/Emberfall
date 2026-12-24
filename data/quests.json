@@ -25,32 +25,32 @@
      "target": "marta",
      "count": 1,
      "label": "Meet Marta the quartermaster",
-     "say": "New, are you? I'm Marta. I buy anything you drag in, teeth and torn pelts included, so don't leave it lying. And if you find something better than what you're wearing, wear it. You'd be amazed how many don't."
+     "say": "Morning. You're new, right? I'm Marta, I run the stall. If you pick up things out there you don't want, bring them here. I buy junk too."
     },
     {
      "kind": "talk",
      "target": "hilde",
      "count": 1,
      "label": "Meet Hilde at the smithy",
-     "say": "Let's see that kit. Hm. It'll do for wolves. Come back once you've a few fights behind you and I'll bring out better. I don't sell good steel to people who are going to lose it in a ditch."
+     "say": "Let me have a look at you. Yeah, that'll do for wolves. Come and see me when you've done a bit more fighting and I'll show you the better gear."
     },
     {
      "kind": "talk",
      "target": "aldous",
      "count": 1,
      "label": "Meet Brother Aldous in the chapel",
-     "say": "Welcome, friend. If the woods get the better of you, you'll wake outside this door, sore but whole. I'd rather you didn't make a habit of it. Sister Wren will see to your wounds whenever you ask, and she takes no coin."
+     "say": "Hello, welcome. If it goes badly out there we'll bring you back here and patch you up, so don't worry too much. And Sister Wren can heal you any time you're passing. It's free."
     },
     {
      "kind": "talk",
      "target": "tess",
      "count": 1,
      "label": "Meet Tess at the stables",
-     "say": "Oh, you're the new one! The horses have been in a state all week. It's the wolves, they come right up to the road now. If you get lost out there, look at your map. I always do."
+     "say": "Oh, hi! Careful on the road today, the wolves have been coming right up to it. The horses hate it. Have you got a map? Use it, the paths all look the same."
     }
    ],
    "xp": 60,
-   "end": "Vane sent you round the walls, did she? Good. You'll know where everything is now. Here's a little coin to start you off. She'll want you on the wolves next, so go back and see her at the keep door.",
+   "end": "Vane sent you round everyone, did she? Good, you'll know your way about. Here's a bit of coin to start with. Go back and see her when you're ready. She's got a job for you out in the woods.",
    "money": 10,
    "item": [
     "healing_draught",
@@ -70,14 +70,14 @@
      "target": "brom",
      "count": 1,
      "label": "Check on Sergeant Brom",
-     "say": "Kell sent you? Whetstones. Tell him whetstones. I've told him myself, but he likes to hear it from someone new."
+     "say": "Kell sent you? We need whetstones. I've asked him twice already."
     },
     {
      "kind": "talk",
      "target": "corin",
      "count": 1,
      "label": "Check on Watchman Corin",
-     "say": "Me? I've all I need. Brom's been sharpening his halberd on the gatepost, though, so you might mention whetstones."
+     "say": "I'm all right, thanks. Brom needs whetstones, though. He's been using the gatepost."
     }
    ],
    "xp": 60,
@@ -317,7 +317,7 @@
     }
    ],
    "xp": 200,
-   "end": "The alpha is dead? Then the woods will be quiet for a season. But look at its den. It's all on the south side, as far from the north hill as a wolf could get. I don't like that.",
+   "end": "You got it? Nice work. That should keep the packs quiet for a while. Something's odd, though. My scouts say they all came down from the north hill at once.",
    "money": 50,
    "item": [
     "warden_blade",
@@ -338,7 +338,7 @@
    "turn_in": "vane",
    "level": 3,
    "title": "What the Wolves Ran From",
-   "text": "My scouts followed the tracks back. The packs didn't come south to hunt, they came south to get away from something. It all starts at the Forgotten Sanctuary, the ruined temples on the hill north of the fort. Go and look it over, and don't go inside. Then tell Captain Vane what you saw.",
+   "text": "We followed the tracks back. The wolves didn't come here to hunt, they were running from something, and it starts up at the Forgotten Sanctuary, the old ruins north of the fort. Can you go and take a look? Just look, don't go inside. Then let Captain Vane know what you saw.",
    "objectives": [
     {
      "kind": "visit",
@@ -348,7 +348,7 @@
     }
    ],
    "xp": 120,
-   "end": "A way down under the hill, and a light at the bottom of it. Aldous has been at me for three days about his bells, and I told him to get some sleep. I owe that man an apology.",
+   "end": "There's a way down, and a light inside? Aldous has been telling me about his bells for three days, and I told him to get some sleep. I should probably apologise.",
    "money": 20,
    "item": [
     "healing_draught",
@@ -363,25 +363,25 @@
    "turn_in": "aldous",
    "level": 4,
    "title": "Before You Go Down",
-   "text": "Somebody has to go into that barrow, and you're the one who found it. You won't go down there in what you stand up in, though. See Hilde about your kit. Have Sergeant Kell tell you how to stay alive in a closed room. Then go to Brother Aldous. If anyone knows what's under that hill, he does.",
+   "text": "Someone has to go down there, and you've already found the way in. Get ready first, though. See Hilde about better gear, and talk to Sergeant Kell, he knows about fighting indoors. Then find Brother Aldous. He knows more about that hill than any of us.",
    "objectives": [
     {
      "kind": "talk",
      "target": "hilde",
      "count": 1,
      "label": "See Hilde about your kit",
-     "say": "Down the barrow? Then no more ditch steel. Have a look at what I've put by, and sell me whatever you've outgrown. Buy draughts from Pell too, if you've coin left over. You'll want them more than you'll want the coin."
+     "say": "You're going down the barrow? You'll want something better than that, then. Have a look through what I've got. And get some draughts from Pell if you can afford them."
     },
     {
      "kind": "talk",
      "target": "kell",
      "count": 1,
      "label": "Hear Sergeant Kell out",
-     "say": "Three things. When the floor goes red under you, get off it. When there's two of them round a corner, let them come to you. And you don't have to go alone. There are others about the woods who'd come if you asked."
+     "say": "Right. If the floor lights up red under you, move. Don't run into a room full of them, let them come to you. And take someone with you if you can. There are people in the woods who'd go."
     }
    ],
    "xp": 90,
-   "end": "The captain believes me, then. Good. I'd begun to doubt it myself. Sit down a moment, and I'll tell you what I think is under that hill.",
+   "end": "So the captain believes me now? Good. Sit down a minute and I'll tell you what I know.",
    "money": 15
   },
   {
@@ -1487,7 +1487,7 @@
      "target": "orrin",
      "count": 1,
      "label": "Tell Steward Orrin",
-     "say": "I know the books you mean. They're on the top shelf, and I've never had to ask why nobody takes them down. Grain in, and names out, in my own office's hand. Read me the names again, slowly. This time I'm writing them where people can see."
+     "say": "I know the books you mean. They're on the top shelf and nobody ever takes them down. I never asked why. Go on, read me the names. I'll write them down properly this time."
     },
     {
      "kind": "talk",
@@ -1619,7 +1619,7 @@
      "target": "hilde",
      "count": 1,
      "label": "Ask Hilde for the long bellows",
-     "say": "No. The long bellows are my grandfather's. No. He wants what? He's got a live one? Fine. Take them. But if that old man sets fire to my roof, I'm sending you the bill."
+     "say": "The long bellows? No, those were my grandfather's. Wait, he's really got it going? All right, take them. But if he burns my roof down, he's paying for it."
     }
    ],
    "xp": 450,

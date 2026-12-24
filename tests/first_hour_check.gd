@@ -86,7 +86,7 @@ func _opening() -> void:
 	_go(Vector2(hilde.x + 2.0, hilde.z))
 	_ok(str(g.step["text"]).contains("Hilde"), "the nearest of the four is named: %s" % g.step["text"])
 	main._talk(hilde)
-	_ok(main.hud.dlg_say.begins_with("Let's see that kit"), "Hilde talks about your kit")
+	_ok(main.hud.dlg_say.begins_with("Let me have a look at you"), "Hilde talks about your kit")
 	await _shot("hilde")
 	main.hud.close_dialog()
 	main._talk(hilde)
