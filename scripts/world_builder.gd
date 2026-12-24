@@ -509,6 +509,8 @@ func _vegetation() -> void:
 	r.seed = 77
 	var gr := RandomNumberGenerator.new()
 	gr.seed = 1977
+	var glade_r := RandomNumberGenerator.new()   # the meadow in the glades: its own, for the same reason
+	glade_r.seed = 1224
 	var bk := {}
 	var skip := {}
 	for s in wd.stones:
@@ -528,6 +530,12 @@ func _vegetation() -> void:
 	for y in H:
 		for x in W:
 			var t: int = wd.gt(x, y)
+			# A tree taken out for a glade still draws its random numbers, into a bin nobody plants.
+			var gone: bool = wd.thinned.has(Vector2i(x, y))
+			var all := bk
+			if gone:
+				t = WD.TR
+				bk = {}
 			var wx := x * C + C / 2.0 + (r.randf() - 0.5)
 			var wz := y * C + C / 2.0 + (r.randf() - 0.5)
 			if t == WD.TR and not wd.tree_wall(x, y):
@@ -612,6 +620,9 @@ func _vegetation() -> void:
 						_add(bk, bush, Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
+			if gone:
+				bk = all
+				_meadow_tile(bk, glade_r, x, y, flower_cols)
 	far_trees = FarTrees.new()
 	_flush(bk)
 	for n in far_trees.build(root):

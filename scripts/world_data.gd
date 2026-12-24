@@ -294,7 +294,102 @@ func generate() -> void:
 	_farm()
 	_barrow_surface()
 	_sanctuary_courtyard()
+	_open_woods()
 	_build_heights()
+
+
+# ---------------- glades and trails ----------------
+## Trees taken out by _open_woods, by tile. The builder still draws their random numbers, so every
+## tree that is left keeps its kind and tint.
+var thinned := {}
+var glades: Array = []          # Vector3(x, y, radius) in tiles
+const THICK := 0.13             # trees per tile, over the 9 x 9 round it, past which woods count as thick
+
+
+## Opens the thickest woods (Nick, Dec 24: "a bit too dense in parts"): small glades where the trees
+## stand closest, trails from each to the nearest road or glade, a little room beside the roads, and
+## fewer trees in what is still thick. Thinner woods and the wall of trees at the map's edge stay.
+## Uses no random numbers of its own, so nothing placed by them moves.
+func _open_woods() -> void:
+	var roads: Array = []
+	for y in range(8, H - 8):
+		for x in range(8, W - 8):
+			if gt(x, y) == PA:
+				roads.append(Vector2(x, y))
+	# the thickest places first, well apart
+	var sums := _tree_sums()
+	var spots: Array = []
+	for y in range(12, H - 12):
+		for x in range(12, W - 12):
+			var n := _trees_near(sums, x, y, 4)
+			if n > THICK * 81.0:
+				spots.append([n + hash2(x, y), x, y])
+	spots.sort_custom(func(a, b): return a[0] > b[0])
+	for s in spots:
+		var p := Vector2(s[1], s[2])
+		if glades.all(func(g): return Vector2(g.x, g.y).distance_to(p) > 19.0):
+			glades.append(Vector3(p.x, p.y, 3.6 + 2.0 * hash2(int(p.x) + 7, int(p.y))))
+	for i in glades.size():
+		var g: Vector3 = glades[i]
+		var c := Vector2(g.x, g.y)
+		for y in range(int(c.y) - 7, int(c.y) + 8):
+			for x in range(int(c.x) - 7, int(c.x) + 8):
+				if Vector2(x, y).distance_to(c) < g.z + (hash2(x, y) - 0.5) * 1.6:
+					_take_out(x, y)
+		# a winding trail to the nearest road, or to a glade that already has one
+		var to := Vector2.INF
+		for q in roads:
+			if c.distance_squared_to(q) < c.distance_squared_to(to):
+				to = q
+		for j in i:
+			var o := Vector2(glades[j].x, glades[j].y)
+			if c.distance_squared_to(o) < c.distance_squared_to(to):
+				to = o
+		var side := (to - c).normalized().orthogonal() * (hash2(i, 91) - 0.5) * minf(c.distance_to(to) * 0.4, 9.0)
+		var steps := int(c.distance_to(to) * 2.0) + 1
+		for k in steps + 1:
+			var f := float(k) / steps
+			var at := c.lerp(to, f) + side * sin(f * PI)
+			for y in range(int(at.y) - 2, int(at.y) + 3):
+				for x in range(int(at.x) - 2, int(at.x) + 3):
+					if Vector2(x, y).distance_to(at) < 1.5:
+						_take_out(x, y)
+	# room beside the roads
+	for q in roads:
+		for y in range(int(q.y) - 2, int(q.y) + 3):
+			for x in range(int(q.x) - 2, int(q.x) + 3):
+				if hash2(x * 3, y * 5) < 0.6:
+					_take_out(x, y)
+	# and what is still thick loses some trees
+	sums = _tree_sums()
+	for y in range(8, H - 8):
+		for x in range(8, W - 8):
+			var over := _trees_near(sums, x, y, 4) / 81.0 - THICK
+			if over > 0.0 and hash2(x * 11, y * 13) < over * 7.0:
+				_take_out(x, y)
+
+
+func _take_out(x: int, y: int) -> void:
+	if gt(x, y) == TR and mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) >= 7:
+		st(x, y, G)
+		thinned[Vector2i(x, y)] = true
+
+
+## Running totals of the trees, so the count in any square takes four look-ups.
+func _tree_sums() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize((W + 1) * (H + 1))
+	for y in H:
+		var row := 0
+		for x in W:
+			row += int(map[y * W + x] == TR)
+			out[(y + 1) * (W + 1) + x + 1] = out[y * (W + 1) + x + 1] + row
+	return out
+
+
+func _trees_near(sums: PackedInt32Array, x: int, y: int, r: int) -> float:
+	var w := W + 1
+	return sums[(y + r + 1) * w + x + r + 1] - sums[(y - r) * w + x + r + 1] - sums[(y + r + 1) * w + x - r] + sums[(y - r) * w + x - r]
 
 
 # ---------------- Fort Aldmere ----------------
@@ -687,7 +782,7 @@ func giant_room(x: int, y: int) -> bool:
 			if i == 0 and j == 0:
 				continue
 			var t := gt(x + i, y + j)
-			if t == TR:
+			if t == TR or thinned.has(Vector2i(x + i, y + j)):   # a glade is no reason for its neighbours to grow
 				return false
 			if absi(i) <= 1 and absi(j) <= 1 and t != G:
 				return false
