@@ -1,7 +1,7 @@
 {
- "about": "The Barrow of the Stones: fifteen crypt levels going down under the Standing Stones (mob levels 4 to 39). They were edited by hand since they were enlarged; the script that first made them no longer matches. Only floors 10 to 12 are written by a script, art-src/court/build_floors.py. They lie east of floors 13 to 15 (x in level_info), which were there first.",
+ "about": "The Barrow of the Stones: fifteen crypt levels going down under the Standing Stones (mob levels 4 to 20). They were edited by hand since they were enlarged; the script that first made them no longer matches. Only floors 10 to 12 are written by a script, art-src/court/build_floors.py. They lie east of floors 13 to 15 (x in level_info), which were there first.",
  "name": "Barrow of the Stones",
- "levels": "4 to 39",
+ "levels": "4 to 20",
  "origin_tile": [
   330,
   40
