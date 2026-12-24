@@ -1,9 +1,10 @@
 extends "res://tests/caster_talents_check.gd"
 ## Plays every scripted boss fight with every class and branch, alone or with companions, through the
 ## real combat code: a made-up player who steps out of marked attacks (not always), breaks what has
-## to be broken, heals and drinks potions. Prints one line a boss; this is what data/bosses.json
+## to be broken, heals and drinks potions. Prints one line a boss
+## (hit: marked blows taken a fight / how often they filled the wound, see boss_fights.gd _strike); this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  log=hits|1|party|dps|gear
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
@@ -47,14 +48,18 @@ func _boss(b: String) -> void:
 		var secs := 0.0
 		var low := 0.0
 		var left := 0.0
+		var hits := 0
+		var full := 0
 		for i in int(arg["runs"]):
 			var r := _play(sp, b)
 			won += int(r[0])
 			secs += r[1]
 			low += r[2]
 			left += r[3]
+			hits += r[4][0]
+			full += r[4][1]
 		var n := float(arg["runs"])
-		line += " %s %d/%d %3.0fs low%3d%%%s |" % [sp.left(5), won, int(n), secs / n, low / n * 100, "" if won == int(n) else " left%2d%%" % (left / maxf(1.0, n - won) * 100)]
+		line += " %s %d/%d %3.0fs low%3d%% hit %.1f/%.1f%s |" % [sp.left(5), won, int(n), secs / n, low / n * 100, hits / n, full / n, "" if won == int(n) else " left%2d%%" % (left / maxf(1.0, n - won) * 100)]
 	print(line)
 
 
@@ -148,6 +153,8 @@ func _play(sp: String, b: String) -> Array:
 	var left := 1.0
 	var said := ""
 	var who_t := {}
+	var caught := [0, 0]
+	var trail := []   # distance to the boss, > walking, c casting, r rooted, ! in a mark, ? in one it has missed
 	while t < 420.0 and not P.dead and not m.dead:
 		main.items.potion_cd = maxf(0.0, main.items.potion_cd - DT)
 		_think(sp, m)
@@ -170,6 +177,13 @@ func _play(sp: String, b: String) -> Array:
 				if e.dead:
 					who_t["dead " + e.name] = float(who_t.get("dead " + e.name, 0.0)) + DT
 				who_t["low " + e.name] = minf(float(who_t.get("low " + e.name, 1.0)), e.hp / e.max_hp)
+		if arg["log"] == "hits":   # each marked blow that landed, and the player's last second and a half before it
+			if m.ex.has("st") and int(m.ex["st"].get("struck", 0)) > caught[0]:
+				print("[hit] %s %s %.1f s %s: %s" % [sp, b, t, m.ex["st"].get("cur", {}).get("mv", {}).get("name", "-"), " ".join(trail.slice(-32))])
+			var over: Array = [] if not m.ex.has("st") else m.ex["st"]["marks"].filter(func(w): return fights.inside(w, P.x, P.z))
+			trail.append("%.1f%s%s%s" % [cb.dist(P, m), "r" if cb.rooted(P) else "", ">" if P.moving else ("c" if P.cast != null else ""), "" if over.is_empty() else ("!" if over.any(func(w): return not w.get("roll", false)) else "?")])
+		if m.ex.has("st"):
+			caught = [int(m.ex["st"].get("struck", 0)), int(m.ex["st"].get("filled", 0))]
 		low = minf(low, P.hp / P.max_hp)
 		left = 0.0 if m.dead else b0
 	if arg["log"] == "dps":
@@ -183,7 +197,7 @@ func _play(sp: String, b: String) -> Array:
 		print("[dps] %s %s lv%d g%d me hp%d ar%d dps%d | boss hp%d hit%d | %s" % [sp, b, _lv(b), main.items.gear_levels(), P.max_hp, P.armor, (m.max_hp - m.hp) / t, m.max_hp, m.dmg, str(w)])
 	if arg["log"] == "party":
 		print("[who] %s %s: %s" % [sp, b, str(who_t)])
-	var out := [m.dead, t, maxf(low, 0.0), left]
+	var out := [m.dead, t, maxf(low, 0.0), left, caught]
 	if not m.dead and fights.active.has(m):
 		fights.reset(m)
 	P.dead = false
@@ -298,7 +312,7 @@ func _worth(k: String, t, foes: Array) -> bool:
 		"garrote":
 			return not t.buffs.any(func(x): return x["id"] == "garrote")
 		"charge":
-			return main.combat.dist(P, t) > 6.0
+			return main.combat.dist(P, t) > 6.0 and (arg["skill"] == "none" or not main.fights.danger(t.x, t.z))
 	if SPECS.values().has(main.p_class) and main.p_class in ["arcanist", "cleric"]:
 		P.target = t
 		return _sensible(k, foes)

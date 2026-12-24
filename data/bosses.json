@@ -1,5 +1,5 @@
 {
- "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. party_hp: extra health for each companion.",
+ "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. party_hp: extra health for each companion. wound: what a marked blow leaves on the player for dur seconds, up to full of them: each makes the next marked blow marks harder and healing heal_cut weaker. A boss's own wound changes any of that and can answer a full one with a move (then) or a burst. light: a mark that leaves none.",
  "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, lights, move. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
  "rules": {
   "gap": [2.2, 3.4],
@@ -10,6 +10,7 @@
   "stun_every": 14,
   "thing": [0.35, 1],
   "adds": [0.5, 0.55],
+  "wound": {"status": "battered", "dur": 20, "full": 5, "marks": 0.25, "heal_cut": 0.12},
   "intro": 2.6
  },
  "bosses": {
@@ -124,13 +125,16 @@
    "color": "#80ffb0",
    "hp": 1.7,
    "dmg": 0.7,
-   "marks": 1.15,
+   "marks": 1.5,
+   "wound": {"status": "links", "full": 4, "marks": 0.5, "heal_cut": 0.18, "then": "sentence", "full_text": "Chained!", "text": "At four links Brannoc hauls you in for sentencing."},
    "intro": "Chains go taut all over the pit.",
    "opens": "Brannoc's keys clatter to the floor. The chains on the deep stair fall slack.",
    "moves": {
-    "pull": {"name": "Haul In", "anim": "pull", "windup": 1.2, "cooldown": 16, "marks": [{"shape": "circle", "at": "self", "radius": 22, "mult": 0.4, "color": "#90a898", "faint": true}], "kind": "pull", "then": "slam", "first": 5, "range": [0, 22], "hint": "Get away from him the moment you land!"},
+    "pull": {"name": "Haul In", "anim": "pull", "windup": 1.2, "cooldown": 16, "marks": [{"shape": "circle", "at": "self", "radius": 22, "mult": 0.4, "color": "#90a898", "faint": true, "light": true}], "kind": "pull", "then": "slam", "first": 5, "range": [0, 22], "hint": "Get away from him the moment you land!"},
     "slam": {"name": "Bonebreaker", "anim": "slam", "windup": 1.5, "cooldown": 13, "marks": [{"shape": "circle", "at": "self", "radius": 6, "mult": 2.3}], "first": 9, "range": [0, 8]},
-    "spin": {"name": "Chain Storm", "anim": "spin", "windup": 1.6, "cooldown": 15, "marks": [{"shape": "ring", "at": "self", "inner": 4, "radius": 8.5, "delay": 0, "mult": 1.8}, {"shape": "ring", "at": "self", "inner": 8.5, "radius": 13, "delay": 0.8, "mult": 1.8}], "first": 7, "range": [0, 13], "hint": "Stay close, inside the chains!"}
+    "spin": {"name": "Chain Storm", "anim": "spin", "windup": 1.6, "cooldown": 15, "marks": [{"shape": "ring", "at": "self", "inner": 4, "radius": 8.5, "delay": 0, "mult": 1.8}, {"shape": "ring", "at": "self", "inner": 8.5, "radius": 13, "delay": 0.8, "mult": 1.8}], "first": 7, "range": [0, 13], "hint": "Stay close, inside the chains!"},
+    "sentence": {"name": "Life Sentence", "anim": "pull", "windup": 0.8, "cooldown": 1, "marks": [{"shape": "circle", "at": "self", "radius": 30, "mult": 0, "color": "#90a898", "faint": true}], "kind": "pull", "then": "drop", "range": [0, 99], "hint": "He has you on the chain! Run the moment you land!"},
+    "drop": {"name": "The Long Drop", "anim": "slam", "windup": 1.9, "cooldown": 1, "marks": [{"shape": "circle", "at": "self", "radius": 8, "mult": 9.0}], "range": [0, 99]}
    },
    "phases": [
     {"at": 1, "moves": ["pull", "slam"]},
@@ -161,15 +165,16 @@
    "hp": 1.58,
    "dmg": 0.8,
    "marks": 1.15,
+   "wound": {"status": "brood_venom", "full": 4, "marks": 0.35, "heal_cut": 0.2, "burst": {"type": "cave_lurker", "n": 2, "mult": 9.0}, "full_text": "They hatch!", "text": "At four, her young hatch out of you."},
    "intro": "The webs along the walls begin to tremble, all at once.",
    "opens": "The web across the stair goes slack and tears under its own weight.",
    "moves": {
-    "spray": {"name": "Venom Spray", "anim": "spray", "windup": 1.2, "cooldown": 9, "marks": [{"shape": "cone", "at": "self", "angle": 70, "length": 10, "mult": 1.4, "status": {"status": "poison", "dur": 8, "dot": 0.14}}], "first": 3, "range": [0, 9]},
-    "web": {"name": "Snaring Web", "anim": "web", "windup": 1.0, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.4, "mult": 0.5, "status": {"status": "root", "dur": 3, "root": true}, "color": "#e0e0d0"}], "first": 6, "range": [0, 30]},
-    "leap": {"name": "Pounce", "anim": "leap", "windup": 1.1, "cooldown": 13, "marks": [{"shape": "circle", "at": "target", "radius": 4.5, "mult": 2.2}], "kind": "leap", "first": 9, "range": [4, 30]}
+    "spray": {"name": "Venom Spray", "anim": "spray", "windup": 1.5, "cooldown": 9, "marks": [{"shape": "cone", "at": "self", "angle": 70, "length": 10, "mult": 1.4, "status": {"status": "poison", "dur": 8, "dot": 0.14}}], "first": 3, "range": [0, 9]},
+    "web": {"name": "Snaring Web", "anim": "web", "windup": 1.4, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.4, "mult": 0.5, "light": true, "status": {"status": "root", "dur": 3, "root": true}, "color": "#e0e0d0"}], "then": "leap", "first": 6, "range": [0, 30], "hint": "Step out of the web. She jumps on what it catches!"},
+    "leap": {"name": "Pounce", "anim": "leap", "windup": 1.7, "cooldown": 13, "marks": [{"shape": "circle", "at": "target", "radius": 4.5, "mult": 2.2}], "kind": "leap", "first": 9, "range": [4, 30]}
    },
    "phases": [
-    {"at": 1, "moves": ["spray", "leap"], "do": [{"object": "boss_egg", "at": [[0.12, 0.25], [0.88, 0.25]], "hatch": {"after": 22, "type": "cave_lurker", "n": 1}}], "hint": "Break the eggs before they hatch!"},
+    {"at": 1, "moves": ["spray", "leap", "web"], "do": [{"object": "boss_egg", "at": [[0.12, 0.25], [0.88, 0.25]], "hatch": {"after": 22, "type": "cave_lurker", "n": 1}}], "hint": "Break the eggs before they hatch!"},
     {"at": 0.65, "say": "The egg sacs along the wall split and swell!", "tell": true, "do": [{"object": "boss_egg", "at": [[0.12, 0.75], [0.88, 0.75], [0.5, 0.9]], "hatch": {"after": 16, "type": "cave_lurker", "n": 1}}], "moves": ["spray", "leap", "web"]},
     {"at": 0.3, "say": "The Brood Queen shrieks for her young!", "tell": true, "do": [{"object": "boss_egg", "at": [[0.12, 0.25], [0.88, 0.25], [0.5, 0.9]], "hatch": {"after": 16, "type": "cave_lurker", "n": 1}}], "moves": ["spray", "leap", "web"], "haste": 1.25}
    ]
@@ -256,7 +261,7 @@
    "moves": {
     "breath": {"name": "Hellfire", "anim": "breath", "windup": 1.8, "cooldown": 12, "marks": [{"shape": "cone", "at": "self", "angle": 75, "length": 20, "mult": 2.2, "status": {"status": "burn", "dur": 6, "dot": 0.12}}], "first": 4, "range": [0, 20], "recover": 0.9},
     "tail": {"name": "Tail Sweep", "anim": "tail", "windup": 1.2, "cooldown": 10, "marks": [{"shape": "cone", "at": "self", "angle": 130, "length": 9, "turn": [180], "mult": 1.7, "knock": 7}], "first": 7, "range": [0, 12]},
-    "buffet": {"name": "Wing Buffet", "anim": "buffet", "windup": 1.4, "cooldown": 17, "marks": [{"shape": "circle", "at": "self", "radius": 9, "mult": 1.3, "knock": 10}], "first": 10, "range": [0, 9]},
+    "buffet": {"name": "Wing Buffet", "anim": "buffet", "windup": 1.7, "cooldown": 17, "marks": [{"shape": "circle", "at": "self", "radius": 9, "mult": 1.3, "knock": 10}], "first": 10, "range": [0, 9]},
     "roar": {"name": "Emberfall", "anim": "roar", "windup": 2.0, "cooldown": 20, "marks": [{"shape": "circle", "at": "each", "radius": 3.2, "n": 3, "every": 0.8, "mult": 1.6, "leave": {"radius": 3, "dur": 10, "dps": 0.35, "status": "burn", "color": "#ff6a20"}}, {"shape": "circle", "at": "random", "radius": 3.2, "n": 6, "every": 0.4, "mult": 1.6}], "first": 9, "range": [0, 40]},
     "rain": {"name": "Rain of Embers", "anim": "fly", "windup": 1.4, "cooldown": 3.4, "marks": [{"shape": "circle", "at": "each", "radius": 3.4, "n": 2, "every": 0.7, "mult": 1.5}, {"shape": "circle", "at": "random", "radius": 3.4, "n": 6, "every": 0.2, "mult": 1.5}], "first": 1, "range": [0, 99]}
    },
@@ -281,6 +286,7 @@
    "color": "#ffc878",
    "hp": 2.0,
    "dmg": 0.86,
+   "marks": 1.3,
    "intro": "What you took for a pillar of candle wax turns its head.",
    "opens": "Halvard lowers his axe. Behind him the gate he was holding swings open by itself.",
    "moves": {
@@ -319,7 +325,7 @@
    "intro": "Every candle in the hall leans toward you at once.",
    "opens": "The Black Throne splits from top to bottom, and hot air comes up the stair behind it.",
    "moves": {
-    "lances": {"name": "The Nine Sceptres", "anim": "point", "windup": 1.2, "cooldown": 9, "marks": [{"shape": "line", "at": "self", "length": 26, "width": 2.4, "turn": [-60, -20, 20, 60], "mult": 1.7, "status": {"status": "slow", "dur": 4, "slow": 0.35}}, {"shape": "line", "at": "self", "length": 26, "width": 2.4, "turn": [-40, 0, 40], "delay": 0.9, "mult": 1.7, "status": {"status": "slow", "dur": 4, "slow": 0.35}}], "first": 3, "range": [0, 26]},
+    "lances": {"name": "The Nine Sceptres", "anim": "point", "windup": 1.7, "cooldown": 9, "marks": [{"shape": "line", "at": "self", "length": 26, "width": 2.4, "turn": [-60, -20, 20, 60], "mult": 1.7, "status": {"status": "slow", "dur": 4, "slow": 0.35}}, {"shape": "line", "at": "self", "length": 26, "width": 2.4, "turn": [-40, 0, 40], "delay": 1.3, "mult": 1.7, "status": {"status": "slow", "dur": 4, "slow": 0.35}}], "first": 3, "range": [0, 26]},
     "bloom": {"name": "Wax and Roses", "anim": "raise", "windup": 1.3, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.8, "n": 3, "every": 0.6, "mult": 1.4}, {"shape": "circle", "at": "random", "radius": 3, "n": 5, "every": 0.3, "mult": 1.4, "leave": {"radius": 2.8, "dur": 10, "dps": 0.3, "status": "slow", "color": "#e8c890"}}], "first": 6, "range": [0, 40]},
     "ring": {"name": "Do Not Touch Me", "anim": "wave", "windup": 1.4, "cooldown": 14, "marks": [{"shape": "circle", "at": "self", "radius": 5, "mult": 1.9, "knock": 6}, {"shape": "ring", "at": "self", "inner": 5, "radius": 10, "delay": 0.8, "mult": 1.7}], "first": 8, "range": [0, 7]},
     "dark": {"name": "Lights Out", "anim": "storm", "windup": 5.0, "cooldown": 26, "marks": [{"shape": "safe", "at": "spots", "spots": [[0.218, 0.21], [0.218, 0.5], [0.218, 0.79], [0.782, 0.21], [0.782, 0.5], [0.782, 0.79]], "n": 3, "radius": 4.0, "mult": 3.2, "color": "#ffc070"}], "first": 4, "range": [0, 80], "stand": true, "hint": "Stand by a fire!"}

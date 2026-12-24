@@ -833,6 +833,9 @@ func heal(t, amt: float, src = null) -> void:
 		amt *= 1.0 + main.talents.mod("healing")
 	if t == main.P:
 		amt *= 1.0 + main.talents.mod("healed")
+	for b in t.buffs:
+		if b.has("heal_cut"):   # the wounds a boss's marked blows leave
+			amt *= 1.0 - float(b["heal_cut"])
 	var a := roundi(amt)
 	if src != null and src == main.P:
 		main.talents.casters.overheal(t, t.hp + a - t.max_hp)
