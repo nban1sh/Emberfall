@@ -899,10 +899,13 @@ func reward_text(q: Dictionary) -> String:
 
 
 ## A piece of a section's armour set for the player's class that they don't have yet, or "" when
-## they have them all.
-func missing_piece(section: int) -> String:
+## they have them all. For a quest it is always the same one until the player finds more of the set, so
+## the piece shown when handing the quest in is the piece they get.
+func missing_piece(section: int, quest: String = "") -> String:
 	var pool := set_pool({"section": section})
-	return "" if pool.is_empty() else str(pool[rng.randi() % pool.size()])
+	if pool.is_empty():
+		return ""
+	return str(pool[(rng.randi() if quest == "" else hash(quest + str(main.P.name))) % pool.size()])
 
 
 ## What a quest pays in place of a set piece when the player has the section's whole set (the Hooded
@@ -916,6 +919,7 @@ func full_set_pay(section: int) -> int:
 
 
 func grant_reward(q: Dictionary) -> void:
+	var piece := missing_piece(int(q["set_piece"]), str(q["id"])) if q.has("set_piece") else ""
 	var m := int(q.get("money", 0))
 	if m > 0:
 		money += m
@@ -932,11 +936,10 @@ func grant_reward(q: Dictionary) -> void:
 		if left > 0:
 			hud.error("Your bags are full. Some of the reward was lost.")
 	if q.has("set_piece"):
-		var id := missing_piece(int(q["set_piece"]))
-		if id != "":
-			if add(id, 1) == 0:
-				_pop(id, 1)
-			hud.chat("loot", "You receive: " + str(item(id)["name"]) + ".")
+		if piece != "":
+			if add(piece, 1) == 0:
+				_pop(piece, 1)
+			hud.chat("loot", "You receive: " + str(item(piece)["name"]) + ".")
 		else:
 			var pay := full_set_pay(int(q["set_piece"]))
 			money += pay
