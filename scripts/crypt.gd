@@ -398,13 +398,16 @@ func _chests() -> void:
 	var it = main.items
 	for i in cb.chests.size():
 		var s: Dictionary = chest_state[i]
-		if s["looted"] or cb.chests[i]["node"] == null:
+		if cb.chests[i]["node"] == null:
+			continue
+		if s["looted"]:
+			_open_lid(cb.chests[i], true)
 			continue
 		var sid := str(cb.chests[i]["secret"])
 		if sid != "" and not secrets.chest_ready(sid):
 			if deep["looted"].has(sid):
 				s["looted"] = true
-				_open_lid(cb.chests[i])
+				_open_lid(cb.chests[i], true)
 			continue
 		var c = s["c"]
 		if c != null and it.corpses.has(c):
@@ -417,7 +420,9 @@ func _chests() -> void:
 			continue
 		if c != null and int(c["money"]) <= 0 and c["items"].is_empty():
 			s["looted"] = true
-			_open_lid(cb.chests[i])
+			_open_lid(cb.chests[i], true)
+			if not s.get("heard", false):     # emptied at one go, without its window
+				main.sfx("chest_open")
 			if sid != "":
 				secrets.looted(sid)
 			continue
@@ -453,15 +458,27 @@ func _fill(table: String, pos: Vector3, face: float, label: String):
 	return c
 
 
-func _open_lid(ch: Dictionary) -> void:
+## Swings a chest's lid up, once. empty: nothing is left in it.
+func _open_lid(ch: Dictionary, empty := false) -> void:
 	var n: Node3D = ch["node"]
-	if is_instance_valid(n):
-		n.set_meta("open", true)
-		var lid: Node3D = n.get_meta("lid") if n.has_meta("lid") else null
-		if is_instance_valid(lid) and not bool(n.get_meta("lid_anim_started", false)):
-			n.set_meta("lid_anim_started", true)
-			var tw: Tween = create_tween()
-			tw.tween_property(lid, "rotation:x", -1.25, 0.38).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not is_instance_valid(n):
+		return
+	if n.has_meta("coins"):
+		n.get_meta("coins").visible = not empty
+	if n.get_meta("open", false):
+		return
+	n.set_meta("open", true)
+	create_tween().tween_property(n.get_meta("lid"), "rotation:x", cb.LID_OPEN, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Shuts a chest that has been filled again.
+func _shut_lid(ch: Dictionary) -> void:
+	var n = ch["node"]
+	if is_instance_valid(n) and n.get_meta("open", false):
+		n.set_meta("open", false)
+		n.get_meta("lid").rotation.x = 0.0
+		if n.has_meta("coins"):
+			n.get_meta("coins").visible = false
 
 
 func _break_urn(u: Dictionary) -> void:
@@ -748,6 +765,7 @@ func forget_deep() -> void:
 	for i in chest_state.size():
 		if str(cb.chests[i]["secret"]) != "":
 			chest_state[i] = {"c": null, "looted": false}
+			_shut_lid(cb.chests[i])
 
 
 func _save_deep() -> void:

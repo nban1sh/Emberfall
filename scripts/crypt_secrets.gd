@@ -178,7 +178,8 @@ static func _chains(builder) -> MultiMeshInstance3D:
 	link.rings = 8
 	link.ring_segments = 5
 	link.material = builder.wb.mat("#3a3634", "", 0.45)
-	var path := [Vector2(-0.98, 0.03), Vector2(-0.8, 0.4), Vector2(-0.76, 0.62), Vector2(0.76, 0.62), Vector2(0.8, 0.4), Vector2(0.98, 0.03)]
+	# out from the floor, up the ends of the chest and over its rounded lid (build_chests.py, at the size of a hidden room's)
+	var path := [Vector2(-0.98, 0.03), Vector2(-0.8, 0.45), Vector2(-0.7, 0.68), Vector2(0.7, 0.68), Vector2(0.8, 0.45), Vector2(0.98, 0.03)]
 	var xfs: Array = []
 	for z in [-0.2, 0.22]:
 		var n := 0

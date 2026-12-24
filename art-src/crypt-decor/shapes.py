@@ -25,7 +25,7 @@ KINDS = {"stone": (0, 0.8, 0.8), "wood": (1, 0.42, 1.1), "iron": (2, 0.4, 0.4), 
          "clay": (4, 0.45, 0.45), "cloth": (5, 0.4, 0.4), "plain": (6, 0.4, 0.4)}
 # What a colour is made of. Anything not named here is stone.
 MADE_OF = {
-    "wood": "#70543b #493829 #5e4735 #7f644a #634a33 #4a3423 #685341 #3e2a1c #5a4633 #4a3929 #6a5640 #7b2f20 #7a5c3c #1d1612 #4a3a2c",
+    "wood": "#70543b #493829 #5e4735 #7f644a #634a33 #4a3423 #685341 #3e2a1c #5a4633 #4a3929 #6a5640 #7b2f20 #7a5c3c #1d1612 #4a3a2c #54221a #4a1c16 #4f1f18",
     "iron": "#50504f #684634 #9a9a98 #8e8c88 #7c7a75 #3a3937 #5e5c58 #8a6a34 #9c7c42 #c79a3e #6f675b #4a4947 #8f8b86 #6a645e #8a867e #6b6248 #55504a",
     "bone": "#c9b68c #a88f62 #dccba4 #e4d8b8 #b0a488 #b8ab8c",
     "clay": "#a8683f #7c7466 #b58a5a #8f5a36 #4d5a40",

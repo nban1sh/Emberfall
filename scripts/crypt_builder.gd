@@ -1478,6 +1478,7 @@ func _chests() -> void:
 # of the crypt, a gilded one in a hidden room's treasure and a black one bound in bone for a cursed room.
 const CHEST_H := 0.42        # the box's height to the lid, and its depth, at scale 1 (build_chests.py)
 const CHEST_D := 0.72
+const LID_OPEN := -1.85      # how far a lid swings back (radians), past upright
 
 
 ## Which chest stands here: "treasure" or "cursed" in a hidden room, otherwise this part of the crypt's own.
@@ -1503,6 +1504,13 @@ func _crypt_chest(pos: Vector3, ry: float, big: bool, kind := "") -> Node3D:
 	box.mesh = body
 	box.scale = Vector3.ONE * sc
 	holder.add_child(box)
+	var coins := MeshInstance3D.new()      # seen from when the lid opens until the chest is emptied (crypt.gd _open_lid)
+	coins.visible = false
+	coins.mesh = decor.mesh("chest_coins", theme)
+	coins.scale = box.scale
+	coins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(coins)
+	holder.set_meta("coins", coins)
 	# the lid turns about its hinge along the back of the box; crypt.gd's _open_lid swings it up
 	var lid := Node3D.new()
 	lid.position = Vector3(0, CHEST_H * sc, -CHEST_D * 0.5 * sc)
@@ -1512,7 +1520,6 @@ func _crypt_chest(pos: Vector3, ry: float, big: bool, kind := "") -> Node3D:
 	lm.scale = Vector3.ONE * sc
 	lid.add_child(lm)
 	holder.set_meta("lid", lid)
-	holder.set_meta("lid_closed_x", lid.rotation.x)
 	return holder
 
 
@@ -1542,7 +1549,6 @@ func _box_chest(pos: Vector3, ry: float, big: bool) -> Node3D:
 	wb.part(lid, wb.box(w + 0.12, 0.18, d + 0.10), wood, Vector3(0, 0.09, d * 0.46))
 	wb.part(lid, wb.box(w * 0.18, 0.20, d + 0.14), iron, Vector3(0, 0.10, d * 0.46))
 	holder.set_meta("lid", lid)
-	holder.set_meta("lid_closed_x", lid.rotation.x)
 	return holder
 
 

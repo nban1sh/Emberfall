@@ -8,6 +8,7 @@ Each chest is two models: "chest_<kind>" (the box, standing on z = 0, hollow so 
 into) and "chest_<kind>_lid" (the lid, its hinge line on the x axis at the origin, closed, reaching out
 toward -y). Fronts look down -y here, which is +z in the game. The game stands the lid at
 (0, HEIGHT, -DEPTH / 2) on the box and swings it open about its x axis.
+"chest_coins" is what lies in any of them until the player takes it.
 Every box is 1.12 m wide, 0.72 m deep and 0.42 m high to the lid, so the cursed room's chains fit them all.
 """
 import math, os, sys
@@ -24,6 +25,7 @@ BRASS, GILT = "#c79a3e", "#9c7c42"
 EMBER = "#ff6a24"
 CURSE = "#e0301e"
 INSIDE = "#1d1612"
+LACQUER = ["#54221a", "#4a1c16", "#4f1f18"]
 
 
 # ---------------- the box ----------------
@@ -76,7 +78,7 @@ def coins(m, n=60, col=BRASS, top=0.2):
     for _ in range(n):
         x, y = R.uniform(-0.42, 0.42), R.uniform(-0.24, 0.24)
         z = 0.08 + top * max(0.1, 1 - (x / 0.48) ** 2 - (y / 0.3) ** 2)
-        m.add(lathe([(0.03, 0), (0.03, 0.007)], 10), col, T((x, y, z)) @ RX(R.uniform(-0.6, 0.6)) @ RY(R.uniform(-0.6, 0.6)), 0.2)
+        m.add(lathe([(0.032, 0), (0.032, 0.008)], 8), col, T((x, y, z)) @ RX(R.uniform(-0.6, 0.6)) @ RY(R.uniform(-0.6, 0.6)), 0.2)
 
 
 # ---------------- the lid ----------------
@@ -204,14 +206,13 @@ def build():
     hasp(m, BRASS, 0.07)
     m.done()
 
-    # A hidden room's chest: gilded, studded, its lid barrel round and a heap of coin within
+    # A hidden room's chest: gilded, studded, its lid barrel round
     m = Model("chest_treasure", 0.45)
-    box(m, ["#7a5c3c", "#634a33", "#7b2f20"], 3, corner=BRASS, band=BRASS, feet=True)
+    box(m, LACQUER, 3, corner=BRASS, band=BRASS, feet=True)
     handles(m, BRASS); lock(m, BRASS, H - 0.07, 1.4)
-    coins(m, 70)
     m.done()
     m = Model("chest_treasure_lid", 0.35, False)
-    arch_lid(m, 0.22, ["#7a5c3c", "#7b2f20"], 8, BRASS, BRASS); hasp(m, BRASS, 0.1)
+    arch_lid(m, 0.22, LACQUER, 8, BRASS, BRASS); hasp(m, BRASS, 0.1)
     m.done()
 
     # A cursed room's chest: black wood strapped in bone, a skull on its lock and signs burning red
@@ -223,12 +224,16 @@ def build():
             m.add(tube([(s * (W / 2 + 0.01), -D / 2 + 0.08, z), (s * (W / 2 + 0.03), 0, z + 0.02), (s * (W / 2 + 0.01), D / 2 - 0.08, z)], 0.012, 6), OLDBONE, grain=0.6)
     skull(m, T((0, -D / 2 - 0.05, H - 0.13)) @ S(1.15))
     script(m, T((0, -D / 2 - 0.012, 0.1)), W * 0.8, 1, 0.06, CURSE, True, 0.03, 0.005)
-    coins(m, 40, "#9c7c42", 0.12)
     m.done()
     m = Model("chest_cursed_lid", 0.35, False)
     arch_lid(m, 0.14, ["#1d1612", "#2a2228"], 7, RUST, OLDBONE)
     for x in (-0.3, 0.0, 0.3):
         bone(m, (x - 0.12, -D * 0.55, 0.17), (x + 0.12, -D * 0.4, 0.17), 0.016)
+    m.done()
+
+    # What lies in any of them until it is taken: a heap of coin
+    m = Model("chest_coins", 0.3)
+    coins(m, 60)
     m.done()
 
 
