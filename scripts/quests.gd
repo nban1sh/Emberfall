@@ -251,7 +251,7 @@ func _crypt_count(o: Dictionary) -> int:
 		"read":
 			return 1 if cr.deep["read"].has(str(o["target"])) else 0
 		"bless":
-			return 1 if cr.deep["blessed"].has(str(o["target"])) else 0
+			return 1 if cr.has_mark(str(o["target"])) else 0
 		"floor":
 			return 1 if cr.level == int(o["target"]) else 0
 	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and cr.ever_lit(b)).size()

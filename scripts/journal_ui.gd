@@ -261,7 +261,7 @@ func _lore_page(kind: String, id: String) -> void:
 					_head(str(l["name"]), 24)
 					_text(str(l["desc"]), 14, hud.DIM)
 					_text(str(lore.get("places", {}).get(id, "")))
-					if id == "shrine" and main.crypt.deep["blessed"].has("shrine"):
+					if id == "shrine" and main.crypt.has_mark("shrine"):
 						_text(str(lore["shrine_after"]))
 		"text":
 			for l in main.wd.cr.get("lore", []):

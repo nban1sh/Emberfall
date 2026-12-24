@@ -26,7 +26,7 @@ func setup(main_ref) -> void:
 
 
 func is_open() -> bool:
-	return main.crypt.deep["blessed"].has("door_open")
+	return main.crypt.has_mark("door_open")
 
 
 ## Runs while the player is in the crypt or has just left it.
@@ -42,13 +42,11 @@ func tick(dt: float) -> void:
 	var c := _middle()
 	if Vector2(c.x - main.P.x, c.z - main.P.z).length() > NEAR:
 		return
-	var known: Array = main.crypt.deep["blessed"]
-	if known.has("shrine"):
+	if main.crypt.has_mark("shrine"):
 		_open()
 		return
-	if not known.has("door_seen"):
-		known.append("door_seen")
-		main.crypt._save_deep()
+	if not main.crypt.has_mark("door_seen"):
+		main.crypt.mark("door_seen")
 		main.hud.banner("The door doesn't know you", "Seek a blessing at the Forgotten Shrine")
 		main.hud.chat("sys", SHUT_TEXT + " Once you have the blessing, the shrine can send you straight back here.")
 		main.sfx("wall_grind")
@@ -88,8 +86,7 @@ func _set_shut(v: bool) -> void:
 
 
 func _open() -> void:
-	main.crypt.deep["blessed"].append("door_open")
-	main.crypt._save_deep()
+	main.crypt.mark("door_open")
 	var n := node
 	node = null         # it is on its way into the rock, and frees itself there
 	_set_shut(false)

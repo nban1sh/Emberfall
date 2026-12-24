@@ -580,6 +580,23 @@ func open_found() -> void:
 	deep_loaded = false
 
 
+## Marks the player has earned in the crypt and around it, kept in deep["blessed"] and saved with the
+## character: "shrine" once blessed at the Forgotten Shrine, "door_seen" and "door_open" for the last door.
+## Anything else that has to stay shut until the player has done something (a boss's door, a sealed
+## room) can keep its own mark here; a quest objective {"kind": "bless", "target": <mark>} counts it.
+func has_mark(id: String) -> bool:
+	return deep["blessed"].has(id)
+
+
+## Gives a mark once. Saves the crypt unless save is false (while the save itself is being read).
+func mark(id: String, save := true) -> void:
+	if deep["blessed"].has(id):
+		return
+	deep["blessed"].append(id)
+	if save:
+		_save_deep()
+
+
 func _load_deep() -> void:
 	going = ""
 	if main.P == null:
@@ -608,8 +625,7 @@ func _load_deep() -> void:
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
 	if _beat_the_last():
 		for k in ["shrine", "door_open"]:
-			if not deep["blessed"].has(k):
-				deep["blessed"].append(k)
+			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
 	if not deep["attuned"].has("barrow"):

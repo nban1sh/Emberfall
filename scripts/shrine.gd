@@ -106,12 +106,12 @@ func _flare(k: float) -> void:
 
 # ---------------- what it has given ----------------
 func blessed() -> bool:
-	return main.crypt.deep["blessed"].has("shrine")
+	return main.crypt.has_mark("shrine")
 
 
 ## Whether the player has a reason to ask for it: Wenna sent them, or the door turned them away.
 func ready() -> bool:
-	return main.qs.st(QUEST).get("s", "") != "" or main.crypt.deep["blessed"].has("door_seen")
+	return main.qs.st(QUEST).get("s", "") != "" or main.crypt.has_mark("door_seen")
 
 
 func near(r := REACH) -> bool:
@@ -167,8 +167,7 @@ func click(mp: Vector2, cam: Camera3D) -> bool:
 
 
 func bless() -> void:
-	main.crypt.deep["blessed"].append("shrine")
-	main.crypt._save_deep()
+	main.crypt.mark("shrine")
 	_show(1)
 	_leap = root.create_tween()
 	_leap.tween_method(_flare, 1.0, 0.0, 2.2).set_ease(Tween.EASE_OUT)
@@ -185,7 +184,7 @@ func _open_ways() -> void:
 	var ways: Array = []
 	if main.crypt.deep["attuned"].has(VAULT):
 		ways.append([VAULT, "To the Ember Vault, where Wenna waits (floor 13)"])
-	if main.crypt.deep["blessed"].has("door_seen"):
+	if main.crypt.has_mark("door_seen"):
 		ways.append([main.crypt.LAST_DOOR, "To the last door (floor 15)"])
 	if ways.is_empty():
 		return
