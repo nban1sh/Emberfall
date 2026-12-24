@@ -1781,6 +1781,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.65,
           "spec_strength": 0.03
         },
         "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
@@ -1839,6 +1840,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.65,
           "spec_strength": 0.03
         },
         "_note_style": "Fur painted in tufts, body reshaped, mane and fangs added by art-src/beasts. wolf_dark_moves.res holds only how far each point moves, because the licence doesn't let a changed copy be passed on.",
@@ -1979,6 +1981,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.55,
           "spec_strength": 0.03
         },
         "_note_style": "Saddle and harness pressed back into a bare body, hide, bristles, scars and arrows added by art-src/beasts.",
