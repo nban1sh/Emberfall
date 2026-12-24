@@ -4,7 +4,8 @@
 ## it builds a floor, and crypt_cave.gd makes the hidden walls and their cracks.
 extends RefCounted
 
-const SEE := 9.0          # metres from which the crack in a hidden wall starts to glow
+const SEE := 20.0         # metres from which the crack in a hidden wall glows, faintly at first
+const HINT := 9.0         # metres from which the player is told of it, once it is in plain view
 const REACH := 3.4        # how near the player must be to open a wall or break a curse
 const SINK_TIME := 1.9
 const GIVE_UP := 34.0     # leave a cursed chest this far behind and its guards go back to dust
@@ -44,7 +45,7 @@ func setup(crypt_ref) -> void:
 static func crack_mat() -> ShaderMaterial:
 	if _crack_m == null:
 		var sh := Shader.new()
-		sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;\ninstance uniform vec4 glow : source_color = vec4(1.0);\ninstance uniform float power = 0.0;\nvoid fragment() {\n\tALBEDO = glow.rgb * power;\n}\n"
+		sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;\ninstance uniform vec4 glow : source_color = vec4(1.0);\ninstance uniform float power = 0.0;\nvoid fragment() {\n\tALBEDO = glow.rgb * power * COLOR.a;\n}\n"
 		_crack_m = ShaderMaterial.new()
 		_crack_m.shader = sh
 	return _crack_m
@@ -118,6 +119,14 @@ static func furnish(builder, s: Dictionary) -> void:
 	node.add_child(l)
 	if not builder.hidden.has(str(s["id"])):
 		builder.hidden[str(s["id"])] = {}
+	# what the crack lets out on the floor and the stone before it, so it catches the eye in passing
+	var spill := OmniLight3D.new()
+	spill.light_color = RED if cursed else GOLD
+	spill.omni_range = 4.5
+	spill.visible = false
+	builder.root.add_child(spill)
+	spill.position = _doorstep(builder.wd, s) + Vector3(0, 1.3, 0)
+	builder.hidden[str(s["id"])]["spill"] = spill
 	builder.hidden[str(s["id"])]["room"] = node
 	builder.hidden[str(s["id"])]["parts"] = parts
 	builder.hidden[str(s["id"])]["shown"] = false
@@ -244,6 +253,13 @@ func _mid(s: Dictionary, key: String) -> Vector3:
 ## Where the face of the hidden wall stands.
 func _mouth(s: Dictionary) -> Vector3:
 	return _mid(s, "neck") - Vector3(float(s["dir"][0]), 0, float(s["dir"][1])) * wd.C
+
+
+## The floor right in front of the hidden wall.
+static func _doorstep(world, s: Dictionary) -> Vector3:
+	var r: Array = s["neck"]
+	return world.ct(float(r[0]) + (float(r[2]) - 1.0) * 0.5, float(r[1]) + (float(r[3]) - 1.0) * 0.5) \
+		- Vector3(float(s["dir"][0]), 0, float(s["dir"][1])) * world.C * 1.5
 
 
 func _chest(s: Dictionary) -> Vector3:
@@ -499,18 +515,24 @@ func tick(dt: float) -> void:
 			crack.visible = d < SEE
 			if d < SEE:
 				# brighter the nearer you come, and never quite steady
-				var near := smoothstep(SEE, REACH, d)
+				var near := lerpf(0.4, 1.35, smoothstep(SEE * 0.6, REACH, d)) * smoothstep(SEE, SEE - 3.0, d)
 				crack.set_instance_shader_parameter("glow", RED if cursed else GOLD)
-				crack.set_instance_shader_parameter("power", near * (0.9 + 0.2 * sin(crypt.clock * 2.1) * sin(crypt.clock * 5.3)))
-			if d < REACH + 1.5 and not hinted.has(id):
+				var power := near * (0.9 + 0.2 * sin(crypt.clock * 2.1) * sin(crypt.clock * 5.3))
+				crack.set_instance_shader_parameter("power", power)
+				h["spill"].light_energy = power * 0.9
+			h["spill"].visible = d < SEE
+			if d < HINT and not hinted.has(id) and crypt.surprises._open_line(Vector3(main.P.x, 0, main.P.z), _doorstep(wd, s)):
 				hinted[id] = true
 				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
+				if crypt.deep["found"].is_empty():
+					main.hud.chat("sys", "A glowing crack marks a hidden room. Gold means treasure, red a cursed chest that must be fought for. Press T beside it, or click it, to open the wall.")
 				if cursed:
 					main.sfx("crypt_whisper", 0.7)
 				else:
 					main.sfx("crypt_draught", 0.7)
 		else:
 			reveal(h)
+			h["spill"].visible = false
 			if not h.get("sinking", false):
 				h["wall"].visible = false
 				h["crack"].visible = false

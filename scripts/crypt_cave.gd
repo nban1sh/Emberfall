@@ -13,6 +13,7 @@ const R := 0.5          # metres per cell of the fine grid
 const SUB := 4          # fine cells per 2 m tile
 const PAD := 3          # tiles of rock kept round the level
 const ROW := 0.32       # metres between rows of a wall
+const SHINE := 0.28      # how bright the stone is right beside a hidden wall's crack, against the crack itself
 
 # Per look: blur (m), outline threshold, wall height above the floor (m), how high the dome rises,
 # how far it takes to rise, wall roughness, outline wobble, how far the ground sweeps up into the rock (m).
@@ -222,6 +223,19 @@ func _blur_part(m: PackedFloat32Array, box: Rect2i) -> void:
 						inner = false
 				if inner:
 					f[q] = maxf(f[q], 0.08)
+	# and rock stays rock: a wall one tile thick would otherwise blur away, leaving holes that can be
+	# seen through but not walked through
+	for j in range(box.position.y, box.end.y):
+		for i in range(box.position.x, box.end.x):
+			var q := _idx(i, j)
+			if m[q] < 0.5 and _all_rock(m, i, j):
+				f[q] = minf(f[q], -0.08)
+
+
+## Whether the cell and the four beside it are all rock in m.
+func _all_rock(m: PackedFloat32Array, i: int, j: int) -> bool:
+	return (i == 0 or m[_idx(i - 1, j)] < 0.5) and (i == nx - 1 or m[_idx(i + 1, j)] < 0.5) \
+			and (j == 0 or m[_idx(i, j - 1)] < 0.5) and (j == ny - 1 or m[_idx(i, j + 1)] < 0.5)
 
 
 ## Metres to the nearest rock (chamfer distance over the fine grid; islands count as open).
@@ -450,7 +464,8 @@ func _hidden_wall(s: Dictionary) -> Array:
 
 
 ## A jagged crack up the wall made of these triangles, near the point `at`, with a few branches:
-## ribbons facing `out`, laid on the rock itself, which in the caves is far from flat.
+## ribbons facing `out`, laid on the rock itself, which in the caves is far from flat. Vertex alpha is
+## how bright it burns: full in the crack, and fading out over the stone on either side of it.
 func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) -> ArrayMesh:
 	var out3 := Vector3(out.x, 0, out.y)
 	var along := Vector2(-out.y, out.x)
@@ -471,7 +486,7 @@ func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) ->
 		trunk.append([x, h])
 		x += r.randf_range(-0.2, 0.2)
 		h += r.randf_range(0.12, 0.3)
-	lines.append([trunk, 0.022])
+	lines.append([trunk, 0.05])
 	for b in 5:
 		var knot: Array = trunk[r.randi_range(1, trunk.size() - 2)]
 		var bx: float = knot[0]
@@ -482,7 +497,7 @@ func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) ->
 			bx += side * r.randf_range(0.08, 0.24)
 			bh += r.randf_range(-0.08, 0.2)
 			twig.append([bx, bh])
-		lines.append([twig, 0.011])
+		lines.append([twig, 0.022])
 	for l in lines:
 		var pts: Array = l[0]
 		var last: Array = []
@@ -491,11 +506,11 @@ func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) ->
 			var a: Array = pts[maxi(k - 1, 0)]
 			var b: Array = pts[mini(k + 1, pts.size() - 1)]
 			var go := Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])).normalized()
-			var nrm := Vector2(-go.y, go.x) * w
-			var pair: Array = []
-			for sg in [-1.0, 1.0]:
-				var px: float = float(pts[k][0]) + nrm.x * sg
-				var ph: float = float(pts[k][1]) + nrm.y * sg
+			var nrm := Vector2(-go.y, go.x)
+			var row: Array = []       # the edge of the shine, the two lips of the crack, the other edge
+			for off in [-w * 5.0 - 0.03, -w, w, w * 5.0 + 0.03]:
+				var px: float = float(pts[k][0]) + nrm.x * off
+				var ph: float = float(pts[k][1]) + nrm.y * off
 				var flat := at + along * px
 				var eye := Vector3(flat.x, y0 + ph, flat.y) + out3 * 6.0
 				var best := 99.0
@@ -503,11 +518,14 @@ func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) ->
 					var hit = Geometry3D.ray_intersects_triangle(eye, -out3, near[t], near[t + 1], near[t + 2])
 					if hit != null:
 						best = minf(best, eye.distance_to(hit))
-				pair.append(eye - out3 * ((best if best < 99.0 else 6.0) - 0.06))
+				row.append(eye - out3 * ((best if best < 99.0 else 6.0) - 0.06))
 			if not last.is_empty():
-				for v in [last[0], last[1], pair[0], last[1], pair[1], pair[0]]:
-					st.add_vertex(v)
-			last = pair
+				# [across from, across to, how bright at each]
+				for q in [[0, 1, 0.0, SHINE], [1, 2, 1.0, 1.0], [2, 3, SHINE, 0.0]]:
+					for v in [[last, 0], [last, 1], [row, 0], [last, 1], [row, 1], [row, 0]]:
+						st.set_color(Color(1, 1, 1, q[2 + v[1]]))
+						st.add_vertex(v[0][q[v[1]]])
+			last = row
 	return st.commit()
 
 
@@ -639,11 +657,18 @@ func _ceiling_and_floor() -> Array:
 
 # ---------------- rock columns ----------------
 ## Small islands of rock (old pillars, lone rocks in a cave) become columns from floor to ceiling,
-## wide at the foot and the head like stone grown together.
+## wide at the foot and the head like stone grown together. Two side by side get a third between them,
+## so an island reads as one rock with no slits to see through where nobody can pass.
 func _columns() -> Array:
 	var chunks := {}
-	for t in _column_tiles():
-		var c := _tile_mid(t)
+	var tiles := _column_tiles()
+	var at: Array = []
+	for t: Vector2i in tiles:
+		at.append(_tile_mid(t))
+		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if tiles.has(t + d):
+				at.append((_tile_mid(t) + _tile_mid(t + d)) * 0.5)
+	for c: Vector2 in at:
 		var ck := Vector2i(int(floor(c.x / 16.0)), int(floor(c.y / 16.0)))
 		if not chunks.has(ck):
 			chunks[ck] = SurfaceTool.new()
