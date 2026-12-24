@@ -1,6 +1,6 @@
 extends Control
 ## The active effects on someone, as a row of icons with the seconds left: hud.gd keeps one under the
-## player's health bar and one under the target's. Pointing at an icon says what it does.
+## player's frame and one under the target's, party.gd one beside each companion's. Pointing at an icon says what it does.
 ##
 ## Anything put on with combat.buff() shows up by itself:
 ##     combat.buff(m, {"id": "viper_venom", "dur": 8.0, "status": "poison", "dot": ..., "tick": 2.0, ...})
@@ -34,14 +34,14 @@ static func defs() -> Dictionary:
 	return _defs
 
 
-## Shows what is on e (null for nobody), under the given frame.
-func show_for(e, under: Control) -> void:
+## Shows what is on e (null for nobody), with the row's corner at the given spot.
+func show_for(e, at: Vector2) -> void:
 	shown = [] if e == null or e.dead else effects(e)
 	visible = not shown.is_empty()
 	if not visible:
 		_seen = ""
 		return
-	position = under.position + Vector2(4, under.size.y + 3)
+	position = at
 	var now := ""
 	for s in shown:
 		now += "%s %d %d %s|" % [s["name"], ceili(s["left"] * 4.0), s["n"], s["good"]]

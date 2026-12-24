@@ -25,9 +25,13 @@ const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
+const Shrine = preload("res://scripts/shrine.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
+const Lessons = preload("res://scripts/lessons.gd")
+const Guide = preload("res://scripts/guide.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
+const Keys = preload("res://scripts/keys.gd")
 const Audio = preload("res://scripts/audio.gd")
 const PlaceSound = preload("res://scripts/place_sound.gd")
 const BossFights = preload("res://scripts/boss_fights.gd")
@@ -49,6 +53,9 @@ const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
+const HAIL_RANGE := 9.0   # how near the player comes before someone with something to say calls out
+const Glance = preload("res://scripts/glance_modifier.gd")
+const HandTool = preload("res://scripts/hand_tool.gd")
 const PLAYER_R := 0.35
 
 
@@ -72,6 +79,8 @@ class Ent:
 	var hx := 0.0
 	var hz := 0.0
 	var home_face := 0.0
+	var on_post := false           # on guard: keeps watching the same way when the player comes near
+	var glance_t := 0.0            # seconds of looking up at the player still to go
 	var route: Array = []
 	var ri := 0
 	var patrol := false
@@ -170,8 +179,13 @@ var tempering     # tempering.gd: gear heated at the Ember Forge
 var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
+var shrine        # shrine.gd
+var keys = Keys.new()   # keys.gd: which key does what
+var mouse_speed := 1.0
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
+var lessons        # lessons.gd: one-time cards that explain new things
+var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
 var speed_test     # speed_test.gd, made the first time F10 is pressed
 var p_class := "warrior"
@@ -237,6 +251,7 @@ var rng := RandomNumberGenerator.new()
 
 # ---------------- setup ----------------
 func _ready() -> void:
+	get_tree().paused = false
 	rng.seed = 7
 	get_tree().set_auto_accept_quit(false)
 	game = WorldData.load_json("res://data/game.json")
@@ -293,6 +308,7 @@ func _ready() -> void:
 		models = kept["models"]
 	audio = Audio.new()
 	audio.name = "Audio"
+	audio.process_mode = Node.PROCESS_MODE_ALWAYS   # the music plays on while the game is paused
 	add_child(audio)
 	audio.load_all()
 	if kept.is_empty():
@@ -329,6 +345,7 @@ func _ready() -> void:
 	_spawn_life()
 
 	hud = Hud.new()
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS   # the game menu works while the game is paused
 	add_child(hud)
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
@@ -339,6 +356,11 @@ func _ready() -> void:
 		combat.plan_spawns()   # they arrive while the title screen shows (_process)
 	qs.setup(self)
 	hud.setup_quests(qs)
+	guide = Guide.new()
+	guide.setup(self)
+	lessons = Lessons.new()
+	lessons.setup(self)
+	lessons.on = tips_on
 	items.setup(self)
 	inv_ui = InvUI.new()
 	inv_ui.setup(hud, items)
@@ -351,6 +373,7 @@ func _ready() -> void:
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
+	hud.setup_extras()
 	party.setup(self)
 	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
 	crypt = preload("res://scripts/crypt.gd").new()
@@ -407,8 +430,10 @@ func _build_world() -> void:
 	sanctuary.build(wd, wb, sanctuary)
 	forge = EmberForge.new()
 	forge.build(self)
+	shrine = Shrine.new()
+	shrine.build(self)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
+	var moving: Array = wb.flames + wb.mills + wb.flags + forge.moving + shrine.moving + [wb.tower_roof]
 	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
 	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
@@ -424,12 +449,14 @@ func _reuse_world(kept: Dictionary) -> void:
 	add_child(world_root)
 	wb = kept["wb"]
 	forge = kept["forge"]
+	shrine = kept["shrine"]
 	canopy_grid = kept["canopies"]
 	_scenery = kept["scenery"]
 	_tiles = kept["tiles"]
 	wd.tiles_back(_tiles)
 	wb.build_crypt()
 	forge.adopt(self)
+	shrine.adopt(self)
 
 
 ## Goes to the title screen, taking the world along. Save first, if there is anything to save: the
@@ -439,13 +466,16 @@ func leave_to_title() -> void:
 		return   # already on the way
 	process_mode = PROCESS_MODE_DISABLED   # nothing moves or saves any more
 	started = false
+	hud.process_mode = Node.PROCESS_MODE_INHERIT
+	audio.process_mode = Node.PROCESS_MODE_INHERIT
+	get_tree().paused = false
 	hud.show_leaving()
 	for i in 2:   # until the message is on the screen
 		await get_tree().process_frame
 	crypt.surprises.tidy()
 	wb.clear_play(_scenery)
 	remove_child(world_root)
-	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "art": art_assets, "models": models,
+	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "shrine": shrine, "art": art_assets, "models": models,
 		"canopies": canopy_grid, "scenery": _scenery, "tiles": _tiles}
 	get_tree().reload_current_scene()
 
@@ -701,12 +731,16 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 			lk["female"] = bool(lk.get("long", false))
 		e.m = models.make_human(lk)
 		_attach_npc_carry_prop(e.m, lk)
+		_attach_npc_tool(e.m, lk)
+		e.on_post = bool(lk.get("on_post", str(lk["role"]) == "guard" or str(lk.get("_set", "")) == "torch"))
+		_attach_glance(e.m)
 	var root: Node3D = e.m["root"]
 	e.label = _tag(nm + "\n<" + title + ">", label_y, Color("#ffe36b"), 40)
 	root.add_child(e.label)
-	e.bubble = _tag("", label_y + 0.6, Color.WHITE, 36)
+	e.bubble = _tag("", label_y + 0.4, Color.WHITE, 36)
 	e.bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	e.bubble.width = 420.0
+	e.bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM   # long lines grow upward, off the name
 	e.bubble.visible = false
 	root.add_child(e.bubble)
 	e.mark = _tag("!", label_y + 0.6, Color("#ffd23a"), 110)
@@ -758,6 +792,33 @@ func _attach_npc_carry_prop(model: Dictionary, look: Dictionary) -> void:
 	(model["root"] as Node3D).add_child(cargo)
 
 
+## Something held for a job that isn't a weapon (look "tool").
+func _attach_npc_tool(model: Dictionary, look: Dictionary) -> void:
+	var tool := str(look.get("tool", ""))
+	if tool == "":
+		return
+	for sk: Skeleton3D in (model["root"] as Node3D).find_children("*", "Skeleton3D", true, false):
+		var hand: int = art_assets._hand_bone(sk, HandTool.right_handed(tool))
+		if hand == -1:
+			continue
+		var held := HandTool.new()
+		sk.add_child(held)
+		if not held.setup(model, hand, tool):
+			push_warning("Unknown NPC tool: " + tool)
+			held.queue_free()
+		return
+
+
+func _attach_glance(model: Dictionary) -> void:
+	for sk: Skeleton3D in (model["root"] as Node3D).find_children("*", "Skeleton3D", true, false):
+		var gl := Glance.new()
+		if gl.setup(sk, model["root"]):
+			sk.add_child(gl)
+			model["glance"] = gl
+			return
+		gl.free()
+
+
 func _spawn_life() -> void:
 	var well: Array = wd.d["courtyard"]["well"]
 	var wp: Vector3 = wd.tw(float(well[0]), float(well[1]))
@@ -774,6 +835,8 @@ func _spawn_life() -> void:
 			_make_ghost(e, Color(str(n["ghost"])))
 		if n.has("services"):
 			e.set_meta("services", n["services"])
+		if n.has("by_depth"):
+			e.set_meta("by_depth", n["by_depth"])
 		if n.has("face"):
 			e.home_face = deg_to_rad(float(n["face"]))
 		elif float(n["y"]) > gate_y:
@@ -994,6 +1057,12 @@ func _player_look() -> Dictionary:
 	# Two-handed melee weapons use the great sword moves (Mixamo Great Sword Pack).
 	if bool(look.get("two_hand", false)) and wk2 in ["sword", "axe", "hammer", "mace", "spear"]:
 		look["_set"] = "great"
+	# Spears, halberds and the like have a hold and moves of their own (scripts/polearm_modifier.gd): the
+	# pointed ones mostly thrust, the ones with a blade on the side mostly cut.
+	var pole: Dictionary = items.item(str(items.equip.get("mainhand", "")))
+	if str(pole.get("wkind", "")) == "polearm":
+		look["weapon"] = "polearm"
+		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"
 	return look
 
 
@@ -1053,6 +1122,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	talents.reset()
 	enchants.reset()
 	bar.reset()
+	lessons.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	crypt.forget_deep()
@@ -1061,8 +1131,8 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	yaw = 0.0
 	_begin()
 	hud.banner(str(game.get("title", "Chained Embers")), "Fort Aldmere, Thornwatch Woods")
-	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
-	hud.chat("sys", "Press H for controls.")
+	hud.chat("sys", "Welcome, " + clean + ". Captain Elsbeth Vane, at the keep door, has work for you. Look for the yellow ! over her head.")
+	hud.chat("sys", keys.fill("Press {help} for controls."))
 	if test_mode:
 		_test_help()
 	_save()
@@ -1086,6 +1156,7 @@ func continue_game() -> void:
 	god_mode = test_mode and bool(sv.get("god", false))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	bar.from_save(sv.get("bar", null))
+	lessons.from_save(sv.get("lessons", null), int(sv.get("lv", 1)))
 	combat.set_class(p_class)
 	items.from_save(sv.get("items", null))
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
@@ -1152,7 +1223,6 @@ func _begin() -> void:
 	get_viewport().gui_release_focus()
 	hud.hide_title()
 	hud.show_game(P.name + ("  (Test)" if test_mode else ""))
-	hud.set_level(P.lv, combat.class_name_text())
 	hud.set_walk_label(walking)
 	for l in wd.landmarks:
 		if l["id"] == "fort" and not disc.has("fort"):
@@ -1231,6 +1301,8 @@ func _process(delta: float) -> void:
 	combat.tick(dt)
 	party.tick(dt)
 	qs.tick(dt)
+	guide.tick(dt)
+	lessons.tick(dt)
 	items.tick(dt)
 	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
 		if e != P and e.kind != "adv" and e.step > 0.0:
@@ -1290,7 +1362,7 @@ func _torch_shadows(dt: float) -> void:
 	var want := int(lighting.get("torch", {}).get("shadows_nearest", 4))
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
-	if fights != null and fights.busy():   # a boss room has four braziers and a crowd in it: one light throws shapes
+	if fights != null and fights.busy():   # a boss room has four fire bowls and a crowd in it: one light throws shapes
 		want = mini(want, 1)
 	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them
 		want = 0
@@ -1369,9 +1441,6 @@ func _animate_props(dt: float) -> void:
 	for w in wb.mills:
 		var wheel: Node3D = w
 		wheel.rotation.x += dt * 0.6
-	for g in wb.glows:
-		var gm: Node3D = g
-		gm.rotation.y += dt * 0.8
 	for i in wb.flags.size():
 		var fl: Node3D = wb.flags[i]
 		fl.rotation.y = sin(t_anim * 1.3 + i) * 0.18
@@ -1482,21 +1551,21 @@ func _update_player(dt: float) -> void:
 	var side := 0.0
 	var typing := get_viewport().gui_get_focus_owner() is LineEdit
 	if not typing:
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		if keys.down("forward"):
 			fwd += 1.0
 			autorun = false
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		if keys.down("back"):
 			fwd -= 1.0
 			autorun = false
 		if autorun and fwd == 0.0:
 			fwd = 1.0
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		if keys.down("left"):
 			side -= 1.0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		if keys.down("right"):
 			side += 1.0
-		if Input.is_key_pressed(KEY_Q):
+		if keys.down("turn_left"):
 			yaw += 1.8 * dt
-		if Input.is_key_pressed(KEY_E):
+		if keys.down("turn_right"):
 			yaw -= 1.8 * dt
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		fwd = 1.0
@@ -1539,7 +1608,7 @@ func _update_player(dt: float) -> void:
 		else:
 			dir = (_toward(P, ctx, ctz, ct_up) - Vector2(P.x, P.z)).normalized()
 
-	var slow := walking != Input.is_key_pressed(KEY_SHIFT)
+	var slow := walking != keys.down("walk")
 	P.moving = false
 	# Keyboard moves keep the character facing ahead: S backpedals, A and D strafe.
 	var mv := "fwd"
@@ -1578,6 +1647,7 @@ func _update_player(dt: float) -> void:
 	_fall(dt)
 	# The model plays jump, fall and landing clips from these.
 	P.m["air"] = P.air
+	P.m["fighting"] = combat.in_combat() or P.auto != null
 	P.m["vy"] = P.vy
 	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
 	if P.moving and not P.air:
@@ -1877,22 +1947,9 @@ func _update_ent(e: Ent, dt: float) -> void:
 			if e.say_t <= 0.0:
 				e.bubble.visible = false
 		e.label.visible = pd < 30.0
-		var seated := str(e.m.get("set", "")) in ["sit", "sit_talk"]
-		if seated:
-			e.face = e.home_face
-		if pd < 2.6 or e.say_t > 0.0:
-			if pd < 8.0 and not seated:
-				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 5.0))
-		elif e.patrol:
-			var wp: Vector3 = e.route[e.ri]
-			if _move_toward(e, wp.x, wp.z, e.speed, dt):
-				e.ri = (e.ri + 1) % e.route.size()
-		elif pd < 6.0:
-			if not seated:
-				e.face = lerp_angle(e.face, atan2(pdx, pdz), minf(1.0, dt * 4.0))
-		else:
-			if not seated:
-				e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+		if pd < HAIL_RANGE and e.has_meta("by_depth"):
+			_hail(e)
+		_npc_attention(e, dt, pdx, pdz, pd)
 	elif e.kind == "deer":
 		_update_deer(e, dt, pdx, pdz, pd)
 	elif e.kind == "farm":
@@ -1900,6 +1957,66 @@ func _update_ent(e: Ent, dt: float) -> void:
 	e.y = floor_of(e)
 	if pd < gfx.view_distance + 20.0:
 		_place(e, dt, e.cur_speed / 6.0 if e.moving else 0.0)
+
+
+## Clip sets (data/art.json anim_sets) that show someone at a job, done facing the thing they work on.
+const JOB_SETS := ["farm_harvest", "farm_water", "farm_plant", "woodcutter", "kneel_fix"]
+const SEATS := ["sit", "sit_talk"]
+const GLANCE_M := 5.0          # someone with work to do looks up when the player comes this near
+const GLANCE_S := 2.4
+
+
+## True while the player has this person's attention: a talk, shop or forge window, or something they just said.
+func _in_talk(e: Ent) -> bool:
+	return e.say_t > 0.0 or (hud.dialog_open() and hud.dlg_npc == e) or (items.vendor_ent == e and hud.panels["vendor"].visible) \
+		or (temper_ui.smith == e and hud.panels["temper"].visible)
+
+
+## Which way a townsperson faces. People at a job, on guard or on an errand carry on when the player comes
+## near and only glance over; they turn round when spoken to, and go back to it afterwards. People with
+## nothing to do turn to look, as anyone would.
+func _npc_attention(e: Ent, dt: float, pdx: float, pdz: float, pd: float) -> void:
+	var clips := str(e.m.get("set", ""))
+	var to_player := atan2(pdx, pdz)
+	var talk := pd < 8.0 and _in_talk(e)
+	var job := clips in JOB_SETS
+	var look_up := false
+	if clips in SEATS:
+		e.face = e.home_face
+		look_up = pd < GLANCE_M
+	elif talk:
+		e.face = lerp_angle(e.face, to_player, minf(1.0, dt * 5.0))
+	elif e.patrol:
+		# Stops for someone standing in the way or walking up to talk.
+		var blocked := pd < 1.4 and absf(angle_difference(e.face, to_player)) < 1.0
+		if not blocked and not (pending_talk == e and pd < 6.0):
+			var wp: Vector3 = e.route[e.ri]
+			if _move_toward(e, wp.x, wp.z, e.speed, dt):
+				e.ri = (e.ri + 1) % e.route.size()
+		look_up = _glancing(e, dt, pd)
+	elif job or e.on_post:
+		e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 4.0))
+		look_up = _glancing(e, dt, pd)
+	elif pd < 6.0:
+		e.face = lerp_angle(e.face, to_player, minf(1.0, dt * 4.0))
+	else:
+		e.face = lerp_angle(e.face, e.home_face, minf(1.0, dt * 2.0))
+	# Tools rest during a talk, and until they face the work again.
+	e.m["rest"] = job and (talk or absf(angle_difference(e.face, e.home_face)) > 0.3)
+	var gl = e.m.get("glance")
+	if gl != null:
+		gl.glance_at(Vector3(P.x, P.y + 1.6, P.z), look_up)
+		gl.step(dt)
+
+
+## One look at the player as they come near, then back to work until they have gone and come again.
+func _glancing(e: Ent, dt: float, pd: float) -> bool:
+	if pd > GLANCE_M + 2.0:
+		e.glance_t = GLANCE_S
+	elif pd < GLANCE_M and e.glance_t > 0.0:
+		e.glance_t -= dt
+		return true
+	return false
 
 
 func _place_mob(e: Ent, dt: float, pd: float) -> void:
@@ -1928,6 +2045,8 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 	else:
 		root.rotation.z = 0.0
 		models.revive(e.m)
+		if e.m.get("polearm") != null:
+			e.m["fighting"] = not e.threat.is_empty()
 		var act: Dictionary = e.ex.get("act", {})
 		if fights.owns(e) and models.has_method("act_pose") and (not act.is_empty() or str(e.ex.get("pose", "")) != "" or e.atk_t <= 0.0):
 			models.act_pose(e.m, act, str(e.ex.get("pose", "")))
@@ -2212,21 +2331,51 @@ func on_creature_killed(t) -> void:
 
 
 func _talk(e: Ent) -> void:
-	e.face = atan2(P.x - e.x, P.z - e.z)
-	qs.on_talk(e.npc_id)
-	if qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
+	var told := _by_depth(e)
+	if told.has("lines"):
+		e.lines = told["lines"]
+	var say: String = qs.on_talk(e.npc_id)
+	if say != "" or qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
 		# A talk window with their greeting and a numbered list: quests, the shop, goodbye.
-		hud.open_dialog(e)
+		hud.open_dialog(e, say)
 		e.li += 1
 		return
 	if e.lines.is_empty():
 		return
 	var line := str(e.lines[e.li % e.lines.size()])
 	e.li += 1
+	_say(e, line)
+
+
+## Puts a line in the bubble over someone's head and in the chat.
+func _say(e: Ent, line: String) -> void:
 	e.bubble.text = line
 	e.bubble.visible = true
 	e.say_t = 5.5
 	hud.chat("say", e.name + " says: " + line)
+
+
+## What someone with "by_depth" in data/npcs.json has to say to a player who has been as deep as this one.
+func _by_depth(e) -> Dictionary:
+	var out := {}
+	if e == null or not e.has_meta("by_depth"):
+		return out
+	var been: int = crypt.deepest_reached()
+	for d in e.get_meta("by_depth"):
+		if int(d["from"]) <= been:
+			out = d
+	return out
+
+
+## Calls out to a player who comes near, once for each new thing there is to say.
+func _hail(e: Ent) -> void:
+	if not started or P.dead or combat.in_combat() or hud.dialog_open():
+		return
+	var line := str(_by_depth(e).get("hail", ""))
+	if line == "" or line == str(e.get_meta("hailed", "")):
+		return
+	e.set_meta("hailed", line)
+	_say(e, line)
 
 
 ## What an NPC can do for the player besides quests and shopping (data/npcs.json "services").
@@ -2234,7 +2383,8 @@ func npc_services(e) -> Array:
 	if e == null or not e.has_meta("services"):
 		return []
 	# tempering waits until the quests have lit the forge
-	return e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	var out: Array = e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	return out + _by_depth(e).get("services", [])
 
 
 ## Runs one service from the talk window: "ask" answers a question, "rest" heals out of combat.
@@ -2258,7 +2408,8 @@ func use_service(e, sv: Dictionary) -> void:
 			hud.dialog_say(e.name, reply)
 
 
-func _talk_nearest() -> void:
+## Talks to the nearest person within reach. False when there is nobody.
+func _talk_nearest() -> bool:
 	var best: Ent = null
 	var bd := TALK_RANGE
 	for e in ents:
@@ -2270,8 +2421,7 @@ func _talk_nearest() -> void:
 			best = e
 	if best != null:
 		_talk(best)
-	else:
-		hud.chat("sys", "There's nobody close enough to talk to.")
+	return best != null
 
 
 # ---------------- discovery ----------------
@@ -2304,8 +2454,9 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Read from the drawn trees themselves, so any forest layout or tree size is covered.
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
+var tips_on := true     # game menu setting, as saved; lessons.gd holds it in play
 var auto_loot := true   # game menu setting: loot everything with one click
-var autorun := false    # R or Num Lock: keep running forward until you press back or forward
+var autorun := false    # the "autorun" key or Num Lock: keep running forward until you press back or forward
 var shake_amt := 0.0   # camera shake strength in metres, set by shake(), fades fast
 var feel: Dictionary = {}   # data/feel.json: sparks, shake strength (empty = defaults)
 
@@ -2498,8 +2649,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				dragging = true
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			if dragging:
-				yaw -= mm.relative.x * 0.005
-				pitch = clampf(pitch + mm.relative.y * 0.004, PITCH_MIN, PITCH_MAX)
+				yaw -= mm.relative.x * 0.005 * mouse_speed
+				pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
 				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 					P.face = yaw + PI
 	elif event is InputEventKey:
@@ -2510,7 +2661,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud.dialog_open() and k.keycode >= KEY_1 and k.keycode <= KEY_9:
 			hud.dialog_pick(k.keycode - KEY_1)
 			return
-		var slot: int = bar.KEYS.find(k.keycode)
+		var act: String = keys.action(k.keycode)
+		var slot: int = bar.slot_for_action(act)
 		if slot >= 0:
 			# Pointing at something in the spellbook, its key puts it on the bar.
 			var picked: String = spellbook_ui.pointed_at()
@@ -2525,39 +2677,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
 			_save_settings()
 			return
-		match k.keycode:
-			KEY_SPACE:
+		match act:
+			"jump":
 				if not P.air and not P.dead and not combat.stunned(P):
 					P.air = true
 					P.vy = float(game.get("jump_speed", 6.4))
-			KEY_M:
+			"map":
 				hud.toggle_panel("map")
 				hud.refresh_map()
-			KEY_H:
+			"help":
 				hud.toggle_panel("help")
-			KEY_F:
-				if not qs.try_gather():
-					var c = items.corpse_near(3.5)
-					if c != null:
-						items.open_loot(c)
-					else:
-						_talk_nearest()
-			KEY_R, KEY_NUMLOCK:
+			"interact":
+				interact()
+			"autorun":
 				autorun = not autorun
-			KEY_B:
+			"bags":
 				inv_ui.toggle_bags()
-			KEY_G:
+			"group":
 				party.toggle()
-			KEY_N:
+			"talents":
 				talent_ui.toggle()
-			KEY_P:
+			"spellbook":
 				spellbook_ui.toggle()
-			KEY_C:
+			"character":
 				inv_ui.toggle_character()
-			KEY_J, KEY_L:
+			"journal":
 				hud.toggle_panel("quests")
-			KEY_TAB:
+			"target":
 				combat.tab_target()
+		match k.keycode:
 			KEY_ESCAPE:
 				# Like an MMO: Esc closes open windows first, then clears your target,
 				# then opens the game menu.
@@ -2575,10 +2723,46 @@ func _unhandled_input(event: InputEvent) -> void:
 					add_child(speed_test)
 				speed_test.run()
 			KEY_F11:
-				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-				else:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+				toggle_fullscreen()
+
+
+func toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## The one key for everything within reach. What can't wait comes first (oil under a monster's feet),
+## then plants, bodies and chests, what the crypt holds (cracked walls, curses, shrines, prisoners,
+## braziers), people, writings and urns. Oil with nobody in it is last, and not right after looting,
+## so that a press too many doesn't waste it.
+func interact() -> void:
+	if P.dead:
+		return
+	var inside: bool = wd.in_crypt(P.x, P.z)
+	if inside and crypt.surprises.use_oil(true):
+		return
+	if qs.try_gather() or shrine.use():
+		return
+	var open = items.open_corpse
+	if open != null and items.take_more(open):
+		return
+	var c = items.corpse_near(3.5) if open == null else null   # a window still open means the bags are full: go on to the rest
+	if c != null:
+		_looted_at = Time.get_ticks_msec()
+		items.open_loot(c)
+		return
+	if inside and crypt.use_beside():
+		return
+	if _talk_nearest():
+		return
+	if inside and (crypt.use_small() or (Time.get_ticks_msec() - _looted_at > 1500 and crypt.surprises.use_oil(false))):
+		return
+	hud.chat("sys", "There's nothing here to use, and nobody close enough to talk to.")
+
+
+var _looted_at := -9999
 
 
 # ---------------- test characters ----------------
@@ -2852,7 +3036,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
-		"bar": bar.to_save(),
+		"bar": bar.to_save(), "lessons": lessons.to_save(),
 		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
@@ -2884,13 +3068,22 @@ func _load_settings() -> void:
 		ui_scale = clampf(float(parsed["ui_scale"]), 0.6, 1.5)
 	if parsed is Dictionary and parsed.has("auto_loot"):
 		auto_loot = bool(parsed["auto_loot"])
+	if parsed is Dictionary:
+		if parsed.has("tips"):
+			tips_on = bool(parsed["tips"])
+		if audio != null:
+			for k in audio.levels:
+				audio.set_level(k, float(parsed.get("sound", {}).get(k, 1.0)))
+		mouse_speed = clampf(float(parsed.get("mouse_speed", 1.0)), 0.25, 3.0)
+		keys.from_save(parsed.get("keys", {}))
 	_apply_ui_scale()
 
 
 func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot}))
+		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
@@ -2903,6 +3096,13 @@ func toggle_auto_loot() -> void:
 	auto_loot = not auto_loot
 	_save_settings()
 	hud.chat("sys", "Auto loot on: one click takes everything. Hold Ctrl to pick items." if auto_loot else "Auto loot off: a loot window opens. Hold Ctrl to take everything.")
+	hud.refresh_menu()
+
+
+## The cards that explain new things (lessons.gd).
+func toggle_tips() -> void:
+	lessons.set_on(not lessons.on)
+	_save_settings()
 	hud.refresh_menu()
 
 

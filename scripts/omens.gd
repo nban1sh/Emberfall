@@ -225,10 +225,10 @@ func elite_odds(m) -> float:
 	return float(now["odds"]) if now.has("odds") and touches(m) else 1.0
 
 
-## Whether a brazier burns, given whether it would without an omen. Those that light a room by
-## themselves always do.
+## Whether a brazier burns, given whether it would without an omen. (The fire bowls hung in boss
+## rooms aren't braziers, and always burn.)
 func burns(b: Dictionary, on: bool) -> bool:
-	if not current().has("burn") or int(b["level"]) != floor_n or main.crypt._start_lit(b):
+	if not current().has("burn") or int(b["level"]) != floor_n:
 		return on
 	return burning.has(str(b["id"]))
 
@@ -246,7 +246,10 @@ func on_kill(t) -> void:
 		rising.append({"m": t, "t": float(now["delay"])})
 	if now.has("mult"):
 		var blow: float = t.dmg * float(now["mult"])
-		_mark(t.x, t.z, func(e): main.combat.deal(t, e, blow))
+		var fuse := float(now["fuse"])
+		_mark(t.x, t.z, func(e):
+			main.combat.cause = {"move": "Bursting Dead", "marked": fuse, "tip": "Step away from the fallen."}
+			main.combat.deal(t, e, blow))
 	if now.has("heal") and t.tag == "p":
 		main.combat.heal(main.P, main.P.max_hp * float(now["heal"]))
 
@@ -345,6 +348,11 @@ func _fall(k: Dictionary, dt: float) -> void:
 		main.shake(0.15)
 
 
+## What the warning calls one of those circles.
+func mark_name(k: Dictionary) -> String:
+	return "Falling Stone" if k["rock"] != null else "Bursting Dead"
+
+
 func _under(k: Dictionary, e) -> bool:
 	return Vector2(e.x - k["x"], e.z - k["z"]).length() <= float(k["r"])
 
@@ -367,6 +375,7 @@ func _bruise(e, part: float) -> void:
 		return
 	var a := roundi(e.max_hp * part)
 	e.hp -= a
+	main.combat.hurt_log.note(null, a, {"move": "Falling Stone", "marked": float(now.get("fuse", 1.0)), "tip": "Step out of the circle."})
 	main.combat.float_text(e, str(a), Color("#ff5a4a"))
 	main.sfx_own("hurt")
 	if e.hp <= 0.0:

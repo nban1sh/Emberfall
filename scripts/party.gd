@@ -12,7 +12,8 @@ var rng := RandomNumberGenerator.new()
 # interface
 var gf_box: VBoxContainer
 var gf_list: VBoxContainer
-var frames: Array = []
+var frames: Array = []   # a small unit_frame.gd for each companion, and the row of effects beside it
+var rows: Array = []
 var t_ui := 0.0
 
 
@@ -219,10 +220,10 @@ func tick(dt: float) -> void:
 				_ai_roam(e, dt)
 			_chatter(e, dt)
 		_place(e, dt)
+	_update_frames()
 	t_ui += dt
 	if t_ui > 0.25:
 		t_ui = 0.0
-		_update_frames()
 		if hud.panels["group"].visible:
 			_fill_list()
 
@@ -470,28 +471,22 @@ func _chatter(e, dt: float) -> void:
 
 # ---------------- interface ----------------
 func _build_ui() -> void:
-	gf_box = hud._panel("group", "Group Finder (G)", 480, 470)
+	gf_box = hud._panel("group", "Group Finder ({group})", 480, 470)
 	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion.", 13, hud.DIM))
 	gf_list = VBoxContainer.new()
 	gf_list.add_theme_constant_override("separation", 4)
 	gf_box.add_child(gf_list)
 	for i in int(data.get("party_size", 2)):
-		var pn := PanelContainer.new()
-		hud._place(pn, 0, 0, 0, 0, 10, 146 + i * 62, 220, 202 + i * 62)
-		pn.mouse_filter = Control.MOUSE_FILTER_STOP
-		pn.visible = false
-		hud.game_box.add_child(pn)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 1)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pn.add_child(v)
-		var nm: Label = hud._label("", 14, hud.INK, true)
-		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(nm)
-		var bar: Control = hud._bar(Color("#2f9e3a"), Vector2(190, 14))
-		v.add_child(bar)
-		pn.gui_input.connect(_on_frame_input.bind(i))
-		frames.append({"panel": pn, "name": nm, "bar": bar})
+		var fr = hud.UnitFrame.new(hud, false, true)
+		hud._place(fr, 0, 0, 0, 0, 42, 156 + i * 64, 228, 200 + i * 64)
+		fr.visible = false
+		hud.game_box.add_child(fr)
+		fr.gui_input.connect(_on_frame_input.bind(i))
+		frames.append(fr)
+		var row = hud.StatusRow.new(main)
+		row.scale = Vector2(0.8, 0.8)
+		hud.game_box.add_child(row)
+		rows.append(row)
 
 
 func _on_frame_input(ev: InputEvent, i: int) -> void:
@@ -516,18 +511,12 @@ func refresh_ui() -> void:
 func _update_frames() -> void:
 	var ms := members()
 	for i in frames.size():
-		var f: Dictionary = frames[i]
-		var pn: PanelContainer = f["panel"]
-		if i >= ms.size():
-			pn.visible = false
-			continue
-		var e = ms[i]
-		pn.visible = true
-		var nm: Label = f["name"]
-		nm.text = e.name + "  Lv " + str(e.lv) + " " + e.title
-		var sel: bool = main.P.target == e
-		nm.add_theme_color_override("font_color", hud.GOLD if sel else hud.INK)
-		hud._set_bar(f["bar"], e.hp, e.max_hp, "Dead" if e.dead else "%d / %d" % [int(ceil(e.hp)), int(e.max_hp)])
+		var fr = frames[i]
+		var e = ms[i] if i < ms.size() else null
+		fr.show_for(e, {} if e == null else {"beside": e.title, "name_col": hud.GOLD if main.P.target == e else hud.INK})
+		if e != null:
+			fr.modulate.a = 1.0 if cb.dist(e, main.P) < fr.FAR else 0.55
+		rows[i].show_for(e, fr.position + Vector2(fr.size.x + 6, 10))
 
 
 func _fill_list() -> void:

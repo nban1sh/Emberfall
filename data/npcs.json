@@ -31,15 +31,15 @@
     "weapon_length": 0.9
    },
    "lines": [
-    "Welcome to Fort Aldmere. Keep your eyes open beyond the walls.",
-    "The Allied Powers hold these woods, but the Wild Tribes test our borders every season.",
-    "The south road is closed, but there's work enough this side of it."
+    "Good to have you here. Watch yourself once you're past the walls.",
+    "It's the Wild Tribes I worry about. They try the border every season, and we never have enough people.",
+    "The south road's closed. There's plenty to do on this side of it, believe me."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Tell me about Fort Aldmere.",
-     "reply": "Aldmere guards the Thornwatch road for the Allied Powers. The keep, the barracks, the chapel, the smithy and the stables are all inside these walls. Walk through, meet the people, and you'll know where to come when you need something."
+     "reply": "We guard the Thornwatch road for the Allied Powers. Everything you'll need is inside the walls: the keep, the barracks, the chapel, the smithy, the stables. Have a walk round and talk to people. You'll soon find out who does what."
     }
    ]
   },
@@ -70,20 +70,20 @@
     }
    },
    "lines": [
-    "Halt. Ah, a fellow Human. On you go.",
-    "The south road's closed past the waystone. Orders from the capital.",
-    "Mind the deer on the east road. They bolt straight under your boots."
+    "Hold on. Oh, you're all right. Go on through.",
+    "You can't go south past the waystone, the road's closed. Don't ask me why, it came from the capital.",
+    "Careful on the east road. The deer run right out in front of you."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Where can I find work?",
-     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+     "reply": "Try Captain Vane, up at the keep door. She gives out the orders. Hilde at the smithy can usually use a hand as well, and so can Brother Aldous, and Tess at the stables."
     },
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
+     "reply": "Hilde's your best bet. She's at the smithy, just inside the gate, and once she's seen what you can do she'll bring out the better stuff. If you only want basic kit, see Marta the quartermaster, by the stalls in the courtyard."
     }
    ]
   },
@@ -114,19 +114,19 @@
     }
    },
    "lines": [
-    "Quiet day. I like quiet days.",
-    "Did you hear the stones on the north hill hum last night? No? Just me, then."
+    "Nothing's happened all day. Suits me.",
+    "Did you hear that humming last night, from the stones up on the north hill? No? Nobody else ever does."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Where can I find work?",
-     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+     "reply": "The Captain's the one to ask, she'll be at the keep door. Or there's the smith, and Brother Aldous at the chapel, and Tess with the horses. They've always got something needs doing."
     },
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
+     "reply": "Hilde has blades and armour, at the smithy just inside the gate. She keeps the good pieces back until she thinks you can handle them. Marta's got the plain fort issue, over by the stalls in the courtyard."
     }
    ]
   },
@@ -153,8 +153,8 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "Forge is hot, steel is cold. Have a look, if you've coin.",
-    "Every blade in this fort passed through my hands."
+    "Mind yourself, the forge is hot. Are you buying?",
+    "If you've seen a blade in this fort, I either made it or fixed it."
    ]
   },
   {
@@ -179,15 +179,15 @@
     "_set": "talk"
    },
    "lines": [
-    "May the dawn find you safe, traveler.",
-    "There is an old shrine in the southeast woods. No one remembers who it was built for."
+    "Safe travels, friend. You're not hurt, are you?",
+    "There's an old shrine out in the southeast woods. I've been through every book we have, and I can't find who it was built for."
    ],
    "face": 90,
    "services": [
     {
      "kind": "ask",
      "label": "What happened to the chapel bells?",
-     "reply": "They rang on their own three nights past, with no hand on the rope. I have kept this chapel thirty years and never heard the like. Something stirs beneath the ruined sanctuary."
+     "reply": "They rang by themselves, three nights ago. I went to look, and there was nobody near the rope. I've been here thirty years and that's never happened before. I think something's woken up under the ruined sanctuary."
     }
    ]
   },
@@ -211,8 +211,8 @@
     "_set": "unarmed"
    },
    "lines": [
-    "The horses are restless. Maybe they smell wolves.",
-    "One day I'll ride all the way to the Kingsvale."
+    "The horses won't settle. I think they can smell wolves.",
+    "I'm going to ride all the way to the Kingsvale one day. Once they open the road."
    ]
   },
   {
@@ -238,8 +238,8 @@
     }
    },
    "lines": [
-    "You found the lodge. Not many come out this far.",
-    "From the watchtower in the south you can see half the woods."
+    "You found the lodge, then. I don't get many visitors.",
+    "There's a watchtower down in the south. Go up it if you get the chance, you can see half the woods."
    ]
   },
   {
@@ -256,18 +256,19 @@
     "hair": "#6a3a1e",
     "cloth": "#3f6b3a",
     "role": "villager",
+    "on_post": true,
     "female": true
    },
    "lines": [
-    "Mind the last step. It's a long way down.",
-    "Quiet up here. That's how I like it.",
-    "If the road goes dark, I light the lamp. It hasn't gone dark yet."
+    "Watch that last step.",
+    "It's quiet up here. I asked for this post, you know.",
+    "I light the lamp if there's trouble on the road. I haven't had to yet."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What can you see from here?",
-     "reply": "Stillwater to the north, and deer on its bank most mornings. The woodcutters' camp to the east, gone cold. Wolves in between, more each week. I'd have carried word to Maeve at the lodge, but somebody has to watch the road."
+     "reply": "That's Stillwater to the north, you get deer there most mornings. The woodcutters' camp is over to the east, but nobody's using it now. And there are wolves in between, more of them every week. I'd go and tell Maeve at the lodge, but somebody has to watch the road."
     }
    ]
   },
@@ -298,14 +299,14 @@
     }
    },
    "lines": [
-    "Three weeks a ranger. I haven't got lost once. Twice, maybe.",
-    "Maeve says to count who crosses. You're the fourth today."
+    "I've been a ranger three weeks now, and I've hardly got lost at all.",
+    "I'm supposed to count everyone who crosses. You're number four."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What's across the bridge?",
-     "reply": "The road runs on to the Aldmere farm. Good people. Turn south past the bridge and you come to an old shrine, and there are wolves on that path. Past the farm, in the southeast, there's goblin smoke. I'm not allowed that far yet."
+     "reply": "Follow the road and you'll get to the Aldmere farm. They're nice there. If you turn south after the bridge there's an old shrine, but watch out, there are wolves on that path. And past the farm, to the southeast, there's smoke from some goblins. They won't let me go that far yet."
     }
    ]
   },
@@ -330,14 +331,14 @@
     "role": "villager"
    },
    "lines": [
-    "Keep low. They don't look up much, but they do listen.",
-    "Two nights I've watched that fire. They're waiting for something."
+    "Keep your head down. They might not see you, but they'll hear you.",
+    "I've been watching that fire for two nights. I think they're waiting for something."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Who are you watching?",
-     "reply": "Goblins. Their camp is just southeast of here: three tents round a fire. One alone is no trouble. They never stay alone, though, so draw them out a little at a time and keep the trees at your back."
+     "reply": "Goblins. They've got a camp just southeast of here, three tents and a fire. You could take one easily enough, but they're never on their own. Draw them out a few at a time, and stay close to the trees."
     }
    ]
   },
@@ -366,8 +367,8 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "Wheel's been turning for forty years. So have I.",
-    "Tell Pell he'll get his flour when the river runs uphill."
+    "I've run this mill for forty years. I don't even hear the wheel any more.",
+    "If Pell's asking about his flour, he can come up here and ask me himself."
    ]
   },
   {
@@ -388,14 +389,14 @@
     "_set": "unarmed"
    },
    "lines": [
-    "Need gear? I stock the lot, from plank shields to the good steel.",
-    "Sell me what you don't use. Coin's coin."
+    "Need some kit? I've got everything from plank shields up to decent steel.",
+    "If there's anything you're not using, I'll buy it off you."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Who else trades in the fort?",
-     "reply": "Hilde sells armour and good steel at the smithy. Pell Ashby, out at the Aldmere farmstead, has draughts and bread. And Bess in the keep kitchen will feed anyone who sits still long enough."
+     "reply": "Hilde does armour and the better steel, over at the smithy. Pell Ashby's out at the Aldmere farmstead, he sells draughts and bread. And if you're hungry, go and see Bess in the keep kitchen. She'll feed anybody."
     }
    ]
   },
@@ -415,9 +416,9 @@
     "role": "farmer"
    },
    "lines": [
-    "Fort keeps us safe, and we keep the fort fed. Fair trade.",
-    "The wolves took two of our goats last moon. Leave the gate shut behind you.",
-    "Turnips this year, and barley if the rain holds."
+    "We grow the food, and the fort keeps the wolves off us. It's worked so far.",
+    "Shut the gate behind you, would you? We lost two goats to wolves last month.",
+    "It's turnips this year. Barley too, if the weather's kind."
    ]
   },
   {
@@ -438,34 +439,36 @@
     "hair": "#3a2a1a",
     "cloth": "#6a5a3a",
     "_set": "farm_water",
+    "tool": "watering_can",
     "role": "farmer"
    },
    "lines": [
-    "Da says I water, so I water.",
-    "Ever tried to milk a cow that doesn't want milking? Don't.",
-    "The dog's called Biscuit. He's useless, but we love him."
+    "Da told me to water these, so I'm watering them.",
+    "Have you ever tried to milk a cow that didn't want you to? I've got a bruise.",
+    "That's Biscuit, the dog. He's no use at all, but we love him."
    ]
   },
   {
    "id": "pell",
    "name": "Pell Ashby",
    "title": "Woodcutter",
-   "x": 252.5,
-   "y": 107.0,
-   "face": 0,
+   "x": 256.6,
+   "y": 104.0,
+   "face": 90,
    "look": {
     "uniform": "woodcutter",
     "skin": "#b07850",
     "hair": "#9a9a9a",
     "cloth": "#4a4a3a",
     "_set": "woodcutter",
+    "scale": 1.0,
     "role": "farmer",
     "weapon": "axe",
     "weapon_model": "props/farm/mdvl_props_axe_01.glb"
    },
    "lines": [
-    "Firewood doesn't split itself, friend.",
-    "I cut in the Thornwatch when I was young. Wouldn't now, not with what walks there."
+    "I've still got all this to split before dark.",
+    "I used to cut wood in the Thornwatch when I was young. I wouldn't go in there now."
    ]
   },
   {
@@ -489,9 +492,9 @@
     "role": "farmer"
    },
    "lines": [
-    "Wipe your boots before you come near my door.",
-    "I built that barn with my own hands. Took me three summers.",
-    "If you're heading back to the fort, tell the steward his grain comes when it's dry."
+    "Wipe your boots, please. I've only just swept that step.",
+    "I built that barn myself, you know. It took me three summers.",
+    "If you're going back to the fort, tell the steward he'll get his grain once it's dry."
    ]
   },
   {
@@ -518,9 +521,9 @@
     "_set": "farm_plant"
    },
    "lines": [
-    "Seed in, dirt over, pray for rain. That's farming.",
-    "Wendel's my brother. He talks less than the cows.",
-    "Bring me a wolf pelt and I'll stop worrying about the goats."
+    "You put the seed in, you cover it up, and then you worry about the weather until harvest.",
+    "Wendel's my brother. You won't get much out of him.",
+    "I keep counting the goats. We've lost two already."
    ]
   },
   {
@@ -541,11 +544,12 @@
     "long": true,
     "female": true,
     "role": "farmer",
-    "_set": "farm_water"
+    "_set": "farm_water",
+    "tool": "watering_can"
    },
    "lines": [
-    "Morning! Or is it afternoon? Out here every hour looks the same.",
-    "Don't step on the rows, please. Took all week to dig them."
+    "Morning! Or is it afternoon? I've lost track.",
+    "Could you go round the rows, please? They took me all week."
    ]
   },
   {
@@ -569,20 +573,20 @@
     "_set": "talk"
    },
    "lines": [
-    "The keep's ledgers don't balance themselves. Neither do its larders.",
-    "Every sack of grain that comes through that gate, I count twice.",
-    "If the captain sent you, you'll want to know who's who. Ask."
+    "I've been at these ledgers all day and they still don't add up.",
+    "I count every sack of grain that comes in. Then I count them again, and I get a different number.",
+    "Did the Captain send you? If you need to know who anyone is, just ask."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What does a steward do?",
-     "reply": "I keep the keep. Stores, coin, letters, rooms, quarrels. The captain fights the wolves; I make sure there's bread when she comes back."
+     "reply": "Everything that isn't fighting, more or less. I look after the stores and the money and the letters, I find people beds, and I sort out the arguments. The Captain deals with the wolves, and I make sure there's bread when she gets back."
     },
     {
      "kind": "ask",
      "label": "Where is everyone in the fort?",
-     "reply": "Captain Vane at the keep door. Bess in the kitchen, back left of this hall. Sergeant Kell in the barracks, west side. Aldous in the chapel, south-west corner. Hilde at the smithy, just inside the gate. Tess with the horses, by the stables. Marta at the stalls."
+     "reply": "Let me think. The Captain's at the keep door. Bess is in the kitchen, at the back of this hall on the left. Sergeant Kell's in the barracks, on the west side. Aldous is in the chapel, in the south-west corner. Hilde's at the smithy just inside the gate, Tess will be by the stables, and Marta's at the stalls."
     }
    ]
   },
@@ -608,9 +612,9 @@
     "_set": "talk"
    },
    "lines": [
-    "Mind the pot, it bites. Sit, sit, you look half starved.",
-    "Stew's on. It's always on. That's the trick of a keep kitchen.",
-    "If you bring me meat, I'll make it worth your while."
+    "Careful, that pot's hot. Sit down, you look half starved.",
+    "There's stew. There's always stew.",
+    "If you come across any meat out there, bring it to me. I'll see you right for it."
    ],
    "services": [
     {
@@ -648,19 +652,19 @@
     "skin": "#c98e62"
    },
    "lines": [
-    "The captain's hall. Wipe your boots.",
-    "Quiet in here, mostly. Until supper."
+    "The Captain's in and out of here all day, so I have to look busy.",
+    "It's quiet now. You should see it at supper."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Where can I find work?",
-     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+     "reply": "Captain Vane's just outside, by the keep door. She'll have something for you. If she doesn't, the smith and the chapel and the stables are always after help."
     },
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
+     "reply": "Hilde, at the smithy just inside the gate. That's blades and armour, and she'll show you better pieces once you've got a few fights behind you. For plain fort issue you want Marta the quartermaster, by the stalls in the courtyard."
     }
    ]
   },
@@ -694,19 +698,19 @@
     "long": true
    },
    "lines": [
-    "Steward's at the war table if you've business with the keep.",
-    "Stand easy. You're among friends here."
+    "If it's keep business, the steward's over at the war table.",
+    "You can relax in here. You're among friends."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Where can I find work?",
-     "reply": "Captain Vane gives out the fort's orders, at the keep door. The smith, the chapel keeper and the stablehand always want help too."
+     "reply": "Have you asked Captain Vane? She gives out the orders, at the keep door. Otherwise I'd try Hilde, or Brother Aldous, or Tess down at the stables."
     },
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde at the smithy, just inside the gate, sells blades and armour, and the better she knows you the finer the pieces she brings out. Marta the quartermaster keeps plain fort issue by the stalls in the courtyard."
+     "reply": "I got mine from Hilde, at the smithy just inside the gate. She does blades and armour, and the longer you've been at this the better the pieces she'll show you. Marta the quartermaster has the ordinary fort issue, by the stalls in the courtyard."
     }
    ]
   },
@@ -739,15 +743,15 @@
     }
    },
    "lines": [
-    "Keep your guard up and your boots laced. Most fights are lost to a loose boot.",
-    "The straw men out by the keep don't hit back. Wolves do.",
-    "New blood? Good. We're short of it."
+    "Check your boots before you go out. I've seen more people hurt by a loose lace than you'd believe.",
+    "You can practise on the straw men out by the keep. They don't bite.",
+    "You're new, are you? Good. We need people."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Any advice for a new fighter?",
-     "reply": "Pick fights you can finish. Rest between them; eat, drink, let your wounds close. Pull one wolf at a time, never the pack. And if it goes wrong, run for the gate. The guards will help."
+     "reply": "Don't start a fight you can't finish, that's the main thing. Take wolves one at a time, never the whole pack, and stop to eat and rest before you go after the next one. If it goes wrong, run for the gate. Nobody'll think less of you, and the guards will help."
     }
    ]
   },
@@ -767,8 +771,8 @@
     "_set": "sit_talk"
    },
    "lines": [
-    "Your deal. No, wait, it's mine. Rusk, it's mine.",
-    "Three nights of watch and I've lost every copper to this lout."
+    "It's your deal. No, hang on, it's mine. Rusk, it's mine.",
+    "I've been playing him for three nights and I haven't got a copper left."
    ]
   },
   {
@@ -794,8 +798,8 @@
     "_set": "sit"
    },
    "lines": [
-    "Pull up a stool if you've coin to lose.",
-    "Don't tell the sergeant. He thinks we're polishing boots."
+    "Pull up a stool. Have you got any money?",
+    "Don't tell the sergeant, all right? We're supposed to be polishing boots."
    ]
   },
   {
@@ -818,11 +822,12 @@
     "hood": true,
     "role": "villager",
     "female": true,
-    "_set": "torch"
+    "_set": "torch",
+    "tool": "candle"
    },
    "lines": [
-    "Every candle is a prayer for someone beyond the walls.",
-    "Brother Aldous says the dead under the hill are restless. I light extra candles now."
+    "These are for the people outside the walls. I light one for each of them.",
+    "Brother Aldous says the dead under the hill aren't resting. I've been lighting a few extra candles."
    ],
    "services": [
     {
@@ -855,14 +860,14 @@
     "_set": "kneel_fix"
    },
    "lines": [
-    "Hilde's out at the forge. I'm sorting the stock. Again.",
-    "One day she'll let me make a sword. Today it's nails."
+    "Hilde's out at the forge. I'm sorting the stock, again.",
+    "She says I can make a sword when I've got nails right. I'm still on nails."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What does Hilde sell?",
-     "reply": "Swords, shields, mail and boots. The good stuff costs silver, but it's worth it. Talk to her out by the forge, through the door."
+     "reply": "Swords, shields, mail, boots, that sort of thing. The good stuff costs silver, but it's worth it. She's out by the forge, just through that door."
     }
    ]
   },
@@ -880,14 +885,14 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "Axle's cracked again. Third time since harvest.",
-    "Don't lean on the wagon. It leans back."
+    "The axle's gone again. That's three times since harvest.",
+    "Don't lean on the wagon, please. It's only just staying up."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What's the road like?",
-     "reply": "The east road runs over the Mossbrook bridge and out to the farms. Boars root along the verges, and wolves come out of the pines at dusk. Keep to the road and keep your blade loose."
+     "reply": "The east road goes over the Mossbrook bridge and out to the farms. You'll get boars along the edges, and wolves come out of the pines when it starts getting dark. Keep to the road and keep your blade loose, that's what I tell everyone."
     }
    ]
   },
@@ -910,14 +915,14 @@
     "_set": "sit_talk"
    },
    "lines": [
-    "Prices are up. Blame the boars, they eat more barley than the horses.",
-    "Sit a while. My legs gave up an hour ago."
+    "Prices are up, I'm afraid. The boars got into the barley again.",
+    "Sit down if you like. I'm not getting up for a while."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Any news?",
-     "reply": "Folk say there are lights in the old crypt at night. Brother Aldous won't talk about it, which tells you something. If you're brave, the Captain will want to hear what you find."
+     "reply": "People are saying there are lights in the old crypt at night. I asked Brother Aldous about it and he changed the subject. If you go and have a look, the Captain will want to know what you find."
     }
    ]
   },
@@ -940,14 +945,14 @@
     "_set": "kneel_fix"
    },
    "lines": [
-    "Trough's leaking. Everything in this fort leaks.",
-    "Tess says the bay mare bites. Tess is right."
+    "The trough's leaking. I only fixed it yesterday.",
+    "Stay away from the bay mare, she bites. Tess warned me and I didn't listen."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Can I take a horse?",
-     "reply": "Not these. They're the garrison's, and Tess counts every oat. Bring the Captain good news and maybe she'll lend you one when the roads are safe."
+     "reply": "Sorry, not these. They belong to the garrison, and Tess would have my head. You could ask the Captain once the roads are safe."
     }
    ]
   },
@@ -970,14 +975,14 @@
     "_set": "unarmed"
    },
    "lines": [
-    "Welcome to the Banked Fire. Wipe your boots, the floor's older than you are.",
-    "My grandmother built this place out of stones that fell off the old wall. Don't tell the Captain."
+    "Welcome to the Banked Fire. Sit anywhere you like.",
+    "My grandmother built this place. She used stones that fell off the old wall, so maybe don't mention it to the Captain."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "How old is this fort?",
-     "reply": "The keep and its wall were here first, up on the mound, and nobody wrote down who built them. Then came the bailey, when the road got busy and there was something worth guarding. The timber fence is my lifetime. Folk kept building houses outside, so they put a wall round the houses."
+     "reply": "Nobody knows how old the keep is. That and its wall were already up on the mound, and whoever built them never wrote it down. The bailey came later, when the road got busier. The timber fence went up in my time. People kept building houses outside, so in the end they put a wall round those as well."
     },
     {
      "kind": "rest",
@@ -1005,14 +1010,14 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "Logs rot. Stone doesn't. Give me ten summers and all of this will be stone.",
-    "See the old wall up top? No mortar in it at all. I still can't work out how it stands."
+    "Wood rots, that's the trouble with it. Give me ten years and I'll have all this in stone.",
+    "Have you looked at the old wall up there? There's no mortar in it. I can't for the life of me work out what's holding it up."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What are you building?",
-     "reply": "The east wall. The palisade went up in one autumn, when the wolves got bold, and it was only meant to last the winter. That was eleven years ago."
+     "reply": "The east wall. They put that palisade up in one autumn, when the wolves got bad, and it was only supposed to last the winter. That was eleven years ago."
     }
    ]
   },
@@ -1036,14 +1041,14 @@
     "_set": "talk"
    },
    "lines": [
-    "They kept no names here. I kept mine.",
-    "The light you carry is warm. I remember warm."
+    "They wouldn't let us keep our names down here. I remember mine, though.",
+    "Could you bring that light a bit closer? I'd forgotten what warm was like."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Why can't you leave?",
-     "reply": "I did leave, I think. I got as far as the stair. Then I thought about Wenna, and here I still am."
+     "reply": "I think I did leave, once. I got as far as the stair. Then I thought about Wenna, and I couldn't go up without her."
     }
    ]
   },
@@ -1067,19 +1072,19 @@
     "_set": "talk"
    },
    "lines": [
-    "Keep your voice down. The rock carries it.",
-    "I count my candles twice a day. It passes the time."
+    "Keep your voice down. It carries, down here.",
+    "I've been counting my candles. It passes the time."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Why don't you climb out?",
-     "reply": "Past that gaol, on my own? I tried. Something with keys on its belt was looking for me. I'll go up when you've been through a few more times."
+     "reply": "What, back through that gaol on my own? I did try. There was something with keys on its belt, and it was looking for me. I'll go up once you've been through a few more times."
     },
     {
      "kind": "ask",
      "label": "What about the goblins by the fire?",
-     "reply": "The Sourroot lot. They came up out of the warrens with Skrag's slavers on their heels, same as me. They don't eat people. I asked. Old Vosk has a grudge against him, and I'd rather she had it than me."
+     "reply": "That's the Sourroot clan. They came up out of the warrens with Skrag's slavers after them, same as me. They don't eat people, I did ask. Old Vosk hates Skrag even more than I do, so we get along."
     }
    ]
   },
@@ -1098,14 +1103,14 @@
     "label_y": 1.4
    },
    "lines": [
-    "Sit, if you like. Don't sleep. Nobody sleeps here.",
-    "Chew the root. It tastes like a grave, and it keeps the fire out of your head."
+    "Sit, if you want to. But don't fall asleep here.",
+    "Chew some of this root. It tastes terrible, but it keeps the Ember out of your head."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Why do you hate Skrag?",
-     "reply": "He ate the ember, and it told him to dig. He fed it my sons, one a season, to hear it talk. The ones who chewed the root couldn't hear it, so he called us thieves and sent his slavers. We are what's left: eleven, and a fire."
+     "reply": "He ate a piece of the Ember, and it told him to dig. Then he gave it my sons, one every season, so that it would keep talking to him. Those of us who chewed the root couldn't hear it, so he called us thieves and sent his slavers. There are eleven of us left."
     }
    ]
   },
@@ -1124,8 +1129,8 @@
     "label_y": 1.4
    },
    "lines": [
-    "Coin, or something shiny. Shiny is better.",
-    "Draughts, fresh. Fresh enough."
+    "You have coin? I take shiny things too.",
+    "I've got draughts. They're fresh. Mostly."
    ]
   },
   {
@@ -1143,8 +1148,8 @@
     "label_y": 1.4
    },
    "lines": [
-    "Fire's for warm. Not for listening to.",
-    "Big ones don't come past the tents. They know what Vosk does to slavers."
+    "I look after the fire. It's a good fire, it doesn't talk.",
+    "The big ones don't come past the tents. They're scared of Vosk."
    ],
    "services": [
     {
@@ -1155,7 +1160,7 @@
     {
      "kind": "ask",
      "label": "Is it safe here?",
-     "reply": "Safe as anywhere down here. Skrag's lot know this fire, and they keep away from it. The spiders hate the root smoke. Mind the dark past the tents, that's all."
+     "reply": "Safe enough. Skrag's lot know whose fire this is and they stay away. The spiders don't like the smoke from the root. Just don't go wandering off in the dark past the tents."
     }
    ]
   },
@@ -1179,14 +1184,14 @@
     "_set": "talk"
    },
    "lines": [
-    "Mind the red stones. They look at you.",
-    "I used to know a song with more verses than this."
+    "Careful of the red stones. I think it can see out of them.",
+    "I used to know all the words to this song."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "What is it like, down there?",
-     "reply": "Like standing too near an oven while somebody tells you how good you've been."
+     "reply": "It's like standing too close to the oven. And the whole time there's a voice telling you how good you've been."
     }
    ]
   },
@@ -1209,14 +1214,14 @@
     "_set": "talk"
    },
    "lines": [
-    "Mind your sleeve. You'd be surprised how many people don't.",
-    "Two hundred candles. I can do them all before the soup goes cold."
+    "Careful with your sleeve near the candles. You wouldn't believe how many people catch theirs.",
+    "There are two hundred candles, and I can get round them all before the soup goes cold."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Is there a way out below?",
-     "reply": "There's a stair behind the throne. The Queen sits in front of it so that nobody has to look at it. I held the candle there sometimes. It's warm, and it isn't a nice warm."
+     "reply": "There's a stair behind the throne. The Queen sits in front of it so nobody else has to look at it. I had to stand there with the candle sometimes. It's warm, but it isn't a nice warm."
     }
    ]
   },
@@ -1243,9 +1248,9 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "My grandfather swept this forge every morning, and it never once dirtied the broom.",
-    "Hilde makes good steel. I make it regret things.",
-    "Embers, not coal. Coal doesn't look back at you."
+    "My grandfather looked after this forge, and his father did before him. Mostly I sweep it.",
+    "If you want a sword, go and see Hilde. If you want something done to the one you've got, that's me.",
+    "It only burns embers. People keep bringing me coal, and I haven't the heart to tell them."
    ],
    "services": [
     {
@@ -1255,12 +1260,12 @@
     {
      "kind": "ask",
      "label": "What is this place?",
-     "reply": "The Ember Forge. It's older than the walls. The first lords had embers brought up out of the hill to feed it, and then one winter nobody came back up, and it went out. Everything else in this fort was built around it."
+     "reply": "This is the Ember Forge. It's older than the walls. The rest of the fort got built around it. The first lords had embers brought up from under the hill to keep it going. Then one winter the men who went down didn't come back, and it went out."
     },
     {
      "kind": "ask",
      "label": "What does tempering do?",
-     "reply": "I put an ember in the fire and your gear on top of it. It comes out changed. You'll have two ways it could go, and you pick. Three heats to a piece, and after that the metal is tired. It isn't like the enchantments you find in the crypt. Those belong to you, and you can move them about. What I do belongs to the piece, and it stays there."
+     "reply": "You bring me a piece of gear and an ember, and I heat the one with the other. It changes the metal. There's always two ways it can go, and you tell me which you want. I can do that three times before the metal's had enough. It's not like those enchantments you find in the crypt, mind. You can move those about. This stays in the piece for good."
     }
    ]
   },
@@ -1297,15 +1302,224 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "You've the look of someone who's been down there. I've things that'll keep you breathing.",
-    "Don't ask where it came from. Ask if you can afford it.",
-    "My wares are a step ahead of you. That's rather the point."
+    "You've been down there, haven't you? Have a look. Some of this might keep you alive.",
+    "I'd rather you didn't ask where I got it.",
+    "It isn't cheap, no. It's better than what they'll sell you up here, though."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Who are you?",
-     "reply": "Someone who goes down before the delvers and comes up with what they'd have died for. The keep's smith doesn't stock what I sell: the barrow's own armour, a step beyond you, and dearer for it."
+     "reply": "Nobody you need to worry about. I go down ahead of the rest of you and bring back what I can carry. It's armour out of the barrow, mostly, and it's a step up from anything the smith stocks. That's why it costs more."
+    }
+   ]
+  },
+  {
+   "id": "eadric",
+   "name": "Eadric",
+   "title": "Barrow Wight",
+   "x": 158.0,
+   "y": 32.0,
+   "face": -35,
+   "look": {
+    "monster": "skeleton",
+    "art_kind": "wight",
+    "color": "#b8b4a4",
+    "weapon": "none",
+    "scale": 1.04,
+    "label_y": 2.3,
+    "dead": {
+     "wear": [
+      "body_gaunt",
+      "robe",
+      "mantle",
+      "hair"
+     ],
+     "skin": "#c0c8c4",
+     "cloth": "#c2b49a",
+     "eyes": "#9fdcff"
+    }
+   },
+   "lines": [
+    "You can come closer. I know how I look."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Who are you?",
+     "reply": "Eadric. I was in the thane's guard, back when there was a thane here. I've been dead a good while. I'd been sitting against that stone for I don't know how long, and then three nights ago the seal cracked, and I found I could stand up. I won't hurt you. I'm not like the ones downstairs, though I couldn't tell you why."
+    }
+   ],
+   "by_depth": [
+    {
+     "from": 0,
+     "hail": "Don't be scared. I just want to talk.",
+     "lines": [
+      "You can come closer. I know how I look.",
+      "What time of year is it? I can't feel the cold any more, so I have to ask people."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What is this place?",
+       "reply": "It's a tomb, if you ask them at the fort. Morcant's buried on the third floor down, and his men are all around him. But the stairs don't stop at his tomb. They go down a lot further than we ever dug. I asked the thane about that once. He told me to go and see to the horses, and he didn't speak to me for a week."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Most of them near the door are slow, but the thin ones can run, so don't let them get round behind you. And there's a man called Vurn on the first floor who sings to the bones. If you can hear singing, that's him, and they'll keep getting up until you've stopped him. Come back up if you're hurt. It'll all still be there tomorrow."
+      },
+      {
+       "kind": "ask",
+       "label": "Is there anything I should know?",
+       "reply": "Have a look at the stone over the stair when you go in. I was there when they cut the thane's words into it, and I could tell you every letter. Somebody's been back since and added a line underneath. I never saw who it was, and I've been sitting right here."
+      }
+     ]
+    },
+    {
+     "from": 1,
+     "hail": "You came back up. I'm glad.",
+     "lines": [
+      "You came back up. I'm glad. I was listening for you.",
+      "I can hear you through the stone when you're down there. You walk very loudly."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What happened to the thane's guard?",
+       "reply": "There were forty of us going in with him, and I was the one who had to stay out here and set the stone. They went in on their own feet. They were singing when I closed it, and I could still hear them two days later. He told us the oath needed them. I asked him what the oath was for, and I never did get a straight answer."
+      },
+      {
+       "kind": "ask",
+       "label": "What was Morcant like?",
+       "reply": "He was a good man to work for. He always said it was his hill and nobody was going to take it off him. But when he'd had a drink, he'd get down and put his hand flat on the ground, and ask if it felt warm to me. I told him no. I wish I'd told him the truth."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "There's a big one called Gutmaw on the second floor. When he puts his head down to run at you, get a pillar between you. After him it's the thane. He was the best swordsman I ever saw, and he won't know you from a grave robber. If that sword goes up over his head, step to the side, because it comes down a long way in front of him."
+      }
+     ]
+    },
+    {
+     "from": 4,
+     "hail": "You got past the thane, then.",
+     "lines": [
+      "You got past the thane, then. Did he say anything about me?",
+      "I thought I'd feel different, now he's at rest. Maybe it takes a while."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who built the prison?",
+       "reply": "I don't know their names. It was after my time. I was dead by then, sitting here, but I saw the carts. They always came at night, with cloth tied round the wheels. They took people in through this door, and the carts went home empty. I counted them for the first few winters, and then I couldn't do it any more."
+      },
+      {
+       "kind": "ask",
+       "label": "Do you remember any of the prisoners?",
+       "reply": "Some of them. There were two sisters who held hands all the way from the cart to the door, and one of them was singing to the other. I tried to call out, but I didn't have a voice then. If you ever meet either of them down there, would you say that somebody saw them go in?"
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "The keepers down there still have their chains, and they'll use them on you. If one of them pulls you in, get away from him as soon as you've landed. And there's a woman who cries by the water. You'll think you can see several of her, but only one of them is really there."
+      }
+     ]
+    },
+    {
+     "from": 7,
+     "hail": "Is that smoke I can smell on you?",
+     "lines": [
+      "Is that smoke I can smell on you? I didn't think I could still smell anything.",
+      "There's digging, a long way down. It never stops, not even at night."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What are they digging for?",
+       "reply": "I only know what I can hear through the stone. We used to have miners in the village, and they'd follow a seam wherever it went, this way and that. These ones never turn. They've been going the same way for years, straight down. I'd like to know who told them where to dig."
+      },
+      {
+       "kind": "ask",
+       "label": "Why is the hill so warm?",
+       "reply": "You've noticed that, have you? Snow never used to settle up here, and we never had a bad harvest, not one, even when they were starving in the next valley. My mother said we were lucky. She said it in front of the thane once, and he went white and left the table."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Spiders, mostly. Get some light on them before you go in, because they like to come down on you from above. And there are goblins, but they're not all the same. If you find some sitting round a fire and chewing on a root, leave your sword where it is and sit down with them. The others can't hear you any more. They're listening to something else."
+      }
+     ]
+    },
+    {
+     "from": 10,
+     "hail": "You've got candle wax on your sleeve.",
+     "lines": [
+      "You've got candle wax on your sleeve. Where did you find candles down there?",
+      "I'm sure I heard music last night, very faint. It sounded like somebody's supper."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who lived below the caves?",
+       "reply": "There was a queen here, long before there were any thanes. We had a rhyme about her when I was a boy. Her whole court sat down to supper, and nobody was ever allowed to leave the table. I thought my mother had made it up so that I'd finish my food."
+      },
+      {
+       "kind": "ask",
+       "label": "What do the old songs say?",
+       "reply": "That there were three kings, and they carried a chain down into the hill. There are about thirty verses, and most of them are about the chain, how long it was and how many men it took to lift it. Not one of them says what was on the other end. I asked the man who taught it to me, and he said I had a nice voice and I should leave it at that."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "Stay near a flame. I think that's what the candles are for, whatever anybody down there tells you. If the lights go out, find a brazier before you do anything else. And there's somebody with dogs. I used to hear his horn, on the same nights the carts came. He'll want you to run from him, so don't."
+      }
+     ]
+    },
+    {
+     "from": 13,
+     "hail": "Can you hear the stones humming?",
+     "lines": [
+      "The stones are humming again. Can you hear it?",
+      "The ground's hot. I had to move, I was standing nearer the door before."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "Who rang the chapel bells?",
+       "reply": "I don't think anybody did, not with their hands. It was the same night I stood up, and I wasn't the only one, there were hundreds of us, all the way down. I think it was calling us. I'd got as far as the door myself, and I had my hand on it, when I remembered I was supposed to be keeping it shut."
+      },
+      {
+       "kind": "ask",
+       "label": "Is there anything that could help me?",
+       "reply": "There's a shrine in the woods, southeast of here. It was old even when I was young. In my day nobody went down past the thane's hall without stopping there first. The priests wouldn't tell us why. They only said that the last door would know if you hadn't. I'd go and stand in it for a while, if I were you."
+      },
+      {
+       "kind": "ask",
+       "label": "What should I look out for?",
+       "reply": "It'll be kind to you. That's what frightened me about it, when it was calling. It knew my name, and it told me how well I'd done. Don't answer it. And if you meet something big down there that breathes like a lot of men at once, make it quick, would you? I think I might know some of them."
+      }
+     ]
+    },
+    {
+     "from": 16,
+     "hail": "It's gone quiet down there.",
+     "lines": [
+      "It's gone quiet down there. I'd forgotten what quiet was like.",
+      "There was frost on the steps this morning. I've never seen frost here before."
+     ],
+     "services": [
+      {
+       "kind": "ask",
+       "label": "What will you do now?",
+       "reply": "I thought I'd just fall over, to be honest, once it was finished. I sat down and waited for it. But I'm still here, so I suppose I'll look after the door. People are still going in and out, and I'm used to it."
+      },
+      {
+       "kind": "ask",
+       "label": "Did you hear the others leave?",
+       "reply": "Yes, I did. They came up past me in the night, all of them, right out through the door. I couldn't see much, but some of them were singing, and I knew the song. I counted forty. I got up to go with them, and then I thought somebody ought to tell you, so I stayed."
+      }
+     ]
     }
    ]
   }
@@ -1386,8 +1600,8 @@
     "carry_prop": "props/farm/mdvl_props_basket_01.glb"
    },
    "lines": [
-    "Hot plates! Mind your elbows!",
-    "Bess says the high table eats first. Always."
+    "Hot plates! Watch your elbows!",
+    "Bess says the high table always eats first. I'm starving."
    ],
    "route": [
     [
@@ -1437,14 +1651,14 @@
     "carry_prop": "props/farm/mdvl_props_sack_01.glb"
    },
    "lines": [
-    "Mind your feet! Sack coming through!",
-    "Marta wants these yesterday. Marta always wants things yesterday."
+    "Mind out! Sack coming through!",
+    "Marta wanted these yesterday. She always wants them yesterday."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Need a hand?",
-     "reply": "Not from you, friend. These are for Marta's stall. If you want work, Captain Vane always has a job for a sword arm."
+     "reply": "No, you're all right, these are for Marta's stall. If you're after work, try Captain Vane. She's always looking for people who can fight."
     }
    ],
    "route": [
@@ -1477,14 +1691,14 @@
     "role": "villager"
    },
    "lines": [
-    "Keep to the road and the boars will mostly keep to theirs.",
-    "I walk it out, I walk it back. Someone has to."
+    "Stay on the road and the boars mostly leave you alone.",
+    "I walk out to the end, and then I walk back. That's the job."
    ],
    "services": [
     {
      "kind": "ask",
      "label": "Is the road safe?",
-     "reply": "Safer than the trees. It runs west past Stillwater Pond, and a track turns south there to our watchtower. Sable keeps the lookout. If you go up, tell her I've not forgotten her lamp oil."
+     "reply": "It's safer than going through the trees. It runs west past Stillwater Pond, and there's a track south from there to our watchtower. Sable's on lookout. If you go up, tell her I haven't forgotten her lamp oil."
     }
    ],
    "route": [
@@ -1564,14 +1778,15 @@
   "#a8724a"
  ],
  "guard_lines": [
-  "Move along, citizen.",
-  "All quiet.",
-  "Long live the Allied Powers."
+  "Mind how you go.",
+  "All quiet so far.",
+  "Go on, on your way."
  ],
  "_look_note": "Every villager and guard wears Polytope's modular body (data/art.json characters.modular). look.parts picks pieces by name after the prefix (01_A_* and 05_C_* armour, cloth_00_*, hair/beard/head variants); look._set picks the moves.",
  "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
  "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service). temper opens the tempering window (temper_ui.gd) once the forge is lit.",
  "_up_note": "up puts someone on the watchtower's ramp or deck instead of the ground under it.",
  "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour.",
+ "_depth_note": "by_depth (Eadric at the crypt door): what someone says and answers changes with the deepest crypt floor the player has reached. The entry with the highest from not past that floor is used; from 16 means Vhalgrath is dead. hail is called out once when the player first comes near, lines replace the usual ones, services come after the usual ones.",
  "_monster_note": "look.monster gives someone a monster's model and moves instead of a person's (the Sourroot goblins on floor 7 use \"goblin\"): look.color tints it, look.scale sizes it and look.label_y sets the height of the name over it. They are friends like any other NPC, never something to fight."
 }

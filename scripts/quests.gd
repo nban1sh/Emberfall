@@ -2,8 +2,11 @@ extends RefCounted
 ## Quests, quest markers over villagers, and gathering nodes (mendroot).
 ## Quest text and objectives live in data/quests.json.
 
+const Mendroot := preload("res://scripts/mendroot.gd")
 const YELLOW := Color("#ffd23a")
 const GREY := Color("#b0b0b0")
+const MAIN_COL := Color("#ffae3d")   # main story quests in the log and the tracker: amber, with a gold diamond
+const SIDE_COL := Color("#b9cde0")   # side quests: a cool grey-blue, with a hollow diamond
 
 var main
 var hud
@@ -39,32 +42,33 @@ func setup(main_ref) -> void:
 	var nd: Dictionary = qd.get("nodes", {})
 	for k in nd:
 		var def: Dictionary = nd[k]
+		var mat := Mendroot.material(def)
 		for pt in def["points"]:
 			var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))
 			var n := {"type": str(k), "name": str(def.get("name", k)), "x": p.x, "z": p.z, "up": true, "t": 0.0}
-			_make_node_mesh(n, def)
+			_make_node_mesh(n, def, mat)
 			nodes.append(n)
 
 
-func _make_node_mesh(n: Dictionary, def: Dictionary) -> void:
-	var models = main.models
+func _make_node_mesh(n: Dictionary, def: Dictionary, mat: Material) -> void:
 	var root := Node3D.new()
-	root.position = Vector3(n["x"], wd.ground_y(n["x"], n["z"]), n["z"])
+	root.position = Vector3(n["x"], wd.ground_y(n["x"], n["z"]) - 0.03, n["z"])
 	main.world_root.add_child(root)
-	var leaf: StandardMaterial3D = models.mat(str(def.get("leaf", "#5fb0d8"))).duplicate()
-	leaf.emission_enabled = true
-	leaf.emission = Color(str(def.get("leaf", "#5fb0d8"))).darkened(0.5)
-	for i in 5:
-		var a := i * 1.26
-		models.part(root, models.sphere(0.12), leaf, Vector3(cos(a) * 0.16, 0.3, sin(a) * 0.16), Vector3(0.5, 2.4, 0.5), Vector3(sin(a) * 0.45, 0, -cos(a) * 0.45))
-	var om := StandardMaterial3D.new()
-	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	om.albedo_color = Color(str(def.get("glow", "#c8f4ff")))
-	var orb: MeshInstance3D = models.part(root, models.sphere(0.14), om, Vector3(0, 0.72, 0), Vector3.ONE, Vector3.ZERO, false)
-	var tag: Label3D = main._tag(str(n["name"]), 1.25, Color("#bdf2ff"), 32)
+	var plant: MeshInstance3D = Mendroot.build(mat, n["x"], n["z"])
+	root.add_child(plant)
+	var light := OmniLight3D.new()
+	light.light_color = Color(str(def.get("leaf", "#5fb0d8")))
+	light.light_energy = 0.4
+	light.omni_range = 2.2
+	light.shadow_enabled = false
+	light.position.y = 0.6
+	light.visible = false
+	root.add_child(light)
+	var tag: Label3D = main._tag(str(n["name"]), 1.35, Color("#bdf2ff"), 32)
 	root.add_child(tag)
 	n["mesh"] = root
-	n["orb"] = orb
+	n["plant"] = plant
+	n["light"] = light
 	n["tag"] = tag
 
 
@@ -113,6 +117,28 @@ func chain_text(q: Dictionary) -> String:
 		return ""
 	var parts := list.filter(func(o): return str(o.get("chain", "")) == nm)
 	return "%s, part %d of %d" % [nm, parts.find(q) + 1, parts.size()]
+
+
+## Main story quests (quests.json "main", and "story" where there is one) come first in the quest log
+## and the tracker and carry a gold diamond; every other quest is a side quest.
+func is_main(q: Dictionary) -> bool:
+	var m: Dictionary = qd.get("main", {})
+	var id := str(q["id"])
+	return str(q.get("chain", "")) in m.get("chains", []) or id in m.get("quests", []) or id in qd.get("story", [])
+
+
+## The diamond in front of a quest's title: filled for the main story, hollow for a side quest.
+func mark_of(q: Dictionary) -> String:
+	return "◆ " if is_main(q) else "◇ "
+
+
+func colour_of(q: Dictionary) -> Color:
+	return MAIN_COL if is_main(q) else SIDE_COL
+
+
+## The same quests with the main story ones first, each kind kept in its own order.
+func main_first(qs: Array) -> Array:
+	return qs.filter(func(q): return is_main(q)) + qs.filter(func(q): return not is_main(q))
 
 
 ## The experience a quest pays now. One that belongs to a crypt section pays less past that
@@ -223,19 +249,25 @@ func on_kill(mob) -> void:
 				prog(str(q["id"]), i, 1)
 			elif str(o["kind"]) == "loot" and prog_of(str(q["id"]), i) < int(o["count"]) and randf() < float(o.get("chance", 1.0)):
 				hud.chat("loot", "You receive: " + str(o["item"]))
+				hud.loot_feed.plain(str(o["item"]))
 				prog(str(q["id"]), i, 1)
 
 
-func on_talk(npc_id: String) -> void:
+## Returns what they say about it, if a quest sent the player to them ("say" in quests.json).
+func on_talk(npc_id: String) -> String:
+	var say := ""
 	for q in active():
 		var objs: Array = q["objectives"]
 		for i in objs.size():
 			if str(objs[i]["kind"]) == "talk" and str(objs[i]["target"]) == npc_id:
+				if prog_of(str(q["id"]), i) < int(objs[i]["count"]):
+					say = str(objs[i].get("say", say))
 				prog(str(q["id"]), i, 1)
+	return say
 
 
 ## How far an objective in the crypt has come: a writing read, braziers burning on a floor, or a
-## floor stood on. What was read or lit before the quest was taken counts.
+## floor stood on; or the shrine's blessing, kept with them. What was read or lit before the quest was taken counts.
 func _crypt_count(o: Dictionary) -> int:
 	var cr = main.crypt
 	if cr == null or not cr.deep_loaded:
@@ -243,6 +275,8 @@ func _crypt_count(o: Dictionary) -> int:
 	match str(o["kind"]):
 		"read":
 			return 1 if cr.deep["read"].has(str(o["target"])) else 0
+		"bless":
+			return 1 if cr.has_mark(str(o["target"])) else 0
 		"floor":
 			return 1 if cr.level == int(o["target"]) else 0
 	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and cr.ever_lit(b)).size()
@@ -262,7 +296,7 @@ func _check_visit() -> void:
 			var have := prog_of(str(q["id"]), i)
 			if have >= int(o["count"]):
 				continue
-			if str(o["kind"]) in ["read", "light", "floor"]:
+			if str(o["kind"]) in ["read", "light", "floor", "bless"]:
 				var n := _crypt_count(o)
 				if n > have:
 					prog(str(q["id"]), i, n - have)
@@ -282,6 +316,8 @@ func accept(id: String) -> void:
 	main.quests[id] = {"s": "a", "p": p}
 	hud.chat("sys", "Quest accepted: " + str(q["title"]))
 	main.sfx("ui_book")
+	if main.fights != null:
+		main.fights.locks.on_accept(id)   # a boss door this quest opens says so
 	_check_visit()
 	_changed()
 
@@ -361,6 +397,7 @@ func tick(dt: float) -> void:
 				gather = null
 				hud.set_cast(-1.0, "")
 				hud.chat("loot", "You receive: " + str(nd["name"]))
+				hud.loot_feed.plain(str(nd["name"]))
 				for q in active():
 					var objs: Array = q["objectives"]
 					for i in objs.size():
@@ -372,12 +409,12 @@ func tick(dt: float) -> void:
 			n["up"] = true
 		var root: Node3D = n["mesh"]
 		root.visible = n["up"]
-		var orb: MeshInstance3D = n["orb"]
-		orb.visible = on
-		var tag: Label3D = n["tag"]
-		tag.visible = on and Vector2(n["x"] - P.x, n["z"] - P.z).length() < 25.0
-		if n["up"]:
-			root.rotation.y += dt * 0.4
+		if n.get("lit") != on:
+			n["lit"] = on
+			n["plant"].set_instance_shader_parameter("lit", 1.0 if on else 0.0)
+		var near: bool = on and Vector2(n["x"] - P.x, n["z"] - P.z).length() < 25.0
+		n["tag"].visible = near
+		n["light"].visible = near
 	t_marks += dt
 	if t_marks > 0.5:
 		t_marks = 0.0
@@ -398,55 +435,65 @@ func tick(dt: float) -> void:
 ## its plants grow, the place to reach or the person to see. A finished quest marks the person to hand it to.
 func objective_areas() -> Array:
 	var out: Array = []
-	var C: float = wd.C
 	for q in active():
-		var qid := str(q["id"])
-		if is_ready(q):
-			var e = _npc_ent(turn_in_of(q))
-			if e != null:
-				out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+		out.append_array(quest_areas(q))
+	return out
+
+
+## The same for one quest under way; "i" is the objective a circle belongs to.
+func quest_areas(q: Dictionary) -> Array:
+	var out: Array = []
+	var C: float = wd.C
+	var qid := str(q["id"])
+	if is_ready(q):
+		var e = _npc_ent(turn_in_of(q))
+		if e != null:
+			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+		return out
+	var objs: Array = q["objectives"]
+	for i in objs.size():
+		var o: Dictionary = objs[i]
+		if prog_of(qid, i) >= int(o["count"]):
 			continue
-		var objs: Array = q["objectives"]
-		for i in objs.size():
-			var o: Dictionary = objs[i]
-			if prog_of(qid, i) >= int(o["count"]):
-				continue
-			var pts: Array = []
-			match str(o["kind"]):
-				"kill", "loot":
-					var types: Array = [str(o["target"])]
-					types.append_array(o.get("also", []))
-					for m in main.combat.mobs:
-						if types.has(str(m.mob_type)):
-							var sp: Array = m.spawn[1] if m.spawn is Array and m.spawn.size() > 1 and m.spawn[1] is Array else []
-							if sp.size() >= 2:
-								var w: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
-								pts.append(Vector2(w.x, w.z))
-							else:
-								pts.append(Vector2(m.x, m.z))
-				"gather":
-					for n in nodes:
-						if str(n["type"]) == str(o["target"]):
-							pts.append(Vector2(float(n["x"]), float(n["z"])))
-				"visit":
-					for l in wd.landmarks:
-						if str(l["id"]) == str(o["target"]):
-							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})
-				"read":
-					for l in wd.cr.get("lore", []):
-						if str(l["id"]) == str(o["target"]):
-							var at: Vector3 = wd.ct(float(l["at"][0]), float(l["at"][1]))
-							pts.append(Vector2(at.x, at.z))
-				"light":
-					for b in main.crypt.cb.beacons:
-						if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
-							pts.append(Vector2(b["pos"].x, b["pos"].z))
-				"talk":
-					var e = _npc_ent(str(o["target"]))
-					if e != null:
-						out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
-			for c in _clusters(pts, 45.0):
-				out.append(c)
+		var pts: Array = []
+		var before := out.size()
+		match str(o["kind"]):
+			"kill", "loot":
+				var types: Array = [str(o["target"])]
+				types.append_array(o.get("also", []))
+				for m in main.combat.mobs:
+					if types.has(str(m.mob_type)):
+						var sp: Array = m.spawn[1] if m.spawn is Array and m.spawn.size() > 1 and m.spawn[1] is Array else []
+						if sp.size() >= 2:
+							var w: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
+							pts.append(Vector2(w.x, w.z))
+						else:
+							pts.append(Vector2(m.x, m.z))
+			"gather":
+				for n in nodes:
+					if str(n["type"]) == str(o["target"]):
+						pts.append(Vector2(float(n["x"]), float(n["z"])))
+			"visit", "bless":
+				for l in wd.landmarks:
+					if str(l["id"]) == str(o["target"]):
+						out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})
+			"read":
+				for l in wd.cr.get("lore", []):
+					if str(l["id"]) == str(o["target"]):
+						var at: Vector3 = wd.ct(float(l["at"][0]), float(l["at"][1]))
+						pts.append(Vector2(at.x, at.z))
+			"light":
+				for b in main.crypt.cb.beacons:
+					if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
+						pts.append(Vector2(b["pos"].x, b["pos"].z))
+			"talk":
+				var e = _npc_ent(str(o["target"]))
+				if e != null:
+					out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
+		for c in _clusters(pts, 45.0):
+			out.append(c)
+		for k in range(before, out.size()):
+			out[k]["i"] = i
 	return out
 
 

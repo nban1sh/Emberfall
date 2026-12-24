@@ -97,6 +97,8 @@ func _play(q: Dictionary) -> void:
 				at = int(o["target"])
 				cr.level = at
 				qs._check_visit()
+			"bless":
+				cr.deep["blessed"].append(str(o["target"]))
 			"talk":
 				_ok(qs._npc_ent(str(o["target"])) != null, what)
 				qs.on_talk(str(o["target"]))

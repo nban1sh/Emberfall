@@ -3,7 +3,7 @@
 ##   pools of lamp oil to lure monsters into and set alight (spikes and fire vents hurt them too);
 ##   on some floors a hunter that stalks the player, strikes, and slips away twice before it can be killed;
 ##   on others a prisoner to free and lead back to where the floor begins.
-## crypt.gd runs it: enter() when the floor changes, tick() every frame, use() and click() for the T key
+## crypt.gd runs it: enter() when the floor changes, tick() every frame, use() and click() for the "interact" key
 ## and the mouse. new_trip() puts everything back; omens.gd calls it when it draws a new trip, and
 ## without omens it happens when the player walks in from outside.
 ## Places are picked from the built floor itself, so they follow any change to the layout.
@@ -495,6 +495,7 @@ func _burn(o: Dictionary, dt: float) -> void:
 		if not P.dead and not main.god_mode and _flat(o["pos"], _me()) < float(c["radius"]):
 			var a := roundi(P.max_hp * float(c["player"]))
 			P.hp -= a
+			main.combat.hurt_log.note(null, a, {"move": "Burning Oil", "pool": true})
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
 			main.sfx_own("hurt")
 			if P.hp <= 0.0:
@@ -620,7 +621,7 @@ func _stalk(dt: float) -> void:
 		if e == null:
 			_make_hunter(at)
 			main.hud.chat("sys", "Something is following you.")
-			main.sfx("crypt_ambient")
+			main.sfx("crypt_whisper")
 		hunt["seen"] += 1
 		_show_hunter(at)
 		hunt["e"].label.layers = 0        # no name over it until it strikes
@@ -955,7 +956,7 @@ func _beside() -> String:
 	return ""
 
 
-## T beside a shrine or a prisoner. True if there was one.
+## The "interact" key beside a shrine or a prisoner. True if there was one.
 func use() -> bool:
 	pending = null
 	match _beside():
@@ -971,7 +972,7 @@ func use() -> bool:
 	return false
 
 
-## T with oil in reach. busy: only if a monster stands in it.
+## The "interact" key with oil in reach. busy: only if a monster stands in it.
 func use_oil(busy: bool) -> bool:
 	var o = _oil_in_reach()
 	if o == null or (busy and _in_oil(o).is_empty()):
@@ -1010,11 +1011,11 @@ func hud_text() -> String:
 		t += "\nLead %s back to the stair you came down by    Health %d%%" % [e.name, ceili(e.hp / e.max_hp * 100.0)]
 	match _beside():
 		"shrine":
-			t += "\n[T] Bargain with the shrine"
+			t += main.keys.fill("\n[{interact}] Bargain with the shrine")
 		"captive":
-			t += "\n[T] Free %s" % escort["e"].name
+			t += main.keys.fill("\n[{interact}] Free ") + str(escort["e"].name)
 		_:
 			var o = _oil_in_reach()
 			if o != null and crypt._cold_brazier() == null:
-				t += "\n[T] Set fire to the oil" + (" now!" if not _in_oil(o).is_empty() else "")
+				t += main.keys.fill("\n[{interact}] Set fire to the oil") + (" now!" if not _in_oil(o).is_empty() else "")
 	return t

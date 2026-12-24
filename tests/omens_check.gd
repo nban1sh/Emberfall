@@ -264,7 +264,7 @@ func _effects() -> void:
 func _dying_flames() -> void:
 	var cr = main.crypt
 	_under(2, "embers_die")
-	var bs: Array = cr.cb.beacons.filter(func(b): return int(b["level"]) == 2 and not cr._start_lit(b))
+	var bs: Array = cr.cb.beacons.filter(func(b): return int(b["level"]) == 2)
 	cr.deep["lit"] = []
 	cr._beacons()
 	cr._light_beacon(bs[0])

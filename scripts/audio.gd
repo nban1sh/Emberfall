@@ -15,6 +15,8 @@ var _pool: Array = []
 var _next := 0
 var _t := 0.0
 var volume := 1.0
+var levels := {"all": 1.0, "music": 1.0, "effects": 1.0}   # the player's own settings, 0 to 1
+var _fade_in: Tween = null
 var muted := false
 var loaded := 0
 var music_on := true
@@ -94,7 +96,7 @@ func _amb_tick(dt: float) -> void:
 	if _amb_want.is_empty():
 		return
 	var ac: Dictionary = cfg.get("ambience", {})
-	var base := float(ac.get("volume", 0.35)) * volume
+	var base := float(ac.get("volume", 0.35)) * volume * loud("effects")
 	var step := dt / maxf(float(ac.get("fade", 3.0)), 0.1)
 	for file in _amb_want:
 		var want := 0.0 if muted else float(_amb_want[file])
@@ -160,8 +162,23 @@ func set_music(key: String) -> void:
 	p.stream = s
 	p.volume_db = -60.0
 	p.play()
-	var t2 := create_tween()
-	t2.tween_property(p, "volume_db", _music_db(), fade)
+	_fade_in = create_tween()
+	_fade_in.tween_property(p, "volume_db", _music_db(), fade)
+
+
+## How loud the player wants "music" or "effects", 0 to 1.
+func loud(kind: String) -> float:
+	return float(levels["all"]) * float(levels[kind])
+
+
+## Sets one of the levels. Music that is playing follows at once.
+func set_level(kind: String, v: float) -> void:
+	levels[kind] = clampf(v, 0.0, 1.0)
+	if _music.is_empty() or not (_music[_music_cur] as AudioStreamPlayer).playing:
+		return
+	if _fade_in != null:
+		_fade_in.kill()
+	(_music[_music_cur] as AudioStreamPlayer).volume_db = _music_db()
 
 
 func toggle_music() -> bool:
@@ -178,7 +195,7 @@ func toggle_music() -> bool:
 
 
 func _music_db() -> float:
-	var v := clampf(float(cfg.get("music", {}).get("volume", 0.4)) * volume, 0.0, 1.5)
+	var v := clampf(float(cfg.get("music", {}).get("volume", 0.4)) * volume, 0.0, 1.5) * loud("music")
 	return linear_to_db(maxf(v, 0.0001))
 
 
@@ -242,7 +259,7 @@ func play(event: String, vol: float = 1.0) -> void:
 		pick = (pick + 1 + randi() % (list.size() - 1)) % list.size()
 	_file[event] = pick
 	p.stream = list[pick]
-	var lin := clampf(volume * float(spec.get("volume", 1.0)) * vol, 0.0, 2.0)
+	var lin := clampf(volume * float(spec.get("volume", 1.0)) * vol, 0.0, 2.0) * loud("effects")
 	p.volume_db = linear_to_db(maxf(lin, 0.0001))
 	var pv := float(spec.get("pitch_vary", 0.06))
 	var base := float(spec.get("pitch", 1.0))

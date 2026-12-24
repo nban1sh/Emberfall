@@ -265,7 +265,7 @@ func _frame() -> void:
 	var P = main.P
 	P.max_hp = 1000.0
 	P.hp = 800.0
-	var want := {"gaol_skeleton": ["normal", ""], "wolf": ["normal", ""], "alpha": ["elite", "Rare"], "hollow_king": ["boss", "Boss"]}
+	var want := {"gaol_skeleton": ["normal", "Hostile"], "wolf": ["normal", "Hostile"], "alpha": ["elite", "Rare"], "hollow_king": ["boss", "Boss"]}
 	var list := want.keys()
 	list.append("elite")
 	for t in list:
@@ -276,7 +276,7 @@ func _frame() -> void:
 		cb.hud.update_combat(P, m, cb)
 		await _frames(3)
 		var w: Array = want.get(t, ["elite", "Elite"])
-		_ok(hud.tf_portrait.visible and hud.tf_portrait.rank == w[0] and hud.tf_lvl.text == ("Level %d %s" % [m.lv, w[1]]).rstrip(" "), "%s: %s ring, \"%s\"" % [m.name, hud.tf_portrait.rank, hud.tf_lvl.text])
+		_ok(hud.tf_portrait.visible and hud.tf_portrait.rank == w[0] and hud.tf_box.sub == w[1], "%s: %s ring, \"%s\"" % [m.name, hud.tf_portrait.rank, hud.tf_box.sub])
 		_ok(hud.tf_portrait._lit.is_empty() or shots == "", "nothing is left on the portrait's layer")
 		await _shot("frame_" + t, Rect2i(0, 0, 660, 160))
 		_gone(m)

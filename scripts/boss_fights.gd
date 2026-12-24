@@ -46,10 +46,12 @@ var active: Array = []    # the bosses fighting right now
 var rng := RandomNumberGenerator.new()
 var pushes: Array = []    # {"e", "dx", "dz", "t"}: whoever is being thrown or hauled across the floor
 var bar: Control          # boss_bar.gd
+var warning: Control      # attack_warning.gd
 var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
 var _pool_sh: Shader
 var _wipe_t := 0.0
+var locks                 # boss_locks.gd: the sealed doors that wait for each boss's quest
 
 
 func setup(main_ref) -> void:
@@ -62,6 +64,8 @@ func setup(main_ref) -> void:
 	data = d.get("bosses", {})
 	for a in wd.cr.get("arenas", []):
 		arenas[str(a["boss"])] = a
+	locks = preload("res://scripts/boss_locks.gd").new()
+	locks.setup(main, self, d)
 	_mark_sh = Shader.new()
 	_mark_sh.code = MARK_CODE
 	_pool_sh = Shader.new()
@@ -70,6 +74,10 @@ func setup(main_ref) -> void:
 		bar = preload("res://scripts/boss_bar.gd").new()
 		bar.fights = self
 		main.hud.game_box.add_child(bar)
+		warning = preload("res://scripts/attack_warning.gd").new()
+		warning.fights = self
+		warning.main = main
+		main.hud.game_box.add_child(warning)
 
 
 ## Whether this creature is run from here instead of by combat.gd's ordinary creature brain.
@@ -132,8 +140,11 @@ func tick(dt: float) -> void:
 			else:
 				reset(m)
 	_shove(dt)
+	locks.tick(dt)
 	if bar != null:
 		bar.show_for(active[0] if busy() else null)
+	if warning != null:
+		warning.update(dt)
 
 
 ## Waiting in its room, out of reach of anyone who isn't in there with it.
@@ -143,11 +154,15 @@ func _wait(m, dt: float) -> void:
 		m.ex["scaled"] = true
 		main.crypt._floor_toughness(m)
 		var b: Dictionary = data[m.mob_type]
-		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)))
+		# Nick, Dec 24: every boss 10% harder in health and damage (bosses.json rules "harder")
+		var hard := float(rules.get("harder", 1.0))
+		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)) * hard)
 		m.hp = m.max_hp
-		m.dmg *= float(b.get("dmg", 1.0))
+		m.dmg *= float(b.get("dmg", 1.0)) * hard
 		m.ex["base_dmg"] = m.dmg
+		m.ex["plain_dmg"] = m.dmg
 		m.ex["full_hp"] = m.max_hp
+		m.ex["plain_armor"] = m.armor
 		m.ex["pose"] = str(b.get("pose", ""))
 		var a: Dictionary = arenas.get(m.mob_type, {})
 		if not a.is_empty():
@@ -186,7 +201,14 @@ func _start(m) -> void:
 		if m.ex.has("arena") and not in_arena(m, e.x, e.z, 0.6):
 			main.party._bring(e)
 	m.evading = false
-	m.max_hp = roundf(float(m.ex["full_hp"]) * (1.0 + float(rules.get("party_hp", 0.45)) * n))
+	# Nick, Dec 24: each of the floor's braziers still cold makes the boss stronger (crypt.gd boss_mult).
+	# The gate shuts now and no brazier stands in a boss room, so this can't change during the fight.
+	var k := _cold_mult(m)
+	m.ex["cold_mult"] = k
+	m.ex["base_dmg"] = float(m.ex.get("plain_dmg", m.ex["base_dmg"])) * k
+	m.dmg = m.ex["base_dmg"]
+	m.armor = float(m.ex.get("plain_armor", m.armor)) * k
+	m.max_hp = roundf(float(m.ex["full_hp"]) * k * (1.0 + float(rules.get("party_hp", 0.45)) * n))
 	m.hp = m.max_hp
 	m.ex["st"] = {"phase": -1, "todo": [], "cds": {}, "gap": 1.5, "marks": [], "pools": [], "adds": [], "objects": [], "haste": 1.0, "power": 1.0, "t": 0.0,
 		"intro": float(rules.get("intro", 2.6)) if m.ex.has("arena") else 0.0, "stun_ok": 0.0, "hurt": 0.0, "hp0": m.hp}
@@ -202,6 +224,13 @@ func _start(m) -> void:
 	if d.has("aggro_yell"):
 		cb.yell(m, str(d["aggro_yell"]))
 	cb.voice(m, "aggro")
+
+
+## How much stronger the boss fights for its floor's cold braziers (1.0 outside the crypt's arenas).
+func _cold_mult(m) -> float:
+	if not m.ex.has("arena") or main.crypt == null:
+		return 1.0
+	return main.crypt.boss_mult(int(m.ex["arena"]["level"]))
 
 
 ## Everything the fight put into the room goes away again, and the gate opens.
@@ -242,7 +271,10 @@ func reset(m) -> void:
 	m.tag = ""
 	m.max_hp = float(m.ex.get("full_hp", m.max_hp))
 	m.hp = m.max_hp
+	m.ex["base_dmg"] = float(m.ex.get("plain_dmg", m.ex.get("base_dmg", m.dmg)))
 	m.dmg = float(m.ex.get("base_dmg", m.dmg))
+	m.armor = float(m.ex.get("plain_armor", m.armor))
+	m.ex.erase("cold_mult")
 	m.ex.erase("enraged")
 	m.x = m.hx
 	m.z = m.hz
@@ -623,13 +655,13 @@ func _things(m, st: Dictionary, _dt: float) -> void:
 				a.ex["from"] = o
 
 
-## Puts out (or relights) the braziers of the boss's room.
+## Puts out (or relights) the fire bowls hung in the boss's room.
 func _lights(m, on: bool) -> void:
 	if not m.ex.has("arena") or main.crypt.cb == null:
 		return
 	m.ex["st"]["dark"] = not on
-	for b in main.crypt.cb.beacons:
-		if int(b["level"]) == int(m.ex["arena"]["level"]) and in_arena(m, b["pos"].x, b["pos"].z) and b["lit"]:
+	for b in main.crypt.cb.lamps:
+		if int(b["level"]) == int(m.ex["arena"]["level"]) and in_arena(m, b["pos"].x, b["pos"].z):
 			(b["flame"] as Node3D).visible = on
 			(b["light"] as OmniLight3D).visible = on
 	main.sfx("gust")
@@ -720,6 +752,7 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 			cur["far"] = far
 			cur["hit_wall"] = far < float(mv["length"]) - 0.6
 			_mark(m, st, {"shape": "line", "length": maxf(far, 2.0), "width": mv["width"], "mult": 0.0}, Vector2(m.x, m.z), m.face, wind + 0.2)
+			st["marks"][-1]["mv"] = mv
 			cur["hits"] = []
 		"leap":
 			cur["from"] = Vector2(m.x, m.z)
@@ -742,6 +775,7 @@ func _lay(m, st: Dictionary, tgt, mv: Dictionary) -> void:
 	var wind := float(mv["windup"])
 	var from := Vector2(m.x, m.z)
 	var side: Array = ([main.P] + main.party.members()).filter(func(e): return not e.dead)
+	var before: int = st["marks"].size()
 	for mk in mv.get("marks", []):
 		var n := int(mk.get("n", 1))
 		var spots: Array = mk.get("spots", []).duplicate()
@@ -765,6 +799,8 @@ func _lay(m, st: Dictionary, tgt, mv: Dictionary) -> void:
 				_:
 					for deg in mk.get("turn", [0]):
 						_mark(m, st, mk, from, m.face + deg_to_rad(float(deg)), late)
+	for w in st["marks"].slice(before):
+		w["mv"] = mv
 
 
 ## One mark: where a blow will land and when. follow: the mark's spot is only fixed, under that
@@ -775,6 +811,22 @@ func _mark(m, st: Dictionary, mk: Dictionary, at: Vector2, face: float, secs: fl
 	st["marks"].append(w)
 	if w["shown"]:
 		_draw(m, w)
+
+
+## What to do about a marked blow: the move's own hint, else what the shape of the mark asks for.
+func tip(mv: Dictionary, mk: Dictionary) -> String:
+	if mv.has("hint"):
+		return str(mv["hint"])
+	match str(mk["shape"]):
+		"cone":
+			return "Get out of the way of the swing!" if mv.get("marks", []).size() > 1 else "Get out of the front!"
+		"line":
+			return "Step to the side!"
+		"ring":
+			return "Move in close!" if float(mk.get("inner", 0.0)) > 0.0 else "Back away!"
+		"circle":
+			return "Back away!" if str(mk.get("at", "self")) == "self" else "Step out of the circle!"
+	return "Get off the red!"
 
 
 func _drop(w: Dictionary) -> void:
@@ -813,6 +865,9 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		for e in [main.P] + main.party.members():
 			if e.dead or not inside(w, e.x, e.z):
 				continue
+			if e == main.P:
+				var mv: Dictionary = w.get("mv", {})
+				cb.cause = {"move": str(mv.get("name", "Shriek")), "marked": float(w["secs"]) if w["follow"] == null else float(w["lead"]), "tip": tip(mv, mk)}
 			_strike(m, st, e, float(mk["mult"]) * rng.randf_range(0.95, 1.05), not mk.get("light", false))
 			if e == main.P:
 				main.shake(0.15)
@@ -825,7 +880,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		var lv: Dictionary = mk["leave"]
 		if st["pools"].size() >= 12:
 			_drop(st["pools"].pop_front())
-		var pl := {"mk": {"shape": "circle", "radius": lv["radius"]}, "x": w["x"], "z": w["z"], "face": 0.0, "pts": [], "t": 0.0, "dur": float(lv["dur"]), "acc": 0.5, "lv": lv, "node": null}
+		var pl := {"mv": w.get("mv", {}), "mk": {"shape": "circle", "radius": lv["radius"]}, "x": w["x"], "z": w["z"], "face": 0.0, "pts": [], "t": 0.0, "dur": float(lv["dur"]), "acc": 0.5, "lv": lv, "node": null}
 		st["pools"].append(pl)
 		_draw(m, pl, Color(str(lv["color"])), true)
 
@@ -841,6 +896,7 @@ func _strike(m, st: Dictionary, e, mult: float, wounds_it := true) -> void:
 	if e == main.P and not w.is_empty():
 		n = wounds(e)
 		k += float(w["marks"]) * n
+		cb.cause["worse"] = k - 1.0
 	cb.deal(m, e, m.dmg * _mark_power(m) * mult * k)
 	if e != main.P or not wounds_it or w.is_empty() or e.dead or not active.has(m) or m.dead:
 		return
@@ -857,6 +913,7 @@ func _strike(m, st: Dictionary, e, mult: float, wounds_it := true) -> void:
 		else:
 			for i in int(w["burst"]["n"]):
 				_summon(m, st, str(w["burst"]["type"]), _open_near(Vector2(e.x + 1.5 - 3.0 * i, e.z + 1.0)))
+			cb.cause = {"move": str(w["full_text"]), "tip": "That is what comes of being caught by %d marked attacks in a row." % int(w["full"])}
 			cb.deal(m, e, m.dmg * _mark_power(m) * float(w["burst"]["mult"]))
 		return
 	n = mini(n, int(w["full"]))
@@ -912,6 +969,7 @@ func _pools(m, st: Dictionary, dt: float) -> void:
 			if e.dead or not inside(p, e.x, e.z):
 				continue
 			cb._ticking = true
+			cb.cause = {"move": str(p["mv"].get("name", "")), "pool": true}
 			cb.deal(m, e, m.dmg * _mark_power(m) * float(p["lv"]["dps"]))
 			cb._ticking = false
 			if str(p["lv"].get("status", "")) == "slow" and not e.dead:
@@ -961,6 +1019,8 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			for e in [main.P] + main.party.members():
 				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
 					cur["hits"].append(e)
+					if e == main.P:
+						cb.cause = {"move": str(mv["name"]), "marked": float(cur["wind"]), "tip": tip(mv, {"shape": "line"})}
 					_strike(m, st, e, float(mv["mult"]))
 					if not e.dead:
 						_throw(e, Vector2(e.x - m.x, e.z - m.z), float(mv["knock"]))

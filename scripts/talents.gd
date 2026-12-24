@@ -486,7 +486,7 @@ func on_kill(t) -> void:
 	for b in tree().get("boss_powers", []):
 		if str(b["boss"]) == str(t.mob_type) and not slain.has(b["boss"]):
 			slain[str(b["boss"])] = true
-			main.hud.chat("sys", "%s's power is yours to take. Press N to choose it." % str(b["name"]))
+			main.hud.chat("sys", "%s's power is yours to take. Press %s to choose it." % [str(b["name"]), main.keys.name_of("talents")])
 			if main.talent_ui != null:
 				main.talent_ui.refresh()
 
@@ -500,11 +500,11 @@ func on_level() -> void:
 	if t.is_empty():
 		return
 	if _lv() == int(t["spec_level"]) and spec == "":
-		main.hud.chat("sys", "You can choose a specialization now. Press N.")
+		main.hud.chat("sys", "You can choose a specialization now. Press %s." % main.keys.name_of("talents"))
 	else:
 		for r in rows():
 			if int(r["level"]) == _lv():
-				main.hud.chat("sys", "You can pick a new talent. Press N.")
+				main.hud.chat("sys", "You can pick a new talent. Press %s." % main.keys.name_of("talents"))
 	if main.talent_ui != null:
 		main.talent_ui.refresh()
 

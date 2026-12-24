@@ -74,7 +74,7 @@ func _run() -> void:
 			var a: Dictionary = cb.abil[id]
 			m.buffs = []
 			cb._debuff(id, a, m, 1.0)
-			hud.tf_status.show_for(m, hud.tf_box)
+			hud.tf_status.show_for(m, hud.tf_status.position)
 			for k in want:
 				if a.has(k) and not a.get("charge", false):
 					var got: Array = hud.tf_status.shown.filter(func(s): return s["name"] in want[k] and not s["good"] and str(a["name"]) in s["text"])

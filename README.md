@@ -20,9 +20,12 @@ The first open takes a minute while Godot imports the project.
 - **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
 - **Mouse drag** (left or right button): look around. Right drag also turns your character.
 - **Both mouse buttons**: run forward. **Left click** the ground: walk there.
-- **Click a villager** or press **F** near one: talk.
+- **F** uses whatever is beside you: talk, loot, gather, open a cracked wall, light a brazier, read, break an urn. Clicking works too.
 - **Space**: jump. **Shift** (hold): walk instead of run. **Mouse wheel**: zoom.
-- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **L**: quest log. **P**: spellbook. **H**: help. **Esc**: close panels. **F11**: full screen.
+- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **J**: journal. **P**: spellbook. **H**: help. **Esc**: close panels, then the game menu. **F11**: full screen.
+- Every key can be changed in **Settings** (in the game menu), next to mouse speed and the volume of music and effects. The keys
+  live in `scripts/keys.gd`: ask it for an action, never for a key, and write `{bags}` in a text where a key's name belongs.
+- The game stands still while the game menu, Settings or the help page is open.
 - **Graphics** button (bottom right): cycle Low / Medium / High.
 
 ### Classes
@@ -98,7 +101,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Start with Captain Vane by the keep. The minimap shows the same marks.
 - Talk to the villager to open the quest window, then **Accept** or **Complete**.
 - Your active quests show under the minimap. **J** or **L** opens the journal, where you can abandon a quest.
-- **Mendroot** (glowing blue plants in the woods): press **F** near one or click it to gather. Moving cancels.
+- **Mendroot** (blue bellflowers with pale twisted roots in the woods; they glow brighter while you need them): press **F** near one or click it to gather. Moving cancels.
 - Quest gear suits your class: `item_for` in `data/quests.json` names another piece for a class or an armour weight.
 - The quests above ground: Find Your Feet, Kit Inspection, Meat for the Pot, The Steward's Letter, Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
@@ -136,8 +139,21 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Every marked attack that catches you leaves a wound for 20 seconds: the next one hits harder and healing does less.
   At four wounds the Gaoler drags you in for his Life Sentence, or the Brood Queen's young hatch out of you.
+- A warning in the upper middle of the screen names each marked attack, counts down to it and says what to do
+  (`scripts/attack_warning.gd`). It and the edges of the screen turn red while you stand where the blow will land. A
+  boss's attacks always show, everything else's only while you are in one. The advice is a move's `hint` in
+  `data/bosses.json`, or follows from the shape of its mark.
+- The death window says what killed you and why, what you had ready but didn't use, and what did the damage in your last
+  ten seconds (`scripts/hurt_log.gd`). A new kind of attack sets `combat.cause` just before it deals its blow.
+- Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
+  (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
-  the further its dark draws back, and lighting them all is worth experience.
+  the further its dark draws back, and lighting them all is worth experience. Every floor has ten, all on the way from
+  the stairs to the boss and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
+  embers. Braziers still cold when you fight the floor's boss make it stronger in health, damage and armour: one cold
+  adds 4%, three 36%, five 100%, and with none lit it has five times its strength, which nobody can beat alone. The
+  brazier count at the top and the boss bar show it. Every boss is also 10% harder than before (bosses.json `harder`). The spots are chosen by
+  `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
   burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
   that floor. Every floor boss you beat adds another tenth, up to a half, until you die or have been out of the crypt
@@ -145,7 +161,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
   a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
 - Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
-  your health for power until you leave the floor, two pools of lamp oil to light with **T** under a pack, and floor traps
+  your health for power until you leave the floor, two pools of lamp oil to light with **F** under a pack, and floor traps
   that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a
   prisoner to walk back to the stairs. None of it adds loot. `tests/surprises_check.gd` checks it,
   `tests/surprises_sim.gd` plays it with every specialization and `tests/surprises_look.gd` takes pictures.
@@ -157,6 +173,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, four people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
+- **The last door** (floor 15) shuts Vhalgrath in and opens only to someone blessed at the Forgotten Shrine in the southeast
+  woods. Wenna sends you there early on floor 13 ("Four Arches in the Woods"), and the door itself says where to go. **F** at
+  the altar gives the blessing, and afterwards the flame takes you back to Wenna or straight to the door. Characters who had
+  already killed Vhalgrath have it open. `scripts/shrine.gd` and `scripts/last_door.gd`; `tests/shrine_check.gd` checks both.
 - **Sourroot Camp** (floor 7, halfway down, where the Broken Deep waystone sets you down): a few Sourroot goblins who chew a
   bitter root so the Ember can't talk to them in their sleep, and who hate Skrag for it. Three hide tents, a fire and their junk.
   It is safe ground: no monster lives near it, monsters don't notice you inside and give up a chase into it, the hunter
@@ -173,13 +193,21 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Enchanted gear shows a gem in its corner, and an enchanted weapon glows.
 - Everything they do is in `data/enchants.json`, with the format explained at its top; `scripts/enchants.gd` runs it.
 - If you die down there, you come back to life by the barrow door.
+- The map (**M**) shows the crypt floor you are on. The waystone in the fort's square goes to every waystone you have touched, and
+  they all lead back to it (`fort_waystone` in `data/barrow.json`). So does the stone on the closed road south (`waystone` in
+  `data/thornwatch_woods.json`), once touched.
 - Layout, props and spawns are in `data/barrow.json`; creatures in `enemies.json`.
   With the packs in `assets/monsters`, `assets/dungeon` and `textures/crypt_*`, the crypt uses them; without them it uses code-made art.
 
 ### Loot, gear and vendors
-- Creatures that drop something show a spinning gold gem. Press **F** near the body or click it to open the loot window.
-- **B** opens your bags (30 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
+- The body of a creature that drops something sparkles in the colour of the best thing on it (`scripts/loot_sparkle.gd`), and
+  a rare find or better shows its name. Press **F** near the body or click it. With Auto Loot on (game menu), that takes everything from every body within
+  8 m. What you get pops up right of the middle of the screen (`scripts/loot_feed.gd`).
+- **B** opens your bags (50 slots) and **C** your character sheet. Click gear in your bags to wear it; hover to see its stats
   and how it compares with what you wear now. Click worn gear on the character sheet to take it off.
+- A green arrow marks gear better than yours. **Ctrl-click** locks a piece, so it can't be sold or broken down. **Sort** puts the
+  bags in order. At a merchant, epics, relics, set pieces and gear you have worked on are asked about before they are sold, and
+  **Sell worse gear** clears out the rest. `tests/qol_check.gd` checks all this, the pause, the crypt map and the keys.
 - Gear slots: helm, cloak, chest, bracers, gloves, legs, boots, necklace, two rings, main hand and off hand.
 - Armour comes in three weights, shown on its tooltip (red when you can't wear it): **Light** for the Arcanist and Cleric,
   **Medium** for the Stalker (leather or mail), **Heavy** for the Warrior, shields included. Each class wears only its own

@@ -73,7 +73,7 @@ func _room(s: Dictionary) -> void:
 	_go(mouth + out * 1.0)
 	_ok(main.wd.walkable(main.P.x, main.P.z, 0.4), id + ": nowhere to stand before the wall")
 	_run(0.2)
-	_ok(h["crack"].visible and "[T] Push" in se.hud_text(), id + ": no crack or prompt")
+	_ok(h["crack"].visible and main.keys.fill("[{interact}] Push") in se.hud_text(), id + ": no crack or prompt")
 	# the crack lies on the face of the rock, not inside it
 	var reach: AABB = (h["crack"].mesh as ArrayMesh).get_aabb()
 	_ok(reach.size.y > 2.0 and box.grow(0.1).encloses(reach), id + ": its crack is off the wall")

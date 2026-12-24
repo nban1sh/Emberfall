@@ -105,7 +105,7 @@ func _shrine(n: int) -> void:
 	var s: Dictionary = su.plan[n]["shrine"]
 	var at = su._around(s["pos"], 1.6, 2.6)
 	_go(at if at != null else s["pos"])
-	_ok("[T] Bargain" in su.hud_text(), "no prompt at the shrine")
+	_ok(main.keys.fill("[{interact}] Bargain") in su.hud_text(), "no prompt at the shrine")
 	main.crypt.light_key()
 	_ok(main.crypt.panel.visible, "T doesn't open the shrine")
 	var b: Dictionary = main.crypt.surprises.data["shrine"]["bargains"][0]
