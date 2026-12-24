@@ -25,7 +25,7 @@ func setup(hud_ref, items_ref) -> void:
 	it = items_ref
 	it.ui = self
 	slot_art = hud.UiSkin.new("slot")
-	bag_box = hud._panel("bags", "Bags (B)", 600, 380)
+	bag_box = hud._panel("bags", "Bags ({bags})", 600, 380)
 	hud._place(hud.panels["bags"], 1, 1, 1, 1, -620, -590, -20, -210)   # clear of the menu buttons
 	hud.panels["bags"].grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	hud.panels["bags"].grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -45,13 +45,16 @@ func setup(hud_ref, items_ref) -> void:
 	coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(coins)
 	row.add_child(money_label)
+	var sort_btn: Button = hud._button("Sort", func(): it.sort_bags())
+	sort_btn.tooltip_text = "Puts your bags in order: draughts, gear by where it is worn, the rest, junk last."
+	row.add_child(sort_btn)
 	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
 	row.add_child(junk_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. At a merchant, click to sell (Buy back undoes it).", 12, hud.DIM)
-	hint.custom_minimum_size = Vector2(270, 0)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Ctrl-click locks a piece so it can't be sold. A green arrow marks gear better than yours.", 12, hud.DIM)
+	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
-	chr_box = hud._panel("character", "Character (C)", 490, 470)
+	chr_box = hud._panel("character", "Character ({character})", 490, 470)
 	hud._place(hud.panels["character"], 0, 0.5, 0, 0.5, 20, -290, 510, 180)
 	hud.panels["character"].grow_horizontal = Control.GROW_DIRECTION_END
 	vend_box = hud._panel("vendor", "", 470, 540)
@@ -130,15 +133,24 @@ func _slot_button(id: String, cb: Callable, n: int = 1, mode: String = "") -> Bu
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
 	b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
-	b.pressed.connect(cb)
+	var own := mode in ["bag", "worn"] and id != ""
+	b.pressed.connect(func():
+		if own and Input.is_key_pressed(KEY_CTRL):
+			it.toggle_lock(id)
+		else:
+			cb.call())
 	b.draw.connect(_draw_slot.bind(b, id, n))
+	if own and it.is_locked(id):
+		b.draw.connect(_draw_lock.bind(b))
+	if mode == "bag" and id != "" and is_upgrade(id):
+		b.draw.connect(_draw_better.bind(b))
 	if id != "":
 		hook_tip(b, id, mode)
 	return b
 
 
 ## Shows the item tooltip while the mouse is over c. mode: "buy" (a merchant's goods), "worn"
-## (an equipped slot, no comparison), "" (bags and loot).
+## (an equipped slot, no comparison), "bag" or "" (loot).
 func hook_tip(c: Control, id: String, mode: String = "") -> void:
 	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -404,9 +416,40 @@ func _fill_bags() -> void:
 		var s = it.bags[i]
 		var id: String = "" if s == null else str(s["id"])
 		var n: int = 0 if s == null else int(s["n"])
-		bag_grid.add_child(_slot_button(id, it.use_bag.bind(i), n))
+		var b := _slot_button(id, it.use_bag.bind(i), n, "bag")
+		b.set_drag_forwarding(
+			func(_at): return _start_bag_drag(b, i, id),
+			func(_at, d): return d is Dictionary and d.has("bag"),
+			func(_at, d): if _still_there(d): it.move_bag(int(d["bag"]), i))
+		bag_grid.add_child(b)
 	money_label.text = it.money_text(it.money) + "   (%d free)" % it.free_slots()
 	junk_btn.visible = vendor_visible()
+
+
+## Picks up what is in a bag slot. A Healing Draught can also be dropped on the action bar.
+func _start_bag_drag(b: Button, i: int, id: String):
+	if id == "":
+		return null
+	hide_tip()
+	var holder := Control.new()
+	var pic := Control.new()
+	pic.size = Vector2(44, 44)
+	pic.position = Vector2(-22, -22)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # it is outside game_box
+	pic.draw.connect(func(): draw_icon(pic, Rect2(Vector2.ZERO, pic.size), id))
+	holder.add_child(pic)
+	b.set_drag_preview(holder)
+	var d := {"bag": i, "id": id}
+	if id == it.potion_id():
+		d["bar_id"] = it.main.bar.POTION
+	return d
+
+
+## Whether what was picked up is still in its slot: the bags can change while it is held.
+func _still_there(d: Dictionary) -> bool:
+	var s = it.bags[int(d["bag"])]
+	return s != null and str(s["id"]) == str(d["id"])
 
 
 func _fill_character() -> void:
@@ -458,7 +501,7 @@ func _fill_character() -> void:
 		g.add_child(hud._label(pair[0], 14, hud.DIM))
 		g.add_child(hud._label(pair[1], 14))
 	chr_box.add_child(hud._button("Enchantments", it.main.enchant_ui.toggle))
-	chr_box.add_child(hud._label("Click a piece of gear to take it off.", 12, hud.DIM))
+	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
 
 
 func show_vendor(npc) -> void:
@@ -549,6 +592,95 @@ func _gain(id: String) -> Array:
 	if parts.is_empty():
 		return [score, "same as yours" if absf(score) < 0.25 else ""]
 	return [score, ", ".join(parts)]
+
+
+## What _gain() leaves out: raw power and health, bonuses and relic powers.
+func _extras(d: Dictionary) -> float:
+	return float(d.get("power", 0)) * 1.5 + float(d.get("health", 0)) * 0.05 + d.get("mods", {}).size() * 1.5 + (6.0 if d.has("relic") else 0.0)
+
+
+## How much better (above 0) or worse a piece is than the one it would take the place of, or null when
+## there is no telling: an empty slot, or a two-handed weapon against one with something in the other hand.
+func _against_worn(id: String):
+	var slot: String = it.slot_for(id)
+	var cur := str(it.equip.get(slot, ""))
+	if cur == "":
+		return null
+	var d: Dictionary = it.item(id)
+	var w: Dictionary = it.item(cur)
+	if bool(d.get("two_hand", false)) != bool(w.get("two_hand", false)):
+		return null
+	return float(_gain(id)[0]) + _extras(d) - _extras(w)
+
+
+## Whether the player could put this on now and be better off.
+func is_upgrade(id: String) -> bool:
+	var slot: String = it.slot_for(id)
+	if slot == "" or it.can_equip(id) != "" or not _suits(id):
+		return false
+	if not it.equip.has(slot):
+		return slot != "offhand" or not bool(it.item(str(it.equip.get("mainhand", ""))).get("two_hand", false))
+	var g = _against_worn(id)
+	return g != null and g > 0.25
+
+
+## The bag slots with gear that is no use: worse than what is worn, or nothing the class can ever wear.
+## Locked and precious pieces are left out, and so is what the player may grow into.
+func spare_gear() -> Array:
+	var out: Array = []
+	for i in it.bags.size():
+		var s = it.bags[i]
+		if s == null or not it.item(s["id"]).has("slot") or it.is_locked(s["id"]) or it.precious(s["id"]):
+			continue
+		var id := str(s["id"])
+		var err: String = it.can_equip(id)
+		if err != "" and it.weight_ok(id):
+			continue   # a level or two away
+		if err != "" and it.spec_for_weight(str(it.item(id).get("weight", ""))) != "":
+			continue   # a specialization would wear it
+		var g = _against_worn(id) if err == "" and _suits(id) else -1.0
+		if g != null and g < -0.25:
+			out.append(i)
+	return out
+
+
+# ---------------- selling with care ----------------
+## A click that would sell bag slot i. Precious gear is asked about first.
+func ask_sell(i: int) -> void:
+	var s = it.bags[i]
+	if s == null:
+		return
+	var id := str(s["id"])
+	if it.is_locked(id) or not it.precious(id):
+		it.sell(i)
+		return
+	hud.ask("Sell %s for %s?" % [it.item(id)["name"], it.money_text(it.sell_price(id) * int(s["n"]))], "Sell it", func(): _sell_again(i, id))
+
+
+func _sell_again(i: int, id: String) -> void:
+	# the bags may have changed while the question stood
+	if it.vendor_open() and it.bags[i] != null and str(it.bags[i]["id"]) == id:
+		it.sell(i)
+
+
+func ask_sell_spare() -> void:
+	var list := spare_gear()
+	if list.is_empty():
+		return
+	var ids: Array = list.map(func(i): return str(it.bags[i]["id"]))
+	var names: Array = ids.slice(0, 8).map(func(id): return str(it.item(id)["name"]))
+	if ids.size() > 8:
+		names.append("and %d more" % (ids.size() - 8))
+	hud.ask("Sell %d piece%s for %s?\n\n%s" % [ids.size(), "" if ids.size() == 1 else "s", it.money_text(_worth_of(list)), "\n".join(names)], "Sell them", func():
+		for k in list.size():
+			_sell_again(list[k], ids[k]))
+
+
+func _worth_of(list: Array) -> int:
+	var t := 0
+	for i in list:
+		t += it.sell_price(it.bags[i]["id"]) * int(it.bags[i]["n"])
+	return t
 
 
 func _vend_rows() -> VBoxContainer:
@@ -718,6 +850,11 @@ func _vend_sell(npc) -> void:
 	var jb: Button = hud._button("Sell all junk (%s)" % it.money_text(jv) if jv > 0 else "No junk to sell", func(): it.sell_junk())
 	jb.disabled = jv <= 0
 	tools.add_child(jb)
+	var spare := spare_gear()
+	var sb: Button = hud._button("Sell worse gear (%d)" % spare.size() if not spare.is_empty() else "No worse gear", ask_sell_spare)
+	sb.tooltip_text = "Everything worse than what you wear, or that your class can't use.\nLeaves out locked pieces, epics, relics, sets, and gear you have tempered or enchanted."
+	sb.disabled = spare.is_empty()
+	tools.add_child(sb)
 	var list := _vend_rows()
 	# junk first, then everything else in bag order
 	var order: Array = []
@@ -735,14 +872,9 @@ func _vend_sell(npc) -> void:
 		var s = it.bags[i]
 		var id := str(s["id"])
 		var n := int(s["n"])
-		var worn := _worn_for(id)
-		var note := ""
-		if worn != "" and it.item(id).has("slot"):
-			var g := _gain(id)
-			if float(g[0]) > 0.25:
-				note = "Better than what you wear"
+		var note := "Better than what you wear" if is_upgrade(id) else ""
 		var price_txt: String = "Sells for " + it.money_text(it.sell_price(id) * n)
-		_vend_row(list, id, n, it.sell.bind(i), "", price_txt, T_GOLD, "Sell", true, note, T_GREEN)
+		_vend_row(list, id, n, ask_sell.bind(i), "bag", price_txt, T_GOLD, "Locked" if it.is_locked(id) else "Sell", not it.is_locked(id), note, T_GREEN)
 	vend_box.add_child(hud._label("Sold something by mistake? Buy it back on the Buy back page.", 12, hud.DIM))
 
 
@@ -758,7 +890,7 @@ func _vend_back() -> void:
 		var afford: bool = it.money >= int(b["paid"])
 		_vend_row(list, id, int(b["n"]), it.buy_back.bind(k), "", "Buy back for " + it.money_text(int(b["paid"])),
 				T_GOLD if afford else T_RED, "Buy back", afford)
-	vend_box.add_child(hud._label("The last %d things you sold. The list clears when you load a game." % it.BUYBACK_MAX, 12, hud.DIM))
+	vend_box.add_child(hud._label("The last %d things you sold." % it.BUYBACK_MAX, 12, hud.DIM))
 
 
 func show_loot(c) -> void:
@@ -847,9 +979,32 @@ func _draw_slot(b: Button, id: String, n: int) -> void:
 		b.draw_circle(at, 4.5, Color.BLACK)
 		b.draw_circle(at, 3.2, Color(str(ts[i]["color"])))
 	if n > 1:
-		var f := ThemeDB.fallback_font
-		b.draw_string_outline(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, 3, Color.BLACK)
-		b.draw_string(f, Vector2(r.size.x - 18, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 14, 13, Color.WHITE)
+		_draw_count(b, n)
+
+
+## How many there are, in the slot's lower right corner, however many digits it takes.
+func _draw_count(b: Button, n: int) -> void:
+	var f := ThemeDB.fallback_font
+	var wide := f.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var at := b.size - Vector2(wide + 5.0, 6.0)
+	b.draw_string_outline(f, at, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color.BLACK)
+	b.draw_string(f, at, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+
+
+func _draw_lock(b: Button) -> void:
+	var at := Vector2(b.size.x - 13.0, 14.0)
+	b.draw_arc(at - Vector2(0, 2), 3.8, PI, TAU, 10, Color.BLACK, 4.5)
+	b.draw_rect(Rect2(at - Vector2(6.5, 3.0), Vector2(13, 11)), Color.BLACK)
+	b.draw_arc(at - Vector2(0, 2), 3.8, PI, TAU, 10, Color("#ffd24a"), 2.0)
+	b.draw_rect(Rect2(at - Vector2(5, 1.5), Vector2(10, 8)), Color("#ffd24a"))
+
+
+func _draw_better(b: Button) -> void:
+	var at := b.size - Vector2(14, 15)
+	for k in [[2.5, Color.BLACK], [0.0, T_GREEN]]:
+		var g: float = k[0]
+		b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -8 - g), at + Vector2(7 + g, 0.5 + g * 0.4), at + Vector2(-7 - g, 0.5 + g * 0.4)]), k[1])
+		b.draw_rect(Rect2(at + Vector2(-2.5 - g, 0), Vector2(5 + g * 2.0, 6 + g)), k[1])
 
 
 ## The potion's painting, as it stands among the abilities, or its bag icon without one.
@@ -876,8 +1031,7 @@ func draw_potion(b: Button) -> void:
 		b.draw_rect(Rect2(2, 2 + (r.size.y - 4) * (1.0 - k), r.size.x - 4, (r.size.y - 4) * k), Color(0, 0, 0, 0.6))
 		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
 		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
-	b.draw_string_outline(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, 3, Color.BLACK)
-	b.draw_string(f, Vector2(r.size.x - 22, r.size.y - 5), str(n), HORIZONTAL_ALIGNMENT_RIGHT, 18, 13, Color.WHITE)
+	_draw_count(b, n)
 
 
 ## Draws a small picture of an item inside rect r: a shape by the icon kind in the icon colour.

@@ -28,6 +28,7 @@ const EmberForge = preload("res://scripts/ember_forge.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
+const Keys = preload("res://scripts/keys.gd")
 const Audio = preload("res://scripts/audio.gd")
 const PlaceSound = preload("res://scripts/place_sound.gd")
 const BossFights = preload("res://scripts/boss_fights.gd")
@@ -170,6 +171,8 @@ var tempering     # tempering.gd: gear heated at the Ember Forge
 var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
+var keys = Keys.new()   # keys.gd: which key does what
+var mouse_speed := 1.0
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
 var art_assets
@@ -237,6 +240,7 @@ var rng := RandomNumberGenerator.new()
 
 # ---------------- setup ----------------
 func _ready() -> void:
+	get_tree().paused = false
 	rng.seed = 7
 	get_tree().set_auto_accept_quit(false)
 	game = WorldData.load_json("res://data/game.json")
@@ -293,6 +297,7 @@ func _ready() -> void:
 		models = kept["models"]
 	audio = Audio.new()
 	audio.name = "Audio"
+	audio.process_mode = Node.PROCESS_MODE_ALWAYS   # the music plays on while the game is paused
 	add_child(audio)
 	audio.load_all()
 	if kept.is_empty():
@@ -329,6 +334,7 @@ func _ready() -> void:
 	_spawn_life()
 
 	hud = Hud.new()
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS   # the game menu works while the game is paused
 	add_child(hud)
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
@@ -351,6 +357,7 @@ func _ready() -> void:
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
+	hud.setup_extras()
 	party.setup(self)
 	# The crypt while the game runs: its dark, stairs, traps, chests and undead (crypt thread).
 	crypt = preload("res://scripts/crypt.gd").new()
@@ -439,6 +446,9 @@ func leave_to_title() -> void:
 		return   # already on the way
 	process_mode = PROCESS_MODE_DISABLED   # nothing moves or saves any more
 	started = false
+	hud.process_mode = Node.PROCESS_MODE_INHERIT
+	audio.process_mode = Node.PROCESS_MODE_INHERIT
+	get_tree().paused = false
 	hud.show_leaving()
 	for i in 2:   # until the message is on the screen
 		await get_tree().process_frame
@@ -1062,7 +1072,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	_begin()
 	hud.banner(str(game.get("title", "Chained Embers")), "Fort Aldmere, Thornwatch Woods")
 	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
-	hud.chat("sys", "Press H for controls.")
+	hud.chat("sys", keys.fill("Press {help} for controls."))
 	if test_mode:
 		_test_help()
 	_save()
@@ -1479,21 +1489,21 @@ func _update_player(dt: float) -> void:
 	var side := 0.0
 	var typing := get_viewport().gui_get_focus_owner() is LineEdit
 	if not typing:
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		if keys.down("forward"):
 			fwd += 1.0
 			autorun = false
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		if keys.down("back"):
 			fwd -= 1.0
 			autorun = false
 		if autorun and fwd == 0.0:
 			fwd = 1.0
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		if keys.down("left"):
 			side -= 1.0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		if keys.down("right"):
 			side += 1.0
-		if Input.is_key_pressed(KEY_Q):
+		if keys.down("turn_left"):
 			yaw += 1.8 * dt
-		if Input.is_key_pressed(KEY_E):
+		if keys.down("turn_right"):
 			yaw -= 1.8 * dt
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		fwd = 1.0
@@ -1536,7 +1546,7 @@ func _update_player(dt: float) -> void:
 		else:
 			dir = (_toward(P, ctx, ctz, ct_up) - Vector2(P.x, P.z)).normalized()
 
-	var slow := walking != Input.is_key_pressed(KEY_SHIFT)
+	var slow := walking != keys.down("walk")
 	P.moving = false
 	# Keyboard moves keep the character facing ahead: S backpedals, A and D strafe.
 	var mv := "fwd"
@@ -2221,7 +2231,8 @@ func use_service(e, sv: Dictionary) -> void:
 			hud.dialog_say(e.name, reply)
 
 
-func _talk_nearest() -> void:
+## Talks to the nearest person within reach. False when there is nobody.
+func _talk_nearest() -> bool:
 	var best: Ent = null
 	var bd := TALK_RANGE
 	for e in ents:
@@ -2233,8 +2244,7 @@ func _talk_nearest() -> void:
 			best = e
 	if best != null:
 		_talk(best)
-	else:
-		hud.chat("sys", "There's nobody close enough to talk to.")
+	return best != null
 
 
 # ---------------- discovery ----------------
@@ -2268,7 +2278,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
 var auto_loot := true   # game menu setting: loot everything with one click
-var autorun := false    # R or Num Lock: keep running forward until you press back or forward
+var autorun := false    # the "autorun" key or Num Lock: keep running forward until you press back or forward
 var shake_amt := 0.0   # camera shake strength in metres, set by shake(), fades fast
 var feel: Dictionary = {}   # data/feel.json: sparks, shake strength (empty = defaults)
 
@@ -2461,8 +2471,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				dragging = true
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			if dragging:
-				yaw -= mm.relative.x * 0.005
-				pitch = clampf(pitch + mm.relative.y * 0.004, PITCH_MIN, PITCH_MAX)
+				yaw -= mm.relative.x * 0.005 * mouse_speed
+				pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
 				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 					P.face = yaw + PI
 	elif event is InputEventKey:
@@ -2473,7 +2483,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud.dialog_open() and k.keycode >= KEY_1 and k.keycode <= KEY_9:
 			hud.dialog_pick(k.keycode - KEY_1)
 			return
-		var slot: int = bar.KEYS.find(k.keycode)
+		var act: String = keys.action(k.keycode)
+		var slot: int = bar.slot_for_action(act)
 		if slot >= 0:
 			# Pointing at something in the spellbook, its key puts it on the bar.
 			var picked: String = spellbook_ui.pointed_at()
@@ -2488,39 +2499,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.chat("sys", "Music on." if audio.toggle_music() else "Music off.")
 			_save_settings()
 			return
-		match k.keycode:
-			KEY_SPACE:
+		match act:
+			"jump":
 				if not P.air:
 					P.air = true
 					P.vy = float(game.get("jump_speed", 6.4))
-			KEY_M:
+			"map":
 				hud.toggle_panel("map")
 				hud.refresh_map()
-			KEY_H:
+			"help":
 				hud.toggle_panel("help")
-			KEY_F:
-				if not qs.try_gather():
-					var c = items.corpse_near(3.5)
-					if c != null:
-						items.open_loot(c)
-					else:
-						_talk_nearest()
-			KEY_R, KEY_NUMLOCK:
+			"interact":
+				interact()
+			"autorun":
 				autorun = not autorun
-			KEY_B:
+			"bags":
 				inv_ui.toggle_bags()
-			KEY_G:
+			"group":
 				party.toggle()
-			KEY_N:
+			"talents":
 				talent_ui.toggle()
-			KEY_P:
+			"spellbook":
 				spellbook_ui.toggle()
-			KEY_C:
+			"character":
 				inv_ui.toggle_character()
-			KEY_J, KEY_L:
+			"journal":
 				hud.toggle_panel("quests")
-			KEY_TAB:
+			"target":
 				combat.tab_target()
+		match k.keycode:
 			KEY_ESCAPE:
 				# Like an MMO: Esc closes open windows first, then clears your target,
 				# then opens the game menu.
@@ -2538,10 +2545,46 @@ func _unhandled_input(event: InputEvent) -> void:
 					add_child(speed_test)
 				speed_test.run()
 			KEY_F11:
-				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-				else:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+				toggle_fullscreen()
+
+
+func toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## The one key for everything within reach. What can't wait comes first (oil under a monster's feet),
+## then plants, bodies and chests, what the crypt holds (cracked walls, curses, shrines, prisoners,
+## braziers), people, writings and urns. Oil with nobody in it is last, and not right after looting,
+## so that a press too many doesn't waste it.
+func interact() -> void:
+	if P.dead:
+		return
+	var inside: bool = wd.in_crypt(P.x, P.z)
+	if inside and crypt.surprises.use_oil(true):
+		return
+	if qs.try_gather():
+		return
+	var open = items.open_corpse
+	if open != null and items.take_more(open):
+		return
+	var c = items.corpse_near(3.5) if open == null else null   # a window still open means the bags are full: go on to the rest
+	if c != null:
+		_looted_at = Time.get_ticks_msec()
+		items.open_loot(c)
+		return
+	if inside and crypt.use_beside():
+		return
+	if _talk_nearest():
+		return
+	if inside and (crypt.use_small() or (Time.get_ticks_msec() - _looted_at > 1500 and crypt.surprises.use_oil(false))):
+		return
+	hud.chat("sys", "There's nothing here to use, and nobody close enough to talk to.")
+
+
+var _looted_at := -9999
 
 
 # ---------------- test characters ----------------
@@ -2847,13 +2890,20 @@ func _load_settings() -> void:
 		ui_scale = clampf(float(parsed["ui_scale"]), 0.6, 1.5)
 	if parsed is Dictionary and parsed.has("auto_loot"):
 		auto_loot = bool(parsed["auto_loot"])
+	if parsed is Dictionary:
+		if audio != null:
+			for k in audio.levels:
+				audio.set_level(k, float(parsed.get("sound", {}).get(k, 1.0)))
+		mouse_speed = clampf(float(parsed.get("mouse_speed", 1.0)), 0.25, 3.0)
+		keys.from_save(parsed.get("keys", {}))
 	_apply_ui_scale()
 
 
 func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot}))
+		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save()}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.

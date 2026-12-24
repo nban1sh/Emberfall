@@ -277,7 +277,7 @@ func generate() -> void:
 		if gt(x, y) == G and Vector2(x - FX, y - FY).length() > 24.0 and poly_dist(Vector2(x, y), fort_yard) > 3.0:
 			st(x, y, RO)
 	var ws: Dictionary = d["waystone"]
-	st(ws["x"], ws["y"], RO)
+	st(ws["at"][0], ws["at"][1], RO)
 	for x in range(int(ws["fence_x0"]), int(ws["fence_x1"]) + 1):
 		st(x, ws["fence_y"], WL)
 

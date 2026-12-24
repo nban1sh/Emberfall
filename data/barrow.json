@@ -45317,6 +45317,7 @@
    "level": 8
   }
  ],
+ "fort_waystone": {"id": "fort", "name": "Fort Aldmere", "at": [122.0, 126.6], "to": [120.6, 125.4]},
  "waystones": [
   {
    "id": "barrow",

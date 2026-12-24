@@ -548,7 +548,7 @@ func _vegetation() -> void:
 	for p in wd.d["camp"]["logs"]:
 		skip[Vector2i(int(p[0]), int(p[1]))] = true
 	var ws: Dictionary = wd.d["waystone"]
-	skip[Vector2i(int(ws["x"]), int(ws["y"]))] = true
+	skip[Vector2i(int(ws["at"][0]), int(ws["at"][1]))] = true
 	var flower_cols := [Color("#f2e46b"), Color("#f4f0fa"), Color("#d96bd0"), Color("#ff8a5a"), Color("#8ab8ff")]
 	for y in H:
 		for x in W:
@@ -2148,57 +2148,22 @@ func _landmarks() -> void:
 	_solid(part(root, box(2, 1, 1.4), _stone_mat("wall", "#a8a498", Color("#c2bcaa")), Vector3(sc.x, sc.y + 0.5, sc.z)))
 	glow(Vector3(sc.x, sc.y + 1.6, sc.z), "#ffe8a0")
 
-	# Kingsroad Waystone
+	# The Kingsroad's waystone and the fort's: only what blocks the way. crypt.gd puts up the stones.
 	var ws: Dictionary = d["waystone"]
-	var wp := tw(ws["x"], ws["y"])
-	wd.soften(int(ws["x"]), int(ws["y"]))
+	var wp := tw(ws["at"][0], ws["at"][1])
+	wd.soften(int(ws["at"][0]), int(ws["at"][1]))
 	_soften_rect(int(ws["fence_x0"]), int(ws["fence_y"]), int(ws["fence_x1"]), int(ws["fence_y"]))
-	var waystone_base := _stone_mat("rock", "#666b75", Color("#7d8490"))
-	var waystone_body := _stone_mat("rock", "#8a8a86", GREY_ROCK)
-	var waystone := Node3D.new()
-	waystone.position = Vector3(wp.x, wp.y, wp.z)
-	root.add_child(waystone)
-	_solid(part(waystone, cyl(0.28, 0.42, 2.4, 8), waystone_body, Vector3(0, 1.45, 0)))
-	part(waystone, cyl(0.78, 0.9, 0.18, 8), waystone_base, Vector3(0, 0.09, 0))
-	part(waystone, cyl(0.62, 0.76, 0.15, 8), waystone_body, Vector3(0, 0.24, 0))
-	var base_trim := TorusMesh.new()
-	base_trim.inner_radius = 0.56
-	base_trim.outer_radius = 0.61
-	base_trim.rings = 24
-	base_trim.ring_segments = 6
-	part(waystone, base_trim, mat("#b58d50", "", 0.5), Vector3(0, 0.33, 0), Vector3.ZERO, Vector3.ONE, false)
-	var halo := TorusMesh.new()
-	halo.inner_radius = 0.34
-	halo.outer_radius = 0.4
-	halo.rings = 32
-	halo.ring_segments = 6
-	part(waystone, halo, mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.31), Vector3(PI * 0.5, 0, 0), Vector3.ONE, false)
-	var crystal := SphereMesh.new()
-	crystal.radius = 0.16
-	crystal.height = 0.44
-	crystal.radial_segments = 8
-	crystal.rings = 5
-	part(waystone, crystal, mat("#9fcaff", "#4c91ff", 0.3), Vector3(0, 1.72, 0.34), Vector3.ZERO, Vector3(0.8, 1.0, 0.55), false)
-	part(waystone, box(0.07, 0.68, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(0, 1.72, 0.4), Vector3.ZERO, Vector3.ONE, false)
-	var gold := mat("#b58d50", "", 0.5)
-	for side in [-1, 1]:
-		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 1.15, 0.12), Vector3(0, 0, side * -0.3), Vector3.ONE, false)
-		part(waystone, box(0.045, 0.24, 0.025), gold, Vector3(side * 0.34, 2.28, 0.12), Vector3(0, 0, side * 0.3), Vector3.ONE, false)
-	for k in 4:
-		var a := k / 4.0 * TAU
-		part(waystone, box(0.05, 0.16, 0.025), mat("#7fb4ff", "#4c91ff", 0.35), Vector3(cos(a) * 0.4, 0.62 + k * 0.12, sin(a) * 0.4), Vector3(0, -a, 0), Vector3.ONE, false)
-	var beacon := OmniLight3D.new()
-	beacon.light_color = Color("#7fb4ff")
-	beacon.light_energy = 1.7
-	beacon.omni_range = 8.0
-	beacon.position = Vector3(0, 1.8, 0.55)
-	waystone.add_child(beacon)
+	wd.add_shape(0, wp.x, wp.z, 0.62, 0.0)
+	if wd.cr.has("fort_waystone"):
+		var fw: Array = wd.cr["fort_waystone"]["at"]
+		var fp := tw(float(fw[0]), float(fw[1]))
+		wd.add_shape(0, fp.x, fp.z, 0.62, 0.0)
 	var fq := tw((float(ws["fence_x0"]) + float(ws["fence_x1"])) / 2.0, float(ws["fence_y"]) - 1.0)
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x - 2.5, fq.y + 0.7, fq.z)))
 	_solid(part(root, box(0.25, 1.4, 0.25), wood, Vector3(fq.x + 2.5, fq.y + 0.7, fq.z)))
 	_solid(part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 1.2, fq.z)))
 	part(root, box(5.3, 0.25, 0.25), wood, Vector3(fq.x, fq.y + 0.6, fq.z))
-	flag_pole(wp.x + 2.0, wp.z - 1.0, 5.0)
+	flag_pole(wp.x - 1.8, wp.z - 1.2, 5.0)
 
 	# Stillwater Pond reeds and lily pads
 	var rr := RandomNumberGenerator.new()

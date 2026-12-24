@@ -54,6 +54,8 @@ var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
 var in_camp := ""             # id of the safe camp the player stands in (barrow.json camps)
 var camps_seen := {}          # camps already named to the player since the game started
+var outdoor: Array = []        # the waystones outdoors, the fort's first
+var fort_way: Dictionary = {}  # the waystone in Fort Aldmere: {"id", "name", "level": 0, "pos", "to", "node"}
 var panel: PanelContainer     # waystone and reading window
 var pending_lore = null
 # Monsters on crypt levels the player isn't on are taken out of combat's list ("parked") and put
@@ -87,6 +89,33 @@ func setup(main_ref) -> void:
 	secrets.setup(self)
 	surprises = CryptSurprises.new()
 	surprises.setup(self)
+	_outdoor_waystones()
+
+
+## The stones outdoors: the one in the fort's square (barrow.json "fort_waystone") and the one on the
+## closed Kingsroad (the zone's "waystone"). The fort's is always attuned: a character can come home from
+## any other, and go back to any they have touched. Quitting to the title keeps the scenery but not the
+## nodes under world_root, so they are made anew with each game.
+func _outdoor_waystones() -> void:
+	outdoor = []
+	if cb == null:
+		return
+	for w: Dictionary in [wd.cr.get("fort_waystone", {}), wd.d.get("waystone", {})]:
+		if not w.has("to"):
+			continue
+		var at: Vector3 = wd.tw(float(w["at"][0]), float(w["at"][1]))
+		var low := INF
+		var high := -INF
+		for k in 8:   # the ground round its foot: it stands on the highest and reaches down to the lowest
+			var a := k / 8.0 * TAU
+			var y: float = wd.floor_y(at.x + cos(a) * 0.9, at.z + sin(a) * 0.9)
+			low = minf(low, y)
+			high = maxf(high, y)
+		at.y = high
+		outdoor.append({"id": str(w["id"]), "name": str(w["name"]), "level": 0, "pos": at,
+			"to": wd.tw(float(w["to"][0]), float(w["to"][1])), "node": cb.props.waystone_at(main.world_root, at, high - low + 0.1)})
+	if not outdoor.is_empty():
+		fort_way = outdoor[0]
 
 
 func _process(delta: float) -> void:
@@ -146,6 +175,8 @@ func _process(delta: float) -> void:
 					cb.prebuild(n)
 					break
 	surprises.tick(dt)
+	if not inside and not P.dead:
+		_waystones()
 	if not inside or P.dead:
 		_light_hud(false)
 		return
@@ -433,11 +464,6 @@ func _break_urn(u: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
-		if wd.in_crypt(main.P.x, main.P.z) and not main.P.dead and not wd.cr.get("light_loop", {}).is_empty():
-			get_viewport().set_input_as_handled()
-			light_key()
-		return
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var P = main.P
@@ -681,25 +707,32 @@ func _theme(lv: int) -> void:
 
 # ---------------- waystones ----------------
 ## Standing at a waystone attunes it; the window then lists every attuned stone to travel to.
+func ways() -> Array:
+	return outdoor + cb.waystones
+
+
+func is_attuned(id: String) -> bool:
+	return id == str(fort_way.get("id", "")) or deep["attuned"].has(id)
+
+
 func _waystones() -> void:
 	var P = main.P
 	var at := ""
-	for w in cb.waystones:
+	for w in ways():
 		if int(w["level"]) != level or w["node"] == null:
 			continue
 		var p: Vector3 = w["pos"]
 		var d := Vector2(p.x - P.x, p.z - P.z).length()
 		var n: Node3D = w["node"]
+		if level == 0:
+			n.visible = d < 60.0
 		var tag: Label3D = n.get_node_or_null("tag")
 		if tag != null:
 			tag.visible = d < 9.0
 			tag.text = "Waystone: " + str(w["name"])
-		var ring: Node3D = n.get_node_or_null("ring")
-		if ring != null:
-			ring.rotation.y = clock * 0.8
 		if d < 1.9:
 			at = str(w["id"])
-			if not deep["attuned"].has(at):
+			if not is_attuned(at):
 				deep["attuned"].append(at)
 				_save_deep()
 				main.hud.banner("Waystone attuned", str(w["name"]))
@@ -731,9 +764,9 @@ var going := ""   # the waystone the player is on the way to
 var going_t := 0.0
 
 func set_out(id: String) -> void:
-	for w in cb.waystones:
+	for w in ways():
 		if str(w["id"]) == id:
-			if cb.ready(int(w["level"])):
+			if int(w["level"]) == 0 or cb.ready(int(w["level"])):
 				travel(id)
 				return
 			going = id
@@ -765,9 +798,10 @@ func _set_out_tick(dt: float) -> void:
 
 
 func travel(id: String) -> void:
-	for w in cb.waystones:
+	for w in ways():
 		if str(w["id"]) == id:
-			cb.build_level(int(w["level"]))
+			if int(w["level"]) > 0:
+				cb.build_level(int(w["level"]))
 			if panel != null:
 				panel.visible = false
 			main.teleport(w["to"], PI)
@@ -840,16 +874,17 @@ func _open_waystone(here: String) -> void:
 	var sub := Label.new()
 	sub.text = "Travel to a waystone you have touched:"
 	vb.add_child(sub)
-	for w in cb.waystones:
+	for w in ways():
 		var id := str(w["id"])
-		if id == here or not deep["attuned"].has(id):
+		var lv := int(w["level"])
+		if id == here or not is_attuned(id) or (here == "" and id == str(fort_way.get("id", ""))):   # the test window has its own way to the fort
 			continue
 		var b := Button.new()
-		b.text = str(w["name"]) + "  (level " + str(w["level"]) + ")"
+		b.text = str(w["name"]) + ("  (level %d)" % lv if lv > 0 else "")
 		b.pressed.connect(set_out.bind(id))
 		vb.add_child(b)
 	if vb.get_child_count() == 2:
-		sub.text = "No other waystone is attuned yet. Touch the waystones deeper down to travel between them."
+		sub.text = "No other waystone is attuned yet. Touch others, in the woods and down in the crypt, to travel between them."
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.visible = true
 
@@ -887,7 +922,7 @@ func read_lore(l: Dictionary) -> void:
 	if not deep["read"].has(l["id"]):
 		deep["read"].append(l["id"])
 		_save_deep()
-		main.hud.chat("sys", "You read: " + str(l["title"]) + ". It is in your journal (J).")
+		main.hud.chat("sys", "You read: " + str(l["title"]) + ". It is in your journal (%s)." % main.keys.name_of("journal"))
 		main.hud.journal.refresh()
 
 
@@ -1039,7 +1074,7 @@ func _homes(fl: int) -> Array:
 
 # ---------------- the light loop ----------------
 ## Deep-crypt thread, Dec 20 (Nick: "bringing light to the darkness"). Braziers start cold: light
-## one (click it, or press T beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
+## one (click it, or press the "interact" key beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
 ## lighting them all lifts it for good and is worth some experience. Kept in the deep save.
 func _start_lit(b: Dictionary) -> bool:
 	var ll: Dictionary = wd.cr.get("light_loop", {})
@@ -1119,15 +1154,35 @@ func _cold_brazier():
 	return nb
 
 
-## T: set fire to oil a monster stands in; else open the hidden wall, break the curse, use the shrine,
-## free the prisoner or light the cold brazier beside you; else set fire to the nearest oil.
-func light_key() -> void:
-	if surprises.use_oil(true) or secrets.use() or surprises.use():
-		return
+## Opens the hidden wall, breaks the curse, uses the shrine, frees the prisoner or lights the cold
+## brazier beside the player. False when there is none of them. For main.gd interact().
+func use_beside() -> bool:
+	if secrets.use() or surprises.use():
+		return true
 	var b = _cold_brazier()
 	if b != null:
 		_light_beacon(b)
-	else:
+	return b != null
+
+
+## Reads the writing or breaks the urn within reach. False when there is neither.
+func use_small() -> bool:
+	var P = main.P
+	for l in cb.lore:
+		if int(l["level"]) == level and l["node"] != null and Vector2(l["pos"].x - P.x, l["pos"].z - P.z).length() < 3.0:
+			read_lore(l)
+			return true
+	for u in cb.urns:
+		if is_instance_valid(u["node"]) and u["node"].visible and Vector2(u["pos"].x - P.x, u["pos"].z - P.z).length() < 2.4:
+			_break_urn(u)
+			return true
+	return false
+
+
+## All of the crypt's own uses in one: set fire to oil a monster stands in, else what is beside the
+## player, else the nearest oil. The checks in tests/ call it.
+func light_key() -> void:
+	if not surprises.use_oil(true) and not use_beside():
 		surprises.use_oil(false)
 
 
@@ -1166,5 +1221,5 @@ func _light_hud(show: bool) -> void:
 				lit += 1
 	lit_label.text = "Braziers lit %d / %d" % [lit, total]
 	if _cold_brazier() != null:
-		lit_label.text += "    [T] Light the brazier"
+		lit_label.text += main.keys.fill("    [{interact}] Light the brazier")
 	lit_label.text += secrets.hud_text() + surprises.hud_text()
