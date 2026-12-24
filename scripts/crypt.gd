@@ -99,6 +99,32 @@ func setup(main_ref) -> void:
 	last_door.setup(main)
 
 
+## The stones outdoors: the one in the fort's square (barrow.json "fort_waystone") and the one on the
+## closed Kingsroad (the zone's "waystone"). The fort's is always attuned: a character can come home from
+## any other, and go back to any they have touched. Quitting to the title keeps the scenery but not the
+## nodes under world_root, so they are made anew with each game.
+func _outdoor_waystones() -> void:
+	outdoor = []
+	if cb == null:
+		return
+	for w: Dictionary in [wd.cr.get("fort_waystone", {}), wd.d.get("waystone", {})]:
+		if not w.has("to"):
+			continue
+		var at: Vector3 = wd.tw(float(w["at"][0]), float(w["at"][1]))
+		var low := INF
+		var high := -INF
+		for k in 8:   # the ground round its foot: it stands on the highest and reaches down to the lowest
+			var a := k / 8.0 * TAU
+			var y: float = wd.floor_y(at.x + cos(a) * 0.9, at.z + sin(a) * 0.9)
+			low = minf(low, y)
+			high = maxf(high, y)
+		at.y = high
+		outdoor.append({"id": str(w["id"]), "name": str(w["name"]), "level": 0, "pos": at,
+			"to": wd.tw(float(w["to"][0]), float(w["to"][1])), "node": cb.props.waystone_at(main.world_root, at, high - low + 0.1)})
+	if not outdoor.is_empty():
+		fort_way = outdoor[0]
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
@@ -451,13 +477,6 @@ func _break_urn(u: Dictionary) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
-		if main.shrine.use():
-			get_viewport().set_input_as_handled()
-		elif wd.in_crypt(main.P.x, main.P.z) and not main.P.dead and not wd.cr.get("light_loop", {}).is_empty():
-			get_viewport().set_input_as_handled()
-			light_key()
 		return
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -828,7 +847,7 @@ func set_out(id: String) -> void:
 	var w := _place(id)
 	if w.is_empty():
 		return
-	if cb.ready(w["level"]):
+	if int(w["level"]) == 0 or cb.ready(int(w["level"])):
 		travel(id)
 		return
 	going = id
@@ -860,7 +879,8 @@ func travel(id: String) -> void:
 	var w := _place(id)
 	if w.is_empty():
 		return
-	cb.build_level(w["level"])
+	if int(w["level"]) > 0:
+		cb.build_level(int(w["level"]))
 	if panel != null:
 		panel.visible = false
 	main.teleport(w["to"], PI)

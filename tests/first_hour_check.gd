@@ -119,7 +119,7 @@ func _story() -> void:
 			_ok(str(g.step["text"]).contains("Forgotten Sanctuary"), "%s: from the woods, to the barrow door" % id)
 		print("[hour] %s: %s" % [id, g.label.text])
 		var shown: Array = main.hud.tracker.get_children().filter(func(c): return not c.is_queued_for_deletion())
-		_ok(shown.size() > 1 and shown[0] == g.label and str(shown[1].text).begins_with(str(q["title"])), "%s leads the tracker" % id)
+		_ok(shown.size() > 2 and shown[0] == g.label and str(shown[1].text) == "MAIN STORY" and str(shown[2].text).begins_with(qs.mark_of(q) + str(q["title"])), "%s leads the tracker" % id)
 		_do(q)
 		g.refresh()
 		_ok(str(g.step.get("text", "")).ends_with(_npc(qs.turn_in_of(q)).name), "%s: then hand it in (%s)" % [id, g.step])

@@ -1962,8 +1962,6 @@ func refresh_quests() -> void:
 	_clear(tracker, 1)   # the first line is the guide's (guide.gd)
 	main.guide.refresh()
 	var act: Array = qref.active()
-	var story: Array = qref.qd.get("story", [])
-	act = act.filter(func(q): return str(q["id"]) in story) + act.filter(func(q): return not str(q["id"]) in story)
 	var n := 0
 	# main story first under its own heading, then side quests: a filled amber diamond and a larger
 	# serif title for the story, a hollow grey-blue one for the rest (quests.gd is_main)

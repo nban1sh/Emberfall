@@ -184,8 +184,8 @@ func words(c: Dictionary) -> String:
 	s = s.replace("{resource}", str(data["resource"].get(main.combat.res_kind(), "")))
 	for k in {"potion": bar.POTION, "new": learned}:
 		var i: int = bar.slot_of(bar.POTION if k == "potion" else learned) if s.contains("{key:" + k + "}") else -1
-		s = s.replace("{key:" + k + "}", bar.KEY_NAMES[i] if i >= 0 else "?")
-	return s
+		s = s.replace("{key:" + k + "}", bar.key_name(i) if i >= 0 else "?")
+	return main.keys.fill(s)
 
 
 func show(c: Dictionary) -> void:

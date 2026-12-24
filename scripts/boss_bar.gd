@@ -32,7 +32,7 @@ func show_for(m) -> void:
 	if m == null:
 		who = null
 		return
-var k: float = clampf(m.hp / maxf(m.max_hp, 1.0), 0.0, 1.0)
+	var k: float = clampf(m.hp / maxf(m.max_hp, 1.0), 0.0, 1.0)
 	if m != who:
 		who = m
 		_trail = k
@@ -43,7 +43,7 @@ var k: float = clampf(m.hp / maxf(m.max_hp, 1.0), 0.0, 1.0)
 		_trail -= UnitFrame.TRAIL_SPEED * get_process_delta_time()
 	_wait -= get_process_delta_time()
 	_trail = maxf(_trail, k)
-	var now := "%d %d %d %d" % [int(m.hp), int(m.max_hp), roundi(_trail * 500.0), ceili(UnitFrame.shield(m))]
+	var now := "%s %d %d %d %d" % [m.name, int(m.hp), int(m.max_hp), roundi(_trail * 500.0), ceili(UnitFrame.shield(m))]
 	if now != _seen:
 		_seen = now
 		queue_redraw()
