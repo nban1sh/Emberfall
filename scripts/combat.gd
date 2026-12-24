@@ -1437,7 +1437,9 @@ func _blink(yards: float) -> void:
 			break
 		P.x += dirv.x * step
 		P.z += dirv.y * step
-		main.floor_of(P)   # notes a step onto or off the watchtower
+		var gy: float = main.floor_of(P)   # also notes a step onto or off the watchtower
+		if not P.air or P.y < gy:
+			P.y = gy
 		left -= step
 	main.approach = null
 	main.click_target = false
@@ -1446,7 +1448,7 @@ func _blink(yards: float) -> void:
 		if not b.has("slow") and not b.get("root", false):
 			keep.append(b)
 	P.buffs = keep
-	spells.blink(Vector3(P.x, wd.floor_y(P.x, P.z), P.z))
+	spells.blink(Vector3(P.x, P.y, P.z))
 
 
 func tab_target() -> void:

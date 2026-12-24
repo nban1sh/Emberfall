@@ -2,6 +2,8 @@ extends RefCounted
 ## Builds the 3D scene for a zone from WorldData: terrain, water, vegetation, the fort and landmarks.
 ## Everything is procedural placeholder art. Real glTF models can replace any piece later.
 
+const Boulders := preload("res://scripts/boulders.gd")
+const Hay := preload("res://scripts/hay.gd")
 const WD = preload("res://scripts/world_data.gd")
 const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
@@ -96,7 +98,6 @@ var flame_mat: StandardMaterial3D
 var veg_meshes := {}
 var assets = null            # art_assets.gd: real textures and models when present
 var veg_real := {}           # kind -> {"scale": float, "lift": float} for real glTF meshes
-var rock_mat: Material = null
 var crypt_lights: Array = []    # always lit, flicker with the flames
 var kb = null                   # keep_builder.gd: the keep hall and the furniture inside fort buildings
 var fort = null                 # fort_square.gd: walls, towers, square and town houses of Fort Aldmere
@@ -307,8 +308,6 @@ func _use_real_art() -> void:
 	if assets.has_tex("keep_wall"):
 		stone = assets.surface_mat("keep_wall", Color("#cfb896"))
 		stone_d = assets.surface_mat("keep_wall", Color("#a18d72"))
-	if assets.has_tex("rock"):
-		rock_mat = assets.surface_mat("rock", Color.WHITE, true)
 	var sets: Dictionary = assets.nature_sets()
 	var plan := {"oak0": ["oak", 0], "oak1": ["oak", 1], "oak2": ["oak", 2],
 		"pine0": ["pine", 0], "pine1": ["pine", 1], "pine2": ["pine", 2],
@@ -352,49 +351,22 @@ func _use_real_art() -> void:
 				sc2 = float(veg_real[grp + "0"]["scale"]) * (r0["aabb"] as AABB).size.y / maxf(bb2.size.y, 0.01)
 			veg_meshes[key] = r2["mesh"]
 			veg_real[key] = {"scale": sc2, "lift": -bb2.position.y * sc2}
-	_use_made_rocks()
+	_use_boulders()
 	veg_meshes["twig0"] = _twig_mesh(5)
 	veg_meshes["twig1"] = _twig_mesh(23)
 	veg_meshes["litter0"] = _litter_mesh(7, false)
 	veg_meshes["litter1"] = _litter_mesh(19, true)
 
 
-const MADE_ROCKS := "res://assets/nature-extra/rocks-made/"
-var made_rocks := {}
-
-
-## The boulders and the small rocks round tree feet use the CC0 rocks made for Emberfall (Dec 19),
-## which read as stone from every side, in place of the kit's rocks (Nick: "a lot of weird rocks").
-func _use_made_rocks() -> void:
-	var got := {}
-	for f in ["rocks_lichen.glb", "rocks_grey.glb"]:
-		if not ResourceLoader.exists(MADE_ROCKS + f):
-			continue
-		var ps = load(MADE_ROCKS + f)
-		if not (ps is PackedScene):
-			continue
-		var n: Node = ps.instantiate()
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			got[f.get_basename().trim_prefix("rocks_") + ":" + String(mi.name)] = (mi as MeshInstance3D).mesh
-		n.free()
-	if got.is_empty():
-		return
-	var plan := {"rock": "lichen:rock_medium_a", "rock1": "grey:boulder_a", "rock2": "lichen:rock_medium_c"}
-	for kind in plan:
-		if not got.has(plan[kind]):
-			continue
-		var m: Mesh = got[plan[kind]]
-		var want: float = veg_meshes[kind].get_aabb().size.y * float(veg_real.get(kind, {"scale": 1.0})["scale"])
-		var bb := m.get_aabb()
-		veg_meshes[kind] = m
-		made_rocks[kind] = true
-		# These sit into the ground already (origin at ground level), so no lift.
-		veg_real[kind] = {"scale": clampf(want / maxf(bb.size.y, 0.01), 0.6, 1.6), "lift": 0.0}
-	var smalls := ["lichen:rock_small_a", "grey:rock_small_b", "lichen:rock_small_c"]
+## The boulders, and the small stones round tree feet and fires (scripts/boulders.gd).
+func _use_boulders() -> void:
+	var m := Boulders.material(art, assets)
 	for i in 3:
-		if got.has(smalls[i]):
-			veg_meshes["smallrock%d" % i] = got[smalls[i]]
-			veg_real["smallrock%d" % i] = {"scale": 0.8, "lift": 0.0}
+		var big: String = ["rock", "rock1", "rock2"][i]
+		veg_meshes[big] = Boulders.build(Boulders.BIG[i], m)
+		veg_real[big] = {"scale": 1.0, "lift": 0.0}
+		veg_meshes["smallrock%d" % i] = Boulders.build(Boulders.SMALL[i], m)
+		veg_real["smallrock%d" % i] = {"scale": 0.85, "lift": 0.0}
 
 
 func _banner_texture() -> ImageTexture:
@@ -606,8 +578,8 @@ func _vegetation() -> void:
 				var a := 0.8 + r.randf() * 0.8
 				var v2 := r.randf()
 				var rk: String = ["rock", "rock1", "rock2"][r.randi() % 3]
-				var rb := Basis.from_euler(Vector3(0, v2 * TAU, 0)) * Basis.from_scale(Vector3(a * 1.1, a, a))
-				var ro := Vector3(wx, wd.ground_y(wx, wz) + 0.05, wz)
+				var rb := _lie(wx, wz, a) * Basis.from_euler(Vector3(0, v2 * TAU, 0)) * Basis.from_scale(Vector3(a * 1.1, a, a))
+				var ro := Vector3(wx, _seat(wx, wz, a), wz)
 				_add(bk, rk, ro, rb, Color(0.9 + v2 * 0.2, 0.9 + v2 * 0.2, 0.9 + v2 * 0.2))
 				if not wd.tree_wall(x, y):
 					# The boulder blocks where it is drawn, not as a whole tile.
@@ -618,7 +590,7 @@ func _vegetation() -> void:
 					var rpts := PackedVector2Array()
 					_band_mesh(veg_meshes[rk], rxf, Vector2(wx, wz), rpts)
 					wd.soften(x, y)
-					_fit(rpts, 3, v2 * TAU)
+					_fit(rpts, 3, v2 * TAU, wd.low_top(wx, wz, (rxf * veg_meshes[rk].get_aabb()).end.y))
 			elif t == WD.PA:
 				if r.randf() < 0.35:
 					var px := x * C + r.randf() * C
@@ -771,6 +743,24 @@ func _litter_mesh(seed_v: int, autumn: bool) -> ArrayMesh:
 	return st.commit()
 
 
+## The turn that lays a boulder of size a along the slope it stands on, so no side hangs in the air.
+func _lie(x: float, z: float, a: float) -> Basis:
+	var up := Vector3(wd.ground_y(x - a, z) - wd.ground_y(x + a, z), 2.0 * a, wd.ground_y(x, z - a) - wd.ground_y(x, z + a)).normalized()
+	return Basis(Quaternion(Vector3.UP, up))
+
+
+## The height to stand it at: on the slope _lie() found, or lower where the ground dips under its rim.
+func _seat(x: float, z: float, a: float) -> float:
+	var y: float = wd.ground_y(x, z)
+	var sx: float = (wd.ground_y(x + a, z) - wd.ground_y(x - a, z)) / (2.0 * a)
+	var sz: float = (wd.ground_y(x, z + a) - wd.ground_y(x, z - a)) / (2.0 * a)
+	var dip := 0.0
+	for k in 8:
+		var d := Vector2.from_angle(k * PI / 4.0) * a
+		dip = maxf(dip, y + sx * d.x + sz * d.y - wd.ground_y(x + d.x, z + d.y))
+	return y - dip
+
+
 ## Adds a nature-kit piece only when that kind was loaded (the kit is optional).
 func _addk(bk: Dictionary, kind: String, pos: Vector3, bas: Basis, custom: Color = Color(1, 1, 1, 1)) -> void:
 	if veg_meshes.has(kind):
@@ -818,9 +808,7 @@ func _flush(bk: Dictionary) -> void:
 		mmi.multimesh = mm
 		mmi.position = center
 		var small: bool = SMALL_KINDS.has(kind.rstrip("0123456789"))
-		if kind.begins_with("rock") and rock_mat != null and not made_rocks.has(kind):
-			mmi.material_override = rock_mat
-		elif not real.is_empty():
+		if not real.is_empty():
 			pass  # real meshes keep their own materials
 		elif kind == "grass":
 			mmi.material_override = grass_mat
@@ -1014,20 +1002,18 @@ func _buildings() -> void:
 			var roof_angle := atan2(ridge_y - eave_y, half_run)
 			var roof_length := Vector2(half_run, ridge_y - eave_y).length()
 			var stable_floor: Material = art.paint("#8b7047", 3, 2.0, 0.95)
-			var hay: Material = art.paint("#c9a654", 3, 2.0, 0.95)
 			part(g, box(w - 0.4, 0.1, dd - 0.4), stable_floor, Vector3(0, 0.45, 0), Vector3.ZERO, Vector3.ONE, false)
 			for sx in [-1.0, 1.0]:
-				part(g, box(0.18, wall_height, dd), planks, Vector3(sx * (w / 2.0 - 0.09), 0.4 + wall_height / 2.0, 0))
-			part(g, box(w, wall_height, 0.18), planks, Vector3(0, 0.4 + wall_height / 2.0, -dd / 2.0 + 0.09))
+				part(g, box(0.18, wall_height + 0.12, dd), planks, Vector3(sx * (w / 2.0 - 0.09), 0.46 + wall_height / 2.0, 0))
+			part(g, box(w, wall_height + 0.12, 0.18), planks, Vector3(0, 0.46 + wall_height / 2.0, -dd / 2.0 + 0.09))
+			# the boarded gable, from the back wall up to the underside of the roof
+			var gable := PrismMesh.new()
+			gable.size = Vector3(w, 2.02, 0.18)
+			part(g, gable, planks, Vector3(0, 0.52 + wall_height + 1.01, -dd / 2.0 + 0.09))
 			for sz in [-1.0, 0.0, 1.0]:
 				for sx in [-1.0, 1.0]:
 					part(g, box(0.24, 3.7, 0.24), wood, Vector3(sx * (w / 2.0 - 0.12), 2.25, sz * (dd / 2.0 - 0.12)))
-			part(g, box(0.16, 1.35, dd - 3.0), wood, Vector3(0, 1.1, -0.5))
-			for sx in [-1.0, 1.0]:
-				part(g, box(w / 2.0 - 0.55, 0.16, 0.16), wood,
-					Vector3(sx * w / 4.0, 1.15, dd / 2.0 - 1.65))
-				part(g, box(w / 2.0 - 0.55, 0.16, 0.16), wood,
-					Vector3(sx * w / 4.0, 0.65, dd / 2.0 - 1.65))
+			_stalls(g, w, dd, wood)
 			part(g, box(0.28, 0.26, dd + 0.8), wood, Vector3(0, ridge_y - 0.08, 0))
 			for sx in [-1.0, 1.0]:
 				part(g, box(roof_length, 0.24, dd + 0.9), roof_r,
@@ -1035,7 +1021,8 @@ func _buildings() -> void:
 					Vector3(0, 0, -sx * roof_angle))
 				part(g, box(0.2, 0.22, dd + 0.9), wood,
 					Vector3(sx * (w / 2.0 + 0.2), eave_y, 0))
-				part(g, box(1.15, 0.7, 0.8), hay, Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
+				part(g, Hay.square_bale(Vector3(1.15, 0.7, 0.8), 3 + int(sx)), Hay.material(), Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
+				wd.add_shape(1, cx + sx * 3.35, cz - dd / 2.0 + 1.4, 0.575, 0.4, 0.0, gy + 1.1)
 			for i in 2:
 				var sx := -1.0 if i == 0 else 1.0
 				var horse: Dictionary = assets.make_animal("horse", {"variant": i, "scale": 0.88}) if assets != null else {}
@@ -1045,6 +1032,7 @@ func _buildings() -> void:
 					horse_root.position = Vector3(sx * 2.45, 0.5, -1.6)
 					g.add_child(horse_root)
 					stalled.append(horse_root)
+					wd.add_shape(1, cx + sx * 2.45, cz - 1.6, 0.35, 1.0)
 		else:
 			var wallh := 4.0 if kind == "mill" else (4.8 if kind == "barn" else 3.2)
 			var log_wall := kind == "cabin" or kind == "mill" or kind == "barn"
@@ -1217,11 +1205,10 @@ func _farm() -> void:
 	if fm.has("well"):
 		wd.soften(int(fm["well"][0]), int(fm["well"][1]))
 		_well(fm["well"])
-	var hay: Material = art.paint("#d1b45e", 3, 3.0, 0.95)
 	for h in fm.get("hay", []):
 		var q := tw(float(h[0]) + 0.5, float(h[1]) + 0.5)
 		wd.soften(int(h[0]), int(h[1]))
-		_solid(part(root, cyl(0.75, 0.75, 1.3, 14), hay, Vector3(q.x, q.y + 0.75, q.z), Vector3(0, 0, PI / 2.0)))
+		_solid(part(root, Hay.round_bale(0.75, 1.3), Hay.material(), Vector3(q.x, q.y + 0.70, q.z), Vector3(0, deg_to_rad(float(h[2])), 0)))
 	var tr: Array = fm.get("trough", [])
 	# Clutter from the prop pack: [name, tile x, tile y, turn in degrees]
 	var placed_trough := false
@@ -1335,10 +1322,9 @@ func _red_barn(b: Dictionary) -> void:
 		for k in [-1.0, 1.0]:
 			_x_panel(g, Vector3(sx * (w / 2.0 + 0.05), 2.3, k * dd * 0.27), 1.2, 1.2, sx * PI / 2.0, red2, white)
 	# Hay stacked by the door, as in the picture.
-	var hay: Material = art.paint("#d9bd62", 3, 3.0, 0.95)
 	for i in 3:
-		_solid(part(g, box(1.2, 0.6, 0.8), hay, Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.0 - 0.1 * i)))
-		_solid(part(g, box(1.2, 0.6, 0.8), hay, Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.9)))
+		_solid(part(g, Hay.square_bale(Vector3(1.2, 0.6, 0.8), i), Hay.material(), Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.0 - 0.1 * i)))
+		_solid(part(g, Hay.square_bale(Vector3(1.2, 0.6, 0.8), 10 + i), Hay.material(), Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.9)))
 	var nkids := g.get_child_count()
 	_kit_put(g, "Prop_Wagon", Vector3(-w / 2.0 - 2.0, 0.2, dd / 2.0 - 1.5), -0.2)
 	if g.get_child_count() > nkids:
@@ -1580,6 +1566,28 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	return true
 
 
+## The stable's two stalls: a boarded partition from the back wall to the front rails, and rails that
+## run from post to post with no gap. The rails and hay are low enough to jump, so nobody is shut in;
+## the partition and the horses are not.
+func _stalls(g: Node3D, w: float, dd: float, wood_m: Material) -> void:
+	var rail_z := dd / 2.0 - 1.65
+	var back := -dd / 2.0 + 0.18
+	var at := g.position
+	part(g, box(0.16, 1.35, rail_z - back), wood_m, Vector3(0, 1.1, (rail_z + back) / 2.0))
+	wd.add_shape(1, at.x, at.z + (rail_z + back) / 2.0, 0.08, (rail_z - back) / 2.0)
+	part(g, box(0.24, 1.5, 0.24), wood_m, Vector3(0, 1.2, rail_z))
+	wd.add_shape(1, at.x, at.z + rail_z, 0.12, 0.12)
+	var x0 := 0.08
+	var x1 := w / 2.0 - 0.18
+	for sx in [-1.0, 1.0]:
+		part(g, box(0.18, 1.0, 0.24), wood_m, Vector3(sx * (x1 - 0.09), 0.95, rail_z))
+		for y in [0.7, 0.97, 1.24]:
+			part(g, box(x1 - x0, 0.13, 0.12), wood_m, Vector3(sx * (x0 + x1) / 2.0, y, rail_z))
+		for t in [0.33, 0.67]:
+			part(g, box(0.13, 0.85, 0.06), wood_m, Vector3(sx * lerpf(x0, x1, t), 0.9, rail_z + 0.08))
+		wd.add_shape(1, at.x + sx * (x0 + x1) / 2.0, at.z + rail_z, (x1 - x0) / 2.0, 0.1, 0.0, at.y + 1.31)
+
+
 ## A prop model from assets (any glTF or FBX), sat on the ground and sized to h metres tall (0 keeps it).
 func _sprop(file: String, pos: Vector3, ry: float = 0.0, h: float = 0.0) -> Node3D:
 	if assets == null:
@@ -1604,38 +1612,39 @@ func _sprop(file: String, pos: Vector3, ry: float = 0.0, h: float = 0.0) -> Node
 	return mi
 
 
-## The smithy's outdoor forge by its door: a stone hearth with glowing coals, an anvil, a quench
-## barrel and a rack of tools.
+## The smithy's outdoor forge: a stone hearth with glowing coals south of the door, an anvil and a
+## quench barrel north of it. The way in between them stays clear (tests/fort_walk_check.gd).
 func _smithy_yard(b: Dictionary) -> void:
-	var w := float(b["w"]) * C
 	var dd := float(b["h"]) * C
 	var x := float(b["x"]) * C - 1.6
 	var z := float(b["y"]) * C + dd / 2.0
 	var gy := _bmin(b) + 0.15
-	part(root, box(1.6, 1.0, 1.6), stone_d, Vector3(x, gy + 0.5, z + 1.8))
+	var hz := z + 3.3
+	_solid(part(root, box(1.6, 1.0, 1.6), stone_d, Vector3(x, gy + 0.5, hz)))
 	var em := StandardMaterial3D.new()
 	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	em.albedo_color = Color("#ff7a2a")
-	part(root, box(1.1, 0.06, 1.1), em, Vector3(x, gy + 1.0, z + 1.8), Vector3.ZERO, Vector3.ONE, false)
+	part(root, box(1.1, 0.06, 1.1), em, Vector3(x, gy + 1.0, hz), Vector3.ZERO, Vector3.ONE, false)
 	# A raised stone lip round the coal bed, and a few dark lumps of charcoal on top.
 	for e in [Vector3(0, 0, 0.72), Vector3(0, 0, -0.72), Vector3(0.72, 0, 0), Vector3(-0.72, 0, 0)]:
 		var along_x: bool = absf(e.z) > 0.0
-		part(root, box(1.6 if along_x else 0.16, 0.22, 0.16 if along_x else 1.28), stone_d, Vector3(x + e.x, gy + 1.1, z + 1.8 + e.z))
+		part(root, box(1.6 if along_x else 0.16, 0.22, 0.16 if along_x else 1.28), stone_d, Vector3(x + e.x, gy + 1.1, hz + e.z))
 	var coal := mat("#2a1a14", "", 0.9)
 	var crng := RandomNumberGenerator.new()
 	crng.seed = 77
 	for i in 9:
-		part(root, box(0.16, 0.08, 0.14), coal, Vector3(x + crng.randf_range(-0.42, 0.42), gy + 1.06, z + 1.8 + crng.randf_range(-0.42, 0.42)), Vector3(crng.randf(), crng.randf() * TAU, 0))
+		part(root, box(0.16, 0.08, 0.14), coal, Vector3(x + crng.randf_range(-0.42, 0.42), gy + 1.06, hz + crng.randf_range(-0.42, 0.42)), Vector3(crng.randf(), crng.randf() * TAU, 0))
 	var hl := OmniLight3D.new()
 	hl.light_color = Color("#ff8a3a")
 	hl.light_energy = 1.6
 	hl.omni_range = 4.5
-	hl.position = Vector3(x, gy + 1.5, z + 1.8)
+	hl.position = Vector3(x, gy + 1.5, hz)
 	root.add_child(hl)
-	if _sprop("props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(x, gy, z - 0.4), 0.4, 0.8) == null:
-		part(root, box(0.8, 0.6, 0.4), mat("#333333"), Vector3(x, gy + 0.8, z))
-	_sprop("props/stylized-armory/Barrel.001.fbx", Vector3(x - 0.4, gy, z - 1.9), 0.0, 1.0)
-	var _u := w
+	var anvil: Node3D = _sprop("props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(x, gy, z - 0.8), 0.4, 0.8)
+	if anvil == null:
+		anvil = part(root, box(0.8, 0.8, 0.4), mat("#333333"), Vector3(x, gy + 0.4, z - 0.8))
+	_solid(anvil)
+	_solid(_sprop("props/stylized-armory/Barrel.001.fbx", Vector3(x - 0.4, gy, z - 1.9), 0.0, 1.0), 0)
 
 
 # ---------------- collision that matches what is drawn ----------------
@@ -1701,8 +1710,8 @@ func _band_node(n: Node, base: Vector2, out: PackedVector2Array) -> void:
 
 
 ## Fits one shape to points: 0 circle (most of the points inside), 1 box or 2 ellipse turned by yaw,
-## 3 a rough ellipse for boulders (most of the outline inside).
-func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0) -> void:
+## 3 a rough ellipse for boulders (most of the outline inside). top: see world_data.add_shape.
+func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0, top: float = INF) -> void:
 	if pts.size() < 3:
 		return
 	var cs := cos(yaw)
@@ -1726,15 +1735,15 @@ func _fit(pts: PackedVector2Array, mode: int, yaw: float = 0.0) -> void:
 			zs.append(absf(d.x * sn + d.y * cs))
 		xs.sort()
 		zs.sort()
-		wd.add_shape(2, c.x, c.y, xs[int(xs.size() * 0.93)], zs[int(zs.size() * 0.93)], yaw)
+		wd.add_shape(2, c.x, c.y, xs[int(xs.size() * 0.93)], zs[int(zs.size() * 0.93)], yaw, top)
 	elif mode == 0:
 		var ds := PackedFloat32Array()
 		for p in pts:
 			ds.append(p.distance_to(c))
 		ds.sort()
-		wd.add_shape(0, c.x, c.y, ds[int(ds.size() * 0.8)], 0.0)
+		wd.add_shape(0, c.x, c.y, ds[int(ds.size() * 0.8)], 0.0, 0.0, top)
 	else:
-		wd.add_shape(mode, c.x, c.y, (mx.x - mn.x) / 2.0, (mx.y - mn.y) / 2.0, yaw)
+		wd.add_shape(mode, c.x, c.y, (mx.x - mn.x) / 2.0, (mx.y - mn.y) / 2.0, yaw, top)
 
 
 ## The yaw of a node as Node3D.rotation.y would give it.
@@ -1744,14 +1753,24 @@ func _yaw_of(n: Node3D) -> float:
 
 
 ## Makes a drawn node solid: a box (mode 1), circle (0) or ellipse (2) fitted to what it shows
-## at body height.
+## at body height. If it is low enough, the player can jump onto and over it.
 func _solid(n: Node3D, mode: int = 1) -> void:
 	if n == null:
 		return
 	var o := _xf(n).origin
 	var pts := PackedVector2Array()
 	_band_node(n, Vector2(o.x, o.z), pts)
-	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0)
+	_fit(pts, mode, _yaw_of(n) if mode != 0 else 0.0, wd.low_top(o.x, o.z, _top_of(n)))
+
+
+## The highest point, in the world, of all that is drawn under n (n included).
+func _top_of(n: Node) -> float:
+	var top := -INF
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).visible:
+		top = (_xf(n as Node3D) * (n as MeshInstance3D).get_aabb()).end.y
+	for c in n.get_children():
+		top = maxf(top, _top_of(c))
+	return top
 
 
 const CELL := 0.25
@@ -1854,13 +1873,57 @@ func _farm_prop(nm: String, pos: Vector3, ry: float, h: float = 0.0, scl: Vector
 	return mi
 
 
+## A straw training dummy the size of a grown man (1.8 m to the top of its helmet): a stuffed sacking
+## body roped to a post with a cross-pole for arms, a sack head and an iron kettle hat. at is the
+## ground under it, yaw the way it faces; every second one carries a round practice shield.
+func _training_dummy(at: Vector3, yaw: float, n: int) -> void:
+	var g := Node3D.new()
+	g.position = at
+	g.rotation.y = yaw
+	root.add_child(g)
+	var post: Material = art.paint("#6b4a2e", 3, 2.0, 0.9)
+	var sack := mat("#8e744a", "", 0.95)
+	var straw := mat("#b48c3c", "", 0.95)
+	var rope := mat("#6e5636", "", 0.95)
+	var iron := mat("#6c7076", "", 0.45)
+	for a in [0.0, PI / 2.0]:
+		part(g, box(0.9, 0.1, 0.12), post, Vector3(0, 0.05, 0), Vector3(0, a, 0))
+	part(g, cyl(0.055, 0.065, 1.5, 10), post, Vector3(0, 0.75, 0))
+	# body: chest, belly and a skirt of loose straw
+	part(g, sph(0.5, 18, 12), sack, Vector3(0, 1.24, 0), Vector3.ZERO, Vector3(0.44, 0.46, 0.3))
+	part(g, sph(0.5, 18, 12), sack, Vector3(0, 1.0, 0), Vector3.ZERO, Vector3(0.36, 0.42, 0.27))
+	part(g, cyl(0.15, 0.22, 0.24, 14), straw, Vector3(0, 0.76, 0), Vector3.ZERO, Vector3(1, 1, 0.8))
+	part(g, cyl(0.176, 0.176, 0.035, 16), rope, Vector3(0, 0.88, 0), Vector3.ZERO, Vector3(1, 1, 0.78), false)
+	part(g, cyl(0.196, 0.196, 0.035, 16), rope, Vector3(0, 1.1, 0), Vector3.ZERO, Vector3(1, 1, 0.74), false)
+	# arms on a cross-pole, straw at the wrists
+	part(g, cyl(0.03, 0.03, 1.36, 8), post, Vector3(0, 1.36, 0), Vector3(0, 0, PI / 2.0))
+	for sx in [-1.0, 1.0]:
+		part(g, cyl(0.055, 0.085, 0.4, 12), sack, Vector3(sx * 0.35, 1.36, 0), Vector3(0, 0, -sx * PI / 2.0))
+		part(g, cyl(0.085, 0.05, 0.12, 10), straw, Vector3(sx * 0.6, 1.36, 0), Vector3(0, 0, -sx * PI / 2.0))
+	# a painted mark to aim at
+	part(g, cyl(0.085, 0.085, 0.02, 16), mat("#e6dcc0"), Vector3(0, 1.24, 0.147), Vector3(PI / 2.0, 0, 0), Vector3.ONE, false)
+	part(g, cyl(0.045, 0.045, 0.02, 14), mat("#a5302a"), Vector3(0, 1.24, 0.152), Vector3(PI / 2.0, 0, 0), Vector3.ONE, false)
+	# head and kettle hat
+	part(g, cyl(0.06, 0.075, 0.1, 10), rope, Vector3(0, 1.48, 0))
+	part(g, sph(0.5, 16, 10), sack, Vector3(0, 1.62, 0), Vector3.ZERO, Vector3(0.21, 0.27, 0.22))
+	var bowl := SphereMesh.new()
+	bowl.radius = 0.13
+	bowl.height = 0.13
+	bowl.is_hemisphere = true
+	bowl.radial_segments = 18
+	bowl.rings = 6
+	part(g, bowl, iron, Vector3(0, 1.67, 0))
+	part(g, cyl(0.13, 0.195, 0.035, 18), iron, Vector3(0, 1.665, 0))
+	if n % 2 == 1:
+		part(g, cyl(0.27, 0.27, 0.035, 20), post, Vector3(0.45, 1.24, 0.11), Vector3(PI / 2.0, 0, 0))
+		part(g, sph(0.07, 12, 8), iron, Vector3(0.45, 1.24, 0.13), Vector3.ZERO, Vector3(1, 1, 0.6))
+	wd.add_shape(2, at.x, at.z, 0.6, 0.3, yaw)
+
+
 func _courtyard() -> void:
 	var cy: Dictionary = wd.d["courtyard"]
-	for dpos in cy["dummies"]:
-		var q2 := tw(dpos[0], dpos[1])
-		wd.add_shape(0, q2.x, q2.z, 0.35, 0.0)
-		if _sprop("props/stylized-armory/CombatDummy.001.fbx", Vector3(q2.x, q2.y, q2.z), PI / 2.0, 1.9) == null:
-			part(root, box(0.2, 1.8, 0.2), wood, Vector3(q2.x, q2.y + 0.9, q2.z))
+	for i in cy["dummies"].size():
+		_training_dummy(tw(cy["dummies"][i][0], cy["dummies"][i][1]), PI / 2.0 + [0.0, 0.25, -0.2][i % 3], i)
 	var cr := RandomNumberGenerator.new()
 	cr.seed = 5
 	var crate_files := ["props/stylized-armory/Box.001.fbx", "props/stylized-armory/Barrel.001.fbx", "props/farm/mdvl_props_crate_01.glb", "props/farm/mdvl_props_barrel_01.glb"]
@@ -1868,8 +1931,11 @@ func _courtyard() -> void:
 	for cpos in cy["crates"]:
 		var q3 := tw(cpos[0], cpos[1])
 		var f: String = crate_files[ci % crate_files.size()]
-		if _sprop(f, Vector3(q3.x, q3.y, q3.z), cr.randf() * TAU, 1.0) == null:
-			part(root, box(1.2, 1.2, 1.2), mat("#7a5a3a"), Vector3(q3.x, q3.y + 0.6, q3.z), Vector3(0, cr.randf(), 0))
+		var crate: Node3D = _sprop(f, Vector3(q3.x, q3.y, q3.z), cr.randf() * TAU, 1.0)
+		if crate == null:
+			crate = part(root, box(1.2, 1.2, 1.2), mat("#7a5a3a"), Vector3(q3.x, q3.y + 0.6, q3.z), Vector3(0, cr.randf(), 0))
+		wd.soften(int(cpos[0]), int(cpos[1]))
+		_solid(crate, 0 if f.to_lower().contains("barrel") else 1)
 		ci += 1
 	for fp in cy["flagpoles"]:
 		var q4 := tw(fp[0], fp[1])
@@ -1904,10 +1970,9 @@ func _goblin_camp() -> void:
 	var pit := Node3D.new()
 	pit.position = c
 	root.add_child(pit)
-	var rk: Material = _stone_mat("rock", "#6a6a66", GREY_ROCK * 0.8)
 	for i in 9:
 		var a := float(i) / 9.0 * TAU
-		part(pit, sph(0.22, 8, 6), rk, Vector3(cos(a) * 0.85, 0.08, sin(a) * 0.85), Vector3(0, a, 0), Vector3(1.2, 0.7, 1.0))
+		part(pit, veg_meshes["smallrock%d" % (i % 3)], null, Vector3(cos(a) * 0.85, 0.02, sin(a) * 0.85), Vector3(0, a + i, 0), Vector3.ONE * 0.9)
 	var char_m: Material = art.paint("#2a2018", 3, 3.0, 0.95)
 	for i in 3:
 		part(pit, cyl(0.09, 0.09, 1.2, 6), char_m, Vector3(0, 0.12, 0), Vector3(0, i * 1.05, PI / 2.0))
@@ -2054,6 +2119,7 @@ func _watchtower() -> void:
 		var at := Vector2(q[0], q[1]) * 0.985
 		var h: float = t._h(t.piece(at), at) - 0.16
 		_solid(part(g, box(0.26, h, 0.26), wood, Vector3(at.x, h / 2.0, at.y)))
+		wd.obs[-1][7] = t.base_y + h   # it ends under the ramp, so whoever jumps off the ramp clears it
 		_beam(g, Vector3(at.x, h - 0.3, at.y), Vector3(q[2], h - 0.3, q[3]), 0.18, 0.2, darkw)
 	# boards close off the low end, where nobody fits under it
 	var z1: float = t.FOOT_Z + t.HEADROOM / t.SLOPE
@@ -2071,9 +2137,8 @@ func _watchtower() -> void:
 		var p0: Vector2 = s[0]
 		var p1: Vector2 = s[1]
 		var inward := (p0 + p1) / 2.0 * 0.004
-		# the floor under a railing, looked up a little to its walkable side
-		var h0 := _rail_h(t, p0, p1)
-		var h1 := _rail_h(t, p1, p0)
+		var h0: float = t.rail_foot(p0, p1)
+		var h1: float = t.rail_foot(p1, p0)
 		var v0 := Vector3(p0.x - inward.x, h0, p0.y - inward.y)
 		var v1 := Vector3(p1.x - inward.x, h1, p1.y - inward.y)
 		for up in [0.55, 1.05]:
@@ -2086,14 +2151,6 @@ func _watchtower() -> void:
 	tower_roof = part(g, cyl(0.0, 5.1, 2.6, 4), roof_r, Vector3(0, top + 4.5, 0), Vector3(0, PI / 4.0, 0))
 	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, top + 6.9, 0))
 	flags.append(banner(t.mid.x + 0.6, t.base_y + top + 7.8, t.mid.y, 0.0, 0.6))
-
-
-## Height of the floor a railing stands on at its end p; to is its other end.
-func _rail_h(t, p: Vector2, to: Vector2) -> float:
-	var q := p.lerp(to, 0.02)
-	var n := (to - p).orthogonal().normalized() * 0.05
-	# Where two floors meet at a railing (the top landing beside the first flight) it is the higher one's.
-	return maxf(t._h(t.piece(q + n), q) if t.piece(q + n) >= 0 else 0.0, t._h(t.piece(q - n), q) if t.piece(q - n) >= 0 else 0.0)
 
 
 func _landmarks() -> void:

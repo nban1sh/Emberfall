@@ -92,7 +92,8 @@ func _check_places() -> void:
 			for o in [Vector2(0.3, 0.3), Vector2(0.8, 0.8)]:
 				var fs: Vector2 = wd.free_spot((x + o.x) * wd.C, (y + o.y) * wd.C, 0.35)
 				# (the gap behind the keep's kitchen barrels has always been shut: nobody can have saved there)
-				if not _near_seen(seen, fs.x, fs.y, 0.6) and str(wd.interior_at(fs.x, fs.y).get("kind", "")) != "keep":
+				# (nor the stable's stalls, whose rails are jumped, not walked: fort_walk_check.gd jumps them)
+				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "stable"]:
 					shut += 1
 					print("[fort] shut in: tile %.1f,%.1f goes to %.1f,%.1f" % [x + o.x - 0.5, y + o.y - 0.5, fs.x / wd.C - 0.5, fs.y / wd.C - 0.5])
 	_check(shut == 0, "%d places a save could be in are shut in." % shut)

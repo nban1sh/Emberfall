@@ -52,7 +52,8 @@ var CRY_Y := -40.0
 var cmap := PackedByteArray()
 var crypt_rooms: Array = []
 # Walk-in buildings (starting-zone thread): thin wall and furniture boxes, kept per tile.
-# tile index -> Array of [Rect2 (world x,z), height m]. interiors: one Dictionary per building.
+# tile index -> Array of [Rect2 (world x,z), height m, top]. top is where the feet of someone who
+# has jumped onto it rest, as for add_shape. interiors: one Dictionary per building.
 var tile_solids := {}
 var interiors: Array = []
 
@@ -720,7 +721,7 @@ func free_spot(x: float, z: float, r: float = 0.4) -> Vector2:
 ## the feet are up at their top, so the player can jump onto and over them. Leave it out for
 ## anyone who can't jump: then every piece blocks, as before.
 func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
-	if not tile_solids.is_empty() and hits_solid(x, z, r):
+	if not tile_solids.is_empty() and hits_solid(x, z, r, feet):
 		return false
 	var outdoor := x < CT0 * C
 	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
@@ -739,6 +740,11 @@ func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
 					return false
 				continue
 		if BLOCK[t]:
+			if not outdoor and feet > -INF:
+				# A low crypt piece: only what is drawn on the tile is in the player's way.
+				var low: Array = low_piece(x + o.x, z + o.y)
+				if not low.is_empty() and (feet >= float(low[7]) - TOP_CLEAR or not _overlaps(low, x, z, r)):
+					continue
 			return false
 	if x >= CT0 * C:
 		return true
@@ -751,7 +757,7 @@ func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
 ## feet: the walker's feet height, as for walkable.
 func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool, feet: float = -INF) -> bool:
 	if tower != null and tower.near(x, z):
-		return tower.can_step(x, z, nx, nz, r, up)
+		return tower.can_step(x, z, nx, nz, r, up, feet)
 	return walkable(nx, nz, r, feet)
 
 
@@ -792,14 +798,26 @@ func slide(x: float, z: float, dx: float, dz: float, r: float, side: float = 1.0
 # it marks soft stop blocking on their own, so there are no invisible walls round them.
 # Shape: [kind, cx, cz, a, b, cos, sin, top]; kind 0 circle (radius a), 1 box (half sizes a, b
 # turned by yaw), 2 ellipse (radii a, b turned by yaw). top is the world height of a low piece's
-# top, one the player can jump onto and over (a fallen column, a loose block); INF for everything
-# else, which blocks whatever the height.
+# top, one the player can jump onto and over (a fallen column, a fence, a crate); INF for everything
+# else, which blocks whatever the height. World builder sets it for anything low enough: see low_top().
 var soft := PackedByteArray()
 var obs: Array = []
 var obs_grid := {}
 const OB_PAD := 1.0
 const TOP_CLEAR := 0.02     # feet this close below a low piece's top already clear it
 const TOP_STEP := 0.06      # and land on it (a little more, so a clear never ends inside it)
+# What stands at most this high above the ground can be jumped onto and over. A jump lifts the feet
+# 1.36 m (data/game.json: jump_speed 7, gravity 18), which leaves about 11 cm to spare.
+const LOW_TOP := 1.25
+
+
+## The top to give a piece whose highest point is at world height top and whose middle is at (x, z):
+## top itself when it can be jumped from the ground beside it, else INF.
+func low_top(x: float, z: float, top: float) -> float:
+	var g := floor_y(x, z)
+	for o in [Vector2(-1.0, 0.0), Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(0.0, 1.0)]:
+		g = maxf(g, floor_y(x + o.x, z + o.y))
+	return top if top - g <= LOW_TOP else INF
 
 
 func soften(x: int, y: int) -> void:
@@ -876,7 +894,16 @@ func _overlaps(o: Array, x: float, z: float, r: float) -> bool:
 ## piece the player is allowed into is always one they stand on, never one they end up inside.
 func stand_y(x: float, z: float, r: float, feet: float) -> float:
 	var g := floor_y(x, z)
-	if obs.is_empty() or x >= CT0 * C:
+	if x >= CT0 * C:
+		for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+			var low: Array = low_piece(x + o.x, z + o.y)
+			if not low.is_empty() and float(low[7]) > g and float(low[7]) <= feet + TOP_STEP and _overlaps(low, x, z, r):
+				g = float(low[7])
+		return g
+	for s in _solids_at(x, z, r):
+		if float(s[2]) > g and float(s[2]) <= feet + TOP_STEP:
+			g = float(s[2])
+	if obs.is_empty():
 		return g
 	var k := int(floor(z / C)) * W + int(floor(x / C))
 	if not obs_grid.has(k):
@@ -945,7 +972,48 @@ func load_crypt(path: String) -> void:
 		_cset(int(p[0]), int(p[1]), WL)
 	for p in cr.get("coffins", []):
 		_cset(int(p[0]), int(p[1]), RO)
+	for p in cr.get("coffins", []):
+		if p.size() <= 3:   # longer entries only block their tile
+			_low_piece(p, "sarcophagus_open" if (int(p[0]) + int(p[1])) % 3 == 0 else "sarcophagus", float(p[2]) if p.size() > 2 else 0.0, 0.9)
+	for p in cr.get("props", []):
+		if str(p.get("kind", "")) == "model":
+			_low_piece(p["at"], str(p["model"]), float(p.get("rot", 0.0)), float(p.get("scale", 1.0)))
 	_hollow_secrets(load_json("res://data/secrets.json").get("secrets", []))
+
+
+# Crypt pieces with a tile of their own that the player can jump onto and over, from the models in
+# crypt_decor.glb: middle x, z, half sizes x, z and top, in metres at scale 1. The rest (statues,
+# shelves, bars, lava) block their whole tile, and so do these for everyone but the player.
+const LOW_MODELS := {
+	"sarcophagus": [0.0, 0.0, 0.6, 1.17, 1.0], "sarcophagus_open": [0.0, 0.0, 0.6, 1.17, 1.02],
+	"coffin_wood": [0.0, 0.0, 0.38, 1.0, 0.41], "coffin_open": [0.1, 0.05, 0.48, 1.0, 0.45],
+	"table_mess": [0.0, 0.0, 0.75, 0.37, 0.85], "tool_table": [0.0, 0.0, 0.68, 0.33, 0.87],
+	"desk": [0.0, 0.0, 0.68, 0.35, 0.85], "crates": [0.0, 0.0, 0.76, 0.42, 1.0],
+	"sacks": [0.0, 0.0, 0.57, 0.33, 0.6], "barrel_broken": [0.1, -0.1, 0.5, 0.5, 0.78],
+	"minecart": [0.0, 0.0, 0.65, 0.45, 0.9], "barricade": [0.0, 0.0, 0.8, 0.4, 1.0],
+	"boulder_b": [0.05, 0.05, 0.8, 0.75, 0.55], "fallen_pillar": [0.0, 0.0, 1.0, 0.8, 0.8],
+}
+var low_pieces := {}      # crypt tile index -> its shape, as in obs
+
+
+func _low_piece(at: Array, model: String, rot: float, sc: float) -> void:
+	if not LOW_MODELS.has(model):
+		return
+	var m: Array = LOW_MODELS[model]
+	var tx := roundi(float(at[0]))
+	var ty := roundi(float(at[1]))
+	if float(m[4]) * sc > LOW_TOP or tx < 0 or ty < 0 or tx >= CW or ty >= CH or cmap[ty * CW + tx] != RO:
+		return
+	var p := ct(float(at[0]), float(at[1]))
+	var yaw := deg_to_rad(rot)
+	var mid := p + Basis(Vector3.UP, yaw) * Vector3(float(m[0]), 0.0, float(m[1])) * sc
+	low_pieces[ty * CW + tx] = [1, mid.x, mid.z, float(m[2]) * sc, float(m[3]) * sc, cos(yaw), sin(yaw), CRY_Y + float(m[4]) * sc]
+
+
+## The low crypt piece on the tile at (x, z), or [] when there is none.
+func low_piece(x: float, z: float) -> Array:
+	var k := (int(floor(z / C)) - CZ0) * CW + int(floor(x / C)) - CT0
+	return low_pieces.get(k, []) if low_pieces.has(k) and tile_at(x, z) == RO else []
 
 
 # Hidden rooms (data/secrets.json, run by crypt_secrets.gd). They are hollow from the start, so each
@@ -1162,8 +1230,9 @@ func _interior(b: Dictionary) -> void:
 	interiors.append({"kind": str(b.get("kind", "")), "rect": Rect2(x0, z0, x1 - x0, z1 - z0), "door": dr, "ceil": float(b.get("ceil", hgt)), "b": b})
 
 
-## Blocks movement inside rect (world x, z) up to hgt metres; the camera stops at it too.
-func add_solid(rect: Rect2, hgt: float = 3.0) -> void:
+## Blocks movement inside rect (world x, z) up to hgt metres; the camera stops at it too. top: the
+## world height of its top when the player can jump onto and over it (see add_shape).
+func add_solid(rect: Rect2, hgt: float = 3.0, top: float = INF) -> void:
 	var tx0 := int(floor(rect.position.x / C))
 	var tz0 := int(floor(rect.position.y / C))
 	var tx1 := int(floor(rect.end.x / C))
@@ -1175,11 +1244,20 @@ func add_solid(rect: Rect2, hgt: float = 3.0) -> void:
 			var k := tz * W + tx
 			if not tile_solids.has(k):
 				tile_solids[k] = []
-			tile_solids[k].append([rect, hgt])
+			tile_solids[k].append([rect, hgt, top])
 
 
-## True when a body of half-width r at (x, z) overlaps a wall or furniture box.
-func hits_solid(x: float, z: float, r: float) -> bool:
+## True when a body of half-width r at (x, z), its feet at that height, overlaps a wall or furniture box.
+func hits_solid(x: float, z: float, r: float, feet: float = -INF) -> bool:
+	for s in _solids_at(x, z, r):
+		if feet < float(s[2]) - TOP_CLEAR:
+			return true
+	return false
+
+
+## The wall and furniture boxes that a body of half-width r at (x, z) overlaps.
+func _solids_at(x: float, z: float, r: float) -> Array:
+	var out: Array = []
 	var me := Rect2(x - r, z - r, 2.0 * r, 2.0 * r)
 	var seen := {}
 	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
@@ -1189,8 +1267,8 @@ func hits_solid(x: float, z: float, r: float) -> bool:
 		seen[k] = true
 		for s in tile_solids[k]:
 			if (s[0] as Rect2).intersects(me):
-				return true
-	return false
+				out.append(s)
+	return out
 
 
 ## Height of the wall or furniture at (x, z) for the camera, or 0 when there is none.
