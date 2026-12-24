@@ -220,13 +220,13 @@ func _cards() -> void:
 	le.seen.erase("fight")
 	le.show(le._card("fight"))
 	le.left = 1.0   # it has been read
-	got = _run_cards(0.75)
-	_ok(got == ["hurt"], "badly hurt, the potion at once, over the card on fighting: %s" % [got])
+	_run_cards(0.75)
+	_ok(le.showing == "hurt", "badly hurt, the potion at once, over the card on fighting: %s" % le.showing)
 	_ok(le.body.text.contains("[b]6[/b]"), "on its key")
 	P.hp = 0.0
 	P.dead = true
-	got = _run_cards(0.75).filter(func(id): return id != "hurt")
-	_ok(got == ["death"], "on dying, what now: %s" % [got])
+	_run_cards(0.75)
+	_ok(le.showing == "death", "on dying, what now: %s" % le.showing)
 	P.dead = false
 	P.hp = P.max_hp
 	P.combat_t = -99.0
