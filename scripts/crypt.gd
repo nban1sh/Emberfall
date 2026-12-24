@@ -626,6 +626,7 @@ func _load_deep() -> void:
 				if int(d.get("map", 1)) < 5:
 					_vault_moved()
 					_open_passed(_deepest_known())
+				_moved_braziers()
 	# whoever wakes on a floor has been let down to it
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
 	if _beat_the_last():
@@ -1133,19 +1134,77 @@ func _homes(fl: int) -> Array:
 ## Deep-crypt thread, Dec 20 (Nick: "bringing light to the darkness"). Braziers start cold: light
 ## one (click it, or press the "interact" key beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
 ## lighting them all lifts it for good and is worth some experience. Kept in the deep save.
-func _start_lit(b: Dictionary) -> bool:
-	var ll: Dictionary = wd.cr.get("light_loop", {})
-	var tx: float = b["pos"].x / wd.C - wd.CT0
-	var tz: float = b["pos"].z / wd.C - wd.CZ0
-	for r in wd.cr.get("rooms", []):
-		if ll.get("start_lit_rooms", []).has(str(r.get("id", ""))) and tx >= float(r["x"]) and tx < float(r["x"]) + float(r["w"]) and tz >= float(r["y"]) and tz < float(r["y"]) + float(r["h"]):
-			return true
-	return false
-
+## Nick, Dec 24: every floor has exactly ten, none in its boss room (boss rooms are lit by hung fire
+## bowls, crypt_builder.gd _hanging_lamp), and each one still cold when the boss is fought makes the
+## boss stronger (boss_mult, used by boss_fights.gd).
 
 ## Whether a brazier has been lit at some time; under the Dying Flames omen it may be out again.
 func ever_lit(b: Dictionary) -> bool:
-	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"])) or _start_lit(b)
+	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"]))
+
+
+## The ids of floor n's braziers, from barrow.json, whether or not the floor has been built yet.
+func brazier_ids(n: int) -> Array:
+	var out: Array = []
+	for bp in wd.cr.get("braziers", []):
+		if wd.crypt_level(float(bp[0])) == n:
+			out.append(cb.brazier_id(float(bp[0]) + 0.5, float(bp[1]) + 0.5))
+	return out
+
+
+## How many of floor n's braziers have never been lit (lighting them under the Dying Flames counts,
+## even once they have gone out again).
+func cold_braziers(n: int) -> int:
+	if deep["lifted"].has(n):
+		return 0
+	return brazier_ids(n).filter(func(id): return not deep["lit"].has(id)).size()
+
+
+## How much stronger floor n's boss is in health, damage and armour for its cold braziers: 1.0 when
+## all are lit, 1.0 + light_loop "boss_cold_max" when none are, and in between along the curve
+## (cold share) ^ "boss_cold_curve". Nick, Dec 24: with none lit, nobody can beat a boss alone.
+func boss_mult(n: int) -> float:
+	var ll: Dictionary = wd.cr.get("light_loop", {})
+	var all := brazier_ids(n).size()
+	if all == 0:
+		return 1.0
+	var share := float(cold_braziers(n)) / float(all)
+	return 1.0 + float(ll.get("boss_cold_max", 0.0)) * pow(share, float(ll.get("boss_cold_curve", 1.0)))
+
+
+## A deep save made before the braziers moved (Dec 24) lit braziers that are gone now. Each such one
+## lights the nearest cold brazier on the same floor instead, so nobody loses what they lit.
+func _moved_braziers() -> void:
+	var known := {}
+	for bp in wd.cr.get("braziers", []):
+		known[cb.brazier_id(float(bp[0]) + 0.5, float(bp[1]) + 0.5)] = Vector2(float(bp[0]) + 0.5, float(bp[1]) + 0.5)
+	var kept: Array = []
+	var gone: Array = []
+	for id0 in deep["lit"]:
+		var id := str(id0)
+		if known.has(id):
+			if not kept.has(id):
+				kept.append(id)
+		else:
+			gone.append(id)
+	for id in gone:
+		var parts: PackedStringArray = str(id).trim_prefix("b").split("_")
+		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			continue
+		var at := Vector2(float(parts[0]) * 0.5, float(parts[1]) * 0.5)
+		var n: int = wd.crypt_level(at.x)
+		var best := ""
+		var bd := INF
+		for k in known:
+			if kept.has(k) or wd.crypt_level(known[k].x) != n:
+				continue
+			var d: float = at.distance_squared_to(known[k])
+			if d < bd:
+				bd = d
+				best = k
+		if best != "":
+			kept.append(best)
+	deep["lit"] = kept
 
 
 func _beacons() -> void:
@@ -1155,10 +1214,11 @@ func _beacons() -> void:
 	for b in cb.beacons:
 		var kept := ever_lit(b)
 		var on: bool = main.omens.burns(b, kept)
-		if b["lit"] != on:
+		if b["lit"] != on or (b["ember"] as Node3D).visible == on:
 			b["lit"] = on
 			(b["flame"] as Node3D).visible = on
 			(b["light"] as OmniLight3D).visible = on
+			(b["ember"] as Node3D).visible = not on
 		if int(b["level"]) == level:
 			total += 1
 			if on:
@@ -1243,7 +1303,20 @@ func light_key() -> void:
 		surprises.use_oil(false)
 
 
-## Braziers lit on this floor, at the top of the screen, with the key when one is in reach.
+## The line that says how much stronger floor n's boss is for its cold braziers, or "" when it isn't.
+func boss_text(n: int) -> String:
+	var k := boss_mult(n)
+	if n < 1 or k <= 1.0001:
+		return ""
+	var nm := "The boss"
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == n:
+			nm = str(main.combat.ed.get("types", {}).get(str(a["boss"]), {}).get("name", nm))
+	return "%s: +%d%% health, damage and armour" % [nm, roundi((k - 1.0) * 100.0)]
+
+
+## Braziers lit on this floor, at the top of the screen, with the key when one is in reach, and how
+## much stronger the floor's boss is for those still cold.
 func _light_hud(show: bool) -> void:
 	if wd.cr.get("light_loop", {}).is_empty():
 		return
@@ -1280,3 +1353,6 @@ func _light_hud(show: bool) -> void:
 	if _cold_brazier() != null:
 		lit_label.text += main.keys.fill("    [{interact}] Light the brazier")
 	lit_label.text += secrets.hud_text() + surprises.hud_text()
+	var bt := boss_text(level)
+	if bt != "":
+		lit_label.text += "\n" + bt

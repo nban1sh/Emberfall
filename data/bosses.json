@@ -4,6 +4,7 @@
  "rules": {
   "gap": [2.2, 3.4],
   "party_hp": 0.3,
+  "harder": 1.1,
   "swing": 0.7,
   "marks": 1.6,
   "stun_max": 1.5,

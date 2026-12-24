@@ -1362,7 +1362,7 @@ func _torch_shadows(dt: float) -> void:
 	var want := int(lighting.get("torch", {}).get("shadows_nearest", 4))
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
-	if fights != null and fights.busy():   # a boss room has four braziers and a crowd in it: one light throws shapes
+	if fights != null and fights.busy():   # a boss room has four fire bowls and a crowd in it: one light throws shapes
 		want = mini(want, 1)
 	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them
 		want = 0

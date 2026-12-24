@@ -2,7 +2,8 @@ extends "res://tests/talents_check.gd"
 ## The rules of the scripted boss fights (scripts/boss_fights.gd, data/bosses.json), no balance:
 ## every floor has a closed room before its stair down, the gate shuts and opens, a lost fight starts
 ## over clean, a won one opens the stair, marks hurt only who stands in them, companions step out of
-## them, every move and step in the data works, and saves from before the boss rooms keep their way down.
+## them, every move and step in the data works, saves from before the boss rooms keep their way down,
+## and each cold brazier on a floor makes its boss stronger.
 
 
 func _process(_d: float) -> bool:
@@ -14,6 +15,7 @@ func _process(_d: float) -> bool:
 		_be("warrior", 40)
 		_data()
 		_old_saves()
+		_cold()
 		for b in main.fights.arenas:
 			_round(b)
 		_marks()
@@ -155,6 +157,52 @@ func _round(b: String) -> void:
 		main.crypt.cb.build_level(int(a["level"]))
 		main.crypt._seals()
 		_ok(main.crypt.deep["seals"].has(b), b + "'s stair should open")
+
+
+## Nick, Dec 24: braziers still cold when a floor's boss is fought make it stronger in health, damage
+## and armour, up to five times with none lit. With all lit it is as strong as it always is, and a lost
+## fight leaves it as it was before.
+func _cold() -> void:
+	var fi = main.fights
+	var cr = main.crypt
+	var b := "bonecaller"
+	var a: Dictionary = fi.arenas[b]
+	var n := int(a["level"])
+	cr.level = n
+	cr._park(n)
+	var ids: Array = cr.brazier_ids(n)
+	_ok(ids.size() == 10, "floor %d should have ten braziers, not %d" % [n, ids.size()])
+	var keep: Array = cr.deep["lit"].duplicate()
+	cr.deep["lifted"].erase(n)
+	var m = _boss(b)
+	if fi.get("locks") != null:   # a boss whose door waits for a quest (boss_locks.gd): its quest is taken
+		for id in fi.locks.locks.get(b, []):
+			main.quests[str(id)] = {"s": "a", "p": [0, 0, 0]}
+	var seen := {}
+	for k in [10, 4, 0]:
+		for id in ids:
+			cr.deep["lit"].erase(id)
+		cr.deep["lit"].append_array(ids.slice(0, k))
+		fi._wipe_t = 0.0
+		var g: Array = a["gate"][1]
+		_put([g[0], g[1] + 3])
+		_run(0.5)
+		_put([a["inside"][0], a["inside"][1] - 1.0])
+		_run(0.3)
+		_ok(fi.active.has(m), "%s: the fight should start with %d braziers lit" % [b, k])
+		seen[k] = [m.max_hp, float(m.ex["base_dmg"]), m.armor]
+		_ok(cr.boss_text(n) == ("" if k == 10 else "%s: +%d%% health, damage and armour" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
+		fi.reset(m)
+		_ok(is_equal_approx(m.armor, float(m.ex["plain_armor"])) and is_equal_approx(float(m.ex["base_dmg"]), float(m.ex["plain_dmg"])), "%s should be its plain self after a lost fight" % b)
+	# boss_cold_max 4, boss_cold_curve 2: six of ten cold is 1 + 4 * 0.36, all ten cold is 5
+	for i in 3:
+		_ok(absf(seen[0][i] / seen[10][i] - 5.0) < 0.05 and absf(seen[4][i] / seen[10][i] - 2.44) < 0.03,
+			"%s with 10, 4 and 0 braziers lit: %s should go 1, 2.44, 5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[10][i], seen[4][i], seen[0][i]])
+	cr.deep["lifted"].append(n)
+	_ok(cr.boss_mult(n) == 1.0, "a floor whose dark has lifted has no cold braziers")
+	cr.deep["lifted"].erase(n)
+	cr.deep["lit"] = keep
+	fi._wipe_t = 0.0
 
 
 ## A mark hurts whoever stands in it when it lands and nobody else; companions walk out.
