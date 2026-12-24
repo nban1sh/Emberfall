@@ -13,6 +13,33 @@
   "wound": {"status": "battered", "dur": 20, "full": 5, "marks": 0.25, "heal_cut": 0.12},
   "intro": 2.6
  },
+ "locks_note": "Every floor's boss stays behind a sealed door (its arena gate) until the player has taken one of the quests under locks, run by scripts/boss_locks.gd. A quest that is under way or handed in opens it for good; abandoning it seals the door again. keys: what each quest giver hands over with the quest, named on the door: priests and the dead bless, the living give keys. Bosses that only a side quest asks for also open for the main quest that leads past them, so no side quest is ever needed to get down.",
+ "keys": {
+  "aldous": "Brother Aldous's blessing",
+  "wren": "Sister Wren's blessing",
+  "vane": "Captain Vane's barrow key",
+  "edda": "Edda's cell key",
+  "tobin": "Tobin's mine key",
+  "sigga": "Sigga's court key",
+  "wenna": "Wenna's blessing"
+ },
+ "locks": {
+  "bonecaller": ["barrow_song"],
+  "gutmaw": ["wren_oathbreakers", "hollow_king"],
+  "hollow_king": ["hollow_king"],
+  "keeper_hollis": ["gaol_ledger"],
+  "mother_wrack": ["gaol_tally"],
+  "gaoler": ["gaol_wenna"],
+  "gorrak": ["deep_butcher"],
+  "brood_queen": ["deep_silk", "deep_shard"],
+  "skrag": ["deep_shard"],
+  "court_captain": ["court_breach"],
+  "pale_huntsman": ["court_hunt"],
+  "queen_ysmere": ["court_queen"],
+  "ashen_abbot": ["vault_abbot", "vault_priests"],
+  "cinderhulk": ["vault_hulk"],
+  "vhalgrath": ["vault_emberfall"]
+ },
  "bosses": {
   "bonecaller": {
    "color": "#8fe8ff",

@@ -1972,5 +1972,22 @@
     ]
    ]
   }
+ },
+ "main": {
+  "about": "Main story quests: those in one of these chains, or named here, or in story. The quest log and the tracker show them first, marked with a gold diamond; every other quest is a side quest.",
+  "chains": [
+   "The Road to the Barrow",
+   "The Thane's Oath",
+   "The Names Below",
+   "Toward the Heat",
+   "The Long Supper",
+   "The Fallen Flame"
+  ],
+  "quests": [
+   "welcome",
+   "wolves",
+   "report",
+   "alpha"
+  ]
  }
 }
