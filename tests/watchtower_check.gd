@@ -129,6 +129,23 @@ func _run() -> void:
 	var o := Vector3(t.mid.x, t.base_y + 30.0, t.mid.y)
 	_ok(absf(t.ray(o, Vector3.DOWN) - (30.0 - t.DECK_H)) < 0.01, "a click from above lands on the deck")
 
+	# the camera never looks through the roof from the deck, however it is turned
+	P.dead = false
+	var through := 0
+	for x in [-2.0, 0.0, 2.0]:
+		for z in [-2.0, 0.0, 2.0]:
+			_put(P, x, z, true)
+			for k in 48:
+				main.yaw = TAU * (k % 12) / 12.0
+				main.pitch = [0.05, 0.4, 0.9, 1.35][k / 12]
+				main.dist = 14.0
+				main.roof_k = 1.0
+				main.cam_d = 14.0
+				main._update_camera()
+				through += 1 if t.roof_between(Vector3(P.x, P.y + 1.6, P.z), main.cam.position) else 0
+	_ok(through == 0, "the roof is never between you and the camera on the deck (%d of 432)" % through)
+	_ok(t.roof_between(o, Vector3(t.mid.x, t.base_y, t.mid.y)), "from high above it is")
+
 	# heights count in a fight
 	var cb = main.combat
 	var mob = cb.mobs.filter(func(x): return cb.alive(x) and not x.neutral)[0]
