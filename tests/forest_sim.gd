@@ -3,7 +3,7 @@ extends "res://tests/boss_sim.gd"
 ## with the wolves that hear it howl) with every class at the levels they are met, alone and without
 ## draughts: how many are won, how long they take and the share of a full bar they cost. A tuning
 ## aid for enemies.json "woods" and the Alpha.
-##   -- runs=10  cls=warrior,cleric  only=alpha  gear=start|usual|lucky (worst luck, an ordinary run, a rare two-hander or the like from an elite)
+##   -- runs=10  cls=warrior,cleric  only=alpha  gear=start|usual|lucky (worst luck, an ordinary run, a rare weapon from an elite)
 const FIGHTS := [
 	# name, player level, gear, creatures [type, level]
 	["one wolf", 1, "start", [["wolf", 1]]],
@@ -19,7 +19,6 @@ const FIGHTS := [
 	["the Alpha", 4, "usual", ["alpha"]],
 	["the Alpha", 2, "lucky", ["alpha"]],
 	["the Alpha", 3, "lucky", ["alpha"]]]
-const LUCKY := {"warrior": "needle_lance", "arcanist": "barrowbone_staff", "stalker": "shadowmarrow_knives", "cleric": "gravelight_mace"}
 const USUAL := {"warrior": "warden_blade", "arcanist": "sparkwood_staff", "stalker": "whisper_blades", "cleric": "dawn_mace"}
 var cls := ""
 
@@ -74,9 +73,12 @@ func _dress_for(c: String, lv: int, gear: String) -> void:
 			wear.append("ranger_leggings" if c != "warrior" else "riveted_gauntlets")
 		var w: String = USUAL[c]
 		if gear == "lucky":
-			# the way the game makes a find in the woods: a middling roll of a rare piece
-			w = it.finds.add_record({"base": LUCKY[c], "sec": 0, "depth": 0, "rarity": "rare", "q": 0.75, "stat": it.finds.data["classes"][c]["stat"],
-				"props": [["keen", 0.5]], "lv": lv})
+			# what an elite really leaves in the woods, rolled until it is a weapon (a two-hander for a Warrior)
+			for i in 500:
+				w = it.finds.roll([0, 0], {"min_rarity": "rare", "lv": lv})
+				var d: Dictionary = it.item(w)
+				if str(d["slot"]) == "mainhand" and str(d.get("wkind", "")) in it.finds.data["classes"][c]["weapons"] and (c != "warrior" or d.get("two_hand", false)):
+					break
 		for id in wear:
 			if it.weight_ok(id):
 				it.equip[it.slot_for(id)] = id

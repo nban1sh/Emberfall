@@ -305,7 +305,7 @@ func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
 	e.spawn = [type, pt]
 	var pw := power(lv)
 	var hp := (rf("hp_base", 45) + pw * rf("hp_per_level", 30)) * (rf("rare_hp_mult", 1.8) if e.rare else 1.0) * float(d.get("hp_mult", 1.0))
-	e.dmg = (rf("damage_base", 3) + pw * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0) * float(d.get("dmg_mult", 1.0))
+	e.dmg = (rf("damage_base", 3) + pw * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0) 
 	if not wd.in_crypt(p.x, p.z):   # the crypt's floors have numbers of their own (barrow.json level_info)
 		hp *= _woods("hp", lv)
 		e.dmg *= _woods("dmg", lv)
@@ -2285,18 +2285,6 @@ func _move_begin(m, tgt, mv: Dictionary) -> void:
 					add_threat(o, tgt, 1.0)
 					o.dmg = float(o.ex.get("base_dmg", o.dmg)) * float(mv.get("mult", 1.25))
 			m.dmg = float(m.ex.get("base_dmg", m.dmg)) * float(mv.get("mult", 1.25))
-			for i in int(mv.get("brings", 0)):   # and some come out of the trees who weren't there
-				var a := TAU * rng.randf()
-				for k in 12:
-					var x: float = m.x + sin(a + k * TAU / 12.0) * 9.0
-					var z: float = m.z + cos(a + k * TAU / 12.0) * 9.0
-					if wd.walkable(x, z, 0.5):
-						var o = spawn_mob(str(mv["calls"][0]), [x / wd.C - 0.5, z / wd.C - 0.5, int(mv.get("brings_lv", 2)), int(mv.get("brings_lv", 2))])
-						o.ex["add"] = true
-						o.ex["no_xp"] = true
-						o.combat_t = now
-						add_threat(o, tgt, 1.0)
-						break
 
 
 func _move_step(m, tgt, dt: float) -> bool:
