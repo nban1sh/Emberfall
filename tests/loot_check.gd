@@ -391,22 +391,32 @@ func _ceiling(cls: String) -> void:
 	var types := {7: "deep_goblin", 10: "palace_guard", 13: "ember_dead"}
 	for sec in [1, 2, 3]:
 		var fl: int = (sec + 1) * 3 + 1
-		var r := []
-		for what in ["best", "relics", "finds"]:
-			var sum := 0.0
-			for n in 6:
-				_be(cls, roundi(main.combat.power(int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))))
-				if what == "finds":
-					_wear_finds(sec + 2)
-				else:
-					_wear_best(sec, what == "relics")
-				_ok(it.equip.size() >= 11, "%s wears something everywhere" % cls)
-				it._refresh_stats()
-				sum += _duel(fl, types[fl], kit) / 6.0
-			r.append(sum)
+		var r := _losses(cls, sec, fl, types[fl], kit, 6)
+		# 24 fights can be several percent off, so a close call is fought out over 120 fresh ones
+		if minf(r[0], r[1]) < r[2] * 1.1:
+			r = _losses(cls, sec, fl, types[fl], kit, 30)
 		print("[loot] %s, floor %d loses %d%% of health a fight in the finest section %d set, %d%% with relics in it, %d%% in ordinary finds of section %d" % [
 			cls, fl, r[0] * 100, sec, r[1] * 100, r[2] * 100, sec + 2])
 		_ok(minf(r[0], r[1]) > r[2], "%s: the best of section %d must not beat ordinary gear of section %d" % [cls, sec, sec + 2])
+
+
+## The health lost a fight on a floor in a section's finest set, in that with relics, and in ordinary
+## finds from two sections on, over so many rolls of the gear with a few fights each.
+func _losses(cls: String, sec: int, fl: int, type: String, kit: Array, rolls: int) -> Array:
+	var r := []
+	for what in ["best", "relics", "finds"]:
+		var sum := 0.0
+		for n in rolls:
+			_be(cls, roundi(main.combat.power(int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))))
+			if what == "finds":
+				_wear_finds(sec + 2)
+			else:
+				_wear_best(sec, what == "relics")
+			_ok(it.equip.size() >= 11, "%s wears something everywhere" % cls)
+			it._refresh_stats()
+			sum += _duel(fl, type, kit) / rolls
+		r.append(sum)
+	return r
 
 
 ## Fights a floor's plain creature a few times. Returns the health lost each time, in whole bars.
