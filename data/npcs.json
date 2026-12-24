@@ -256,6 +256,7 @@
     "hair": "#6a3a1e",
     "cloth": "#3f6b3a",
     "role": "villager",
+    "on_post": true,
     "female": true
    },
    "lines": [
@@ -438,6 +439,7 @@
     "hair": "#3a2a1a",
     "cloth": "#6a5a3a",
     "_set": "farm_water",
+    "tool": "watering_can",
     "role": "farmer"
    },
    "lines": [
@@ -450,15 +452,16 @@
    "id": "pell",
    "name": "Pell Ashby",
    "title": "Woodcutter",
-   "x": 252.5,
-   "y": 107.0,
-   "face": 0,
+   "x": 256.6,
+   "y": 104.0,
+   "face": 90,
    "look": {
     "uniform": "woodcutter",
     "skin": "#b07850",
     "hair": "#9a9a9a",
     "cloth": "#4a4a3a",
     "_set": "woodcutter",
+    "scale": 1.0,
     "role": "farmer",
     "weapon": "axe",
     "weapon_model": "props/farm/mdvl_props_axe_01.glb"
@@ -541,7 +544,8 @@
     "long": true,
     "female": true,
     "role": "farmer",
-    "_set": "farm_water"
+    "_set": "farm_water",
+    "tool": "watering_can"
    },
    "lines": [
     "Morning! Or is it afternoon? Out here every hour looks the same.",
@@ -818,7 +822,8 @@
     "hood": true,
     "role": "villager",
     "female": true,
-    "_set": "torch"
+    "_set": "torch",
+    "tool": "candle"
    },
    "lines": [
     "Every candle is a prayer for someone beyond the walls.",

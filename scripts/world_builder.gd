@@ -522,6 +522,11 @@ func _vegetation() -> void:
 	var ws: Dictionary = wd.d["waystone"]
 	skip[Vector2i(int(ws["x"]), int(ws["y"]))] = true
 	var flower_cols := [Color("#f2e46b"), Color("#f4f0fa"), Color("#d96bd0"), Color("#ff8a5a"), Color("#8ab8ff")]
+	# No bushes where the woodcutter swings his axe.
+	var axe_room := Rect2()
+	var chop: Array = wd.d.get("farm", {}).get("woodcutting", [])
+	if chop.size() == 3:
+		axe_room = Rect2(float(chop[0]) - 2.5, float(chop[1]) - 2.5, 5.0, 5.0)
 	for y in H:
 		for x in W:
 			var t: int = wd.gt(x, y)
@@ -604,7 +609,9 @@ func _vegetation() -> void:
 				if r.randf() < 0.1:
 					var a2 := 0.7 + r.randf() * 0.6
 					var v3 := r.randf()
-					_add(bk, "bush%d" % (1 if r.randf() < 0.25 else 0), Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
+					var bush := "bush%d" % (1 if r.randf() < 0.25 else 0)
+					if not axe_room.has_point(Vector2(x, y)):
+						_add(bk, bush, Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
 	far_trees = FarTrees.new()
@@ -1198,6 +1205,12 @@ func _farm() -> void:
 		y += 0.5
 		row += 1
 	_flush(bk)
+	# The dead tree Pell Ashby is felling: [tile x, tile y, the way he faces in degrees], as in npcs.json.
+	var wc: Array = fm.get("woodcutting", [])
+	if wc.size() == 3:
+		var stand := tw(float(wc[0]), float(wc[1]))
+		stand.y = wd.ground_y(stand.x, stand.z)
+		preload("res://scripts/woodcutting.gd").new().build(self, stand, deg_to_rad(float(wc[2])))
 	# Hay bales and a trough
 	if fm.has("windmill"):
 		_soften_rect(int(fm["windmill"][0]) - 1, int(fm["windmill"][1]) - 1, int(fm["windmill"][0]) + 1, int(fm["windmill"][1]) + 1)
