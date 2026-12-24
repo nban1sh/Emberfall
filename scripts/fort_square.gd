@@ -710,9 +710,9 @@ func _stall(s: Dictionary) -> void:
 	wb._sprop("props/farm/mdvl_props_sack_01.glb", g * Vector3(-1.1, 0, -0.75), yaw + 0.8, 0.7)
 	wb._sprop("props/farm/mdvl_props_crate_01.glb", g * Vector3(1.0, 0, -0.7), yaw + 0.2, 0.6)
 	var q := g * Vector3(0, 0, 0.55)
-	wd.add_shape(1, q.x, q.z, 1.55, 0.5, yaw)
+	wd.add_shape(1, q.x, q.z, 1.55, 0.5, yaw, g.origin.y + 0.97)
 	q = g * Vector3(0, 0, -0.75)
-	wd.add_shape(1, q.x, q.z, 1.5, 0.35, yaw)
+	wd.add_shape(1, q.x, q.z, 1.5, 0.35, yaw, g.origin.y + 0.65)
 
 
 ## The notice board: two posts, a little roof and pinned-up papers. t is [tile x, tile y, yaw deg].
@@ -846,7 +846,7 @@ func _house(h: Dictionary) -> void:
 			for i in 6 - r:
 				_drum(timber, xf * Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(lw / 2.0 + 1.15, 0.05 + r * 0.24, -1.0 + (i + r * 0.5) * 0.29)), 0.14, 0.14, 0.9, 6, LOG, LOG_NEW)
 		var q := xf * Vector3(lw / 2.0 + 0.7, 0, -0.3)
-		wd.add_shape(1, q.x, q.z, 0.5, 0.95, yaw)
+		wd.add_shape(1, q.x, q.z, 0.5, 0.95, yaw, g.position.y + 0.67)
 	if bool(h.get("garden", false)):
 		# a wattle-edged vegetable bed beside the house
 		var gx := -lw / 2.0 - 1.5
@@ -890,7 +890,7 @@ func _mason_scaffold() -> void:
 	for i in 9:
 		var q := w + d * (float(i % 3) * 0.72 - 0.72)
 		_boxat(stone, Vector3(q.x, _gy(q) + 0.18 + (i / 3) * 0.36, q.y), Vector3(0.68, 0.34, 0.5), _shade(MID, 0.95 + 0.1 * _h(i, 6.0)), yaw + (_h(i, 8.0) - 0.5) * 0.12)
-	wd.add_shape(1, w.x, w.y, 1.1, 0.3, yaw)
+	wd.add_shape(1, w.x, w.y, 1.1, 0.3, yaw, _gy(w) + 1.07)
 
 
 # ---------------- insides of the walk-in buildings ----------------
