@@ -61,7 +61,7 @@ func run() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var size := get_window().size
 	_clock(true)
-	var lines: Array = ["Emberfall speed test, version " + _version(), "%s, %d x %d, %s, at tile %d, %d" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C)]]
+	var lines: Array = ["Chained Embers speed test, version " + _version(), "%s, %d x %d, %s, at tile %d, %d" % [RenderingServer.get_video_adapter_name(), size.x, size.y, preset, int(main.P.x / main.wd.C), int(main.P.z / main.wd.C)]]
 	var warm: Array = []
 	await _sample(rid, warm)
 	var base: Array = []

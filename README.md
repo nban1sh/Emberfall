@@ -1,4 +1,8 @@
-# Emberfall (Godot 4)
+# Chained Embers (Godot 4)
+
+The game was called Emberfall while it had no name. The repository, the game folder, the save
+files (user://emberfall_*.json) and `config/name` in project.godot keep that old name on purpose,
+so existing saves still load.
 
 An offline, single-player 3D fantasy RPG. This build is **slice 7**: the Thornwatch Woods,
 Fort Aldmere, day and night, graphics presets, five classes, ten quests, loot, gear and
