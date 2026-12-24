@@ -98,7 +98,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Start with Captain Vane by the keep. The minimap shows the same marks.
 - Talk to the villager to open the quest window, then **Accept** or **Complete**.
 - Your active quests show under the minimap. **J** or **L** opens the journal, where you can abandon a quest.
-- **Mendroot** (glowing blue plants in the woods): press **F** near one or click it to gather. Moving cancels.
+- **Mendroot** (blue bellflowers with pale twisted roots in the woods; they glow brighter while you need them): press **F** near one or click it to gather. Moving cancels.
 - Quest gear suits your class: `item_for` in `data/quests.json` names another piece for a class or an armour weight.
 - The quests above ground: Find Your Feet, Kit Inspection, Meat for the Pot, The Steward's Letter, Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
