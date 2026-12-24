@@ -35,6 +35,8 @@ func _process(_d: float) -> bool:
 				if not main.wd.walkable(m.x, m.z, 0.3):
 					stats["blocked_spawns"] += 1
 					print("[mob] spawn inside an obstacle: ", m.name, " at tile ", Vector2(m.x, m.z) / main.wd.C)
+				# in the fort's safe area a creature gives up every fight at once, so none may live there
+				_ok(not main.combat.near_fort(m.hx, m.hz), "%s lives in the fort's safe area, at tile %s" % [m.name, Vector2(m.hx, m.hz) / main.wd.C])
 		print("[mob] outdoor mobs: ", outdoor.size())
 		# park the player inside the fort so nothing aggroes during the wander phase
 		var fp: Vector3 = main.wd.tw(main.wd.FX, main.wd.FY)

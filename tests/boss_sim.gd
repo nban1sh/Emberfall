@@ -17,6 +17,7 @@ const PRESS := {
 	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
+const SPEC_LV := 7   # where the specializations begin (spec_level in data/talents.json)
 var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on"}
 var potions := 0
 
@@ -219,7 +220,7 @@ func _think(sp: String, m) -> void:
 	if P.dead or cb.stunned(P):
 		return
 	var st: Dictionary = m.ex.get("st", {})
-	var melee: bool = SPECS[sp] in ["warrior", "stalker"] or sp == "reckoning" and P.lv >= 10
+	var melee: bool = SPECS[sp] in ["warrior", "stalker"] or sp == "reckoning" and P.lv >= SPEC_LV
 	# whom to hit
 	var t = null
 	if not m.dead and not m.evading:
@@ -271,7 +272,7 @@ func _think(sp: String, m) -> void:
 		return
 	P.auto = t
 	var foes: Array = cb.mobs.filter(func(x): return not x.dead and not x.evading and cb.dist(x, t) < 5.0)
-	for k: String in PRESS[sp if P.lv >= 10 else SPECS[sp]]:
+	for k: String in PRESS[sp if P.lv >= SPEC_LV else SPECS[sp]]:
 		if P.cast != null:
 			break
 		if not cb.alive(t) or not cb.abil.has(k):

@@ -194,6 +194,8 @@ func _marks() -> void:
 	_ok(P.hp < P.max_hp, "a mark underfoot should hurt")
 	e.x = P.x
 	e.z = P.z - 1.0
+	e.dead = false        # the mark before this one can catch and kill them: outside a party's tick they have little health
+	e.hp = e.max_hp
 	fi._mark(m, m.ex["st"], {"shape": "circle", "radius": 3.0, "mult": 1.0}, here, 0.0, 1.8)
 	for i in 34:
 		main.combat.tick(0.05)
