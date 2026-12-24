@@ -43,7 +43,8 @@ var waystones: Array = []  # {"id", "name", "level", "pos", "to", "node"}
 var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "node"}
 var _theme_mats := {}
 var hidden := {}           # hidden room id -> {"wall", "crack", "room"}: its nodes (crypt_secrets.gd)
-var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "lit"}: braziers the player lights (crypt.gd)
+var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "ember", "lit"}: braziers the player lights (crypt.gd)
+var lamps: Array = []       # {"level", "pos", "flame", "light"}: fire bowls hung in boss rooms, always lit
 
 
 func build(builder) -> void:
@@ -733,6 +734,9 @@ func _furniture() -> void:
 	for bp in cr.get("braziers", []):
 		if _in(float(bp[0])):
 			_brazier(wd.ct(float(bp[0]), float(bp[1])))
+	for lp in cr.get("hanging_lamps", []):
+		if _in(float(lp[0])):
+			_hanging_lamp(wd.ct(float(lp[0]), float(lp[1])))
 	# Heaps of bones: real skull-and-bone props where the pack has them, with loose bones round them.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 911 + lv
@@ -770,9 +774,9 @@ func _furniture() -> void:
 		l.light_energy = 2.6
 		l.position = p + Vector3(0, 3.5, 2.5)
 		root.add_child(l)
-		# Two fire bowls flank the dais, so the king sits in firelight against the cold blue.
+		# Two fire bowls hang either side of the dais, so the king sits in firelight against the cold blue.
 		for sx in [-1.0, 1.0]:
-			_brazier(p + Vector3(sx * 4.2, 0.0, 2.2))
+			_hanging_lamp(p + Vector3(sx * 4.2, 0.0, 2.2))
 
 
 # ---------------- Nick's bloodied woman ----------------
@@ -1124,7 +1128,94 @@ func _brazier(p: Vector3) -> void:
 	if not ll.is_empty():
 		var tx: float = p.x / C - wd.CT0
 		var tz: float = p.z / C - wd.CZ0
-		beacons.append({"id": "b%d_%d" % [roundi(tx * 2.0), roundi(tz * 2.0)], "level": lv, "pos": p, "flame": f, "light": l, "lit": true})
+		beacons.append({"id": brazier_id(tx, tz), "level": lv, "pos": p, "flame": f, "light": l, "ember": _embers(h), "lit": true})
+
+
+## A brazier's id in the deep save, from where it stands in crypt tiles (its middle).
+func brazier_id(tx: float, tz: float) -> String:
+	return "b%d_%d" % [roundi(tx * 2.0), roundi(tz * 2.0)]
+
+
+## Nick, Dec 24: braziers were hard to find. A cold one keeps a bed of embers that glows through the
+## dark, with a dim light of its own (not in crypt_lights, so main.gd never gives it shadows). Shown
+## while the brazier is cold; crypt.gd swaps it for the flame when it is lit.
+func _embers(h: Node3D) -> Node3D:
+	var e := Node3D.new()
+	e.name = "embers"
+	e.visible = false
+	h.add_child(e)
+	var coal: StandardMaterial3D = wb.mat("#2a0f06", "#ff5a1a", 0.8)
+	coal.emission_energy_multiplier = 2.4
+	wb.part(e, wb.cyl(0.3, 0.3, 0.04, 12), coal, Vector3(0, 1.12, 0), Vector3.ZERO, Vector3.ONE, false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(h.position.x * 7.0 + h.position.z * 13.0)
+	for i in 7:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(0.0, 0.22)
+		var sz := rng.randf_range(0.06, 0.1)
+		wb.part(e, wb.box(sz, sz * 0.7, sz), coal, Vector3(cos(a) * d, 1.15, sin(a) * d), Vector3(rng.randf(), rng.randf() * TAU, rng.randf()), Vector3.ONE, false)
+	var l := OmniLight3D.new()
+	l.light_color = Color("#ff4e1a")
+	l.omni_range = 4.5
+	l.light_energy = 0.9
+	l.omni_attenuation = 1.6
+	l.position = Vector3(0, 1.5, 0)
+	e.add_child(l)
+	return e
+
+
+## A fire bowl hung on chains from the roof. Boss rooms (and Barrow Steps) are lit by these, never by
+## braziers, so nothing there looks like a brazier to light. They are always lit, except while a boss
+## puts the room's lights out (boss_fights.gd _lights).
+func _hanging_lamp(p: Vector3) -> void:
+	var h := Node3D.new()
+	h.position = p
+	root.add_child(h)
+	var iron: Material = wb.mat("#262422", "", 0.55)
+	var bronze: Material = wb.mat("#5e4029", "", 0.65)
+	var bowl_y := 3.1
+	wb.part(h, wb.cyl(0.5, 0.22, 0.34, 12), iron, Vector3(0, bowl_y, 0))
+	_ring(h, 0.5, 0.035, Vector3(0, bowl_y + 0.17, 0), bronze)
+	wb.part(h, wb.cyl(0.14, 0.05, 0.16, 8), iron, Vector3(0, bowl_y - 0.24, 0))
+	var ember: StandardMaterial3D = wb.mat("#3a170a", "#ff4a12", 0.72)
+	wb.part(h, wb.cyl(0.44, 0.44, 0.035, 12), ember, Vector3(0, bowl_y + 0.15, 0), Vector3.ZERO, Vector3.ONE, false)
+	# three chains up to a ring, and one from the ring to the roof
+	var top := ch - 0.1
+	var ring_y := bowl_y + 1.3
+	var links: Array = []
+	for i in 3:
+		var a := float(i) * TAU / 3.0
+		links += _chain(p + Vector3(cos(a) * 0.46, bowl_y + 0.17, sin(a) * 0.46), p + Vector3(0, ring_y, 0))
+	links += _chain(p + Vector3(0, ring_y, 0), p + Vector3(0, top, 0))
+	wb._mm_one(wb.box(0.025, 0.13, 0.05), iron, links, false)
+	_ring(h, 0.09, 0.025, Vector3(0, ring_y, 0), iron)
+	var f := _add_flame(h, Vector3(0, bowl_y + 0.17, 0), 1.1)
+	var l := OmniLight3D.new()
+	l.light_color = Color("#ff9040")
+	var ll: Dictionary = wd.cr.get("light_loop", {})
+	l.omni_range = float(ll.get("brazier_range", 10.0))
+	l.light_energy = float(ll.get("brazier_energy", 1.9))
+	l.set_meta("base_energy", l.light_energy)
+	l.omni_attenuation = 1.2
+	l.position = Vector3(0, bowl_y - 0.6, 0)
+	h.add_child(l)
+	wb.crypt_lights.append(l)
+	lamps.append({"level": lv, "pos": p, "flame": f, "light": l})
+
+
+## The links of a chain from a to b, as transforms for a MultiMesh.
+func _chain(a: Vector3, b: Vector3) -> Array:
+	var d := b - a
+	var n := maxi(2, int(d.length() / 0.12))
+	var up := d.normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var out: Array = []
+	for i in n:
+		var basis := Basis(side, up, side.cross(up))
+		if i % 2 == 1:
+			basis = basis * Basis(Vector3.UP, PI / 2.0)
+		out.append(Transform3D(basis, a + d * ((float(i) + 0.5) / float(n))))
+	return out
 
 
 # ---------------- blood ----------------

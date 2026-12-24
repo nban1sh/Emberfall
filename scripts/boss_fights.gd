@@ -154,7 +154,9 @@ func _wait(m, dt: float) -> void:
 		m.hp = m.max_hp
 		m.dmg *= float(b.get("dmg", 1.0))
 		m.ex["base_dmg"] = m.dmg
+		m.ex["plain_dmg"] = m.dmg
 		m.ex["full_hp"] = m.max_hp
+		m.ex["plain_armor"] = m.armor
 		m.ex["pose"] = str(b.get("pose", ""))
 		var a: Dictionary = arenas.get(m.mob_type, {})
 		if not a.is_empty():
@@ -193,7 +195,14 @@ func _start(m) -> void:
 		if m.ex.has("arena") and not in_arena(m, e.x, e.z, 0.6):
 			main.party._bring(e)
 	m.evading = false
-	m.max_hp = roundf(float(m.ex["full_hp"]) * (1.0 + float(rules.get("party_hp", 0.45)) * n))
+	# Nick, Dec 24: each of the floor's braziers still cold makes the boss stronger (crypt.gd boss_mult).
+	# The gate shuts now and no brazier stands in a boss room, so this can't change during the fight.
+	var k := _cold_mult(m)
+	m.ex["cold_mult"] = k
+	m.ex["base_dmg"] = float(m.ex.get("plain_dmg", m.ex["base_dmg"])) * k
+	m.dmg = m.ex["base_dmg"]
+	m.armor = float(m.ex.get("plain_armor", m.armor)) * k
+	m.max_hp = roundf(float(m.ex["full_hp"]) * k * (1.0 + float(rules.get("party_hp", 0.45)) * n))
 	m.hp = m.max_hp
 	m.ex["st"] = {"phase": -1, "todo": [], "cds": {}, "gap": 1.5, "marks": [], "pools": [], "adds": [], "objects": [], "haste": 1.0, "power": 1.0, "t": 0.0,
 		"intro": float(rules.get("intro", 2.6)) if m.ex.has("arena") else 0.0, "stun_ok": 0.0, "hurt": 0.0, "hp0": m.hp}
@@ -209,6 +218,13 @@ func _start(m) -> void:
 	if d.has("aggro_yell"):
 		cb.yell(m, str(d["aggro_yell"]))
 	cb.voice(m, "aggro")
+
+
+## How much stronger the boss fights for its floor's cold braziers (1.0 outside the crypt's arenas).
+func _cold_mult(m) -> float:
+	if not m.ex.has("arena") or main.crypt == null:
+		return 1.0
+	return main.crypt.boss_mult(int(m.ex["arena"]["level"]))
 
 
 ## Everything the fight put into the room goes away again, and the gate opens.
@@ -249,7 +265,10 @@ func reset(m) -> void:
 	m.tag = ""
 	m.max_hp = float(m.ex.get("full_hp", m.max_hp))
 	m.hp = m.max_hp
+	m.ex["base_dmg"] = float(m.ex.get("plain_dmg", m.ex.get("base_dmg", m.dmg)))
 	m.dmg = float(m.ex.get("base_dmg", m.dmg))
+	m.armor = float(m.ex.get("plain_armor", m.armor))
+	m.ex.erase("cold_mult")
 	m.ex.erase("enraged")
 	m.x = m.hx
 	m.z = m.hz
@@ -630,13 +649,13 @@ func _things(m, st: Dictionary, _dt: float) -> void:
 				a.ex["from"] = o
 
 
-## Puts out (or relights) the braziers of the boss's room.
+## Puts out (or relights) the fire bowls hung in the boss's room.
 func _lights(m, on: bool) -> void:
 	if not m.ex.has("arena") or main.crypt.cb == null:
 		return
 	m.ex["st"]["dark"] = not on
-	for b in main.crypt.cb.beacons:
-		if int(b["level"]) == int(m.ex["arena"]["level"]) and in_arena(m, b["pos"].x, b["pos"].z) and b["lit"]:
+	for b in main.crypt.cb.lamps:
+		if int(b["level"]) == int(m.ex["arena"]["level"]) and in_arena(m, b["pos"].x, b["pos"].z):
 			(b["flame"] as Node3D).visible = on
 			(b["light"] as OmniLight3D).visible = on
 	main.sfx("gust")

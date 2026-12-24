@@ -1,6 +1,7 @@
 extends Control
 ## The boss's health across the top of the screen while a fight is on: name, health, a notch where
-## each new phase starts. The attack on its way is attack_warning.gd's.
+## each new phase starts, and how much stronger the floor's cold braziers have made it. The attack on
+## its way is attack_warning.gd's.
 
 const WIDE := 460.0
 const TALL := 20.0
@@ -51,6 +52,10 @@ func _draw() -> void:
 			var x := WIDE * float(ph["at"])
 			draw_line(Vector2(x, 22), Vector2(x, 26 + TALL), Color("#ffe0a0") if k > float(ph["at"]) else Color("#6a5636"), 2.0)
 	_text(ThemeDB.fallback_font, Vector2(0, 24 + TALL - 5), "%d%%" % ceili(k * 100.0), 13, Color.WHITE)
+	# Nick, Dec 24: the braziers left cold on this floor make it stronger (boss_fights.gd _start)
+	var cold := float(who.ex.get("cold_mult", 1.0))
+	if cold > 1.0001:
+		_text(ThemeDB.fallback_font, Vector2(0, 24 + TALL + 17), "Unlit braziers: +%d%% health, damage and armour" % roundi((cold - 1.0) * 100.0), 13, Color("#ff9a5a"))
 
 
 func _text(f: Font, at: Vector2, t: String, size: int, col: Color) -> void:

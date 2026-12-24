@@ -145,7 +145,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
   (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
-  the further its dark draws back, and lighting them all is worth experience.
+  the further its dark draws back, and lighting them all is worth experience. Every floor has ten, all on the way from
+  the stairs to the boss and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
+  embers. Each one still cold when you fight the floor's boss gives it 10% more health, damage and armour, which the
+  brazier count at the top and the boss bar show. The spots are chosen by `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
   burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
   that floor. Every floor boss you beat adds another tenth, up to a half, until you die or have been out of the crypt
