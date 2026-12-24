@@ -26,8 +26,9 @@
   },
   "sun_shadow": {
     "opacity": 0.92,
-    "blur": 1.6,
-    "angular_distance": 0.5
+    "_note": "blur softens the edges evenly. angular_distance above 0 makes them widen with height instead, which cost Nick's GTX 1050 4 ms a frame on High for much the same look.",
+    "blur": 2.2,
+    "angular_distance": 0.0
   },
   "torch": {
     "_note": "Flame flicker: base plus two wobbles and an occasional dip (gust). shadows_nearest: how many torches nearest the player cast shadows (0 = none); off on Low.",
