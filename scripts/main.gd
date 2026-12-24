@@ -1270,8 +1270,8 @@ func _torch_shadows(dt: float) -> void:
 		want = 0
 	if fights != null and fights.busy():   # a boss room has four braziers and a crowd in it: one light throws shapes
 		want = mini(want, 1)
-	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them, one is enough
-		want = mini(want, 1)
+	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them
+		want = 0
 	var pp := Vector3(P.x, P.y, P.z)
 	var all: Array = []
 	for l in wb.torch_lights + wb.crypt_lights:
@@ -1323,6 +1323,12 @@ func _animate_props(dt: float) -> void:
 		var ol: OmniLight3D = l
 		# Torches burn all day and carry the light at night, flickering like a real flame.
 		ol.light_energy = (day_share + (1.0 - day_share) * n) * t_en * _flame(ol.position, fk, gust)
+		# In sunlight the far half of their reach can't be seen, but it still has to be worked out.
+		if not ol.has_meta("reach"):
+			ol.set_meta("reach", ol.omni_range)
+		var reach: float = float(ol.get_meta("reach")) * lerpf(0.5, 1.0, clampf(n * 2.0, 0.0, 1.0))
+		if absf(ol.omni_range - reach) > 0.05:
+			ol.omni_range = reach
 	for l in wb.crypt_lights:
 		var cl: OmniLight3D = l
 		if not cl.has_meta("base_energy"):

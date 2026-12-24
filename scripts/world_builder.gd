@@ -5,6 +5,7 @@ extends RefCounted
 const WD = preload("res://scripts/world_data.gd")
 const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
+const FarTrees = preload("res://scripts/far_trees.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
 const TERRAIN_CHUNK := 32   # tiles
@@ -66,6 +67,7 @@ var W := 150
 var H := 150
 var C := 2.0
 var veg_nodes: Array = []
+var far_trees: FarTrees        # only while the woods are planted
 var flames: Array = []
 var torch_lights: Array = []
 var mills: Array = []
@@ -632,7 +634,11 @@ func _vegetation() -> void:
 					_add(bk, "bush%d" % (1 if r.randf() < 0.25 else 0), Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
+	far_trees = FarTrees.new()
 	_flush(bk)
+	for n in far_trees.build(root):
+		veg_nodes.append({"node": n, "kind": "fartree", "xf": []})
+	far_trees = null
 
 
 ## Draws the same random numbers the old meadow code did, so the trees after this tile keep the
@@ -825,6 +831,8 @@ func _flush(bk: Dictionary) -> void:
 			mmi.material_override = plain_vc
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if small else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(mmi)
+		if far_trees != null:
+			far_trees.add(mmi, kind, xf, Vector2i(int(center.x / CHUNK), int(center.z / CHUNK)))
 		# world transforms kept for tests (headless runs can't read a MultiMesh back)
 		veg_nodes.append({"node": mmi, "kind": kind, "xf": xf if kind.begins_with("rock") else []})
 
