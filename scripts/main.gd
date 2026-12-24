@@ -49,6 +49,7 @@ const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
+const HAIL_RANGE := 9.0   # how near the player comes before someone with something to say calls out
 const Glance = preload("res://scripts/glance_modifier.gd")
 const HandTool = preload("res://scripts/hand_tool.gd")
 const PLAYER_R := 0.35
@@ -711,9 +712,10 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	var root: Node3D = e.m["root"]
 	e.label = _tag(nm + "\n<" + title + ">", label_y, Color("#ffe36b"), 40)
 	root.add_child(e.label)
-	e.bubble = _tag("", label_y + 0.6, Color.WHITE, 36)
+	e.bubble = _tag("", label_y + 0.4, Color.WHITE, 36)
 	e.bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	e.bubble.width = 420.0
+	e.bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM   # long lines grow upward, off the name
 	e.bubble.visible = false
 	root.add_child(e.bubble)
 	e.mark = _tag("!", label_y + 0.6, Color("#ffd23a"), 110)
@@ -808,6 +810,8 @@ func _spawn_life() -> void:
 			_make_ghost(e, Color(str(n["ghost"])))
 		if n.has("services"):
 			e.set_meta("services", n["services"])
+		if n.has("by_depth"):
+			e.set_meta("by_depth", n["by_depth"])
 		if n.has("face"):
 			e.home_face = deg_to_rad(float(n["face"]))
 		elif float(n["y"]) > gate_y:
@@ -1911,6 +1915,8 @@ func _update_ent(e: Ent, dt: float) -> void:
 			if e.say_t <= 0.0:
 				e.bubble.visible = false
 		e.label.visible = pd < 30.0
+		if pd < HAIL_RANGE and e.has_meta("by_depth"):
+			_hail(e)
 		_npc_attention(e, dt, pdx, pdz, pd)
 	elif e.kind == "deer":
 		_update_deer(e, dt, pdx, pdz, pd)
@@ -2291,6 +2297,9 @@ func on_creature_killed(t) -> void:
 
 
 func _talk(e: Ent) -> void:
+	var told := _by_depth(e)
+	if told.has("lines"):
+		e.lines = told["lines"]
 	qs.on_talk(e.npc_id)
 	if qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
 		# A talk window with their greeting and a numbered list: quests, the shop, goodbye.
@@ -2301,10 +2310,38 @@ func _talk(e: Ent) -> void:
 		return
 	var line := str(e.lines[e.li % e.lines.size()])
 	e.li += 1
+	_say(e, line)
+
+
+## Puts a line in the bubble over someone's head and in the chat.
+func _say(e: Ent, line: String) -> void:
 	e.bubble.text = line
 	e.bubble.visible = true
 	e.say_t = 5.5
 	hud.chat("say", e.name + " says: " + line)
+
+
+## What someone with "by_depth" in data/npcs.json has to say to a player who has been as deep as this one.
+func _by_depth(e) -> Dictionary:
+	var out := {}
+	if e == null or not e.has_meta("by_depth"):
+		return out
+	var been: int = crypt.deepest_reached()
+	for d in e.get_meta("by_depth"):
+		if int(d["from"]) <= been:
+			out = d
+	return out
+
+
+## Calls out to a player who comes near, once for each new thing there is to say.
+func _hail(e: Ent) -> void:
+	if not started or P.dead or combat.in_combat() or hud.dialog_open():
+		return
+	var line := str(_by_depth(e).get("hail", ""))
+	if line == "" or line == str(e.get_meta("hailed", "")):
+		return
+	e.set_meta("hailed", line)
+	_say(e, line)
 
 
 ## What an NPC can do for the player besides quests and shopping (data/npcs.json "services").
@@ -2312,7 +2349,8 @@ func npc_services(e) -> Array:
 	if e == null or not e.has_meta("services"):
 		return []
 	# tempering waits until the quests have lit the forge
-	return e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	var out: Array = e.get_meta("services").filter(func(s): return str(s.get("kind", "")) != "temper" or tempering.stage() > 0)
+	return out + _by_depth(e).get("services", [])
 
 
 ## Runs one service from the talk window: "ask" answers a question, "rest" heals out of combat.

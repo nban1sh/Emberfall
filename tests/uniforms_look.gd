@@ -39,6 +39,8 @@ func _run() -> void:
 	var npcd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs.json"))
 	var line: Array = [["patrol", "Fort Guard", npcd["guard_look"]]]
 	for n in npcd["npcs"]:
+		if n["look"].has("monster"):
+			continue   # a goblin or a wight has a creature's body and no outfit
 		line.append([str(n["id"]), str(n["name"]), n["look"]])
 	for n in npcd["patrols"]:
 		if n.has("look"):
