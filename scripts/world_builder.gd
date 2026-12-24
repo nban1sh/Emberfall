@@ -2147,7 +2147,22 @@ func _watchtower() -> void:
 			var p := v0.lerp(v1, float(k) / n)
 			part(g, box(0.12, 1.15, 0.12), wood, p + Vector3(0, 0.5, 0), Vector3.ZERO, Vector3.ONE, false)
 	# roof and flag
-	part(g, cyl(0.0, t.ROOF * sqrt(2.0), t.ROOF_H, 4), roof_r, Vector3(0, t.EAVES + t.ROOF_H / 2.0, 0), Vector3(0, PI / 4.0, 0))
+	# four flat slopes, so the tiles lie straight, with a boarded underside and an edge beam
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var ro: float = t.ROOF
+	for k in 4:
+		var turn := Basis(Vector3.UP, k * PI / 2.0)
+		for v in [Vector3(-ro, 0, ro), Vector3(0, t.ROOF_H, 0), Vector3(ro, 0, ro)]:
+			st.add_vertex(turn * v)
+	st.generate_normals()
+	st.index()
+	part(g, st.commit(), roof_r, Vector3(0, t.EAVES, 0))
+	part(g, box(ro * 2.0 - 0.1, 0.06, ro * 2.0 - 0.1), planks, Vector3(0, t.EAVES + 0.04, 0), Vector3.ZERO, Vector3.ONE, false)
+	for s in [-1.0, 1.0]:
+		part(g, box(ro * 2.0, 0.16, 0.12), darkw, Vector3(0, t.EAVES, s * (ro - 0.06)))
+		part(g, box(0.12, 0.16, ro * 2.0 - 0.24), darkw, Vector3(s * (ro - 0.06), t.EAVES, 0))
 	part(g, cyl(0.05, 0.05, 3.0, 4), wood, Vector3(0, t.EAVES + t.ROOF_H + 1.1, 0))
 	flags.append(banner(t.mid.x + 0.6, t.base_y + t.EAVES + t.ROOF_H + 2.0, t.mid.y, 0.0, 0.6))
 
