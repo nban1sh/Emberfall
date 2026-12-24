@@ -88,7 +88,7 @@ func _play(q: Dictionary) -> void:
 				var there: Array = cr.cb.beacons.filter(func(b): return int(b["level"]) == at)
 				_ok(there.size() >= need, what + ", only %d there" % there.size())
 				for b in there:
-					b["lit"] = true
+					main.crypt.deep["lit"].append(str(b["id"]))
 			"floor":
 				at = int(o["target"])
 				cr.level = at

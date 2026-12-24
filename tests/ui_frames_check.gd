@@ -196,5 +196,30 @@ func _temper() -> void:
 	await _window("temper done", hud.panels["temper"])
 	main.inv_ui._show_tip(blade, "worn")
 	await _shot("tempered")
+	# a spare piece, broken down with a second click, and a masterwork's tooltip
+	var spare: String = main.items.finds.masterwork("oathchain_helm", 2)
+	main.items.bags.fill(null)
+	main.items.add(spare, 1)
+	main.temper_ui._choose(spare)
+	await _window("temper spare", hud.panels["temper"])
+	main.inv_ui._show_tip(spare, "")
+	await _shot("masterwork")
+	main.inv_ui.hide_tip()
+	for i in 2:
+		_ok(main.items.owns(spare), "the piece is still there before click %d" % (i + 1))
+		var b: Array = main.temper_ui.side.find_children("*", "Button", true, false).filter(
+			func(x): return not x.is_queued_for_deletion() and x.text in ["Break it down", "Yes, destroy it"])
+		b[0].pressed.emit()
+		await _frames(1)
+	_ok(not main.items.owns(spare) and main.items.count("gaol_ember") == 4, "it is broken down into embers")
+	hud.close_panels()
+	# the Hooded Trader, with one section beaten
+	main.items.odds.beaten = [1]
+	for e in main.ents:
+		if e.kind == "npc" and str(e.npc_id) == "hooded":
+			main.P.x = e.x + 1.0
+			main.P.z = e.z
+			main.items.open_vendor(e)
+	await _window("trader", hud.panels["vendor"])
 	hud.close_panels()
 
