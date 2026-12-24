@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
+const RewardView = preload("res://scripts/reward_view.gd")
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
@@ -1906,7 +1907,8 @@ func _dialog_quest(qid: String) -> void:
 	else:
 		for o in q["objectives"]:
 			dlg_box.add_child(_label("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
-	dlg_box.add_child(_label("Reward: " + main.items.reward_text(q), 14, Color("#c9a7ff")))
+	dlg_box.add_child(_label("You will receive" if ready else "Rewards", 17, GOLD, true))
+	dlg_box.add_child(RewardView.build(self, q, ready))
 	dlg_opts = []
 	if not active:
 		_dialog_opt("Accept", _on_accept.bind(qid), Color("#ffd24a"))
