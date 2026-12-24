@@ -1470,13 +1470,54 @@ func _chests() -> void:
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		var big := bool(c.get("big", false))
 		var ry := deg_to_rad(float(c.get("rot", 0.0)))
-		var n: Node3D = _crypt_chest(p, ry, big)
+		var n: Node3D = _crypt_chest(p, ry, big, _chest_kind(str(c.get("secret", ""))))
 		chests[i]["node"] = n
 
 
-# Deliberately code-built crypt furniture: the general-purpose dungeon-kit chest and barrel
-# read as stock assets against the hand-built Barrow, and the kit chest has no usable lid parts.
-func _crypt_chest(pos: Vector3, ry: float, big: bool) -> Node3D:
+# Painted chests from assets/crypt/decor/chests.glb (art-src/crypt-decor/build_chests.py): one for each part
+# of the crypt, a gilded one in a hidden room's treasure and a black one bound in bone for a cursed room.
+const CHEST_H := 0.42        # the box's height to the lid, and its depth, at scale 1 (build_chests.py)
+const CHEST_D := 0.72
+
+
+## Which chest stands here: "treasure" or "cursed" in a hidden room, otherwise this part of the crypt's own.
+func _chest_kind(secret: String) -> String:
+	if secret != "":
+		for s in wd.secrets:
+			if str(s["id"]) == secret:
+				return "cursed" if str(s["kind"]) == "cursed" else "treasure"
+	return theme
+
+
+func _crypt_chest(pos: Vector3, ry: float, big: bool, kind := "") -> Node3D:
+	var body: Mesh = decor.mesh("chest_" + kind, theme) if kind != "" else null
+	var top: Mesh = decor.mesh("chest_" + kind + "_lid", theme) if kind != "" else null
+	if body == null or top == null:
+		return _box_chest(pos, ry, big)
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = ry
+	root.add_child(holder)
+	var sc := 1.15 if big else 1.0
+	var box := MeshInstance3D.new()
+	box.mesh = body
+	box.scale = Vector3.ONE * sc
+	holder.add_child(box)
+	# the lid turns about its hinge along the back of the box; crypt.gd's _open_lid swings it up
+	var lid := Node3D.new()
+	lid.position = Vector3(0, CHEST_H * sc, -CHEST_D * 0.5 * sc)
+	holder.add_child(lid)
+	var lm := MeshInstance3D.new()
+	lm.mesh = top
+	lm.scale = Vector3.ONE * sc
+	lid.add_child(lm)
+	holder.set_meta("lid", lid)
+	holder.set_meta("lid_closed_x", lid.rotation.x)
+	return holder
+
+
+# The old code-built chest, for when chests.glb is missing.
+func _box_chest(pos: Vector3, ry: float, big: bool) -> Node3D:
 	var holder := Node3D.new()
 	holder.position = pos
 	holder.rotation.y = ry
