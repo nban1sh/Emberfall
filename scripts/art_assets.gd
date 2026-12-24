@@ -441,7 +441,7 @@ func _solid_bark(mesh: Mesh) -> void:
 
 ## Lighter far versions for leaves: [metres from which it is used, share of the leaf cards kept].
 ## For a full-grown tree; bushes and flowers go over at down to half these distances.
-const LEAF_FAR := [[25.0, 0.5], [50.0, 0.25], [90.0, 0.12], [150.0, 0.07]]
+const LEAF_FAR := [[25.0, 0.5], [50.0, 0.25], [90.0, 0.12], [150.0, 0.07]]   # past 100 m far_trees.gd takes over
 ## The importer's own far versions of trunks and flowers are used from this share of the distance it
 ## meant them for: it aims for no difference at all, even on a stem seen between other trees.
 const SOONER := 0.35
@@ -472,21 +472,26 @@ func _leaf_lods(mesh: Mesh, tall: float) -> Mesh:
 				ix.resize(raw.size() / wide)
 				for i in ix.size():
 					ix[i] = raw.decode_u16(i * 2) if wide == 2 else raw.decode_u32(i * 4)
-				lods[float(l["edge_length"]) * SOONER] = ix
+				lods[float(l["edge_length"]) * (1.0 if _name_of(mesh, si).begins_with("leaves") else SOONER)] = ix
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods, mesh.surface_get_format(si) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.surface_set_material(si, mesh.surface_get_material(si))
 	out.resource_name = mesh.resource_name
 	return out
 
 
-func _is_plant(mesh: Mesh, si: int) -> bool:
+func _name_of(mesh: Mesh, si: int) -> String:
 	var m := mesh.surface_get_material(si)
-	var nm := str(m.resource_name).to_lower() if m is BaseMaterial3D else ""
+	return str(m.resource_name).to_lower() if m is BaseMaterial3D else ""
+
+
+func _is_plant(mesh: Mesh, si: int) -> bool:
+	var nm := _name_of(mesh, si)
 	return nm.begins_with("bark") or nm.begins_with("leaves") or nm.begins_with("flowers")
 
 
+## Crowns made of many small cards. A pine's few big boughs are its whole shape, so they all stay.
 func _is_leaves(mesh: Mesh, si: int) -> bool:
-	return _is_plant(mesh, si) and not str(mesh.surface_get_material(si).resource_name).to_lower().begins_with("bark") and mesh.surface_get_array_index_len(si) >= 600
+	return _is_plant(mesh, si) and not _name_of(mesh, si).begins_with("bark") and mesh.surface_get_array_index_len(si) >= 2100
 
 
 ## Adds bigger copies of some leaf cards to the arrays and returns {edge length: indices} using them.

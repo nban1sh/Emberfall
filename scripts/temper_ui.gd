@@ -12,6 +12,7 @@ var tp
 var smith = null
 var chosen := ""       # item id
 var fuel := 1          # the ember picked for the next heat
+var sure := ""         # the piece whose "Break it down" was clicked once
 var gear: VBoxContainer
 var side: VBoxContainer
 
@@ -115,6 +116,7 @@ func _gear_line(id: String, worn: bool) -> Control:
 
 func _choose(id: String) -> void:
 	chosen = id
+	sure = ""
 	tp.main.sfx("ui_ok")
 	refresh()
 
@@ -143,6 +145,24 @@ func _piece() -> void:
 		side.add_child(_text("The metal has nothing more to give. It is what you made it."))
 	else:
 		_fuel()
+	_scrap()
+
+
+## Breaking a spare piece down for its embers. It asks twice, because nothing brings the piece back.
+func _scrap() -> void:
+	var it = tp.main.items
+	var got: Array = tp.scrap_of(chosen)
+	if got.is_empty() or it.count(chosen) < 1:
+		return
+	side.add_child(HSeparator.new())
+	side.add_child(_text("Or have Ansgar break it down. The piece is gone for good, and you get %d %s." % [int(got[1]), it.item(got[0])["name"]], 13, hud.DIM))
+	side.add_child(hud._button("Yes, destroy it" if sure == chosen else "Break it down", func():
+		if sure != chosen:
+			sure = chosen
+		else:
+			sure = ""
+			tp.scrap(chosen)
+		refresh()))
 
 
 ## Two changes to pick from.

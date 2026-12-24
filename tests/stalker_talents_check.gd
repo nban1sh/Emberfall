@@ -429,7 +429,7 @@ func _drops() -> void:
 				for t in it.data["loot"]:
 					var sd: Dictionary = it.data["loot"][t].get("set_drop", {})
 					if not sd.is_empty() and int(sd["section"]) == sec:
-						for id in it._set_drop(sd):
+						for id in it.set_pool(sd).slice(0, 1):
 							it.add(id, 1)
 			var kinds: Array = []
 			for s in it.bags:
