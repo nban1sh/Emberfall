@@ -14,7 +14,8 @@ extends RefCounted
 ## m.ex["no_omen"] = true keeps one creature out of it. Creatures' own numbers are never changed; combat.gd
 ## asks here for the difference as it goes, so there is nothing to undo when the omen goes.
 
-const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false}
+const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false,
+	"dead": [], "sprung": []}   # who stays dead until the trip is over: crypt_fallen.gd
 
 var main
 var data: Dictionary = {}
@@ -124,6 +125,8 @@ func _begin() -> void:
 		fresh["t"] = trip["t"]
 	fresh["on"] = true
 	trip = fresh
+	main.crypt.fallen.refill()
+	main.crypt.fallen.fill()
 
 
 ## Any omen that may turn up on this floor, but not the last trip's nor one from the floors just above.
@@ -142,6 +145,7 @@ func _end() -> void:
 	trip["fell"] = trip["fell"] or not trip["won"].is_empty()   # the next trip draws anew
 	trip["won"] = []
 	trip["extra"] = 0.0
+	main.crypt.fallen.refill()
 	_save()
 
 

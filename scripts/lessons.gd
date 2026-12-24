@@ -137,6 +137,8 @@ func _due(when: String) -> bool:
 			return main.party.members().is_empty() and ["alpha", "barrow_dead"].any(func(id): return str(qs.st(id).get("s", "")) == "a")
 		"crypt":
 			return main.crypt.level > 0
+		"fallen":
+			return main.crypt.level > 0 and main.omens.trip["dead"].size() >= 5
 		"waystone":
 			return main.crypt.near_way != ""
 		"hidden":
