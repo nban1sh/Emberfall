@@ -674,6 +674,55 @@
     "foley/shout_f_02.ogg"
    ],
    "volume": 0.45
+  },
+  "cow": {
+   "files": [
+    "creatures/cow_01.ogg",
+    "creatures/cow_02.ogg",
+    "creatures/cow_03.ogg"
+   ],
+   "volume": 0.5,
+   "pitch_vary": 0.06,
+   "min_gap": 2.0
+  },
+  "horse": {
+   "files": [
+    "creatures/horse_01.ogg",
+    "creatures/horse_02.ogg",
+    "creatures/horse_03.ogg"
+   ],
+   "volume": 0.45,
+   "pitch_vary": 0.06,
+   "min_gap": 2.0
+  },
+  "goat": {
+   "files": [
+    "creatures/goat_01.ogg",
+    "creatures/goat_02.ogg",
+    "creatures/goat_03.ogg"
+   ],
+   "volume": 0.4,
+   "pitch_vary": 0.06,
+   "min_gap": 2.0
+  },
+  "chicken": {
+   "files": [
+    "creatures/chicken_01.ogg",
+    "creatures/chicken_02.ogg",
+    "creatures/chicken_03.ogg"
+   ],
+   "volume": 0.35,
+   "pitch_vary": 0.06,
+   "min_gap": 2.0
+  },
+  "dog": {
+   "files": [
+    "creatures/dog_01.ogg",
+    "creatures/dog_02.ogg"
+   ],
+   "volume": 0.4,
+   "pitch_vary": 0.06,
+   "min_gap": 2.0
   }
  },
  "spells_about": "The sound a caster's spell makes when it is let go, by its look (\"spell\" in classes.json and talents.json). Bursts of fire and breaking ice play where they land (scripts/spell_fx.gd).",
@@ -732,32 +781,107 @@
   "wrack_echo": "wraith"
  },
  "music": {
-  "about": "Background music per place. Files are under assets/audio/music/ (credits in CREDITS.txt there). Each track loops and fades into the next. Ctrl+M turns music on and off.",
+  "about": "Background music per place. Files are under assets/audio/music/ (credits in CREDITS.txt there). Each track loops and fades into the next. Ctrl+M turns music on and off. meadow plays in open clearings away from the trees, farm on Aldmere Farmstead; places_about below says how a place is chosen.",
   "volume": 0.4,
   "fade": 2.5,
   "tracks": {
    "menu": "music/menu_start.mp3",
    "fort": "music/fort_village.mp3",
    "woods": "music/woods_forest.mp3",
+   "meadow": "music/meadow_sky_clears.mp3",
+   "farm": "music/meadow_sky_clears.mp3",
    "crypt": "music/crypt_drone.mp3"
   }
  },
  "ambience": {
-  "about": "Background sound beds that loop under the music: one per place by day, and a night bed that fades in after dark. Files are under assets/audio/ (credits in ambience/CREDITS.txt). birds plays now and then in the woods by day.",
+  "about": "Background sound beds that loop under the music: one per place by day, and a night bed that fades in after dark. Files are under assets/audio/ (credits in ambience/CREDITS.txt). birds plays now and then by day in the places listed in birds_places.",
   "volume": 0.35,
   "fade": 3.0,
   "day": {
    "fort": "ambience/farm_day.ogg",
-   "woods": "ambience/forest_day.ogg"
+   "woods": "ambience/forest_day.ogg",
+   "meadow": "ambience/meadow_day.ogg",
+   "farm": "ambience/farm_day.ogg"
   },
   "night": "ambience/forest_night.ogg",
   "night_places": [
    "fort",
-   "woods"
+   "woods",
+   "meadow",
+   "farm"
   ],
   "birds_gap": [
    9,
    22
+  ],
+  "birds_places": [
+   "woods",
+   "meadow"
   ]
+ },
+ "places_about": "How scripts/place_sound.gd picks the place for music and ambience outside the fort and the crypt, and the sounds that come from spots in the world. Outdoors, a spot is a meadow when fewer than meadow_trees[0] of the tiles within look_r tiles are trees (and stays one until more than meadow_trees[1] are); the place has to hold for hold seconds before the music changes. Aldmere Farmstead (zone farm) is farm. water: a stream bed that grows louder the nearer the player is to water, within r tiles. spots: beds heard within r tiles of a tile position, by day, by night or always, loudest at the spot. animal_calls: a farm animal within r tiles calls now and then, gap seconds apart, with the event for its kind.",
+ "places": {
+  "look_r": 7,
+  "meadow_trees": [
+   0.035,
+   0.055
+  ],
+  "hold": 4.0,
+  "water": {
+   "file": "ambience/stream.ogg",
+   "r": 9,
+   "volume": 1.0
+  },
+  "spots": [
+   {
+    "name": "market",
+    "file": "ambience/market_day.ogg",
+    "at": [
+     120,
+     125.5
+    ],
+    "r": 13,
+    "when": "day",
+    "volume": 0.9
+   },
+   {
+    "name": "smithy",
+    "file": "ambience/smithy_hammer.ogg",
+    "at": [
+     128.5,
+     130
+    ],
+    "r": 11,
+    "when": "day",
+    "volume": 1.0
+   },
+   {
+    "name": "tavern",
+    "file": "ambience/tavern_night.ogg",
+    "at": [
+     113.4,
+     119.9
+    ],
+    "r": 9,
+    "when": "night",
+    "volume": 0.9
+   }
+  ],
+  "animal_calls": {
+   "r": 13,
+   "gap": [
+    4,
+    11
+   ],
+   "kinds": {
+    "cow": "cow",
+    "horse": "horse",
+    "goat": "goat",
+    "rooster": "chicken",
+    "chicken": "chicken",
+    "hen": "chicken",
+    "dog": "dog"
+   }
+  }
  }
 }

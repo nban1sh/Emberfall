@@ -1,3 +1,11 @@
 Ambience loops and bird calls in this folder:
 "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (text in LICENSE-CC-BY-4.0.txt). Files renamed and trimmed to the ones used here:
 forest_day.ogg = AMBForst_Forest_LOOP_01, forest_night.ogg = AMBForst_Night_LOOP_01, farm_day.ogg = AMBFarm_FarmGeneric_LOOP_01, birds_01-03.ogg = AMBForst_ForestBirds_OS_01-03.
+meadow_day.ogg = WINDVege_LightWindTreesBirds_LOOP_01, stream.ogg = WATRFlow_CreekInWoods_LOOP_01 (both unchanged apart from the name),
+smithy_hammer.ogg = METLImpt_HammerAnvilAmbient_OS_01 with 6 seconds of quiet added at the end.
+
+From 0 A.D. (CC BY-SA 3.0, text in LICENSE-CC-BY-SA-3.0.txt; changed versions stay under the same licence):
+Music and sound effects from 0 A.D. by Wildfire Games (http://www.wildfiregames.com/), licensed CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/). Music: Omri Lahav (lead composer), Allan Brown, Sam Gossner, Boris Hansen; additional music Jeff Willet, Mike Skalandunas, Shlomi Nogay; Celtic harp Avital Rom.
+market_day.ogg = amb_trade_10, 12, 11 and 13 joined with crossfades into one loop.
+tavern_night.ogg = the music "Tavern in the Mist", made mono, muffled with a low-pass filter and a little quieter.
+Both are built by art-src/audio/build_place_sounds.sh.
