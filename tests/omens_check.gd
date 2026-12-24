@@ -284,6 +284,7 @@ func _dying_flames() -> void:
 func _champions() -> void:
 	var usual := 0
 	var more := 0
+	_under(1, "champions")   # those of a floor the player has left wait there, apart from the ones below
 	for fl in [2, 5, 8, 11]:
 		_under(fl, "listening")
 		var here := func(): return cb.mobs.filter(func(m): return not m.dead and not m.elite.is_empty() and main.wd.in_crypt(m.x, m.z)).size()
@@ -295,10 +296,12 @@ func _champions() -> void:
 			dmg[m] = m.dmg / main.crypt._few_dmg(m, main.wd.cr["level_info"][fl - 1])
 		_under(fl, "champions")
 		more += here.call()
-		var made: Array = om._raised.duplicate()
+		var made: Array = om._raised.filter(func(m): return cb.mobs.has(m))
 		_ok(made.all(func(m): return absf(m.dmg / dmg[m] - float(main.elites.data["dmg_mult"])) < 0.01), "floor %d: new elites hit as hard as others" % fl)
 		_under(fl, "listening")
-		_ok(made.all(func(m): return not cb.mobs.has(m)) and om._raised.is_empty(), "floor %d: they are gone when the omen is" % fl)
+		_ok(made.all(func(m): return not cb.mobs.has(m)) and made.all(func(m): return not om._raised.has(m)), "floor %d: they are gone when the omen is" % fl)
+	_under(1, "risen")
+	_ok(om._raised.is_empty(), "those left waiting go when the player comes back under another omen")
 	print("[omens] elites a floor: %.1f as usual, %.1f under the champions omen" % [usual / 4.0, more / 4.0])
 	_ok(more > usual * 1.4 and more < usual * 4 + 8, "clearly more elites")
 
