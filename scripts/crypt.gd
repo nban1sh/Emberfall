@@ -5,6 +5,7 @@ extends Node
 
 const SkeletonModel = preload("res://scripts/skeleton_model.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
+const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
 
 var main
 var wd
@@ -19,6 +20,7 @@ var ambient_t := 12.0      # seconds to the next distant whisper, chain or groan
 var pending_urn = null
 var events := {}          # id -> {"armed": bool, "mobs": Array, "t": float}
 var secrets               # crypt_secrets.gd: the hidden rooms
+var surprises             # crypt_surprises.gd: shrines, oil, the hunter, prisoners
 var chest_state: Array = []   # per chest: {"c": corpse dict or null, "looted": bool}
 var cfg := {}
 
@@ -81,6 +83,8 @@ func setup(main_ref) -> void:
 			chest_state.append({"c": null, "looted": false})
 	secrets = CryptSecrets.new()
 	secrets.setup(self)
+	surprises = CryptSurprises.new()
+	surprises.setup(self)
 
 
 func _process(delta: float) -> void:
@@ -112,6 +116,7 @@ func _process(delta: float) -> void:
 				_save_deep()
 				main.hud.chat("sys", str(PART_TEXT[th]))
 		cb.show_level(lv)
+		surprises.enter(lv)
 		_park(lv)
 		_beacons()
 	if not parked_once:
@@ -131,6 +136,7 @@ func _process(delta: float) -> void:
 				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.levels.has(n):
 					cb.prebuild(n)
 					break
+	surprises.tick(dt)
 	if not inside or P.dead:
 		_light_hud(false)
 		return
@@ -317,6 +323,8 @@ func _traps(dt: float) -> void:
 				li.light_energy = rise * 2.6
 		else:
 			node.position.y = p.y - 0.9 + rise * 0.9
+		if rise > 0.7 and near < 40.0:
+			surprises.trap_bites(t)
 		if rise > 0.7 and trap_cd <= 0.0 and not main.god_mode and Vector2(p.x - P.x, p.z - P.z).length() < 0.95:
 			trap_cd = 1.0
 			var a := roundi(P.max_hp * float(t["damage"]))
@@ -429,7 +437,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mp: Vector2 = event.position
 	if panel != null and panel.visible:
 		return
-	if secrets.click(mp, cam):
+	if secrets.click(mp, cam) or surprises.click(mp, cam):
 		get_viewport().set_input_as_handled()
 		return
 	# a story piece under the cursor: read it (walk over first if it's far)
@@ -1027,13 +1035,16 @@ func _cold_brazier():
 	return nb
 
 
-## T: open the hidden wall, break the curse or light the cold brazier beside you.
+## T: set fire to oil a monster stands in; else open the hidden wall, break the curse, use the shrine,
+## free the prisoner or light the cold brazier beside you; else set fire to the nearest oil.
 func light_key() -> void:
-	if secrets.use():
+	if surprises.use_oil(true) or secrets.use() or surprises.use():
 		return
 	var b = _cold_brazier()
 	if b != null:
 		_light_beacon(b)
+	else:
+		surprises.use_oil(false)
 
 
 ## Braziers lit on this floor, at the top of the screen, with the key when one is in reach.
@@ -1072,4 +1083,4 @@ func _light_hud(show: bool) -> void:
 	lit_label.text = "Braziers lit %d / %d" % [lit, total]
 	if _cold_brazier() != null:
 		lit_label.text += "    [T] Light the brazier"
-	lit_label.text += secrets.hud_text()
+	lit_label.text += secrets.hud_text() + surprises.hud_text()
