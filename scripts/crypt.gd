@@ -99,6 +99,29 @@ func setup(main_ref) -> void:
 	last_door.setup(main)
 
 
+func _outdoor_waystones() -> void:
+	outdoor = []
+	if cb == null:
+		return
+	for w: Dictionary in [wd.cr.get("fort_waystone", {}), wd.d.get("waystone", {})]:
+		if not w.has("to"):
+			continue
+		var at: Vector3 = wd.tw(float(w["at"][0]), float(w["at"][1]))
+		var low := INF
+		var high := -INF
+		for k in 8:
+			var a := k / 8.0 * TAU
+			var y: float = wd.floor_y(at.x + cos(a) * 0.9, at.z + sin(a) * 0.9)
+			low = minf(low, y)
+			high = maxf(high, y)
+		at.y = high
+		outdoor.append({"id": str(w["id"]), "name": str(w["name"]), "level": 0, "pos": at,
+			"to": wd.tw(float(w["to"][0]), float(w["to"][1])),
+			"node": cb.props.waystone_at(main.world_root, at, high - low + 0.1)})
+	if not outdoor.is_empty():
+		fort_way = outdoor[0]
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
