@@ -2,16 +2,26 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://bvq8h8vofq0nk"
+path.s3tc="res://.godot/imported/crypt_decor_paint.png-4b6074c564c83a67e09919e250c28c8a.s3tc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://assets/crypt/decor/crypt_decor_paint.png"
+dest_files=["res://.godot/imported/crypt_decor_paint.png-4b6074c564c83a67e09919e250c28c8a.s3tc.ctexarray"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/channel_pack=0
 mipmaps/generate=true
