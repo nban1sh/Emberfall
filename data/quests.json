@@ -488,7 +488,7 @@
    "giver": "wren",
    "level": 4,
    "title": "Words for the Dead",
-   "text": "Brother Aldous has been praying for the dead under the hill, but we don't even know who they are. There's a carving over the stair where the barrow begins. Could you read it and tell me what it says? And light the braziers while you're down there. I hate to think of them lying in the dark.",
+   "text": "Has Brother Aldous told you about the barrow? It's the old tomb under the ruins, and the dead in it have started getting up. He prays for them every night, but nobody can tell me who they were. There's a carving over the stair, just as you go in. Could you read it and tell me whose tomb it is? And light the braziers while you're down there. I hate to think of them lying in the dark.",
    "objectives": [
     {
      "kind": "read",
@@ -505,7 +505,7 @@
    ],
    "xp": 350,
    "money": 100,
-   "end": "\"Not his hill. His door.\" So he wasn't guarding a grave at all, he was guarding a way down. To what, though? I'll light a candle for him tonight. I'm not sure he deserves one, but I will.",
+   "end": "So it's Morcant's tomb, the thane from the old song. But then somebody else came along and cut \"Not his hill. His door\" underneath? A door to what? I don't like that at all.",
    "item": [
     "healing_draught",
     2
@@ -519,7 +519,7 @@
    "requires": "wren_carvings",
    "level": 6,
    "title": "The Two Who Would Not Rest",
-   "text": "I've been reading about the thane's household. Two of them broke their oath after the tomb was shut. The Gravewife robbed the bodies she'd sewn into their shrouds, and Gutmaw did something so bad the book won't say. The others can't rest with those two still walking about. Could you deal with them? And the thane's own oath is down there somewhere. I'd like to know what he swore.",
+   "text": "I keep thinking about that door. The thane swore an oath before he died, and it's written up down there, near his throne. Could you read it for me? I want to know what he promised. And there are two of his own people who won't let the others rest. The Gravewife steals from the dead she's sewn into their shrouds, and Gutmaw eats them. Please put a stop to it.",
    "objectives": [
     {
      "kind": "kill",
@@ -542,7 +542,7 @@
    ],
    "xp": 600,
    "money": 180,
-   "end": "He promised his own bones to keep something shut in? Then I've been praying about him all wrong. Here, sit down a minute. There's a blessing we give pilgrims for tired feet, and you've got a lot of stairs ahead of you."
+   "end": "He swore to keep something asleep down there, even after he was dead. And I've been praying for him to lie down and rest! I don't know what I ought to pray for now. Here, sit a minute. There's a blessing we give pilgrims for tired feet, and I think you've got a lot of stairs ahead of you."
   },
   {
    "id": "gaol_shade",
@@ -1446,7 +1446,7 @@
    ],
    "xp": 2700,
    "money": 1400,
-   "end": "It's gone cold. Oh, that's lovely, I'd forgotten what cold was like. Everybody's leaving, they're all going up past me. Can you see them? Here, take some of the fire with you. It was only ever ours that it was burning.",
+   "end": "It's gone cold. Oh, that's lovely, I'd forgotten what cold was like. Everybody's leaving, they're all going up past me. Can you see them? Here, take some of the fire with you. It was made out of us, so I think it ought to be ours.",
    "set_piece": 5
   },
   {

@@ -275,7 +275,7 @@
     },
     {
      "at": 0.4,
-     "say": "YOUR KINGS PAID ME IN CHILDREN. WHAT DO YOU BRING?",
+     "say": "YOUR THANES PAID ME IN CHILDREN. WHAT DO YOU BRING?",
      "do": [{"summon": "ember_dead", "at": [[0.3, 0.6], [0.7, 0.6]]}, {"fly": 13, "name": "On the Wing", "moves": ["rain"], "hint": "Keep moving. It must land."}],
      "moves": ["breath", "tail", "buffet", "roar"]
     },
