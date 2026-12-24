@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://df4fk7wb2f38a"
-path="res://.godot/imported/candlewake_female_helmet.glb-3d51295b3ffea4a8b22cbab5f9aef755.scn"
+path="res://.godot/imported/candlewake_female_helmet.glb-179b38bc742fbd825da92b253385be57.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_female_helmet.glb"
-dest_files=["res://.godot/imported/candlewake_female_helmet.glb-3d51295b3ffea4a8b22cbab5f9aef755.scn"]
+dest_files=["res://.godot/imported/candlewake_female_helmet.glb-179b38bc742fbd825da92b253385be57.scn"]
 
 [params]
 

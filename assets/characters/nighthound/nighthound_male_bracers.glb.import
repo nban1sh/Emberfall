@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cgy7cuwdm5hmb"
-path="res://.godot/imported/nighthound_male_bracers.glb-db09d5e23c05d4b71d9b205bc5f99bbd.scn"
+path="res://.godot/imported/nighthound_male_bracers.glb-6cc04c287f58352d2878683ccbccfb0a.scn"
 
 [deps]
 
 source_file="res://assets/characters/nighthound/nighthound_male_bracers.glb"
-dest_files=["res://.godot/imported/nighthound_male_bracers.glb-db09d5e23c05d4b71d9b205bc5f99bbd.scn"]
+dest_files=["res://.godot/imported/nighthound_male_bracers.glb-6cc04c287f58352d2878683ccbccfb0a.scn"]
 
 [params]
 

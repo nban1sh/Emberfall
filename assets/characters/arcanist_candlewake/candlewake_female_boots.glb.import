@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://6jsy4h74naxr"
-path="res://.godot/imported/candlewake_female_boots.glb-74d9828b0ffa16c50b60460235dba771.scn"
+path="res://.godot/imported/candlewake_female_boots.glb-cd23ca814a8ebaee6850ac519cf1ec1d.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_female_boots.glb"
-dest_files=["res://.godot/imported/candlewake_female_boots.glb-74d9828b0ffa16c50b60460235dba771.scn"]
+dest_files=["res://.godot/imported/candlewake_female_boots.glb-cd23ca814a8ebaee6850ac519cf1ec1d.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://htm262g75ble"
-path="res://.godot/imported/nighthound_female_body.glb-b293c9073d736eb4c075a40c8030dcd5.scn"
+path="res://.godot/imported/nighthound_female_body.glb-8c5719f99aeb1d899336c2c25f51aeaa.scn"
 
 [deps]
 
 source_file="res://assets/characters/nighthound/nighthound_female_body.glb"
-dest_files=["res://.godot/imported/nighthound_female_body.glb-b293c9073d736eb4c075a40c8030dcd5.scn"]
+dest_files=["res://.godot/imported/nighthound_female_body.glb-8c5719f99aeb1d899336c2c25f51aeaa.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b6e135xtpphb4"
-path="res://.godot/imported/blackscale_female_helmet.glb-7db62b70138e4b4732b0a20f1c8af5df.scn"
+path="res://.godot/imported/blackscale_female_helmet.glb-823e3bc6a3cc04dd5b32e5b2aee44c81.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_female_helmet.glb"
-dest_files=["res://.godot/imported/blackscale_female_helmet.glb-7db62b70138e4b4732b0a20f1c8af5df.scn"]
+dest_files=["res://.godot/imported/blackscale_female_helmet.glb-823e3bc6a3cc04dd5b32e5b2aee44c81.scn"]
 
 [params]
 

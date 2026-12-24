@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b2h2jvh3a3ahi"
-path="res://.godot/imported/nighthound_male_legs.glb-84f38e091e24b9408e332de31da9a4ae.scn"
+path="res://.godot/imported/nighthound_male_legs.glb-b5bfd9533c19811551563d01546d09e7.scn"
 
 [deps]
 
 source_file="res://assets/characters/nighthound/nighthound_male_legs.glb"
-dest_files=["res://.godot/imported/nighthound_male_legs.glb-84f38e091e24b9408e332de31da9a4ae.scn"]
+dest_files=["res://.godot/imported/nighthound_male_legs.glb-b5bfd9533c19811551563d01546d09e7.scn"]
 
 [params]
 

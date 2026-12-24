@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://7thplrx5go7e"
-path="res://.godot/imported/blackscale_male_boots.glb-735e284af2576288653c7e9053dd4e29.scn"
+path="res://.godot/imported/blackscale_male_boots.glb-5883124f838f26e0883141348ad46daf.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_male_boots.glb"
-dest_files=["res://.godot/imported/blackscale_male_boots.glb-735e284af2576288653c7e9053dd4e29.scn"]
+dest_files=["res://.godot/imported/blackscale_male_boots.glb-5883124f838f26e0883141348ad46daf.scn"]
 
 [params]
 

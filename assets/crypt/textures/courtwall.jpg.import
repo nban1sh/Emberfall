@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dag0b5wunqwpi"
-path.s3tc="res://.godot/imported/courtwall.jpg-aecd04ddc3208a5e9f75fe82c5e41066.s3tc.ctex"
+path.s3tc="res://.godot/imported/courtwall.jpg-52548d8fd666246a9eb69068db6f057c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,7 +12,7 @@ metadata={
 [deps]
 
 source_file="res://assets/crypt/textures/courtwall.jpg"
-dest_files=["res://.godot/imported/courtwall.jpg-aecd04ddc3208a5e9f75fe82c5e41066.s3tc.ctex"]
+dest_files=["res://.godot/imported/courtwall.jpg-52548d8fd666246a9eb69068db6f057c.s3tc.ctex"]
 
 [params]
 

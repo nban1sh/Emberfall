@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cd4lppkig6kwy"
-path="res://.godot/imported/nighthound_male_gloves.glb-c9c3a3b0ca02117fca1b23f2a7d1fee2.scn"
+path="res://.godot/imported/nighthound_male_gloves.glb-d1e9c7cbfc9397faa9cc3fd4715f1115.scn"
 
 [deps]
 
 source_file="res://assets/characters/nighthound/nighthound_male_gloves.glb"
-dest_files=["res://.godot/imported/nighthound_male_gloves.glb-c9c3a3b0ca02117fca1b23f2a7d1fee2.scn"]
+dest_files=["res://.godot/imported/nighthound_male_gloves.glb-d1e9c7cbfc9397faa9cc3fd4715f1115.scn"]
 
 [params]
 

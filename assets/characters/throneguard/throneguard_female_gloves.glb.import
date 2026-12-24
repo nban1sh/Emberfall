@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dtv7h1amcwh07"
-path="res://.godot/imported/throneguard_female_gloves.glb-8223ffab0dd560ec071f2bca50222e02.scn"
+path="res://.godot/imported/throneguard_female_gloves.glb-e88c6ab8d6a39d3f7cd80eecd81968b5.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_female_gloves.glb"
-dest_files=["res://.godot/imported/throneguard_female_gloves.glb-8223ffab0dd560ec071f2bca50222e02.scn"]
+dest_files=["res://.godot/imported/throneguard_female_gloves.glb-e88c6ab8d6a39d3f7cd80eecd81968b5.scn"]
 
 [params]
 

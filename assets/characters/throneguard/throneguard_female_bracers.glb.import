@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bbqsy5madk5vt"
-path="res://.godot/imported/throneguard_female_bracers.glb-f5f2214d5e73be85106fc1e7495826c9.scn"
+path="res://.godot/imported/throneguard_female_bracers.glb-e4443c68835347518841c5f470a9341a.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_female_bracers.glb"
-dest_files=["res://.godot/imported/throneguard_female_bracers.glb-f5f2214d5e73be85106fc1e7495826c9.scn"]
+dest_files=["res://.godot/imported/throneguard_female_bracers.glb-e4443c68835347518841c5f470a9341a.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c87ncjbyid6k1"
-path="res://.godot/imported/candlewake_male_helmet.glb-518694dc73462444a71d5775038425c4.scn"
+path="res://.godot/imported/candlewake_male_helmet.glb-5765779c18c79660e01423581dddab14.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_male_helmet.glb"
-dest_files=["res://.godot/imported/candlewake_male_helmet.glb-518694dc73462444a71d5775038425c4.scn"]
+dest_files=["res://.godot/imported/candlewake_male_helmet.glb-5765779c18c79660e01423581dddab14.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bpdj28yshm8ga"
-path="res://.godot/imported/throneguard_longsword.glb-def1319f78c0e36785920ca01daa3438.scn"
+path="res://.godot/imported/throneguard_longsword.glb-3768d502989f2750ead0c8bf199c10ab.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/throneguard_longsword.glb"
-dest_files=["res://.godot/imported/throneguard_longsword.glb-def1319f78c0e36785920ca01daa3438.scn"]
+dest_files=["res://.godot/imported/throneguard_longsword.glb-3768d502989f2750ead0c8bf199c10ab.scn"]
 
 [params]
 

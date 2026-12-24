@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://de6hnyfg3x0gs"
-path="res://.godot/imported/candlewake_staff.glb-89a3b66340b2dff4f6d43cd97dccffc0.scn"
+path="res://.godot/imported/candlewake_staff.glb-09cdf25307c1a45ea59d8a1de4e05b97.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/candlewake_staff.glb"
-dest_files=["res://.godot/imported/candlewake_staff.glb-89a3b66340b2dff4f6d43cd97dccffc0.scn"]
+dest_files=["res://.godot/imported/candlewake_staff.glb-09cdf25307c1a45ea59d8a1de4e05b97.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b5hyt5d01rrxt"
-path="res://.godot/imported/candlewake_female_bracers.glb-d1e2a295db51b2f91ca479d0f0f4c81b.scn"
+path="res://.godot/imported/candlewake_female_bracers.glb-52b1e04a606552c66b8148689776588b.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_female_bracers.glb"
-dest_files=["res://.godot/imported/candlewake_female_bracers.glb-d1e2a295db51b2f91ca479d0f0f4c81b.scn"]
+dest_files=["res://.godot/imported/candlewake_female_bracers.glb-52b1e04a606552c66b8148689776588b.scn"]
 
 [params]
 

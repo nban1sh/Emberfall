@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d3gd6x005fxfm"
-path="res://.godot/imported/throneguard_male_helmet.glb-99e5e5ac3b56963ca043faf736e8bca3.scn"
+path="res://.godot/imported/throneguard_male_helmet.glb-d65169ea0e5acf1b454a9d2ebbd1f05b.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_male_helmet.glb"
-dest_files=["res://.godot/imported/throneguard_male_helmet.glb-99e5e5ac3b56963ca043faf736e8bca3.scn"]
+dest_files=["res://.godot/imported/throneguard_male_helmet.glb-d65169ea0e5acf1b454a9d2ebbd1f05b.scn"]
 
 [params]
 

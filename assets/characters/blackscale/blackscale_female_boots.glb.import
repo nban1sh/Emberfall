@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bx5mobwrk6snp"
-path="res://.godot/imported/blackscale_female_boots.glb-58dd59973e4e01f414bed52f98337dca.scn"
+path="res://.godot/imported/blackscale_female_boots.glb-a43f026cb907c1ac04bde3739979c522.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_female_boots.glb"
-dest_files=["res://.godot/imported/blackscale_female_boots.glb-58dd59973e4e01f414bed52f98337dca.scn"]
+dest_files=["res://.godot/imported/blackscale_female_boots.glb-a43f026cb907c1ac04bde3739979c522.scn"]
 
 [params]
 

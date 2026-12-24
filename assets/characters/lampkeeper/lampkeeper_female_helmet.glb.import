@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://duuwq1wct20xl"
-path="res://.godot/imported/lampkeeper_female_helmet.glb-26da6a0f99511a0425aaa8c8b18ee60e.scn"
+path="res://.godot/imported/lampkeeper_female_helmet.glb-ba811a4067679cb64388beec0ec23c33.scn"
 
 [deps]
 
 source_file="res://assets/characters/lampkeeper/lampkeeper_female_helmet.glb"
-dest_files=["res://.godot/imported/lampkeeper_female_helmet.glb-26da6a0f99511a0425aaa8c8b18ee60e.scn"]
+dest_files=["res://.godot/imported/lampkeeper_female_helmet.glb-ba811a4067679cb64388beec0ec23c33.scn"]
 
 [params]
 

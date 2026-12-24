@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://sjyxmv3ybmt7"
-path="res://.godot/imported/throneguard_male_boots.glb-1af6eb1c0e2bb620b515060ffeb2a3a0.scn"
+path="res://.godot/imported/throneguard_male_boots.glb-b83a33846aaa126436387a972cea1d7e.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_male_boots.glb"
-dest_files=["res://.godot/imported/throneguard_male_boots.glb-1af6eb1c0e2bb620b515060ffeb2a3a0.scn"]
+dest_files=["res://.godot/imported/throneguard_male_boots.glb-b83a33846aaa126436387a972cea1d7e.scn"]
 
 [params]
 

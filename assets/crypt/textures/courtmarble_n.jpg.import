@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bm26qo4f8tytk"
-path.s3tc="res://.godot/imported/courtmarble_n.jpg-2cf40ef530a4ad0d1e9c57b1d6833a0e.s3tc.ctex"
+path.s3tc="res://.godot/imported/courtmarble_n.jpg-a30ba011de1cca5cb4d4f8a0a1aceded.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,7 +12,7 @@ metadata={
 [deps]
 
 source_file="res://assets/crypt/textures/courtmarble_n.jpg"
-dest_files=["res://.godot/imported/courtmarble_n.jpg-2cf40ef530a4ad0d1e9c57b1d6833a0e.s3tc.ctex"]
+dest_files=["res://.godot/imported/courtmarble_n.jpg-a30ba011de1cca5cb4d4f8a0a1aceded.s3tc.ctex"]
 
 [params]
 

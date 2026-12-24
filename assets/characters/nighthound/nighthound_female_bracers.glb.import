@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://3p7tkmj5trk0"
-path="res://.godot/imported/nighthound_female_bracers.glb-c5acff6ebe18cb0ab289821517186d61.scn"
+path="res://.godot/imported/nighthound_female_bracers.glb-3def26bd3fd9f6a04bf9113db6c4afa8.scn"
 
 [deps]
 
 source_file="res://assets/characters/nighthound/nighthound_female_bracers.glb"
-dest_files=["res://.godot/imported/nighthound_female_bracers.glb-c5acff6ebe18cb0ab289821517186d61.scn"]
+dest_files=["res://.godot/imported/nighthound_female_bracers.glb-3def26bd3fd9f6a04bf9113db6c4afa8.scn"]
 
 [params]
 

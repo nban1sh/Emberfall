@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dl7n00vwsv3sn"
-path="res://.godot/imported/nighthound_dagger.glb-9fe5811cb45b03abde1cd29a855d306b.scn"
+path="res://.godot/imported/nighthound_dagger.glb-bb06423b76495e7cfa70b477f59f9016.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/nighthound_dagger.glb"
-dest_files=["res://.godot/imported/nighthound_dagger.glb-9fe5811cb45b03abde1cd29a855d306b.scn"]
+dest_files=["res://.godot/imported/nighthound_dagger.glb-bb06423b76495e7cfa70b477f59f9016.scn"]
 
 [params]
 

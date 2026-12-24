@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c0dx7vqvel6no"
-path="res://.godot/imported/candlewake_male_bracers.glb-b0864692bfde29374cbbb92789ff9177.scn"
+path="res://.godot/imported/candlewake_male_bracers.glb-9a0f1b22d71296bc4551d6f26d02d676.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_male_bracers.glb"
-dest_files=["res://.godot/imported/candlewake_male_bracers.glb-b0864692bfde29374cbbb92789ff9177.scn"]
+dest_files=["res://.godot/imported/candlewake_male_bracers.glb-9a0f1b22d71296bc4551d6f26d02d676.scn"]
 
 [params]
 

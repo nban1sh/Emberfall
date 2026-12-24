@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cpg5v1l1wpr3p"
-path="res://.godot/imported/blackscale_male_gloves.glb-97f3aa5861077d0e16216844eb9d0060.scn"
+path="res://.godot/imported/blackscale_male_gloves.glb-57cb2f4b7a0c1990e534aba405ed634a.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_male_gloves.glb"
-dest_files=["res://.godot/imported/blackscale_male_gloves.glb-97f3aa5861077d0e16216844eb9d0060.scn"]
+dest_files=["res://.godot/imported/blackscale_male_gloves.glb-57cb2f4b7a0c1990e534aba405ed634a.scn"]
 
 [params]
 

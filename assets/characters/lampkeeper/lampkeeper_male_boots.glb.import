@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://r0uqg760t2j7"
-path="res://.godot/imported/lampkeeper_male_boots.glb-0bd77bac7fc5ad22f93031bdbd53167c.scn"
+path="res://.godot/imported/lampkeeper_male_boots.glb-2f0a8bb1753a9ce60ef7929a10062ac5.scn"
 
 [deps]
 
 source_file="res://assets/characters/lampkeeper/lampkeeper_male_boots.glb"
-dest_files=["res://.godot/imported/lampkeeper_male_boots.glb-0bd77bac7fc5ad22f93031bdbd53167c.scn"]
+dest_files=["res://.godot/imported/lampkeeper_male_boots.glb-2f0a8bb1753a9ce60ef7929a10062ac5.scn"]
 
 [params]
 
