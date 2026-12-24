@@ -76,7 +76,7 @@ func _run() -> void:
 			for k in 3:      # some of the floor's dead caught in it
 				var q: Vector3 = at + Vector3(sin(k * 2.1), 0, cos(k * 2.1)) * 1.1
 				var types: Array = game.wd.cr["spawns"].keys().filter(func(t): return game.wd.crypt_level(float(game.wd.cr["spawns"][t][0][0])) == n and not game.combat.ed["types"][t].get("rare", false))
-				var m = game.combat.spawn_mob(types[k % types.size()], [q.x / game.wd.C - 0.5, q.z / game.wd.C - 0.5, 5, 5])
+				var m = game.combat.spawn_mob(types[k % types.size()], [q.x / game.wd.C - 0.5, q.z / game.wd.C - 0.5, 4, 4])
 				m.face = atan2(from.x - q.x, from.z - q.z)
 			su.light_oil(su.plan[n]["oils"][0])
 			Engine.time_scale = 0.5

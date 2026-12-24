@@ -27,8 +27,8 @@ func _run() -> void:
 	main.gfx.current = arg["gfx"]
 	main.apply_gfx()
 	var P = main.P
-	P.lv = 36
-	main.combat.init_player(P, 36, 0)
+	P.lv = main.combat.level_for_power(36)
+	main.combat.init_player(P, main.combat.level_for_power(36), 0)
 	P.max_hp = 99999.0
 	P.hp = P.max_hp
 	var i := 0

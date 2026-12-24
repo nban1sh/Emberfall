@@ -53,6 +53,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	cb.set_class(cls)
 	main.P.dead = false
@@ -139,7 +140,7 @@ func _forge() -> void:
 	_be("warrior", 34)
 	main.quests = {}
 	main.forge.refresh()
-	main.P.lv = 40
+	main.P.lv = main.combat.level_for_power(40)
 	_ok(not main.forge.light.visible, "the forge starts cold")
 	_ok(main.npc_services(smith).all(func(s): return s["kind"] != "temper"), "no tempering before it is lit")
 	var stage := 0
@@ -264,7 +265,7 @@ func _saving() -> void:
 
 func _foe(dx: float = 0.0):
 	var li: Dictionary = main.wd.cr["level_info"][0]
-	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 	m.max_hp = 1.0e6
 	m.hp = m.max_hp
 	return m
@@ -371,7 +372,7 @@ func _drops() -> void:
 		var sec: int = (fl - 1) / 3 + 1
 		var n_of: int = [1, 2, 3, 5, 4][sec - 1]   # the kind of ember the section leaves
 		var li: Dictionary = main.wd.cr["level_info"][fl - 1]
-		var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+		var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 		_shut(n_of)
 		var n := 0
 		for i in 400:

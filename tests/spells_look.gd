@@ -110,7 +110,7 @@ func _run() -> void:
 		if str(s[0]) + str(s[1]) != spec:
 			spec = str(s[0]) + str(s[1])
 			game.p_class = s[0]
-			P.lv = 30
+			P.lv = game.combat.level_for_power(30)
 			game.talents.reset()
 			cb.set_class(s[0])
 			if s[1] != "":

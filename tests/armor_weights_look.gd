@@ -26,9 +26,9 @@ func _frames(n: int = 3) -> void:
 func _be(cls: String, spec: String = "") -> void:
 	main.p_class = cls
 	main.talents.reset()
-	main.P.lv = 30
+	main.P.lv = main.combat.level_for_power(30)
 	main.combat.set_class(cls)
-	main.combat.init_player(main.P, 30, 0)
+	main.combat.init_player(main.P, main.combat.level_for_power(30), 0)
 	main.talents.spec = spec
 	main.talents.rebuild()
 	it._empty_bags()

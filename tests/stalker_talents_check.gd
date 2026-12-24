@@ -40,6 +40,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	main.talents.reset()
 	main.P.dead = false
@@ -362,7 +363,7 @@ func _assassin() -> void:
 			cb.deal(m, P, 1000.0)
 			hurt[k] += h1 - P.hp
 		cb._clear_venom(m)
-	_ok(absf(hurt[0] / hurt[1] - 0.94) < 0.02, "three numbing doses should take off 6%%, not %.3f" % (1.0 - hurt[0] / hurt[1]))
+	_ok(absf(hurt[0] / hurt[1] - 0.82) < 0.02, "three doses with Numbing Brew should take off 18%% (4%% from the venom and 2%% from the brew each), not %.3f" % (1.0 - hurt[0] / hurt[1]))
 	P.hp = P.max_hp
 	_buy("contagion")
 	cb._clear_venom(m2)
@@ -412,7 +413,7 @@ func _powers() -> void:
 						_ok(m2.hp < m2.max_hp, "Fire in the Wound should burn the others")
 					"dragon_knives":
 						_use("fan")
-						_ok(m2.buffs.any(func(x): return x["id"] == "fan" and x.has("dot")), "Dragonfire should leave them burning")
+						_ok(m2.buffs.any(func(x): return x["id"] == "fan" and x.has("dot")), "Hellfire should leave them burning")
 	done += 1
 
 

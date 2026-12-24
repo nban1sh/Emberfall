@@ -162,7 +162,7 @@ func _pull(sp: String, fl: int, group: Array) -> Array:
 	var won: bool = not P.dead and foes.all(func(m): return m.dead)
 	P.dead = false
 	main.hud.show_death(false)
-	P.lv = LV[_boss_of(fl)]
+	P.lv = main.combat.level_for_power(LV[_boss_of(fl)])
 	return [won, t, lost]
 
 

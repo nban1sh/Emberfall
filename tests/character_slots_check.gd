@@ -70,7 +70,7 @@ func _run() -> void:
 	_ok(FileAccess.file_exists(main.slot_path(1)), "the old save is slot 1")
 	_ok(FileAccess.file_exists(main.deep_path(1)), "the old crypt save is slot 1's")
 	var list: Array = main.slot_list()
-	_ok(str(list[0].get("name", "")) == "Oldtimer" and int(list[0].get("lv", 0)) == 7, "slot 1 shows Oldtimer, level 7")
+	_ok(str(list[0].get("name", "")) == "Oldtimer" and int(list[0].get("lv", 0)) == 5, "slot 1 shows Oldtimer, level 7 on the old curve, so 5 now")
 	_ok(str(list[1].get("name", "")) == "Barrett" and str(list[1].get("class", "")) == "Arcanist", "slot 2 shows Barrett from the save before")
 	_ok(not FileAccess.file_exists(main.deep_path(2)), "Barrett doesn't get Oldtimer's crypt save")
 	main._move_old_save()
@@ -120,7 +120,7 @@ func _run() -> void:
 	await _shot("1-select")
 	main.select_slot(1)
 	main.continue_game()
-	_ok(main.P.name == "Oldtimer" and main.P.lv == 7 and main.items.money == 4321, "slot 1 loads Oldtimer as left")
+	_ok(main.P.name == "Oldtimer" and main.P.lv == 5 and main.items.money == 4321, "slot 1 loads Oldtimer as left")
 	_ok(not main.test_mode and not main.god_mode, "Oldtimer is not a test character")
 	_ok(main.crypt.deep["read"].has("heart"), "Oldtimer keeps what was read in the crypt")
 	var before: int = main.items.money

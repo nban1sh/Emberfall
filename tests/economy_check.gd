@@ -74,7 +74,8 @@ func _levels() -> void:
 	print("[econ] after the woods: level %.1f, %s from quests and the start" % [at, main.items.money_text(coin)])
 	_ok(at >= 4.0 and at < 6.5, "the woods end near level 5 (%.1f)" % at)
 	_ok(coin <= 300, "the woods' quests pay at most 3 gold (%d)" % coin)
-	_ok(cb.xp_need(1) == 200 and cb.xp_need(9) == 860, "the early curve, then the old formula from level 9")
+	_ok(cb.xp_need(1) == 200 and cb.xp_need(3) == 440, "the early curve for the woods' levels")
+	_ok(cb.xp_need(4) == 1390, "a crypt level takes the old curve's experience for its 2.25 powers (%d)" % cb.xp_need(4))
 
 
 func _rarities(v: Dictionary) -> Dictionary:
@@ -147,7 +148,7 @@ func _window() -> void:
 	_ok(hilde != null, "Hilde is in the world")
 	if hilde == null:
 		return
-	main.combat.init_player(main.P, 10, 0)
+	main.combat.init_player(main.P, main.combat.level_for_power(10), 0)
 	it.money = 5000
 	it.add("wolf_fang", 2)
 	it.open_vendor(hilde)

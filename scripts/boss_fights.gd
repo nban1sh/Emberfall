@@ -549,7 +549,7 @@ func _stagger(m, secs: float) -> void:
 # ---------------- helpers and things in the room ----------------
 func _summon(m, st: Dictionary, type: String, p: Vector2, thing := false):
 	var at: Array = [p.x / wd.C - 0.5, p.y / wd.C - 0.5]
-	var lv: int = maxi(1, m.lv - 2)
+	var lv: int = maxi(1, m.lv - 1)
 	at.append_array([lv, lv])
 	var a = cb.spawn_mob(type, at)
 	a.ex["add"] = true

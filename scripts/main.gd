@@ -2738,8 +2738,26 @@ func _read_slot(n: int) -> Dictionary:
 			continue
 		var parsed = JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary and parsed.has("name"):
-			return parsed
+			return _rescale_levels(parsed)
 	return {}
+
+
+## Saves from before the crypt ended at level 20 count levels on the old curve, where level 40 was the
+## crypt's end. Such a save keeps its strength: its level and experience become the new level of the
+## same power (classes.json power_curve), with the experience past that level carried over.
+func _rescale_levels(sv: Dictionary) -> Dictionary:
+	if sv.has("power_scale"):
+		return sv
+	var old_lv := int(sv.get("lv", 1))
+	var step: float = combat._xp_step(old_lv)
+	var pw: float = float(old_lv) + clampf(float(sv.get("xp", 0)) / maxf(step, 1.0), 0.0, 0.999)
+	var lv := 1
+	while lv < combat.max_level() and combat.power(lv + 1) <= pw:
+		lv += 1
+	sv["lv"] = lv
+	sv["xp"] = maxi(0, roundi(combat._xp_to_power(pw) - combat._xp_to_power(combat.power(lv))))
+	sv["power_scale"] = 1
+	return sv
 
 
 func _save() -> void:
@@ -2752,7 +2770,7 @@ func _save() -> void:
 		"tattoo": p_marks["tattoo"], "body_tattoo": p_marks["body_tattoo"], "ink": p_marks["ink"], "scar": p_marks["scar"],
 		"x": P.x, "z": P.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
-		"lv": P.lv, "xp": P.xp, "class": p_class, "party": party.to_save(),
+		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "party": party.to_save(),
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),

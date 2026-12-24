@@ -146,7 +146,7 @@ func _rules() -> void:
 	main.crypt._floor_toughness(b)
 	_ok(not b.evading and b.max_hp == hp and not b.elite.is_empty() and b.label.modulate == el.SILVER, "it is the same after giving up a chase")
 	# what they are worth
-	main.P.lv = 12
+	main.P.lv = main.combat.level_for_power(12)
 	var got := []
 	for m in [a, b]:
 		main.items.corpses = []
@@ -178,7 +178,7 @@ func _rules() -> void:
 
 func _powers() -> void:
 	var P = main.P
-	cb.init_player(P, 14, 0)
+	cb.init_player(P, main.combat.level_for_power(14), 0)
 	P.max_hp = 100000.0
 	P.hp = P.max_hp
 	var m = _foe("gaol_skeleton", 4, ["burning", "vampiric"])
@@ -327,7 +327,7 @@ func _duels() -> void:
 			main.p_class = cls
 			cb.set_class(cls)
 			main.P.dead = false
-			cb.init_player(main.P, FLOORS[fl][1], 0)
+			cb.init_player(main.P, main.combat.level_for_power(FLOORS[fl][1]), 0)
 			it._empty_bags()
 			it.equip = {}
 			for id in it.defs:

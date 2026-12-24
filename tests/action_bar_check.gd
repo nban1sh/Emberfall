@@ -178,7 +178,7 @@ func _run() -> void:
 	main.combat.set_class("warrior")
 
 	# specializations: the swap takes over the place, new abilities find one, resetting undoes it
-	main.P.lv = 20
+	main.P.lv = main.combat.level_for_power(20)
 	main.P.combat_t = -100.0
 	main.talents.choose_spec("reaver")
 	_ok(bar.at(3) == "pommel" and bar.slot_of("wall") == bar.slot_of("red_haze"), "Skullcracker takes Pommel Strike's place")

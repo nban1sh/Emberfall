@@ -56,6 +56,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	cb.set_class(cls)
 	main.P.dead = false
@@ -127,7 +128,7 @@ func _body(type: String, floor_n: int):
 	var e = main.new_ent()
 	e.kind = "mob"
 	e.mob_type = type
-	e.lv = 10
+	e.lv = main.combat.level_for_power(10)
 	e.dead = true
 	if floor_n > 0:
 		var li: Dictionary = main.wd.cr["level_info"][floor_n - 1]
@@ -229,7 +230,7 @@ func _saves() -> void:
 
 func _foe(type: String = "skeleton", dx: float = 0.0):
 	var li: Dictionary = main.wd.cr["level_info"][0]
-	var m = cb.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+	var m = cb.spawn_mob(type, [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 	m.max_hp = 1.0e6
 	m.hp = m.max_hp
 	return m
