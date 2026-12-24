@@ -24,7 +24,8 @@ var _music_key := ""
 var _music_cache: Dictionary = {}
 var _amb: Dictionary = {}         # file -> looping AudioStreamPlayer for an ambience bed
 var _amb_want: Dictionary = {}    # file -> loudness it is fading toward (0..1)
-var _amb_place := ""              # where the player is ("menu", "fort", "woods", "crypt")
+var _amb_place := ""              # where the player is ("menu", "fort", "woods", "meadow", "farm", "crypt")
+var _beds: Dictionary = {}        # file -> loudness (0..1) of beds heard from spots nearby, see set_beds
 var _birds_t := 6.0
 
 
@@ -79,6 +80,14 @@ func set_ambience(place: String, night: float) -> void:
 	var night_file := str(ac.get("night", ""))
 	if night_file != "" and place in ac.get("night_places", []):
 		_amb_want[night_file] = maxf(float(_amb_want.get(night_file, 0.0)), n)
+	for file in _beds:
+		_amb_want[file] = maxf(float(_amb_want.get(file, 0.0)), float(_beds[file]))
+
+
+## Beds heard from spots near the player (a stream, the market, the smithy), file -> loudness 0..1.
+## They fade in and out like the place beds. Call it before set_ambience; place_sound.gd does.
+func set_beds(beds: Dictionary) -> void:
+	_beds = beds
 
 
 func _amb_tick(dt: float) -> void:
@@ -111,10 +120,10 @@ func _amb_tick(dt: float) -> void:
 			p.stop()
 		elif lv > 0.0 and not p.playing:
 			p.play()
-	# Birds now and then in the woods by day.
+	# Birds now and then by day in the woods and meadows (audio.json "birds_places").
 	var woods_day: float = 0.0
-	var df := str(ac.get("day", {}).get("woods", ""))
-	if _amb_place == "woods" and _amb.has(df):
+	var df := str(ac.get("day", {}).get(_amb_place, ""))
+	if _amb_place in ac.get("birds_places", ["woods"]) and _amb.has(df):
 		woods_day = float((_amb[df] as AudioStreamPlayer).get_meta("lv", 0.0))
 	if woods_day > 0.5:
 		_birds_t -= dt
@@ -129,8 +138,14 @@ func _amb_tick(dt: float) -> void:
 func set_music(key: String) -> void:
 	if key == _music_key or _music.is_empty():
 		return
-	_music_key = key
 	var mc: Dictionary = cfg.get("music", {})
+	var tracks: Dictionary = mc.get("tracks", {})
+	# Two places with the same track (meadow and farm) carry on playing it.
+	if _music_key != "" and str(tracks.get(key, "")) != "" and tracks.get(key) == tracks.get(_music_key) \
+			and (_music[_music_cur] as AudioStreamPlayer).playing:
+		_music_key = key
+		return
+	_music_key = key
 	var fade := float(mc.get("fade", 2.5))
 	var old: AudioStreamPlayer = _music[_music_cur]
 	if old.playing:

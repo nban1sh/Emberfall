@@ -29,6 +29,7 @@ const ActionBar = preload("res://scripts/action_bar.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
+const PlaceSound = preload("res://scripts/place_sound.gd")
 const BossFights = preload("res://scripts/boss_fights.gd")
 
 ## Several characters, each with its own save: slot n keeps user://emberfall_slot_n.json and its own
@@ -229,6 +230,7 @@ var t_save := 0.0
 var t_anim := 0.0
 var door_cd := 0.0
 var audio
+var place_sound = PlaceSound.new()   # meadow, farm, stream, market, smithy and tavern sounds
 var step_t := 0.0
 var rng := RandomNumberGenerator.new()
 
@@ -1201,8 +1203,7 @@ func _process(delta: float) -> void:
 		_declutter_labels()
 
 	if audio != null:
-		audio.set_music(_music_place())
-		audio.set_ambience(_music_place(), sky.night if sky != null else 0.0)
+		place_sound.update(self, dt)
 	if not started:
 		combat.spawn_some(5.0)
 		_title_camera(dt)

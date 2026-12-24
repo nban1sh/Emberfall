@@ -1,1 +1,5 @@
 Boar squeals: "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files ANMLFarm_PigSqueal_OS_01/02 renamed to boar_squeal_01/02.ogg, otherwise unchanged; the game plays them at a lower pitch.
+
+Farm animal calls:
+- From "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0 (text in LICENSE-CC-BY-4.0), renamed, otherwise unchanged: horse_03.ogg = ANMLHors_HorseNeighAmbient_OS_01, chicken_03.ogg = BIRDFowl_Chicken_OS_01, dog_01-02.ogg = ANMLDog_DogBark_OS_01-02.
+- From 0 A.D. by Wildfire Games (http://www.wildfiregames.com/), licensed CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/, text in LICENSE-CC-BY-SA-3.0.txt), renamed, otherwise unchanged: cow_01-03.ogg = cattle_01, 03, 05; horse_01-02.ogg = horse_idle1-2; goat_01-03.ogg = goat_11-13; chicken_01-02.ogg = chicken_10-11.

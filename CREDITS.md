@@ -7,7 +7,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Music: "Glorytales" by 0xabad1dea (Melissa Elliott), https://github.com/0xabad1dea/glorytales,
   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
   Tracks used (renamed, otherwise unchanged): StartMenuScreen, HistoricVillage, MagicalForest,
-  OminousOverworldDrone. See assets/audio/music/CREDITS.txt.
+  OminousOverworldDrone, TheSkyClears (meadows and the farmstead). See assets/audio/music/CREDITS.txt.
 
 ## Sound effects (CC BY 4.0, credit required)
 - Blows, footsteps, voices, spells and window sounds (assets/audio/foley/): "Oculus Audio Pack 01" by Oculus VR, LLC
@@ -16,12 +16,23 @@ Each pack's own licence file is kept next to its files under assets/.
 - Boar squeals: "Oculus Audio Pack 01" by Oculus VR, LLC
   (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
   Files renamed, played at a lower pitch. See assets/audio/creatures/CREDITS.txt.
-- Forest, night and farm ambience loops and bird calls (assets/audio/ambience/): "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0.
+- Forest, night, farm, meadow wind and creek ambience loops, bird calls, the smithy's hammering, and some dog,
+  horse and chicken calls (assets/audio/ambience/, assets/audio/creatures/): "Oculus Audio Pack 01" by Oculus VR, LLC
+  (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0.
 
 ## Sound effects (CC BY-SA 3.0, credit required, changed versions stay under the same licence)
 - Fire, frost and healing spells and the undead (part of assets/audio/foley/): Flare: Empyrean Campaign,
   (c) 2010-2013 Clint Bellanger and contributors (https://github.com/flareteam/flare-game), CC BY-SA 3.0
   (https://creativecommons.org/licenses/by-sa/3.0/). The files that contain them are listed in assets/audio/foley/CREDITS.txt.
+
+## Music and sound effects from 0 A.D. (CC BY-SA 3.0, credit required, changed versions stay under the same licence)
+- Market chatter, the tavern music heard at night, and cow, horse, goat and chicken calls
+  (assets/audio/ambience/market_day.ogg and tavern_night.ogg, part of assets/audio/creatures/): music and sound effects
+  from 0 A.D. by Wildfire Games (http://www.wildfiregames.com/), licensed CC BY-SA 3.0
+  (http://creativecommons.org/licenses/by-sa/3.0/). Music: Omri Lahav (lead composer), Allan Brown, Sam Gossner,
+  Boris Hansen; additional music Jeff Willet, Mike Skalandunas, Shlomi Nogay; Celtic harp Avital Rom. The tavern music
+  is "Tavern in the Mist", muffled and made mono; the market is four trade beds joined into one loop
+  (art-src/audio/build_place_sounds.sh). See assets/audio/ambience/CREDITS.txt and assets/audio/creatures/CREDITS.txt.
 
 ## Sound effects (CC BY 3.0, credit required)
 - Bow and arrow sounds by ala, Checkmaty, Ringwaul and K-Pone of the OpenClonk project
