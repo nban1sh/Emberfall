@@ -272,6 +272,9 @@ func _tower() -> void:
 func _fuzz() -> void:
 	var places: Array = []
 	for it in wd.interiors:
+		if it["kind"] == "stable":
+			for sx in [-1.2, 1.2]:   # a start in each stall
+				places.append(["stable", (it["rect"] as Rect2).get_center() + Vector2(sx, 1.0), {}])
 		if not it["b"].get("open", []).is_empty():
 			continue   # no wall on every side
 		places.append([str(it["kind"]), (it["rect"] as Rect2).get_center(), it])
