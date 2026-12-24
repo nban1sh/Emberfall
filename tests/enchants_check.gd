@@ -211,6 +211,11 @@ func _play(q: Dictionary) -> void:
 				main.crypt.level = int(o["target"])
 			"talk":
 				qs.on_talk(str(o["target"]))
+			"visit":
+				for l in main.wd.landmarks:
+					if str(l["id"]) == str(o["target"]):
+						main.P.x = (float(l["x"]) + 0.5) * main.wd.C
+						main.P.z = (float(l["y"]) + 0.5) * main.wd.C
 		qs._check_visit()
 	main.crypt.level = 0
 
