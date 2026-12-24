@@ -53,6 +53,7 @@ const PART_TEXT := {
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
 	"found": [], "uncursed": [], "looted": [],     # hidden rooms opened, their curses broken, their chests emptied
 	"walked": [],      # floors the player has set foot on
+	"rescued": [],     # prisoners led out, who live in the fort now (crypt_surprises.gd)
 	"blessed": []}     # "shrine" once blessed there, "door_seen" and "door_open" for the last door
 var deep_loaded := false
 var seal_msg_t := 0.0
@@ -632,7 +633,7 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "blessed"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "rescued", "blessed"]:
 					deep[k] = d.get(k, [])
 				trip = d.get("trip", {})
 				# read back from the file as floats
@@ -653,6 +654,7 @@ func _load_deep() -> void:
 			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
+	surprises.settle()
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
 	secrets.restore()
