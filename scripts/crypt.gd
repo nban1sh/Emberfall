@@ -6,6 +6,8 @@ extends Node
 const SkeletonModel = preload("res://scripts/skeleton_model.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
+const LastDoor = preload("res://scripts/last_door.gd")
+const LAST_DOOR := "last_door"   # a place set_out() can go to besides the waystones
 
 var main
 var wd
@@ -21,6 +23,7 @@ var pending_urn = null
 var events := {}          # id -> {"armed": bool, "mobs": Array, "t": float}
 var secrets               # crypt_secrets.gd: the hidden rooms
 var surprises             # crypt_surprises.gd: shrines, oil, the hunter, prisoners
+var last_door             # last_door.gd: the door to the last boss
 var chest_state: Array = []   # per chest: {"c": corpse dict or null, "looted": bool}
 var cfg := {}
 
@@ -49,7 +52,8 @@ const PART_TEXT := {
 	"court": "Black marble and candlelight. Somebody has swept the stairs. Far off there is a sound like a great many people sitting very still."}
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
 	"found": [], "uncursed": [], "looted": [],     # hidden rooms opened, their curses broken, their chests emptied
-	"walked": []}     # floors the player has set foot on
+	"walked": [],      # floors the player has set foot on
+	"blessed": []}     # "shrine" once blessed there, "door_seen" and "door_open" for the last door
 var deep_loaded := false
 var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
@@ -91,32 +95,8 @@ func setup(main_ref) -> void:
 	surprises = CryptSurprises.new()
 	surprises.setup(self)
 	_outdoor_waystones()
-
-
-## The stones outdoors: the one in the fort's square (barrow.json "fort_waystone") and the one on the
-## closed Kingsroad (the zone's "waystone"). The fort's is always attuned: a character can come home from
-## any other, and go back to any they have touched. Quitting to the title keeps the scenery but not the
-## nodes under world_root, so they are made anew with each game.
-func _outdoor_waystones() -> void:
-	outdoor = []
-	if cb == null:
-		return
-	for w: Dictionary in [wd.cr.get("fort_waystone", {}), wd.d.get("waystone", {})]:
-		if not w.has("to"):
-			continue
-		var at: Vector3 = wd.tw(float(w["at"][0]), float(w["at"][1]))
-		var low := INF
-		var high := -INF
-		for k in 8:   # the ground round its foot: it stands on the highest and reaches down to the lowest
-			var a := k / 8.0 * TAU
-			var y: float = wd.floor_y(at.x + cos(a) * 0.9, at.z + sin(a) * 0.9)
-			low = minf(low, y)
-			high = maxf(high, y)
-		at.y = high
-		outdoor.append({"id": str(w["id"]), "name": str(w["name"]), "level": 0, "pos": at,
-			"to": wd.tw(float(w["to"][0]), float(w["to"][1])), "node": cb.props.waystone_at(main.world_root, at, high - low + 0.1)})
-	if not outdoor.is_empty():
-		fort_way = outdoor[0]
+	last_door = LastDoor.new()
+	last_door.setup(main)
 
 
 func _process(delta: float) -> void:
@@ -181,6 +161,8 @@ func _process(delta: float) -> void:
 	surprises.tick(dt)
 	if not inside and not P.dead:
 		_waystones()
+	last_door.tick(dt)
+	main.shrine.tick()
 	if not inside or P.dead:
 		_light_hud(false)
 		return
@@ -470,14 +452,23 @@ func _break_urn(u: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		if main.shrine.use():
+			get_viewport().set_input_as_handled()
+		elif wd.in_crypt(main.P.x, main.P.z) and not main.P.dead and not wd.cr.get("light_loop", {}).is_empty():
+			get_viewport().set_input_as_handled()
+			light_key()
+		return
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var P = main.P
-	if P.dead or not wd.in_crypt(P.x, P.z):
-		return
 	var cam: Camera3D = main.cam
 	var mp: Vector2 = event.position
-	if panel != null and panel.visible:
+	if P.dead or panel != null and panel.visible:
+		return
+	if not wd.in_crypt(P.x, P.z):
+		if main.shrine.click(mp, cam):
+			get_viewport().set_input_as_handled()
 		return
 	if secrets.click(mp, cam) or surprises.click(mp, cam):
 		get_viewport().set_input_as_handled()
@@ -594,6 +585,23 @@ func open_found() -> void:
 	deep_loaded = false
 
 
+## Marks the player has earned in the crypt and around it, kept in deep["blessed"] and saved with the
+## character: "shrine" once blessed at the Forgotten Shrine, "door_seen" and "door_open" for the last door.
+## Anything else that has to stay shut until the player has done something (a boss's door, a sealed
+## room) can keep its own mark here; a quest objective {"kind": "bless", "target": <mark>} counts it.
+func has_mark(id: String) -> bool:
+	return deep["blessed"].has(id)
+
+
+## Gives a mark once. Saves the crypt unless save is false (while the save itself is being read).
+func mark(id: String, save := true) -> void:
+	if deep["blessed"].has(id):
+		return
+	deep["blessed"].append(id)
+	if save:
+		_save_deep()
+
+
 func _load_deep() -> void:
 	going = ""
 	if main.P == null:
@@ -605,7 +613,7 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "blessed"]:
 					deep[k] = d.get(k, [])
 				trip = d.get("trip", {})
 				# read back from the file as floats
@@ -620,6 +628,9 @@ func _load_deep() -> void:
 					_open_passed(_deepest_known())
 	# whoever wakes on a floor has been let down to it
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
+	if _beat_the_last():
+		for k in ["shrine", "door_open"]:
+			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
 	if not deep["attuned"].has("barrow"):
@@ -651,6 +662,19 @@ func _open_passed(n: int) -> void:
 		var by := str(s.get("sealed_by", ""))
 		if by != "" and int(s["level"]) < n and not deep["seals"].has(by):
 			deep["seals"].append(by)
+
+
+## Whether this character has killed the last boss: the last door (last_door.gd) is newer than some of
+## those who have, and stands open for them.
+func _beat_the_last() -> bool:
+	if main.talents.slain.has(last_door.BOSS):
+		return true
+	for q in main.qs.list:
+		for i in q["objectives"].size():
+			var o: Dictionary = q["objectives"][i]
+			if str(o["kind"]) == "kill" and str(o["target"]) == last_door.BOSS and main.qs.prog_of(str(q["id"]), i) >= int(o["count"]):
+				return true
+	return false
 
 
 ## The deepest floor the deep save shows the player has been on.
@@ -789,16 +813,27 @@ func _camp() -> void:
 var going := ""   # the waystone the player is on the way to
 var going_t := 0.0
 
-func set_out(id: String) -> void:
+## Where a waystone, or the shrine's flame, can set the player down.
+func _place(id: String) -> Dictionary:
+	if id == LAST_DOOR:
+		return {"level": int(last_door.arena["level"]), "to": last_door.front(), "text": "The flame folds round you, and you stand before the last door."}
 	for w in ways():
 		if str(w["id"]) == id:
-			if int(w["level"]) == 0 or cb.ready(int(w["level"])):
-				travel(id)
-				return
-			going = id
-			going_t = 0.0
-			if panel != null:
-				panel.visible = false
+			return {"level": int(w["level"]), "to": w["to"], "text": "The waystone's light folds round you, and you stand at " + str(w["name"]) + "."}
+	return {}
+
+
+func set_out(id: String) -> void:
+	var w := _place(id)
+	if w.is_empty():
+		return
+	if cb.ready(w["level"]):
+		travel(id)
+		return
+	going = id
+	going_t = 0.0
+	if panel != null:
+		panel.visible = false
 
 
 func _set_out_tick(dt: float) -> void:
@@ -808,32 +843,28 @@ func _set_out_tick(dt: float) -> void:
 		main.hud.set_cast(-1.0, "")
 		main.hud.error("Interrupted")
 		return
-	for w in cb.waystones:
-		if str(w["id"]) != going:
-			continue
-		var n := int(w["level"])
-		if cb.ready(n):
-			var id := going
-			going = ""
-			main.hud.set_cast(-1.0, "")
-			travel(id)
-			return
-		cb.prebuild(n)   # waits its turn if another floor is being worked out
+	var n: int = _place(going)["level"]
+	if cb.ready(n):
+		var id := going
+		going = ""
+		main.hud.set_cast(-1.0, "")
+		travel(id)
+		return
+	cb.prebuild(n)   # waits its turn if another floor is being worked out
 	going_t += dt
-	main.hud.set_cast(1.0 - exp(-going_t * 0.5), "The waystone's light gathers")
+	main.hud.set_cast(1.0 - exp(-going_t * 0.5), "The light gathers")
 
 
 func travel(id: String) -> void:
-	for w in ways():
-		if str(w["id"]) == id:
-			if int(w["level"]) > 0:
-				cb.build_level(int(w["level"]))
-			if panel != null:
-				panel.visible = false
-			main.teleport(w["to"], PI)
-			main.hud.chat("sys", "The waystone's light folds round you, and you stand at " + str(w["name"]) + ".")
-			near_way = id
-			return
+	var w := _place(id)
+	if w.is_empty():
+		return
+	cb.build_level(w["level"])
+	if panel != null:
+		panel.visible = false
+	main.teleport(w["to"], PI)
+	main.hud.chat("sys", w["text"])
+	near_way = id
 
 
 ## A test character's F3: every waystone attuned, and a window to go to any of them or the fort.

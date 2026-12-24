@@ -25,6 +25,7 @@ const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
+const Shrine = preload("res://scripts/shrine.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const Lessons = preload("res://scripts/lessons.gd")
 const Guide = preload("res://scripts/guide.gd")
@@ -178,6 +179,7 @@ var tempering     # tempering.gd: gear heated at the Ember Forge
 var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
+var shrine        # shrine.gd
 var keys = Keys.new()   # keys.gd: which key does what
 var mouse_speed := 1.0
 var bar            # action_bar.gd: what sits on which key
@@ -428,8 +430,10 @@ func _build_world() -> void:
 	sanctuary.build(wd, wb, sanctuary)
 	forge = EmberForge.new()
 	forge.build(self)
+	shrine = Shrine.new()
+	shrine.build(self)
 	# Hundreds of small still pieces become a few big ones, which draw much faster.
-	var moving: Array = wb.flames + wb.mills + wb.glows + wb.flags + forge.moving + [wb.tower_roof]
+	var moving: Array = wb.flames + wb.mills + wb.flags + forge.moving + shrine.moving + [wb.tower_roof]
 	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
 	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
@@ -445,12 +449,14 @@ func _reuse_world(kept: Dictionary) -> void:
 	add_child(world_root)
 	wb = kept["wb"]
 	forge = kept["forge"]
+	shrine = kept["shrine"]
 	canopy_grid = kept["canopies"]
 	_scenery = kept["scenery"]
 	_tiles = kept["tiles"]
 	wd.tiles_back(_tiles)
 	wb.build_crypt()
 	forge.adopt(self)
+	shrine.adopt(self)
 
 
 ## Goes to the title screen, taking the world along. Save first, if there is anything to save: the
@@ -469,7 +475,7 @@ func leave_to_title() -> void:
 	crypt.surprises.tidy()
 	wb.clear_play(_scenery)
 	remove_child(world_root)
-	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "art": art_assets, "models": models,
+	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "shrine": shrine, "art": art_assets, "models": models,
 		"canopies": canopy_grid, "scenery": _scenery, "tiles": _tiles}
 	get_tree().reload_current_scene()
 
@@ -1435,9 +1441,6 @@ func _animate_props(dt: float) -> void:
 	for w in wb.mills:
 		var wheel: Node3D = w
 		wheel.rotation.x += dt * 0.6
-	for g in wb.glows:
-		var gm: Node3D = g
-		gm.rotation.y += dt * 0.8
 	for i in wb.flags.size():
 		var fl: Node3D = wb.flags[i]
 		fl.rotation.y = sin(t_anim * 1.3 + i) * 0.18
@@ -2685,9 +2688,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.refresh_map()
 			"help":
 				hud.toggle_panel("help")
-			"interact":
-				interact()
-			"autorun":
+			KEY_F:
+				if not qs.try_gather() and not shrine.use():
+					var c = items.corpse_near(3.5)
+					if c != null:
+						items.open_loot(c)
+					else:
+						_talk_nearest()
+			KEY_R, KEY_NUMLOCK:
 				autorun = not autorun
 			"bags":
 				inv_ui.toggle_bags()

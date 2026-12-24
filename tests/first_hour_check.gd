@@ -189,10 +189,16 @@ func _cards() -> void:
 	le.reset()
 	le.set_on(true)
 	var src := FileAccess.get_file_as_string("res://scripts/lessons.gd")
+	# an ability that is on this character's bar, whichever class the saved character is
+	var on_bar := ""
+	for s in main.bar.slots:
+		if s != null and str(s) != "" and str(s) != str(main.bar.POTION):
+			on_bar = str(s)
+			break
 	for c in le.data["cards"]:
 		_ok(src.contains("\"%s\"" % c["when"]), "%s: lessons.gd knows \"%s\"" % [c["id"], c["when"]])
 		le._due(str(c["when"]))   # runs
-		le.learned = "thunder"
+		le.learned = on_bar
 		_ok(not le.words(c).contains("{") and not le.words(c).contains("?"), "%s: every key is filled in" % c["id"])
 		le.show(c)
 		var h: float = le.box.get_combined_minimum_size().y

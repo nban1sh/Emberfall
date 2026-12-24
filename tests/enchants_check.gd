@@ -199,6 +199,8 @@ func _play(q: Dictionary) -> void:
 					qs.on_kill({"mob_type": str(o["target"])})
 			"read":
 				main.crypt.deep["read"].append(str(o["target"]))
+			"bless":
+				main.crypt.deep["blessed"].append(str(o["target"]))
 			"light":
 				var left := int(o["count"])
 				for b in main.crypt.cb.beacons:

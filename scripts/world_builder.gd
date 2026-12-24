@@ -73,7 +73,6 @@ var far_trees: FarTrees        # only while the woods are planted
 var flames: Array = []
 var torch_lights: Array = []
 var mills: Array = []
-var glows: Array = []
 var flags: Array = []
 var stalled: Array = []     # the horses in the stable
 
@@ -154,7 +153,7 @@ func clear_play(scenery: Dictionary) -> void:
 	for n in root.get_children():
 		if not scenery.has(n):
 			n.free()
-	for list in [flames, torch_lights, crypt_lights, mills, glows, flags]:
+	for list in [flames, torch_lights, crypt_lights, mills, flags]:
 		for i in range(list.size() - 1, -1, -1):
 			if not is_instance_valid(list[i]):
 				list.remove_at(i)
@@ -860,15 +859,6 @@ func torch(x: float, y: float, z: float, with_light: bool) -> void:
 		l.position = Vector3(x, y + 0.8, z)
 		root.add_child(l)
 		torch_lights.append(l)
-
-
-func glow(pos: Vector3, col: String) -> void:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(col)
-	var pm := PrismMesh.new()
-	pm.size = Vector3(0.5, 0.8, 0.5)
-	glows.append(part(root, pm, m, pos, Vector3.ZERO, Vector3.ONE, false))
 
 
 func tw(x: float, y: float) -> Vector3:
@@ -2215,8 +2205,23 @@ func _landmarks() -> void:
 	var a2: Array = sh["arches"][2]
 	part(root, box(13, 1, 1), am, Vector3(sc.x, sc.y + 4.8, tw(0, a0[1]).z))
 	_solid(part(root, box(9, 1, 1), _stone_mat("wall", "#8a867c", Color("#8e9680")), Vector3(sc.x - 2.0, sc.y + 3.2, tw(0, a2[1]).z), Vector3(0, 0, 0.32)))   # its low end hangs at head height
-	_solid(part(root, box(2, 1, 1.4), _stone_mat("wall", "#a8a498", Color("#c2bcaa")), Vector3(sc.x, sc.y + 0.5, sc.z)))
-	glow(Vector3(sc.x, sc.y + 1.6, sc.z), "#ffe8a0")
+	# The altar, with a stone bowl for its flame (shrine.gd) and what is left of old candles.
+	var altar := _stone_mat("wall", "#a8a498", Color("#c2bcaa"))
+	var slab := _stone_mat("rock", "#8a8a86", GREY_ROCK)
+	_solid(part(root, box(2.5, 0.3, 1.9), slab, Vector3(sc.x, sc.y + 0.1, sc.z)))
+	_solid(part(root, box(1.8, 0.75, 1.2), altar, Vector3(sc.x, sc.y + 0.6, sc.z)))
+	_solid(part(root, box(2.15, 0.16, 1.55), slab, Vector3(sc.x, sc.y + 1.05, sc.z)))
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.33
+	rim.outer_radius = 0.45
+	rim.rings = 20
+	rim.ring_segments = 8
+	part(root, cyl(0.42, 0.22, 0.3, 20), am, Vector3(sc.x, sc.y + 1.27, sc.z))
+	part(root, rim, am, Vector3(sc.x, sc.y + 1.42, sc.z), Vector3.ZERO, Vector3.ONE, false)
+	part(root, cyl(0.36, 0.36, 0.03, 16), mat("#17120e"), Vector3(sc.x, sc.y + 1.42, sc.z), Vector3.ZERO, Vector3.ONE, false)
+	var wax := mat("#a8987a", "", 0.7)
+	for q in [[-0.82, 0.42, 0.2], [-0.7, 0.56, 0.11], [-0.88, -0.3, 0.14], [0.78, 0.5, 0.16], [0.9, 0.34, 0.09], [0.8, -0.45, 0.22]]:
+		part(root, cyl(0.034, 0.038, q[2], 10), wax, Vector3(sc.x + q[0], sc.y + 1.13 + q[2] * 0.5, sc.z + q[1]), Vector3.ZERO, Vector3.ONE, false)
 
 	# The Kingsroad's waystone and the fort's: only what blocks the way. crypt.gd puts up the stones.
 	var ws: Dictionary = d["waystone"]

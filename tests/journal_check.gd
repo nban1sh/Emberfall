@@ -122,7 +122,7 @@ func _quests() -> void:
 	j.show_tab("done")
 	j._turn_to("wolves")
 	words = await _page()
-	_ok(words.contains("Well fought.") and words.contains("You earned") and not words.contains("bandon"), "a completed page has the ending and no Abandon")
+	_ok(words.contains(str(main.qs.by_id["wolves"]["end"])) and words.contains("You earned") and not words.contains("bandon"), "a completed page has the ending and no Abandon")
 	await _shot("completed")
 
 	# every quest has a page that can be drawn, with its people's names known
