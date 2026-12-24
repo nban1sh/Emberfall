@@ -18,6 +18,7 @@
  "crit_chance": 0.1,
  "crit_mult": 1.6,
  "regen_out_of_combat": 0.04,
+ "crypt_rest": {"health": 0.0, "brazier_health": 0.15, "brazier_mana": 0.15, "mana_floor": 0.4, "kill_mana": 0.03, "free_heals_need_fight": true},
  "combat_timeout": 5,
  "classes": {
   "warrior": {

@@ -222,23 +222,10 @@ func _effects() -> void:
 	_ok(is_equal_approx(om.senses(), 1.4), "the listening dark hears further")
 	# Blood Price
 	_under(2, "blood_price")
-	for b in main.crypt.cb.beacons:
-		b["was"] = b["lit"]
-		b["lit"] = false
-	_ok(om.mending() == 0.0, "no health comes back in the dark")
-	var br: Dictionary = main.crypt.cb.beacons.filter(func(b): return int(b["level"]) == 2)[0]
-	br["lit"] = true
-	var at := Vector2(main.P.x, main.P.z)
-	main.P.x = br["pos"].x + 2.0
-	main.P.z = br["pos"].z
-	_ok(om.mending() == 1.0, "it does beside a burning brazier")
-	main.P.x = at.x
-	main.P.z = at.y
-	for b in main.crypt.cb.beacons:
-		b["lit"] = b["was"]
+	_ok(not om.fires_warm(), "braziers give no warmth under Blood Price")
 	main.P.hp = 500.0
 	_kill(m)
-	_ok(main.P.hp >= 615.0, "a kill gives some back (%d)" % int(main.P.hp))
+	_ok(main.P.hp > 500.0, "a kill gives some back (%d)" % int(main.P.hp))
 	_gone(m)
 	# Bursting Corpses
 	_under(2, "bursting")

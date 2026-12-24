@@ -305,9 +305,12 @@ func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
 	e.spawn = [type, pt]
 	var pw := power(lv)
 	var hp := (rf("hp_base", 45) + pw * rf("hp_per_level", 30)) * (rf("rare_hp_mult", 1.8) if e.rare else 1.0) * float(d.get("hp_mult", 1.0))
+	e.dmg = (rf("damage_base", 3) + pw * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0) * float(d.get("dmg_mult", 1.0))
+	if not wd.in_crypt(p.x, p.z):   # the crypt's floors have numbers of their own (barrow.json level_info)
+		hp *= _woods("hp", lv)
+		e.dmg *= _woods("dmg", lv)
 	e.max_hp = roundf(hp)
 	e.hp = e.max_hp
-	e.dmg = (rf("damage_base", 3) + pw * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0)
 	e.armor = pw * rf("armor_per_level", 8)
 	e.swing_time = float(d.get("swing_time", rf("swing_time", 2.0)))
 	e.ex = {"base_dmg": e.dmg}
@@ -327,6 +330,12 @@ func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
 	main._add_ent(e)
 	mobs.append(e)
 	return e
+
+
+## How much tougher ("hp") or harder hitting ("dmg") creatures of a level are out in the woods.
+func _woods(key: String, lv: int) -> float:
+	var by: Array = rules.get("woods", {}).get(key, [])
+	return 1.0 if by.is_empty() else float(by[clampi(lv, 1, by.size()) - 1])
 
 
 func _respawn(m) -> void:
@@ -430,6 +439,36 @@ func voice(m, what: String) -> bool:
 
 func in_combat() -> bool:
 	return now - main.P.combat_t < cf("combat_timeout", 5.0)
+
+
+var _mana_due := -1.0   # mana that still comes back by itself in the crypt since the last fight; -1: not worked out yet
+
+
+## The crypt's own rules for what comes back between fights (classes.json "crypt_rest"). Empty
+## outdoors and in a safe camp, where health and mana come back as usual.
+func crypt_rest() -> Dictionary:
+	var P = main.P
+	if not wd.has_crypt() or not wd.in_crypt(P.x, P.z) or not wd.camp_at(P.x, P.z).is_empty():
+		return {}
+	return cd.get("crypt_rest", {})
+
+
+## Whether an ability is a free heal (Second Wind, Sanctuary): in the crypt those need a fight, or
+## waiting for them would bring everyone back to full health.
+func needs_fight(a: Dictionary) -> bool:
+	return a.has("heal_pct") and float(a.get("cost", 0)) <= 0.0 and str(a.get("range", "melee")) == "self" \
+		and bool(crypt_rest().get("free_heals_need_fight", false))
+
+
+## Gives the player back a share of their health and of their mana (Rage and Energy see to themselves).
+func refresh(health: float, mana: float) -> void:
+	var P = main.P
+	if not alive(P):
+		return
+	if health > 0.0 and P.hp < P.max_hp:
+		heal(P, P.max_hp * health)
+	if mana > 0.0 and res_kind() == "mana":
+		P.rage = minf(rage_max(), P.rage + rage_max() * mana)
 
 
 func add_threat(m, e, v: float) -> void:
@@ -921,6 +960,8 @@ func kill(t) -> void:
 	P.kills += 1
 	main.talents.on_kill(t)
 	main.enchants.on_kill(t)
+	if not t.ex.get("add", false):
+		refresh(0.0, float(crypt_rest().get("kill_mana", 0.0)))
 	var d: Dictionary = ed["types"][t.mob_type]
 	if d.has("slain_text"):
 		hud.banner(t.name + " slain", str(d["slain_text"]))
@@ -1121,6 +1162,9 @@ func use_ability(id: String) -> void:
 		return
 	if a.has("venom_burst") and venom_on(P.target) < 1:
 		hud.error("Your target has no venom in it")
+		return
+	if needs_fight(a) and not in_combat():
+		hud.error("In the crypt that only works in a fight")
 		return
 	var uses_gcd := bool(a.get("gcd", true))
 	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
@@ -1495,8 +1539,11 @@ func tick(dt: float) -> void:
 
 	if not P.dead:
 		var fighting := in_combat()
-		if not fighting and P.hp < P.max_hp:
-			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * main.omens.mending() * dt)
+		var rest := crypt_rest()
+		if fighting:
+			_mana_due = -1.0
+		elif P.hp < P.max_hp:
+			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * float(rest.get("health", 1.0)) * dt)
 		match res_kind():
 			"rage":
 				if not fighting:
@@ -1507,7 +1554,14 @@ func tick(dt: float) -> void:
 				var rate := float(cls.get("regen_combat", 0.012)) if fighting else float(cls.get("regen_rest", 0.06))
 				if fighting:
 					rate *= 1.0 + main.talents.mod("mana_regen")
-				P.rage = minf(rage_max(), P.rage + rage_max() * rate * dt)
+				var back := rage_max() * rate * dt
+				if not fighting and rest.has("mana_floor"):
+					# only up to the floor, and only once after a fight: spent on healing, it is gone
+					if _mana_due < 0.0:
+						_mana_due = maxf(0.0, rage_max() * float(rest["mana_floor"]) - P.rage)
+					back = minf(back, _mana_due)
+					_mana_due -= back
+				P.rage = minf(rage_max(), P.rage + back)
 		_tick_cast(dt)
 		var t = P.auto
 		if alive(t):
@@ -2231,6 +2285,18 @@ func _move_begin(m, tgt, mv: Dictionary) -> void:
 					add_threat(o, tgt, 1.0)
 					o.dmg = float(o.ex.get("base_dmg", o.dmg)) * float(mv.get("mult", 1.25))
 			m.dmg = float(m.ex.get("base_dmg", m.dmg)) * float(mv.get("mult", 1.25))
+			for i in int(mv.get("brings", 0)):   # and some come out of the trees who weren't there
+				var a := TAU * rng.randf()
+				for k in 12:
+					var x: float = m.x + sin(a + k * TAU / 12.0) * 9.0
+					var z: float = m.z + cos(a + k * TAU / 12.0) * 9.0
+					if wd.walkable(x, z, 0.5):
+						var o = spawn_mob(str(mv["calls"][0]), [x / wd.C - 0.5, z / wd.C - 0.5, int(mv.get("brings_lv", 2)), int(mv.get("brings_lv", 2))])
+						o.ex["add"] = true
+						o.ex["no_xp"] = true
+						o.combat_t = now
+						add_threat(o, tgt, 1.0)
+						break
 
 
 func _move_step(m, tgt, dt: float) -> bool:

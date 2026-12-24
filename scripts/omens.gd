@@ -14,7 +14,7 @@ extends RefCounted
 ## m.ex["no_omen"] = true keeps one creature out of it. Creatures' own numbers are never changed; combat.gd
 ## asks here for the difference as it goes, so there is nothing to undo when the omen goes.
 
-const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false}
+const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false, "warmed": []}
 
 var main
 var data: Dictionary = {}
@@ -122,6 +122,7 @@ func _begin() -> void:
 		fresh["omens"] = trip["omens"]
 		fresh["before"] = trip["before"]
 		fresh["t"] = trip["t"]
+		fresh["warmed"] = trip["warmed"]
 	fresh["on"] = true
 	trip = fresh
 
@@ -214,14 +215,9 @@ func harm(src, t) -> float:
 	return float(now["harm"]) if now.has("harm") and (touches(src) or touches(t)) else 1.0
 
 
-## How well the player mends between fights.
-func mending() -> float:
-	if not now.has("warm"):
-		return 1.0
-	for b in main.crypt.cb.beacons:
-		if b["lit"] and int(b["level"]) == floor_n and Vector2(b["pos"].x - main.P.x, b["pos"].z - main.P.z).length() < float(now["warm"]):
-			return 1.0
-	return 0.0
+## Whether braziers warm whoever stands by them on this floor (crypt.gd _warm).
+func fires_warm() -> bool:
+	return not current().get("cold_fires", false)
 
 
 ## How much likelier than usual a creature here turns out an elite.
