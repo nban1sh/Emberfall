@@ -255,11 +255,11 @@ func _mouth(s: Dictionary) -> Vector3:
 	return _mid(s, "neck") - Vector3(float(s["dir"][0]), 0, float(s["dir"][1])) * wd.C
 
 
-## The floor right in front of the hidden wall.
+## The floor right in front of the hidden wall: the middle of the tile before it, as _mouth().
 static func _doorstep(world, s: Dictionary) -> Vector3:
 	var r: Array = s["neck"]
 	return world.ct(float(r[0]) + (float(r[2]) - 1.0) * 0.5, float(r[1]) + (float(r[3]) - 1.0) * 0.5) \
-		- Vector3(float(s["dir"][0]), 0, float(s["dir"][1])) * world.C * 1.5
+		- Vector3(float(s["dir"][0]), 0, float(s["dir"][1])) * world.C
 
 
 func _chest(s: Dictionary) -> Vector3:
@@ -521,7 +521,8 @@ func tick(dt: float) -> void:
 				crack.set_instance_shader_parameter("power", power)
 				h["spill"].light_energy = power * 0.9
 			h["spill"].visible = d < SEE
-			if d < HINT and not hinted.has(id) and crypt.surprises._open_line(Vector3(main.P.x, 0, main.P.z), _doorstep(wd, s)):
+			# told once it is in plain view, or anyway once the player is right beside it
+			if not hinted.has(id) and (d < REACH + 1.5 or (d < HINT and crypt.surprises._open_line(Vector3(main.P.x, 0, main.P.z), _doorstep(wd, s)))):
 				hinted[id] = true
 				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
 				if crypt.deep["found"].is_empty():
