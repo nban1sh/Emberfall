@@ -852,6 +852,8 @@ func _house(h: Dictionary) -> void:
 		var gx := -lw / 2.0 - 1.5
 		_box(timber, xf * Transform3D(Basis(), Vector3(gx, 0.05, 0.2)), Vector3(1.9, 0.3, 3.2), DARK_WOOD, false)
 		_box(paint_vc, xf * Transform3D(Basis(), Vector3(gx, 0.12, 0.2)), Vector3(1.7, 0.22, 3.0), Color("#4a3424"), false)
+		var bed := xf * Vector3(gx, 0.25, 0.2)
+		wd.add_shape(1, bed.x, bed.z, 0.95, 1.6, yaw, bed.y)
 		for i in 15:
 			var at := xf * Vector3(gx - 0.55 + (i % 3) * 0.55, 0.22, -1.0 + (i / 3) * 0.6)
 			_drum(paint_vc, Transform3D(Basis(Vector3.UP, i), at), 0.12, 0.24, 0.16, 6, Color("#3f6a2c"), Color("#7fa34a"), false)

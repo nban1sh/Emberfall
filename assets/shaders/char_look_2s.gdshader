@@ -22,6 +22,8 @@ uniform vec3 uv1_offset = vec3(0.0);
 // Softens fine photographic detail (fur, pores) into broader painted shapes: 0 off, 3 strong.
 uniform float detail_blur : hint_range(0.0, 5.0) = 0.0;
 uniform float saturation = 1.08;
+// Brightens dark paint far more than pale paint, keeping its colour: 1 off, lower is lighter.
+uniform float lift : hint_range(0.3, 1.0) = 1.0;
 uniform vec3 tint = vec3(1.03, 1.0, 0.96);
 uniform float rough_min = 0.7;
 uniform float base_rough = 1.0;
@@ -39,7 +41,7 @@ void fragment() {
 		discard;
 	}
 	float l = dot(a.rgb, vec3(0.2126, 0.7152, 0.0722));
-	ALBEDO = clamp(mix(vec3(l), a.rgb, saturation) * tint, 0.0, 1.0);
+	ALBEDO = clamp(mix(vec3(l), a.rgb, saturation) * tint * pow(max(l, 0.002), lift - 1.0), 0.0, 1.0);
 	ROUGHNESS = max(base_rough, rough_min);
 	METALLIC = 0.0;
 	if (use_normal) {
