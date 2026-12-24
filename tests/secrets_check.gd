@@ -90,9 +90,13 @@ func _room(s: Dictionary) -> void:
 	if str(s["kind"]) == "cursed":
 		_curse(s)
 	var st: Dictionary = {}
+	var stood: Node3D = null
 	for i in cr.cb.chests.size():
 		if cr.cb.chests[i]["secret"] == id:
 			st = cr.chest_state[i]
+			stood = cr.cb.chests[i]["node"]
+	_ok(stood.has_meta("coins"), id + ": its painted chest is missing")
+	_ok(not stood.get_meta("open", false), id + ": the chest stands open before it is looted")
 	_ok(st["c"] != null, id + ": its chest is empty")
 	if st["c"] != null:
 		var n: int = st["c"]["items"].size()
@@ -100,6 +104,7 @@ func _room(s: Dictionary) -> void:
 		main.items.take_all(st["c"])
 		_run(0.8)
 		_ok(cr.deep["looted"].has(id), id + ": looting it isn't remembered")
+		_ok(stood.get_meta("open", false) and not stood.get_meta("coins").visible, id + ": the looted chest isn't open and empty")
 		print("[secrets] %s: %d things in the chest" % [id, n])
 
 

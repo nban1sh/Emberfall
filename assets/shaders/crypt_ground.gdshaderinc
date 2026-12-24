@@ -33,7 +33,6 @@ Ground ground_at(vec2 p, vec2 dx, vec2 dy, vec4 shade, float now) {
 	vec2 pp = p / pave_size;
 	vec2 pd = p / dirt_size;
 	vec3 a = textureGrad(pave_tex, pp, dx / pave_size, dy / pave_size).rgb;
-	vec3 d = textureGrad(dirt_tex, pd, dx / dirt_size, dy / dirt_size).rgb;
 	float la = dot(a, vec3(0.3, 0.59, 0.11));
 	float high = clamp(light_joints ? 1.0 - la * 1.6 : la * 2.4, 0.0, 1.0);
 	float edge = 1.0 - shade.a;
@@ -41,9 +40,16 @@ Ground ground_at(vec2 p, vec2 dx, vec2 dy, vec4 shade, float now) {
 	// Dirt lies deepest by the walls and in patches, and fills the joints before it covers a stone.
 	float cover = dirt + edge * 0.55 + smoothstep(0.55, 0.95, edge) * 0.9 + (n1 - 0.5) * 1.5 + (n2 - 0.5) * 0.7;
 	float m = smoothstep(high * 0.75, high * 0.75 + 0.42, cover);
-	vec3 na = textureGrad(pave_n, pp, dx / pave_size, dy / pave_size).xyz * 2.0 - 1.0;
-	vec3 nd = textureGrad(dirt_n, pd, dx / dirt_size, dy / dirt_size).xyz * 2.0 - 1.0;
-	na.y *= pave_n_flip;
+	// Only what shows is looked up: most of the floor is either bare stone or buried.
+	vec3 d = vec3(0.0), na = vec3(0.0), nd = vec3(0.0);
+	if (m > 0.0) {
+		d = textureGrad(dirt_tex, pd, dx / dirt_size, dy / dirt_size).rgb;
+		nd = textureGrad(dirt_n, pd, dx / dirt_size, dy / dirt_size).xyz * 2.0 - 1.0;
+	}
+	if (m < 1.0) {
+		na = textureGrad(pave_n, pp, dx / pave_size, dy / pave_size).xyz * 2.0 - 1.0;
+		na.y *= pave_n_flip;
+	}
 	g.bump = mix(na.xy, nd.xy, m);
 
 	// Paving stones differ a little from one patch to the next.
