@@ -34,8 +34,8 @@ static func build(hud, q: Dictionary, handing_in: bool) -> Control:
 			"%s enchantment" % hud.main.enchants.slot_name(en), str(en["desc"]))
 	var opens: String = hud.main.tempering.opened_by(str(q["id"]))
 	if opens != "":
-		_cell(hud, grid, _pic(hud, _art.bind(_ember(hud, str(q["id"])))), opens.trim_suffix(" at the Ember Forge").capitalize(), Color("#ff9d4a"),
-			"At the Ember Forge", "Ansgar can use this to temper your gear.")
+		_cell(hud, grid, _pic(hud, _art.bind(_ember(hud, str(q["id"])))), "Ember Forge", Color("#ff9d4a"),
+			"Unlocks " + opens.trim_suffix(" at the Ember Forge"), "Ansgar can use this to temper your gear.")
 	if int(q.get("money", 0)) > 0:
 		_coins(hud, grid, int(q["money"]), "")
 	var xp: int = hud.main.qs.xp_of(q)

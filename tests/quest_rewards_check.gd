@@ -85,10 +85,20 @@ func _quest(q: Dictionary, cls: String) -> void:
 	var done: String = await _open(q, nm)
 	if cls == "warrior" and id in SHOTS:
 		await _shot(id + "_done")
-		if id == "wolves":
-			main.inv_ui._show_tip(str(it.quest_item(q)[0]), "")
-			await _shot(id + "_tooltip")
-			main.inv_ui.hide_tip()
+	if cls == "warrior" and id == "wolves":
+		# point at the boots, as the mouse would
+		var slot: Control = hud.dlg_box.find_children("*", "Button", true, false).filter(
+			func(b): return not b.is_queued_for_deletion() and b.custom_minimum_size == Vector2(52, 52))[0]
+		var at: Vector2 = root.get_final_transform() * slot.get_global_transform_with_canvas() * (slot.size / 2.0)
+		Input.warp_mouse(at)   # with a display the real mouse has to be there too
+		var ev := InputEventMouseMotion.new()
+		ev.position = at
+		ev.global_position = at
+		root.push_input(ev)
+		await _frames(2)
+		_ok(main.inv_ui.tip_panel.visible, "pointing at a reward shows its tooltip")
+		await _shot(id + "_tooltip")
+		main.inv_ui.hide_tip()
 	for text in [offer, done]:
 		_ok(text.contains("%d experience" % main.qs.xp_of(q)) and text.contains(it.money_text(int(q["money"]))), nm + " shows coin and experience")
 	var had := _bags()
