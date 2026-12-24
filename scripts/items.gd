@@ -720,9 +720,11 @@ func vendor_goods(v: Dictionary) -> Array:
 	return v.get("goods", [])
 
 
-## The level a smith with "tiers" starts selling an item at, by its rarity (items.json vendors).
+## The level a smith with "tiers" starts selling an item at: its rarity's level, or later for a
+## piece with "shop_from" (Hilde's crypt armour comes out a section at a time).
 func tier_level(v: Dictionary, id: String) -> int:
-	return int(v.get("tiers", {}).get(str(item(id).get("rarity", "common")), {}).get("level", 1))
+	var d := item(id)
+	return maxi(int(v.get("tiers", {}).get(str(d.get("rarity", "common")), {}).get("level", 1)), int(d.get("shop_from", 1)))
 
 
 ## The next level at which this vendor puts out finer goods, and that rarity, or [0, ""] when
@@ -735,6 +737,11 @@ func next_tier(v: Dictionary) -> Array:
 		var at := int(tiers[r].get("level", 1))
 		if at > lv and (best[0] == 0 or at < int(best[0])):
 			best = [at, str(r)]
+	# a line of goods that comes out later than its rarity (shop_from)
+	for id in v.get("goods", []):
+		var at := tier_level(v, str(id))
+		if at > lv and (best[0] == 0 or at < int(best[0])):
+			best = [at, str(item(str(id)).get("rarity", "common"))]
 	return best
 
 
