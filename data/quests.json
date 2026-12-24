@@ -410,7 +410,7 @@
    ],
    "xp": 900,
    "end": "The bells haven't rung since. I've been sitting here listening for them. Thank you. I mean it.",
-   "money": 120,
+   "money": 18,
    "item": [
     "gravewarden_grips",
     1
@@ -445,8 +445,8 @@
     }
    ],
    "xp": 450,
-   "money": 150,
-   "end": "Forty men, and they were still breathing when the stones went on? And somebody wrote that down and went home to supper. Light forgive them. You'd better tell Captain Vane. The thane himself is still down there."
+   "money": 20,
+   "end": "Forty men, and they were still breathing when the stones went on? And somebody wrote that down and went home to supper. Light forgive them. You'd better tell Captain Vane. The thane himself is still down there.",
    "item": [
     "healing_draught",
     3
@@ -468,7 +468,7 @@
    ],
    "xp": 1400,
    "end": "So it was all true. I used to sing that to my little brother. Well, you've done more for this fort than anyone I can think of, and I won't forget it.",
-   "money": 240,
+   "money": 35,
    "item": [
     "barrowguard_helm",
     1
@@ -504,8 +504,8 @@
     }
    ],
    "xp": 350,
-   "money": 100,
-   "end": "So it's Morcant's tomb, the thane from the old song. But then somebody else came along and cut \"Not his hill. His door\" underneath? A door to what? I don't like that at all."
+   "money": 15,
+   "end": "So it's Morcant's tomb, the thane from the old song. But then somebody else came along and cut \"Not his hill. His door\" underneath? A door to what? I don't like that at all.",
    "item": [
     "healing_draught",
     2
@@ -541,7 +541,7 @@
     }
    ],
    "xp": 600,
-   "money": 180,
+   "money": 25,
    "end": "He swore to keep something asleep down there, even after he was dead. And I've been praying for him to lie down and rest! I don't know what I ought to pray for now. Here, sit a minute. There's a blessing we give pilgrims for tired feet, and I think you've got a lot of stairs ahead of you."
   },
   {
@@ -569,8 +569,8 @@
     }
    ],
    "xp": 300,
-   "money": 120,
-   "end": "You can see me? Oh, thank you for stopping, the others all ran. I'm Edda. They brought me down here with my sister, Wenna, and then they took her further in. Do you know where she is?"
+   "money": 18,
+   "end": "You can see me? Oh, thank you for stopping, the others all ran. I'm Edda. They brought me down here with my sister, Wenna, and then they took her further in. Do you know where she is?",
    "item": [
     "healing_draught",
     3
@@ -600,7 +600,7 @@
     }
    ],
    "xp": 500,
-   "money": 150,
+   "money": 20,
    "end": "\"Marked for the stair, not the cells.\" So they'd already picked some of us before we got here. All this time I thought Wenna must have done something wrong."
   },
   {
@@ -632,8 +632,8 @@
     }
    ],
    "xp": 550,
-   "money": 180,
-   "end": "Aldith. Tom Carrow. Oh, little Pim, I remember Pim. And look, this is my writing. Wenna never learned, so I signed for both of us. Edda and Wenna."
+   "money": 25,
+   "end": "Aldith. Tom Carrow. Oh, little Pim, I remember Pim. And look, this is my writing. Wenna never learned, so I signed for both of us. Edda and Wenna.",
    "item": [
     "healing_draught",
     3
@@ -669,7 +669,7 @@
     }
    ],
    "xp": 650,
-   "money": 220,
+   "money": 35,
    "end": "Nine of us in one winter, just to keep that stair cool. They were feeding something down there. And they all knew, didn't they? They knew, and they still went off and had their supper."
   },
   {
@@ -696,8 +696,8 @@
     }
    ],
    "xp": 900,
-   "money": 320,
-   "end": "So it was never a punishment. They were feeding people to it, and when they ran out of prisoners they sent the guards. I can't get through that door, but you can. Here, there's some of the old oath left in this iron. It never did us any good, but it might keep you safe."
+   "money": 50,
+   "end": "So it was never a punishment. They were feeding people to it, and when they ran out of prisoners they sent the guards. I can't get through that door, but you can. Here, there's some of the old oath left in this iron. It never did us any good, but it might keep you safe.",
    "set_piece": 2
   },
   {
@@ -727,8 +727,8 @@
     }
    ],
    "xp": 450,
-   "money": 150,
-   "end": "It's gone quiet. I can hear water running somewhere. Has that always been there?"
+   "money": 20,
+   "end": "It's gone quiet. I can hear water running somewhere. Has that always been there?",
    "item": [
     "healing_draught",
     3
@@ -760,7 +760,7 @@
     }
    ],
    "xp": 650,
-   "money": 220,
+   "money": 35,
    "end": "That's all of them, then. Thank you. Right, give me your hands. You loop it like this, see, and then you don't let go."
   },
   {
@@ -788,8 +788,8 @@
     }
    ],
    "xp": 400,
-   "money": 200,
-   "end": "Stay back! Oh. You're alive. Sorry, I thought you were one of them. Tobin Marl, from the Aldmere diggings. There were twelve of us came down here after a seam of red ore. It's just me now."
+   "money": 30,
+   "end": "Stay back! Oh. You're alive. Sorry, I thought you were one of them. Tobin Marl, from the Aldmere diggings. There were twelve of us came down here after a seam of red ore. It's just me now.",
    "item": [
     "healing_draught",
     3
@@ -824,7 +824,7 @@
     }
    ],
    "xp": 700,
-   "money": 240,
+   "money": 35,
    "end": "Hask. Old Bern. Both the twins. And what did the wall say? \"Something has unbricked it.\" That was us. We thought it was just a bad wall, so we knocked it through."
   },
   {
@@ -851,8 +851,8 @@
     }
    ],
    "xp": 800,
-   "money": 280,
-   "end": "I heard him go down, all the way from here. I had to sit down for a bit. Thank you."
+   "money": 40,
+   "end": "I heard him go down, all the way from here. I had to sit down for a bit. Thank you.",
    "item": [
     "healing_draught",
     4
@@ -891,7 +891,7 @@
     }
    ],
    "xp": 900,
-   "money": 320,
+   "money": 50,
    "end": "So it talks to their king when he's asleep. Look, I haven't told anyone this, but it talks to me too. It's ever so nice about it. I don't sleep if I can help it."
   },
   {
@@ -918,8 +918,8 @@
     }
    ],
    "xp": 1300,
-   "money": 450,
-   "end": "It went quiet when he died, and then I heard it laugh. I don't like that. I think it wanted him out of the way, and we've gone and done it a favour. Here, I chipped this off the altar. Careful, it burns. You'll get more use out of it than I will."
+   "money": 70,
+   "end": "It went quiet when he died, and then I heard it laugh. I don't like that. I think it wanted him out of the way, and we've gone and done it a favour. Here, I chipped this off the altar. Careful, it burns. You'll get more use out of it than I will.",
    "set_piece": 3
   },
   {
@@ -940,8 +940,8 @@
     }
    ],
    "xp": 650,
-   "money": 220,
-   "end": "I got my hour. I dreamed about bread, of all things. Thanks, I needed that."
+   "money": 35,
+   "end": "I got my hour. I dreamed about bread, of all things. Thanks, I needed that.",
    "item": [
     "healing_draught",
     3
@@ -971,7 +971,7 @@
     }
    ],
    "xp": 900,
-   "money": 320,
+   "money": 50,
    "end": "Right, feet apart. Don't mind the loose stuff on top, feel for the rock under it. That's it, you've got it. I should have shown the twins that."
   },
   {
@@ -997,8 +997,8 @@
     }
    ],
    "xp": 650,
-   "money": 220,
-   "end": "Six. That will keep all eleven of us awake for a month. Do you want to try a piece? No, I wouldn't either."
+   "money": 35,
+   "end": "Six. That will keep all eleven of us awake for a month. Do you want to try a piece? No, I wouldn't either.",
    "item": [
     "healing_draught",
     3
@@ -1028,7 +1028,7 @@
     }
    ],
    "xp": 750,
-   "money": 260,
+   "money": 40,
    "end": "\"Vosk will come.\" They were waiting for me. I'm too old, I'd never have got past the first slaver, but they didn't know that. Well. Somebody came. Thank you."
   },
   {
@@ -1055,8 +1055,8 @@
     }
    ],
    "xp": 900,
-   "money": 320,
-   "end": "It isn't so loud now. I can still hear it, a long way down. But everybody slept last night, all eleven, and nobody woke up holding a pick."
+   "money": 50,
+   "end": "It isn't so loud now. I can still hear it, a long way down. But everybody slept last night, all eleven, and nobody woke up holding a pick.",
    "item": [
     "healing_draught",
     4
@@ -1087,8 +1087,8 @@
     }
    ],
    "xp": 600,
-   "money": 300,
-   "end": "Oh! You've got mud on you. Real mud. Sorry, I'm Sigga, I do the candles. Please don't blow any of them out. The Queen said the court had to sit until they burned down, so I keep them all lit, and nobody's ever told me I can stop."
+   "money": 45,
+   "end": "Oh! You've got mud on you. Real mud. Sorry, I'm Sigga, I do the candles. Please don't blow any of them out. The Queen said the court had to sit until they burned down, so I keep them all lit, and nobody's ever told me I can stop.",
    "item": [
     "healing_draught",
     5
@@ -1118,7 +1118,7 @@
     }
    ],
    "xp": 1000,
-   "money": 380,
+   "money": 55,
    "end": "Forty years? I thought it was all the one night. One very long supper. And then he just stopped counting? That's not like him, he was always so good with numbers."
   },
   {
@@ -1139,8 +1139,8 @@
     }
    ],
    "xp": 1050,
-   "money": 400,
-   "end": "Did he say anything? No, I don't suppose he would. I'm glad you gave him a proper fight. He'd have hated it if you'd felt sorry for him."
+   "money": 60,
+   "end": "Did he say anything? No, I don't suppose he would. I'm glad you gave him a proper fight. He'd have hated it if you'd felt sorry for him.",
    "item": [
     "healing_draught",
     5
@@ -1176,7 +1176,7 @@
     }
    ],
    "xp": 1100,
-   "money": 420,
+   "money": 65,
    "end": "He didn't? No, I didn't think so. And the other one's from the thanes? They wanted the stair, and they said they'd feed whatever's down there. So she asked them who they'd feed it. They must have had an answer, because they got the stair."
   },
   {
@@ -1203,7 +1203,7 @@
     }
    ],
    "xp": 1200,
-   "money": 480,
+   "money": 70,
    "end": "He's really dead? I used to hurry past that door every time, and then I'd tell myself I was being silly."
   },
   {
@@ -1230,8 +1230,8 @@
     }
    ],
    "xp": 1900,
-   "money": 850,
-   "end": "The candles are burning down! Look, all of them, they're getting shorter. She must have heard you. Here, this was meant for whoever kept the hall, and I want you to have it. You'd better hurry, though. It was the court holding that chain, and there isn't a court now. The floor's getting warm already."
+   "money": 130,
+   "end": "The candles are burning down! Look, all of them, they're getting shorter. She must have heard you. Here, this was meant for whoever kept the hall, and I want you to have it. You'd better hurry, though. It was the court holding that chain, and there isn't a court now. The floor's getting warm already.",
    "set_piece": 4
   },
   {
@@ -1258,8 +1258,8 @@
     }
    ],
    "xp": 900,
-   "money": 340,
-   "end": "You did the whole east hall! I can see right to the end of it. I'd forgotten it even had a ceiling."
+   "money": 50,
+   "end": "You did the whole east hall! I can see right to the end of it. I'd forgotten it even had a ceiling.",
    "item": [
     "healing_draught",
     4
@@ -1289,8 +1289,8 @@
     }
    ],
    "xp": 1150,
-   "money": 450,
-   "end": "Oh, it's lovely. Nobody's ever done it for me before. Here, I'll show you how to walk so the flame doesn't shake. Put your heel down first, then your toe. Now you try."
+   "money": 70,
+   "end": "Oh, it's lovely. Nobody's ever done it for me before. Here, I'll show you how to walk so the flame doesn't shake. Put your heel down first, then your toe. Now you try.",
    "item": [
     "healing_draught",
     5
@@ -1321,8 +1321,8 @@
     }
    ],
    "xp": 1500,
-   "money": 600,
-   "end": "How do you know my name? Did Edda send you? Oh, I hoped she'd got out. I was the last one they brought down here. Nobody came after me, and I think it got tired of waiting."
+   "money": 90,
+   "end": "How do you know my name? Did Edda send you? Oh, I hoped she'd got out. I was the last one they brought down here. Nobody came after me, and I think it got tired of waiting.",
    "item": [
     "healing_draught",
     4
@@ -1352,8 +1352,33 @@
     }
    ],
    "xp": 1500,
-   "money": 540,
+   "money": 80,
    "end": "So in every age, somebody from the thane's own family had to go. And Morcant was the last one who did it himself. After that they built the gaol and sent us. I suppose that was easier."
+  },
+  {
+   "id": "vault_shrine",
+   "chain": "The Fallen Flame",
+   "section": 5,
+   "giver": "wenna",
+   "requires": "vault_names",
+   "level": 18,
+   "title": "Four Arches in the Woods",
+   "text": "There's one more door, right at the bottom, and it won't open for just anybody. Before they brought me down here they stopped at a shrine in the woods, the one with the four arches. There was a little flame on the stone. They made me hold my hands over it while somebody said a blessing, so that the door would take me. You'll need the same. Go before you get down there, it's a long way back.",
+   "objectives": [
+    {
+     "kind": "bless",
+     "target": "shrine",
+     "count": 1,
+     "label": "Receive the blessing at the Forgotten Shrine"
+    }
+   ],
+   "xp": 1500,
+   "money": 85,
+   "end": "Your hands smell of candles. Mine did too, the whole way down. I thought it was a nice thing they were doing for me. Well, the door will think you're the next one now, and it'll let you in. It can't tell that you've come to put the fire out.",
+   "item": [
+    "healing_draught",
+    4
+   ]
   },
   {
    "id": "vault_priests",
@@ -1387,8 +1412,8 @@
     }
    ],
    "xp": 1800,
-   "money": 660,
-   "end": "Through the bells? I used to run to the chapel when I heard them. I always thought they were ringing for me. They really were, then."
+   "money": 100,
+   "end": "Through the bells? I used to run to the chapel when I heard them. I always thought they were ringing for me. They really were, then.",
    "item": [
     "healing_draught",
     4
@@ -1418,7 +1443,7 @@
     }
    ],
    "xp": 2000,
-   "money": 740,
+   "money": 110,
    "end": "They were Brannoc's guards? So when the prisoners ran out, they had to go themselves. I hated them for such a long time. I don't know what to think now."
   },
   {
@@ -1445,8 +1470,8 @@
     }
    ],
    "xp": 2700,
-   "money": 1400,
-   "end": "It's gone cold. Oh, that's lovely, I'd forgotten what cold was like. Everybody's leaving, they're all going up past me. Can you see them? Here, take some of the fire with you. It was made out of us, so I think it ought to be ours."
+   "money": 210,
+   "end": "It's gone cold. Oh, that's lovely, I'd forgotten what cold was like. Everybody's leaving, they're all going up past me. Can you see them? Here, take some of the fire with you. It was made out of us, so I think it ought to be ours.",
    "set_piece": 5
   },
   {
@@ -1468,7 +1493,7 @@
     }
    ],
    "xp": 1500,
-   "money": 600,
+   "money": 90,
    "end": "I'm not crying. I don't think I even can. She's on the stair now? Oh, I can hear her. She's flat, she always was. Wait, don't go yet. There's something I need you to tell them up there."
   },
   {
@@ -1497,8 +1522,8 @@
     }
    ],
    "xp": 1700,
-   "money": 1600,
-   "end": "My grandmother would never let us ring a bell after dark. We used to ask her why, and she'd get angry. She knew, didn't she? Well, we'll cut the names in stone, every one of them, and put it up here in the sun. Edda and Wenna first. And take this. It's the lord's share of the grain money, and I don't want it in the house."
+   "money": 240,
+   "end": "My grandmother would never let us ring a bell after dark. We used to ask her why, and she'd get angry. She knew, didn't she? Well, we'll cut the names in stone, every one of them, and put it up here in the sun. Edda and Wenna first. And take this. It's the lord's share of the grain money, and I don't want it in the house.",
    "item": [
     "healing_draught",
     5
@@ -1528,8 +1553,8 @@
     }
    ],
    "xp": 1500,
-   "money": 520,
-   "end": "That's better. It hates that. I could stay here all day, if I knew when it was day."
+   "money": 80,
+   "end": "That's better. It hates that. I could stay here all day, if I knew when it was day.",
    "item": [
     "healing_draught",
     4
@@ -1559,7 +1584,7 @@
     }
    ],
    "xp": 1900,
-   "money": 700,
+   "money": 100,
    "end": "Hold your hands out. The abbot showed me how to carry fire so it doesn't hurt. I think he thought he was being kind. You might as well get some use out of it."
   },
   {
@@ -1591,8 +1616,8 @@
     }
    ],
    "xp": 300,
-   "money": 80,
-   "end": "Here, hold one. Feels like a cold stone, doesn't it? Now give it a moment. There, did you feel it move? They've still got some life in them."
+   "money": 12,
+   "end": "Here, hold one. Feels like a cold stone, doesn't it? Now give it a moment. There, did you feel it move? They've still got some life in them.",
    "item": [
     "healing_draught",
     2
@@ -1623,8 +1648,8 @@
     }
    ],
    "xp": 450,
-   "money": 120,
-   "end": "Right, stand back. Bit further. Ha! Look at that, it's lit! Eighty years it's been cold, and it's lit. I didn't expect blue. That one draws the warmth out of whatever it touches, so your gear will learn to do the same. Bring me something of yours, and any Barrow Embers you find, and we'll see how it comes out."
+   "money": 18,
+   "end": "Right, stand back. Bit further. Ha! Look at that, it's lit! Eighty years it's been cold, and it's lit. I didn't expect blue. That one draws the warmth out of whatever it touches, so your gear will learn to do the same. Bring me something of yours, and any Barrow Embers you find, and we'll see how it comes out.",
    "item": [
     "barrow_ember",
     3
@@ -1660,8 +1685,8 @@
     }
    ],
    "xp": 450,
-   "money": 150,
-   "end": "The first lords of Aldmere. Then it'll have been my family who made the chains. There wasn't another forge. Give those here, I want to melt them down myself."
+   "money": 20,
+   "end": "The first lords of Aldmere. Then it'll have been my family who made the chains. There wasn't another forge. Give those here, I want to melt them down myself.",
    "item": [
     "barrow_ember",
     3
@@ -1691,8 +1716,8 @@
     }
    ],
    "xp": 600,
-   "money": 200,
-   "end": "Well, I never expected green. See how the flame's leaning over towards you? It wants to grab hold of something. That's what Gaol Embers are good for. Put one in your gear and it'll catch whatever you're fighting and slow it down. Better you use it than those gaolers."
+   "money": 30,
+   "end": "Well, I never expected green. See how the flame's leaning over towards you? It wants to grab hold of something. That's what Gaol Embers are good for. Put one in your gear and it'll catch whatever you're fighting and slow it down. Better you use it than those gaolers.",
    "item": [
     "gaol_ember",
     3
@@ -1728,8 +1753,8 @@
     }
    ],
    "xp": 650,
-   "money": 230,
-   "end": "A star, with fire coming off the back of it? So that's where it came from. And I've been telling people it was a kind of coal."
+   "money": 35,
+   "end": "A star, with fire coming off the back of it? So that's where it came from. And I've been telling people it was a kind of coal.",
    "item": [
     "gaol_ember",
     3
@@ -1759,8 +1784,8 @@
     }
    ],
    "xp": 850,
-   "money": 300,
-   "end": "Careful, the floor's shaking. Would you look at that, it's burning like honey. That's a Deep Ember, that is. It'll make your gear hard and heavy, and slow to break. I could do with some of that in my back."
+   "money": 45,
+   "end": "Careful, the floor's shaking. Would you look at that, it's burning like honey. That's a Deep Ember, that is. It'll make your gear hard and heavy, and slow to break. I could do with some of that in my back.",
    "item": [
     "deep_ember",
     3
@@ -1797,8 +1822,8 @@
     }
    ],
    "xp": 950,
-   "money": 360,
-   "end": "Look how still it is. You know, there are five hooks in this forge. I asked my father what the fifth one was for once, and he hit me with a ladle. I don't think he knew either. Right, Pale Embers. They hold on to things. Put one in your gear and it'll do the same."
+   "money": 55,
+   "end": "Look how still it is. You know, there are five hooks in this forge. I asked my father what the fifth one was for once, and he hit me with a ladle. I don't think he knew either. Right, Pale Embers. They hold on to things. Put one in your gear and it'll do the same.",
    "item": [
     "pale_ember",
     3
@@ -1834,8 +1859,8 @@
     }
    ],
    "xp": 1500,
-   "money": 560,
-   "end": "One life every age, sent down that stair. And my family stood here in the warm the whole time and never asked where it came from. Or they did ask, and nobody told me."
+   "money": 85,
+   "end": "One life every age, sent down that stair. And my family stood here in the warm the whole time and never asked where it came from. Or they did ask, and nobody told me.",
    "item": [
     "pale_ember",
     3
@@ -1865,8 +1890,8 @@
     }
    ],
    "xp": 1800,
-   "money": 700,
-   "end": "That's all five. My grandfather used to tell me what it looked like, and I thought he was making half of it up. I wish he could have seen it. Anyway. Vault Embers burn, and your gear will too once I've put one in it. So mind who you're standing next to."
+   "money": 100,
+   "end": "That's all five. My grandfather used to tell me what it looked like, and I thought he was making half of it up. I wish he could have seen it. Anyway. Vault Embers burn, and your gear will too once I've put one in it. So mind who you're standing next to.",
    "item": [
     "vault_ember",
     3
@@ -1890,8 +1915,8 @@
     }
    ],
    "xp": 2100,
-   "money": 900,
-   "end": "It's gone quiet. Still burning, but it's only a fire now. All right, the fourth heat. I'll need one ember of every kind, and it'll leave a flaw in the piece that I can't hammer out. I can't tell you what you'll get, it's different every time. It won't break, though. I can promise you that much."
+   "money": 140,
+   "end": "It's gone quiet. Still burning, but it's only a fire now. All right, the fourth heat. I'll need one ember of every kind, and it'll leave a flaw in the piece that I can't hammer out. I can't tell you what you'll get, it's different every time. It won't break, though. I can promise you that much.",
    "item": [
     "vault_ember",
     2
