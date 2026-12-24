@@ -106,7 +106,9 @@ func _due(when: String) -> bool:
 		"hurt":
 			return not P.dead and P.hp < P.max_hp * 0.45 and main.combat.in_combat() and it.potion_id() != "" and it.count(it.potion_id()) > 0 and main.bar.slot_of(main.bar.POTION) >= 0
 		"rest":
-			return not P.dead and P.hp < P.max_hp * 0.7
+			return not P.dead and P.hp < P.max_hp * 0.7 and main.combat.crypt_rest().is_empty()
+		"crypt_hurt":
+			return not P.dead and P.hp < P.max_hp * 0.7 and not main.combat.crypt_rest().is_empty()
 		"foe":
 			return _creature(func(m): return main.elites.rank(m) != "object")
 		"elite":

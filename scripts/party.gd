@@ -317,7 +317,7 @@ func _heal(e, group: Array, dt: float) -> bool:
 	var best = null
 	var low := 0.65
 	for g in group:
-		if g == cb.main.P and not cb.in_combat() and bool(cb.crypt_rest().get("free_heals_need_fight", false)):
+		if g == cb.main.P and not cb.in_fight() and bool(cb.crypt_rest().get("free_heals_need_fight", false)):
 			continue   # a companion's mana never runs dry, so between fights in the crypt it would undo every wound
 		if cb.alive(g) and cb.dist(e, g) < 35.0 and g.hp / g.max_hp < low:
 			low = g.hp / g.max_hp

@@ -811,8 +811,12 @@ func _waystones() -> void:
 				main.sfx("wonder")
 	if at != near_way:
 		near_way = at
-		if at != "" and not P.dead and not main.combat.in_combat():
+		if at != "" and level > 0 and not P.dead and not main.combat.in_fight() and not main.omens.trip["warmed"].has("way " + at) \
+				and (P.hp < P.max_hp * 0.9 or main.combat.res_kind() == "mana" and P.rage < main.combat.rage_max() * 0.9):
+			main.omens.trip["warmed"].append("way " + at)   # once a trip, like a brazier's warmth
+			main.omens._save()
 			main.combat.refresh(1.0, 1.0)
+			main.hud.chat("sys", "The waystone makes you whole. It will not do so again on this trip.")
 		if at != "":
 			_open_waystone(at)
 		elif panel != null and panel.visible and panel.get_meta("kind", "") == "way":
@@ -1286,7 +1290,7 @@ func _warm() -> void:
 	var cbt = main.combat
 	var P = main.P
 	var r: Dictionary = cbt.crypt_rest()
-	if P.dead or r.is_empty() or cbt.in_combat() or not main.omens.fires_warm():
+	if P.dead or r.is_empty() or cbt.in_fight() or not main.omens.fires_warm():
 		return
 	var warmth := float(r.get("brazier_health", 0.0))
 	var mana := float(r.get("brazier_mana", 0.0))

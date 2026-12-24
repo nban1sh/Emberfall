@@ -46,6 +46,8 @@
   },
   "alpha": {
    "name": "Thornwatch Alpha",
+   "hp_mult": 1.65,
+   "dmg_mult": 1.15,
    "level": [
     4,
     4
@@ -1146,8 +1148,8 @@
   "hp_base": 45,
   "hp_per_level": 30,
   "rare_hp_mult": 1.8,
-  "woods": {"hp": [1.0, 1.15, 1.3, 1.25, 1.25], "dmg": [1.0, 1.25, 1.35, 1.2, 1.2]},
-  "_woods_note": "How much tougher and harder hitting creatures outside the crypt are, by level (1, 2, 3, ...). Set with tests/forest_sim.gd: level 1 stays gentle, a pair of wolves costs a melee character about a third of its health at level 2 and three quarters at 4.",
+  "woods": {"hp": [1.0, 1.15, 1.3, 1.15, 1.15], "dmg": [1.0, 1.25, 1.35, 1.05, 1.05]},
+  "_woods_note": "How much tougher and harder hitting creatures outside the crypt are, by level (1, 2, 3, ...). Set with tests/forest_sim.gd: level 1 stays gentle, a pair of wolves costs a melee character about a third of its health at level 2 and over half at 3 and 4. Level 4 and 5 stay below the first crypt floor (barrow.json level_info), which has to be the step up.",
   "damage_base": 3,
   "damage_per_level": 2.4,
   "rare_damage_mult": 1.25,

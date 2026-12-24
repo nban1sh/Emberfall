@@ -25,10 +25,14 @@ func _floor(fl: int) -> void:
 	var pulls := _route(fl)
 	var fires := 10   # what every floor has
 	var line := "[run] floor %2d, %2d fights, %2d braziers" % [fl, pulls.size(), fires]
+	if arg.has("cost"):
+		rest["heal_cost"] = float(arg["cost"])
+	if arg.has("floor"):
+		rest["classes"]["cleric"]["mana_floor"] = float(arg["floor"])
 	for sp in SPECS:
 		if arg["spec"] != "" and not sp in arg["spec"].split(","):
 			continue
-		var n := int(arg["runs"]) if arg["runs"] != "6" else 1
+		var n := int(arg["runs"]) if arg["runs"] != "6" else 2
 		drunk = 0
 		deaths = 0
 		gifts = 0.0
@@ -134,14 +138,14 @@ func _between(sp: String) -> float:
 				_try("mend")
 			P.target = null
 		var r: Dictionary = cb.crypt_rest()
-		if fire > 0 and not r.is_empty() and not cb.in_combat() and (frac < 0.7 or cb.res_kind() == "mana" and P.rage < 0.5 * cb.rage_max()):
+		if fire > 0 and not r.is_empty() and not cb.in_fight() and (frac < 0.7 or cb.res_kind() == "mana" and P.rage < 0.5 * cb.rage_max()):
 			fire -= 1
 			t += 6.0   # a walk back to it
 			var h0: float = P.hp
 			cb.refresh(float(r["brazier_health"]), float(r["brazier_mana"]))
 			gifts += (P.hp - h0) / P.max_hp
 			continue
-		if frac < 0.5 and main.items.potion_cd <= 0.0 and P.cast == null and not (SPECS[sp] == "cleric" and P.rage > 0.25 * cb.rage_max()):
+		if frac < 0.5 and main.items.potion_cd <= 0.0 and P.cast == null and not (SPECS[sp] == "cleric" and P.rage > cb.rage_max() * (float(cb.crypt_rest().get("heal_cost", 0.0)) + 0.1)):
 			_drink()
 		if cb.crypt_rest().is_empty():
 			ready = frac >= 0.9 and (cb.res_kind() != "mana" or P.rage > 0.8 * cb.rage_max())   # it only takes a moment

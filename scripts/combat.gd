@@ -84,6 +84,8 @@ func class_data(id: String) -> Dictionary:
 
 ## Switches the player's class: abilities, resource and action bar.
 func set_class(id: String) -> void:
+	_mana_due = -1.0
+	_fought = -100.0
 	var all: Dictionary = cd.get("classes", {})
 	if not all.has(id):
 		id = "warrior"
@@ -446,6 +448,7 @@ func in_combat() -> bool:
 	return now - main.P.combat_t < cf("combat_timeout", 5.0)
 
 
+var _fought := -100.0     # when the player and a creature last fought; swinging at the air doesn't count
 var _mana_due := -1.0   # mana that still comes back by itself in the crypt since the last fight; -1: not worked out yet
 
 
@@ -455,7 +458,24 @@ func crypt_rest() -> Dictionary:
 	var P = main.P
 	if not wd.has_crypt() or not wd.in_crypt(P.x, P.z) or not wd.camp_at(P.x, P.z).is_empty():
 		return {}
-	return cd.get("crypt_rest", {})
+	var r: Dictionary = cd.get("crypt_rest", {})
+	var own: Dictionary = r.get("classes", {}).get(str(main.p_class), {})
+	return r if own.is_empty() else r.merged(own, true)
+
+
+## Whether the player is really fighting something. in_combat() is also true after a spell or a
+## whirl with nobody near, which would get round the crypt's rules.
+func in_fight() -> bool:
+	return now - _fought < cf("combat_timeout", 5.0)
+
+
+## What an ability costs right now. Between fights in the crypt a healing spell takes a share of all
+## the mana there is ("heal_cost"), or a healer would never need a draught.
+func cost_of(a: Dictionary) -> float:
+	var c := float(a.get("cost", 0))
+	if res_kind() == "mana" and c > 0.0 and (a.has("heal") or a.has("hot")) and not in_fight():
+		c = maxf(c, rage_max() * float(crypt_rest().get("heal_cost", 0.0)))
+	return c
 
 
 ## Whether an ability is a free heal (Second Wind, Sanctuary): in the crypt those need a fight, or
@@ -484,6 +504,8 @@ func add_threat(m, e, v: float) -> void:
 	m.threat[e] = float(m.threat.get(e, 0.0)) + v
 	m.combat_t = now
 	e.combat_t = now
+	if e == main.P:
+		_fought = now
 
 
 func range_of(a: Dictionary, t) -> float:
@@ -852,6 +874,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		if main.fights != null and main.fights.warning != null and not _ticking:
 			main.fights.warning.struck(a / P.max_hp)
 	src.combat_t = now
+	if (src == P and t.kind == "mob") or (t == P and src.kind == "mob"):
+		_fought = now
 	if (src == P or t == P) and not _ticking:   # a bleed or burn is no blow
 		if not own_blow:
 			main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
@@ -979,7 +1003,8 @@ func kill(t) -> void:
 	main.talents.on_kill(t)
 	main.enchants.on_kill(t)
 	if not t.ex.get("add", false):
-		refresh(0.0, float(crypt_rest().get("kill_mana", 0.0)))
+		var rest := crypt_rest()
+		refresh(float(rest.get("kill_health", 0.0)), float(rest.get("kill_mana", 0.0)))
 	var d: Dictionary = ed["types"][t.mob_type]
 	if d.has("slain_text"):
 		hud.banner(t.name + " slain", str(d["slain_text"]))
@@ -1182,13 +1207,13 @@ func use_ability(id: String) -> void:
 	if a.has("venom_burst") and venom_on(P.target) < 1:
 		hud.error("Your target has no venom in it")
 		return
-	if needs_fight(a) and not in_combat():
+	if needs_fight(a) and not in_fight():
 		hud.error("In the crypt that only works in a fight")
 		return
 	var uses_gcd := bool(a.get("gcd", true))
 	if uses_gcd and (P.gcd > 0.0 or P.cast != null):
 		return
-	if float(a.get("cost", 0)) > P.rage:
+	if cost_of(a) > P.rage:
 		hud.error("Not enough " + res_name().to_lower())
 		return
 	var cast_t := float(a.get("cast", 0.0))
@@ -1237,7 +1262,7 @@ func use_ability(id: String) -> void:
 func _resolve(id: String, t) -> void:
 	var P = main.P
 	var a: Dictionary = abil[id]
-	var cost := float(a.get("cost", 0))
+	var cost := cost_of(a)
 	if cost > P.rage:
 		hud.error("Not enough " + res_name().to_lower())
 		return
@@ -1561,7 +1586,7 @@ func tick(dt: float) -> void:
 	if not P.dead:
 		var fighting := in_combat()
 		var rest := crypt_rest()
-		if fighting:
+		if in_fight():
 			_mana_due = -1.0
 		elif P.hp < P.max_hp:
 			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * float(rest.get("health", 1.0)) * dt)
@@ -1576,7 +1601,7 @@ func tick(dt: float) -> void:
 				if fighting:
 					rate *= 1.0 + main.talents.mod("mana_regen")
 				var back := rage_max() * rate * dt
-				if not fighting and rest.has("mana_floor"):
+				if not in_fight() and rest.has("mana_floor"):
 					# only up to the floor, and only once after a fight: spent on healing, it is gone
 					if _mana_due < 0.0:
 						_mana_due = maxf(0.0, rage_max() * float(rest["mana_floor"]) - P.rage)
