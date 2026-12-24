@@ -437,6 +437,7 @@ func leave_to_title() -> void:
 	hud.show_leaving()
 	for i in 2:   # until the message is on the screen
 		await get_tree().process_frame
+	crypt.surprises.tidy()
 	wb.clear_play(_scenery)
 	remove_child(world_root)
 	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "art": art_assets, "models": models,

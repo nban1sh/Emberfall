@@ -108,8 +108,15 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   (35 to 39, Vhalgrath, 40). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   12, 20, 28, 35 and 40 (`xp_sections` in `data/barrow.json`), so the crypt ends well short of the level cap.
-- Every floor boss drops pieces of that section's armour set for your class, and never one you already have. Each
-  section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
+- A floor boss may drop a piece of that section's armour set for your class, never one you already have. It is a chance
+  (50% for the first two floors, 70% for the third, where a second piece can come with it), every miss adds 20% to the next
+  boss's chance in that section, and it always leaves a rare find at least. Most of a set takes about three or four trips.
+  Now and then the piece is a **masterwork**, with one bonus of its own. All these chances are in `data/loot_odds.json`
+  (`scripts/loot_odds.gd`), the rarity of other finds in `data/finds.json`. Luck raises chances and never how strong gear is.
+  `tests/loot_check.gd` plays many trips and prints what they bring.
+- The Hooded Trader by the crypt door has one missing set piece for each section whose last boss you have beaten, at ten
+  times its price, and a new one after that boss falls again. Ansgar breaks spare crypt gear down into embers at his forge.
+- Each section's monsters are tuned for someone wearing most of the last section's set (`mob_hp`, `mob_dmg` in `level_info`).
 - From floor 7 down, monsters that stand alone, in a pair or in a three hit harder than those in big groups (`few_dmg`
   in `level_info`), so every fight costs something. `tests/pull_sim.gd` fights each floor's real groups with every
   specialization to set these numbers.
@@ -126,6 +133,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   for 20 seconds. Point at the plate at the top of the screen to read both. The omens and their numbers are in
   `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
   a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
+- Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
+  your health for power until you leave the floor, two pools of lamp oil to light with **T** under a pack, and floor traps
+  that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a
+  prisoner to walk back to the stairs. None of it adds loot. `tests/surprises_check.gd` checks it,
+  `tests/surprises_sim.gd` plays it with every specialization and `tests/surprises_look.gd` takes pictures.
 - What lies on the floors and against the walls is scattered by `scripts/crypt_decor.gd`, which has a list for each
   section. Its models come from `art-src/crypt-decor/build_decor.py`, their painted wood, iron and bone from
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in

@@ -3,7 +3,7 @@ extends RefCounted
 ## finds. Beating floor bosses adds to those odds until the trip ends. The numbers are in data/omens.json.
 ##
 ## A trip starts when the player steps into the crypt and ends a little after they leave it (crypt.gd
-## calls enter() and tick()). A floor's omen is drawn the first time the trip gets there and is kept in the
+## calls enter(), settle() and tick()). A floor's omen is drawn the first time the trip gets there and is kept in the
 ## crypt save, so quitting doesn't change it. Dying costs the luck built up, not the trip.
 ##
 ##     main.omens.current()     the omen of the floor the player is on, as in omens.json, or {}
@@ -106,7 +106,6 @@ func enter(fl: int) -> void:
 	if id() == "":
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
-	_settle()
 	var o := current()
 	main.hud.chat("sys", "Omen: %s. %s Loot luck +%d%% on this floor." % [o["name"], o["text"], roundi(float(o["luck"]) * 100.0)])
 
@@ -118,8 +117,7 @@ func _begin() -> void:
 	var fresh := NONE.duplicate(true)
 	if settled or trip["omens"].is_empty():
 		fresh["before"] = trip["omens"]
-		if main.crypt.get("surprises") != null:
-			main.crypt.surprises.new_trip()
+		main.crypt.surprises.new_trip()
 	else:
 		fresh["omens"] = trip["omens"]
 		fresh["before"] = trip["before"]
@@ -383,8 +381,10 @@ func _bruise(e, part: float) -> void:
 
 # ---------------- champions ----------------
 ## Makes this floor's creatures fit its omen: more elites under one omen, and none left over from it
-## on a later trip.
-func _settle() -> void:
+## on a later trip. Called once the floor's creatures are awake.
+func settle() -> void:
+	if floor_n == 0:
+		return
 	var cb = main.combat
 	now = current()
 	if now.has("odds"):
@@ -453,7 +453,7 @@ func _build() -> void:
 	_box.anchor_left = 0.5
 	_box.anchor_right = 0.5
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.offset_top = 120
+	_box.offset_top = 14
 	_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)

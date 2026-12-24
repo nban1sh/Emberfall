@@ -14785,7 +14785,7 @@
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.04
+        "relic": 0.01
       }
     },
     "skeleton": {
@@ -14807,7 +14807,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.12,
+      "gear_chance": 0.06,
       "gear": [
         "barrowguard_helm",
         "cryptstone_greaves",
@@ -14836,7 +14836,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.35,
+      "gear_chance": 0.12,
       "gear": [
         "barrowguard_helm",
         "cryptstone_greaves",
@@ -14877,13 +14877,12 @@
           "shield",
           "great"
         ],
-        "count": 2,
-        "extra": 0
+        "last": true
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.12
+        "relic": 0.03
       }
     },
     "zombie": {
@@ -14905,7 +14904,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.12,
+      "gear_chance": 0.06,
       "gear": [
         "barrowguard_helm",
         "cryptstone_greaves",
@@ -14934,7 +14933,7 @@
           0.15
         ]
       ],
-      "gear_chance": 0.12,
+      "gear_chance": 0.06,
       "gear": [
         "barrowguard_helm",
         "cryptstone_greaves",
@@ -15017,14 +15016,12 @@
           "hands",
           "wrists",
           "ring_a"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "gravewife": {
@@ -15099,14 +15096,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "gutmaw": {
@@ -15260,14 +15255,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "chest_1": {
@@ -15285,7 +15278,7 @@
           0.3
         ]
       ],
-      "gear_chance": 0.85,
+      "gear_chance": 0.5,
       "gear": [
         "awl_pike",
         "banded_war_hammer",
@@ -15368,7 +15361,7 @@
       "_note": "crypt thread: Barrow chests. chest_1 level 1 (uncommon), chest_2 level 2 (uncommon plus a rare), chest_3 level 3 (rare), chest_king by the throne (rare plus an epic).",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_2": {
@@ -15382,7 +15375,7 @@
           0.6
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "awl_pike",
         "banded_war_hammer",
@@ -15513,7 +15506,7 @@
       ],
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_3": {
@@ -15527,7 +15520,7 @@
           0.7
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "alphahide_hauberk",
         "barrowbone_staff",
@@ -15579,7 +15572,7 @@
       ],
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_king": {
@@ -15660,7 +15653,7 @@
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.06
+        "relic": 0.02
       }
     },
     "urn": {
@@ -15774,7 +15767,7 @@
           0.1
         ]
       ],
-      "gear_chance": 0.14,
+      "gear_chance": 0.07,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -15875,7 +15868,7 @@
           0.1
         ]
       ],
-      "gear_chance": 0.14,
+      "gear_chance": 0.07,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -15976,7 +15969,7 @@
           0.1
         ]
       ],
-      "gear_chance": 0.14,
+      "gear_chance": 0.07,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16077,7 +16070,7 @@
           0.1
         ]
       ],
-      "gear_chance": 0.14,
+      "gear_chance": 0.07,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16178,7 +16171,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.16,
+      "gear_chance": 0.08,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16326,7 +16319,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.16,
+      "gear_chance": 0.08,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16474,7 +16467,7 @@
           0.2
         ]
       ],
-      "gear_chance": 0.16,
+      "gear_chance": 0.08,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16614,7 +16607,7 @@
           0.6
         ]
       ],
-      "gear_chance": 0.16,
+      "gear_chance": 0.08,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -16762,7 +16755,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -16833,7 +16826,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -16904,7 +16897,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -16975,7 +16968,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -17181,14 +17174,12 @@
           "hands",
           "wrists",
           "ring_a"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "mother_wrack": {
@@ -17341,14 +17332,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "gorrak": {
@@ -17424,14 +17413,12 @@
           "hands",
           "wrists",
           "ring_a"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "brood_queen": {
@@ -17507,14 +17494,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "ashen_abbot": {
@@ -17590,14 +17575,12 @@
           "hands",
           "wrists",
           "ring_a"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "cinderhulk": {
@@ -17673,14 +17656,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "gaoler": {
@@ -17807,13 +17788,12 @@
           "shield",
           "great"
         ],
-        "count": 2,
-        "extra": 0
+        "last": true
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.12
+        "relic": 0.03
       }
     },
     "skrag": {
@@ -17949,13 +17929,12 @@
           "shield",
           "great"
         ],
-        "count": 2,
-        "extra": 0
+        "last": true
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.12
+        "relic": 0.03
       }
     },
     "vhalgrath": {
@@ -18048,13 +18027,12 @@
           "shield",
           "great"
         ],
-        "count": 3,
-        "extra": 0
+        "last": true
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.12
+        "relic": 0.03
       }
     },
     "chest_4": {
@@ -18068,7 +18046,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -18198,7 +18176,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 4.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_5": {
@@ -18212,7 +18190,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -18342,7 +18320,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 5.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_6": {
@@ -18356,7 +18334,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "wolfhide_jerkin",
         "boarhide_gloves",
@@ -18486,7 +18464,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 6.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_7": {
@@ -18500,7 +18478,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18553,7 +18531,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 7.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_8": {
@@ -18567,7 +18545,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18620,7 +18598,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 8.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_9": {
@@ -18634,7 +18612,7 @@
           0.8
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18687,7 +18665,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 9.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_10": {
@@ -18705,7 +18683,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18767,7 +18745,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 10.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_11": {
@@ -18785,7 +18763,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18847,7 +18825,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 11.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_12": {
@@ -18865,7 +18843,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -18927,7 +18905,7 @@
       "_note": "Deep crypt (deep-crypt thread, Dec 19). Chest on level 12.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "secret_1": {
@@ -18943,9 +18921,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "rare",
-        "relic": 0.08
+        "relic": 0.04
       }
     },
     "secret_2": {
@@ -18961,9 +18939,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "rare",
-        "relic": 0.08
+        "relic": 0.04
       }
     },
     "secret_3": {
@@ -18979,9 +18957,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "rare",
-        "relic": 0.08
+        "relic": 0.04
       }
     },
     "secret_4": {
@@ -18997,9 +18975,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "rare",
-        "relic": 0.08
+        "relic": 0.04
       }
     },
     "cursed_1": {
@@ -19015,9 +18993,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "epic",
-        "relic": 0.3
+        "relic": 0.12
       }
     },
     "cursed_2": {
@@ -19033,9 +19011,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "epic",
-        "relic": 0.3
+        "relic": 0.12
       }
     },
     "cursed_3": {
@@ -19051,9 +19029,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "epic",
-        "relic": 0.3
+        "relic": 0.12
       }
     },
     "cursed_4": {
@@ -19069,9 +19047,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "epic",
-        "relic": 0.3
+        "relic": 0.12
       }
     },
     "chest_gaoler": {
@@ -19188,7 +19166,7 @@
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.06
+        "relic": 0.02
       }
     },
     "chest_skrag": {
@@ -19318,7 +19296,7 @@
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.06
+        "relic": 0.02
       }
     },
     "chest_vhalgrath": {
@@ -19410,7 +19388,7 @@
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.06
+        "relic": 0.02
       }
     },
     "palace_guard": {
@@ -19428,7 +19406,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19498,7 +19476,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19568,7 +19546,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19638,7 +19616,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19708,7 +19686,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19774,7 +19752,7 @@
           0.05
         ]
       ],
-      "gear_chance": 0.18,
+      "gear_chance": 0.09,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -19901,14 +19879,12 @@
           "hands",
           "wrists",
           "ring_a"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "pale_huntsman": {
@@ -19983,14 +19959,12 @@
           "back",
           "head",
           "ring_b"
-        ],
-        "count": 1,
-        "extra": 0.35
+        ]
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.05
+        "relic": 0.015
       }
     },
     "queen_ysmere": {
@@ -20082,13 +20056,12 @@
           "shield",
           "great"
         ],
-        "count": 3,
-        "extra": 0
+        "last": true
       },
       "varied": {
         "count": 0,
         "min_rarity": "rare",
-        "relic": 0.12
+        "relic": 0.03
       }
     },
     "chest_13": {
@@ -20106,7 +20079,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -20168,7 +20141,7 @@
       "_note": "Chest on level 13.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_14": {
@@ -20186,7 +20159,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -20248,7 +20221,7 @@
       "_note": "Chest on level 14.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_15": {
@@ -20266,7 +20239,7 @@
           0.25
         ]
       ],
-      "gear_chance": 1.0,
+      "gear_chance": 0.5,
       "gear": [
         "fang_of_the_alpha",
         "alphahide_hauberk",
@@ -20328,7 +20301,7 @@
       "_note": "Chest on level 15.",
       "varied": {
         "count": 0,
-        "relic": 0.02
+        "relic": 0.005
       }
     },
     "chest_ysmere": {
@@ -20408,8 +20381,8 @@
       "_note": "The Queen's own chest, behind the Black Throne.",
       "varied": {
         "count": 1,
-        "min_rarity": "epic",
-        "relic": 0.15
+        "min_rarity": "rare",
+        "relic": 0.02
       }
     },
     "secret_5": {
@@ -20425,9 +20398,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "rare",
-        "relic": 0.08
+        "relic": 0.04
       }
     },
     "cursed_5": {
@@ -20443,9 +20416,9 @@
       ],
       "gear_chance": 0.0,
       "varied": {
-        "count": 2,
+        "count": 1,
         "min_rarity": "epic",
-        "relic": 0.3
+        "relic": 0.12
       }
     }
   },
@@ -20745,12 +20718,10 @@
       ]
     },
     "hooded": {
-      "greeting": "Coin first. Then you see the good things. What the crypt hands out slow, I sell quick.",
-      "sets": {
-        "ahead": 1
-      },
-      "price_mult": 3.0,
-      "_note": "Sells the crypt set pieces for the player's class from the section their level has reached up to 'ahead' sections higher (items.gd vendor_goods), at price_mult times the listed price. Pieces still need their level to wear."
+      "greeting": "Coin first. Then you see the good things. Beat what holds the last stair of a section down there, and I may have a piece of its set for you.",
+      "sets": true,
+      "price_mult": 10.0,
+      "_note": "sets: sells one set piece the player misses for each crypt section whose last boss they have beaten, and a new one only after that boss falls again (loot_odds.gd trader_goods), at price_mult times the listed price. He makes up for bad luck and is no way round the crypt."
     }
   },
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts.",
@@ -20758,6 +20729,6 @@
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
   "armor_weights": {"light": "Light", "medium": "Medium", "heavy": "Heavy"},
   "_weights_note": "weight on a piece of armour is how heavy it is: light (robes), medium (leather and mail) or heavy (plate and shields). A class wears only its own weight (classes.json armor_weight), and a specialization can add more (talents.json wears: a Reckoning Cleric also wears heavy). A piece with no weight (cloaks, necklaces, rings, weapons, and bracers with only Stamina) suits everyone. Set pieces take the weight of their classes; other armour takes it from its main stat: Strength heavy, Agility medium, Intellect light.",
-  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, how many for sure, chance of one more). A boss gives your class pieces you don't have yet. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
+  "_sets_note": "Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, and last for the boss of a section's third floor; the chances are in loot_odds.json). A boss gives your class pieces you don't have yet, or now and then a masterwork: a set piece with one bonus of its own. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
   "_finds_note": "Dropped gear is rolled by scripts/finds.gd (data/finds.json): the crypt picks a base for the player's class, and everywhere else the table's own gear list is used. A loot table can carry \"varied\": {\"count\": extra rolled pieces, \"min_rarity\": the least rarity of all its gear, \"relic\": the chance of a relic, 0 to 1}."
 }

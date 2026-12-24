@@ -232,8 +232,10 @@ func spawn_rest() -> void:
 	spawn_some(INF)
 
 
-func spawn_mob(type: String, pt: Array):
-	var d: Dictionary = ed["types"][type]
+## over: entries that differ from the type's own in enemies.json, for a creature with a look and name of
+## its own (crypt_surprises.gd's hunters) that still drops and counts as its type does.
+func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
+	var d: Dictionary = ed["types"][type].merged(over, true)
 	var lvr: Array = [pt[2], pt[3]] if pt.size() >= 4 else d.get("level", [1, 1])
 	var lv := rng.randi_range(int(lvr[0]), int(lvr[1]))
 	var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))

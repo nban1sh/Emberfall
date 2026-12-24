@@ -6,7 +6,7 @@ extends Control
 ##     combat.buff(m, {"id": "viper_venom", "dur": 8.0, "status": "poison", "dot": ..., "tick": 2.0, ...})
 ## "status" picks an entry of data/status_effects.json (without one: the buff's id, then what it does,
 ## then the ability's own icon). A buff can also bring its own "name", "icon" ([shape, hue, painting],
-## as in talents.json) and "text". "from" is the ability it came from, "stacks" a number to show on it.
+## as in talents.json) and "text". "lasting": true for one with no end in sight, so no seconds show. "from" is the ability it came from, "stacks" a number to show on it.
 ## An ability in classes.json or talents.json can carry "status" too; its dot then shows as that.
 ## A new kind of effect is a new entry in the json and, if it needs one, a painting in assets/icons/status.
 const WD = preload("res://scripts/world_data.gd")
@@ -119,7 +119,7 @@ func describe(b: Dictionary) -> Dictionary:
 	var more := str(b.get("text", def.get("text", "")))
 	if more != "":
 		lines.append(more)
-	var left := float(b.get("t", -1.0))
+	var left := -1.0 if b.get("lasting", false) else float(b.get("t", -1.0))
 	return {"name": nm, "tex": tex, "good": bool(def.get("good", not harm)), "text": "\n".join(lines), "left": left,
 		"part": clampf(left / maxf(float(b.get("dur", left)), 0.01), 0.0, 1.0) if left >= 0.0 else 1.0, "n": int(b.get("stacks", 1))}
 

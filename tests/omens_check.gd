@@ -103,6 +103,7 @@ func _trips() -> void:
 	var first: String = om.id()
 	_ok(first != "" and om.trip["on"], "the first floor has an omen: " + first)
 	_ok(is_equal_approx(om.luck(main.P), float(om.current()["luck"])), "its luck counts on the floor")
+	_ok(is_equal_approx(main.items.odds.luck(main.P), om.luck(main.P)), "the loot odds count it")
 	_go(0)
 	_wait(5.0)
 	_go(1)
@@ -112,6 +113,20 @@ func _trips() -> void:
 	_ok(not om.trip["on"], "the trip ends after a while outside")
 	_go(1)
 	_ok(om.id() == first, "a trip that was over in a moment keeps its omen")
+	var sur = main.crypt.surprises
+	var was_there: Dictionary = sur.plan[1]
+	_go(0)
+	_wait(21.0)
+	_go(1)
+	_ok(is_same(sur.plan[1], was_there), "and its surprises")
+	var harsh := 0
+	for i in 40:
+		_go(0)
+		om._end()
+		om.trip["fell"] = true
+		_go(1)
+		harsh += int(sur.plan[1]["hunts"] and om.current().get("no_hunter", false)) + int(not sur.plan[1]["captive"].is_empty() and om.current().get("no_prisoner", false))
+	_ok(not is_same(sur.plan[1], was_there) and harsh == 0, "a new trip has new ones, picked to go with the omen")
 	# whole trips: never the same omen as last time, nor as on the floors just above
 	var before: Dictionary = om.trip["omens"].duplicate()
 	var again := 0
