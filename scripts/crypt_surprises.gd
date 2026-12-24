@@ -495,6 +495,7 @@ func _burn(o: Dictionary, dt: float) -> void:
 		if not P.dead and not main.god_mode and _flat(o["pos"], _me()) < float(c["radius"]):
 			var a := roundi(P.max_hp * float(c["player"]))
 			P.hp -= a
+			main.combat.hurt_log.note(null, a, {"move": "Burning Oil", "pool": true})
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
 			main.sfx_own("hurt")
 			if P.hp <= 0.0:
@@ -620,7 +621,7 @@ func _stalk(dt: float) -> void:
 		if e == null:
 			_make_hunter(at)
 			main.hud.chat("sys", "Something is following you.")
-			main.sfx("crypt_ambient")
+			main.sfx("crypt_whisper")
 		hunt["seen"] += 1
 		_show_hunter(at)
 		hunt["e"].label.layers = 0        # no name over it until it strikes

@@ -24,6 +24,9 @@ var bolt_mesh: SphereMesh
 var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
 var spells = preload("res://scripts/spell_fx.gd").new()
 var strikes = preload("res://scripts/strike_fx.gd").new()
+var impact = preload("res://scripts/impact.gd").new()       # how the player's blows feel
+var hurt_log = preload("res://scripts/hurt_log.gd").new()   # what hurt the player, for the death window
+var cause := {}            # what the next blow dealt is, when it isn't a plain swing (fields: hurt_log.gd)
 
 
 func load_data(world) -> void:
@@ -67,6 +70,8 @@ func setup(main_ref) -> void:
 	bolt_mesh.rings = 5
 	spells.setup(self)
 	strikes.setup(self)
+	impact.setup(self)
+	hurt_log.setup(self)
 
 
 func class_ids() -> Array:
@@ -466,12 +471,15 @@ func _near_player(e) -> bool:
 	return P != null and Vector2(e.x - P.x, e.z - P.z).length() < 40.0
 
 
-func float_text(e, txt: String, col: Color, big: bool = false) -> void:
+## big makes the text land with a pop; size overrides the usual one.
+func float_text(e, txt: String, col: Color, big: bool = false, size: int = 0) -> void:
 	var l := Label3D.new()
 	l.text = txt
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
-	l.font_size = 72 if big else 52
+	l.font_size = size if size > 0 else 52
+	if big:
+		l.font_size = roundi(maxf(72.0, size * 1.3))
 	l.outline_size = 10
 	l.modulate = col
 	l.outline_modulate = Color(0, 0, 0, 0.9)
@@ -485,6 +493,9 @@ func float_text(e, txt: String, col: Color, big: bool = false) -> void:
 	var tw: Tween = main.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(l, "position:y", l.position.y + 1.3, 1.2)
+	if big:
+		l.pixel_size = 0.0105
+		tw.tween_property(l, "pixel_size", 0.006, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.5)
 	tw.chain().tween_callback(l.queue_free)
 
@@ -735,6 +746,8 @@ var _ticking := false   # true while a bleed or burn does its damage: that can't
 
 
 func deal(src, t, amt: float, thr: float = 1.0) -> int:
+	var why := cause
+	cause = {}
 	if not alive(t) or t.evading:
 		return 0
 	if t == main.P and main.god_mode:
@@ -770,6 +783,8 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	if a < 1 and absorbed <= 0.0:
 		a = 1
 	t.hp -= a
+	if t == P:
+		hurt_log.note(src, a, why, crit)
 	if t.hp <= 0.0 and friendly(t):
 		tal.casters.rescue(t)
 	if t == P:
@@ -788,16 +803,19 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 				heal(P, maxf(1.0, a * float(b["leech"])))
 	if a > 0 and t.hp > 0.0 and rng.randf() < 0.6:
 		main.models.hit_react(t.m)
-	# Weight on the blow: sparks for the player's melee hits, a small camera shake for crits and big hits taken.
-	if a > 0 and src == P and dist(P, t) <= 3.5:
-		impact_fx(t, crit)
-		if crit:
-			main.shake(float(cfg_fx("crit_shake", 0.12)))
-	elif a > 0 and t == P and a >= P.max_hp * 0.08:
-		main.shake(float(cfg_fx("hurt_shake", 0.1)))
+	# Weight on the blow: the player's own show when the blade or the bolt arrives (impact.gd).
+	var own_blow: bool = src == P and a > 0 and t.kind == "mob"
+	if own_blow:
+		impact.blow(t, a, crit, _ticking)
+	elif a > 0 and t == P:
+		if a >= P.max_hp * 0.08:
+			main.shake(float(cfg_fx("hurt_shake", 0.1)))
+		if main.fights != null and main.fights.warning != null and not _ticking:
+			main.fights.warning.struck(a / P.max_hp)
 	src.combat_t = now
 	if (src == P or t == P) and not _ticking:   # a bleed or burn is no blow
-		main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
+		if not own_blow:
+			main.sfx(str(cls.get("hit_sfx", "hit")) if src == P and (spell_swing or dist(P, t) > 3.5) else "hit")
 		if t == P and a > 0:
 			main.sfx_own("hurt")
 	t.combat_t = now
@@ -814,7 +832,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		add_threat(src, t, 1.0)
 	if t == P and res_kind() == "rage":
 		P.rage = minf(rage_max(), P.rage + a * float(cls.get("rage_from_damage_taken", 0.6)))
-	if _near_player(t):
+	if _near_player(t) and not own_blow:
 		var col := Color("#ff5a4a") if friendly(t) else (Color("#fff36b") if crit else Color.WHITE)
 		if a <= 0:
 			float_text(t, "Absorbed", Color("#9fd8ff"))
@@ -1068,6 +1086,7 @@ func release() -> void:
 	if not P.dead:
 		return
 	hud.show_death(false)
+	hurt_log.clear()
 	var rp: Array = cd.get("release_point", [70.5, 82.5])
 	var p: Vector3 = wd.tw(float(rp[0]), float(rp[1]))
 	var in_barrow: bool = wd.has_crypt() and wd.in_crypt(P.x, P.z)
@@ -1401,7 +1420,9 @@ func _cleave(a: Dictionary, t, thr: float) -> void:
 
 func _hit(a: Dictionary, t, thr: float) -> void:
 	var cs = main.talents.casters
+	impact.ability = true
 	deal(main.P, t, _power_amount(a["damage"]) * cs.before_hit(a, t), thr)
+	impact.ability = false
 	cs.after_hit(a, t, last_crit)
 
 
@@ -1983,6 +2004,9 @@ func _tick_buffs(e, dt: float) -> void:
 				if b.has("dot"):
 					if src != null and not src.dead:
 						_ticking = true
+						if e == main.P:
+							var st: Dictionary = hud.StatusRow.defs().get(str(b.get("status", "bleed")), {})
+							cause = {"move": str(st.get("name", "Bleeding")), "over": true}
 						deal(src, e, float(b["dot"]), float(b.get("thr", 1.0)))
 						_ticking = false
 				else:
@@ -2247,6 +2271,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 				return true
 			var reach: float = 1.4 + m.r + 0.5
 			if dist(m, tgt) <= reach + 0.2:
+				cause = {"move": "Charge", "tip": "It lowers its head before it charges. Step to the side."}
 				deal(m, tgt, m.dmg * float(mv.get("mult", 1.6)))
 				if tgt == main.P:
 					main.shake(0.12)
@@ -2263,6 +2288,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			if t < float(mv.get("windup", 0.3)):
 				return true
 			m.atk_t = SWING_ANIM
+			cause = {"move": "Bite"}
 			var hit := deal(m, tgt, m.dmg * float(mv.get("mult", 1.2)))
 			if hit > 0 and alive(tgt):
 				var dur := float(mv.get("dur", 6.0))
@@ -2282,6 +2308,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			_dust_burst(m, r, 24)
 			for e in [main.P] + main.party.members() if main.party != null and main.party.has_method("members") else [main.P]:
 				if alive(e) and dist(e, m) <= r:
+					cause = {"move": slam_name(m), "marked": wind2, "tip": "Step out of the circle."}
 					deal(m, e, m.dmg * float(mv.get("mult", 2.2)))
 					if e == main.P:
 						main.shake(0.15)
@@ -2290,6 +2317,14 @@ func _move_step(m, tgt, dt: float) -> bool:
 			return true
 	_move_end(m)
 	return false
+
+
+## What the warning and the death window call this creature's ground slam ("name" in enemies.json).
+func slam_name(m) -> String:
+	for mv in ed["types"].get(m.mob_type, {}).get("moves", []):
+		if str(mv.get("kind", "")) == "slam":
+			return str(mv.get("name", "Ground Slam"))
+	return "Ground Slam"
 
 
 func _move_end(m) -> void:

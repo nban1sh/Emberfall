@@ -268,12 +268,18 @@ func tick_circles(dt: float) -> void:
 			if not cb.alive(e) or Vector2(e.x - c["x"], e.z - c["z"]).length() > float(p["radius"]):
 				continue
 			busy = true
+			cb.cause = {"move": circle_name(c), "marked": float(c["all"]), "tip": "Step out of the circle."}
 			cb.deal(src, e, src.dmg * float(p["mult"]))
 			busy = false
 			if p.has("root") and cb.alive(e):
 				cb.buff(e, {"id": "elite_frost", "status": "root", "dur": float(p["root"]), "root": true})
 			if e == main.P:
 				main.shake(0.15)
+
+
+## What the warning and the death window call one of those circles.
+func circle_name(c: Dictionary) -> String:
+	return str(powers[c["id"]].get("burst", powers[c["id"]]["name"]))
 
 
 ## Takes the circles away, for a new game.
