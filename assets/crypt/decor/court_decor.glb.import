@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dwtn388a6wfke"
-path="res://.godot/imported/court_decor.glb-d9635af369677770502a97354aa20342.scn"
+path="res://.godot/imported/court_decor.glb-c875296f68a70f2cf8525697d3d29a8b.scn"
 
 [deps]
 
 source_file="res://assets/crypt/decor/court_decor.glb"
-dest_files=["res://.godot/imported/court_decor.glb-d9635af369677770502a97354aa20342.scn"]
+dest_files=["res://.godot/imported/court_decor.glb-c875296f68a70f2cf8525697d3d29a8b.scn"]
 
 [params]
 

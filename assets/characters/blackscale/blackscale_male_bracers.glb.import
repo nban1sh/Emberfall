@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bhy5srjems03t"
-path="res://.godot/imported/blackscale_male_bracers.glb-96c2853a67f78ab5e71901b067c8b005.scn"
+path="res://.godot/imported/blackscale_male_bracers.glb-eb36590509147191b3a773692523fa9a.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_male_bracers.glb"
-dest_files=["res://.godot/imported/blackscale_male_bracers.glb-96c2853a67f78ab5e71901b067c8b005.scn"]
+dest_files=["res://.godot/imported/blackscale_male_bracers.glb-eb36590509147191b3a773692523fa9a.scn"]
 
 [params]
 

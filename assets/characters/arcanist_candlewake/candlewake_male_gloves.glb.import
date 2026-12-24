@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dcpwo4gqjcpul"
-path="res://.godot/imported/candlewake_male_gloves.glb-16b07008f48d9eedb6af83b75289c547.scn"
+path="res://.godot/imported/candlewake_male_gloves.glb-1ce67d7bc9354dd681235bab3ac09269.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_male_gloves.glb"
-dest_files=["res://.godot/imported/candlewake_male_gloves.glb-16b07008f48d9eedb6af83b75289c547.scn"]
+dest_files=["res://.godot/imported/candlewake_male_gloves.glb-1ce67d7bc9354dd681235bab3ac09269.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bk6kftqt17a12"
-path="res://.godot/imported/throneguard_shield.glb-99aaa095275813c3997620abeedd20da.scn"
+path="res://.godot/imported/throneguard_shield.glb-92cdaef5eccd25d64393501a0ffec3af.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/throneguard_shield.glb"
-dest_files=["res://.godot/imported/throneguard_shield.glb-99aaa095275813c3997620abeedd20da.scn"]
+dest_files=["res://.godot/imported/throneguard_shield.glb-92cdaef5eccd25d64393501a0ffec3af.scn"]
 
 [params]
 

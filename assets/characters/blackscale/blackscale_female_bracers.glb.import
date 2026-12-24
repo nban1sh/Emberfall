@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://85sq6bu6bv3p"
-path="res://.godot/imported/blackscale_female_bracers.glb-5fe69db3d0f215afbd5485ee0b3d2dd8.scn"
+path="res://.godot/imported/blackscale_female_bracers.glb-26e3c8722a6c5db0071d9e5592d23c5a.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_female_bracers.glb"
-dest_files=["res://.godot/imported/blackscale_female_bracers.glb-5fe69db3d0f215afbd5485ee0b3d2dd8.scn"]
+dest_files=["res://.godot/imported/blackscale_female_bracers.glb-26e3c8722a6c5db0071d9e5592d23c5a.scn"]
 
 [params]
 

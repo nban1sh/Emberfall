@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c31gcq4ayhr3m"
-path="res://.godot/imported/blackscale_male_body.glb-9e064577347cc73d4037de74baa9360a.scn"
+path="res://.godot/imported/blackscale_male_body.glb-b1e24fe1764735946637c3a6bba42263.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_male_body.glb"
-dest_files=["res://.godot/imported/blackscale_male_body.glb-9e064577347cc73d4037de74baa9360a.scn"]
+dest_files=["res://.godot/imported/blackscale_male_body.glb-b1e24fe1764735946637c3a6bba42263.scn"]
 
 [params]
 

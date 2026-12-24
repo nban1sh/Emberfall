@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cmxucinj4t2fn"
-path="res://.godot/imported/throneguard_male_bracers.glb-8edab1a9431f02710344fe5985ec508d.scn"
+path="res://.godot/imported/throneguard_male_bracers.glb-ac06a26a6049db4c1de9a45e03903dd7.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_male_bracers.glb"
-dest_files=["res://.godot/imported/throneguard_male_bracers.glb-8edab1a9431f02710344fe5985ec508d.scn"]
+dest_files=["res://.godot/imported/throneguard_male_bracers.glb-ac06a26a6049db4c1de9a45e03903dd7.scn"]
 
 [params]
 

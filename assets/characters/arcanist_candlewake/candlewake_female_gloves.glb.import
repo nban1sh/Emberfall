@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://e1ulpy0vvd6a"
-path="res://.godot/imported/candlewake_female_gloves.glb-9a2aa26f798b29e6c64759badbff2667.scn"
+path="res://.godot/imported/candlewake_female_gloves.glb-406d1d2ba0dd7b0e3bf96f160783d14f.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_female_gloves.glb"
-dest_files=["res://.godot/imported/candlewake_female_gloves.glb-9a2aa26f798b29e6c64759badbff2667.scn"]
+dest_files=["res://.godot/imported/candlewake_female_gloves.glb-406d1d2ba0dd7b0e3bf96f160783d14f.scn"]
 
 [params]
 

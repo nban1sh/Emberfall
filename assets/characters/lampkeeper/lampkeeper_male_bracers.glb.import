@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://7yp6s80k4xil"
-path="res://.godot/imported/lampkeeper_male_bracers.glb-f846b48e3f7a3c829f6a81fc2849f849.scn"
+path="res://.godot/imported/lampkeeper_male_bracers.glb-72998e35fc1a2b25e8f3a546b04db548.scn"
 
 [deps]
 
 source_file="res://assets/characters/lampkeeper/lampkeeper_male_bracers.glb"
-dest_files=["res://.godot/imported/lampkeeper_male_bracers.glb-f846b48e3f7a3c829f6a81fc2849f849.scn"]
+dest_files=["res://.godot/imported/lampkeeper_male_bracers.glb-72998e35fc1a2b25e8f3a546b04db548.scn"]
 
 [params]
 

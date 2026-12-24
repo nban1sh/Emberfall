@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://lwdgrlhwf18r"
-path="res://.godot/imported/candlewake_male_body.glb-18dd6679231cdb293f5ef887e8ffae11.scn"
+path="res://.godot/imported/candlewake_male_body.glb-854b7b135e3cf2d8d4b44efd1958c975.scn"
 
 [deps]
 
 source_file="res://assets/characters/arcanist_candlewake/candlewake_male_body.glb"
-dest_files=["res://.godot/imported/candlewake_male_body.glb-18dd6679231cdb293f5ef887e8ffae11.scn"]
+dest_files=["res://.godot/imported/candlewake_male_body.glb-854b7b135e3cf2d8d4b44efd1958c975.scn"]
 
 [params]
 

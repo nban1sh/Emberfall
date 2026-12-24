@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c1q3bpr1n6hmt"
-path="res://.godot/imported/throneguard_female_helmet.glb-21308241fd31c63b59188812b7d77997.scn"
+path="res://.godot/imported/throneguard_female_helmet.glb-4358f4c2ccb17e1689032645f0f53362.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_female_helmet.glb"
-dest_files=["res://.godot/imported/throneguard_female_helmet.glb-21308241fd31c63b59188812b7d77997.scn"]
+dest_files=["res://.godot/imported/throneguard_female_helmet.glb-4358f4c2ccb17e1689032645f0f53362.scn"]
 
 [params]
 

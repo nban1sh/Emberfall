@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bgdt4qkpgu70j"
-path="res://.godot/imported/lampkeeper_mace.glb-e38e972a419f0eb3c6a84080945cfd90.scn"
+path="res://.godot/imported/lampkeeper_mace.glb-db89319de935b4dbc6506a4de2b5f2ab.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/lampkeeper_mace.glb"
-dest_files=["res://.godot/imported/lampkeeper_mace.glb-e38e972a419f0eb3c6a84080945cfd90.scn"]
+dest_files=["res://.godot/imported/lampkeeper_mace.glb-db89319de935b4dbc6506a4de2b5f2ab.scn"]
 
 [params]
 

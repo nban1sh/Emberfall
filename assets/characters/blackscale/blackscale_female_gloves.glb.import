@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c7r1jrnopkdeg"
-path="res://.godot/imported/blackscale_female_gloves.glb-e6beea4db7d5caec70f03b2eeceaecb4.scn"
+path="res://.godot/imported/blackscale_female_gloves.glb-a8fc1251bd9985ca1af1a5c2010b3f2f.scn"
 
 [deps]
 
 source_file="res://assets/characters/blackscale/blackscale_female_gloves.glb"
-dest_files=["res://.godot/imported/blackscale_female_gloves.glb-e6beea4db7d5caec70f03b2eeceaecb4.scn"]
+dest_files=["res://.godot/imported/blackscale_female_gloves.glb-a8fc1251bd9985ca1af1a5c2010b3f2f.scn"]
 
 [params]
 

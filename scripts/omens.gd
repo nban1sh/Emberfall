@@ -338,7 +338,7 @@ func _fall(k: Dictionary, dt: float) -> void:
 	var at := {"x": k["x"], "y": main.wd.floor_y(k["x"], k["z"]), "z": k["z"]}
 	cb.fx(at, k["col"], float(k["r"]))
 	if cb._near_player(at):
-		main.sfx("slam" if k["rock"] != null and main.audio != null and main.audio.has("slam") else "magic", 0.8)
+		main.sfx("stone_lands" if k["rock"] != null else "magic", 0.8)
 	for m in cb.mobs.duplicate():
 		if cb.alive(m) and not m.threat.is_empty() and touches(m) and _under(k, m):
 			cb._ticking = true   # like a bleed, so it sets nothing else off

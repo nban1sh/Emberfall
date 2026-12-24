@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dfs3etox6ouwi"
-path="res://.godot/imported/lampkeeper_female_gloves.glb-edddbc88d3b7962ec4022227d42e076e.scn"
+path="res://.godot/imported/lampkeeper_female_gloves.glb-e556a33f293a8ea8081f127ec49776bd.scn"
 
 [deps]
 
 source_file="res://assets/characters/lampkeeper/lampkeeper_female_gloves.glb"
-dest_files=["res://.godot/imported/lampkeeper_female_gloves.glb-edddbc88d3b7962ec4022227d42e076e.scn"]
+dest_files=["res://.godot/imported/lampkeeper_female_gloves.glb-e556a33f293a8ea8081f127ec49776bd.scn"]
 
 [params]
 

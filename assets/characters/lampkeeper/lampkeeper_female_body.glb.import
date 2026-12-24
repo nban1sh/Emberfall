@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bswwokipc5ilt"
-path="res://.godot/imported/lampkeeper_female_body.glb-cca5faa6276cd4e96333953440f57205.scn"
+path="res://.godot/imported/lampkeeper_female_body.glb-2ff1e8d8ac7efc010030db9301140a65.scn"
 
 [deps]
 
 source_file="res://assets/characters/lampkeeper/lampkeeper_female_body.glb"
-dest_files=["res://.godot/imported/lampkeeper_female_body.glb-cca5faa6276cd4e96333953440f57205.scn"]
+dest_files=["res://.godot/imported/lampkeeper_female_body.glb-2ff1e8d8ac7efc010030db9301140a65.scn"]
 
 [params]
 

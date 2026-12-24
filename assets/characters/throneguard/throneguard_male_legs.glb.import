@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://deiv2ght0nxwb"
-path="res://.godot/imported/throneguard_male_legs.glb-108bdd1a695d917608aed1b226e260e1.scn"
+path="res://.godot/imported/throneguard_male_legs.glb-a9376856bdb816bc1fc9624c59f563b0.scn"
 
 [deps]
 
 source_file="res://assets/characters/throneguard/throneguard_male_legs.glb"
-dest_files=["res://.godot/imported/throneguard_male_legs.glb-108bdd1a695d917608aed1b226e260e1.scn"]
+dest_files=["res://.godot/imported/throneguard_male_legs.glb-a9376856bdb816bc1fc9624c59f563b0.scn"]
 
 [params]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cmosn5lhr7kyn"
-path="res://.godot/imported/throneguard_greatsword.glb-e5e5d006f40ded6381863545b999cdf3.scn"
+path="res://.godot/imported/throneguard_greatsword.glb-690edf377c0bac55b33021393dde99fb.scn"
 
 [deps]
 
 source_file="res://assets/weapons/sets/throneguard_greatsword.glb"
-dest_files=["res://.godot/imported/throneguard_greatsword.glb-e5e5d006f40ded6381863545b999cdf3.scn"]
+dest_files=["res://.godot/imported/throneguard_greatsword.glb-690edf377c0bac55b33021393dde99fb.scn"]
 
 [params]
 
