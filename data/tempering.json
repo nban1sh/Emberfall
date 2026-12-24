@@ -25,10 +25,18 @@
  },
  "drops": {
   "_note": "chance that a creature killed in the crypt leaves its section's ember, once the player can use it. big is for bosses and minibosses (they drop set pieces), elite for monsters with random powers (elites.gd).",
-  "plain": 0.08,
+  "plain": 0.05,
   "elite": 0.5,
   "big": 1.0,
   "big_count": 2
+ },
+ "scrap": {
+  "_note": "embers of its own crypt section a spare piece breaks down into, by rarity (tempering.gd scrap_of). set and masterwork are for set pieces.",
+  "rare": 1,
+  "epic": 2,
+  "relic": 4,
+  "set": 2,
+  "masterwork": 4
  },
  "caps": {
   "leech": 0.06,
