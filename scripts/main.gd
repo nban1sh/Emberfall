@@ -1474,20 +1474,23 @@ func _creation_input(event: InputEvent) -> bool:
 
 
 # ---------------- player ----------------
-var on_block := false     # the player is standing on a low block, not the ground
+var on_block := false     # the player is standing on something (a table, a fence, the watchtower), not the ground
+var fall_from := 0.0      # the highest their feet have been since they left the ground
 
 
 func _update_player(dt: float) -> void:
 	var root: Node3D = P.m["root"]
 	if P.dead:
 		P.moving = false
-		P.y = floor_of(P) + 0.25
+		_fall(dt)
+		P.y += 0.25   # the lying body's middle is that far above the floor
 		_place(P, dt, 0.0)
+		P.y -= 0.25
 		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
 		return
 	root.rotation.x = 0.0
 	if P.charging != null or combat.stunned(P):
-		P.y = floor_of(P)
+		_fall(dt)
 		_place(P, dt, 1.0 if P.moving else 0.0)
 		P.moving = false
 		return
@@ -1588,20 +1591,7 @@ func _update_player(dt: float) -> void:
 			click_target = false
 			pending_talk = null
 
-	var gy: float = floor_of(P)
-	if not P.air and on_block and P.y - gy > 0.3:
-		P.air = true      # walked off the edge of a low block: drop down
-		P.vy = 0.0
-	on_block = not P.up and gy > wd.floor_y(P.x, P.z) + 0.01
-	if P.air:
-		P.vy -= float(game.get("gravity", 18.0)) * dt
-		P.y += P.vy * dt
-		if P.y <= gy:
-			P.y = gy
-			P.air = false
-			P.vy = 0.0
-	else:
-		P.y = gy
+	_fall(dt)
 	# The model plays jump, fall and landing clips from these.
 	P.m["air"] = P.air
 	P.m["vy"] = P.vy
@@ -1618,11 +1608,56 @@ func _update_player(dt: float) -> void:
 	combat.strikes.ribbons(dt)
 
 
+## Keeps the player's feet on what is under them, or takes them through a jump or a drop.
+func _fall(dt: float) -> void:
+	var gy: float = floor_of(P)
+	if not P.air:
+		fall_from = P.y
+		if on_block and P.y - gy > 0.3:
+			P.air = true      # walked off the edge of what they stood on: drop down
+			P.vy = 0.0
+	on_block = gy > wd.floor_y(P.x, P.z) + 0.01
+	if not P.air:
+		P.y = gy
+		return
+	# Height gained is worked out exactly, so a jump is as high at 30 frames a second as at 120.
+	var g := float(game.get("gravity", 18.0))
+	P.y += P.vy * dt - 0.5 * g * dt * dt
+	P.vy -= g * dt
+	fall_from = maxf(fall_from, P.y)
+	if P.y <= gy:
+		P.y = gy
+		P.air = false
+		P.vy = 0.0
+		_landed(fall_from - gy)
+
+
+## A long fall hurts: past fall_safe metres, fall_hurt of the player's full health for each one more.
+## It never kills by itself.
+func _landed(drop: float) -> void:
+	var over := drop - float(game.get("fall_safe", 5.0))
+	if over <= 0.0 or P.dead or god_mode or wd.tile_at(P.x, P.z) == WorldData.WA:
+		return
+	var hurt := mini(roundi(P.max_hp * over * float(game.get("fall_hurt", 0.04))), int(P.hp) - 1)
+	if hurt < 1:
+		return
+	P.hp -= hurt
+	combat.float_text(P, str(hurt), Color("#ff5a4a"))
+	hud.chat("sys", "You land hard and lose %d health." % hurt)
+	sfx_own("hurt")
+	shake(0.15)
+
+
 ## The height an entity stands at, which also keeps track of whether it is on the watchtower.
 func floor_of(e: Ent) -> float:
 	if wd.tower == null or not wd.tower.near(e.x, e.z):
 		e.up = false
 		return _ground_of(e)
+	if e == P:
+		# On their feet they stay on the floor they are on; in the air it goes by how high they are.
+		var s: Array = wd.tower.stand(P.x, P.z, PLAYER_R, P.up, P.y if P.air else maxf(P.y, wd.tower.top_y(P.x, P.z)) if P.up else P.y)
+		P.up = s[1]
+		return s[0]
 	e.up = wd.tower.still_up(e.up, e.x, e.z)
 	return wd.tower.top_y(e.x, e.z) if e.up else _ground_of(e)
 
@@ -1976,6 +2011,8 @@ func teleport(q: Vector3, face: float) -> void:
 	P.up = false
 	ct_up = false
 	P.y = wd.floor_y(q.x, q.z)
+	P.air = false
+	P.vy = 0.0
 	P.face = face
 	yaw = face + PI
 	approach = null
@@ -2507,7 +2544,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		match k.keycode:
 			KEY_SPACE:
-				if not P.air:
+				if not P.air and not P.dead and not combat.stunned(P):
 					P.air = true
 					P.vy = float(game.get("jump_speed", 6.4))
 			KEY_M:

@@ -7,10 +7,10 @@ const ART_HORIZONTAL_SCALE := 0.82
 const CRYPT_THRESHOLD_Y := 19.82
 const CRYPT_THRESHOLD_BOTTOM_Z := -0.01
 ## A loose piece of rubble whose stone top is at most this high above the ground can be jumped
-## onto and over. A jump lifts the feet about 1.14 m (data/game.json: jump_speed 6.4, gravity 18),
+## onto and over. A jump lifts the feet about 1.36 m (data/game.json: jump_speed 7, gravity 18),
 ## so this leaves room to clear the top while running at it. Walls, gates and anything taller
 ## stay solid whatever the height.
-const JUMPABLE_TOP := 1.0
+const JUMPABLE_TOP := 1.2
 const NEVER_JUMPABLE := ["wall", "boundary", "gate", "jamb", "stair", "crypt", "chapel", "alcove",
 	"arch", "pier", "altar", "canopy", "beam", "lintel"]
 
@@ -165,9 +165,9 @@ func _add_model_collisions(model: Node3D) -> void:
 			wb._solid(mesh_instance)
 		# Low rubble blocks only up to its top, so a jump carries the player onto and over it.
 		var top := _jump_top(mesh_instance)
+		for i in range(first, world.obs.size()):
+			world.obs[i][7] = top
 		if top != INF:
-			for i in range(first, world.obs.size()):
-				world.obs[i][7] = top
 			mesh_instance.set_meta("jump_shapes", range(first, world.obs.size()))
 
 
