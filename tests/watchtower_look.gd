@@ -27,7 +27,7 @@ func _run() -> void:
 	var wb = load("res://scripts/world_builder.gd").new()
 	wb.assets = assets
 	wb.build(wd, world)
-	load("res://scripts/static_merge.gd").run(world, wd.W * wd.C, wb.flames + wb.mills + wb.glows + wb.flags + [wb.tower_roof])
+	load("res://scripts/static_merge.gd").run(world, wd.W * wd.C, wb.flames + wb.mills + wb.flags + [wb.tower_roof])
 	var sky = load("res://scripts/day_night.gd").new()
 	sky.setup(world)
 	sky.update(0.4, 0.1, true)

@@ -240,7 +240,7 @@ func on_talk(npc_id: String) -> String:
 
 
 ## How far an objective in the crypt has come: a writing read, braziers burning on a floor, or a
-## floor stood on. What was read or lit before the quest was taken counts.
+## floor stood on; or the shrine's blessing, kept with them. What was read or lit before the quest was taken counts.
 func _crypt_count(o: Dictionary) -> int:
 	var cr = main.crypt
 	if cr == null or not cr.deep_loaded:
@@ -248,6 +248,8 @@ func _crypt_count(o: Dictionary) -> int:
 	match str(o["kind"]):
 		"read":
 			return 1 if cr.deep["read"].has(str(o["target"])) else 0
+		"bless":
+			return 1 if cr.deep["blessed"].has(str(o["target"])) else 0
 		"floor":
 			return 1 if cr.level == int(o["target"]) else 0
 	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and cr.ever_lit(b)).size()
@@ -267,7 +269,7 @@ func _check_visit() -> void:
 			var have := prog_of(str(q["id"]), i)
 			if have >= int(o["count"]):
 				continue
-			if str(o["kind"]) in ["read", "light", "floor"]:
+			if str(o["kind"]) in ["read", "light", "floor", "bless"]:
 				var n := _crypt_count(o)
 				if n > have:
 					prog(str(q["id"]), i, n - have)
@@ -441,7 +443,7 @@ func quest_areas(q: Dictionary) -> Array:
 				for n in nodes:
 					if str(n["type"]) == str(o["target"]):
 						pts.append(Vector2(float(n["x"]), float(n["z"])))
-			"visit":
+			"visit", "bless":
 				for l in wd.landmarks:
 					if str(l["id"]) == str(o["target"]):
 						out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})

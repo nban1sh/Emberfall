@@ -1,5 +1,5 @@
 {
- "about": "Words for the journal's Lore pages. world: known from the start. places: one text per landmark id (thornwatch_woods.json and barrow.json), shown once the player has found the place. The writings found in the crypt are in barrow.json under lore.",
+ "about": "Words for the journal's Lore pages. world: known from the start. places: one text per landmark id (thornwatch_woods.json and barrow.json), shown once the player has found the place. shrine_after: added to the shrine's page once the player has been blessed there. The writings found in the crypt are in barrow.json under lore.",
  "world": [
   {
    "id": "allied",
@@ -30,5 +30,6 @@
   "way": "The waystone marks the Kingsroad south to the Kingsvale. The road is closed past this point, by order of the capital. The order gives no reason.",
   "farm": "Harl Aldmere built the barn with his own hands, and his family still works the land around it. The farm feeds the fort, and the fort keeps the wolves off the farm.\n\nThe family shares its name with the old lords of this valley. Harl doesn't like to talk about it.",
   "barrow": "Old songs say a thane named Morcant was buried under these stones with his sworn guard, and that he swore never to yield his hill.\n\nThe seal on the stair is broken now, and there are lights below. The dead left writings behind them. Look for carvings, tablets and loose pages on every floor."
- }
+ },
+ "shrine_after": "Wenna knew what it was for. The thanes' men stopped here with everyone they took down to the fire and had them hold their hands over the flame, because the last door opens only for someone who has been blessed at it. The name was cut away later, when nobody wanted to say who had built it."
 }

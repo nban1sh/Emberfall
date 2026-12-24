@@ -157,6 +157,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, four people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
+- **The last door** (floor 15) shuts Vhalgrath in and opens only to someone blessed at the Forgotten Shrine in the southeast
+  woods. Wenna sends you there early on floor 13 ("Four Arches in the Woods"), and the door itself says where to go. **F** at
+  the altar gives the blessing, and afterwards the flame takes you back to Wenna or straight to the door. Characters who had
+  already killed Vhalgrath have it open. `scripts/shrine.gd` and `scripts/last_door.gd`; `tests/shrine_check.gd` checks both.
 - **Sourroot Camp** (floor 7, halfway down, where the Broken Deep waystone sets you down): a few Sourroot goblins who chew a
   bitter root so the Ember can't talk to them in their sleep, and who hate Skrag for it. Three hide tents, a fire and their junk.
   It is safe ground: no monster lives near it, monsters don't notice you inside and give up a chase into it, the hunter

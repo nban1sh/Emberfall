@@ -143,6 +143,9 @@ func _due(when: String) -> bool:
 			return not main.crypt.secrets.hinted.is_empty()
 		"shrine", "oil":
 			return _on_floor(when)
+		"last_door":
+			var known: Array = main.crypt.deep["blessed"]
+			return known.has("door_seen") and not known.has("shrine")
 		"hunter":
 			return int(main.crypt.surprises.hunt.get("seen", 0)) > 0
 		"captive":

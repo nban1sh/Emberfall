@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (receive the blessing at the Forgotten Shrine). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
  "story": [
   "welcome",
   "wolves",
@@ -1354,6 +1354,31 @@
    "xp": 1500,
    "money": 540,
    "end": "So in every age, somebody from the thane's own family had to go. And Morcant was the last one who did it himself. After that they built the gaol and sent us. I suppose that was easier."
+  },
+  {
+   "id": "vault_shrine",
+   "chain": "The Fallen Flame",
+   "section": 5,
+   "giver": "wenna",
+   "requires": "vault_names",
+   "level": 18,
+   "title": "Four Arches in the Woods",
+   "text": "There's one more door, right at the bottom, and it won't open for just anybody. Before they brought me down here they stopped at a shrine in the woods, the one with the four arches. There was a little flame on the stone. They made me hold my hands over it while somebody said a blessing, so that the door would take me. You'll need the same. Go before you get down there, it's a long way back.",
+   "objectives": [
+    {
+     "kind": "bless",
+     "target": "shrine",
+     "count": 1,
+     "label": "Receive the blessing at the Forgotten Shrine"
+    }
+   ],
+   "xp": 1500,
+   "money": 560,
+   "end": "Your hands smell of candles. Mine did too, the whole way down. I thought it was a nice thing they were doing for me. Well, the door will think you're the next one now, and it'll let you in. It can't tell that you've come to put the fire out.",
+   "item": [
+    "healing_draught",
+    4
+   ]
   },
   {
    "id": "vault_priests",
