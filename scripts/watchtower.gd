@@ -16,6 +16,8 @@ const APRON := 0.5            # level bit in front of it, still on the ground
 const TOP_X := 1.1            # where the last flight reaches the top
 const GATE_X1 := 2.8          # the gap in the deck's railing runs from TOP_X to here
 const RAIL_Z := FOOT_Z + 0.3  # the railings start a little up the ramp
+const RAIL_H := 1.1           # top of a railing above its floor: low enough to jump
+const BODY := 1.2             # someone whose feet are less than this under a floor bumps into its edge
 const LOW := 0.45             # up to this height you step between ground and ramp
 const HEADROOM := 2.4         # less than this under the ramp and nobody walks there
 const SLOPE := DECK_H / ((IN - FOOT_Z) + 2.0 * (2.0 * IN) + (TOP_X + IN))
@@ -40,7 +42,7 @@ var floors: Array = [
 const FLIGHTS := [1, 3, 5, 7]
 const DECK_I := 10
 
-## Railings as [from, to]. Nobody on the tower gets past one, so nobody falls off.
+## Railings as [from, to]. Nobody walks past one, but the player can jump onto and over it.
 var rails: Array = [
 	# outside of the ramp
 	[Vector2(OUT, RAIL_Z), Vector2(OUT, IN)], [Vector2(OUT, IN), Vector2(OUT, OUT)],
@@ -57,6 +59,7 @@ var rails: Array = [
 	[Vector2(DECK, -DECK), Vector2(DECK, DECK)], [Vector2(DECK, DECK), Vector2(-DECK, DECK)], [Vector2(-DECK, DECK), Vector2(-DECK, -DECK)],
 ]
 
+var rail_tops: Array = []     # for each railing, the height of its top at both ends
 var wd
 var mid := Vector2.ZERO       # the tower's middle in the world, and the ground there
 var base_y := 0.0
@@ -66,9 +69,17 @@ func setup(world, x: float, z: float) -> void:
 	wd = world
 	mid = Vector2(x, z)
 	base_y = wd.ground_y(x, z)
-	# Under the low end of the ramp there is no room to walk.
+	for s in rails:
+		rail_tops.append(Vector2(rail_foot(s[0], s[1]), rail_foot(s[1], s[0])) + Vector2.ONE * RAIL_H)
+	# Under the low end of the ramp there is no room to walk. In short steps, each as high as the ramp
+	# over it, so that jumping off the ramp's side there clears it.
 	var z1 := FOOT_Z + HEADROOM / SLOPE
-	wd.add_shape(1, x + (IN + OUT) / 2.0, z + (RAIL_Z + z1) / 2.0, (OUT - IN) / 2.0, (z1 - RAIL_Z) / 2.0)
+	const STEPS := 16
+	for i in STEPS:
+		var a := lerpf(RAIL_Z, z1, float(i) / STEPS)
+		var b := lerpf(RAIL_Z, z1, float(i + 1) / STEPS)
+		wd.add_shape(1, x + (IN + OUT) / 2.0, z + (a + b) / 2.0, (OUT - IN) / 2.0, (b - a) / 2.0, 0.0,
+			base_y + SLOPE * (b - FOOT_Z))
 
 
 func near(x: float, z: float) -> bool:
@@ -87,6 +98,14 @@ func piece(p: Vector2) -> int:
 func _h(i: int, p: Vector2) -> float:
 	var f: Array = floors[i]
 	return float(f[1]) + float(f[2]) * p.x + float(f[3]) * p.y
+
+
+## Height of the floor a railing stands on at its end p; to is its other end.
+func rail_foot(p: Vector2, to: Vector2) -> float:
+	var q := p.lerp(to, 0.02)
+	var n := (to - p).orthogonal().normalized() * 0.05
+	# Where two floors meet at a railing (the top landing beside the first flight) it is the higher one's.
+	return maxf(_h(piece(q + n), q) if piece(q + n) >= 0 else 0.0, _h(piece(q - n), q) if piece(q - n) >= 0 else 0.0)
 
 
 ## Whether the ramp or the deck is at (x, z) in the world.
@@ -112,10 +131,43 @@ func still_up(up: bool, x: float, z: float) -> bool:
 	return i >= 0 and (up or _h(i, p) < LOW)
 
 
+## Whether the floor h above the ground is under someone's feet at height f, rather than over their
+## head. up: they were on the tower a moment ago, so a rising ramp still carries them.
+func _under(h: float, f: float, up: bool) -> bool:
+	return h < LOW or f >= h - (0.6 if up else 0.06)
+
+
+## Where the player, who can jump, stands at (x, z) with their feet at that height:
+## [height of the floor or railing under them, whether that is on the tower].
+func stand(x: float, z: float, r: float, up: bool, feet: float) -> Array:
+	var p := Vector2(x, z) - mid
+	var f := feet - base_y
+	var i := piece(p)
+	var on := i >= 0 and _under(_h(i, p), f, up)
+	var y: float = base_y + _h(i, p) if on else wd.stand_y(x, z, r, feet)
+	for k in rails.size():
+		var q := _on_rail(k, p)
+		if q.x < r and q.y > y - base_y and f >= q.y - 0.06:
+			y = base_y + q.y
+			on = true
+	return [y, on]
+
+
+## How far p is from railing k, and how high its top is at the nearest point.
+func _on_rail(k: int, p: Vector2) -> Vector2:
+	var a: Vector2 = rails[k][0]
+	var b: Vector2 = rails[k][1]
+	var c := Geometry2D.get_closest_point_to_segment(p, a, b)
+	return Vector2(c.distance_to(p), lerpf(rail_tops[k].x, rail_tops[k].y, c.distance_to(a) / a.distance_to(b)))
+
+
 ## Whether someone of radius r can go from (x, z) to (nx, nz), on the tower or on the ground round it.
-func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool) -> bool:
+## feet: the player's feet height, as for world_data.walkable; nobody else jumps.
+func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool, feet: float = -INF) -> bool:
 	var a := Vector2(x, z) - mid
 	var b := Vector2(nx, nz) - mid
+	if feet > -INF:
+		return _can_jump(a, b, r, up, feet)
 	var i := piece(b)
 	var from := piece(a) if up else -1
 	if i >= 0 and (from >= 0 or _h(i, b) < LOW) and _clear(a, b, r):
@@ -123,6 +175,27 @@ func can_step(x: float, z: float, nx: float, nz: float, r: float, up: bool) -> b
 	if from >= 0 and _h(from, a) >= LOW:
 		return false
 	return wd.walkable(nx, nz, r)
+
+
+func _can_jump(a: Vector2, b: Vector2, r: float, up: bool, feet: float) -> bool:
+	var f := feet - base_y
+	for k in rails.size():
+		var q := _on_rail(k, b)
+		if f >= q.y - 0.02 or f + BODY < q.y - RAIL_H:
+			continue   # over it, or well below it
+		# Whoever comes down beside a railing may always move away from it.
+		if q.x < r and q.x < _on_rail(k, a).x - 0.0001:
+			return false
+		if Geometry2D.segment_intersects_segment(a, b, rails[k][0], rails[k][1]) != null:
+			return false
+	var i := piece(b)
+	if i >= 0:
+		var h := _h(i, b)
+		if _under(h, f, up):
+			return true
+		if f > h - BODY:
+			return false
+	return wd.walkable(b.x + mid.x, b.y + mid.y, r, feet)
 
 
 func _clear(a: Vector2, b: Vector2, r: float) -> bool:
@@ -134,13 +207,28 @@ func _clear(a: Vector2, b: Vector2, r: float) -> bool:
 	return true
 
 
+## The floor piece at p, or for someone standing on a railing the one it belongs to.
+func _nearest(p: Vector2) -> int:
+	var i := piece(p)
+	if i >= 0:
+		return i
+	var best := INF
+	for k in floors.size():
+		var r: Rect2 = floors[k][0]
+		var d := p.distance_to(p.clamp(r.position, r.end))
+		if d < best:
+			best = d
+			i = k
+	return i
+
+
 ## The next spot to walk to on the way from (x, z) to (tx, tz), when either is on the tower.
 func waypoint(x: float, z: float, up: bool, tx: float, tz: float, t_up: bool) -> Vector2:
 	var goal := Vector2(tx, tz)
 	var a := Vector2(x, z) - mid
 	var b := goal - mid
-	var i := piece(a) if up else -1
-	var j := piece(b) if t_up else -1
+	var i := _nearest(a) if up else -1
+	var j := _nearest(b) if t_up else -1
 	if i < 0 and j < 0:
 		return goal
 	var cx := (IN + OUT) / 2.0
