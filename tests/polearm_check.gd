@@ -5,7 +5,7 @@ extends SceneTree
 ## may go into the ground, the shaft may not pass through the head, and the hands may not jump. A thrust must
 ## drive the point ahead, a chop must come down and a sweep must go across. A guard with a halberd and shield
 ## must thrust it, and no weapon may shine all over in one flat colour (the white Glass Spear).
-## No world is built. Headless, about 40 s. With a window, "-- film=<folder>" saves frames of the sequence.
+## No world is built. Run it with --fixed-fps 30, headless, under a minute. With a window, "-- film=<folder>" saves frames of the sequence.
 ## Exit code 1 if a check fails.
 
 const Models = preload("res://scripts/models.gd")
@@ -30,6 +30,7 @@ var shot := 0
 
 
 func _initialize() -> void:
+	Engine.physics_ticks_per_second = 30   # one step of DT for each frame looked at
 	art = ArtAssets.new()
 	art.load_all()
 	models = Models.new()
