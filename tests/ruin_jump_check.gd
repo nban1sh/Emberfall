@@ -117,7 +117,7 @@ func _check_shape(nm: String, o: Array) -> void:
 func _open_ground(c: Vector2, dir: Vector2, dist: float) -> Vector2:
 	for k in 31:
 		var p := c + dir * (dist + k * 0.1)
-		if wd.walkable(p.x, p.y, PR):
+		if wd.walkable(p.x, p.y, PR + 0.06):   # _run stops up to 5 cm short of it
 			return p
 	return Vector2.INF
 
