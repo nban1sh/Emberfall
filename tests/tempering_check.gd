@@ -383,7 +383,7 @@ func _drops() -> void:
 			if not got.is_empty():
 				n += 1
 				_ok(got[0][0] == tp.ember(n_of)["item"], "the section's own ember")
-		_ok(n > 100 and n < 230, "section %d: %d embers from 2000 kills" % [sec, n])
+		_ok(n > 60 and n < 150, "section %d: %d embers from 2000 kills" % [sec, n])
 		_ok(tp.dropped_by(m, {"set_drop": {}}).size() == 1, "a boss always leaves some")
 	_clear_foes()
 

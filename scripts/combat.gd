@@ -232,8 +232,10 @@ func spawn_rest() -> void:
 	spawn_some(INF)
 
 
-func spawn_mob(type: String, pt: Array):
-	var d: Dictionary = ed["types"][type]
+## over: entries that differ from the type's own in enemies.json, for a creature with a look and name of
+## its own (crypt_surprises.gd's hunters) that still drops and counts as its type does.
+func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
+	var d: Dictionary = ed["types"][type].merged(over, true)
 	var lvr: Array = [pt[2], pt[3]] if pt.size() >= 4 else d.get("level", [1, 1])
 	var lv := rng.randi_range(int(lvr[0]), int(lvr[1]))
 	var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))
@@ -354,7 +356,7 @@ func speed_mult(e) -> float:
 	for b in e.buffs:
 		if b.has("slow"):
 			k = minf(k, 1.0 - float(b["slow"]))
-	return k
+	return k * main.omens.pace(e)
 
 
 ## Puts an effect on e; the same id again starts it over. It shows under e's health bar by itself:
@@ -699,6 +701,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		amt *= tal.in_mult(not _ticking, src)
 	if src.kind == "mob":
 		amt *= main.elites.rally(src)
+	amt *= main.omens.harm(src, t)
 	if tal.mod("venom_numb") > 0.0:
 		amt *= 1.0 - tal.mod("venom_numb") * venom_on(src)
 	var absorbed := 0.0
@@ -819,6 +822,7 @@ func kill(t) -> void:
 	t.moving = false
 	t.cast = null
 	if t == P:
+		main.omens.on_death()
 		P.target = null
 		P.auto = null
 		P.charging = null
@@ -842,6 +846,7 @@ func kill(t) -> void:
 	if t.label != null:
 		t.label.visible = false
 	main.elites.on_kill(t)
+	main.omens.on_kill(t)
 	t.respawn_at = now + (rf("rare_respawn", 120) if t.rare else rng.randf_range(rf("respawn_min", 30), rf("respawn_max", 45)))
 	var td: Dictionary = ed["types"].get(t.mob_type, {})
 	if t.ex.get("add", false):
@@ -871,6 +876,7 @@ func kill(t) -> void:
 		hud.banner(t.name + " slain", str(d["slain_text"]))
 	if main.has_method("on_creature_killed"):
 		main.on_creature_killed(t)
+	main.omens.beaten(t)
 
 
 ## Each section of the crypt (three floors) only teaches so much. The share of experience the
@@ -1256,7 +1262,7 @@ func _resolve(id: String, t) -> void:
 	hud.flash_slot(id)
 
 
-## Extra look for an ability ("vfx" in the data): quake, bash, net.
+## Extra look for an ability ("vfx" in the data): quake, net.
 func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 	var P = main.P
 	match kind:
@@ -1264,10 +1270,6 @@ func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 			# Dust thrown out along the ground where the spell lands, and a thump in the camera.
 			_dust_burst(t if t != null else P, float(a.get("target_radius", a.get("radius", 5.0))), 30)
 			main.shake(float(cfg_fx("ability_shake", 0.1)) * 1.5)
-		"bash":
-			if t != null and alive(t):
-				impact_fx(t, true, Color(0.75, 0.85, 1.0))
-				main.shake(float(cfg_fx("ability_shake", 0.1)) * 0.7)
 		"net":
 			if t != null and alive(t):
 				for m in mobs:
@@ -1429,6 +1431,7 @@ func tick(dt: float) -> void:
 	main.talents.tick(dt)
 	_tick_zones(dt)
 	main.elites.tick_circles(dt)
+	main.omens.tick_fight(dt)
 	main.enchants.tick(dt)
 	spells.tick(dt)
 	strikes.tick(dt)
@@ -1441,7 +1444,7 @@ func tick(dt: float) -> void:
 	if not P.dead:
 		var fighting := in_combat()
 		if not fighting and P.hp < P.max_hp:
-			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * dt)
+			P.hp = minf(P.max_hp, P.hp + P.max_hp * cf("regen_out_of_combat", 0.04) * main.omens.mending() * dt)
 		match res_kind():
 			"rage":
 				if not fighting:
@@ -2010,7 +2013,8 @@ func _mob_ai(m, dt: float) -> void:
 				m.respawn_at = now
 				if m.label != null:
 					m.label.visible = false
-			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false), "tough": m.ex.get("tough", false)}
+			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false), "tough": m.ex.get("tough", false),
+				"risen": m.ex.get("risen", false), "no_xp": m.ex.get("no_xp", false), "no_omen": m.ex.get("no_omen", false)}
 		return
 	for e in m.threat.keys():
 		if e.dead:
@@ -2024,12 +2028,12 @@ func _mob_ai(m, dt: float) -> void:
 			m.scan -= dt
 			if m.scan <= 0.0:
 				m.scan = 0.3
-				var r := clampf(rf("aggro_base", 8) + (m.lv - P.lv) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13))
+				var r: float = clampf(rf("aggro_base", 8) + (m.lv - P.lv) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13)) * main.omens.senses()
 				if dist(m, P) < r and not near_fort(P.x, P.z):
 					add_threat(m, P, 1.0)
 					voice(m, "aggro")
 					for o in mobs:
-						if o != m and alive(o) and not o.neutral and o.threat.is_empty() and dist(o, m) < rf("link_range", 6):
+						if o != m and alive(o) and not o.neutral and o.threat.is_empty() and dist(o, m) < rf("link_range", 6) * main.omens.senses():
 							add_threat(o, P, 1.0)
 					return
 		m.wander_t -= dt
@@ -2094,7 +2098,7 @@ func _mob_ai(m, dt: float) -> void:
 		m.chase_stuck = 0.0
 		m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), minf(1.0, dt * 10.0))
 	_spread(m, dt)
-	m.swing -= dt
+	m.swing -= dt * main.omens.pace(m)
 	if d <= reach + 0.3 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = SWING_ANIM

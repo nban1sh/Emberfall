@@ -284,6 +284,38 @@ func dropped_by(t, table: Dictionary) -> Array:
 	return [[str(kinds[0]["item"]), int(dr["big_count"]) if big else 1]]
 
 
+## What a spare piece breaks down into at the forge: [ember's item id, how many], or [] when it holds nothing
+## or the forge can't burn its section's ember yet. Only gear from the crypt holds embers.
+func scrap_of(id: String) -> Array:
+	var d: Dictionary = main.items.item(id)
+	if not d.has("slot"):
+		return []
+	var sec := int(d.get("section", record(id).get("sec", 0)))
+	var kind := str(d.get("rarity", ""))
+	if d.has("set"):
+		kind = "masterwork" if d.get("masterwork", false) else "set"
+	var n := int(data["scrap"].get(kind, 0))
+	for e in data["embers"]:
+		if n > 0 and int(e.get("section", e["n"])) == sec and ember_known(int(e["n"])):
+			return [str(e["item"]), n]
+	return []
+
+
+## Breaks a piece in the bags down into embers. It is gone for good. Returns whether it was done.
+func scrap(id: String) -> bool:
+	var got := scrap_of(id)
+	if _blocked() or got.is_empty() or main.items.count(id) < 1:
+		return false
+	var nm := str(main.items.item(id)["name"])
+	main.items.remove(id, 1)   # which leaves room for the embers
+	main.items.add(got[0], got[1])
+	main.enchants.item_gone(id)
+	main.hud.chat("loot", "Ansgar breaks down %s. You receive: %s x%d." % [nm, main.items.item(got[0])["name"], got[1]])
+	main.sfx("forge")
+	main.items.dirty = true
+	return true
+
+
 # ---------------- the glow ----------------
 ## Light in a tempered weapon or shield, in the colour of its last ember and stronger with each heat.
 ## Returns [colour, strength], or [] for a piece that was never heated.

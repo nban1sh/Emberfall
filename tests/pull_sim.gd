@@ -4,6 +4,7 @@ extends "res://tests/boss_sim.gd"
 ## barrow.json level_info "mob_hp", "mob_dmg" and "few_dmg". One line a floor and group size: how many
 ## fights are won, how long they take and how much health they cost (as a share of a full bar; healing
 ## in between is not taken off, so it can pass 100%).
+## With omen=risen,bursting the floor is under each of those omens in turn (data/omens.json; "all", "none"), to see how much harder it gets.
 ##   -- floors=7,8  runs=6  spec=bulwark,pyre  sizes=1,2,3  gear=last|half|full  dmg=1.0
 
 
@@ -21,7 +22,16 @@ func _process(_d: float) -> bool:
 			arg[a.get_slice("=", 0)] = a.get_slice("=", 1)
 		for fl in range(1, 16):
 			if not arg.has("floors") or str(fl) in arg["floors"].split(","):
-				_floor(fl)
+				var omens: PackedStringArray = arg.get("omen", "none").split(",")
+				if "none" in omens:
+					_floor(fl)
+				for o in main.omens.defs:
+					if (o in omens or "all" in omens) and fl >= int(main.omens.defs[o]["min_floor"]):
+						main.omens.floor_n = fl
+						main.omens.trip["omens"] = {str(fl): o}
+						print("[pull] ", o)
+						_floor(fl)
+				main.omens.floor_n = 0
 		quit(0)
 	return false
 
@@ -93,6 +103,10 @@ func _pull(sp: String, fl: int, group: Array) -> Array:
 	for c in main.items.corpses.duplicate():
 		main.items._drop_corpse(c)
 	main.crypt.level = fl
+	main.omens.marks.map(func(k): k["node"].free())
+	main.omens.marks = []
+	main.omens.rising = []
+	main.omens.tick_fight(0.0)
 	var li: Dictionary = main.wd.cr["level_info"][fl - 1]
 	var at: Vector3 = main.wd.ct(float(li["start"][0]), float(li["start"][1]))
 	P.x = at.x
@@ -132,11 +146,15 @@ func _pull(sp: String, fl: int, group: Array) -> Array:
 	var t := 0.0
 	var lost := 0.0
 	while t < 180.0 and not P.dead:
+		for m in cb.mobs:
+			if m.ex.get("risen", false) and not m in foes:
+				foes.append(m)
 		var up: Array = foes.filter(func(m): return not m.dead)
-		if up.is_empty():
+		if up.is_empty() and main.omens.rising.is_empty():
 			break
 		up.sort_custom(func(a, b): return a.hp < b.hp)
-		_think(sp, up[0])
+		if not up.is_empty():
+			_think(sp, up[0])
 		var h0: float = P.hp
 		cb.tick(DT)
 		lost += maxf(0.0, h0 - P.hp) / P.max_hp

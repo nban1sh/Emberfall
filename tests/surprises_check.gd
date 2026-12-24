@@ -1,0 +1,274 @@
+extends SceneTree
+## Crypt surprises check (scripts/crypt_surprises.gd): on every floor there is room for all of them and
+## the way out can be walked; bargains, oil, traps, the hunter and the prisoner do what they say; and a
+## new trip or quitting leaves nothing behind. Prints [surprises] lines; exit code 1 if something fails.
+##   -- floors=1,2,3   only these floors, so the rest can run beside it (each its own XDG_DATA_HOME)
+var main
+var f := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+
+
+func _ok(cond: bool, msg: String) -> void:
+	if not cond:
+		fails += 1
+		print("[surprises] FAIL ", msg)
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f == 5:
+		main.start_new("Tester", "#d5a074", "#2a1d14")
+	if f == 20:
+		main.set_process(false)
+		main.crypt.set_process(false)
+		var only: Array = range(1, 16)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("floors="):
+				only = Array(a.trim_prefix("floors=").split(",")).map(func(s): return int(s))
+		for n in only:
+			_places(n)
+		_visit(only[0])
+		_shrine(only[0])
+		_oil_and_spikes(only)
+		_prisoner(only[0])
+		_hunter(only[-1])
+		_leave()
+		print("[surprises] ", "PASS" if fails == 0 else "%d FAILED" % fails)
+		quit(1 if fails > 0 else 0)
+	return false
+
+
+func _go(p: Vector3) -> void:
+	main.P.x = p.x
+	main.P.z = p.z
+
+
+func _run(secs: float, fight := false) -> void:
+	for i in int(secs / 0.1):
+		if fight:
+			main.combat.tick(0.1)
+		main.crypt._process(0.1)
+
+
+func _visit(n: int) -> void:
+	main.P.dead = false
+	main.P.max_hp = 1e6
+	main.P.hp = 1e6
+	var s: Array = main.wd.cr["level_info"][n - 1]["start"]
+	_go(main.wd.ct(float(s[0]), float(s[1])))
+	main.crypt._process(0.1)
+	# nobody else about
+	for m in main.combat.mobs.duplicate():
+		if not m.dead and main.wd.in_crypt(m.x, m.z):
+			m.dead = true
+			m.respawn_at = INF
+
+
+## Eight rolls of a floor: everything finds a place, apart, where it can be reached.
+func _places(n: int) -> void:
+	_visit(n)
+	var su = main.crypt.surprises
+	var reach: Dictionary = su._reached(n)
+	_ok(reach.size() > 300, "floor %d: only %d tiles can be reached" % [n, reach.size()])
+	var none := 0
+	for i in 8:
+		su.new_trip()
+		var p: Dictionary = su.plan[n]
+		_ok(not p["shrine"].is_empty() and p["oils"].size() == 2, "floor %d: no room for its shrine or oil" % n)
+		var cap: Dictionary = su._roll_captive(n, su._kept_clear(n), main.crypt._homes(n))
+		if cap.is_empty():
+			none += 1
+		else:
+			_ok(reach.has(su._tile(cap["at"])), "floor %d: the prisoner can't be reached" % n)
+		if not p["shrine"].is_empty():
+			var at: Vector3 = p["shrine"]["pos"]
+			_ok(not main.wd.walkable(at.x, at.z, 0.3), "floor %d: the shrine isn't solid" % n)
+			# it doesn't wall anything off
+			su._maps = {}
+			_ok(su._reached(n).size() > reach.size() - 12, "floor %d: the shrine blocks the way" % n)
+			su._maps = {n: reach}
+	_ok(none == 0, "floor %d: no place for a prisoner in %d of 8" % [n, none])
+
+
+func _shrine(n: int) -> void:
+	_visit(n)
+	var su = main.crypt.surprises
+	su.new_trip()
+	main.items._refresh_stats()
+	var P = main.P
+	var full: float = P.max_hp
+	var s: Dictionary = su.plan[n]["shrine"]
+	var at = su._around(s["pos"], 1.6, 2.6)
+	_go(at if at != null else s["pos"])
+	_ok("[T] Bargain" in su.hud_text(), "no prompt at the shrine")
+	main.crypt.light_key()
+	_ok(main.crypt.panel.visible, "T doesn't open the shrine")
+	var b: Dictionary = main.crypt.surprises.data["shrine"]["bargains"][0]
+	su.strike_bargain(s, b)
+	_ok(absf(P.max_hp / full - 0.8) < 0.01 and main.talents.mod("all_dmg") >= 0.2, "the Blood Price gives %d of %d health" % [P.max_hp, full])
+	var row: Array = main.hud.pf_status.effects(P).filter(func(x): return x["name"] == b["name"])
+	_ok(row.size() == 1 and row[0]["left"] < 0.0 and row[0]["tex"] != null, "the bargain has no icon")
+	_ok(not su.use(), "a used shrine works again")
+	su.enter(n + 1 if n < 15 else 1)
+	_ok(P.max_hp == full and su.mod("all_dmg") == 0.0 and P.buffs.is_empty(), "the bargain outlives the floor")
+	su.enter(n)
+
+
+func _foe(at: Vector3, kind := "skeleton"):
+	var wd = main.wd
+	var m = main.combat.spawn_mob(kind, [at.x / wd.C - 0.5, at.z / wd.C - 0.5, 5, 5])
+	m.x = at.x
+	m.z = at.z
+	return m
+
+
+func _oil_and_spikes(only: Array) -> void:
+	_visit(only[0])
+	var su = main.crypt.surprises
+	var o: Dictionary = su.plan[only[0]]["oils"][0]
+	var by = su._around(o["pos"], 4.0, 7.0)
+	_go(by)
+	var idle = _foe(o["pos"])
+	var foe = _foe(o["pos"])
+	var elite = _foe(o["pos"])
+	main.elites.promote(elite, ["swift"])
+	for m in [foe, elite]:
+		main.combat.add_threat(m, main.P, 1.0)
+	_ok("oil now!" in su.hud_text(), "no prompt for the oil")
+	main.crypt.light_key()
+	_ok(o["state"] == "burning", "T doesn't light the oil")
+	_run(2.05)
+	_ok(foe.hp < foe.max_hp * 0.85, "the fire hardly hurts: %d of %d" % [foe.hp, foe.max_hp])
+	_ok(absf((1.0 - elite.hp / elite.max_hp) * 2.0 - (1.0 - foe.hp / foe.max_hp)) < 0.03, "an elite doesn't take half")
+	_ok(idle.hp == idle.max_hp, "the fire hurts a creature that isn't fighting")
+	_run(6.0)
+	_ok(o["state"] == "spent", "the oil burns for ever")
+	foe.hp = 1.0
+	var xp: int = main.P.kills
+	su.hurt(foe, 0.1)
+	_ok(foe.dead and main.P.kills == xp + 1, "a trap's kill isn't the player's")
+	for m in [idle, elite]:
+		main.combat.kill(m)
+	for n in only:
+		var traps: Array = main.crypt.cb.traps.filter(func(t): return main.wd.crypt_level(float(t["tile"].x)) == n)
+		if traps.is_empty():
+			continue
+		_visit(n)
+		var t: Dictionary = traps[0]
+		var m = _foe(t["pos"])
+		_go(t["pos"] + Vector3(6, 0, 0))
+		main.combat.add_threat(m, main.P, 1.0)
+		_run(float(t["period"]) * 1.1)
+		_ok(m.hp < m.max_hp, "floor %d: its %s don't hurt monsters" % [n, t["kind"]])
+		main.combat.kill(m)
+		return
+
+
+func _prisoner(n: int) -> void:
+	_visit(n)
+	var su = main.crypt.surprises
+	var P = main.P
+	for ending in ["dies", "fails", "saved"]:
+		su.force("prisoner")
+		if su.escort.is_empty():
+			_ok(false, "no prisoner")
+			return
+		var e = su.escort["e"]
+		_go(su._pos(e) + Vector3(0.8, 0, 0))
+		main.combat.now += 30.0
+		main.crypt.light_key()
+		_ok(su.escort["state"] == "led" and su.escort["waves"].size() == 2, "T doesn't free the prisoner")
+		if ending == "dies":
+			main.combat.kill(e)
+			_run(0.3)
+			_ok(su.escort["state"] == "lost" and su.plan[n]["captive"]["done"], "a dead prisoner is still led")
+			continue
+		if ending == "fails":
+			P.dead = true
+			su.tick(0.1)
+			_ok(su.escort["state"] == "bound", "the prisoner isn't back in irons after the player dies")
+			P.dead = false
+			continue
+		# walk them out, killing what comes
+		var way: Array = su.escort["way"].duplicate()
+		var paid: int = main.items.money
+		var met := 0
+		for p in way + [su._exit()]:
+			_go(p)
+			for i in 4:
+				su.tick(0.1)
+			for m in main.combat.mobs.duplicate():
+				if not m.dead and m.ex.get("add", false):
+					met += 1
+					_ok(main.wd.walkable(m.x, m.z, 0.3), "an ambusher stands in the rock")
+					main.combat.kill(m)
+		main.combat.now += 30.0
+		for i in 100:
+			su.tick(0.1)
+		_ok(met == (3 if n <= 3 else 4), "%d lay in wait" % met)
+		_ok(main.items.money > paid and su.plan[n]["captive"]["done"] and su.escort.is_empty(), "the prisoner was not saved: %s" % str(su.escort.get("state")))
+
+
+func _hunter(n: int) -> void:
+	_visit(n)
+	var su = main.crypt.surprises
+	var P = main.P
+	su.force("hunter")
+	var li: Array = main.crypt.cb.beacons.filter(func(b): return int(b["level"]) == n)
+	for b in li:
+		b["lit"] = false
+	main.crypt.deep["lit"] = []
+	# an open spot to be hunted in
+	var spot = su.plan[n]["oils"][0]["pos"]
+	_go(spot)
+	var states := {}
+	for i in 3000:
+		main.combat.now += 0.1
+		su.tick(0.1)
+		states[su.hunt["state"]] = true
+		if su.hunt["state"] == "strike":
+			break
+	_ok(states.has("glimpse") and states.has("strike"), "the hunter never came: %s" % str(states))
+	if not states.has("strike"):
+		return
+	var e = su.hunt["e"]
+	_ok(main.elites.rank(e) == "elite" and main.elites.shown(e).size() == 1, "the hunter isn't an elite")
+	for k in 2:
+		e.hp = e.max_hp * (0.6 - 0.33 * k)
+		su.tick(0.1)
+		_ok(su.hunt["state"] == "wait" and not main.combat.mobs.has(e) and not e.m["root"].visible, "it doesn't slip away at %d%%" % (e.hp / e.max_hp * 100))
+		# it won't come while the player stands by a fire
+		li[0]["lit"] = true
+		var was: Vector3 = su._me()
+		_go(li[0]["pos"] + Vector3(1, 0, 0))
+		su.hunt["seen"] = 99
+		for i in 700:
+			main.combat.now += 0.1
+			su.tick(0.1)
+		_ok(su.hunt["state"] == "wait", "it attacks someone by a brazier")
+		li[0]["lit"] = false
+		_go(was)
+		for i in 100:
+			main.combat.now += 0.1
+			su.tick(0.1)
+			if su.hunt["state"] == "strike":
+				break
+		_ok(su.hunt["state"] == "strike" and main.combat.mobs.count(e) == 1 and main.ents.count(e) == 1, "it doesn't come back")
+	var corpses: int = main.items.corpses.size()
+	e.tag = "p"
+	main.combat.kill(e)
+	su.tick(0.1)
+	_ok(su.hunt.is_empty() and not su.plan[n]["hunts"] and main.items.corpses.size() == corpses + 1, "its death leaves nothing")
+
+
+func _leave() -> void:
+	var su = main.crypt.surprises
+	su.new_trip()
+	var at: Vector3 = su.plan[su.floor_n]["shrine"]["pos"]
+	su.tidy()
+	_ok(su.plan.is_empty() and main.wd.walkable(at.x, at.z, 0.3), "quitting leaves a shrine's solid tile behind")

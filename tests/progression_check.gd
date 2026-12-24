@@ -114,7 +114,7 @@ func _drops() -> void:
 					var sd: Dictionary = it.data["loot"][t].get("set_drop", {})
 					if sd.is_empty() or int(sd["section"]) != sec:
 						continue
-					for id in it._set_drop(sd):
+					for id in it.set_pool(sd).slice(0, 1):
 						any = true
 						_ok(it.owned(id) < (2 if it.item(id).get("pair", false) else 1), "a boss dropped a piece already owned: " + id)
 						it.add(id, 1)
@@ -125,8 +125,6 @@ func _drops() -> void:
 				if s != null:
 					n += 1
 			_ok(n == (12 if cls in ["warrior", "stalker"] else 11), "%s section %d: bosses gave %d pieces" % [cls, sec, n])
-			if cls == "warrior":
-				print("[prog] section %d: the whole set in %d boss runs" % [sec, runs - 1])
 
 
 func _falloff() -> void:

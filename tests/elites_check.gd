@@ -173,7 +173,7 @@ func _rules() -> void:
 				main.items._drop_corpse(main.items.corpses[0])
 			_gone(m)
 	_ok(sum[1] > sum[0] * 3, "about four times the money: %d and %d" % sum)
-	_ok(fine == 40, "every elite carries something rare or better (%d of 40)" % fine)
+	_ok(fine > 10 and fine < 38, "many elites carry something rare or better, not all (%d of 40)" % fine)
 
 
 func _powers() -> void:

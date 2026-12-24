@@ -313,7 +313,7 @@ func _assassin() -> void:
 	_use("rouse")
 	_ok(P.rage == 100.0, "Rouse Venom should need venom")
 	_use("cut")
-	_ok(cb.venom_on(m) == 1, "Sinister Cut should leave a dose")
+	_ok(cb.venom_on(m) == 1, "Sly Cut should leave a dose")
 	for i in 7:
 		t.on_auto(m)
 	_ok(cb.venom_on(m) == 5, "venom should stop at 5 doses, not %d" % cb.venom_on(m))
@@ -429,7 +429,7 @@ func _drops() -> void:
 				for t in it.data["loot"]:
 					var sd: Dictionary = it.data["loot"][t].get("set_drop", {})
 					if not sd.is_empty() and int(sd["section"]) == sec:
-						for id in it._set_drop(sd):
+						for id in it.set_pool(sd).slice(0, 1):
 							it.add(id, 1)
 			var kinds: Array = []
 			for s in it.bags:

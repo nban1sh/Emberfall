@@ -1,5 +1,5 @@
 extends RefCounted
-## The enchantment window, opened from the character sheet: the class's eight enchantments by the
+## The enchantment window, opened from the character sheet: the class's ten enchantments by the
 ## slot they go in, what each does, and a button to place it on the piece worn there.
 
 const KEY := "enchants"
