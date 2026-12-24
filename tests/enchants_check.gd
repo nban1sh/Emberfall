@@ -6,7 +6,7 @@ extends SceneTree
 ## "-- only=rules" leaves out the measured fights, "-- only=<class>" runs just that class's, so the
 ## parts can run side by side.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
-const PLACES := {"mainhand": 2, "chest": 2, "hands": 2, "feet": 2}
+const PLACES := {"mainhand": 3, "chest": 2, "hands": 2, "feet": 3}
 var main
 var en
 var cb
@@ -92,7 +92,7 @@ func _data() -> void:
 			_ok(main.qs.by_id.has(str(e["quest"])), e["id"] + ": its quest exists")
 			_ok(main.hud.painting(str(e["icon"][2])) != null, e["id"] + ": its painting exists")
 			_ok(e.has("mods") != e.has("proc"), e["id"] + ": has one kind of effect")
-		_ok(n == PLACES, "%s has two for each slot, got %s" % [cls, n])
+		_ok(n == PLACES, "%s has the right number for each slot, got %s" % [cls, n])
 	var types: Dictionary = cb.ed["types"]
 	var lore: Array = main.wd.cr["lore"].map(func(l): return str(l["id"]))
 	var seen := []
@@ -160,7 +160,7 @@ func _chains() -> void:
 			qs.complete(id)
 			_ok(e.is_empty() or en.is_known(e), id + ": teaches its enchantment")
 			# the bags only hold 30 slots of draughts and set pieces
-		_ok(en.of_class().all(func(e): return en.is_known(e)), cls + " learns all eight")
+		_ok(en.of_class().all(func(e): return en.is_known(e)), cls + " learns all ten")
 		var got := 0
 		for s in main.items.bags:
 			if s != null and int(main.items.item(s["id"]).get("section", 0)) > 0:
@@ -331,6 +331,8 @@ func _effects() -> void:
 					did = P.hp > hp0
 				if pr.has("resource") or pr.has("resource_pct"):
 					did = P.rage > 0.0
+				if pr.has("more") or pr.has("haste"):
+					did = P.buffs.any(func(x): return x.has("more") or x.has("haste"))
 				if did:
 					hits += 1
 					break
@@ -402,8 +404,8 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 ## happens near death (Penitent's Veil, Slipchain) is not in these numbers. Runs differ by a few percent.
 func _power() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"], "cleric": ["smite"]}
-	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard"}
-	var levels := {4: 12, 7: 20, 10: 28}
+	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard", 13: "ember_dead"}
+	var levels := {4: 12, 7: 20, 10: 28, 13: 35}
 	for cls in kits:
 		if only != "" and only != cls:
 			continue
