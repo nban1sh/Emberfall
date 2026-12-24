@@ -2,6 +2,7 @@ extends RefCounted
 ## Combat: creatures, threat, the classes' abilities, casting, damage over time,
 ## experience and death. All the numbers live in data/enemies.json and data/classes.json.
 
+const CryptFallen = preload("res://scripts/crypt_fallen.gd")
 const SWING_ANIM := 0.35
 
 var main
@@ -261,7 +262,7 @@ func plan_spawns() -> void:
 				var q: Array = [float(wd.CT0) + float(pt[0]), float(wd.CZ0) + float(pt[1])]
 				if pt.size() >= 4:
 					q.append_array([int(pt[2]), int(pt[3])])
-				_to_spawn.append([str(t), q])
+				_to_spawn.append([str(t), q, CryptFallen.key(str(t), pt)])
 	_to_spawn.reverse()
 
 
@@ -270,13 +271,24 @@ func spawn_some(ms: float) -> void:
 	var from := Time.get_ticks_usec()
 	while not _to_spawn.is_empty():
 		var s: Array = _to_spawn.pop_back()
-		main.elites.roll(spawn_mob(s[0], s[1]))
+		var m = spawn_mob(s[0], s[1])
+		m.spawn = s   # with its key, for one of the crypt's own (crypt_fallen.gd)
+		main.elites.roll(m)
 		if Time.get_ticks_usec() - from >= ms * 1000.0:
 			return
 
 
 func spawn_rest() -> void:
 	spawn_some(INF)
+
+
+## Puts a creature on the list again, by its m.spawn.
+func to_come(s: Array) -> void:
+	_to_spawn.append(s)
+
+
+func any_to_come() -> bool:
+	return not _to_spawn.is_empty()
 
 
 ## over: entries that differ from the type's own in enemies.json, for a creature with a look and name of
@@ -345,15 +357,11 @@ func _respawn(m) -> void:
 		tw.tween_callback(root.queue_free)
 	else:
 		root.queue_free()
-	main.ents.erase(m)
-	main.ents_changed = true
-	mobs.erase(m)
-	var P = main.P
-	if P.target == m:
-		P.target = null
-	if m.ex.get("add", false):
+	remove(m)
+	if m.ex.get("add", false) or main.crypt.fallen.stays_down(m):
 		return
 	var nm = spawn_mob(str(m.spawn[0]), m.spawn[1])
+	nm.spawn = m.spawn
 	nm.ex["again"] = true
 	main.elites.roll(nm)
 	# A monster that appears where the player can see it grows in out of a puff of dust.
@@ -364,6 +372,15 @@ func _respawn(m) -> void:
 		var tw2: Tween = main.create_tween()
 		tw2.tween_property(nr, "scale", full, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_dust_burst(nm, 1.5, 14)
+
+
+## Takes a creature off every list. What is left of its body is the caller's.
+func remove(m) -> void:
+	main.ents.erase(m)
+	main.ents_changed = true
+	mobs.erase(m)
+	if main.P != null and main.P.target == m:
+		main.P.target = null
 
 
 # ---------------- helpers ----------------
@@ -915,6 +932,7 @@ func kill(t) -> void:
 		t.label.visible = false
 	main.elites.on_kill(t)
 	main.omens.on_kill(t)
+	main.crypt.fallen.on_kill(t)
 	t.respawn_at = now + (rf("rare_respawn", 120) if t.rare else rng.randf_range(rf("respawn_min", 30), rf("respawn_max", 45)))
 	var td: Dictionary = ed["types"].get(t.mob_type, {})
 	if t.ex.get("add", false):

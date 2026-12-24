@@ -103,10 +103,11 @@ func _roll(n: int) -> Dictionary:
 	cb.levels[n].add_child(p["node"])
 	var taken: Array = _kept_clear(n)
 	var homes: Array = crypt._homes(n)
-	var at = _spot(n, taken, 1.5, 14, 999, homes, 7.0, 999.0, true)
+	var at = _spot(n, taken, 1.5, 14, 999, homes, 7.0, 999.0, true, true)
 	if at != null:
 		taken.append([at, 6.0])
 		p["shrine"] = _build_shrine(p["node"], at, n)
+		_maps.erase(n)   # ways round it from here on
 	for i in int(data["oil"]["count"]):
 		at = _spot(n, taken, float(data["oil"]["radius"]) * 0.75, 8, 999, homes, 4.0, 15.0, false)
 		if at != null:
@@ -224,8 +225,9 @@ func _kept_clear(n: int) -> Array:
 
 ## A place on floor n with open floor for room metres round it, lo to hi steps from the start, and the
 ## nearest monster's home between near and far metres off. by_wall: with rock close behind it.
+## solid: what goes there blocks its tile, so it may not cut off any part of the floor.
 ## Asks for less when nothing fits; null if there is nowhere at all.
-func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, near: float, far: float, by_wall: bool):
+func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, near: float, far: float, by_wall: bool, solid := false):
 	var got := _reached(n)
 	var tiles: Array = got.keys().filter(func(t): return int(got[t][0]) >= lo and int(got[t][0]) <= hi)
 	for ease in 3:
@@ -243,8 +245,23 @@ func _spot(n: int, taken: Array, room: float, lo: int, hi: int, homes: Array, ne
 				continue
 			if by_wall and ease < 1 and _wall_dir(t, 2) == Vector2i.ZERO:
 				continue
+			if solid and _cuts_off(n, t):
+				continue
 			return p
 	return null
+
+
+## Whether something solid on tile t would leave any other place on floor n out of reach. The tiles right
+## beside it don't count: it is only too tight to stand there.
+func _cuts_off(n: int, t: Vector2i) -> bool:
+	var before := _reached(n)
+	var was: int = wd.cmap[t.y * wd.CW + t.x]
+	wd._cset(t.x, t.y, WD.RO)
+	_maps.erase(n)
+	var after := _reached(n)
+	wd._cset(t.x, t.y, was)
+	_maps[n] = before
+	return before.keys().any(func(q): return not after.has(q) and maxi(absi(q.x - t.x), absi(q.y - t.y)) > 1)
 
 
 ## Toward the nearest rock from tile t, up to reach tiles off, or zero.

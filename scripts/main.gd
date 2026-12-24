@@ -3038,6 +3038,7 @@ func _rescale_levels(sv: Dictionary) -> Dictionary:
 func _save() -> void:
 	if P == null:
 		return
+	crypt.fallen.flush()
 	var data := {
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,

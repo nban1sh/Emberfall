@@ -1,5 +1,5 @@
 {
- "about": "Creature types, their spawn points (tile coordinates) and the shared combat rules for creatures. Engine-neutral: any engine can read this file. Crypt creatures spawn from data/barrow.json. Optional per type: respawn (seconds), label_y, hp_mult, swing_time, boss abilities (summon, enrage).",
+ "about": "Creature types, their spawn points (tile coordinates) and the shared combat rules for creatures. Engine-neutral: any engine can read this file. Crypt creatures spawn from data/barrow.json. Optional per type: respawn (seconds; the crypt's own creatures stay dead for the whole trip, so there it is how long a body lies, and the least time before a boss returns: scripts/crypt_fallen.gd), label_y, hp_mult, swing_time, boss abilities (summon, enrage).",
  "types": {
   "wolf": {
    "name": "Grey Wolf",
