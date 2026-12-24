@@ -136,6 +136,14 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Every marked attack that catches you leaves a wound for 20 seconds: the next one hits harder and healing does less.
   At four wounds the Gaoler drags you in for his Life Sentence, or the Brood Queen's young hatch out of you.
+- A warning in the upper middle of the screen names each marked attack, counts down to it and says what to do
+  (`scripts/attack_warning.gd`). It and the edges of the screen turn red while you stand where the blow will land. A
+  boss's attacks always show, everything else's only while you are in one. The advice is a move's `hint` in
+  `data/bosses.json`, or follows from the shape of its mark.
+- The death window says what killed you and why, what you had ready but didn't use, and what did the damage in your last
+  ten seconds (`scripts/hurt_log.gd`). A new kind of attack sets `combat.cause` just before it deals its blow.
+- Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
+  (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
