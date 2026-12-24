@@ -164,7 +164,7 @@ func _moved() -> void:
 	_ok(cr.deep["lit"].has(ids[0]) and cr.deep["lit"].has(ids[1]), "a gone brazier should light the nearest cold one on its floor (%s)" % str(cr.deep["lit"]))
 	_ok(cr.deep["lit"].all(func(id): return main.wd.crypt_level(float(str(id).trim_prefix("b").get_slice("_", 0)) * 0.5) == 1), "and stay on its floor")
 	_ok(cr.deep["lit"].size() == 3 and cr.cold_braziers(1) == 7, "each gone one lights one, once (%d cold)" % cr.cold_braziers(1))
-	_ok(is_equal_approx(cr.boss_mult(1), 1.7), "seven cold braziers make the boss 70%% stronger (%.2f)" % cr.boss_mult(1))
+	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 4.0 * 0.49), "seven cold braziers make the boss 196%% stronger (%.2f)" % cr.boss_mult(1))
 	cr.deep["lit"] = keep
 
 

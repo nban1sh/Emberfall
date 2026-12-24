@@ -150,9 +150,11 @@ func _wait(m, dt: float) -> void:
 		m.ex["scaled"] = true
 		main.crypt._floor_toughness(m)
 		var b: Dictionary = data[m.mob_type]
-		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)))
+		# Nick, Dec 24: every boss 10% harder in health and damage (bosses.json rules "harder")
+		var hard := float(rules.get("harder", 1.0))
+		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)) * hard)
 		m.hp = m.max_hp
-		m.dmg *= float(b.get("dmg", 1.0))
+		m.dmg *= float(b.get("dmg", 1.0)) * hard
 		m.ex["base_dmg"] = m.dmg
 		m.ex["plain_dmg"] = m.dmg
 		m.ex["full_hp"] = m.max_hp

@@ -1095,9 +1095,15 @@ func cold_braziers(n: int) -> int:
 
 
 ## How much stronger floor n's boss is in health, damage and armour for its cold braziers: 1.0 when
-## all are lit, and light_loop "boss_per_cold" (0.1) more for each one still cold.
+## all are lit, 1.0 + light_loop "boss_cold_max" when none are, and in between along the curve
+## (cold share) ^ "boss_cold_curve". Nick, Dec 24: with none lit, nobody can beat a boss alone.
 func boss_mult(n: int) -> float:
-	return 1.0 + float(wd.cr.get("light_loop", {}).get("boss_per_cold", 0.0)) * cold_braziers(n)
+	var ll: Dictionary = wd.cr.get("light_loop", {})
+	var all := brazier_ids(n).size()
+	if all == 0:
+		return 1.0
+	var share := float(cold_braziers(n)) / float(all)
+	return 1.0 + float(ll.get("boss_cold_max", 0.0)) * pow(share, float(ll.get("boss_cold_curve", 1.0)))
 
 
 ## A deep save made before the braziers moved (Dec 24) lit braziers that are gone now. Each such one

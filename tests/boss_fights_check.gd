@@ -157,9 +157,9 @@ func _round(b: String) -> void:
 		_ok(main.crypt.deep["seals"].has(b), b + "'s stair should open")
 
 
-## Nick, Dec 24: each of a floor's ten braziers still cold when its boss is fought gives the boss 10%
-## more health, damage and armour. With all lit it is as strong as it always was, and a lost fight
-## leaves it as it was before.
+## Nick, Dec 24: braziers still cold when a floor's boss is fought make it stronger in health, damage
+## and armour, up to five times with none lit. With all lit it is as strong as it always is, and a lost
+## fight leaves it as it was before.
 func _cold() -> void:
 	var fi = main.fights
 	var cr = main.crypt
@@ -189,12 +189,13 @@ func _cold() -> void:
 		_run(0.3)
 		_ok(fi.active.has(m), "%s: the fight should start with %d braziers lit" % [b, k])
 		seen[k] = [m.max_hp, float(m.ex["base_dmg"]), m.armor]
-		_ok(cr.boss_text(n) == ("" if k == 10 else "%s: +%d%% health, damage and armour" % [m.name, (10 - k) * 10]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
+		_ok(cr.boss_text(n) == ("" if k == 10 else "%s: +%d%% health, damage and armour" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
 		fi.reset(m)
 		_ok(is_equal_approx(m.armor, float(m.ex["plain_armor"])) and is_equal_approx(float(m.ex["base_dmg"]), float(m.ex["plain_dmg"])), "%s should be its plain self after a lost fight" % b)
+	# boss_cold_max 4, boss_cold_curve 2: six of ten cold is 1 + 4 * 0.36, all ten cold is 5
 	for i in 3:
-		_ok(absf(seen[0][i] / seen[10][i] - 2.0) < 0.02 and absf(seen[4][i] / seen[10][i] - 1.6) < 0.02,
-			"%s with 10, 4 and 0 braziers lit: %s should go 1, 1.6, 2 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[10][i], seen[4][i], seen[0][i]])
+		_ok(absf(seen[0][i] / seen[10][i] - 5.0) < 0.05 and absf(seen[4][i] / seen[10][i] - 2.44) < 0.03,
+			"%s with 10, 4 and 0 braziers lit: %s should go 1, 2.44, 5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[10][i], seen[4][i], seen[0][i]])
 	cr.deep["lifted"].append(n)
 	_ok(cr.boss_mult(n) == 1.0, "a floor whose dark has lifted has no cold braziers")
 	cr.deep["lifted"].erase(n)
