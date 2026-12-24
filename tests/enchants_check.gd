@@ -38,8 +38,10 @@ func _process(_d: float) -> bool:
 		en = main.enchants
 		cb = main.combat
 		if only in ["", "rules"]:
-			for n in [1, 4, 5, 6, 8, 9, 10, 11, 13, 14]:   # a floor's braziers come with the floor
-				main.crypt.cb.build_level(n)
+			for q in main.qs.list:   # a floor's braziers come with the floor
+				for o in q["objectives"]:
+					if str(o["kind"]) == "light":
+						main.crypt.cb.build_level(int(o["target"]))
 			_data()
 			_people()
 			_chains()

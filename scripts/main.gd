@@ -1131,6 +1131,8 @@ func continue_game() -> void:
 				var pr: Array = []
 				for v in st.get("p", []):
 					pr.append(int(v))
+				while pr.size() < qs.by_id[str(qid)]["objectives"].size():
+					pr.append(0)   # the quest has gained an objective since the save
 				quests[str(qid)] = {"s": str(st.get("s", "a")), "p": pr}
 	disc = {}
 	for id in sv.get("disc", []):

@@ -1,7 +1,9 @@
 extends SceneTree
 ## Plays every quest of the crypt from first to last against the crypt as it is built: each can be taken
 ## when its turn comes, its creatures, writings and braziers are where its words say, in the right section
-## of the crypt and in sufficient number, and doing them finishes it.
+## of the crypt and in sufficient number, and doing them finishes it. Also that no quest sends the player
+## past a boss a later quest of its chain asks for (a boss shuts the stair until it falls, and takes 15
+## minutes to come back), and that every class can use the gear quests give.
 ##   godot --headless --path . --script res://tests/crypt_quests_check.gd
 ## Prints [cq] lines; exit code 1 if something fails.
 var main
@@ -46,6 +48,8 @@ func _run() -> void:
 			_play(q)
 			done[str(q["id"])] = true
 			todo.erase(q)
+	_order()
+	_rewards()
 	_ok(main.forge.shown == 6, "the forge has come all the way, is at %d" % main.forge.shown)
 	print("[cq] %d quests: %s" % [n, "PASS" if fails == 0 else "%d FAILED" % fails])
 	quit(1 if fails > 0 else 0)
@@ -105,6 +109,57 @@ func _play(q: Dictionary) -> void:
 	qs.complete(id)
 	main.forge.refresh()
 	_ok(str(qs.st(id).get("s", "")) == "d", id + " is finished")
+
+
+## The deepest floor an objective needs: where its writing or braziers are, or the floor by which there
+## are enough of its creatures from the top down.
+func _floor_of(o: Dictionary) -> int:
+	match str(o["kind"]):
+		"light", "floor":
+			return int(o["target"])
+		"read":
+			for l in main.wd.cr["lore"]:
+				if str(l["id"]) == str(o["target"]):
+					return int(l["level"])
+		"kill", "loot":
+			var floors: Array = []
+			for t in [str(o["target"])] + o.get("also", []):
+				for p in main.wd.cr["spawns"].get(t, []):
+					floors.append(main.wd.crypt_level(float(p[0])))
+			floors.sort()
+			var need := ceili(int(o["count"]) / float(o.get("chance", 1.0)))
+			return 0 if floors.is_empty() else int(floors[mini(need, floors.size()) - 1])
+	return 0
+
+
+func _order() -> void:
+	var boss_floor := {}
+	for a in main.wd.cr["arenas"]:
+		boss_floor[str(a["boss"])] = int(a["level"])
+	for q in main.qs.list:
+		for o in q["objectives"]:
+			if str(o["kind"]) != "kill" or not boss_floor.has(str(o["target"])):
+				continue
+			var at := int(boss_floor[str(o["target"])])
+			var before: Dictionary = q
+			while before.has("requires"):
+				before = main.qs.by_id[str(before["requires"])]
+				for b in before["objectives"]:
+					_ok(_floor_of(b) <= at, "%s asks for %s on floor %d, but %s before it needs floor %d (%s)" % [q["id"], o["target"], at, before["id"], _floor_of(b), b["label"]])
+
+
+func _rewards() -> void:
+	var was: String = main.p_class
+	for cls in ["warrior", "arcanist", "stalker", "cleric"]:
+		main.p_class = cls
+		for q in main.qs.list:
+			var r = main.items.quest_item(q)
+			if r == null:
+				continue
+			_ok(main.items.defs.has(str(r[0])), "%s: its reward %s exists" % [q["id"], r[0]])
+			var w := str(main.items.item(str(r[0])).get("weight", ""))
+			_ok(w == "" or w in main.items.weights_for(cls), "%s gives a %s %s armor (%s)" % [q["id"], cls, w, r[0]])
+	main.p_class = was
 
 
 func _section(floor: int) -> int:

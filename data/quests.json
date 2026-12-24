@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json).",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use.",
  "quests": [
   {
    "id": "welcome",
@@ -53,13 +53,13 @@
      "kind": "talk",
      "target": "brom",
      "count": 1,
-     "label": "Check on Guard Brom"
+     "label": "Check on Sergeant Brom"
     },
     {
      "kind": "talk",
      "target": "corin",
      "count": 1,
-     "label": "Check on Guard Corin"
+     "label": "Check on Watchman Corin"
     }
    ],
    "xp": 60,
@@ -134,7 +134,11 @@
    "item": [
     "pathfinder_boots",
     1
-   ]
+   ],
+   "item_for": {
+    "light": "felt_shoes",
+    "heavy": "riveted_sabatons"
+   }
   },
   {
    "id": "mendroot",
@@ -180,7 +184,11 @@
    "item": [
     "boarhide_gloves",
     1
-   ]
+   ],
+   "item_for": {
+    "light": "scribes_gloves",
+    "heavy": "banded_hauberk"
+   }
   },
   {
    "id": "flour",
@@ -188,7 +196,7 @@
    "turn_in": "garrick",
    "level": 1,
    "title": "Flour Overdue",
-   "text": "Old Garrick at the mill up the Mossbrook owes me three sacks of flour. Go remind him, politely. Follow the east road to the bridge, then the path north along the stream.",
+   "text": "Old Garrick at the mill up the Mossbrook owes me three sacks of flour. Go remind him, politely. Take the road back west to the bridge, then the path north along the stream.",
    "objectives": [
     {
      "kind": "talk",
@@ -246,7 +254,11 @@
    "item": [
     "thornwood_cap",
     1
-   ]
+   ],
+   "item_for": {
+    "light": "wayfarers_cowl",
+    "heavy": "oaken_kite"
+   }
   },
   {
    "id": "report",
@@ -289,14 +301,19 @@
    "item": [
     "warden_blade",
     1
-   ]
+   ],
+   "item_for": {
+    "arcanist": "sparkwood_staff",
+    "stalker": "whisper_blades",
+    "cleric": "dawn_mace"
+   }
   },
   {
    "id": "barrow_dead",
    "giver": "aldous",
    "level": 4,
    "title": "The Restless Dead",
-   "text": "The chapel bells rang on their own last night, and a light shone from the ruined temple on the hill. Something has woken in the barrow beneath the Forgotten Sanctuary. Go down and lay the dead back to rest: eight of the skeletons, ghouls and rotting thralls that walk its halls, and three of the wardens who guard them.",
+   "text": "The chapel bells rang on their own three nights ago, and a light shone from the ruined temple on the hill. Something has woken in the barrow beneath the Forgotten Sanctuary. Go down and lay the dead back to rest: eight of the skeletons, ghouls and rotting thralls that walk its halls, and the warden who stands guard over them.",
    "objectives": [
     {
      "kind": "kill",
@@ -311,8 +328,8 @@
     {
      "kind": "kill",
      "target": "warden",
-     "count": 3,
-     "label": "Barrow Wardens laid to rest"
+     "count": 1,
+     "label": "Barrow Warden laid to rest"
     }
    ],
    "xp": 900,
@@ -322,6 +339,10 @@
     "gravewarden_grips",
     1
    ],
+   "item_for": {
+    "light": "pilgrims_leggings",
+    "medium": "ranger_leggings"
+   },
    "chain": "The Thane's Oath"
   },
   {
@@ -376,6 +397,10 @@
     "barrowguard_helm",
     1
    ],
+   "item_for": {
+    "light": "candlelit_robe",
+    "medium": "wolfhide_jerkin"
+   },
    "chain": "The Thane's Oath",
    "requires": "barrow_song",
    "set_piece": 1
@@ -483,7 +508,7 @@
    "requires": "gaol_shade",
    "level": 8,
    "title": "Eyes Down",
-   "text": "The gaolers swore an oath to this place, and it still holds them to their posts. Break it for them, one at a time. One of the turnkeys used to weep at night. He wrote things down. Find his note, and see what I scratched on the wall of my cell, so you know I'm not making this up.",
+   "text": "The gaolers swore an oath to this place, and it still holds them to their posts. Break it for them, one at a time. One of the turnkeys used to weep at night. He wrote things down. Find his note and read it, so you know I'm not making this up.",
    "objectives": [
     {
      "kind": "kill",
@@ -496,12 +521,6 @@
      "target": "keeper_note",
      "count": 1,
      "label": "Read the turnkey's note (floor 4)"
-    },
-    {
-     "kind": "read",
-     "target": "scratching",
-     "count": 1,
-     "label": "Read the cell wall (floor 5)"
     }
    ],
    "xp": 500,
@@ -552,7 +571,7 @@
    "requires": "gaol_ledger",
    "level": 9,
    "title": "Nine This Winter",
-   "text": "There was a woman here the others called Mother Wrack. She chose who went down, and she kept count. Her tally is on the floor below. She still walks beside it. Read it when she can't stop you.",
+   "text": "There was a woman here the others called Mother Wrack. She chose who went down, and she kept count. Her tally is on the floor below. She still walks beside it. Read it when she can't stop you. My cell was down there too. Look at what I scratched on the wall.",
    "objectives": [
     {
      "kind": "kill",
@@ -565,6 +584,12 @@
      "target": "tally",
      "count": 1,
      "label": "Read the Weeping Ledger (floor 5)"
+    },
+    {
+     "kind": "read",
+     "target": "scratching",
+     "count": 1,
+     "label": "Read the cell wall (floor 5)"
     }
    ],
    "xp": 650,
@@ -801,7 +826,7 @@
    "requires": "deep_crown",
    "level": 14,
    "title": "The Ember-Eater",
-   "text": "Skrag wears a crown of the stuff now, and he eats it. He's on the floor below, by an altar with a red stone in it. Read what's cut there if you can stand the heat. Then kill him, before he digs through to whatever is dreaming.",
+   "text": "Skrag wears a crown of the stuff now, and he eats it. He's at the bottom of these caves, two floors down, by an altar with a red stone in it. Read what's cut there if you can stand the heat. Then kill him, before he digs through to whatever is dreaming.",
    "objectives": [
     {
      "kind": "read",
@@ -1235,7 +1260,7 @@
    "requires": "vault_gate",
    "level": 18,
    "title": "One Life to the Stair",
-   "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The first men of Aldmere wrote it, and they were not ashamed at all.",
+   "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The thanes of Aldmere wrote it, and they were not ashamed at all.",
    "objectives": [
     {
      "kind": "kill",
@@ -1441,7 +1466,7 @@
    "requires": "vault_coals",
    "level": 18,
    "title": "The Ashen Abbot",
-   "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Light his halls so that it can't watch, and then find him. I would like you to not be gentle.",
+   "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Find him. I would like you to not be gentle. Then go down through the door he kept and light the halls behind it, so that it can't watch the next one come.",
    "objectives": [
     {
      "kind": "light",
@@ -1572,7 +1597,7 @@
    "requires": "ember_links",
    "level": 9,
    "title": "The Binding Coal",
-   "text": "My grandfather left a note in the flue. It says the gaolers kept a coal of their own to seal their locks, and that whoever kept the names kept the coal. That will be Keeper Hollis. Light the lower cells on your way. An ember comes easier out of a place that's already warm.",
+   "text": "My grandfather left a note in the flue. It says the gaolers kept a coal of their own to seal their locks, and that whoever kept the names kept the coal. That will be Keeper Hollis. Light the braziers by the gaol gate on your way to him. An ember comes easier out of a place that's already warm.",
    "objectives": [
     {
      "kind": "kill",
@@ -1582,9 +1607,9 @@
     },
     {
      "kind": "light",
-     "target": 5,
+     "target": 4,
      "count": 4,
-     "label": "Braziers lit in the Weeping Cells"
+     "label": "Braziers lit at the Gaol Gate"
     }
    ],
    "xp": 600,
@@ -1640,7 +1665,7 @@
    "requires": "ember_chips",
    "level": 12,
    "title": "The Heart of the Stone",
-   "text": "These stones have ember in them, but it's locked in tight. I need one that has cracked open on its own, and it would take a great deal of hitting to crack one. Gorrak the Cave-Butcher does a great deal of hitting. See what's stuck to the maul. Light the warrens as you go, so I know the way is warm.",
+   "text": "These stones have ember in them, but it's locked in tight. I need one that has cracked open on its own, and it would take a great deal of hitting to crack one. Gorrak the Cave-Butcher does a great deal of hitting. See what's stuck to the cleaver. Light the braziers along the broken stair as you go, so I know the way is warm.",
    "objectives": [
     {
      "kind": "kill",
@@ -1650,9 +1675,9 @@
     },
     {
      "kind": "light",
-     "target": 8,
+     "target": 7,
      "count": 5,
-     "label": "Braziers lit in the Goblin Warrens"
+     "label": "Braziers lit on the Broken Stair"
     }
    ],
    "xp": 850,
@@ -1734,7 +1759,7 @@
    "money": 560,
    "end": "One life to the stair in every age. And the smiths of Aldmere stood here, warm all winter, and never once asked why. Well. Now I've asked.",
    "item": [
-    "deep_ember",
+    "pale_ember",
     3
    ]
   },
@@ -1746,7 +1771,7 @@
    "requires": "ember_waking",
    "level": 19,
    "title": "The Last Color",
-   "text": "There's a thing in the Burning Halls called Cinderhulk. It was a guard once. The fire filled it up until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever was in there will thank you.",
+   "text": "There's a thing in the Burning Halls called Cinderhulk. It was the gaol's own guards once, forty or fifty of them, and the fire ran them together until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever is still in there will thank you.",
    "objectives": [
     {
      "kind": "kill",

@@ -776,6 +776,16 @@ func buy_back(k: int) -> void:
 
 
 # ---------------- quest rewards ----------------
+## The item a quest gives this player as [id, count], or null: the one it names for their class, else
+## for the armour weight their class wears (quests.json item_for), else the one everybody gets.
+func quest_item(q: Dictionary):
+	var by: Dictionary = q.get("item_for", {})
+	for key in [str(main.p_class)] + weights_for(str(main.p_class)):
+		if by.has(key):
+			return [by[key], 1]
+	return q.get("item", null)
+
+
 func reward_text(q: Dictionary) -> String:
 	var parts: Array = []
 	var xp: int = main.qs.xp_of(q)
@@ -783,7 +793,7 @@ func reward_text(q: Dictionary) -> String:
 		parts.append("%d experience" % xp)
 	if int(q.get("money", 0)) > 0:
 		parts.append(money_text(int(q["money"])))
-	var it = q.get("item", null)
+	var it = quest_item(q)
 	if it is Array and defs.has(str(it[0])):
 		parts.append(str(item(str(it[0]))["name"]) + (" x%d" % int(it[1]) if int(it[1]) > 1 else ""))
 	if q.has("set_piece"):
@@ -820,7 +830,7 @@ func grant_reward(q: Dictionary) -> void:
 	if m > 0:
 		money += m
 		hud.chat("loot", "You receive " + money_text(m) + ".")
-	var it = q.get("item", null)
+	var it = quest_item(q)
 	if it is Array and defs.has(str(it[0])):
 		var id := str(it[0])
 		var n := int(it[1])

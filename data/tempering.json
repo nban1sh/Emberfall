@@ -109,6 +109,6 @@
   {"id": "pyreheart", "name": "Pyreheart", "ember": 0, "group": "armor", "icon": ["nova", 10, "heart_of_embers"], "desc": "When you are hit, fire bursts out and burns every enemy within 5 yards. Once every 8 seconds.", "flaw": "Blows do 3% more damage to you.", "mods": {"hit_dr": -0.03}, "proc": {"on": "hurt", "cd": 8, "damage": [7, 0.5], "radius": 5}},
   {"id": "hollow_star", "name": "Hollow Star", "ember": 0, "group": "jewel", "icon": ["star", 280, "orb"], "desc": "2.5% more chance to land a critical hit.", "flaw": "You have 4% less health.", "mods": {"crit": 0.025, "max_hp": -0.04}},
   {"id": "beggar_king", "name": "Beggar King", "ember": 0, "group": "jewel", "icon": ["star", 50, "hollow_crown"], "desc": "The stats on this piece are 20% higher.", "flaw": "Blows do 3% more damage to you.", "mods": {"hit_dr": -0.03}, "own": {"stats": 0.2}},
-  {"id": "wyrms_eye", "name": "Wyrm's Eye", "ember": 0, "group": "jewel", "icon": ["eye", 20, "insight"], "desc": "You run 5% faster.", "flaw": "Healing on you is 8% weaker.", "mods": {"speed": 0.05, "healed": -0.08}}
+  {"id": "wyrms_eye", "name": "Demon's Eye", "ember": 0, "group": "jewel", "icon": ["eye", 20, "insight"], "desc": "You run 5% faster.", "flaw": "Healing on you is 8% weaker.", "mods": {"speed": 0.05, "healed": -0.08}}
  ]
 }

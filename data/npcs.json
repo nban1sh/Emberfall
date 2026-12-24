@@ -33,7 +33,7 @@
    "lines": [
     "Welcome to Fort Aldmere. Keep your eyes open beyond the walls.",
     "The Allied Powers hold these woods, but the Wild Tribes test our borders every season.",
-    "When the roads reopen, you'll have work enough. For now, learn the land."
+    "The south road is closed, but there's work enough this side of it."
    ],
    "services": [
     {
@@ -153,7 +153,7 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "Forge is hot, steel is cold. Come back when I have something to sell you.",
+    "Forge is hot, steel is cold. Have a look, if you've coin.",
     "Every blade in this fort passed through my hands."
    ]
   },
@@ -395,7 +395,7 @@
     {
      "kind": "ask",
      "label": "Who else trades in the fort?",
-     "reply": "Hilde sells armour and good steel at the smithy. Pell Ashby, out at the woodcutter's camp, has draughts and bread. And Bess in the keep kitchen will feed anyone who sits still long enough."
+     "reply": "Hilde sells armour and good steel at the smithy. Pell Ashby, out at the Aldmere farmstead, has draughts and bread. And Bess in the keep kitchen will feed anyone who sits still long enough."
     }
    ]
   },
@@ -448,7 +448,7 @@
   },
   {
    "id": "pell",
-   "name": "Old Pell",
+   "name": "Pell Ashby",
    "title": "Woodcutter",
    "x": 252.5,
    "y": 107.0,
@@ -491,7 +491,7 @@
    "lines": [
     "Wipe your boots before you come near my door.",
     "I built that barn with my own hands. Took me three summers.",
-    "If you're heading back to the fort, tell the quartermaster our grain is ready."
+    "If you're heading back to the fort, tell the steward his grain comes when it's dry."
    ]
   },
   {

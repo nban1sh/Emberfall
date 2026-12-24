@@ -97,9 +97,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - A yellow **!** over a villager means they have work for you; a yellow **?** means a quest is ready to hand in.
   Start with Captain Vane by the keep. The minimap shows the same marks.
 - Talk to the villager to open the quest window, then **Accept** or **Complete**.
-- Your active quests show under the minimap. **L** opens the quest log, where you can abandon a quest.
+- Your active quests show under the minimap. **J** or **L** opens the journal, where you can abandon a quest.
 - **Mendroot** (glowing blue plants in the woods): press **F** near one or click it to gather. Moving cancels.
-- The quests above ground: Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
+- Quest gear suits your class: `item_for` in `data/quests.json` names another piece for a class or an armour weight.
+- The quests above ground: Find Your Feet, Kit Inspection, Meat for the Pot, The Steward's Letter, Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
   Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
 
@@ -153,20 +154,20 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
 - The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
-  Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, three people wait by the stair where
-  each section begins: Edda (floor 4), Tobin Marl (floor 7) and Wenna (floor 10). Each section's last boss quest also gives
+  Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, four people wait by the stair where
+  each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
 - **Sourroot Camp** (floor 7, halfway down, where the Broken Deep waystone sets you down): a few Sourroot goblins who chew a
   bitter root so the Ember can't talk to them in their sleep, and who hate Skrag for it. Three hide tents, a fire and their junk.
   It is safe ground: no monster lives near it, monsters don't notice you inside and give up a chase into it, the hunter
   won't come in and no surprise lands there. Rikket sells healing draughts and buys anything; Snib lets you rest by the
-  fire; Grandmother Vosk gives the Sourroot Grudge once you have found Tobin (three quests over floors 7 to 9, levels 20 to
-  25: root bundles off the diggers, the orc slavers and the slave pens, the Ember Shrine's braziers and Skrag's cutthroats).
+  fire; Grandmother Vosk gives the Sourroot Grudge once you have found Tobin (three quests over floors 7 to 9, levels 11 to
+  13: root bundles off the diggers, the orc slavers and the slave pens, the Ember Shrine's braziers and Skrag's cutthroats).
   The camp is `camps` in `data/barrow.json` (its tents and fire are in `props`), the goblins are in `data/npcs.json`
   (`look.monster` gives an NPC a monster's model). `tests/goblin_camp_check.gd` checks it; `tests/goblin_camp_look.gd` takes pictures.
 
 ### Enchantments
-- The last quest of each crypt chain teaches your class an enchantment for good: eight in all, two each for weapon, chest,
+- The last quest of each crypt chain teaches your class an enchantment for good: ten in all, for weapon, chest,
   gloves and boots, so you choose which four to wear. Open them from the character sheet (**C**, then Enchantments).
 - Place one on the piece you wear in that slot. Moving it is free outside a fight, and selling the piece gives it back.
   Enchanted gear shows a gem in its corner, and an enchanted weapon glows.
