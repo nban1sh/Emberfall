@@ -40,24 +40,23 @@ void lay(sampler2D tex, sampler2D nrm, float size, float flip, vec3 p, vec3 dx, 
 	col = vec3(0.0);
 	lean = vec3(0.0);
 	p /= size; dx /= size; dy /= size;
-	if (w.x > 0.02) {
+	if (w.x > 0.0) {
 		vec2 u = vec2(p.z, -p.y), a = vec2(dx.z, -dx.y), b = vec2(dy.z, -dy.y);
 		vec2 n = textureGrad(nrm, u, a, b).xy * 2.0 - 1.0;
 		col += textureGrad(tex, u, a, b).rgb * w.x;
 		lean += vec3(0.0, -n.y * flip, n.x) * w.x;
 	}
-	if (w.z > 0.02) {
+	if (w.z > 0.0) {
 		vec2 u = vec2(p.x + 0.37, -p.y), a = vec2(dx.x, -dx.y), b = vec2(dy.x, -dy.y);
 		vec2 n = textureGrad(nrm, u, a, b).xy * 2.0 - 1.0;
 		col += textureGrad(tex, u, a, b).rgb * w.z;
 		lean += vec3(n.x, -n.y * flip, 0.0) * w.z;
 	}
-	if (w.y > 0.02) {
+	if (w.y > 0.0) {
 		vec2 n = textureGrad(nrm, p.xz, dx.xz, dy.xz).xy * 2.0 - 1.0;
 		col += textureGrad(tex, p.xz, dx.xz, dy.xz).rgb * w.y;
 		lean += vec3(n.x, 0.0, n.y * flip) * w.y;
 	}
-	col /= max(dot(w, step(vec3(0.02), w)), 0.01);
 }
 
 void fragment() {
@@ -74,6 +73,9 @@ void fragment() {
 	w.y *= smoothstep(0.45, 0.8, abs(n.y));
 	float wsum = w.x + w.y + w.z;
 	w = wsum > 1e-4 ? w / wsum : vec3(0.5, 0.0, 0.5);   // 0/0 would paint the pixel NaN
+	// A side that adds next to nothing fades out before it is left out: each one costs up to six textures.
+	w = max(w - 0.07, vec3(0.0));
+	w /= w.x + w.y + w.z;
 
 	// Two scales of noise that run along the wall, whichever way it faces.
 	vec2 along = vec2((p.x + p.z * 0.83), p.y * 1.25);
@@ -129,9 +131,18 @@ void fragment() {
 	float reach = bank * (0.35 + 1.5 * n2) + (0.45 - high) * 0.22;
 	float g = 1.0 - smoothstep(-0.09, 0.09, h - max(reach, 0.1));
 	if (g > 0.0) {
-		Ground f = ground_at(p.xz, dx.xz, dy.xz, COLOR, TIME);
-		vec3 gn = normalize(vec3(f.bump.x, sqrt(max(1.0 - dot(f.bump, f.bump), 0.05)), f.bump.y));
 		float up = smoothstep(0.05, 0.22, h);
+		Ground f;
+		vec3 gn = vec3(0.0, 1.0, 0.0);
+		if (up < 1.0) {
+			f = ground_at(p.xz, dx.xz, dy.xz, COLOR, TIME);
+			gn = normalize(vec3(f.bump.x, sqrt(max(1.0 - dot(f.bump, f.bump), 0.05)), f.bump.y));
+		} else {   // all loose dirt here: nothing of the floor shows
+			f.albedo = vec3(0.0);
+			f.rough = 0.95;
+			f.spec = 0.3;
+			f.glow = vec3(0.0);
+		}
 		if (up > 0.0) {
 			vec3 dc, dl;
 			lay(dirt_tex, dirt_n, dirt_size, 1.0, p, dx, dy, w, dc, dl);

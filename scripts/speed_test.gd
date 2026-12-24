@@ -193,12 +193,15 @@ func _crypt_steps(vp: Viewport, env: Environment, people: Array, moving: Array, 
 	for n in main.crypt.cb.levels[main.crypt.level].get_children():
 		if n is Node3D and not n in lights:
 			(walls if n.has_meta("shell") else props).append(n)
+	var stone := StandardMaterial3D.new()   # lit like the rest, but with nothing painted on it
+	stone.albedo_color = Color(0.3, 0.28, 0.26)
 	return [
 		["lamps and braziers", _hide.bind(lights)],
 		["shadows of lamps and braziers", _set_all.bind(lights, "shadow_enabled", false)],
 		["people and creatures", _hide.bind(people)],
 		["movement of people and creatures", _set_all.bind(moving, "process_mode", Node.PROCESS_MODE_DISABLED)],
 		["walls, floor and ceiling", _hide.bind(walls)],
+		["the painting of walls and floor", _set_all.bind(walls, "material_override", stone)],
 		["furniture, bones and clutter", _hide.bind(props)],
 		["glow", _swap.bind(env, "glow_enabled", false)],
 		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
