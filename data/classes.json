@@ -605,7 +605,8 @@
    ],
    "abilities": {
     "cut": {
-     "name": "Sinister Cut",
+     "name": "Sly Cut",
+     "strike": "cut",
      "cost": 40,
      "range": "melee",
      "damage": [
@@ -620,7 +621,8 @@
      "desc": "A vicious slash."
     },
     "garrote": {
-     "name": "Garrote",
+     "name": "Choke Wire",
+     "strike": "garrote",
      "cost": 30,
      "range": "melee",
      "dot": [
@@ -637,7 +639,8 @@
      "desc": "The target bleeds for 12 seconds."
     },
     "jab": {
-     "name": "Kidney Jab",
+     "name": "Low Blow",
+     "strike": "jab",
      "cost": 25,
      "cooldown": 20,
      "range": "melee",
@@ -655,7 +658,8 @@
     },
     "fan": {
      "sfx": "swing",
-     "name": "Fan of Knives",
+     "name": "Ring of Knives",
+     "strike": "knives",
      "cost": 45,
      "cooldown": 6,
      "range": "self",
@@ -674,7 +678,8 @@
     },
     "evasion": {
      "sfx": "dodge",
-     "name": "Evasion",
+     "name": "Sidestep",
+     "strike": "guard",
      "cost": 0,
      "cooldown": 45,
      "range": "self",
@@ -689,7 +694,8 @@
      "desc": "Take half damage for 10 seconds."
     },
     "evis": {
-     "name": "Eviscerate",
+     "name": "Red Harvest",
+     "strike": "harvest",
      "level": 4,
      "cost": 35,
      "cooldown": 10,
@@ -708,7 +714,8 @@
      "anim": "attack_heavy"
     },
     "gouge": {
-     "name": "Gouge",
+     "name": "Blinding Sand",
+     "strike": "sand",
      "level": 7,
      "cost": 20,
      "cooldown": 30,
@@ -723,7 +730,7 @@
       300,
       "gouge"
      ],
-     "desc": "Stun the target for 4 seconds."
+     "desc": "Throw sand in the target's eyes and stun it for 4 seconds."
     }
    },
    "main_stat": "agi",

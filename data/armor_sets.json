@@ -37,7 +37,7 @@
    "lore": "The Huntsman's pack ran in the dark. So does whoever wears one.",
    "bonuses": [
     {"at": 3, "name": "On the Scent", "desc": "You swing 4% faster.", "mods": {"swing_haste": 0.04}},
-    {"at": 5, "name": "Go for the Throat", "desc": "Garrote does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
+    {"at": 5, "name": "Go for the Throat", "desc": "Choke Wire does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
     {"at": 7, "id": "loose_the_hounds", "name": "Loose the Hounds", "desc": "Your critical hits set the hounds on the enemy: it bleeds for 6 seconds and you get 10 Energy. Once every 8 seconds.", "icon": ["nova", 20, "frenzy"], "color": "#ffcf86", "proc": {"on": "crit", "cd": 8, "dot": [10, 0.6, 6, 2], "resource": 10}}
    ]
   },
@@ -77,7 +77,7 @@
    "lore": "Sewn by people who knew how to leave a tomb quietly.",
    "bonuses": [
     {"at": 3, "name": "Cold Draft", "desc": "You swing 4% faster.", "mods": {"swing_haste": 0.04}},
-    {"at": 5, "name": "Slow Bleed", "desc": "Garrote does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
+    {"at": 5, "name": "Slow Bleed", "desc": "Choke Wire does 30% more damage.", "abil": {"garrote": {"add": {"dot_bonus": 0.3}}}},
     {"at": 7, "id": "gone_like_breath", "name": "Gone Like Breath", "desc": "When you fall below 40% health, a grave wind closes round you: a shield worth 15% of your health, and 40 Energy. Once every 60 seconds.", "icon": ["nova", 20, "evasion"], "color": "#8fe8ff", "proc": {"on": "low", "below": 0.4, "cd": 60, "absorb_pct": 0.15, "dur": 8, "resource": 40}}
    ]
   },
@@ -85,7 +85,7 @@
    "lore": "Cut from the leathers of the only one who ever got out.",
    "bonuses": [
     {"at": 3, "name": "Restless", "desc": "Your Energy refills 6% faster.", "mods": {"energy_regen": 0.06}},
-    {"at": 5, "name": "Light Fingers", "desc": "Sinister Cut costs 4 less Energy.", "abil": {"cut": {"add": {"cost": -4}}}},
+    {"at": 5, "name": "Light Fingers", "desc": "Sly Cut costs 4 less Energy.", "abil": {"cut": {"add": {"cost": -4}}}},
     {"at": 7, "id": "hidden_shiv", "name": "Hidden Shiv", "desc": "Your critical hits leave a shiv in the wound: the enemy bleeds for 6 seconds. Once every 6 seconds.", "icon": ["nova", 20, "garrote"], "color": "#8cffc0", "proc": {"on": "crit", "cd": 6, "dot": [9, 0.6, 6, 2]}}
    ]
   },
@@ -93,7 +93,7 @@
    "lore": "Shed in the dark by something still growing.",
    "bonuses": [
     {"at": 2, "name": "Hardened Shell", "desc": "8% more armor.", "mods": {"armor": 0.08}},
-    {"at": 3, "name": "Swarm", "desc": "Fan of Knives does 25% more damage and reaches 1 yard further.", "abil": {"fan": {"mul": {"damage": 0.25}, "add": {"radius": 1}, "note": "Reaches 1 yard further."}}},
+    {"at": 3, "name": "Swarm", "desc": "Ring of Knives does 25% more damage and reaches 1 yard further.", "abil": {"fan": {"mul": {"damage": 0.25}, "add": {"radius": 1}, "note": "Reaches 1 yard further."}}},
     {"at": 5, "id": "brood_spit", "name": "Brood Spit", "desc": "Your hits have a 30% chance to burst with brood venom: every enemy within 4 yards of the target is poisoned for 6 seconds. Once every 8 seconds.", "icon": ["nova", 20, "venom"], "color": "#d9c49a", "proc": {"on": "hit", "chance": 0.3, "cd": 8, "radius": 4, "at": "target", "status": "poison", "dot": [9, 0.6, 6, 2]}}
    ]
   },
@@ -101,7 +101,7 @@
    "lore": "What is left when a hunter walks through the fire.",
    "bonuses": [
     {"at": 3, "name": "Ember Eye", "desc": "3% more chance to land a critical hit.", "mods": {"crit": 0.03}},
-    {"at": 5, "name": "Cauterize", "desc": "Eviscerate does 20% more damage and is ready 2 seconds sooner.", "abil": {"evis": {"mul": {"damage": 0.2}, "add": {"cooldown": -2}}}},
+    {"at": 5, "name": "Cauterize", "desc": "Red Harvest does 20% more damage and is ready 2 seconds sooner.", "abil": {"evis": {"mul": {"damage": 0.2}, "add": {"cooldown": -2}}}},
     {"at": 7, "id": "up_from_the_ash", "name": "Up From the Ash", "desc": "Your critical hits stoke you: you swing 25% faster for 6 seconds. Once every 20 seconds.", "icon": ["nova", 20, "frenzy"], "color": "#ff8a3a", "proc": {"on": "crit", "cd": 20, "haste": [0.25, 6]}}
    ]
   },
@@ -125,7 +125,7 @@
    "lore": "Scales from the black water under the Broken Deep.",
    "bonuses": [
     {"at": 2, "name": "Deep Lungs", "desc": "6% more health.", "mods": {"max_hp": 0.06}},
-    {"at": 3, "name": "Undertow", "desc": "Fan of Knives does 20% more damage and heals you for 3% of your health.", "abil": {"fan": {"mul": {"damage": 0.2}, "set": {"heal_pct": 0.03}, "note": "Heals you for 3% of your health."}}},
+    {"at": 3, "name": "Undertow", "desc": "Ring of Knives does 20% more damage and heals you for 3% of your health.", "abil": {"fan": {"mul": {"damage": 0.2}, "set": {"heal_pct": 0.03}, "note": "Heals you for 3% of your health."}}},
     {"at": 5, "id": "riptide", "name": "Riptide", "desc": "When you are hit, black water surges out: it strikes every enemy within 5 yards and slows them by 40% for 4 seconds. Once every 12 seconds.", "icon": ["nova", 20, "wind"], "color": "#d9c49a", "proc": {"on": "hurt", "cd": 12, "damage": [10, 0.8], "radius": 5, "slow": [0.4, 4]}}
    ]
   },

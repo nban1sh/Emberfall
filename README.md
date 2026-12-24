@@ -26,7 +26,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Pommel Strike, Sweeping Blow, Second Wind. Has a talent tree (below).
 - **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
 - **Stalker** (Energy, refills fast): a one-handed weapon in each hand, the off hand swinging for half damage.
-  Sinister Cut, Garrote (bleed), Kidney Jab (stun), Fan of Knives, Evasion. Has a talent tree (below).
+  Sly Cut, Choke Wire (bleed), Low Blow (stun), Ring of Knives, Sidestep. Has a talent tree (below).
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
 - Spells with a cast time show a cast bar and stop if you move or jump.
@@ -61,10 +61,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Stalker:
   - **Gladiator** (needs a weapon in each hand): every automatic hit builds Momentum, which makes you swing faster and
     take less damage, and you wear armor like mail. Twinstrike hits with both weapons, Thumbs Down (level 20) finishes
-    weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Evasion and Gouge.
-  - **Assassin** (needs a dagger in each hand): automatic attacks, Sinister Cut and Fan of Knives stack doses of venom.
+    weak enemies. Crossguard (strikes back) and Net (holds a target) take the places of Sidestep and Blinding Sand.
+  - **Assassin** (needs a dagger in each hand): automatic attacks, Sly Cut and Ring of Knives stack doses of venom.
     Rouse Venom sets them all off at once, Snare Trap (level 20) holds the first enemy to step on it and poisons the
-    rest. Caltrops (slow and hurt whoever stands on them) take the place of Gouge.
+    rest. Caltrops (slow and hurt whoever stands on them) take the place of Blinding Sand.
 - Killing the last boss of a crypt section lets you take one of two powers themed on that boss.
 - A click only marks a choice (violet edge). **Accept** takes everything marked; closing the window forgets the marks.
 - **Reset talents** gives everything back. It is free below level 10 and costs 10 silver a level after that.
