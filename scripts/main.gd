@@ -2331,7 +2331,6 @@ func on_creature_killed(t) -> void:
 
 
 func _talk(e: Ent) -> void:
-	e.face = atan2(P.x - e.x, P.z - e.z)
 	var told := _by_depth(e)
 	if told.has("lines"):
 		e.lines = told["lines"]
@@ -2688,14 +2687,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.refresh_map()
 			"help":
 				hud.toggle_panel("help")
-			KEY_F:
-				if not qs.try_gather() and not shrine.use():
-					var c = items.corpse_near(3.5)
-					if c != null:
-						items.open_loot(c)
-					else:
-						_talk_nearest()
-			KEY_R, KEY_NUMLOCK:
+			"interact":
+				interact()
+			"autorun":
 				autorun = not autorun
 			"bags":
 				inv_ui.toggle_bags()
@@ -2749,7 +2743,7 @@ func interact() -> void:
 	var inside: bool = wd.in_crypt(P.x, P.z)
 	if inside and crypt.surprises.use_oil(true):
 		return
-	if qs.try_gather():
+	if qs.try_gather() or shrine.use():
 		return
 	var open = items.open_corpse
 	if open != null and items.take_more(open):
