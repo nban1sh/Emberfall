@@ -27,8 +27,8 @@ func _run() -> void:
 	main.apply_gfx()
 	var fi = main.fights
 	var P = main.P
-	P.lv = 30
-	main.combat.init_player(P, 30, 0)
+	P.lv = main.combat.level_for_power(30)
+	main.combat.init_player(P, main.combat.level_for_power(30), 0)
 	P.max_hp = 99999.0
 	for b in fi.arenas:
 		if arg["boss"] != "" and not b in arg["boss"].split(","):

@@ -83,7 +83,7 @@ func waiting() -> int:
 
 func respec_cost() -> int:
 	var r: Dictionary = data["respec"]
-	return 0 if _lv() < int(r["free_below"]) else _lv() * int(r["silver_per_level"])
+	return 0 if _lv() < int(r["free_below"]) else roundi(main.combat.power(_lv())) * int(r["silver_per_level"])   # by power, so the price stays as it was
 
 
 # ---------------- picking ----------------

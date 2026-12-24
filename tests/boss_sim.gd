@@ -188,12 +188,12 @@ func _play(sp: String, b: String) -> Array:
 		fights.reset(m)
 	P.dead = false
 	main.hud.show_death(false)
-	P.lv = _lv(b)
+	P.lv = main.combat.level_for_power(_lv(b))
 	return out
 
 
 func _lv(b: String) -> int:
-	return int(arg["lv"]) if arg["lv"] != "" else int(LV[b])
+	return int(arg["lv"]) if arg["lv"] != "" else int(LV[b])   # on the old curve, as is lv=; _be moves it
 
 
 ## What the player does this instant.

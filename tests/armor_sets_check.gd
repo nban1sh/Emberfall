@@ -8,7 +8,7 @@ const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const SPECS := {"warrior": ["bulwark", "reaver"], "arcanist": ["pyre", "rime"], "stalker": ["assassin", "gladiator"], "cleric": ["vigil", "reckoning"]}
 const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen", "gold_find", "gaolers_due"]
 ## How many pieces each kind of set has, and when its bonuses wake.
-const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Dragon's Due": [2, [2]]}
+const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Demon's Due": [2, [2]]}
 const FIVE := ["Deepstone", "Chitinhide", "Riftscale", "Deepglow", "Skull Shaman"]
 var main
 var it
@@ -56,6 +56,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, spec: String, lv: int = 34) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	it.equip = {}
 	it._empty_bags()
 	main.p_class = cls
@@ -219,7 +220,7 @@ func _foe(dx: float = 0.0, dz: float = 1.0):
 	var at: Vector3 = main.wd.ct(float(li["start"][0]), float(li["start"][1]))
 	main.P.x = at.x
 	main.P.z = at.z
-	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 	m.x = at.x + dx
 	m.z = at.z - dz
 	m.max_hp = 1.0e6

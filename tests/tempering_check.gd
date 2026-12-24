@@ -53,6 +53,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	cb.set_class(cls)
 	main.P.dead = false
@@ -139,7 +140,7 @@ func _forge() -> void:
 	_be("warrior", 34)
 	main.quests = {}
 	main.forge.refresh()
-	main.P.lv = 40
+	main.P.lv = main.combat.level_for_power(40)
 	_ok(not main.forge.light.visible, "the forge starts cold")
 	_ok(main.npc_services(smith).all(func(s): return s["kind"] != "temper"), "no tempering before it is lit")
 	var stage := 0
@@ -264,7 +265,7 @@ func _saving() -> void:
 
 func _foe(dx: float = 0.0):
 	var li: Dictionary = main.wd.cr["level_info"][0]
-	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+	var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]) + dx, float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 	m.max_hp = 1.0e6
 	m.hp = m.max_hp
 	return m
@@ -371,7 +372,7 @@ func _drops() -> void:
 		var sec: int = (fl - 1) / 3 + 1
 		var n_of: int = [1, 2, 3, 5, 4][sec - 1]   # the kind of ember the section leaves
 		var li: Dictionary = main.wd.cr["level_info"][fl - 1]
-		var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 10, 10])
+		var m = cb.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]) - 1.0, 7, 7])
 		_shut(n_of)
 		var n := 0
 		for i in 400:
@@ -461,6 +462,25 @@ func _worth(c: Dictionary, seen: Dictionary) -> float:
 	return float(c.get("own", {}).get("stats", 0.0)) * 100.0 + float(c.get("own", {}).get("armor", 0.0)) * 40.0 + 0.5
 
 
+## Tempered with every ember found so far, but in the set before the last.
+func _behind(cls: String, lv: int, sec: int) -> void:
+	_be(cls, lv)
+	if sec > 1:
+		_wear(sec - 1)
+	else:
+		it.reset_new(cls)
+	_temper_all(sec)
+
+
+## The average of a duel already fought and five more like it.
+func _more(first: Array, floor_n: int, type: String, kit: Array) -> Array:
+	var sum := first.duplicate()
+	for i in 5:
+		var one := _duel(floor_n, type, kit)
+		sum = [sum[0] + one[0], sum[1] + one[1]]
+	return [sum[0] / 6.0, sum[1] / 6.0]
+
+
 ## Someone at the door of a section, with the last section's set: plain, fully tempered with the
 ## embers found so far, and tempered but one set behind. Runs differ by a few percent.
 func _power() -> void:
@@ -479,13 +499,15 @@ func _power() -> void:
 			_wear(sec)
 			_temper_all(sec)
 			var hot := _duel(fl, types[fl], kits[cls])
-			_be(cls, levels[fl])
-			if sec > 1:
-				_wear(sec - 1)
-			else:
-				it.reset_new(cls)
-			_temper_all(sec)
+			_behind(cls, levels[fl], sec)
 			var behind := _duel(fl, types[fl], kits[cls])
+			# 25 fights can be several percent off, so a close call is fought out over 150
+			if behind[0] < plain[0] * 1.3:
+				_be(cls, levels[fl])
+				_wear(sec)
+				plain = _more(plain, fl, types[fl], kits[cls])
+				_behind(cls, levels[fl], sec)
+				behind = _more(behind, fl, types[fl], kits[cls])
 			print("[temper] %s, floor %d: set %d%% of health a fight (%.0f s); tempered %d%% (%.0f s); tempered, one set behind %d%% (%.0f s)" % [
 				cls, fl, plain[0] * 100, plain[1], hot[0] * 100, hot[1], behind[0] * 100, behind[1]])
 			_ok(hot[0] < plain[0] * 0.97, "%s floor %d: tempering helps" % [cls, fl])

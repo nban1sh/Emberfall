@@ -62,7 +62,7 @@ func _stock() -> void:
 		main.p_class = cls
 		main.combat.set_class(cls)
 		main.P.dead = false
-		main.combat.init_player(main.P, 45, 0)
+		main.combat.init_player(main.P, main.combat.level_for_power(45), 0)
 		it.odds.reset()
 		_ok(it.vendor_goods(hooded).is_empty(), "%s: nothing to sell before a section is beaten" % cls)
 		it.odds.beaten = [1, 2, 3, 4, 5]
@@ -74,7 +74,7 @@ func _stock() -> void:
 	# prices: ten times the list price while his window is open, the list price elsewhere
 	main.p_class = "warrior"
 	main.combat.set_class("warrior")
-	main.combat.init_player(main.P, 11, 0)
+	main.combat.init_player(main.P, main.combat.level_for_power(11), 0)
 	var goods: Array = it.vendor_goods(hooded)
 	_ok(not goods.is_empty(), "the warrior is offered something")
 	if goods.is_empty() or t == null:

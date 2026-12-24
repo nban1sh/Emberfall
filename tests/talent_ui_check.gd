@@ -73,7 +73,7 @@ func _run() -> void:
 	main.set_process(false)
 	tal = main.talents
 	ui = main.talent_ui
-	main.P.lv = 20
+	main.P.lv = main.combat.level_for_power(20)
 	main.P.combat_t = -1000.0
 	tal.slain = {"gaoler": true}
 	var hp: float = main.P.max_hp

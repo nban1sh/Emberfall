@@ -40,6 +40,7 @@ func _process(_d: float) -> bool:
 
 
 func _be(cls: String, lv: int) -> void:
+	lv = main.combat.level_for_power(lv)   # the checks give levels on the old curve (classes.json power_curve)
 	main.p_class = cls
 	main.combat.set_class(cls)
 	main.P.dead = false
@@ -95,8 +96,8 @@ func _sets() -> void:
 	var before: Dictionary = it.equip.duplicate()
 	it.from_save(sv)
 	_ok(it.equip.size() == 12 and it.equip["ring1"] == before["ring1"], "worn gear should survive a save")
-	_be("warrior", 10)
-	_ok(it.can_equip("oathchain_helm") != "", "level 10 should be too low for the second set")
+	_be("warrior", 9)
+	_ok(it.can_equip("oathchain_helm") != "", "a level below the second set should be too low for it")
 
 
 func _drops() -> void:
@@ -155,7 +156,7 @@ func _few() -> void:
 				continue
 			seen[n] = true
 			for how in ["plain", "elite", "add"]:
-				var m = main.combat.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]), 20, 20])
+				var m = main.combat.spawn_mob("skeleton", [float(main.wd.CT0) + float(li["start"][0]), float(main.wd.CZ0) + float(li["start"][1]), 11, 11])
 				m.hx = h.x
 				m.hz = h.y
 				if how == "elite":
@@ -223,7 +224,7 @@ func _duels() -> void:
 	var types := {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard", 13: "ember_dead"}
 	for cls in kits:
 		for fl in FIGHT_FLOORS:
-			var lv: int = FIGHT_LEVELS[fl]
+			var lv: int = FIGHT_LEVELS[fl]   # on the old curve; _be moves it
 			var sec: int = (fl - 1) / 3
 			_be(cls, lv)
 			_wear(sec)

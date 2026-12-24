@@ -110,21 +110,63 @@ func cf(key: String, def: float) -> float:
 
 
 # ---------------- player ----------------
+## How strong a level is. classes.json power_curve maps a level to the power that stats, creatures,
+## experience and coin are worked out from, as [level, power] points joined by straight lines, so
+## the crypt can run from level 4 to 20 with the strength the old levels 4 to 40 had. Past the last
+## point the last line goes on.
+func power(lv: float) -> float:
+	var pts: Array = cd.get("power_curve", [])
+	if pts.size() < 2:
+		return lv
+	var i := 1
+	while i < pts.size() - 1 and lv > float(pts[i][0]):
+		i += 1
+	var a: Array = pts[i - 1]
+	var b: Array = pts[i]
+	return float(a[1]) + (lv - float(a[0])) * (float(b[1]) - float(a[1])) / (float(b[0]) - float(a[0]))
+
+
+## The level whose power is nearest pw (the higher one on a tie): for instance the level that has
+## the strength an old save's or an old check's level had.
+func level_for_power(pw: float) -> int:
+	var best := 1
+	for lv in range(1, max_level() + 1):
+		if absf(power(lv) - pw) <= absf(power(best) - pw) + 0.0001:
+			best = lv
+	return best
+
+
 func stat(key: String, lv: int) -> float:
 	var s = cls["stats"][key]
 	if s is Array:
-		return float(s[0]) + float(lv - 1) * float(s[1])
+		return float(s[0]) + (power(lv) - 1.0) * float(s[1])
 	return float(s)
 
 
-## Experience for the next level. classes.json xp_to_level: base + per_level for each level, or
-## the "early" list's own number for the first levels (steeper, so the woods don't outlevel the crypt).
-func xp_need(lv: int) -> int:
+## Experience for one step of the old level curve (xp_to_level: the "early" list's own number for the
+## first levels, then base + per_level for each level).
+func _xp_step(k: int) -> float:
 	var x: Dictionary = cd.get("xp_to_level", {})
 	var early: Array = x.get("early", [])
-	if lv >= 1 and lv <= early.size():
-		return int(early[lv - 1])
-	return int(float(x.get("base", 100)) + float(lv - 1) * float(x.get("per_level", 95)))
+	if k >= 1 and k <= early.size():
+		return float(early[k - 1])
+	return float(x.get("base", 100)) + float(k - 1) * float(x.get("per_level", 95))
+
+
+## Experience it takes to grow from power 1 to power p on that curve.
+func _xp_to_power(p: float) -> float:
+	var total := 0.0
+	var k := 1
+	while float(k + 1) <= p:
+		total += _xp_step(k)
+		k += 1
+	return total + (p - float(k)) * _xp_step(k)
+
+
+## Experience for the next level: the old curve's experience between this level's power and the next's,
+## so a level that is worth two old levels takes the experience of both.
+func xp_need(lv: int) -> int:
+	return roundi(_xp_to_power(power(lv + 1)) - _xp_to_power(power(lv)))
 
 
 func max_level() -> int:
@@ -175,7 +217,7 @@ func rage_max() -> float:
 	var m = cls.get("resource_max", 100)
 	if m is Array:
 		var lv: int = main.P.lv if main != null and main.P != null else 1
-		return (float(m[0]) + float(lv - 1) * float(m[1])) * (1.0 + (main.talents.mod("max_mana") if main != null and main.talents != null else 0.0))
+		return (float(m[0]) + (power(lv) - 1.0) * float(m[1])) * (1.0 + (main.talents.mod("max_mana") if main != null and main.talents != null else 0.0))
 	return float(m)
 
 
@@ -261,11 +303,12 @@ func spawn_mob(type: String, pt: Array, over: Dictionary = {}):
 	e.wander_t = rng.randf_range(2.0, 8.0)
 	e.swing = 1.0
 	e.spawn = [type, pt]
-	var hp := (rf("hp_base", 45) + lv * rf("hp_per_level", 30)) * (rf("rare_hp_mult", 1.8) if e.rare else 1.0) * float(d.get("hp_mult", 1.0))
+	var pw := power(lv)
+	var hp := (rf("hp_base", 45) + pw * rf("hp_per_level", 30)) * (rf("rare_hp_mult", 1.8) if e.rare else 1.0) * float(d.get("hp_mult", 1.0))
 	e.max_hp = roundf(hp)
 	e.hp = e.max_hp
-	e.dmg = (rf("damage_base", 3) + lv * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0)
-	e.armor = lv * rf("armor_per_level", 8)
+	e.dmg = (rf("damage_base", 3) + pw * rf("damage_per_level", 2.4)) * (rf("rare_damage_mult", 1.25) if e.rare else 1.0)
+	e.armor = pw * rf("armor_per_level", 8)
 	e.swing_time = float(d.get("swing_time", rf("swing_time", 2.0)))
 	e.ex = {"base_dmg": e.dmg}
 	if bool(d.get("boss", false)):
@@ -698,7 +741,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) if src == P else 0.05)
 	if crit:
 		amt *= cf("crit_mult", 1.6)
-	amt *= 1.0 - t.armor / (t.armor + 60.0 + src.lv * 18.0)
+	amt *= 1.0 - t.armor / (t.armor + 60.0 + power(src.lv) * 18.0)
 	if src == P:
 		amt *= tal.out_mult(t)
 	elif t == P:
@@ -857,10 +900,10 @@ func kill(t) -> void:
 	if t.tag != "p":
 		# Someone else's kill: no experience, loot or quest credit.
 		return
-	var diff: int = t.lv - P.lv
+	var diff: float = power(t.lv) - power(P.lv)   # in old levels, as the gap and the bonus were set
 	var xp := 0
-	if diff > -int(rules.get("grey_level_gap", 4)):
-		xp = roundi((rf("xp_base", 14) + t.lv * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else (float(main.elites.data["xp_mult"]) if not t.elite.is_empty() else 1.0)) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
+	if diff > -float(rules.get("grey_level_gap", 4)):
+		xp = roundi((rf("xp_base", 14) + power(t.lv) * rf("xp_per_level", 7)) * (rf("rare_xp_mult", 3) if t.rare else (float(main.elites.data["xp_mult"]) if not t.elite.is_empty() else 1.0)) * clampf(1.0 + diff * 0.1, 0.2, 1.3))
 	xp = 0 if t.ex.get("no_xp", false) else roundi(xp * section_xp(t.x, t.z))
 	if xp > 0 and P.lv < max_level():
 		P.xp += xp
@@ -1047,7 +1090,7 @@ func release() -> void:
 # ---------------- player actions ----------------
 func _power_amount(v: Array) -> float:
 	var P = main.P
-	return (float(v[0]) * (1.0 + (P.lv - 1) * 0.12) + P.power * float(v[1])) * rng.randf_range(0.92, 1.08)
+	return (float(v[0]) * (1.0 + (power(P.lv) - 1.0) * 0.12) + P.power * float(v[1])) * rng.randf_range(0.92, 1.08)
 
 
 func use_ability(id: String) -> void:
@@ -2029,7 +2072,7 @@ func _mob_ai(m, dt: float) -> void:
 			m.scan -= dt
 			if m.scan <= 0.0:
 				m.scan = 0.3
-				var r: float = clampf(rf("aggro_base", 8) + (m.lv - P.lv) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13)) * main.omens.senses()
+				var r: float = clampf(rf("aggro_base", 8) + (power(m.lv) - power(P.lv)) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13)) * main.omens.senses()
 				if dist(m, P) < r and not near_fort(P.x, P.z):
 					add_threat(m, P, 1.0)
 					voice(m, "aggro")

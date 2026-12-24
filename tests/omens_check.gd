@@ -57,7 +57,7 @@ func _under(fl: int, id: String) -> void:
 
 
 func _foe(type := "skeleton", dx := 1.0):
-	var m = cb.spawn_mob(type, [main.P.x / main.wd.C - 0.5 + dx, main.P.z / main.wd.C - 0.5, 8, 8])
+	var m = cb.spawn_mob(type, [main.P.x / main.wd.C - 0.5 + dx, main.P.z / main.wd.C - 0.5, 6, 6])
 	main.crypt._floor_toughness(m)
 	cb.add_threat(m, main.P, 1.0)
 	return m
@@ -84,7 +84,7 @@ func _run() -> void:
 	main.crypt.set_process(false)
 	cb = main.combat
 	om = main.omens
-	main.P.lv = 8
+	main.P.lv = main.combat.level_for_power(8)
 	main.P.max_hp = 1000.0
 	main.P.hp = 1000.0
 	_trips()
@@ -154,15 +154,15 @@ func _trips() -> void:
 	for b in main.fights.arenas:
 		bosses[int(main.fights.arenas[b]["level"])] = b
 	var own := float(om.current()["luck"])
-	var boss = cb.spawn_mob(bosses[1], [main.P.x / main.wd.C, main.P.z / main.wd.C, 6, 6])
+	var boss = cb.spawn_mob(bosses[1], [main.P.x / main.wd.C, main.P.z / main.wd.C, 5, 5])
 	_kill(boss)
 	_ok(is_equal_approx(om.luck(main.P), own + 0.1), "a floor boss adds a tenth")
 	om.beaten(boss)
 	_ok(is_equal_approx(om.trip_luck(), 0.1), "but only once")
 	om.trip["won"] = []
-	main.P.lv = 30
+	main.P.lv = main.combat.level_for_power(30)
 	om.beaten(boss)
-	main.P.lv = 8
+	main.P.lv = main.combat.level_for_power(8)
 	_ok(om.trip_luck() == 0.0, "a boss far below the player adds nothing")
 	om.trip["won"] = ["1", "2", "3", "4", "5", "6", "7"]
 	_ok(is_equal_approx(om.trip_luck(), 0.5), "it stops at a half")

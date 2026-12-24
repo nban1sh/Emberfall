@@ -50,7 +50,7 @@ func _lv_stat(e, key: String) -> float:
 	var v = _cs(e).get(key, [1, 0])
 	# Party members gear up alongside you: your crypt set pieces count as extra levels for them.
 	var g: int = main.items.gear_levels() if e.in_party and main.items != null else 0
-	return float(v[0]) + float(e.lv - 1 + g) * float(v[1])
+	return float(v[0]) + (main.combat.power(e.lv) - 1.0 + float(g)) * float(v[1])
 
 
 func _roster(e) -> Dictionary:
@@ -307,7 +307,7 @@ func _heal(e, group: Array, dt: float) -> bool:
 		if float(e.cast["t"]) <= 0.0:
 			e.cast = null
 			var hv: Array = s.get("heal", [18, 7])
-			cb.heal(tgt, (float(hv[0]) + e.lv * float(hv[1])) * rng.randf_range(0.9, 1.1), e)
+			cb.heal(tgt, (float(hv[0]) + cb.power(e.lv) * float(hv[1])) * rng.randf_range(0.9, 1.1), e)
 			cb.spells.heal_glow(tgt, Color("#9dffa0"), 0.8)
 			e.act_cd = 0.8
 		return true

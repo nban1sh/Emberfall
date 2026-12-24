@@ -897,7 +897,7 @@ func _delivered() -> void:
 	main.hud.banner("%s is safe" % e.name, "")
 	var worth := float(data["prisoner"]["kills_worth"])
 	var lvr: Array = wd.cr["level_info"][floor_n - 1]["mob_levels"]
-	var lv := (float(lvr[0]) + float(lvr[1])) * 0.5
+	var lv: float = (cmb.power(float(lvr[0])) + cmb.power(float(lvr[1]))) * 0.5
 	var pay := roundi((2.0 + lv) * worth)
 	main.items.money += pay
 	main.items._changed()

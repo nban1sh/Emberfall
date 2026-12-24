@@ -104,7 +104,7 @@ func risky_next(id: String) -> bool:
 func cost(id: String) -> int:
 	var c: Dictionary = data["cost"]
 	var step: Array = c["steps"]
-	return roundi((float(c["base"]) + float(c["per_level"]) * float(main.items.item(id).get("level", 1))) * float(step[mini(list_of(id).size(), step.size() - 1)]))
+	return roundi((float(c["base"]) + float(c["per_level"]) * main.combat.power(float(main.items.item(id).get("level", 1)))) * float(step[mini(list_of(id).size(), step.size() - 1)]))
 
 
 ## The embers the next heat takes: [[item id, how many], ...]. n is the ember chosen; the risky heat
