@@ -19,6 +19,7 @@ const Talents = preload("res://scripts/talents.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
 const Enchants = preload("res://scripts/enchants.gd")
 const Elites = preload("res://scripts/elites.gd")
+const Omens = preload("res://scripts/omens.gd")
 const EnchantUI = preload("res://scripts/enchant_ui.gd")
 const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
@@ -161,6 +162,7 @@ var fights         # boss_fights.gd: the scripted bosses of the crypt
 var talents        # talents.gd: talent points, specialization, boss powers
 var talent_ui
 var elites         # elites.gd: monsters with random powers, and who counts as a boss
+var omens          # omens.gd: each crypt floor's random twist, and the loot luck of a trip
 var enchants       # enchants.gd: enchantments learned from quests and worn on gear
 var enchant_ui
 var tempering     # tempering.gd: gear heated at the Ember Forge
@@ -268,6 +270,9 @@ func _ready() -> void:
 	elites = Elites.new()
 	elites.main = self
 	elites.load_data()
+	omens = Omens.new()
+	omens.main = self
+	omens.load_data()
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -2116,6 +2121,8 @@ func _idle_prop(e: Ent, dt: float) -> void:
 
 
 func on_creature_killed(t) -> void:
+	if t.ex.get("risen", false):
+		return   # it has been counted and has left its loot already (omens.gd)
 	qs.on_kill(t)
 	items.on_kill(t)
 

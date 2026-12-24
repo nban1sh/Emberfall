@@ -109,19 +109,24 @@ func _process(delta: float) -> void:
 			cb.build_level(lv)
 			_theme(lv)
 			var li: Dictionary = wd.cr.get("level_info", [])[lv - 1]
-			main.hud.banner(str(li.get("name", "")), str(li.get("part", wd.cr.get("name", ""))) + ", level " + str(lv) + " of " + str(wd.cr.get("level_info", []).size()))
 			var th := str(li.get("theme", "barrow"))
 			if PART_TEXT.has(th) and not deep["parts"].has(th):
 				deep["parts"].append(th)
 				_save_deep()
 				main.hud.chat("sys", str(PART_TEXT[th]))
 		cb.show_level(lv)
+		main.omens.enter(lv)   # first: a new trip rolls the surprises afresh, and they look at the omen
 		surprises.enter(lv)
 		_park(lv)
+		main.omens.settle()
+		if lv > 0:
+			var li: Dictionary = wd.cr["level_info"][lv - 1]
+			main.hud.banner(str(li.get("name", "")), str(li.get("part", wd.cr.get("name", ""))) + ", level " + str(lv) + " of " + str(wd.cr.get("level_info", []).size()) + "\nOmen: " + str(main.omens.current()["name"]))
 		_beacons()
 	if not parked_once:
 		parked_once = true
 		_park(level)
+	main.omens.tick(dt)
 	t_slow -= dt
 	if t_slow <= 0.0:
 		t_slow = 0.5
@@ -552,6 +557,7 @@ func _load_deep() -> void:
 	if main.P == null:
 		return
 	deep_loaded = true
+	var trip = {}
 	if FileAccess.file_exists(DEEP_SAVE):
 		var f := FileAccess.open(DEEP_SAVE, FileAccess.READ)
 		if f != null:
@@ -559,6 +565,7 @@ func _load_deep() -> void:
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
 				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted"]:
 					deep[k] = d.get(k, [])
+				trip = d.get("trip", {})
 				# read back from the file as floats
 				deep["lifted"] = deep["lifted"].map(func(n): return int(n))
 				if int(d.get("map", 1)) < 3:
@@ -575,6 +582,7 @@ func _load_deep() -> void:
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
 	secrets.restore()
+	main.omens.from_save(trip)
 
 
 ## Since map 5 the Buried Court lies on floors 10 to 12 and the Ember Vault, which used to, on 13 to 15.
@@ -628,6 +636,8 @@ func forget_deep() -> void:
 	for k in deep:
 		if deep[k] is Array:
 			deep[k] = []
+	deep.erase("trip")
+	main.omens.from_save({})
 	deep_loaded = false
 	for i in chest_state.size():
 		if str(cb.chests[i]["secret"]) != "":
@@ -978,11 +988,18 @@ func _start_lit(b: Dictionary) -> bool:
 	return false
 
 
+## Whether a brazier has been lit at some time; under the Dying Flames omen it may be out again.
+func ever_lit(b: Dictionary) -> bool:
+	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"])) or _start_lit(b)
+
+
 func _beacons() -> void:
 	var total := 0
 	var lit := 0
+	var ever := 0   # those lit at some time, whether or not an omen has put them out since
 	for b in cb.beacons:
-		var on: bool = deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"])) or _start_lit(b)
+		var kept := ever_lit(b)
+		var on: bool = main.omens.burns(b, kept)
 		if b["lit"] != on:
 			b["lit"] = on
 			(b["flame"] as Node3D).visible = on
@@ -991,8 +1008,10 @@ func _beacons() -> void:
 			total += 1
 			if on:
 				lit += 1
+			if kept:
+				ever += 1
 	lit_frac = float(lit) / float(total) if total > 0 else 1.0
-	if total > 0 and lit == total and level > 0 and not deep["lifted"].has(level):
+	if total > 0 and ever == total and level > 0 and not deep["lifted"].has(level):
 		deep["lifted"].append(level)
 		_save_deep()
 		var li: Dictionary = wd.cr["level_info"][level - 1]
@@ -1010,8 +1029,10 @@ func _beacons() -> void:
 func _light_beacon(b: Dictionary) -> void:
 	if b["lit"]:
 		return
-	deep["lit"].append(str(b["id"]))
-	_save_deep()
+	if not deep["lit"].has(str(b["id"])):
+		deep["lit"].append(str(b["id"]))
+		_save_deep()
+	main.omens.lit(b)
 	main.sfx("brazier")
 	main.hud.chat("sys", "The brazier catches, and the dark draws back.")
 	_beacons()

@@ -127,6 +127,12 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
+- No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
+  burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
+  that floor. Every floor boss you beat adds another tenth, up to a half, until you die or have been out of the crypt
+  for 20 seconds. Point at the plate at the top of the screen to read both. The omens and their numbers are in
+  `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
+  a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
 - Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
   your health for power until you leave the floor, two pools of lamp oil to light with **T** under a pack, and floor traps
   that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a

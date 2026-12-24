@@ -77,7 +77,7 @@ func roll(m) -> void:
 	if m.lv < int(data["min_level"]):
 		return
 	var crypt: bool = wd.has_crypt() and wd.in_crypt(m.hx, m.hz)
-	if cb.rng.randf() >= float(data["chance"]["crypt" if crypt else "outdoors"]):
+	if cb.rng.randf() >= float(data["chance"]["crypt" if crypt else "outdoors"]) * main.omens.elite_odds(m):
 		return
 	if crypt:
 		var fl: int = wd.crypt_level(m.hx / wd.C - wd.CT0)
@@ -218,10 +218,14 @@ func on_kill(t) -> void:
 
 # ---------------- warning circles ----------------
 func _circle(m, id: String) -> void:
-	var cb = main.combat
 	var p: Dictionary = powers[id]
-	var r := float(p["radius"])
 	var col := Color(str(p["color"]))
+	var d := disc(m.x, m.z, float(p["radius"]), col)
+	circles.append({"src": m, "x": m.x, "z": m.z, "t": float(p["fuse"]), "all": float(p["fuse"]), "id": id, "node": d["node"], "mat": d["mat"], "col": col})
+
+
+## A marked circle lying on the ground: its node, and the material to darken as its time runs out.
+func disc(x: float, z: float, r: float, col: Color) -> Dictionary:
 	var node := Node3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = r
@@ -236,10 +240,10 @@ func _circle(m, id: String) -> void:
 	disc.mesh = cm
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(disc)
-	node.add_child(cb._ground_ring(r, Color(col, 0.9)))
+	node.add_child(main.combat._ground_ring(r, Color(col, 0.9)))
 	main.world_root.add_child(node)
-	node.position = Vector3(m.x, main.wd.floor_y(m.x, m.z) + 0.08, m.z)
-	circles.append({"src": m, "x": m.x, "z": m.z, "t": float(p["fuse"]), "all": float(p["fuse"]), "id": id, "node": node, "mat": mat, "col": col})
+	node.position = Vector3(x, main.wd.floor_y(x, z) + 0.08, z)
+	return {"node": node, "mat": mat}
 
 
 ## Every frame, for the circles on the ground: they outlive the creature that left them.

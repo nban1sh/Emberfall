@@ -225,7 +225,7 @@ func _crypt_count(o: Dictionary) -> int:
 			return 1 if cr.deep["read"].has(str(o["target"])) else 0
 		"floor":
 			return 1 if cr.level == int(o["target"]) else 0
-	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and b["lit"]).size()
+	return cr.cb.beacons.filter(func(b): return int(b["level"]) == int(o["target"]) and cr.ever_lit(b)).size()
 
 
 func _on_tower() -> bool:
@@ -419,7 +419,7 @@ func objective_areas() -> Array:
 							pts.append(Vector2(at.x, at.z))
 				"light":
 					for b in main.crypt.cb.beacons:
-						if int(b["level"]) == int(o["target"]) and not b["lit"]:
+						if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
 							pts.append(Vector2(b["pos"].x, b["pos"].z))
 				"talk":
 					var e = _npc_ent(str(o["target"]))
