@@ -134,8 +134,8 @@
    "id": "hilde",
    "name": "Hilde Tanner",
    "title": "Blacksmith",
-   "x": 124.2,
-   "y": 130.2,
+   "x": 124.0,
+   "y": 129.15,
    "look": {
     "uniform": "smith",
     "uniform_colors": {

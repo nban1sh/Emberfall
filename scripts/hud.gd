@@ -5,6 +5,7 @@ const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
 const TargetPortrait = preload("res://scripts/target_portrait.gd")
+const DeathRecap = preload("res://scripts/death_recap.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -106,6 +107,7 @@ var combat_ref
 var err_label: Label
 var err_tween: Tween
 var death_box: PanelContainer
+var death_recap: DeathRecap    # what killed the player
 var death_tint: ColorRect
 var qref
 var dlg_box: VBoxContainer
@@ -924,7 +926,9 @@ func _build_game() -> void:
 	game_box.add_child(death_tint)
 	death_box = PanelContainer.new()
 	death_box.add_theme_stylebox_override("panel", UiSkin.new("window"))
-	_place(death_box, 0.5, 0.35, 0.5, 0.35, -170, -70, 170, 70)
+	_place(death_box, 0.5, 0.42, 0.5, 0.42, -170, -70, 170, 70)
+	death_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	death_box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	death_box.visible = false
 	game_box.add_child(death_box)
 	var dv := VBoxContainer.new()
@@ -933,6 +937,9 @@ func _build_game() -> void:
 	var dl := _label("You have died", 26, GOLD, true)
 	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dv.add_child(dl)
+	dv.add_theme_constant_override("separation", 10)
+	death_recap = DeathRecap.new(self)
+	dv.add_child(death_recap)
 	var dl2 := _label("Your spirit can return to the chapel at Fort Aldmere.", 14, DIM)
 	dl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1357,10 +1364,21 @@ func error(msg: String) -> void:
 
 func show_death(on: bool) -> void:
 	if on:
+		death_recap.show_story(main.combat.hurt_log.story())
+		_fit_death.call_deferred()
 		death_text.text = "Your spirit can return to the start of this floor, for another try." if main.combat._boss_room(main.P.x, main.P.z) > 0 else "Your spirit can return to the chapel at Fort Aldmere."
 	death_box.visible = on
 	if death_tint != null:
 		death_tint.visible = on
+
+
+## Wrapped lines only know their height once they have their width, so the window is fitted a frame later.
+func _fit_death() -> void:
+	await get_tree().process_frame
+	death_box.offset_left = -170
+	death_box.offset_right = 170
+	death_box.offset_top = -70
+	death_box.offset_bottom = 70
 
 
 func any_panel_open() -> bool:
