@@ -105,7 +105,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - The crypt is fifteen floors in five sections of three, each with its own look and each floor harder than the last:
   the Barrow (monsters level 4 to 7, ends with Morcant the Hollow King, 8), the Gaol of Oaths (8 to 11, the Gaoler, 11),
   the Broken Deep (11 to 14, Skrag, 15), the Buried Court (14 to 17, Queen Ysmere, 18) and the Ember Vault
-  (18 to 20, Vhalgrath, 20). The court's floors, marble and candles are made in `art-src/court/`.
+  (18 to 20, Vhalgrath, 20). Vhalgrath is the demon the first kings chained under Aldmere: a horned, winged brute with the Ember burning in his chest (`art-src/bosses/bosses_demon.py`). The court's floors, marble and candles are made in `art-src/court/`.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
 - **Levels and power:** a crypt level is worth about two of the old ones. `power_curve` in `data/classes.json` says how
@@ -184,7 +184,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
     strength, the second changes one of your abilities, the third is a power that goes off in a fight.
   - Section 3: five pieces of armour, bonuses at 2, 3 and 5.
   - The Grave-King's Hoard (1): necklace and both rings. The Twin Manacles (2): both rings. The Lurker's Shroud (3): cloak, bracers,
-    necklace and rings. The Dragon's Due (4): weapon and necklace.
+    necklace and rings. The Demon's Due (4): weapon and necklace.
 
   The other weapons and jewellery belong to no set. A tempered piece still counts; a second copy of the same ring doesn't.
   The tooltip of any set piece shows the whole set (worn, in your bags, or not found yet) and its bonuses, and the comparison

@@ -5266,7 +5266,7 @@
       "flavor": "Scrap iron and a glowing stone. It hums in the dark."
     },
     "dragon_scale": {
-      "name": "Scale of Vhalgrath",
+      "name": "Horn of Vhalgrath",
       "rarity": "poor",
       "stack": 5,
       "price": 1500,
@@ -10703,12 +10703,12 @@
       }
     },
     "emberforged_torc": {
-      "name": "Dragon's Torc",
+      "name": "Demon's Torc",
       "slot": "neck",
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -10767,12 +10767,12 @@
       ]
     },
     "emberforged_longsword": {
-      "name": "Dragon's Longsword",
+      "name": "Demon's Longsword",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -10824,12 +10824,12 @@
       }
     },
     "emberforged_greatsword": {
-      "name": "Dragon's Greatsword",
+      "name": "Demon's Greatsword",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -11124,12 +11124,12 @@
       ]
     },
     "ashstalker_pendant": {
-      "name": "Dragon's Pendant",
+      "name": "Demon's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "ranger",
@@ -11203,12 +11203,12 @@
       ]
     },
     "ashstalker_longbow": {
-      "name": "Dragon's Longbow",
+      "name": "Demon's Longbow",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "ranger"
@@ -11235,12 +11235,12 @@
       }
     },
     "ashstalker_knives": {
-      "name": "Dragon's Dagger",
+      "name": "Demon's Dagger",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -11525,12 +11525,12 @@
       ]
     },
     "pyreborn_pendant": {
-      "name": "Dragon's Pendant",
+      "name": "Demon's Pendant",
       "slot": "neck",
       "rarity": "epic",
       "level": 17,
       "set": "Pyreborn",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -11598,12 +11598,12 @@
       ]
     },
     "ashstalker_sword": {
-      "name": "Dragon's Crossblade",
+      "name": "Demon's Crossblade",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Pyreborn",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -11866,12 +11866,12 @@
       }
     },
     "cinderweave_amulet": {
-      "name": "Dragon's Amulet",
+      "name": "Demon's Amulet",
       "slot": "neck",
       "rarity": "epic",
       "level": 17,
       "set": "Cinderweave",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "arcanist"
@@ -11930,12 +11930,12 @@
       ]
     },
     "cinderweave_staff": {
-      "name": "Dragon's Staff",
+      "name": "Demon's Staff",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Cinderweave",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "arcanist"
@@ -12194,12 +12194,12 @@
       }
     },
     "templar_amulet": {
-      "name": "Dragon's Amulet",
+      "name": "Demon's Amulet",
       "slot": "neck",
       "rarity": "epic",
       "level": 17,
       "set": "Gilded Templar",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "cleric"
@@ -12258,12 +12258,12 @@
       ]
     },
     "templar_mace": {
-      "name": "Dragon's Mace",
+      "name": "Demon's Mace",
       "slot": "mainhand",
       "rarity": "epic",
       "level": 17,
       "set": "Gilded Templar",
-      "bonus_set": "Dragon's Due",
+      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "cleric"

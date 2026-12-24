@@ -787,10 +787,13 @@
     20
    ],
    "boss_look": "vhalgrath",
-      "model": "dragon",
+   "model": "skeleton",
+   "art_kind": "dead",
+   "weapon": "none",
+   "dead": {"wear": ["body_bulk"], "skin": "#3a1a14", "eyes": "#ffc040"},
    "color": "#2a1a18",
-   "scale": 1.05,
-   "label_y": 3.9,
+   "scale": 2.0,
+   "label_y": 4.3,
    "boss": true,
    "rare": true,
    "hp_mult": 6.0,
@@ -799,7 +802,7 @@
    "respawn": 1800,
    "aggro_yell": "SMALL THING. YOUR KINGS FED ME FOR A THOUSAND YEARS. NOW I FEED MYSELF.",
    "slain_text": "Vhalgrath the Emberfall falls, and the Heart of Embers dims to a sullen red.",
-   "_note": "Deep crypt (deep-crypt thread, Dec 19)."
+   "_note": "Deep crypt (deep-crypt thread, Dec 19). A demon since Dec 24: art-src/bosses/bosses_demon.py."
   },
   "bone_heap": {
    "name": "Singing Bones",

@@ -8,7 +8,7 @@ const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const SPECS := {"warrior": ["bulwark", "reaver"], "arcanist": ["pyre", "rime"], "stalker": ["assassin", "gladiator"], "cleric": ["vigil", "reckoning"]}
 const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen", "gold_find", "gaolers_due"]
 ## How many pieces each kind of set has, and when its bonuses wake.
-const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Dragon's Due": [2, [2]]}
+const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Demon's Due": [2, [2]]}
 const FIVE := ["Deepstone", "Chitinhide", "Riftscale", "Deepglow", "Skull Shaman"]
 var main
 var it

@@ -254,7 +254,7 @@
    "intro": "The Heart of Embers beats once, and the thing sleeping round it opens an eye.",
    "opens": "The Heart of Embers dims, and the mountain is quiet.",
    "moves": {
-    "breath": {"name": "Dragonfire", "anim": "breath", "windup": 1.8, "cooldown": 12, "marks": [{"shape": "cone", "at": "self", "angle": 75, "length": 20, "mult": 2.2, "status": {"status": "burn", "dur": 6, "dot": 0.12}}], "first": 4, "range": [0, 20], "recover": 0.9},
+    "breath": {"name": "Hellfire", "anim": "breath", "windup": 1.8, "cooldown": 12, "marks": [{"shape": "cone", "at": "self", "angle": 75, "length": 20, "mult": 2.2, "status": {"status": "burn", "dur": 6, "dot": 0.12}}], "first": 4, "range": [0, 20], "recover": 0.9},
     "tail": {"name": "Tail Sweep", "anim": "tail", "windup": 1.2, "cooldown": 10, "marks": [{"shape": "cone", "at": "self", "angle": 130, "length": 9, "turn": [180], "mult": 1.7, "knock": 7}], "first": 7, "range": [0, 12]},
     "buffet": {"name": "Wing Buffet", "anim": "buffet", "windup": 1.4, "cooldown": 17, "marks": [{"shape": "circle", "at": "self", "radius": 9, "mult": 1.3, "knock": 10}], "first": 10, "range": [0, 9]},
     "roar": {"name": "Emberfall", "anim": "roar", "windup": 2.0, "cooldown": 20, "marks": [{"shape": "circle", "at": "each", "radius": 3.2, "n": 3, "every": 0.8, "mult": 1.6, "leave": {"radius": 3, "dur": 10, "dps": 0.35, "status": "burn", "color": "#ff6a20"}}, {"shape": "circle", "at": "random", "radius": 3.2, "n": 6, "every": 0.4, "mult": 1.6}], "first": 9, "range": [0, 40]},
