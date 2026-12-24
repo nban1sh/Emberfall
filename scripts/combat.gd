@@ -1253,7 +1253,7 @@ func _resolve(id: String, t) -> void:
 	hud.flash_slot(id)
 
 
-## Extra look for an ability ("vfx" in the data): quake, bash, net.
+## Extra look for an ability ("vfx" in the data): quake, net.
 func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 	var P = main.P
 	match kind:
@@ -1261,10 +1261,6 @@ func _ability_vfx(kind: String, a: Dictionary, t) -> void:
 			# Dust thrown out along the ground where the spell lands, and a thump in the camera.
 			_dust_burst(t if t != null else P, float(a.get("target_radius", a.get("radius", 5.0))), 30)
 			main.shake(float(cfg_fx("ability_shake", 0.1)) * 1.5)
-		"bash":
-			if t != null and alive(t):
-				impact_fx(t, true, Color(0.75, 0.85, 1.0))
-				main.shake(float(cfg_fx("ability_shake", 0.1)) * 0.7)
 		"net":
 			if t != null and alive(t):
 				for m in mobs:

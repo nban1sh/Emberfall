@@ -1,5 +1,5 @@
 extends RefCounted
-## What the Warrior's and the Stalker's moves look like, their branches included. An ability names its look with "strike" (data/classes.json and data/talents.json); play() draws it.
+## What the Warrior's and the Stalker's moves and the Cleric's mace blows look like. An ability names its look with "strike" (data/classes.json and data/talents.json); play() draws it.
 ## Also the ribbons behind the player's blades and the shields and bands of light round a guarded player.
 ## combat.gd holds this as "strikes". Purely visual, and built from the pieces in spell_fx.gd, with
 ## the same rules: one layer each, no shadows, few and small lights.
@@ -139,6 +139,19 @@ func play(a: Dictionary, src, t) -> bool:
 				_drops(fx._mid(t), 26, 4.5, Color(0.42, 0.75, 0.12))
 				fx._ground(fx._foot(t), 2.2, 2, VENOM, Color("#e2ffb0"), 0.2, 0.7)
 				fx._motes(fx._mid(t), VENOM, 20, 0.6, 1.4))
+		"holy_strike":
+			_tinted(fx.HOLY)
+			slash(src, fx.HOLY, 2.5, 45.0)
+			_land(t, fx.HOLY, 1.8, 0.6)
+		"hammerfall":
+			_tinted(fx.HOLY)
+			slash(src, fx.HOLY, 2.8, 58.0)
+			_later(func():
+				fx._beam(fx._foot(t), 0.7, 7.0, fx.HOLY, true)
+				fx._ground(fx._foot(t), 2.4, 2, fx.HOLY, Color("#fff6cf"), 0.22, 0.5)
+				fx._light(fx._mid(t), fx.HOLY, 3.0, 6.0, 0.4)
+				_shake(1.0))
+			_land(t, fx.HOLY, 2.2, 1.0)
 		_:
 			push_warning("Unknown strike look: " + look)
 			return false
