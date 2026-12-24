@@ -327,6 +327,9 @@ func complete(id: String) -> void:
 	var s := st(id)
 	if str(s.get("s", "")) != "a" or not is_ready(q):
 		return
+	if not main.items.reward_fits(q):   # the quest waits, so that no reward is lost
+		hud.error("Your bags are full.")
+		return
 	s["s"] = "d"
 	var P = main.P
 	main.sfx("quest_done")

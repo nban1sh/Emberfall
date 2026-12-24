@@ -2110,6 +2110,8 @@ func _dialog_quest(qid: String) -> void:
 			dlg_box.add_child(_label("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
 	dlg_box.add_child(_label("You will receive" if ready else "Rewards", 17, GOLD, true))
 	dlg_box.add_child(RewardView.build(self, q, ready))
+	if ready and not main.items.reward_fits(q):
+		dlg_box.add_child(_wrap("Your bags are too full for this. Make some room, then press Complete.", 14, Color("#ff6a55")))
 	dlg_opts = []
 	if not active:
 		_dialog_opt("Accept", _on_accept.bind(qid), Color("#ffd24a"))
@@ -2126,6 +2128,9 @@ func _on_accept(qid: String) -> void:
 
 func _on_complete(qid: String) -> void:
 	qref.complete(qid)
+	if str(qref.st(qid).get("s", "")) != "d":
+		_dialog_quest(qid)   # no room for the reward: it says so
+		return
 	_after_choice()
 
 
