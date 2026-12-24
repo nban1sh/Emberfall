@@ -44642,7 +44642,7 @@
    "part": "The Barrow",
    "section": 1,
    "mob_hp": 1.19,
-   "mob_dmg": 1.19
+   "mob_dmg": 1.07
   },
   {
    "n": 2,
@@ -44664,7 +44664,7 @@
    "part": "The Barrow",
    "section": 1,
    "mob_hp": 1.29,
-   "mob_dmg": 1.29
+   "mob_dmg": 1.16
   },
   {
    "n": 3,

@@ -363,7 +363,7 @@ func _assassin() -> void:
 			cb.deal(m, P, 1000.0)
 			hurt[k] += h1 - P.hp
 		cb._clear_venom(m)
-	_ok(absf(hurt[0] / hurt[1] - 0.94) < 0.02, "three numbing doses should take off 6%%, not %.3f" % (1.0 - hurt[0] / hurt[1]))
+	_ok(absf(hurt[0] / hurt[1] - 0.82) < 0.02, "three doses with Numbing Brew should take off 18%% (4%% from the venom and 2%% from the brew each), not %.3f" % (1.0 - hurt[0] / hurt[1]))
 	P.hp = P.max_hp
 	_buy("contagion")
 	cb._clear_venom(m2)

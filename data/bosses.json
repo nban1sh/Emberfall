@@ -249,7 +249,7 @@
   },
   "vhalgrath": {
    "color": "#ff5a20",
-   "hp": 1.17,
+   "hp": 1.0,
    "dmg": 0.86,
    "intro": "The Heart of Embers beats once, and the thing sleeping round it opens an eye.",
    "opens": "The Heart of Embers dims, and the mountain is quiet.",
@@ -314,7 +314,7 @@
   },
   "queen_ysmere": {
    "color": "#d8587a",
-   "hp": 1.7,
+   "hp": 1.45,
    "dmg": 0.64,
    "intro": "Every candle in the hall leans toward you at once.",
    "opens": "The Black Throne splits from top to bottom, and hot air comes up the stair behind it.",
