@@ -53,7 +53,7 @@ const PART_TEXT := {
 	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here.",
 	"court": "Black marble and candlelight. Somebody has swept the stairs. Far off there is a sound like a great many people sitting very still."}
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
-	"found": [], "uncursed": [], "looted": [],     # hidden rooms opened, their curses broken, their chests emptied
+	"found": [], "uncursed": [], "looted": [], "spotted": [],     # hidden rooms opened, their curses broken, their chests emptied
 	"walked": [],      # floors the player has set foot on
 	"rescued": [],     # prisoners led out, who live in the fort now (crypt_surprises.gd)
 	"blessed": []}     # "shrine" once blessed there, "door_seen" and "door_open" for the last door
@@ -184,6 +184,7 @@ func _process(delta: float) -> void:
 		_cull()
 		_seals()
 		_beacons()
+		_spot_braziers()
 		# make the next level's walls ahead of time, so its stair doesn't stall
 		if level > 0 and going == "" and not cb.prebuild_busy():
 			for n in [level + 1, level - 1]:
@@ -662,7 +663,7 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "rescued", "blessed"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked", "rescued", "blessed", "spotted"]:
 					deep[k] = d.get(k, [])
 				trip = d.get("trip", {})
 				# read back from the file as floats
@@ -1215,15 +1216,9 @@ func cold_braziers(n: int) -> int:
 
 
 ## How much stronger floor n's boss is in health, damage and armour for its cold braziers: 1.0 when
-## all are lit, 1.0 + light_loop "boss_cold_max" when none are, and in between along the curve
-## (cold share) ^ "boss_cold_curve". Nick, Dec 24: with none lit, nobody can beat a boss alone.
+## all are lit, and light_loop "boss_per_cold" more for each one that isn't (Nick, Dec 24: 15%).
 func boss_mult(n: int) -> float:
-	var ll: Dictionary = wd.cr.get("light_loop", {})
-	var all := brazier_ids(n).size()
-	if all == 0:
-		return 1.0
-	var share := float(cold_braziers(n)) / float(all)
-	return 1.0 + float(ll.get("boss_cold_max", 0.0)) * pow(share, float(ll.get("boss_cold_curve", 1.0)))
+	return 1.0 + float(wd.cr.get("light_loop", {}).get("boss_per_cold", 0.0)) * cold_braziers(n)
 
 
 ## A deep save made before the braziers moved (Dec 24) lit braziers that are gone now. Each such one
@@ -1259,6 +1254,20 @@ func _moved_braziers() -> void:
 		if best != "":
 			kept.append(best)
 	deep["lit"] = kept
+
+
+const SPOT := 15.0   # metres from which a brazier is put on the maps
+
+
+## Braziers the player has been near stay on the maps (hud.gd _draw_braziers), lit or cold.
+func _spot_braziers() -> void:
+	var new := false
+	for b in cb.beacons:
+		if int(b["level"]) == level and not deep["spotted"].has(str(b["id"])) and Vector2(b["pos"].x - main.P.x, b["pos"].z - main.P.z).length() < SPOT:
+			deep["spotted"].append(str(b["id"]))
+			new = true
+	if new:
+		_save_deep()
 
 
 func _beacons() -> void:
@@ -1366,7 +1375,8 @@ func boss_text(n: int) -> String:
 	for a in wd.cr.get("arenas", []):
 		if int(a["level"]) == n:
 			nm = str(main.combat.ed.get("types", {}).get(str(a["boss"]), {}).get("name", nm))
-	return "%s: +%d%% health, damage and armour" % [nm, roundi((k - 1.0) * 100.0)]
+	return "%s: +%d%% health, damage and armour (%d%% for each brazier you haven't lit)" % [nm, roundi((k - 1.0) * 100.0),
+		roundi(float(wd.cr["light_loop"]["boss_per_cold"]) * 100.0)]
 
 
 ## Braziers lit on this floor, at the top of the screen, with the key when one is in reach, and how
@@ -1380,8 +1390,8 @@ func _light_hud(show: bool) -> void:
 		lit_label = Label.new()
 		lit_label.anchor_left = 0.5
 		lit_label.anchor_right = 0.5
-		lit_label.offset_left = -260
-		lit_label.offset_right = 260
+		lit_label.offset_left = -340
+		lit_label.offset_right = 340
 		lit_label.offset_top = 64
 		lit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lit_label.add_theme_font_size_override("font_size", 17)

@@ -1704,7 +1704,7 @@ func _floor() -> int:
 
 ## Under the map of a crypt floor: what the marks mean, and which other floors quests lead to.
 func _crypt_legend() -> void:
-	for m in [["▲ Stairs up", INK], ["▼ Stairs down", GOLD], ["◆ Waystone", WAY_BLUE], ["○ Quest spot, ? quest to hand in", Color("#ffd23f")]]:
+	for m in [["▲ Stairs up", INK], ["▼ Stairs down", GOLD], ["◆ Waystone", WAY_BLUE], ["● Brazier, dark until lit", BRAZIER], ["○ Quest spot, ? quest to hand in", Color("#ffd23f")]]:
 		disc_grid.add_child(_label(m[0], 14, m[1]))
 	var other := {}
 	for a in qref.areas:
@@ -1782,6 +1782,7 @@ func _draw_minimap() -> void:
 		if lp.x < 4 or lp.y < 4 or lp.x > sz.x - 4 or lp.y > sz.y - 4:
 			continue
 		_diamond(mini, lp, 5.0, Color.WHITE)
+	_draw_braziers(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, 3.2)
 	_draw_ways(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, 5.0, false)
 	_draw_quest_areas(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, sc / C, true)
 	main.guide.draw_small(mini, ctr, sc / C)
@@ -1796,6 +1797,26 @@ func _stair(c: Control, at: Vector2, up: bool, s: float, col: Color) -> void:
 	c.draw_colored_polygon(pts, col)
 	pts.append(pts[0])
 	c.draw_polyline(pts, Color.BLACK, 1.5)
+
+
+const BRAZIER := Color("#ff8a3a")
+
+
+## The braziers of this floor that the player has been near: bright when lit, a dark ring when not.
+func _draw_braziers(c: Control, to_px: Callable, s: float) -> void:
+	var cr = main.crypt
+	if cr == null or cr.cb == null or _floor() == 0:
+		return
+	var box := Rect2(Vector2.ZERO, c.size).grow(-s)
+	for b in cr.cb.beacons:
+		if int(b["level"]) != _floor() or not (cr.deep["spotted"].has(str(b["id"])) or cr.ever_lit(b)):
+			continue
+		var p: Vector2 = to_px.call(Vector2(b["pos"].x, b["pos"].z))
+		if box.has_point(p):
+			c.draw_circle(p, s + 1.5, Color.BLACK)
+			c.draw_circle(p, s, BRAZIER)
+			if not b["lit"]:
+				c.draw_circle(p, s * 0.6, Color("#2a1208"))
 
 
 ## A name on the map, kept inside its edges.
@@ -1851,6 +1872,7 @@ func _draw_crypt_map(fl: int) -> void:
 	var origin := Vector2(wd.CT0, wd.CZ0) + from.position
 	var to_px := func(w: Vector2) -> Vector2: return at + (w / C - origin) * k
 	_draw_quest_areas(big_map, to_px, k / C, false, fl)
+	_draw_braziers(big_map, to_px, 5.0)
 	_draw_ways(big_map, to_px, 9.0, true)
 	_arrow(big_map, to_px.call(Vector2(main.P.x, main.P.z)), main.P.face, 10.0, Color("#ff5a3a"))
 
