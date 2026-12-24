@@ -229,12 +229,17 @@ func on_kill(mob) -> void:
 				prog(str(q["id"]), i, 1)
 
 
-func on_talk(npc_id: String) -> void:
+## Returns what they say about it, if a quest sent the player to them ("say" in quests.json).
+func on_talk(npc_id: String) -> String:
+	var say := ""
 	for q in active():
 		var objs: Array = q["objectives"]
 		for i in objs.size():
 			if str(objs[i]["kind"]) == "talk" and str(objs[i]["target"]) == npc_id:
+				if prog_of(str(q["id"]), i) < int(objs[i]["count"]):
+					say = str(objs[i].get("say", say))
 				prog(str(q["id"]), i, 1)
+	return say
 
 
 ## How far an objective in the crypt has come: a writing read, braziers burning on a floor, or a
@@ -402,55 +407,65 @@ func tick(dt: float) -> void:
 ## its plants grow, the place to reach or the person to see. A finished quest marks the person to hand it to.
 func objective_areas() -> Array:
 	var out: Array = []
-	var C: float = wd.C
 	for q in active():
-		var qid := str(q["id"])
-		if is_ready(q):
-			var e = _npc_ent(turn_in_of(q))
-			if e != null:
-				out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+		out.append_array(quest_areas(q))
+	return out
+
+
+## The same for one quest under way; "i" is the objective a circle belongs to.
+func quest_areas(q: Dictionary) -> Array:
+	var out: Array = []
+	var C: float = wd.C
+	var qid := str(q["id"])
+	if is_ready(q):
+		var e = _npc_ent(turn_in_of(q))
+		if e != null:
+			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+		return out
+	var objs: Array = q["objectives"]
+	for i in objs.size():
+		var o: Dictionary = objs[i]
+		if prog_of(qid, i) >= int(o["count"]):
 			continue
-		var objs: Array = q["objectives"]
-		for i in objs.size():
-			var o: Dictionary = objs[i]
-			if prog_of(qid, i) >= int(o["count"]):
-				continue
-			var pts: Array = []
-			match str(o["kind"]):
-				"kill", "loot":
-					var types: Array = [str(o["target"])]
-					types.append_array(o.get("also", []))
-					for m in main.combat.mobs:
-						if types.has(str(m.mob_type)):
-							var sp: Array = m.spawn[1] if m.spawn is Array and m.spawn.size() > 1 and m.spawn[1] is Array else []
-							if sp.size() >= 2:
-								var w: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
-								pts.append(Vector2(w.x, w.z))
-							else:
-								pts.append(Vector2(m.x, m.z))
-				"gather":
-					for n in nodes:
-						if str(n["type"]) == str(o["target"]):
-							pts.append(Vector2(float(n["x"]), float(n["z"])))
-				"visit":
-					for l in wd.landmarks:
-						if str(l["id"]) == str(o["target"]):
-							out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})
-				"read":
-					for l in wd.cr.get("lore", []):
-						if str(l["id"]) == str(o["target"]):
-							var at: Vector3 = wd.ct(float(l["at"][0]), float(l["at"][1]))
-							pts.append(Vector2(at.x, at.z))
-				"light":
-					for b in main.crypt.cb.beacons:
-						if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
-							pts.append(Vector2(b["pos"].x, b["pos"].z))
-				"talk":
-					var e = _npc_ent(str(o["target"]))
-					if e != null:
-						out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
-			for c in _clusters(pts, 45.0):
-				out.append(c)
+		var pts: Array = []
+		var before := out.size()
+		match str(o["kind"]):
+			"kill", "loot":
+				var types: Array = [str(o["target"])]
+				types.append_array(o.get("also", []))
+				for m in main.combat.mobs:
+					if types.has(str(m.mob_type)):
+						var sp: Array = m.spawn[1] if m.spawn is Array and m.spawn.size() > 1 and m.spawn[1] is Array else []
+						if sp.size() >= 2:
+							var w: Vector3 = wd.tw(float(sp[0]), float(sp[1]))
+							pts.append(Vector2(w.x, w.z))
+						else:
+							pts.append(Vector2(m.x, m.z))
+			"gather":
+				for n in nodes:
+					if str(n["type"]) == str(o["target"]):
+						pts.append(Vector2(float(n["x"]), float(n["z"])))
+			"visit":
+				for l in wd.landmarks:
+					if str(l["id"]) == str(o["target"]):
+						out.append({"p": Vector2((float(l["x"]) + 0.5) * C, (float(l["y"]) + 0.5) * C), "r": 6.0 if o.get("top", false) else maxf(float(l["r"]) * C, 6.0), "ready": false})
+			"read":
+				for l in wd.cr.get("lore", []):
+					if str(l["id"]) == str(o["target"]):
+						var at: Vector3 = wd.ct(float(l["at"][0]), float(l["at"][1]))
+						pts.append(Vector2(at.x, at.z))
+			"light":
+				for b in main.crypt.cb.beacons:
+					if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
+						pts.append(Vector2(b["pos"].x, b["pos"].z))
+			"talk":
+				var e = _npc_ent(str(o["target"]))
+				if e != null:
+					out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
+		for c in _clusters(pts, 45.0):
+			out.append(c)
+		for k in range(before, out.size()):
+			out[k]["i"] = i
 	return out
 
 

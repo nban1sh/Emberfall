@@ -1,5 +1,16 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
+ "story": [
+  "welcome",
+  "wolves",
+  "report",
+  "alpha",
+  "north_hill",
+  "ready_below",
+  "barrow_dead",
+  "barrow_song",
+  "hollow_king"
+ ],
  "quests": [
   {
    "id": "welcome",
@@ -13,34 +24,39 @@
      "kind": "talk",
      "target": "marta",
      "count": 1,
-     "label": "Meet Marta the quartermaster"
+     "label": "Meet Marta the quartermaster",
+     "say": "Morning. You're new, right? I'm Marta, I run the stall. If you pick up things out there you don't want, bring them here. I buy junk too."
     },
     {
      "kind": "talk",
      "target": "hilde",
      "count": 1,
-     "label": "Meet Hilde at the smithy"
+     "label": "Meet Hilde at the smithy",
+     "say": "Let me have a look at you. Yeah, that'll do for wolves. Come and see me when you've done a bit more fighting and I'll show you the better gear."
     },
     {
      "kind": "talk",
      "target": "aldous",
      "count": 1,
-     "label": "Meet Brother Aldous in the chapel"
+     "label": "Meet Brother Aldous in the chapel",
+     "say": "Hello, welcome. If it goes badly out there we'll bring you back here and patch you up, so don't worry too much. And Sister Wren can heal you any time you're passing. It's free."
     },
     {
      "kind": "talk",
      "target": "tess",
      "count": 1,
-     "label": "Meet Tess at the stables"
+     "label": "Meet Tess at the stables",
+     "say": "Oh, hi! Careful on the road today, the wolves have been coming right up to it. The horses hate it. Have you got a map? Use it, the paths all look the same."
     }
    ],
    "xp": 60,
-   "end": "Vane sent you round the walls, did she? Good. You'll know where everything is now. Here's a little coin to start you off.",
+   "end": "Vane sent you round everyone, did she? Good, you'll know your way about. Here's a bit of coin to start with. Go back and see her when you're ready. She's got a job for you out in the woods.",
    "money": 10,
    "item": [
     "healing_draught",
     2
-   ]
+   ],
+   "chain": "The Road to the Barrow"
   },
   {
    "id": "inspection",
@@ -53,13 +69,15 @@
      "kind": "talk",
      "target": "brom",
      "count": 1,
-     "label": "Check on Sergeant Brom"
+     "label": "Check on Sergeant Brom",
+     "say": "Kell sent you? We need whetstones. I've asked him twice already."
     },
     {
      "kind": "talk",
      "target": "corin",
      "count": 1,
-     "label": "Check on Watchman Corin"
+     "label": "Check on Watchman Corin",
+     "say": "I'm all right, thanks. Brom needs whetstones, though. He's been using the gatepost."
     }
    ],
    "xp": 60,
@@ -138,7 +156,9 @@
    "item_for": {
     "light": "felt_shoes",
     "heavy": "riveted_sabatons"
-   }
+   },
+   "chain": "The Road to the Barrow",
+   "requires": "welcome"
   },
   {
    "id": "mendroot",
@@ -278,7 +298,8 @@
    ],
    "xp": 70,
    "end": "Vane sent you? Good. I need a blade.",
-   "money": 18
+   "money": 18,
+   "chain": "The Road to the Barrow"
   },
   {
    "id": "alpha",
@@ -296,7 +317,7 @@
     }
    ],
    "xp": 200,
-   "end": "The alpha is dead? Then the woods will be quiet for a season. Vane will want to hear this.",
+   "end": "You got it? Nice work. That should keep the packs quiet for a while. Something's odd, though. My scouts say they all came down from the north hill at once.",
    "money": 50,
    "item": [
     "warden_blade",
@@ -306,7 +327,62 @@
     "arcanist": "sparkwood_staff",
     "stalker": "whisper_blades",
     "cleric": "dawn_mace"
-   }
+   },
+   "chain": "The Road to the Barrow"
+  },
+  {
+   "id": "north_hill",
+   "chain": "The Road to the Barrow",
+   "giver": "maeve",
+   "requires": "alpha",
+   "turn_in": "vane",
+   "level": 3,
+   "title": "What the Wolves Ran From",
+   "text": "We followed the tracks back. The wolves didn't come here to hunt, they were running from something, and it starts up at the Forgotten Sanctuary, the old ruins north of the fort. Can you go and take a look? Just look, don't go inside. Then let Captain Vane know what you saw.",
+   "objectives": [
+    {
+     "kind": "visit",
+     "target": "stones",
+     "count": 1,
+     "label": "Look over the Forgotten Sanctuary"
+    }
+   ],
+   "xp": 120,
+   "end": "There's a way down, and a light inside? Aldous has been telling me about his bells for three days, and I told him to get some sleep. I should probably apologise.",
+   "money": 20,
+   "item": [
+    "healing_draught",
+    2
+   ]
+  },
+  {
+   "id": "ready_below",
+   "chain": "The Road to the Barrow",
+   "giver": "vane",
+   "requires": "north_hill",
+   "turn_in": "aldous",
+   "level": 4,
+   "title": "Before You Go Down",
+   "text": "Someone has to go down there, and you've already found the way in. Get ready first, though. See Hilde about better gear, and talk to Sergeant Kell, he knows about fighting indoors. Then find Brother Aldous. He knows more about that hill than any of us.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "hilde",
+     "count": 1,
+     "label": "See Hilde about your kit",
+     "say": "You're going down the barrow? You'll want something better than that, then. Have a look through what I've got. And get some draughts from Pell if you can afford them."
+    },
+    {
+     "kind": "talk",
+     "target": "kell",
+     "count": 1,
+     "label": "Hear Sergeant Kell out",
+     "say": "Right. If the floor lights up red under you, move. Don't run into a room full of them, let them come to you. And take someone with you if you can. There are people in the woods who'd go."
+    }
+   ],
+   "xp": 90,
+   "end": "So the captain believes me now? Good. Sit down a minute and I'll tell you what I know.",
+   "money": 15
   },
   {
    "id": "barrow_dead",
@@ -1410,7 +1486,8 @@
      "kind": "talk",
      "target": "orrin",
      "count": 1,
-     "label": "Tell Steward Orrin"
+     "label": "Tell Steward Orrin",
+     "say": "I know the books you mean. They're on the top shelf and nobody ever takes them down. I never asked why. Go on, read me the names. I'll write them down properly this time."
     },
     {
      "kind": "talk",
@@ -1541,7 +1618,8 @@
      "kind": "talk",
      "target": "hilde",
      "count": 1,
-     "label": "Ask Hilde for the long bellows"
+     "label": "Ask Hilde for the long bellows",
+     "say": "The long bellows? No, those were my grandfather's. Wait, he's really got it going? All right, take them. But if he burns my roof down, he's paying for it."
     }
    ],
    "xp": 450,

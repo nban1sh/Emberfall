@@ -988,6 +988,7 @@ func level_check() -> void:
 			var ka: Dictionary = abil.get(str(kid), {})
 			if int(ka.get("level", 1)) == P.lv:
 				hud.chat("sys", "You have learned a new ability: " + str(ka.get("name", kid)) + ".")
+				main.lessons.learned = str(kid)
 				learned = true
 		main.talents.on_level()
 		if learned and hud.has_method("setup_combat"):
