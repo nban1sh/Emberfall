@@ -159,7 +159,7 @@ func _safe() -> void:
 	_ok(m != null, "a goblin digger lives on floor 7")
 	if m == null:
 		return
-	P.lv = 20
+	P.lv = 11
 	P.dead = false
 	var keep := Vector3(m.x, 0, m.z)
 	# the player in the camp, a digger at arm's length: it does not notice
@@ -230,12 +230,12 @@ func _quests() -> void:
 	var chain: Array = qs.list.filter(func(q): return str(q.get("chain", "")) == "The Sourroot Grudge")
 	_ok(chain.size() >= 2 and chain.size() <= 3, "the chain has 2 or 3 quests, %d" % chain.size())
 	_ok(chain.all(func(q): return str(q["giver"]) == "vosk" and qs.turn_in_of(q) == "vosk"), "Vosk gives and takes them all")
-	_ok(chain.all(func(q): return int(q["section"]) == 3 and int(q["level"]) >= 19 and int(q["level"]) <= 26), "set in the Broken Deep, at its levels")
+	_ok(chain.all(func(q): return int(q["section"]) == 3 and int(q["level"]) >= 11 and int(q["level"]) <= 14), "set in the Broken Deep, at its levels")
 	_ok(chain.all(func(q): return not q.has("set_piece")), "no set piece: Tobin's chain gives section 3's")
 	_ok(chain.all(func(q): return main.enchants.from_quest(str(q["id"])).is_empty()), "no enchantment: the eight stay where they are")
 	if chain.is_empty():
 		return
-	main.P.lv = 25
+	main.P.lv = 13
 	_ok(not qs.available(chain[0]), "%s waits until Tobin is found" % chain[0]["id"])
 	main.quests[str(chain[0]["requires"])] = {"s": "d", "p": []}
 	_ok(not qs.quests_for("vosk").is_empty(), "Vosk has something for you then")

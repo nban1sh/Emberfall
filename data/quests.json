@@ -879,7 +879,7 @@
    "section": 3,
    "giver": "vosk",
    "requires": "deep_stair",
-   "level": 20,
+   "level": 11,
    "title": "Bitter Root",
    "text": "Skrag's diggers burned our root store and carried off what didn't burn. They don't chew it. They take it so we can't. Without the root we sleep, and when we sleep the Ember talks to us, and then we get up and dig for it. Bring back six bundles. Kill whoever is carrying them.",
    "objectives": [
@@ -909,7 +909,7 @@
    "section": 3,
    "giver": "vosk",
    "requires": "gob_root",
-   "level": 22,
+   "level": 12,
    "title": "Vosk Will Come",
    "text": "The slavers took four of my clan down to the warrens to dig. Orcs, big and slow, the ones with the whips. Kill the slavers wherever you find them. Then find the pens in the warrens. If any of mine are still alive, they will have scratched something on the bars. I want to know what.",
    "objectives": [
@@ -936,7 +936,7 @@
    "section": 3,
    "giver": "vosk",
    "requires": "gob_pens",
-   "level": 25,
+   "level": 13,
    "title": "Sleep Without Dreams",
    "text": "Skrag's shrine is on the floor below the warrens, and his knife-goblins guard the road to it. The Ember is loudest in the dark there. Light the old braziers, so it has less dark to talk in, and kill the cutthroats. They were Sourroot once, some of them. They stopped chewing.",
    "objectives": [
