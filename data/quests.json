@@ -47,7 +47,7 @@
    "giver": "kell",
    "level": 1,
    "title": "Kit Inspection",
-   "text": "Every soldier in this fort answers to me for their kit. Go and check on Brom and Corin at the gate. Ask them if they're short of anything, then come back and tell me.",
+   "text": "The kit in this fort is my job, and nobody tells me a thing until it's broken. Go and ask Brom and Corin at the gate if they're short of anything, would you? Then come back and tell me.",
    "objectives": [
     {
      "kind": "talk",
@@ -63,7 +63,7 @@
     }
    ],
    "xp": 60,
-   "end": "Short of whetstones again. Of course they are. Thanks. Take this for your trouble.",
+   "end": "Whetstones again? I gave them a box last month. All right, I'll sort it out. Here, that's for the legwork.",
    "money": 10,
    "item": [
     "healing_draught",
@@ -75,7 +75,7 @@
    "giver": "bess",
    "level": 1,
    "title": "Meat for the Pot",
-   "text": "Forty mouths in this fort and the stew pot's half empty. The bristleback boars in the clearings are fat this time of year. Bring me four good haunches and nobody goes to bed hungry.",
+   "text": "I've got forty people to feed and half a pot of stew. There are bristleback boars out in the clearings, nice and fat this time of year. Bring me four good haunches and I can stretch it to everyone.",
    "objectives": [
     {
      "kind": "loot",
@@ -87,7 +87,7 @@
     }
    ],
    "xp": 100,
-   "end": "Now that's a haunch! Sit down, sit down, the first bowl is yours.",
+   "end": "Oh, those are lovely. Sit down, I'll get them on the fire. You're having the first bowl.",
    "money": 18,
    "item": [
     "healing_draught",
@@ -101,7 +101,7 @@
    "turn_in": "harl",
    "level": 1,
    "title": "The Steward's Letter",
-   "text": "The farmstead east of the fort owes the keep its winter grain, and I owe Elder Harl a letter about the price. Take it to him, would you? Follow the east road out of the gate. You'll see the fields.",
+   "text": "The farmstead east of here owes us its winter grain, and Elder Harl and I still haven't settled on a price. Could you take him this letter? Go out of the gate and follow the east road until you see the fields.",
    "objectives": [
     {
      "kind": "talk",
@@ -111,7 +111,7 @@
     }
    ],
    "xp": 70,
-   "end": "Orrin and his letters. Tell him the grain will come when the rain stops. And thank you for the walk.",
+   "end": "Another letter from Orrin. Well, tell him he'll get his grain when it stops raining. Thanks for bringing it all this way.",
    "money": 12
   },
   {
@@ -145,7 +145,7 @@
    "giver": "aldous",
    "level": 1,
    "title": "Mendroot for the Chapel",
-   "text": "The chapel's salves need mendroot. It grows in the shade of the woods and glows a faint blue. Bring me five roots, and watch for wolves.",
+   "text": "I'm nearly out of mendroot, and I can't make the chapel's salves without it. It grows in the shade out in the woods. Look for a faint blue glow. Five roots would do me. And do be careful of the wolves.",
    "objectives": [
     {
      "kind": "gather",
@@ -155,7 +155,7 @@
     }
    ],
    "xp": 90,
-   "end": "Fresh and fragrant. These will ease many wounds.",
+   "end": "Oh, these are good ones, thank you. I'll get them steeping tonight.",
    "money": 18,
    "item": [
     "healing_draught",
@@ -167,7 +167,7 @@
    "giver": "hilde",
    "level": 2,
    "title": "Tusks for the Forge",
-   "text": "Boar tusk makes the best handles for chisels. The bristlebacks in the clearings won't start a fight, but they'll finish one. Bring me five tusks.",
+   "text": "I need new chisel handles, and nothing lasts like boar tusk. Try the bristlebacks in the clearings. They'll leave you alone until you hit one, and then you'll know about it. Five tusks, if you can.",
    "objectives": [
     {
      "kind": "loot",
@@ -179,7 +179,7 @@
     }
    ],
    "xp": 110,
-   "end": "Good, sound tusk. My chisels thank you.",
+   "end": "These'll do nicely. Not a crack in any of them. Thanks.",
    "money": 22,
    "item": [
     "boarhide_gloves",
@@ -196,7 +196,7 @@
    "turn_in": "garrick",
    "level": 1,
    "title": "Flour Overdue",
-   "text": "Old Garrick at the mill up the Mossbrook owes me three sacks of flour. Go remind him, politely. Take the road back west to the bridge, then the path north along the stream.",
+   "text": "Old Garrick up at the mill owes me three sacks of flour, and he's owed me them for weeks. Could you go and remind him? Be nice about it, or he'll sulk. Take the road back west to the bridge, then follow the path north along the stream.",
    "objectives": [
     {
      "kind": "talk",
@@ -206,7 +206,7 @@
     }
    ],
    "xp": 60,
-   "end": "Flour, flour, flour. Pell never changes. Fine, fine.",
+   "end": "Pell sent you about the flour, I suppose. It's been ready for days. He could have come and got it.",
    "money": 12
   },
   {
@@ -216,7 +216,7 @@
    "turn_in": "pell",
    "level": 1,
    "title": "Three Sacks for Pell",
-   "text": "Here, take the flour back to Pell yourself, since you're walking that way. And tell him the river still runs downhill.",
+   "text": "Here, if you're going back that way you can carry it. Three sacks. And tell Pell that next time he can walk up here himself.",
    "objectives": [
     {
      "kind": "talk",
@@ -226,7 +226,7 @@
     }
    ],
    "xp": 60,
-   "end": "At last! The old goat came through. Thank you, friend.",
+   "end": "He actually gave it to you? I was starting to think I'd have to go up there and shout. Thank you.",
    "money": 12,
    "item": [
     "healing_draught",
@@ -238,7 +238,7 @@
    "giver": "tess",
    "level": 1,
    "title": "The View from the Watchtower",
-   "text": "They say from the Ranger's Watchtower you can see half the woods. It's far to the southwest, and a ramp winds all the way up it. Would you climb to the top and tell me what it's like?",
+   "text": "Have you been up the Ranger's Watchtower? It's a long way southwest, but there's a ramp all the way to the top, and they say you can see half the woods from there. I never get the time. Would you go up and tell me what it's like?",
    "objectives": [
     {
      "kind": "visit",
@@ -249,7 +249,7 @@
     }
    ],
    "xp": 90,
-   "end": "Treetops all the way to the hills? I knew it. One day I'll ride there myself.",
+   "end": "Trees all the way to the hills? Oh, I'd love to see that. I'm going to ride out there one of these days, I really am.",
    "money": 22,
    "item": [
     "thornwood_cap",
@@ -412,7 +412,7 @@
    "giver": "wren",
    "level": 4,
    "title": "Words for the Dead",
-   "text": "Brother Aldous prays for the dead under the hill. I would like to know their names first. There's a carving over the stair where the barrow begins. Read it for me, and light the braziers as you go. Nobody should lie in the dark that long.",
+   "text": "Brother Aldous has been praying for the dead under the hill, but we don't even know who they are. There's a carving over the stair where the barrow begins. Could you read it and tell me what it says? And light the braziers while you're down there. I hate to think of them lying in the dark.",
    "objectives": [
     {
      "kind": "read",
@@ -429,7 +429,7 @@
    ],
    "xp": 350,
    "money": 100,
-   "end": "\"Not his hill. His door.\" Then he wasn't guarding a grave. He was guarding a way down. I'll light a candle for him tonight, and I'm not sure he deserves it.",
+   "end": "\"Not his hill. His door.\" So he wasn't guarding a grave at all, he was guarding a way down. To what, though? I'll light a candle for him tonight. I'm not sure he deserves one, but I will.",
    "item": [
     "healing_draught",
     2
@@ -443,7 +443,7 @@
    "requires": "wren_carvings",
    "level": 6,
    "title": "The Two Who Would Not Rest",
-   "text": "Two of the thane's household broke faith after the stones were set. The Gravewife robbed the dead she had sewn into their shrouds. Gutmaw did worse. While they walk, the others can't lie still. Put them down, then read the thane's own oath and tell me what he swore.",
+   "text": "I've been reading about the thane's household. Two of them broke their oath after the tomb was shut. The Gravewife robbed the bodies she'd sewn into their shrouds, and Gutmaw did something so bad the book won't say. The others can't rest with those two still walking about. Could you deal with them? And the thane's own oath is down there somewhere. I'd like to know what he swore.",
    "objectives": [
     {
      "kind": "kill",
@@ -466,7 +466,7 @@
    ],
    "xp": 600,
    "money": 180,
-   "end": "He gave his bones to hold something shut. Then I have been praying about him all wrong. Sit a moment. I'll teach you a pilgrim's blessing for tired feet. You have a long way down."
+   "end": "He promised his own bones to keep something shut in? Then I've been praying about him all wrong. Here, sit down a minute. There's a blessing we give pilgrims for tired feet, and you've got a lot of stairs ahead of you."
   },
   {
    "id": "gaol_shade",
@@ -477,7 +477,7 @@
    "requires": "hollow_king",
    "level": 7,
    "title": "The Door Beneath the Throne",
-   "text": "With Morcant gone, my scouts found a stair behind his throne. They went down one floor and came back white as milk. They say there is a prison under the barrow, and a dead girl by the stair who asks every one of them the same question. Go and hear her out.",
+   "text": "My scouts found a stair behind Morcant's throne. They got one floor down and came straight back up, and I've never seen them so frightened. They say there's a prison under the barrow, and a dead girl by the stair who asked each of them the same question. None of them stayed to answer it. Go down there and find out what she wants.",
    "objectives": [
     {
      "kind": "floor",
@@ -494,7 +494,7 @@
    ],
    "xp": 300,
    "money": 120,
-   "end": "You can see me? You stopped. The others all ran. My name is Edda. They brought my sister Wenna down here with me, and then they took her further. Do you know where she is?",
+   "end": "You can see me? Oh, thank you for stopping, the others all ran. I'm Edda. They brought me down here with my sister, Wenna, and then they took her further in. Do you know where she is?",
    "item": [
     "healing_draught",
     3
@@ -508,7 +508,7 @@
    "requires": "gaol_shade",
    "level": 8,
    "title": "Eyes Down",
-   "text": "The gaolers swore an oath to this place, and it still holds them to their posts. Break it for them, one at a time. One of the turnkeys used to weep at night. He wrote things down. Find his note and read it, so you know I'm not making this up.",
+   "text": "The gaolers are still at their posts. They swore an oath to this place and it won't let them go, so you'll have to put them down. One of the turnkeys used to cry at night, and I know he was writing things down. See if you can find his note. I'd like you to hear it from one of them and not just from me.",
    "objectives": [
     {
      "kind": "kill",
@@ -525,7 +525,7 @@
    ],
    "xp": 500,
    "money": 150,
-   "end": "\"Marked for the stair, not the cells.\" So some of us were only ever meant for the stair. I used to think Wenna had done something wrong."
+   "end": "\"Marked for the stair, not the cells.\" So they'd already picked some of us before we got here. All this time I thought Wenna must have done something wrong."
   },
   {
    "id": "gaol_ledger",
@@ -535,7 +535,7 @@
    "requires": "gaol_names",
    "level": 8,
    "title": "The Keeper of No Names",
-   "text": "Keeper Hollis took our names at the door. He tore the page out in front of you and told you that you had none now. His gaolers still carry the pages. Bring them to me, and make Hollis answer for it.",
+   "text": "Keeper Hollis took our names when we came in. He'd write you in his book, then tear the page out in front of you and say you hadn't got a name any more. The gaolers still carry those pages about. Would you get them back for me? And kill Hollis. I don't want him doing it to anybody else.",
    "objectives": [
     {
      "kind": "kill",
@@ -557,7 +557,7 @@
    ],
    "xp": 550,
    "money": 180,
-   "end": "Aldith. Tom Carrow. Little Pim. I remember Pim. And here, look, that's my hand. She couldn't write, so I signed for both of us. Edda and Wenna.",
+   "end": "Aldith. Tom Carrow. Oh, little Pim, I remember Pim. And look, this is my writing. Wenna never learned, so I signed for both of us. Edda and Wenna.",
    "item": [
     "healing_draught",
     3
@@ -571,7 +571,7 @@
    "requires": "gaol_ledger",
    "level": 9,
    "title": "Nine This Winter",
-   "text": "There was a woman here the others called Mother Wrack. She chose who went down, and she kept count. Her tally is on the floor below. She still walks beside it. Read it when she can't stop you. My cell was down there too. Look at what I scratched on the wall.",
+   "text": "There was a woman here we called Mother Wrack. She picked who got sent down, and she kept count of them. It's on the next floor down, and she's still walking around beside it, so you'll have to kill her to get a proper look. My old cell's down there too. I scratched something on the wall, if you want to read it.",
    "objectives": [
     {
      "kind": "kill",
@@ -594,7 +594,7 @@
    ],
    "xp": 650,
    "money": 220,
-   "end": "Nine in a winter, so that the stair would cool. They were feeding something. All of them knew, and they went on eating their suppers."
+   "end": "Nine of us in one winter, just to keep that stair cool. They were feeding something down there. And they all knew, didn't they? They knew, and they still went off and had their supper."
   },
   {
    "id": "gaol_wenna",
@@ -604,7 +604,7 @@
    "requires": "gaol_tally",
    "level": 10,
    "title": "Where They Took Wenna",
-   "text": "Brannoc kept the last door. Every one of us who went down went past him. He had an order, and he would have written it out, he was proud of that. Kill him, read it, and tell me what is under this place.",
+   "text": "Brannoc had the last door. Anyone who got sent down had to go past him, and Wenna did too. He'll have kept his orders in writing, he was proud of that sort of thing. Kill him and find them, please. I want to know what's under this place.",
    "objectives": [
     {
      "kind": "kill",
@@ -621,7 +621,7 @@
    ],
    "xp": 900,
    "money": 320,
-   "end": "It wasn't a sentence. It was a meal. And when they ran out of us they sent their own. I can't pass that door, but you can. Take what the oath left in this iron. It should guard somebody worth guarding.",
+   "end": "So it was never a punishment. They were feeding people to it, and when they ran out of prisoners they sent the guards. I can't get through that door, but you can. Here, there's some of the old oath left in this iron. It never did us any good, but it might keep you safe.",
    "set_piece": 2
   },
   {
@@ -632,7 +632,7 @@
    "requires": "gaol_shade",
    "level": 8,
    "title": "Every Cell Open",
-   "text": "The ones in the cells didn't die all at once. They got thin, and then they forgot. They'll come at you, because they don't know what else a visitor could be for. Please be quick about it. And give them some light to go by.",
+   "text": "The people in the cells took a long time to die, and by the end they'd forgotten who they were. They'll attack you. They don't mean it, they just can't think what else you'd be there for. Make it quick for them, will you? And light the braziers, so they're not in the dark.",
    "objectives": [
     {
      "kind": "kill",
@@ -652,7 +652,7 @@
    ],
    "xp": 450,
    "money": 150,
-   "end": "It's quieter. I had forgotten what quiet was. You can hear water somewhere, did you know?",
+   "end": "It's gone quiet. I can hear water running somewhere. Has that always been there?",
    "item": [
     "healing_draught",
     3
@@ -666,7 +666,7 @@
    "requires": "gaol_mercy",
    "level": 9,
    "title": "The Wardens' Keys",
-   "text": "The wardens carry the keys to the chain pit, and there are people still hanging there. Take the keys from them, light the pit, and I'll show you how the gaolers held a man so he couldn't run. Use it on them.",
+   "text": "There are people still hanging in the chain pit. The wardens have the keys, so take those off them, and get some light in there. When you come back I'll show you how the gaolers used to chain a man so he couldn't run. I watched them do it often enough. You can try it on them.",
    "objectives": [
     {
      "kind": "loot",
@@ -685,7 +685,7 @@
    ],
    "xp": 650,
    "money": 220,
-   "end": "That's the last of the locks. Hold out your hands. Like this, and don't let go."
+   "end": "That's all of them, then. Thank you. Right, give me your hands. You loop it like this, see, and then you don't let go."
   },
   {
    "id": "deep_stair",
@@ -696,7 +696,7 @@
    "requires": "gaol_wenna",
    "level": 11,
    "title": "Past the Last Door",
-   "text": "There's a living man on the other side of Brannoc's door. I hear him talking to himself at night. He sounds frightened, and he has a pick, so call out before you come round the corner. If Wenna went that way, he may have seen something.",
+   "text": "There's a man alive on the other side of Brannoc's door. I hear him talking to himself at night. He sounds scared, and he's got a pick, so shout before you go round the corner. If they took Wenna that way, he might have seen something.",
    "objectives": [
     {
      "kind": "floor",
@@ -713,7 +713,7 @@
    ],
    "xp": 400,
    "money": 200,
-   "end": "Don't swing! You're breathing. You're really breathing. Tobin Marl, out of the Aldmere diggings. Twelve of us came down here after a seam of red ore. I'm what's left.",
+   "end": "Stay back! Oh. You're alive. Sorry, I thought you were one of them. Tobin Marl, from the Aldmere diggings. There were twelve of us came down here after a seam of red ore. It's just me now.",
    "item": [
     "healing_draught",
     3
@@ -727,7 +727,7 @@
    "requires": "deep_stair",
    "level": 11,
    "title": "Twelve Went Down",
-   "text": "The goblins took my crew's tags for trinkets. I'd like to bring them home to their people. Six will do, the rest I buried myself. And there's a mason's warning cut by the broken wall. I walked straight past it. Read it, so one of us has.",
+   "text": "The goblins took the tags off my crew. They wear them, like jewellery. I'd like to get them home to the families. There should be six, I've got the rest. And there's a mason's warning cut by the broken wall. I walked right past it on the way in. Read it for me, will you? I'd like to know what it said.",
    "objectives": [
     {
      "kind": "loot",
@@ -749,7 +749,7 @@
    ],
    "xp": 700,
    "money": 240,
-   "end": "Hask. Old Bern. The twins. \"Something has unbricked it.\" Aye. That was us. We thought it was a bad wall."
+   "end": "Hask. Old Bern. Both the twins. And what did the wall say? \"Something has unbricked it.\" That was us. We thought it was just a bad wall, so we knocked it through."
   },
   {
    "id": "deep_butcher",
@@ -759,7 +759,7 @@
    "requires": "deep_crew",
    "level": 12,
    "title": "The Cave-Butcher",
-   "text": "Gorrak runs the slave gangs on this floor. He's the one who picked who dug and who was dinner. His slavers do the whipping. I'm no fighter. You are.",
+   "text": "Gorrak runs the slave gangs on this floor. He decided who got to dig and who got eaten, and his slavers did the whipping. I'm no use in a fight, I'd only get in your way. But I'd be glad to see him dead, and them with him.",
    "objectives": [
     {
      "kind": "kill",
@@ -776,7 +776,7 @@
    ],
    "xp": 800,
    "money": 280,
-   "end": "I heard him go down from here. Best sound I've heard in a year.",
+   "end": "I heard him go down, all the way from here. I had to sit down for a bit. Thank you.",
    "item": [
     "healing_draught",
     4
@@ -790,7 +790,7 @@
    "requires": "deep_butcher",
    "level": 12,
    "title": "The Red Eye",
-   "text": "They don't want the ore. They never did. They dig where it's hottest, and they paint what they dream. There's a painted totem in the warrens, and my partner Hask kept a page near it. Read them both, and thin the diggers out before they get where they're going.",
+   "text": "They're not even after the ore, you know. They just dig wherever it's hottest, and then they paint what they've been dreaming about. There's a totem covered in it in the warrens, and my partner Hask left a page of his notes near there. Have a look at both for me. And kill what diggers you can, before they get where they're going.",
    "objectives": [
     {
      "kind": "read",
@@ -816,7 +816,7 @@
    ],
    "xp": 900,
    "money": 320,
-   "end": "It talks to their king in his sleep. I'll tell you something I haven't told anyone. It talks to me too. It's very kind. That's why I don't sleep."
+   "end": "So it talks to their king when he's asleep. Look, I haven't told anyone this, but it talks to me too. It's ever so nice about it. I don't sleep if I can help it."
   },
   {
    "id": "deep_shard",
@@ -826,7 +826,7 @@
    "requires": "deep_crown",
    "level": 14,
    "title": "The Ember-Eater",
-   "text": "Skrag wears a crown of the stuff now, and he eats it. He's at the bottom of these caves, two floors down, by an altar with a red stone in it. Read what's cut there if you can stand the heat. Then kill him, before he digs through to whatever is dreaming.",
+   "text": "Skrag's their king. He's made himself a crown out of the ember, and he eats the stuff as well. He's at the bottom of these caves, two floors down, by an altar with a red stone in it. There's writing on the altar, so read that if you can stand the heat. Then kill him, before he digs through to whatever's down there dreaming.",
    "objectives": [
     {
      "kind": "read",
@@ -843,7 +843,7 @@
    ],
    "xp": 1300,
    "money": 450,
-   "end": "It went quiet the moment he died. Then it laughed. It isn't angry with you. I think you've done its door for it. Here, I chipped this off the altar. It bites. Better it bites for you.",
+   "end": "It went quiet when he died, and then I heard it laugh. I don't like that. I think it wanted him out of the way, and we've gone and done it a favour. Here, I chipped this off the altar. Careful, it burns. You'll get more use out of it than I will.",
    "set_piece": 3
   },
   {
@@ -854,7 +854,7 @@
    "requires": "deep_stair",
    "level": 11,
    "title": "What Spins Below",
-   "text": "I can hold a tunnel against a goblin. I can't hold one against those spiders, they come along the ceiling. Clear some of them off and I might shut my eyes for an hour.",
+   "text": "I can manage a goblin, if it's just the one. I can't manage those spiders. They come along the ceiling and you don't hear them. If you cleared some of them out, I might get an hour's sleep.",
    "objectives": [
     {
      "kind": "kill",
@@ -865,7 +865,7 @@
    ],
    "xp": 650,
    "money": 220,
-   "end": "One hour. I dreamed about bread. Just bread. Thank you.",
+   "end": "I got my hour. I dreamed about bread, of all things. Thanks, I needed that.",
    "item": [
     "healing_draught",
     3
@@ -879,7 +879,7 @@
    "requires": "deep_webs",
    "level": 13,
    "title": "The Brood Queen",
-   "text": "They'll keep coming while she's laying. She's in the warrens, and even the goblins leave her a wide road. Burn the dark back so she can't drop on you, and finish her. A miner learns to stand where the rock won't move. I'll teach you, if you come back.",
+   "text": "There'll be no end of spiders while the Brood Queen's still laying. She's down in the warrens, and even the goblins keep clear of her. Light the braziers first, so she can't drop on you out of the dark, and then kill her. Come back after and I'll show you how a miner stands so nothing can knock him over.",
    "objectives": [
     {
      "kind": "light",
@@ -896,7 +896,7 @@
    ],
    "xp": 900,
    "money": 320,
-   "end": "Feet apart. Feel for the rock, not the floor. There. Nothing down here will knock you over now, and I wish I'd taught it to the twins."
+   "end": "Right, feet apart. Don't mind the loose stuff on top, feel for the rock under it. That's it, you've got it. I should have shown the twins that."
   },
   {
    "id": "gob_root",
@@ -906,7 +906,7 @@
    "requires": "deep_stair",
    "level": 11,
    "title": "Bitter Root",
-   "text": "Skrag's diggers burned our root store and carried off what didn't burn. They don't chew it. They take it so we can't. Without the root we sleep, and when we sleep the Ember talks to us, and then we get up and dig for it. Bring back six bundles. Kill whoever is carrying them.",
+   "text": "Skrag's diggers burned our root store and stole what was left. They don't even chew it. They just don't want us to have it. Without sourroot we fall asleep, and then the Ember talks to us, and we get up and dig for it like the rest of them. I need six bundles back. Kill whoever has them.",
    "objectives": [
     {
      "kind": "loot",
@@ -922,7 +922,7 @@
    ],
    "xp": 650,
    "money": 220,
-   "end": "Six. That's a month of waking for eleven of us. Chew a piece, if you want to know what it tastes like. No? Clever.",
+   "end": "Six. That will keep all eleven of us awake for a month. Do you want to try a piece? No, I wouldn't either.",
    "item": [
     "healing_draught",
     3
@@ -936,7 +936,7 @@
    "requires": "gob_root",
    "level": 12,
    "title": "Vosk Will Come",
-   "text": "The slavers took four of my clan down to the warrens to dig. Orcs, big and slow, the ones with the whips. Kill the slavers wherever you find them. Then find the pens in the warrens. If any of mine are still alive, they will have scratched something on the bars. I want to know what.",
+   "text": "The slavers took four of my clan to dig in the warrens. You'll know them when you see them. They're orcs, big slow ones with whips. Kill any you find. Then go and look in the slave pens for me. If mine were there, they'll have scratched something on the bars. I want to know what it says, even if it's bad.",
    "objectives": [
     {
      "kind": "kill",
@@ -953,7 +953,7 @@
    ],
    "xp": 750,
    "money": 260,
-   "end": "\"Vosk will come.\" Little fools. I didn't. You did. That will have to be good enough for them, and for me."
+   "end": "\"Vosk will come.\" They were waiting for me. I'm too old, I'd never have got past the first slaver, but they didn't know that. Well. Somebody came. Thank you."
   },
   {
    "id": "gob_dark",
@@ -963,7 +963,7 @@
    "requires": "gob_pens",
    "level": 13,
    "title": "Sleep Without Dreams",
-   "text": "Skrag's shrine is on the floor below the warrens, and his knife-goblins guard the road to it. The Ember is loudest in the dark there. Light the old braziers, so it has less dark to talk in, and kill the cutthroats. They were Sourroot once, some of them. They stopped chewing.",
+   "text": "Skrag's shrine is on the floor below the warrens, and his cutthroats guard the way to it. The Ember is loudest there, in the dark. Light the old braziers, it talks less when there's light. And kill the cutthroats. Some of them were Sourroot once, but they stopped chewing, and there's no getting them back after that.",
    "objectives": [
     {
      "kind": "light",
@@ -980,7 +980,7 @@
    ],
    "xp": 900,
    "money": 320,
-   "end": "Quieter. Not quiet. It's still down there, under all of it. But my clan slept last night, all eleven, and nobody woke up holding a pick.",
+   "end": "It isn't so loud now. I can still hear it, a long way down. But everybody slept last night, all eleven, and nobody woke up holding a pick.",
    "item": [
     "healing_draught",
     4
@@ -995,7 +995,7 @@
    "requires": "deep_shard",
    "level": 14,
    "title": "Candlelight Under the Altar",
-   "text": "With the Ember-Eater dead the stone behind the altar has cooled, and there's a stair in it. Proper stairs. Cut marble, swept. I went down nine steps and I could see candlelight, and I could smell supper, and I came straight back up. Nobody has lived down there since before there were thanes. So who is lighting the candles?",
+   "text": "The stone behind the altar's cooled down since the Ember-Eater died, and there's a stair in it. A proper one, marble, and somebody's swept it. I went down nine steps. I could see candlelight, and I could smell supper, and I came straight back up again. Nobody's lived down there since before there were thanes. So who's lighting the candles? You go and look. I'm not.",
    "objectives": [
     {
      "kind": "floor",
@@ -1012,7 +1012,7 @@
    ],
    "xp": 600,
    "money": 300,
-   "end": "Oh. You've got dirt on you. Real dirt. I'm Sigga, I see to the candles. You mustn't blow one out, please, not any of them. The Queen said the court would sit until the candles burned down, and I've never been told to let one.",
+   "end": "Oh! You've got mud on you. Real mud. Sorry, I'm Sigga, I do the candles. Please don't blow any of them out. The Queen said the court had to sit until they burned down, so I keep them all lit, and nobody's ever told me I can stop.",
    "item": [
     "healing_draught",
     5
@@ -1026,7 +1026,7 @@
    "requires": "court_stair",
    "level": 14,
    "title": "Nobody Told Them",
-   "text": "The palace guard went on watch the night the hill came down over us, and they're on it still. Nobody told them to stop, so they haven't, and they won't take it from a candle girl. Send them off properly. Then read what their captain scratched on the pillar, so I'll know how long he counted.",
+   "text": "The palace guard went on watch the night the hill came down on us, and they're still on it. Nobody ever told them to stop. I've tried, but they won't listen to me, I only do the candles. Could you see them off? And their captain scratched something on the pillar. He was counting, I think. I'd like to know how far he got.",
    "objectives": [
     {
      "kind": "kill",
@@ -1043,7 +1043,7 @@
    ],
    "xp": 1000,
    "money": 380,
-   "end": "Forty years. And then he just stopped counting. I'd have said it was one long supper. He was always better at numbers than me."
+   "end": "Forty years? I thought it was all the one night. One very long supper. And then he just stopped counting? That's not like him, he was always so good with numbers."
   },
   {
    "id": "court_breach",
@@ -1053,7 +1053,7 @@
    "requires": "court_watch",
    "level": 15,
    "title": "Captain Halvard",
-   "text": "Halvard is at the inner gate. He said he'd hold it until someone relieved him. I used to bring him his supper, and I still light the one on his helmet, he doesn't mind. If you hear him ask to be let off, that's not a trick. He means it. Please say yes.",
+   "text": "The captain's called Halvard. He's at the inner gate, and he said he'd hold it until somebody relieved him. I used to bring him his supper. There's a candle on his helmet and I still light it, he doesn't mind. If he asks you to let him go, it isn't a trick. He really does want to. Please say yes.",
    "objectives": [
     {
      "kind": "kill",
@@ -1064,7 +1064,7 @@
    ],
    "xp": 1050,
    "money": 400,
-   "end": "Did he say anything? No. He wouldn't. Thank you for going in with your weapon out. He'd have hated it if you'd been sorry for him.",
+   "end": "Did he say anything? No, I don't suppose he would. I'm glad you gave him a proper fight. He'd have hated it if you'd felt sorry for him.",
    "item": [
     "healing_draught",
     5
@@ -1078,7 +1078,7 @@
    "requires": "court_breach",
    "level": 16,
    "title": "Present, Present, Present",
-   "text": "Under us is the court. They sat down to supper the night the kings got the last chain on it. The demon, I mean. The chain only holds while there's a crown above it and a court sitting, so the Queen said nobody was to get up. Nobody has. Be quick with them. And find the roll the clerk was keeping. I want to see if he wrote me down.",
+   "text": "The court's on the floor under this one. They sat down to supper the night the kings finally got the last chain on the demon. The chain only holds while there's a crown above it and a court sitting, so the Queen said nobody was to get up, and nobody has. Be quick with them, please. And the clerk was keeping a roll of who was there. Could you see if he put me down?",
    "objectives": [
     {
      "kind": "kill",
@@ -1101,7 +1101,7 @@
    ],
    "xp": 1100,
    "money": 420,
-   "end": "He didn't. No, I didn't think so. So the thanes came down and asked her for the stair, and said they'd feed it instead. And she told them just what it would eat. And they took that as a yes."
+   "end": "He didn't? No, I didn't think so. And the other one's from the thanes? They wanted the stair, and they said they'd feed whatever's down there. So she asked them who they'd feed it. They must have had an answer, because they got the stair."
   },
   {
    "id": "court_hunt",
@@ -1111,7 +1111,7 @@
    "requires": "court_supper",
    "level": 16,
    "title": "The Master of Hounds",
-   "text": "There's a man in the kennels who was never one of us. The thanes sent him, with his dogs, to see that whoever they'd promised to the fire got there. Some of them ran. They'd come past my candles in their nice clean clothes, and then I'd hear the horn. He's between you and the Queen. He'll want you to run.",
+   "text": "There's a man in the kennels, the Huntsman. He isn't one of ours. The thanes sent him with his dogs, to make sure the people they'd promised to the fire got there. Some of them tried to run. They'd go past me in their nice clean clothes, and a bit later I'd hear the horn. You have to get by him to reach the Queen. He'll want you to run. He likes it when they run.",
    "objectives": [
     {
      "kind": "kill",
@@ -1128,7 +1128,7 @@
    ],
    "xp": 1200,
    "money": 480,
-   "end": "All those years I walked faster past that door, and I thought I was being silly."
+   "end": "He's really dead? I used to hurry past that door every time, and then I'd tell myself I was being silly."
   },
   {
    "id": "court_queen",
@@ -1138,7 +1138,7 @@
    "requires": "court_hunt",
    "level": 17,
    "title": "Ysmere",
-   "text": "She isn't wicked. I want you to know that before you go in. She put herself on top of the worst thing in the world and she hasn't stood up since. But you can't get by while she sits there, and she won't stand for you, she won't stand for anyone. When she puts the lights out, get to a brazier. And if there's anything left of her at the end, tell her Sigga kept the whole east hall lit.",
+   "text": "She's not a bad person, the Queen. I want you to know that before you go in. There's something awful under that throne, and she sat down on top of it to keep it there, and she's never got up since. But you can't get past while she's sitting there, and she won't move for anybody. When she puts the lights out, get to a brazier. And if you can, at the end, tell her Sigga kept the whole east hall lit.",
    "objectives": [
     {
      "kind": "read",
@@ -1155,7 +1155,7 @@
    ],
    "xp": 1900,
    "money": 850,
-   "end": "They're burning down. All of them, look, they're finally getting shorter. That's her saying she heard you. Take this, it was meant for whoever kept the hall. And be quick on the stair, won't you? The chain was the court, and there isn't a court now. I can feel the floor getting warm.",
+   "end": "The candles are burning down! Look, all of them, they're getting shorter. She must have heard you. Here, this was meant for whoever kept the hall, and I want you to have it. You'd better hurry, though. It was the court holding that chain, and there isn't a court now. The floor's getting warm already.",
    "set_piece": 4
   },
   {
@@ -1166,7 +1166,7 @@
    "requires": "court_stair",
    "level": 15,
    "title": "The East Hall",
-   "text": "I never finished my round. The big braziers by the wall, they're too high for me, and they've been out since the first night. If you're going that way, would you? The ghouls were kitchen people once. They come in close where it's dark, so you'd be doing yourself a kindness too.",
+   "text": "I never got to finish my round. There are big braziers along the wall and I can't reach them, so they've been out since the first night. Could you do them, if you're going that way? And watch out for the ghouls. They used to work in the kitchens. They come right up close where it's dark, so you'll want the light anyway.",
    "objectives": [
     {
      "kind": "light",
@@ -1183,7 +1183,7 @@
    ],
    "xp": 900,
    "money": 340,
-   "end": "That's the east hall. I can see all the way down it. I'd forgotten it had a ceiling.",
+   "end": "You did the whole east hall! I can see right to the end of it. I'd forgotten it even had a ceiling.",
    "item": [
     "healing_draught",
     4
@@ -1197,7 +1197,7 @@
    "requires": "court_lamps",
    "level": 16,
    "title": "Before the Soup Goes Cold",
-   "text": "Now the feasting hall. Two hundred candles and one of me, and every night they'd sit down in the light and never wonder where it came from. I didn't mind. I liked hearing them. Light it once more. The big guards will want to know who gave you leave. Say I did.",
+   "text": "It's just the feasting hall left now. Two hundred candles, and only me to do them. They'd all come in and sit down and never think about who'd lit the place. I didn't mind, really. I liked listening to them talk. Would you light it one more time? The big marble guards will want to know who said you could. Tell them I did.",
    "objectives": [
     {
      "kind": "light",
@@ -1214,7 +1214,7 @@
    ],
    "xp": 1150,
    "money": 450,
-   "end": "There. Do you know, that's the first time anyone ever did it for me. Watch my feet a moment. Heel, then toe, and you never shake a flame. Now you.",
+   "end": "Oh, it's lovely. Nobody's ever done it for me before. Here, I'll show you how to walk so the flame doesn't shake. Put your heel down first, then your toe. Now you try.",
    "item": [
     "healing_draught",
     5
@@ -1229,7 +1229,7 @@
    "requires": "court_queen",
    "level": 18,
    "title": "Somebody Singing",
-   "text": "There's a gate at the bottom of the Queen's stair. Black, and warm. They took people through it, one at a time, in their best clothes, and I used to hold the candle. The last was a girl, not much older than me. She sang the whole way down. I think I can still hear her. Would you go and see if she's real? If she's called Wenna, there's somebody on the stair above us who has been waiting.",
+   "text": "There's a black gate at the bottom of the Queen's stair, and it's always warm. They used to take people through it, one at a time, in their best clothes, and I'd hold the candle for them. The last one was a girl a bit older than me. She sang the whole way down. I think I can still hear her. Would you go and see? If her name's Wenna, there's somebody further up who's been waiting for her.",
    "objectives": [
     {
      "kind": "floor",
@@ -1246,7 +1246,7 @@
    ],
    "xp": 1500,
    "money": 600,
-   "end": "You know my name. Did Edda send you? I hoped she'd got out. I was the last one they brought, you know. After me it stopped waiting to be fed.",
+   "end": "How do you know my name? Did Edda send you? Oh, I hoped she'd got out. I was the last one they brought down here. Nobody came after me, and I think it got tired of waiting.",
    "item": [
     "healing_draught",
     4
@@ -1260,7 +1260,7 @@
    "requires": "vault_gate",
    "level": 18,
    "title": "One Life to the Stair",
-   "text": "It keeps everyone it eats. They walk about down here, still warm, and they think they're guarding it. Let them go. Then read what is written on the gate. The thanes of Aldmere wrote it, and they were not ashamed at all.",
+   "text": "It keeps the people it eats. They're still walking around down here, all warm, and they think they're guarding it. Please let them go. And there's writing on the gate that the thanes put there. They took me past it too fast to ask what it said. Would you read it for me?",
    "objectives": [
     {
      "kind": "kill",
@@ -1277,7 +1277,7 @@
    ],
    "xp": 1500,
    "money": 540,
-   "end": "Every age, one life from the thane's own line. Morcant was the last who went himself. After him they built a gaol and sent us. It's so much easier to send somebody else."
+   "end": "So in every age, somebody from the thane's own family had to go. And Morcant was the last one who did it himself. After that they built the gaol and sent us. I suppose that was easier."
   },
   {
    "id": "vault_priests",
@@ -1287,7 +1287,7 @@
    "requires": "vault_names",
    "level": 18,
    "title": "Those Who Love It",
-   "text": "The ash priests were here before Aldmere. They aren't prisoners. They chose it. Their ghouls carry its coals about like lamps. Put out the coals, stop the priests, and read their testament on the burning floor. I want to know why it called me by name.",
+   "text": "Those ash priests were here before Aldmere was. They're not prisoners like us, they wanted to come. Their ghouls carry its coals around for them like lamps. Could you put the coals out, and stop the priests? There's a testament they wrote, too, on the burning floor. The fire used to call me by my name, and I want to know how it did that.",
    "objectives": [
     {
      "kind": "loot",
@@ -1312,7 +1312,7 @@
    ],
    "xp": 1800,
    "money": 660,
-   "end": "Through bells. Through dreams. So it was the bells. I used to run to them. I thought they were for me, and they were.",
+   "end": "Through the bells? I used to run to the chapel when I heard them. I always thought they were ringing for me. They really were, then.",
    "item": [
     "healing_draught",
     4
@@ -1326,7 +1326,7 @@
    "requires": "vault_priests",
    "level": 19,
    "title": "The Last Guard",
-   "text": "Something stands between here and the heart. It was forty men once, or fifty, and it burned until they ran together. It still tries to salute. Please end it.",
+   "text": "There's something big in the way before you get to the heart. It used to be men, forty or fifty of them, and the fire melted them all together. It still tries to salute when it sees anyone. Please, will you finish it? It's horrible to watch.",
    "objectives": [
     {
      "kind": "kill",
@@ -1343,7 +1343,7 @@
    ],
    "xp": 2000,
    "money": 740,
-   "end": "Brannoc's guards. When the prisoners ran short, they sent themselves. I hated them for so long."
+   "end": "They were Brannoc's guards? So when the prisoners ran out, they had to go themselves. I hated them for such a long time. I don't know what to think now."
   },
   {
    "id": "vault_emberfall",
@@ -1353,7 +1353,7 @@
    "requires": "vault_hulk",
    "level": 20,
    "title": "Emberfall",
-   "text": "It's awake. It knows you're coming and it's pleased. It thinks you are the next one down the stair. Read the stone by its bed, so that somebody living knows all of it. Then show it that Aldmere has stopped paying.",
+   "text": "It's awake now, and it knows you're coming. It's pleased about it. It thinks you're the next one they've sent. There's a stone by its bed that tells you what it is. Read that first, so somebody living knows. Then kill it, please. I don't want anyone else to be sent down here.",
    "objectives": [
     {
      "kind": "read",
@@ -1370,7 +1370,7 @@
    ],
    "xp": 2700,
    "money": 1400,
-   "end": "It's cold. Oh, it's cold, it's lovely. Everyone's going up past me, can you see them? Take a little of the fire. It never belonged to it. It belonged to us.",
+   "end": "It's gone cold. Oh, that's lovely, I'd forgotten what cold was like. Everybody's leaving, they're all going up past me. Can you see them? Here, take some of the fire with you. It was only ever ours that it was burning.",
    "set_piece": 5
   },
   {
@@ -1382,7 +1382,7 @@
    "requires": "vault_emberfall",
    "level": 20,
    "title": "Tell Edda",
-   "text": "I can go, I think. But I'd like to go with her. Would you tell Edda it didn't hurt for long, and that I'm on the stair? She'll say she isn't crying.",
+   "text": "I think I can go now too, but I don't want to go without Edda. Would you tell her I'm on the stair? And tell her it didn't hurt for long. She'll say she isn't crying.",
    "objectives": [
     {
      "kind": "talk",
@@ -1393,7 +1393,7 @@
    ],
    "xp": 1500,
    "money": 600,
-   "end": "I'm not crying. The dead can't. She's on the stair? I can hear her. She always did sing flat. Wait. Before I go, one more thing, and it's the living I want it said to."
+   "end": "I'm not crying. I don't think I even can. She's on the stair now? Oh, I can hear her. She's flat, she always was. Wait, don't go yet. There's something I need you to tell them up there."
   },
   {
    "id": "vault_truth",
@@ -1404,7 +1404,7 @@
    "requires": "vault_home",
    "level": 20,
    "title": "What Aldmere Was Built On",
-   "text": "The lords of Aldmere signed for every one of us. Somebody up there keeps their books and somebody carries their name. Tell the steward what is in his ledgers. Tell old Harl whose name he has. I don't want them punished. I want it written down.",
+   "text": "It was the lords of Aldmere who signed for us, every one. Somebody up there keeps their books, and somebody still has their name. So tell the steward what's in his ledgers, and tell old Harl about the family he comes from. I don't want anybody punished. I just want it written down where people can read it.",
    "objectives": [
     {
      "kind": "talk",
@@ -1421,7 +1421,7 @@
    ],
    "xp": 1700,
    "money": 1600,
-   "end": "My grandmother would never let us ring a bell after dark. She wouldn't say why. She knew, didn't she? Every name, then. We'll cut them in stone, up here, in the sun. Edda and Wenna first. Take this. It's the lord's share of the grain money, and it was never clean.",
+   "end": "My grandmother would never let us ring a bell after dark. We used to ask her why, and she'd get angry. She knew, didn't she? Well, we'll cut the names in stone, every one of them, and put it up here in the sun. Edda and Wenna first. And take this. It's the lord's share of the grain money, and I don't want it in the house.",
    "item": [
     "healing_draught",
     5
@@ -1435,7 +1435,7 @@
    "requires": "vault_gate",
    "level": 18,
    "title": "Our Own Light",
-   "text": "All the light down here is its light. That's how it sees. Light the old braziers with honest fire and it goes blind in that room, I've watched it happen. The brutes will come to put them out.",
+   "text": "All the light down here belongs to it. That's how it sees. But if you light the old braziers with ordinary fire, it can't see into that room any more. I've watched it happen. The big brutes will come and try to put them out, so be ready.",
    "objectives": [
     {
      "kind": "light",
@@ -1452,7 +1452,7 @@
    ],
    "xp": 1500,
    "money": 520,
-   "end": "There. It doesn't like that one bit. I could sit here all day, if there were days.",
+   "end": "That's better. It hates that. I could stay here all day, if I knew when it was day.",
    "item": [
     "healing_draught",
     4
@@ -1466,7 +1466,7 @@
    "requires": "vault_coals",
    "level": 18,
    "title": "The Ashen Abbot",
-   "text": "The abbot took my hand at the gate. He was gentle. He said it was an honour. Find him. I would like you to not be gentle. Then go down through the door he kept and light the halls behind it, so that it can't watch the next one come.",
+   "text": "It was the abbot who met me at the gate. He held my hand. He was ever so gentle about it, and he told me it was an honour. Find him, please, and don't be gentle with him. Then go through the door he was guarding and light the halls behind it, so it can't see the next person coming.",
    "objectives": [
     {
      "kind": "light",
@@ -1483,7 +1483,7 @@
    ],
    "xp": 1900,
    "money": 700,
-   "end": "Give me your hands. He showed me how to hold fire without it hurting. He meant it for a kindness. You'll make better use of it."
+   "end": "Hold your hands out. The abbot showed me how to carry fire so it doesn't hurt. I think he thought he was being kind. You might as well get some use out of it."
   },
   {
    "id": "ember_cold",
@@ -1492,7 +1492,7 @@
    "giver": "ansgar",
    "level": 4,
    "title": "The Cold Forge",
-   "text": "You're looking at the oldest thing in Aldmere, and the deadest. My family tended this forge when the keep was still a fence. It never burned wood or coal. It burned embers, carried up out of the hill, and it has been cold for longer than I've been alive. I want to see it lit once before I go. The dead down there still have a little warmth in their ribs. Bring me some, and I'll know if the old fire can still be woken.",
+   "text": "This is the Ember Forge. My family were looking after it back when the keep was only a fence. It doesn't burn wood or coal, it burns embers, and those had to be carried up from under the hill. It's been out since before I was born. I'd like to see it lit once before I go, if I'm honest with you. The dead down in that barrow still have a bit of warmth in them, so bring me some cinders and I'll see if I can get it going.",
    "objectives": [
     {
      "kind": "loot",
@@ -1515,7 +1515,7 @@
    ],
    "xp": 300,
    "money": 80,
-   "end": "Feel that? Cold as a stone on the outside, and then it moves. They're not dead cinders. They're asleep.",
+   "end": "Here, hold one. Feels like a cold stone, doesn't it? Now give it a moment. There, did you feel it move? They've still got some life in them.",
    "item": [
     "healing_draught",
     2
@@ -1529,7 +1529,7 @@
    "requires": "ember_cold",
    "level": 5,
    "title": "First Breath",
-   "text": "Cinders will smoke, but they won't catch. We need one that somebody has kept. The Gravewife wraps the dead on the second floor and she never lets them go cold. She'll have a true ember on her. Take it. Then stop at the smithy and ask Hilde for the long bellows. She'll say no. Ask twice.",
+   "text": "Those cinders smoke, but they won't catch. I need a proper ember, one that somebody's looked after. There's a woman on the second floor down there, the Gravewife, who wraps up the dead and never lets them go cold. I'd bet she has one. And when you're back, ask Hilde at the smithy if I can borrow the long bellows. She'll say no the first time. Just ask her again.",
    "objectives": [
     {
      "kind": "kill",
@@ -1546,7 +1546,7 @@
    ],
    "xp": 450,
    "money": 120,
-   "end": "Stand back. Further. There! Blue as a drowned man's lips, and it's lit. Eighty years, and it's lit. It drinks the warmth out of what it touches, so your steel will learn to do the same. Bring me your gear and any Barrow Embers you find, and we'll see what comes of it.",
+   "end": "Right, stand back. Bit further. Ha! Look at that, it's lit! Eighty years it's been cold, and it's lit. I didn't expect blue. That one draws the warmth out of whatever it touches, so your gear will learn to do the same. Bring me something of yours, and any Barrow Embers you find, and we'll see how it comes out.",
    "item": [
     "barrow_ember",
     3
@@ -1560,7 +1560,7 @@
    "requires": "ember_barrow",
    "level": 8,
    "title": "Iron That Remembers",
-   "text": "The forge is asking for something else now. Don't look at me like that, you'd hear it too if you stood here all night. There's a gaol under the barrow. Iron that has held people for a hundred years takes on some of the holding. Bring me links from their chains, and read me what the gaol's charter says. I'd like to know who paid for all that iron.",
+   "text": "You'll think I'm daft, but the forge wants something else now. I sat up with it all night and I'm sure of it. There's a gaol under the barrow, isn't there? Iron that's been holding people for a hundred years might be just the thing, so bring me some links off their chains. There's a charter down there as well. Read it, will you? I'd like to know who paid for all that iron.",
    "objectives": [
     {
      "kind": "loot",
@@ -1583,7 +1583,7 @@
    ],
    "xp": 450,
    "money": 150,
-   "end": "The first lords of Aldmere. And who forged the chains for them, do you suppose? There was only one forge. Give me those. I'll melt them down myself.",
+   "end": "The first lords of Aldmere. Then it'll have been my family who made the chains. There wasn't another forge. Give those here, I want to melt them down myself.",
    "item": [
     "barrow_ember",
     3
@@ -1597,7 +1597,7 @@
    "requires": "ember_links",
    "level": 9,
    "title": "The Binding Coal",
-   "text": "My grandfather left a note in the flue. It says the gaolers kept a coal of their own to seal their locks, and that whoever kept the names kept the coal. That will be Keeper Hollis. Light the braziers by the gaol gate on your way to him. An ember comes easier out of a place that's already warm.",
+   "text": "I found a note my grandfather left up the flue. He says the gaolers had a coal of their own for sealing the locks, and whoever kept the names looked after it. That'd be Keeper Hollis. See if he's still got it. And light the braziers by the gaol gate on your way. It's easier to get an ember out of a place that's warm.",
    "objectives": [
     {
      "kind": "kill",
@@ -1614,7 +1614,7 @@
    ],
    "xp": 600,
    "money": 200,
-   "end": "Green. I never thought it would be green. Look at how the flame leans toward your sword, like it wants to hold on. Gaol Embers will bind and slow whatever you hit. Put them to better use than we did.",
+   "end": "Well, I never expected green. See how the flame's leaning over towards you? It wants to grab hold of something. That's what Gaol Embers are good for. Put one in your gear and it'll catch whatever you're fighting and slow it down. Better you use it than those gaolers.",
    "item": [
     "gaol_ember",
     3
@@ -1628,7 +1628,7 @@
    "requires": "ember_gaol",
    "level": 11,
    "title": "What the Goblins Dug",
-   "text": "Two colors, and it still isn't full. The hill goes down further than the gaol. Goblins are digging there, and goblins don't dig for nothing. Bring me the warm stones they carry. And there's an old carving down there, older than the fort. Look at it for me and tell me what it shows. My knees won't do those stairs.",
+   "text": "That's two colors, and there's still room for more. That hill goes down a lot further than the gaol. There are goblins digging down there, and they must be after something, so bring me some of those warm stones they carry. And there's an old carving, older than this fort. Tell me what's on it, would you? I'd go and look myself, but my knees won't do those stairs.",
    "objectives": [
     {
      "kind": "loot",
@@ -1651,7 +1651,7 @@
    ],
    "xp": 650,
    "money": 230,
-   "end": "A star with a tail of fire. So that's what we've been burning. I always told people it was a kind of coal.",
+   "end": "A star, with fire coming off the back of it? So that's where it came from. And I've been telling people it was a kind of coal.",
    "item": [
     "gaol_ember",
     3
@@ -1665,7 +1665,7 @@
    "requires": "ember_chips",
    "level": 12,
    "title": "The Heart of the Stone",
-   "text": "These stones have ember in them, but it's locked in tight. I need one that has cracked open on its own, and it would take a great deal of hitting to crack one. Gorrak the Cave-Butcher does a great deal of hitting. See what's stuck to the cleaver. Light the braziers along the broken stair as you go, so I know the way is warm.",
+   "text": "There's ember in these stones all right, but I can't get at it. I've broken two hammers trying. What I need is one that's already cracked open. That big brute Gorrak, the Cave-Butcher, spends all day hitting things, so see if there's a bit stuck to his cleaver. And light the braziers along the broken stair as you go. I don't want it going cold on the way up.",
    "objectives": [
     {
      "kind": "kill",
@@ -1682,7 +1682,7 @@
    ],
    "xp": 850,
    "money": 300,
-   "end": "Mind your feet, the floor's shaking. Look at it, it's burning like honey. Deep Embers make things hard and heavy and slow to break. I could have used a few in my back.",
+   "end": "Careful, the floor's shaking. Would you look at that, it's burning like honey. That's a Deep Ember, that is. It'll make your gear hard and heavy, and slow to break. I could do with some of that in my back.",
    "item": [
     "deep_ember",
     3
@@ -1696,7 +1696,7 @@
    "requires": "ember_deep",
    "level": 15,
    "title": "A Patient Flame",
-   "text": "I lit my pipe off the forge last night, and set the candle down beside it, and this morning the candle was the same height. All night, and not a drip. My grandfather had a word for that. Pale fire. He said a queen's household had it, before the thanes, and that it burns on patience and not on wax. If that stair of yours goes down to a queen's household, bring me some candle ends.",
+   "text": "Here's an odd thing. I lit my pipe off the forge last night and left a candle next to it, and this morning that candle hadn't gone down at all. Not a drip. My grandfather used to talk about that. Pale fire, he called it. He said there was a queen who had it in her house, before there were any thanes. If that stair you found goes where I think it does, bring me some of her candle ends.",
    "objectives": [
     {
      "kind": "loot",
@@ -1720,7 +1720,7 @@
    ],
    "xp": 950,
    "money": 360,
-   "end": "Look at that. It doesn't flicker. My father hit me with a ladle once for asking what the fifth hook in this forge was for. Pale Embers, then. They hold. Whatever they touch, they hold on to it, and they'll teach your gear to do the same.",
+   "end": "Look how still it is. You know, there are five hooks in this forge. I asked my father what the fifth one was for once, and he hit me with a ladle. I don't think he knew either. Right, Pale Embers. They hold on to things. Put one in your gear and it'll do the same.",
    "item": [
     "pale_ember",
     3
@@ -1734,7 +1734,7 @@
    "requires": "ember_pale",
    "level": 18,
    "title": "It Knows My Name",
-   "text": "I heard it last night. The forge. It said my name, and then it said my father's. I don't think we ever lit this fire. I think we borrowed it, and the owner is turning over in bed. I should tell you to stop. I won't, though. Bring me living fire from the vault, and read what's written on the black gate. If I'm going to be a fool I'd like to be one with my eyes open.",
+   "text": "I heard the forge talking last night. It said my name, and then it said my father's. I always thought this was our fire. I don't think it is. I think it belongs to something, and that something's waking up. I ought to tell you to leave it alone. But I've come this far, and I want to see it done. Bring me some living fire from the vault. And read what's on the black gate, so at least I know what I'm getting into.",
    "objectives": [
     {
      "kind": "loot",
@@ -1757,7 +1757,7 @@
    ],
    "xp": 1500,
    "money": 560,
-   "end": "One life to the stair in every age. And the smiths of Aldmere stood here, warm all winter, and never once asked why. Well. Now I've asked.",
+   "end": "One life every age, sent down that stair. And my family stood here in the warm the whole time and never asked where it came from. Or they did ask, and nobody told me.",
    "item": [
     "pale_ember",
     3
@@ -1771,7 +1771,7 @@
    "requires": "ember_waking",
    "level": 19,
    "title": "The Last Color",
-   "text": "There's a thing in the Burning Halls called Cinderhulk. It was the gaol's own guards once, forty or fifty of them, and the fire ran them together until there wasn't any guard left. What's in its chest is the last color this forge is missing. Take it out. Whoever is still in there will thank you.",
+   "text": "There's a thing called Cinderhulk in the Burning Halls. It used to be the guards from the gaol, forty or fifty of them, until the fire melted them into one. What's in its chest is the last color I need. I know it's a lot to ask. But if there's anyone left in there, I think they'd be glad of it.",
    "objectives": [
     {
      "kind": "kill",
@@ -1788,7 +1788,7 @@
    ],
    "xp": 1800,
    "money": 700,
-   "end": "There. That's how it looked in my grandfather's stories. Five fires in one bed, and every one of them carried up the stair by somebody who meant to come back. Vault Embers burn, and they'll teach your gear to burn. Take care who you stand next to.",
+   "end": "That's all five. My grandfather used to tell me what it looked like, and I thought he was making half of it up. I wish he could have seen it. Anyway. Vault Embers burn, and your gear will too once I've put one in it. So mind who you're standing next to.",
    "item": [
     "vault_ember",
     3
@@ -1802,7 +1802,7 @@
    "requires": "ember_vault",
    "level": 20,
    "title": "The Fourth Heat",
-   "text": "Every smith learns it. Three heats and stop, because the fourth belongs to the fire. I know why now. The fire was somebody's. If Vhalgrath dies, there's nobody left to claim what goes in on the fourth, and I can finally find out what comes out. Go and end it. Then come and tell me the bed is empty.",
+   "text": "Any smith will tell you three heats and no more, because the fourth belongs to the fire. That's what I was taught, and nobody could ever tell me why. Well, now we know whose fire it is. If Vhalgrath's dead, there's nobody left to take what goes in, and I can try a fourth. I've wanted to do that since I was a boy. Go and kill it, and then come and tell me.",
    "objectives": [
     {
      "kind": "kill",
@@ -1813,7 +1813,7 @@
    ],
    "xp": 2100,
    "money": 900,
-   "end": "It's quiet. The forge is still burning, but nobody's breathing in it. It's just a fire now, and it's ours. So. The fourth heat. It takes one ember of every kind, and it will leave a mark that I can't hammer out. It's never the same twice. But I'll tell you this much: it won't break. I won't let it.",
+   "end": "It's gone quiet. Still burning, but it's only a fire now. All right, the fourth heat. I'll need one ember of every kind, and it'll leave a flaw in the piece that I can't hammer out. I can't tell you what you'll get, it's different every time. It won't break, though. I can promise you that much.",
    "item": [
     "vault_ember",
     2
