@@ -20717,6 +20717,13 @@
         "healing_draught"
       ]
     },
+    "rikket": {
+      "greeting": "Red draughts, brewed from cave-blood and a little honest rot. And Rikket buys whatever you take off Skrag's lot: bones, ears, rings. Rikket doesn't ask whose.",
+      "_note": "Sourroot Camp, floor 7 (barrow.json camps). Draughts at list price, and buys like any shop.",
+      "goods": [
+        "healing_draught"
+      ]
+    },
     "hooded": {
       "greeting": "Coin first. Then you see the good things. Beat what holds the last stair of a section down there, and I may have a piece of its set for you.",
       "sets": true,

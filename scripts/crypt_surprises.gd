@@ -217,6 +217,9 @@ func _kept_clear(n: int) -> Array:
 	for e in main.ents:
 		if e.kind == "npc" and wd.in_crypt(e.x, e.z):
 			out.append([Vector3(e.x, 0, e.z), 4.0])
+	for c in wd.cr.get("camps", {}).get("list", []):   # a safe camp keeps its ground to itself
+		if int(c["level"]) == n:
+			out.append([wd.ct(float(c["at"][0]), float(c["at"][1])), float(c["r"]) * wd.C + 4.0])
 	return out
 
 
@@ -572,6 +575,8 @@ func _drop_hunter() -> void:
 
 
 func _by_fire(p: Vector3) -> bool:
+	if not wd.camp_at(p.x, p.z).is_empty():   # a safe camp's fire keeps it off too
+		return true
 	for b in cb.beacons:
 		if int(b["level"]) == floor_n and b["lit"] and _flat(b["pos"], p) < float(data["hunter"]["light"]["radius"]):
 			return true
@@ -625,7 +630,10 @@ func _stalk(dt: float) -> void:
 	if _by_fire(_me()):
 		if not hunt.get("told", false):
 			hunt["told"] = true
-			main.hud.chat("sys", "It waits past the edge of the firelight. It will not come near a burning brazier.")
+			if wd.camp_at(_me().x, _me().z).is_empty():
+				main.hud.chat("sys", "It waits past the edge of the firelight. It will not come near a burning brazier.")
+			else:
+				main.hud.chat("sys", "It waits past the edge of the camp's firelight. It will not come in among the goblins.")
 		return
 	if main.combat.in_combat() and held < float(c["patience"]):
 		return

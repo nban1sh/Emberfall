@@ -448,7 +448,11 @@ func range_of(a: Dictionary, t) -> float:
 	return float(r)
 
 
+## In the crypt, a safe camp (barrow.json camps) does the fort's work: monsters don't notice the player
+## in it and give up a chase that runs into it.
 func near_fort(x: float, z: float) -> bool:
+	if wd.in_crypt(x, z):
+		return not wd.camp_at(x, z).is_empty()
 	var tx: float = x / wd.C
 	var ty: float = z / wd.C
 	return tx > wd.F0 - 4 and tx < wd.F1 + 4 and ty > wd.G0 - 4 and ty < wd.G1 + 4

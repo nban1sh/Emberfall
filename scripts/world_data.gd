@@ -893,6 +893,9 @@ func stand_y(x: float, z: float, r: float, feet: float) -> float:
 
 func zone_at(x: float, y: float) -> String:
 	if x >= CT0:
+		var camp := camp_at(x * C, y * C)
+		if not camp.is_empty():
+			return str(camp["name"])
 		for r in crypt_rooms:
 			if x >= CT0 + float(r["x"]) and x < CT0 + float(r["x"]) + float(r["w"]) and y >= CZ0 + float(r["y"]) and y < CZ0 + float(r["y"]) + float(r["h"]):
 				return str(r["name"])
@@ -1026,6 +1029,17 @@ func ct(x: float, y: float) -> Vector3:
 
 func in_crypt(x: float, z: float) -> bool:
 	return x >= CT0 * C
+
+
+## The safe camp in the crypt (barrow.json camps) that the world point (x, z) stands in, or {}.
+func camp_at(x: float, z: float) -> Dictionary:
+	if not in_crypt(x, z):
+		return {}
+	for c in cr.get("camps", {}).get("list", []):
+		var p := ct(float(c["at"][0]), float(c["at"][1]))
+		if Vector2(x - p.x, z - p.z).length() <= float(c["r"]) * C:
+			return c
+	return {}
 
 
 ## Which crypt level (1, 2, 3...) a crypt-local tile column is on, from barrow.json "level_info"; 0 if none.

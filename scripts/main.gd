@@ -678,23 +678,32 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 	e.hz = z
 	e.li = rng.randi_range(0, 9)
 	var variant: int = absi(hash(nm))
-	var lk := _vary_npc_look(look, variant)
-	lk["name"] = nm
-	if not lk.has("role"):
-		lk["role"] = "guard" if (lk.get("helm", false) or str(lk.get("weapon", "")) in ["spear", "sword"]) else "villager"
-	if not lk.has("female"):
-		lk["female"] = bool(lk.get("long", false))
-	e.m = models.make_human(lk)
-	_attach_npc_carry_prop(e.m, lk)
+	var label_y := 2.35
+	if look.has("monster"):
+		# Someone who isn't human (the Sourroot goblins): a monster's model and moves, a friend all the same.
+		var ml := look.duplicate()
+		ml["model"] = str(look["monster"])
+		ml["variant"] = variant % 7
+		e.m = models.make_beast(ml)
+		label_y = float(look.get("label_y", 1.7))
+	else:
+		var lk := _vary_npc_look(look, variant)
+		lk["name"] = nm
+		if not lk.has("role"):
+			lk["role"] = "guard" if (lk.get("helm", false) or str(lk.get("weapon", "")) in ["spear", "sword"]) else "villager"
+		if not lk.has("female"):
+			lk["female"] = bool(lk.get("long", false))
+		e.m = models.make_human(lk)
+		_attach_npc_carry_prop(e.m, lk)
 	var root: Node3D = e.m["root"]
-	e.label = _tag(nm + "\n<" + title + ">", 2.35, Color("#ffe36b"), 40)
+	e.label = _tag(nm + "\n<" + title + ">", label_y, Color("#ffe36b"), 40)
 	root.add_child(e.label)
-	e.bubble = _tag("", 2.95, Color.WHITE, 36)
+	e.bubble = _tag("", label_y + 0.6, Color.WHITE, 36)
 	e.bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	e.bubble.width = 420.0
 	e.bubble.visible = false
 	root.add_child(e.bubble)
-	e.mark = _tag("!", 2.95, Color("#ffd23a"), 110)
+	e.mark = _tag("!", label_y + 0.6, Color("#ffd23a"), 110)
 	e.mark.visible = false
 	root.add_child(e.mark)
 	return e

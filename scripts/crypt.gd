@@ -52,6 +52,8 @@ var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "l
 var deep_loaded := false
 var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
+var in_camp := ""             # id of the safe camp the player stands in (barrow.json camps)
+var camps_seen := {}          # camps already named to the player since the game started
 var panel: PanelContainer     # waystone and reading window
 var pending_lore = null
 # Monsters on crypt levels the player isn't on are taken out of combat's list ("parked") and put
@@ -148,6 +150,7 @@ func _process(delta: float) -> void:
 	seal_msg_t -= dt
 	_stairs()
 	_waystones()
+	_camp()
 	_lore_tags()
 	_events(dt)
 	_traps(dt)
@@ -701,6 +704,18 @@ func _waystones() -> void:
 			_open_waystone(at)
 		elif panel != null and panel.visible and panel.get_meta("kind", "") == "way":
 			panel.visible = false
+
+
+## Walking into a safe camp says that it is safe, the first time this game (the zone name shows it always).
+func _camp() -> void:
+	var c: Dictionary = wd.camp_at(main.P.x, main.P.z)
+	var id := str(c.get("id", ""))
+	if id == in_camp:
+		return
+	in_camp = id
+	if id != "" and not camps_seen.has(id):
+		camps_seen[id] = true
+		main.hud.chat("sys", "You are in %s. %s" % [str(c["name"]), str(c.get("text", ""))])
 
 
 func travel(id: String) -> void:

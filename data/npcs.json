@@ -1075,6 +1075,87 @@
      "kind": "ask",
      "label": "Why don't you climb out?",
      "reply": "Past that gaol, on my own? I tried. Something with keys on its belt was looking for me. I'll go up when you've been through a few more times."
+    },
+    {
+     "kind": "ask",
+     "label": "What about the goblins by the fire?",
+     "reply": "The Sourroot lot. They came up out of the warrens with Skrag's slavers on their heels, same as me. They don't eat people. I asked. Old Vosk has a grudge against him, and I'd rather she had it than me."
+    }
+   ]
+  },
+  {
+   "id": "vosk",
+   "name": "Grandmother Vosk",
+   "title": "Sourroot Elder",
+   "floor": 7,
+   "x": 636.0,
+   "y": 77.0,
+   "face": -56,
+   "look": {
+    "monster": "goblin",
+    "color": "#6a7c48",
+    "scale": 1.15,
+    "label_y": 1.4
+   },
+   "lines": [
+    "Sit, if you like. Don't sleep. Nobody sleeps here.",
+    "Chew the root. It tastes like a grave, and it keeps the fire out of your head."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "Why do you hate Skrag?",
+     "reply": "He ate the ember, and it told him to dig. He fed it my sons, one a season, to hear it talk. The ones who chewed the root couldn't hear it, so he called us thieves and sent his slavers. We are what's left: eleven, and a fire."
+    }
+   ]
+  },
+  {
+   "id": "rikket",
+   "name": "Rikket",
+   "title": "Sourroot Peddler",
+   "floor": 7,
+   "x": 630.6,
+   "y": 81.0,
+   "face": 129,
+   "look": {
+    "monster": "goblin",
+    "color": "#7f9a4c",
+    "scale": 1.1,
+    "label_y": 1.4
+   },
+   "lines": [
+    "Coin, or something shiny. Shiny is better.",
+    "Draughts, fresh. Fresh enough."
+   ]
+  },
+  {
+   "id": "snib",
+   "name": "Snib",
+   "title": "Sourroot Firekeeper",
+   "floor": 7,
+   "x": 631.2,
+   "y": 77.6,
+   "face": 67,
+   "look": {
+    "monster": "goblin",
+    "color": "#768c44",
+    "scale": 1.25,
+    "label_y": 1.4
+   },
+   "lines": [
+    "Fire's for warm. Not for listening to.",
+    "Big ones don't come past the tents. They know what Vosk does to slavers."
+   ],
+   "services": [
+    {
+     "kind": "rest",
+     "label": "Sit by the fire",
+     "reply": "You sit with your back to the rock. Snib feeds the fire and says nothing. When you stand up, the aches are gone."
+    },
+    {
+     "kind": "ask",
+     "label": "Is it safe here?",
+     "reply": "Safe as anywhere down here. Skrag's lot know this fire, and they keep away from it. The spiders hate the root smoke. Mind the dark past the tents, that's all."
     }
    ]
   },
@@ -1491,5 +1572,6 @@
  "_patrol_note": "A patrol can carry its own id, name, title, look, lines and speed; without them it is a Fort Guard in guard_look saying guard_lines.",
  "_services_note": "services: extra lines in an NPC's talk window. ask shows the reply; rest shows the reply and restores health and mana (main.gd use_service). temper opens the tempering window (temper_ui.gd) once the forge is lit.",
  "_up_note": "up puts someone on the watchtower's ramp or deck instead of the ground under it.",
- "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour."
+ "_floor_note": "floor puts someone in the crypt: x and y are then barrow.json's tiles. ghost makes a see-through shade in that colour.",
+ "_monster_note": "look.monster gives someone a monster's model and moves instead of a person's (the Sourroot goblins on floor 7 use \"goblin\"): look.color tints it, look.scale sizes it and look.label_y sets the height of the name over it. They are friends like any other NPC, never something to fight."
 }
