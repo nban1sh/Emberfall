@@ -8,6 +8,7 @@ const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const LootFeed = preload("res://scripts/loot_feed.gd")
 const SettingsUI = preload("res://scripts/settings_ui.gd")
 const DeathRecap = preload("res://scripts/death_recap.gd")
+const UnitFrame = preload("res://scripts/unit_frame.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -62,7 +63,6 @@ var sel_class := "warrior"
 var class_row: HBoxContainer
 var class_desc: Label
 var game_box: Control
-var pf_name: Label
 var fps_label: Label
 var zone_label: Label
 var mini: Control
@@ -86,18 +86,12 @@ var crypt_tex: ImageTexture
 const CRYPT_FLOOR := Color("#6e675c")
 var del_btn: Button
 var del_armed := false
-var pf_sub: Label
-var hp_bar: Control
-var rage_bar: Control
 var xp_bar: Control
-var tf_box: PanelContainer
-var tf_name: Label
-var tf_lvl: Label
-var tf_bar: Control
-var pf_box: PanelContainer
+var tf_box: UnitFrame         # the target's frame
+var pf_box: UnitFrame         # the player's own frame
 var pf_status: StatusRow     # active effects under the player's frame, and under the target's
 var tf_status: StatusRow
-var tf_portrait: TargetPortrait   # the round picture beside the target's frame
+var tf_portrait: TargetPortrait   # the round picture in the target's frame
 var bar_row: HBoxContainer
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
@@ -850,24 +844,13 @@ func _build_game() -> void:
 	game_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(game_box)
 
-	var pf := PanelContainer.new()
-	_place(pf, 0, 0, 0, 0, 10, 10, 260, 112)
-	game_box.add_child(pf)
-	pf_box = pf
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 0)
-	pf.add_child(pv)
-	pf_name = _label("", 18, INK, true)
-	pv.add_child(pf_name)
-	pf_sub = _label("Level 1 Human Warrior", 13, DIM)
-	pv.add_child(pf_sub)
-	hp_bar = _bar(Color("#2f9e3a"), Vector2(230, 16))
-	pv.add_child(hp_bar)
-	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 3)
-	pv.add_child(sp)
-	rage_bar = _bar(Color("#b3261e"), Vector2(230, 12))
-	pv.add_child(rage_bar)
+	pf_box = UnitFrame.new(self)
+	_place(pf_box, 0, 0, 0, 0, 62, 20, 304, 100)
+	pf_box.tooltip_text = "Click to target yourself"
+	pf_box.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			main.P.target = main.P)
+	game_box.add_child(pf_box)
 	fps_label = _label("", 12, Color("#cfe8c8"))
 	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place(fps_label, 1, 0, 1, 0, -296, 12, -216, 32)
@@ -949,35 +932,15 @@ func _build_game() -> void:
 	game_box.add_child(banner_label)
 
 	# target frame
-	tf_box = PanelContainer.new()
-	_place(tf_box, 0, 0, 0, 0, 270, 24, 526, 100)
+	tf_box = UnitFrame.new(self, true)
+	_place(tf_box, 0, 0, 0, 0, 318, 20, 548, 100)
 	tf_box.visible = false
-	tf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_box.add_child(tf_box)
-	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 0)
-	var tr := HBoxContainer.new()   # the text, and room for the edge of the portrait
-	tr.add_theme_constant_override("separation", 0)
-	tf_box.add_child(tr)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.add_child(tv)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(26, 0)
-	tr.add_child(gap)
-	tf_name = _label("", 16, INK, true)
-	tf_name.clip_text = true
-	tv.add_child(tf_name)
-	tf_lvl = _label("", 13, DIM)
-	tv.add_child(tf_lvl)
-	tf_bar = _bar(Color("#c33333"), Vector2(210, 16))
-	tv.add_child(tf_bar)
+	tf_portrait = tf_box.portrait
 	pf_status = StatusRow.new(main)
 	game_box.add_child(pf_status)
 	tf_status = StatusRow.new(main)
 	game_box.add_child(tf_status)
-	tf_portrait = TargetPortrait.new(main)
-	tf_portrait.position = Vector2(542, 62)
-	game_box.add_child(tf_portrait)
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
@@ -1053,10 +1016,7 @@ func _bar(col: Color, sz: Vector2) -> Control:
 
 func _draw_bar(c: Control) -> void:
 	var sz := c.size
-	c.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6))
-	var v: float = c.get_meta("v")
-	c.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x * clampf(v, 0.0, 1.0), sz.y)), c.get_meta("col"))
-	c.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 1.0)
+	UnitFrame.paint_bar(c, Rect2(Vector2.ZERO, sz), c.get_meta("v"), c.get_meta("col"))
 	var txt: String = c.get_meta("txt")
 	if txt != "":
 		var fs := int(sz.y) - 3
@@ -1077,8 +1037,6 @@ func _set_bar(c: Control, v: float, mx: float, txt: String) -> void:
 
 func setup_combat(cb) -> void:
 	combat_ref = cb
-	rage_bar.set_meta("col", cb.res_color())
-	rage_bar.queue_redraw()
 	main.bar.sync()
 	refresh_bar()
 
@@ -1358,35 +1316,15 @@ func flash_slot(id: String) -> void:
 
 
 func update_combat(p, t, cb) -> void:
-	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)])
+	_show_target(p, t, cb)   # before the player: only one portrait can be taken a frame
+	_show_player(p, cb)
 	if main.talent_ui != null:
 		main.talent_ui.update_meter()
-	if cb.res_kind() == "mana":
-		_set_bar(rage_bar, p.rage, cb.rage_max(), "Mana %d / %d" % [int(p.rage), int(cb.rage_max())])
-	else:
-		_set_bar(rage_bar, p.rage, cb.rage_max(), "%s %d" % [cb.res_name(), int(p.rage)])
 	if p.lv >= cb.max_level():
 		_set_bar(xp_bar, 1.0, 1.0, "Max level")
 	else:
 		var need: int = cb.xp_need(p.lv)
 		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
-	if t != null and cb.friendly(t):
-		tf_box.visible = true
-		_fit_name(t.name)
-		tf_name.add_theme_color_override("font_color", Color("#7fff7f"))
-		tf_lvl.text = "Dead" if t.dead else ("Level " + str(t.lv) + " " + (cb.class_name_text() if t == p else t.title))
-		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
-	elif t != null and t.kind == "mob":
-		tf_box.visible = true
-		_fit_name(t.name)
-		tf_name.add_theme_color_override("font_color", main.elites.name_color(t))
-		tf_lvl.text = "Dead" if t.dead else ("Level %d %s" % [t.lv, main.elites.rank_text(t)]).rstrip(" ")
-		_set_bar(tf_bar, t.hp, t.max_hp, "Dead" if t.dead else "%d / %d" % [int(ceil(t.hp)), int(t.max_hp)])
-	else:
-		tf_box.visible = false
-	pf_status.show_for(p, pf_box)
-	tf_status.show_for(t if tf_box.visible else null, tf_box)
-	tf_portrait.show_for(t if tf_box.visible else null)
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
@@ -1422,19 +1360,41 @@ func update_combat(p, t, cb) -> void:
 			b.queue_redraw()
 
 
-## The target's name, smaller if it is too long to end before the portrait.
-func _fit_name(nm: String) -> void:
-	if tf_name.text == nm:
-		return
-	tf_name.text = nm
-	var fs := 16
-	while fs > 11 and tf_name.get_theme_font("font").get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 196.0:
-		fs -= 1
-	tf_name.add_theme_font_size_override("font_size", fs)
+func _show_player(p, cb) -> void:
+	var words: String = "%s %d" % [cb.res_name(), int(p.rage)]
+	if cb.res_kind() == "mana":
+		words = "Mana %d / %d" % [int(p.rage), int(cb.rage_max())]
+	pf_box.show_for(p, {"beside": cb.class_name_text(), "fight": cb.in_combat() and not p.dead,
+		"res": [p.rage / maxf(cb.rage_max(), 1.0), cb.res_color(), words]})
+	pf_status.show_for(p, pf_box.position + Vector2(16, pf_box.size.y + 4))
 
 
-func set_level(lv: int, cls_name: String) -> void:
-	pf_sub.text = "Level " + str(lv) + " Human " + cls_name
+func _show_target(p, t, cb) -> void:
+	var look := {}
+	if t != null and cb.friendly(t):
+		look = {"name_col": Color("#7fff7f"), "sub": "Dead" if t.dead else (cb.class_name_text() if t == p else t.title)}
+	elif t != null and t.kind == "mob":
+		var rank: String = main.elites.rank_text(t)
+		look = {"name_col": main.elites.name_color(t), "bar": UnitFrame.NEUTRAL if t.neutral else UnitFrame.FOE,
+			"level_col": UnitFrame.danger_color(cb, t, p),
+			"sub": "Dead" if t.dead else (rank if rank != "" else ("Neutral" if t.neutral else "Hostile"))}
+		# with companions along: who it is after
+		var prey = null if t.dead or main.party.members().is_empty() else _prey(t)
+		if prey != null:
+			look["note"] = ["on you", Color("#ff9a6a")] if prey == p else ["on " + prey.name.get_slice(" ", 0), Color("#9fe09a")]
+	else:
+		t = null
+	tf_box.show_for(t, look)
+	tf_status.show_for(t, tf_box.position + Vector2(4, tf_box.size.y + 4))
+
+
+## Whoever a creature is angriest at, or null.
+func _prey(m):
+	var best = null
+	for e in m.threat:
+		if not e.dead and (best == null or float(m.threat[e]) > float(m.threat[best])):
+			best = e
+	return best
 
 
 func error(msg: String) -> void:
@@ -1602,9 +1562,8 @@ func _build_map() -> void:
 
 
 # ---------------- public API ----------------
-func show_game(player_name: String) -> void:
+func show_game(_player_name: String) -> void:
 	game_box.visible = true
-	pf_name.text = player_name
 
 
 func chat(kind: String, msg: String) -> void:

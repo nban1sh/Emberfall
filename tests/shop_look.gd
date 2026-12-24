@@ -59,7 +59,6 @@ func _run() -> void:
 	main.P.z = hilde.z
 	for lv in [1, 6, 10]:
 		main.combat.init_player(main.P, lv, 0)
-		hud.set_level(lv, main.combat.class_name_text())
 		it.money = [60, 900, 4000][[1, 6, 10].find(lv)]
 		it.open_vendor(hilde)
 		ui.vend_tab = "mainhand"

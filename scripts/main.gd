@@ -1200,7 +1200,6 @@ func _begin() -> void:
 	get_viewport().gui_release_focus()
 	hud.hide_title()
 	hud.show_game(P.name + ("  (Test)" if test_mode else ""))
-	hud.set_level(P.lv, combat.class_name_text())
 	hud.set_walk_label(walking)
 	for l in wd.landmarks:
 		if l["id"] == "fort" and not disc.has("fort"):
