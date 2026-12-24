@@ -2,6 +2,8 @@ extends RefCounted
 ## Builds the 3D scene for a zone from WorldData: terrain, water, vegetation, the fort and landmarks.
 ## Everything is procedural placeholder art. Real glTF models can replace any piece later.
 
+const Boulders := preload("res://scripts/boulders.gd")
+const Hay := preload("res://scripts/hay.gd")
 const WD = preload("res://scripts/world_data.gd")
 const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
@@ -96,7 +98,6 @@ var flame_mat: StandardMaterial3D
 var veg_meshes := {}
 var assets = null            # art_assets.gd: real textures and models when present
 var veg_real := {}           # kind -> {"scale": float, "lift": float} for real glTF meshes
-var rock_mat: Material = null
 var crypt_lights: Array = []    # always lit, flicker with the flames
 var kb = null                   # keep_builder.gd: the keep hall and the furniture inside fort buildings
 var fort = null                 # fort_square.gd: walls, towers, square and town houses of Fort Aldmere
@@ -307,8 +308,6 @@ func _use_real_art() -> void:
 	if assets.has_tex("keep_wall"):
 		stone = assets.surface_mat("keep_wall", Color("#cfb896"))
 		stone_d = assets.surface_mat("keep_wall", Color("#a18d72"))
-	if assets.has_tex("rock"):
-		rock_mat = assets.surface_mat("rock", Color.WHITE, true)
 	var sets: Dictionary = assets.nature_sets()
 	var plan := {"oak0": ["oak", 0], "oak1": ["oak", 1], "oak2": ["oak", 2],
 		"pine0": ["pine", 0], "pine1": ["pine", 1], "pine2": ["pine", 2],
@@ -352,49 +351,22 @@ func _use_real_art() -> void:
 				sc2 = float(veg_real[grp + "0"]["scale"]) * (r0["aabb"] as AABB).size.y / maxf(bb2.size.y, 0.01)
 			veg_meshes[key] = r2["mesh"]
 			veg_real[key] = {"scale": sc2, "lift": -bb2.position.y * sc2}
-	_use_made_rocks()
+	_use_boulders()
 	veg_meshes["twig0"] = _twig_mesh(5)
 	veg_meshes["twig1"] = _twig_mesh(23)
 	veg_meshes["litter0"] = _litter_mesh(7, false)
 	veg_meshes["litter1"] = _litter_mesh(19, true)
 
 
-const MADE_ROCKS := "res://assets/nature-extra/rocks-made/"
-var made_rocks := {}
-
-
-## The boulders and the small rocks round tree feet use the CC0 rocks made for Emberfall (Dec 19),
-## which read as stone from every side, in place of the kit's rocks (Nick: "a lot of weird rocks").
-func _use_made_rocks() -> void:
-	var got := {}
-	for f in ["rocks_lichen.glb", "rocks_grey.glb"]:
-		if not ResourceLoader.exists(MADE_ROCKS + f):
-			continue
-		var ps = load(MADE_ROCKS + f)
-		if not (ps is PackedScene):
-			continue
-		var n: Node = ps.instantiate()
-		for mi in n.find_children("*", "MeshInstance3D", true, false):
-			got[f.get_basename().trim_prefix("rocks_") + ":" + String(mi.name)] = (mi as MeshInstance3D).mesh
-		n.free()
-	if got.is_empty():
-		return
-	var plan := {"rock": "lichen:rock_medium_a", "rock1": "grey:boulder_a", "rock2": "lichen:rock_medium_c"}
-	for kind in plan:
-		if not got.has(plan[kind]):
-			continue
-		var m: Mesh = got[plan[kind]]
-		var want: float = veg_meshes[kind].get_aabb().size.y * float(veg_real.get(kind, {"scale": 1.0})["scale"])
-		var bb := m.get_aabb()
-		veg_meshes[kind] = m
-		made_rocks[kind] = true
-		# These sit into the ground already (origin at ground level), so no lift.
-		veg_real[kind] = {"scale": clampf(want / maxf(bb.size.y, 0.01), 0.6, 1.6), "lift": 0.0}
-	var smalls := ["lichen:rock_small_a", "grey:rock_small_b", "lichen:rock_small_c"]
+## The boulders, and the small stones round tree feet and fires (scripts/boulders.gd).
+func _use_boulders() -> void:
+	var m := Boulders.material(art, assets)
 	for i in 3:
-		if got.has(smalls[i]):
-			veg_meshes["smallrock%d" % i] = got[smalls[i]]
-			veg_real["smallrock%d" % i] = {"scale": 0.8, "lift": 0.0}
+		var big: String = ["rock", "rock1", "rock2"][i]
+		veg_meshes[big] = Boulders.build(Boulders.BIG[i], m)
+		veg_real[big] = {"scale": 1.0, "lift": 0.0}
+		veg_meshes["smallrock%d" % i] = Boulders.build(Boulders.SMALL[i], m)
+		veg_real["smallrock%d" % i] = {"scale": 0.85, "lift": 0.0}
 
 
 func _banner_texture() -> ImageTexture:
@@ -550,6 +522,11 @@ func _vegetation() -> void:
 	var ws: Dictionary = wd.d["waystone"]
 	skip[Vector2i(int(ws["at"][0]), int(ws["at"][1]))] = true
 	var flower_cols := [Color("#f2e46b"), Color("#f4f0fa"), Color("#d96bd0"), Color("#ff8a5a"), Color("#8ab8ff")]
+	# No bushes where the woodcutter swings his axe.
+	var axe_room := Rect2()
+	var chop: Array = wd.d.get("farm", {}).get("woodcutting", [])
+	if chop.size() == 3:
+		axe_room = Rect2(float(chop[0]) - 2.5, float(chop[1]) - 2.5, 5.0, 5.0)
 	for y in H:
 		for x in W:
 			var t: int = wd.gt(x, y)
@@ -606,8 +583,8 @@ func _vegetation() -> void:
 				var a := 0.8 + r.randf() * 0.8
 				var v2 := r.randf()
 				var rk: String = ["rock", "rock1", "rock2"][r.randi() % 3]
-				var rb := Basis.from_euler(Vector3(0, v2 * TAU, 0)) * Basis.from_scale(Vector3(a * 1.1, a, a))
-				var ro := Vector3(wx, wd.ground_y(wx, wz) + 0.05, wz)
+				var rb := _lie(wx, wz, a) * Basis.from_euler(Vector3(0, v2 * TAU, 0)) * Basis.from_scale(Vector3(a * 1.1, a, a))
+				var ro := Vector3(wx, _seat(wx, wz, a), wz)
 				_add(bk, rk, ro, rb, Color(0.9 + v2 * 0.2, 0.9 + v2 * 0.2, 0.9 + v2 * 0.2))
 				if not wd.tree_wall(x, y):
 					# The boulder blocks where it is drawn, not as a whole tile.
@@ -632,7 +609,9 @@ func _vegetation() -> void:
 				if r.randf() < 0.1:
 					var a2 := 0.7 + r.randf() * 0.6
 					var v3 := r.randf()
-					_add(bk, "bush%d" % (1 if r.randf() < 0.25 else 0), Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
+					var bush := "bush%d" % (1 if r.randf() < 0.25 else 0)
+					if not axe_room.has_point(Vector2(x, y)):
+						_add(bk, bush, Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
 	far_trees = FarTrees.new()
@@ -771,6 +750,24 @@ func _litter_mesh(seed_v: int, autumn: bool) -> ArrayMesh:
 	return st.commit()
 
 
+## The turn that lays a boulder of size a along the slope it stands on, so no side hangs in the air.
+func _lie(x: float, z: float, a: float) -> Basis:
+	var up := Vector3(wd.ground_y(x - a, z) - wd.ground_y(x + a, z), 2.0 * a, wd.ground_y(x, z - a) - wd.ground_y(x, z + a)).normalized()
+	return Basis(Quaternion(Vector3.UP, up))
+
+
+## The height to stand it at: on the slope _lie() found, or lower where the ground dips under its rim.
+func _seat(x: float, z: float, a: float) -> float:
+	var y: float = wd.ground_y(x, z)
+	var sx: float = (wd.ground_y(x + a, z) - wd.ground_y(x - a, z)) / (2.0 * a)
+	var sz: float = (wd.ground_y(x, z + a) - wd.ground_y(x, z - a)) / (2.0 * a)
+	var dip := 0.0
+	for k in 8:
+		var d := Vector2.from_angle(k * PI / 4.0) * a
+		dip = maxf(dip, y + sx * d.x + sz * d.y - wd.ground_y(x + d.x, z + d.y))
+	return y - dip
+
+
 ## Adds a nature-kit piece only when that kind was loaded (the kit is optional).
 func _addk(bk: Dictionary, kind: String, pos: Vector3, bas: Basis, custom: Color = Color(1, 1, 1, 1)) -> void:
 	if veg_meshes.has(kind):
@@ -818,9 +815,7 @@ func _flush(bk: Dictionary) -> void:
 		mmi.multimesh = mm
 		mmi.position = center
 		var small: bool = SMALL_KINDS.has(kind.rstrip("0123456789"))
-		if kind.begins_with("rock") and rock_mat != null and not made_rocks.has(kind):
-			mmi.material_override = rock_mat
-		elif not real.is_empty():
+		if not real.is_empty():
 			pass  # real meshes keep their own materials
 		elif kind == "grass":
 			mmi.material_override = grass_mat
@@ -1014,7 +1009,6 @@ func _buildings() -> void:
 			var roof_angle := atan2(ridge_y - eave_y, half_run)
 			var roof_length := Vector2(half_run, ridge_y - eave_y).length()
 			var stable_floor: Material = art.paint("#8b7047", 3, 2.0, 0.95)
-			var hay: Material = art.paint("#c9a654", 3, 2.0, 0.95)
 			part(g, box(w - 0.4, 0.1, dd - 0.4), stable_floor, Vector3(0, 0.45, 0), Vector3.ZERO, Vector3.ONE, false)
 			for sx in [-1.0, 1.0]:
 				part(g, box(0.18, wall_height + 0.12, dd), planks, Vector3(sx * (w / 2.0 - 0.09), 0.46 + wall_height / 2.0, 0))
@@ -1034,7 +1028,7 @@ func _buildings() -> void:
 					Vector3(0, 0, -sx * roof_angle))
 				part(g, box(0.2, 0.22, dd + 0.9), wood,
 					Vector3(sx * (w / 2.0 + 0.2), eave_y, 0))
-				part(g, box(1.15, 0.7, 0.8), hay, Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
+				part(g, Hay.square_bale(Vector3(1.15, 0.7, 0.8), 3 + int(sx)), Hay.material(), Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
 				wd.add_shape(1, cx + sx * 3.35, cz - dd / 2.0 + 1.4, 0.575, 0.4, 0.0, gy + 1.1)
 			for i in 2:
 				var sx := -1.0 if i == 0 else 1.0
@@ -1211,6 +1205,12 @@ func _farm() -> void:
 		y += 0.5
 		row += 1
 	_flush(bk)
+	# The dead tree Pell Ashby is felling: [tile x, tile y, the way he faces in degrees], as in npcs.json.
+	var wc: Array = fm.get("woodcutting", [])
+	if wc.size() == 3:
+		var stand := tw(float(wc[0]), float(wc[1]))
+		stand.y = wd.ground_y(stand.x, stand.z)
+		preload("res://scripts/woodcutting.gd").new().build(self, stand, deg_to_rad(float(wc[2])))
 	# Hay bales and a trough
 	if fm.has("windmill"):
 		_soften_rect(int(fm["windmill"][0]) - 1, int(fm["windmill"][1]) - 1, int(fm["windmill"][0]) + 1, int(fm["windmill"][1]) + 1)
@@ -1218,11 +1218,10 @@ func _farm() -> void:
 	if fm.has("well"):
 		wd.soften(int(fm["well"][0]), int(fm["well"][1]))
 		_well(fm["well"])
-	var hay: Material = art.paint("#d1b45e", 3, 3.0, 0.95)
 	for h in fm.get("hay", []):
 		var q := tw(float(h[0]) + 0.5, float(h[1]) + 0.5)
 		wd.soften(int(h[0]), int(h[1]))
-		_solid(part(root, cyl(0.75, 0.75, 1.3, 14), hay, Vector3(q.x, q.y + 0.75, q.z), Vector3(0, 0, PI / 2.0)))
+		_solid(part(root, Hay.round_bale(0.75, 1.3), Hay.material(), Vector3(q.x, q.y + 0.70, q.z), Vector3(0, deg_to_rad(float(h[2])), 0)))
 	var tr: Array = fm.get("trough", [])
 	# Clutter from the prop pack: [name, tile x, tile y, turn in degrees]
 	var placed_trough := false
@@ -1336,10 +1335,9 @@ func _red_barn(b: Dictionary) -> void:
 		for k in [-1.0, 1.0]:
 			_x_panel(g, Vector3(sx * (w / 2.0 + 0.05), 2.3, k * dd * 0.27), 1.2, 1.2, sx * PI / 2.0, red2, white)
 	# Hay stacked by the door, as in the picture.
-	var hay: Material = art.paint("#d9bd62", 3, 3.0, 0.95)
 	for i in 3:
-		_solid(part(g, box(1.2, 0.6, 0.8), hay, Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.0 - 0.1 * i)))
-		_solid(part(g, box(1.2, 0.6, 0.8), hay, Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.9)))
+		_solid(part(g, Hay.square_bale(Vector3(1.2, 0.6, 0.8), i), Hay.material(), Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.0 - 0.1 * i)))
+		_solid(part(g, Hay.square_bale(Vector3(1.2, 0.6, 0.8), 10 + i), Hay.material(), Vector3(w / 2.0 + 1.4, 0.3 + i * 0.6, dd / 2.0 - 1.9)))
 	var nkids := g.get_child_count()
 	_kit_put(g, "Prop_Wagon", Vector3(-w / 2.0 - 2.0, 0.2, dd / 2.0 - 1.5), -0.2)
 	if g.get_child_count() > nkids:
@@ -1985,10 +1983,9 @@ func _goblin_camp() -> void:
 	var pit := Node3D.new()
 	pit.position = c
 	root.add_child(pit)
-	var rk: Material = _stone_mat("rock", "#6a6a66", GREY_ROCK * 0.8)
 	for i in 9:
 		var a := float(i) / 9.0 * TAU
-		part(pit, sph(0.22, 8, 6), rk, Vector3(cos(a) * 0.85, 0.08, sin(a) * 0.85), Vector3(0, a, 0), Vector3(1.2, 0.7, 1.0))
+		part(pit, veg_meshes["smallrock%d" % (i % 3)], null, Vector3(cos(a) * 0.85, 0.02, sin(a) * 0.85), Vector3(0, a + i, 0), Vector3.ONE * 0.9)
 	var char_m: Material = art.paint("#2a2018", 3, 3.0, 0.95)
 	for i in 3:
 		part(pit, cyl(0.09, 0.09, 1.2, 6), char_m, Vector3(0, 0.12, 0), Vector3(0, i * 1.05, PI / 2.0))

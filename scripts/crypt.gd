@@ -48,7 +48,8 @@ const PART_TEXT := {
 	"vault": "Black stone, warm to the touch. The air shimmers. Whatever Aldmere was built to keep, it is down here.",
 	"court": "Black marble and candlelight. Somebody has swept the stairs. Far off there is a sound like a great many people sitting very still."}
 var deep := {"name": "", "seals": [], "attuned": [], "read": [], "parts": [], "lit": [], "lifted": [],
-	"found": [], "uncursed": [], "looted": []}     # hidden rooms opened, their curses broken, their chests emptied
+	"found": [], "uncursed": [], "looted": [],     # hidden rooms opened, their curses broken, their chests emptied
+	"walked": []}     # floors the player has set foot on
 var deep_loaded := false
 var seal_msg_t := 0.0
 var near_way := ""            # id of the waystone the player stands at
@@ -139,6 +140,9 @@ func _process(delta: float) -> void:
 		if lv > 0:
 			cb.build_level(lv)
 			_theme(lv)
+			if not deep["walked"].has(lv):
+				deep["walked"].append(lv)
+				_save_deep()
 			var li: Dictionary = wd.cr.get("level_info", [])[lv - 1]
 			var th := str(li.get("theme", "barrow"))
 			if PART_TEXT.has(th) and not deep["parts"].has(th):
@@ -370,6 +374,8 @@ func _traps(dt: float) -> void:
 			trap_cd = 1.0
 			var a := roundi(P.max_hp * float(t["damage"]))
 			P.hp -= a
+			var hot: bool = str(t.get("kind", "spikes")) == "fire"
+			main.combat.hurt_log.note(null, a, {"move": "Fire Vent" if hot else "Floor Spikes", "tip": "It rises and falls in a steady beat. Cross while it is down."})
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
 			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
@@ -599,11 +605,12 @@ func _load_deep() -> void:
 		if f != null:
 			var d = JSON.parse_string(f.get_as_text())
 			if d is Dictionary and str(d.get("name", "")) == str(main.P.name):
-				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted"]:
+				for k in ["seals", "attuned", "read", "parts", "lit", "lifted", "found", "uncursed", "looted", "walked"]:
 					deep[k] = d.get(k, [])
 				trip = d.get("trip", {})
 				# read back from the file as floats
 				deep["lifted"] = deep["lifted"].map(func(n): return int(n))
+				deep["walked"] = deep["walked"].map(func(n): return int(n))
 				if int(d.get("map", 1)) < 3:
 					# The floors were enlarged and their braziers moved: a floor lit all through stays
 					# lit (see _beacons), the rest start cold again.
@@ -662,6 +669,25 @@ func _deepest_known() -> int:
 	for s in wd.cr.get("stairs", []):
 		if deep["seals"].has(str(s.get("sealed_by", ""))):
 			n = maxi(n, int(s["level"]) + 1)
+	return n
+
+
+## How deep the player has been, for people who talk about it: 0 before the first visit, then the deepest
+## floor, and one past the last floor once its boss has died.
+func deepest_reached() -> int:
+	if not deep_loaded:
+		return 0
+	var last: int = wd.cr.get("level_info", []).size()
+	if main.items.odds.beaten.has(int(wd.cr["level_info"][last - 1]["section"])) or str(main.qs.st("vault_emberfall").get("s", "")) == "d":
+		return last + 1
+	var n := 0
+	for w in deep["walked"]:
+		n = maxi(n, int(w))
+	# Characters from before "walked" was kept. The first waystone is everyone's, so knowing only of
+	# floor 1 counts once something there has been read or lit.
+	var known := _deepest_known()
+	if known > 1 or not deep["read"].is_empty() or not deep["lit"].is_empty():
+		n = maxi(n, known)
 	return n
 
 

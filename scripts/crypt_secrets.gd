@@ -505,7 +505,10 @@ func tick(dt: float) -> void:
 			if d < REACH + 1.5 and not hinted.has(id):
 				hinted[id] = true
 				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
-				main.sfx("crypt_ambient", 0.7)
+				if cursed:
+					main.sfx("crypt_whisper", 0.7)
+				else:
+					main.sfx("crypt_draught", 0.7)
 		else:
 			reveal(h)
 			if not h.get("sinking", false):

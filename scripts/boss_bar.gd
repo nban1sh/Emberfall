@@ -1,6 +1,6 @@
 extends Control
 ## The boss's health across the top of the screen while a fight is on: name, health, a notch where
-## each new phase starts, and under it the attack being made or a word of advice.
+## each new phase starts. The attack on its way is attack_warning.gd's.
 
 const WIDE := 460.0
 const TALL := 20.0
@@ -17,7 +17,7 @@ func _init() -> void:
 	offset_left = -WIDE * 0.5
 	offset_right = WIDE * 0.5
 	offset_top = TOP
-	offset_bottom = TOP + 90.0
+	offset_bottom = TOP + 50.0
 	visible = false
 
 
@@ -26,23 +26,10 @@ func show_for(m) -> void:
 	visible = m != null
 	if m == null:
 		return
-	var now := "%d %d %s %s %s" % [int(m.hp), int(m.max_hp), under(), hint(), m.ex.get("act", {}).get("t", 0)]
+	var now := "%s %d %d" % [m.name, int(m.hp), int(m.max_hp)]
 	if now != _seen:
 		_seen = now
 		queue_redraw()
-
-
-## The attack or stance to name under the bar.
-func under() -> String:
-	var st: Dictionary = who.ex.get("st", {})
-	if st.has("cur") and st["cur"]["mv"].has("name"):
-		return str(st["cur"]["mv"]["name"])
-	return str(st.get("name", ""))
-
-
-func hint() -> String:
-	var st: Dictionary = who.ex.get("st", {})
-	return str(st.get("hint", "")) if fights.cb.now < float(st.get("hint_t", -1.0)) else ""
 
 
 func _draw() -> void:
@@ -51,7 +38,6 @@ func _draw() -> void:
 	var hud = fights.main.hud
 	var f: Font = hud.serif
 	var b: Dictionary = fights.data[who.mob_type]
-	var col := Color(str(b.get("color", "#d8412f")))
 	_text(f, Vector2(0, 16), who.name, 20, Color("#ffe9c0"))
 	var r := Rect2(0, 24, WIDE, TALL)
 	draw_rect(r.grow(3), Color("#1b1410"))
@@ -65,12 +51,6 @@ func _draw() -> void:
 			var x := WIDE * float(ph["at"])
 			draw_line(Vector2(x, 22), Vector2(x, 26 + TALL), Color("#ffe0a0") if k > float(ph["at"]) else Color("#6a5636"), 2.0)
 	_text(ThemeDB.fallback_font, Vector2(0, 24 + TALL - 5), "%d%%" % ceili(k * 100.0), 13, Color.WHITE)
-	var u := under()
-	if u != "":
-		_text(f, Vector2(0, 65), u, 17, col.lightened(0.3))
-	var h := hint()
-	if h != "":
-		_text(ThemeDB.fallback_font, Vector2(0, 85), h, 15, Color("#ffe36b"))
 
 
 func _text(f: Font, at: Vector2, t: String, size: int, col: Color) -> void:

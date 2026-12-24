@@ -79,6 +79,7 @@ func _run() -> void:
 	m.y = P.y
 	_heard()
 	cb.deal(P, m, 1.0)
+	await create_timer(0.25).timeout   # the hit sounds when the blade comes round (impact.gd)
 	var h := _heard()
 	_ok(h.has("hit") and h.has("wolf_hurt"), "hitting a wolf plays %s" % [h])
 	cb._ticking = true

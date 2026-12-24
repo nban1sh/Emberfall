@@ -2,6 +2,7 @@ extends RefCounted
 ## Quests, quest markers over villagers, and gathering nodes (mendroot).
 ## Quest text and objectives live in data/quests.json.
 
+const Mendroot := preload("res://scripts/mendroot.gd")
 const YELLOW := Color("#ffd23a")
 const GREY := Color("#b0b0b0")
 
@@ -39,32 +40,33 @@ func setup(main_ref) -> void:
 	var nd: Dictionary = qd.get("nodes", {})
 	for k in nd:
 		var def: Dictionary = nd[k]
+		var mat := Mendroot.material(def)
 		for pt in def["points"]:
 			var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))
 			var n := {"type": str(k), "name": str(def.get("name", k)), "x": p.x, "z": p.z, "up": true, "t": 0.0}
-			_make_node_mesh(n, def)
+			_make_node_mesh(n, def, mat)
 			nodes.append(n)
 
 
-func _make_node_mesh(n: Dictionary, def: Dictionary) -> void:
-	var models = main.models
+func _make_node_mesh(n: Dictionary, def: Dictionary, mat: Material) -> void:
 	var root := Node3D.new()
-	root.position = Vector3(n["x"], wd.ground_y(n["x"], n["z"]), n["z"])
+	root.position = Vector3(n["x"], wd.ground_y(n["x"], n["z"]) - 0.03, n["z"])
 	main.world_root.add_child(root)
-	var leaf: StandardMaterial3D = models.mat(str(def.get("leaf", "#5fb0d8"))).duplicate()
-	leaf.emission_enabled = true
-	leaf.emission = Color(str(def.get("leaf", "#5fb0d8"))).darkened(0.5)
-	for i in 5:
-		var a := i * 1.26
-		models.part(root, models.sphere(0.12), leaf, Vector3(cos(a) * 0.16, 0.3, sin(a) * 0.16), Vector3(0.5, 2.4, 0.5), Vector3(sin(a) * 0.45, 0, -cos(a) * 0.45))
-	var om := StandardMaterial3D.new()
-	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	om.albedo_color = Color(str(def.get("glow", "#c8f4ff")))
-	var orb: MeshInstance3D = models.part(root, models.sphere(0.14), om, Vector3(0, 0.72, 0), Vector3.ONE, Vector3.ZERO, false)
-	var tag: Label3D = main._tag(str(n["name"]), 1.25, Color("#bdf2ff"), 32)
+	var plant: MeshInstance3D = Mendroot.build(mat, n["x"], n["z"])
+	root.add_child(plant)
+	var light := OmniLight3D.new()
+	light.light_color = Color(str(def.get("leaf", "#5fb0d8")))
+	light.light_energy = 0.4
+	light.omni_range = 2.2
+	light.shadow_enabled = false
+	light.position.y = 0.6
+	light.visible = false
+	root.add_child(light)
+	var tag: Label3D = main._tag(str(n["name"]), 1.35, Color("#bdf2ff"), 32)
 	root.add_child(tag)
 	n["mesh"] = root
-	n["orb"] = orb
+	n["plant"] = plant
+	n["light"] = light
 	n["tag"] = tag
 
 
@@ -374,12 +376,12 @@ func tick(dt: float) -> void:
 			n["up"] = true
 		var root: Node3D = n["mesh"]
 		root.visible = n["up"]
-		var orb: MeshInstance3D = n["orb"]
-		orb.visible = on
-		var tag: Label3D = n["tag"]
-		tag.visible = on and Vector2(n["x"] - P.x, n["z"] - P.z).length() < 25.0
-		if n["up"]:
-			root.rotation.y += dt * 0.4
+		if n.get("lit") != on:
+			n["lit"] = on
+			n["plant"].set_instance_shader_parameter("lit", 1.0 if on else 0.0)
+		var near: bool = on and Vector2(n["x"] - P.x, n["z"] - P.z).length() < 25.0
+		n["tag"].visible = near
+		n["light"].visible = near
 	t_marks += dt
 	if t_marks > 0.5:
 		t_marks = 0.0

@@ -690,28 +690,32 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Harvest"
+        "idle": "Farm_Harvest",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_water": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_Watering"
+        "idle": "Farm_Watering",
+        "rest": "Idle_Talking_Loop"
       },
       "farm_plant": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Farm_PlantSeed"
+        "idle": "Farm_PlantSeed",
+        "rest": "Idle_Talking_Loop"
       },
       "woodcutter": {
         "walk": "Walk_Loop",
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "TreeChopping_Loop"
+        "idle": "TreeChopping_Loop",
+        "rest": "Idle_Talking_Loop"
       },
       "guard": {
         "idle": "Idle_Loop",
@@ -761,7 +765,8 @@
         "run": "Jog_Fwd_Loop",
         "hit": "Hit_Chest",
         "death": "Death01",
-        "idle": "Fixing_Kneeling"
+        "idle": "Fixing_Kneeling",
+        "rest": "Idle_Talking_Loop"
       },
       "torch": {
         "walk": "Walk_Loop",
@@ -1628,6 +1633,7 @@
           "rough_min": 0.9
         }
       },
+      "wight": {"file": "characters/mixamo/maw_j_leygo.fbx", "set": "guard", "height_m": 2.2, "hand_scale": 0.7, "_note": "The same dead standing at ease, for one you can talk to (Eadric in npcs.json).", "look": {"spec_strength": 0.01, "rim_strength": 0.08, "rough_min": 0.9}},
       "dead_soldier": {
         "file": "characters/mixamo/maw_j_leygo.fbx",
         "set": "sword",

@@ -18,6 +18,11 @@ These files contain Flare clips, so they are themselves licensed CC BY-SA 3.0 (s
   bone_hurt_02       = enemies/skeleton_hit
   brazier_01         = burn + SWSH_Swoosh_OS_03
   brute_aggro_02     = enemies/minotaur_phys
+  crypt_draught_01   = environment/cave_wind_loop
+  crypt_drips_01     = environment/cave_droplets_loop
+  crypt_drips_02     = environment/cave_droplets_loop
+  crypt_stone_01     = environment/stone_open
+  crypt_stone_02     = environment/stone_open
   dead_aggro_01      = enemies/zombie_ment
   dead_aggro_02      = enemies/zombie_phys
   dead_death_01      = enemies/zombie_die
