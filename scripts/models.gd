@@ -589,7 +589,11 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 				mdl["act"] = "fidget"
 				mdl["act_t"] = maxf(0.0, ln - 0.3)
 				return
-		_play(mdl, "idle")
+		# Someone at a job stands easy while they talk (main.gd _npc_attention).
+		if bool(mdl.get("rest", false)) and art.anim_name("rest", mdl) != "":
+			_play(mdl, "rest", 0.35)
+		else:
+			_play(mdl, "idle", 0.35 if mdl.has("rest") else 0.2)
 		ap.speed_scale = 1.0
 
 

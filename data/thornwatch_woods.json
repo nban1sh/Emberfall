@@ -1537,6 +1537,14 @@
     1
    ],
    [
+    "props/farm/mdvl_props_water_trough_01.glb",
+    131.2,
+    126.56,
+    0,
+    0.55,
+    1
+   ],
+   [
     "props/farm/mdvl_props_barrel_01.glb",
     132.0,
     127.6,
@@ -1675,6 +1683,11 @@
     244,
     106
    ]
+  ],
+  "woodcutting": [
+   256.6,
+   104.0,
+   90
   ],
   "trough": [
    249,
