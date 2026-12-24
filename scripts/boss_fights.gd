@@ -33,6 +33,9 @@ void fragment() {
 	ALPHA = body * (0.34 + 0.2 * swirl) * life;
 }"
 
+const SOON := 1.35   # how long before a marked blow lands someone standing in it moves
+const PLAN := 2.2    # how far ahead they look for where to go
+
 var main
 var cb
 var wd
@@ -218,6 +221,7 @@ func _close(m) -> void:
 	m.ex["pose"] = str(data[m.mob_type].get("pose", "")) if not m.dead else ""
 	_glow(m, false)
 	pushes.clear()
+	main.P.buffs = main.P.buffs.filter(func(b): return b["id"] != "wound")
 	_gate(m, false)
 	if m.bubble != null:
 		m.bubble.visible = false
@@ -809,7 +813,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		for e in [main.P] + main.party.members():
 			if e.dead or not inside(w, e.x, e.z):
 				continue
-			cb.deal(m, e, m.dmg * _mark_power(m) * float(mk["mult"]) * rng.randf_range(0.95, 1.05))
+			_strike(m, st, e, float(mk["mult"]) * rng.randf_range(0.95, 1.05), not mk.get("light", false))
 			if e == main.P:
 				main.shake(0.15)
 			if e.dead:
@@ -824,6 +828,57 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 		var pl := {"mk": {"shape": "circle", "radius": lv["radius"]}, "x": w["x"], "z": w["z"], "face": 0.0, "pts": [], "t": 0.0, "dur": float(lv["dur"]), "acc": 0.5, "lv": lv, "node": null}
 		st["pools"].append(pl)
 		_draw(m, pl, Color(str(lv["color"])), true)
+
+
+## One marked blow. On the player each one leaves a wound (bosses.json rules "wound", or the boss's own):
+## while it lasts the next marked blow hits harder and healing does less, so armor and healing carry
+## someone through a mistake or two, but not through standing in everything. With "full" of them the
+## boss's own answer follows: a move it makes at once ("then") or what bursts out ("burst").
+func _strike(m, st: Dictionary, e, mult: float, wounds_it := true) -> void:
+	var k := 1.0
+	var w := wound(m)
+	var n := 0
+	if e == main.P and not w.is_empty():
+		n = wounds(e)
+		k += float(w["marks"]) * n
+	cb.deal(m, e, m.dmg * _mark_power(m) * mult * k)
+	if e != main.P or not wounds_it or w.is_empty() or e.dead or not active.has(m) or m.dead:
+		return
+	n += 1
+	st["struck"] = int(st.get("struck", 0)) + 1   # how often the player was caught, for tests/boss_sim.gd
+	if n >= int(w["full"]) and (w.has("then") or w.has("burst")):
+		e.buffs = e.buffs.filter(func(b): return b["id"] != "wound")
+		cb.float_text(e, str(w["full_text"]), Color("#ff7030"), true)
+		st["filled"] = int(st.get("filled", 0)) + 1
+		if w.has("then"):
+			st["todo"].push_front({"move": str(w["then"])})
+			if st["todo"].size() > 1:
+				st.erase("step")
+		else:
+			for i in int(w["burst"]["n"]):
+				_summon(m, st, str(w["burst"]["type"]), _open_near(Vector2(e.x + 1.5 - 3.0 * i, e.z + 1.0)))
+			cb.deal(m, e, m.dmg * _mark_power(m) * float(w["burst"]["mult"]))
+		return
+	n = mini(n, int(w["full"]))
+	var b := {"id": "wound", "status": str(w["status"]), "dur": float(w["dur"]), "stacks": n, "heal_cut": float(w["heal_cut"]) * n,
+		"text": "Marked blows hit %d%% harder." % roundi(float(w["marks"]) * n * 100.0)}
+	if w.has("text"):
+		b["text"] += "\n" + str(w["text"])
+	cb.buff(e, b)
+
+
+## The wound this boss's marked blows leave: the rule for all of them, with its own changes.
+func wound(m) -> Dictionary:
+	var w: Dictionary = rules.get("wound", {}).duplicate()
+	w.merge(data.get(m.mob_type, {}).get("wound", {}), true)
+	return w
+
+
+func wounds(e) -> int:
+	for b in e.buffs:
+		if b["id"] == "wound":
+			return int(b["stacks"])
+	return 0
 
 
 func _afflict(m, e, s: Dictionary) -> void:
@@ -906,7 +961,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			for e in [main.P] + main.party.members():
 				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
 					cur["hits"].append(e)
-					cb.deal(m, e, m.dmg * _mark_power(m) * float(mv["mult"]))
+					_strike(m, st, e, float(mv["mult"]))
 					if not e.dead:
 						_throw(e, Vector2(e.x - m.x, e.z - m.z), float(mv["knock"]))
 					if main.P.dead or not active.has(m):
@@ -1027,6 +1082,7 @@ func _row0(w: Dictionary) -> float:
 
 
 ## Whether standing at a point means being hit within secs. seen: only what has been in sight that long.
+## The way to a circle of light can be long, so a "safe" mark counts earlier than the others.
 func danger(x: float, z: float, secs := 9.0, seen := 0.0) -> bool:
 	for m in active:
 		var st: Dictionary = m.ex["st"]
@@ -1034,49 +1090,88 @@ func danger(x: float, z: float, secs := 9.0, seen := 0.0) -> bool:
 			if float(p["t"]) >= seen and inside(p, x, z):
 				return true
 		for w in st["marks"]:
-			if w["shown"] and float(w["secs"]) - float(w["t"]) <= secs and float(w["t"]) >= seen and inside(w, x, z):
+			var ahead := maxf(secs, 3.6) if secs >= SOON and str(w["mk"]["shape"]) == "safe" else secs
+			if w["shown"] and float(w["secs"]) - float(w["t"]) <= ahead and float(w["t"]) >= seen and inside(w, x, z):
 				return true
 	return false
 
 
-## Walks someone out of the attacks marked on the ground, seen seconds after they show. When
-## several blows follow each other it leaves the next one to fall. Returns true while it moves them.
+## Walks someone out of the attacks marked on the ground, seen seconds after they show. Returns
+## true while it moves them. A way once chosen holds until a mark appears or falls.
 func dodge(e, dt: float, seen := 0.4, spd := 7.5) -> bool:
 	if not busy() or cb.rooted(e):
 		return false
-	var soon := 1.35
-	if not danger(e.x, e.z, soon, seen):
+	if not danger(e.x, e.z, SOON, seen):
 		e.ex.erase("flee")
 		return false
+	var due := _due(seen)
+	var now: int = due.size() + 100 * _all("pools").size()
 	var to = e.ex.get("flee")
-	if to == null or danger(to.x, to.y, soon, seen):
-		to = _way_out(e, soon, seen)
-		if to == null:
-			return false
+	if to == null or to["at"] == null or int(to["marks"]) != now:
+		to = {"at": _way_out(e, due, spd * cb.speed_mult(e)), "marks": now}
 		e.ex["flee"] = to
-	return not main._move_toward(e, to.x, to.y, spd * cb.speed_mult(e), dt)
+	if to["at"] == null:
+		return false
+	return not main._move_toward(e, to["at"].x, to["at"].y, spd * cb.speed_mult(e), dt)
 
 
-func _way_out(e, soon: float, seen: float):
+## The marks someone who needs seen seconds to notice them reckons with, up to PLAN seconds ahead.
+func _due(seen: float) -> Array:
+	return _all("marks").filter(func(w):
+		var left: float = float(w["secs"]) - float(w["t"])
+		return w["shown"] and float(w["t"]) >= seen and left <= (3.6 if str(w["mk"]["shape"]) == "safe" else PLAN))
+
+
+func _all(what: String) -> Array:
+	var out: Array = []
+	for m in active:
+		out.append_array(m.ex["st"][what])
+	return out
+
+
+## Where to go, or null. A spot is good if nothing lands on someone on the way there or once there.
+## If no spot is, one that is good for the first blow (which can be to wait right here for it, as
+## between the rings of a fire that spreads outward); if none is either, any that is safe to stand on.
+func _way_out(e, due: Array, spd: float):
 	var m = active[0]
-	var cands: Array = []
-	for w in m.ex["st"]["marks"]:
+	var here := Vector2(e.x, e.z)
+	var pools := _all("pools")
+	var cands: Array = [here]
+	var first := INF
+	for w in due:
 		cands.append_array(w["pts"])
+		first = minf(first, float(w["secs"]) - float(w["t"]))
 	for r in [1.5, 2.5, 3.5, 5.0, 7.0, 9.0, 12.0]:
 		for k in 16:
 			var a: float = TAU * k / 16.0
-			cands.append(Vector2(e.x + cos(a) * r, e.z + sin(a) * r))
-	var best = null
-	var bs := INF
+			cands.append(here + Vector2(cos(a), sin(a)) * r)
+	var best := [null, null, null]
+	var score := [INF, INF, INF]
 	for p in cands:
-		if not wd.walkable(p.x, p.y, 0.4) or not in_arena(m, p.x, p.y) or danger(p.x, p.y, soon, seen):
-			continue
+		var d: float = p.distance_to(here)
 		# near, and rather toward the boss than away from it
-		var s: float = p.distance_to(Vector2(e.x, e.z)) + 0.25 * p.distance_to(Vector2(m.x, m.z))
-		if s < bs:
-			bs = s
-			best = p
-	return best
+		var s: float = d + 0.25 * p.distance_to(Vector2(m.x, m.z))
+		if s >= score[0] or not wd.walkable(p.x, p.y, 0.4) or not in_arena(m, p.x, p.y) or pools.any(func(w): return inside(w, p.x, p.y)):
+			continue
+		# whoever walks there stops a little short of it, and that has to be outside too
+		var short: float = maxf(0.0, d - 0.6)
+		var dir: Vector2 = (p - here).normalized()
+		var ok := [true, true, true]
+		for w in due:
+			var left: float = float(w["secs"]) - float(w["t"])
+			var there: bool = spd * left >= short
+			var at: Vector2 = here + dir * minf(short, spd * left)
+			if inside(w, at.x, at.y) or (there and inside(w, p.x, p.y)):
+				ok[0] = false
+				if left <= first + 0.25:
+					ok[1] = false
+				if there:
+					ok[2] = false
+		for i in 3:
+			if ok[i] and s < score[i]:
+				score[i] = s
+				best[i] = p
+	return best[0] if best[0] != null else (best[1] if best[1] != null else best[2])
 
 
 # ---------------- the gate ----------------

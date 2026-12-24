@@ -72,6 +72,14 @@ func _data() -> void:
 			for id in ids:
 				used[id] = true
 				_ok(moves.has(id), "%s has no move %s" % [b, id])
+		var wound: Dictionary = fi.data[b].get("wound", {})
+		for id in moves.keys() + ([str(wound["then"])] if wound.has("then") else []):
+			for nx in [str(moves.get(id, {}).get("then", "")), str(wound.get("then", ""))]:
+				if nx != "":
+					used[nx] = true
+					_ok(moves.has(nx), "%s has no move %s" % [b, nx])
+		if wound.has("burst"):
+			_ok(types.has(wound["burst"]["type"]), b + "'s wound lets out something that doesn't exist")
 		for id in moves:
 			_ok(used.has(id), "%s never uses %s" % [b, id])
 
@@ -191,6 +199,56 @@ func _marks() -> void:
 		main.party.tick(0.05)
 	_ok(Vector2(e.x, e.z).distance_to(here) > 3.0, "a companion should step out of the mark")
 	fi.reset(m)
+	_wounds()
+
+
+## Marked blows wound the player: the next one hits harder, healing does less, and a full count
+## brings the Gaoler's sentence or lets the Brood Queen's young out. All of it goes with the fight.
+func _wounds() -> void:
+	var fi = main.fights
+	var P = main.P
+	for b in ["gutmaw", "gaoler", "brood_queen"]:
+		var a: Dictionary = fi.arenas[b]
+		main.crypt.level = int(a["level"])
+		main.crypt._park(int(a["level"]))
+		fi._wipe_t = 0.0
+		var at: Array = main.wd.cr["spawns"][b][0].duplicate()
+		var m = main.combat.spawn_mob(b, at)
+		var home: Vector3 = main.wd.ct(float(at[0]), float(at[1]))
+		m.x = home.x
+		m.z = home.z
+		m.hx = m.x
+		m.hz = m.z
+		_put([a["inside"][0], a["inside"][1] - 1.0])
+		main.combat.tick(0.05)
+		_ok(m.ex.has("st"), b + ": the wounds fight should start")
+		if not m.ex.has("st"):
+			continue
+		var st: Dictionary = m.ex["st"]
+		var w: Dictionary = fi.wound(m)
+		P.buffs = []
+		P.hp = P.max_hp * 20.0
+		var adds: int = st["adds"].size()
+		for i in int(w["full"]) - 1:
+			fi._strike(m, st, P, 1.0)
+			_ok(fi.wounds(P) == i + 1, "%s: %d wounds after %d blows" % [b, fi.wounds(P), i + 1])
+		var h: float = P.max_hp * 0.2
+		P.hp = 1.0
+		main.combat.heal(P, h)
+		_ok(P.hp < h * 0.8, b + ": wounds should weaken healing")
+		P.hp = P.max_hp * 20.0
+		fi._strike(m, st, P, 1.0)
+		if w.has("then"):
+			_ok(fi.wounds(P) == 0 and st["todo"].size() == 1 and st["todo"][0].get("move") == w["then"], b + ": a full count should bring its answer")
+		elif w.has("burst"):
+			_ok(fi.wounds(P) == 0 and st["adds"].size() == adds + int(w["burst"]["n"]), b + ": a full count should burst")
+		else:
+			fi._strike(m, st, P, 1.0)
+			_ok(fi.wounds(P) == int(w["full"]), b + ": wounds should stop at a full count")
+		fi._strike(m, st, P, 0.1)
+		fi.reset(m)
+		_ok(fi.wounds(P) == 0, b + ": wounds should go with the fight")
+		P.hp = P.max_hp
 
 
 ## A character from before the boss rooms, whose deepest sign is on floor 6, may still go down to it.

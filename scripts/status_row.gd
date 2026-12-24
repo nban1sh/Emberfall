@@ -110,6 +110,8 @@ func describe(b: Dictionary) -> Dictionary:
 		lines.append("Absorbs the next %d damage." % ceili(float(b["absorb"])))
 	if b.has("dr"):
 		lines.append("Takes %d%% less damage." % roundi(float(b["dr"]) * 100.0))
+	if b.has("heal_cut"):
+		lines.append("Healing does %d%% less." % roundi(float(b["heal_cut"]) * 100.0))
 	if b.get("guard", false):
 		lines.append("Blocks every hit.")
 	if b.has("leech"):
