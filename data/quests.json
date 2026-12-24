@@ -874,6 +874,94 @@
    "end": "Feet apart. Feel for the rock, not the floor. There. Nothing down here will knock you over now, and I wish I'd taught it to the twins."
   },
   {
+   "id": "gob_root",
+   "chain": "The Sourroot Grudge",
+   "section": 3,
+   "giver": "vosk",
+   "requires": "deep_stair",
+   "level": 20,
+   "title": "Bitter Root",
+   "text": "Skrag's diggers burned our root store and carried off what didn't burn. They don't chew it. They take it so we can't. Without the root we sleep, and when we sleep the Ember talks to us, and then we get up and dig for it. Bring back six bundles. Kill whoever is carrying them.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "deep_goblin",
+     "item": "Sourroot Bundle",
+     "chance": 0.5,
+     "count": 6,
+     "label": "Sourroot bundles taken back",
+     "also": [
+      "goblin_cutthroat"
+     ]
+    }
+   ],
+   "xp": 650,
+   "money": 220,
+   "end": "Six. That's a month of waking for eleven of us. Chew a piece, if you want to know what it tastes like. No? Clever.",
+   "item": [
+    "healing_draught",
+    3
+   ]
+  },
+  {
+   "id": "gob_pens",
+   "chain": "The Sourroot Grudge",
+   "section": 3,
+   "giver": "vosk",
+   "requires": "gob_root",
+   "level": 22,
+   "title": "Vosk Will Come",
+   "text": "The slavers took four of my clan down to the warrens to dig. Orcs, big and slow, the ones with the whips. Kill the slavers wherever you find them. Then find the pens in the warrens. If any of mine are still alive, they will have scratched something on the bars. I want to know what.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "goblin_brute",
+     "count": 6,
+     "label": "Orc Slavers slain"
+    },
+    {
+     "kind": "read",
+     "target": "sourroot_pen",
+     "count": 1,
+     "label": "Find the scratches in the slave pens (floor 8)"
+    }
+   ],
+   "xp": 750,
+   "money": 260,
+   "end": "\"Vosk will come.\" Little fools. I didn't. You did. That will have to be good enough for them, and for me."
+  },
+  {
+   "id": "gob_dark",
+   "chain": "The Sourroot Grudge",
+   "section": 3,
+   "giver": "vosk",
+   "requires": "gob_pens",
+   "level": 25,
+   "title": "Sleep Without Dreams",
+   "text": "Skrag's shrine is on the floor below the warrens, and his knife-goblins guard the road to it. The Ember is loudest in the dark there. Light the old braziers, so it has less dark to talk in, and kill the cutthroats. They were Sourroot once, some of them. They stopped chewing.",
+   "objectives": [
+    {
+     "kind": "light",
+     "target": 9,
+     "count": 5,
+     "label": "Braziers lit in the Ember Shrine (floor 9)"
+    },
+    {
+     "kind": "kill",
+     "target": "goblin_cutthroat",
+     "count": 8,
+     "label": "Skrag's Cutthroats slain"
+    }
+   ],
+   "xp": 900,
+   "money": 320,
+   "end": "Quieter. Not quiet. It's still down there, under all of it. But my clan slept last night, all eleven, and nobody woke up holding a pick.",
+   "item": [
+    "healing_draught",
+    4
+   ]
+  },
+  {
    "id": "court_stair",
    "chain": "The Long Supper",
    "section": 4,

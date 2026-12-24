@@ -39650,8 +39650,8 @@
     27
    ],
    [
-    626.7,
-    86.2,
+    614.0,
+    77.6,
     20,
     22
    ],
@@ -40104,8 +40104,8 @@
     27
    ],
    [
-    625.4,
-    86,
+    615.3,
+    77.6,
     20,
     22
    ],
@@ -45304,6 +45304,17 @@
     47.6
    ],
    "level": 12
+  },
+  {
+   "id": "sourroot_pen",
+   "title": "Scratches in a Slave Pen",
+   "kind": "carving",
+   "text": "Scratched low on the bars, where a small hand could reach: a twisted root, then a row of tally marks. Under them, in goblin letters: SOURROOT DO NOT DREAM. SOURROOT DO NOT DIG FOR IT. VOSK WILL COME.",
+   "at": [
+    749.5,
+    21.5
+   ],
+   "level": 8
   }
  ],
  "waystones": [
@@ -45335,15 +45346,15 @@
   },
   {
    "id": "deep",
-   "name": "The Broken Deep",
+   "name": "Sourroot Camp, the Broken Deep",
    "level": 7,
    "at": [
     641.39,
     79.73
    ],
    "to": [
-    639,
-    84
+    636,
+    81
    ]
   },
   {
@@ -53598,6 +53609,141 @@
    "rot": 0,
    "scale": 1.02,
    "level": 12
+  },
+  {
+   "kind": "campfire",
+   "at": [
+    633.6,
+    78.6
+   ],
+   "level": 7,
+   "_note": "Sourroot Camp (barrow.json camps)."
+  },
+  {
+   "kind": "tent",
+   "at": [
+    629.6,
+    75.8
+   ],
+   "rot": 55,
+   "level": 7
+  },
+  {
+   "kind": "tent",
+   "at": [
+    629.2,
+    81.9
+   ],
+   "rot": 127,
+   "level": 7
+  },
+  {
+   "kind": "tent",
+   "at": [
+    636.0,
+    75.0
+   ],
+   "rot": -34,
+   "level": 7
+  },
+  {
+   "kind": "crate",
+   "at": [
+    629.8,
+    82.9
+   ],
+   "rot": 12,
+   "level": 7
+  },
+  {
+   "kind": "sack_pile",
+   "at": [
+    630.9,
+    83.5
+   ],
+   "rot": 80,
+   "level": 7
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    632.3,
+    83.3
+   ],
+   "rot": 35,
+   "level": 7
+  },
+  {
+   "kind": "sack_pile",
+   "at": [
+    628.4,
+    75.0
+   ],
+   "rot": 200,
+   "level": 7
+  },
+  {
+   "kind": "model",
+   "model": "cot",
+   "at": [
+    632.0,
+    76.4
+   ],
+   "rot": 75,
+   "level": 7
+  },
+  {
+   "kind": "model",
+   "model": "bucket",
+   "at": [
+    634.9,
+    76.4
+   ],
+   "rot": 0,
+   "level": 7
+  },
+  {
+   "kind": "model",
+   "model": "bones_b",
+   "at": [
+    634.2,
+    74.4
+   ],
+   "rot": 140,
+   "level": 7
+  },
+  {
+   "kind": "glow",
+   "at": [
+    631.5,
+    80.1
+   ],
+   "color": "#ffb070",
+   "range": 6.0,
+   "energy": 1.0,
+   "level": 7
+  },
+  {
+   "kind": "glow",
+   "at": [
+    635.2,
+    77.9
+   ],
+   "color": "#ffb070",
+   "range": 6.0,
+   "energy": 1.0,
+   "level": 7
+  },
+  {
+   "kind": "glow",
+   "at": [
+    630.2,
+    82.2
+   ],
+   "color": "#ff9a50",
+   "range": 8.0,
+   "energy": 0.8,
+   "level": 7
   }
  ],
  "water": [
@@ -58815,6 +58961,22 @@
   "dark_fog_mult": 0.6,
   "lit_fog_mult": 0.12,
   "floor_lit_xp": 60
+ },
+ "camps": {
+  "_note": "Safe camps in the crypt. Inside r tiles of at (tile units, as for NPCs), monsters don't notice the player and give up a chase (combat.gd near_fort), the hunter won't come (crypt_surprises.gd), surprises are kept out, and no spawn may stand within r tiles plus their wander, and the floor's start stays outside it, as the fight tests stand there (tests/goblin_camp_check.gd). The camp's tents, fire and junk are in props, its goblins in npcs.json.",
+  "list": [
+   {
+    "id": "sourroot",
+    "name": "Sourroot Camp",
+    "level": 7,
+    "at": [
+     632.5,
+     78.5
+    ],
+    "r": 5.5,
+    "text": "Skrag's goblins won't come in here."
+   }
+  ]
  },
  "caverns": true,
  "xp_sections": {
