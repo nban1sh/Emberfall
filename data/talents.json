@@ -47,8 +47,8 @@
      "icon": ["sun", 15],
      "color": "#ff8a3a",
      "blurb": "Fire. Burns that build up, jump from the dead to the living, and go off all at once.",
-     "passive": "Kindling: your fire spells leave Kindling on what they hit, up to 5. It burns harder for each one. When a burning enemy dies, half its Kindling leaps to the enemies fighting you within 6 yards.",
-     "mods": {"kindling": 1.0, "max_kindling": 5, "fire_reach": 6},
+     "passive": "Kindling: your fire spells leave Kindling on what they hit, up to 5. It burns harder for each one. When a burning enemy dies, half its Kindling leaps to the enemies fighting you within 6 yards. The fire you deal heals you for 8% of it.",
+     "mods": {"kindling": 1.4, "max_kindling": 5, "fire_reach": 6, "leech": 0.08},
      "add": ["flashover", "cinderfall"],
      "replace": {"lance": "scorch"},
      "abil": {"bolt": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}, "blast": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}, "flamestrike": {"set": {"kindle": 1}, "note": "Leaves 1 Kindling."}},
@@ -88,7 +88,7 @@
      "icon": ["frost", 200],
      "color": "#8fd4ff",
      "blurb": "Frost. Chill an enemy until it freezes solid, then break it.",
-     "passive": "Chill: each frost spell slows its target by 8%, and 5 Chill freeze it solid for 3 seconds. You do 20% more damage to frozen enemies. Bosses freeze but keep moving.",
+     "passive": "Chill: each frost spell slows its target by 5%, and 5 Chill freeze it solid for 1.5 seconds (a boss for 3). You do 20% more damage to frozen enemies. Bosses freeze but keep moving.",
      "mods": {"max_chill": 5, "brittle": 0.2},
      "add": ["shatter", "deep_winter"],
      "replace": {"bolt": "rimebolt", "blast": "splinter", "flamestrike": "hailstorm"},
@@ -193,7 +193,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 15",
      "options": [
-      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Flamestrike (Hailstorm for a Rime) carries dragonfire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"flamestrike": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}, "hailstorm": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragonfire", "name": "Hellfire", "icon": ["fan", 15, "dragonfire"], "desc": "Flamestrike (Hailstorm for a Rime) carries hellfire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"flamestrike": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}, "hailstorm": {"mul": {"damage": 0.5}, "add": {"target_radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
@@ -244,9 +244,9 @@
      "icon": ["plus", 50],
      "color": "#ffe08a",
      "blurb": "The healer. Keep yourself and your friends standing, and turn that care into light that burns.",
-     "passive": "Radiance: Smite, Mending Light, Renewal and Bulwark of Light each store 1 Radiance, up to 5. Your healing that goes past full health becomes a shield, up to 20% of the friend's health.",
+     "passive": "Radiance: Smite, Mending Light, Renewal and Bulwark of Light each store 1 Radiance, up to 5. Your healing that goes past full health becomes a shield, up to 20% of the friend's health, your spells and blows do 30% more damage, and you have 10% more health.",
      "store": {"name": "Radiance", "empty": "You have no Radiance. Smite or heal first"},
-     "mods": {"max_resolve": 5, "overheal": 0.2},
+     "mods": {"max_resolve": 5, "overheal": 0.2, "all_dmg": 0.3, "max_hp": 0.1},
      "add": ["daybreak", "guardian_light"],
      "abil": {"smite": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "mend": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "renew": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}, "bulwark": {"set": {"resolve_gain": 1}, "note": "Gives 1 Radiance."}},
      "rows": [
@@ -388,7 +388,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 15",
      "options": [
-      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Holy Nova breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"holynova": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragonfire", "name": "Hellfire", "icon": ["fan", 15, "dragonfire"], "desc": "Holy Nova breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"holynova": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
@@ -584,7 +584,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 15",
      "options": [
-      {"id": "dragonfire", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragonfire", "name": "Hellfire", "icon": ["fan", 15, "dragonfire"], "desc": "Sweeping Blow breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"sweep": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "status": "burn", "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }
@@ -677,8 +677,8 @@
      "color": "#8fd14f",
      "needs": "dual_dagger",
      "blurb": "Two daggers, poison and prepared ground. Weaken a fight before it starts and let the venom finish it.",
-     "passive": "Venom: with a dagger in each hand, your automatic attacks, Sly Cut and Ring of Knives each leave a dose of poison, up to 5 on one enemy. Every dose makes the poison hurt more. It wears off after 12 seconds without a new dose.",
-     "mods": {"max_venom": 5},
+     "passive": "Venom: with a dagger in each hand, your automatic attacks, Sly Cut and Ring of Knives each leave a dose of poison, up to 5 on one enemy. Every dose makes the poison hurt more. It wears off after 12 seconds without a new dose. A poisoned enemy hits 4% softer for each dose, and you have 12% more health.",
+     "mods": {"max_venom": 5, "venom_numb": 0.04, "max_hp": 0.12},
      "add": ["rouse", "snare"],
      "replace": {"gouge": "caltrops"},
      "abil": {
@@ -690,7 +690,7 @@
        "level": 8,
        "options": [
         {"id": "strong_brew", "name": "Strong Brew", "icon": ["drops", 110, "venom"], "desc": "Your venom does 25% more damage.", "mods": {"venom_dmg": 0.25}},
-        {"id": "numbing_brew", "name": "Numbing Brew", "icon": ["drops", 190, "shroud"], "desc": "Poisoned enemies do 2% less damage for each dose on them.", "mods": {"venom_numb": 0.02}}
+        {"id": "numbing_brew", "name": "Numbing Brew", "icon": ["drops", 190, "shroud"], "desc": "Poisoned enemies do another 2% less damage for each dose on them.", "mods": {"venom_numb": 0.02}}
        ]
       },
       {
@@ -784,7 +784,7 @@
      "name": "Vhalgrath the Emberfall",
      "where": "The Ember Vault, floor 15",
      "options": [
-      {"id": "dragon_knives", "name": "Dragonfire", "icon": ["fan", 15, "dragonfire"], "desc": "Ring of Knives breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"fan": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
+      {"id": "dragon_knives", "name": "Hellfire", "icon": ["fan", 15, "dragonfire"], "desc": "Ring of Knives breathes fire: half again as much damage, 2 yards further, and it leaves enemies burning.", "abil": {"fan": {"mul": {"damage": 0.5}, "add": {"radius": 2.0}, "set": {"dot": [12, 0.8, 6, 2], "fx": "#ff6a1a"}, "note": "Leaves enemies burning for 6 seconds."}}},
       {"id": "heart_of_embers", "name": "Heart of Embers", "icon": ["heart", 20, "heart_of_embers"], "desc": "A blow that would kill you brings you back to 40% health instead. Once every 3 minutes.", "mods": {"heart_of_embers": 0.4}}
      ]
     }

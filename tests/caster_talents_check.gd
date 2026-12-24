@@ -201,7 +201,7 @@ func _rime() -> void:
 	var m2 = _tough(-1.6)
 	for i in 4:
 		_cast("rimebolt", m)
-	_ok(cs.count(m, "chill") == 4 and not cs.frozen(m) and is_equal_approx(cb.speed_mult(m), 0.68), "four Chill should slow by 32%")
+	_ok(cs.count(m, "chill") == 4 and not cs.frozen(m) and is_equal_approx(cb.speed_mult(m), 0.8), "four Chill should slow by 20%")
 	_cast("rimebolt", m)
 	_ok(cs.frozen(m) and cb.stunned(m), "five Chill should freeze")
 	_ok(is_equal_approx(main.talents.out_mult(m), 1.2), "a frozen enemy should take more")

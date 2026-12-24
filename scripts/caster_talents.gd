@@ -8,7 +8,8 @@ extends RefCounted
 const KINDLING_SECS := 8.0
 const CHILL_SECS := 8.0
 const FREEZE_SECS := 3.0
-const CHILL_SLOW := 0.08
+const MOB_FREEZE_SECS := 1.5   # an ordinary creature frozen by Chill stands still for less, so Rime fights still cost something
+const CHILL_SLOW := 0.05
 const FIRE := Color("#ff8a3a")
 const ICE := Color("#bfefff")
 
@@ -69,7 +70,7 @@ func chill(t, n: int) -> void:
 		return
 	n += count(t, "chill")
 	if n >= int(tal.mod("max_chill")):
-		freeze(t, FREEZE_SECS)
+		freeze(t, FREEZE_SECS if bool(cb.ed["types"].get(t.mob_type, {}).get("boss", false)) else MOB_FREEZE_SECS)
 		return
 	cb.buff(t, {"id": "chill", "name": "Chill", "status": "slow", "icon": ["frost", 200, "rimebolt"],
 		"text": "Slowed. Freezes solid at %d." % int(tal.mod("max_chill")), "stacks": n, "dur": CHILL_SECS, "slow": CHILL_SLOW * n})

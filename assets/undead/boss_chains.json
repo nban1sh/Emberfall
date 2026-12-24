@@ -1033,5 +1033,20 @@
   "parent": "Head",
   "n": 5,
   "kind": "hair"
+ },
+ "VhIL": {
+  "parent": "LeftForeArm",
+  "n": 5,
+  "kind": "heavy"
+ },
+ "VhIR": {
+  "parent": "RightForeArm",
+  "n": 3,
+  "kind": "heavy"
+ },
+ "VhT": {
+  "parent": "Hips",
+  "n": 7,
+  "kind": "flesh"
  }
 }
