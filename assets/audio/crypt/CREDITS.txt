@@ -8,7 +8,6 @@ ambush_01..03       = CREAMnstr_CreatureCreepyReverb_OS_01..03
 spikes_01..03       = METLImpt_MetalHitSurface_OS_01..03
 ambient_whispers    = VOXWhsp_WhispersCreepyReverb_OS_01
 ambient_chains_01/02= CHAINMvmt_ChainsCreepy_OS_01/02
-ambient_creak       = WOODFric_CreaksCreepyReverb_OS_01
 ambient_groan_01/02 = VOXMale_GroanCreepy_OS_01, VOXFem_GroanCreepy_OS_01
 bone_crack          = GOREBone_SkullCracking_OS_01
 

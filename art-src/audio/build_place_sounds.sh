@@ -17,8 +17,7 @@ enc() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 # Music for open meadows and the farmstead (unchanged, renamed).
 cp "$GT/008-TheSkyClears-88BPM-loop.mp3" "$OUT/music/meadow_sky_clears.mp3"
 
-# Loops that are already seamless (unchanged, renamed).
-cp "$OC/WINDVege_LightWindTreesBirds_LOOP_01.ogg" "$OUT/ambience/meadow_day.ogg"
+# A loop that is already seamless (unchanged, renamed).
 cp "$OC/WATRFlow_CreekInWoods_LOOP_01.ogg" "$OUT/ambience/stream.ogg"
 
 # Market chatter: four 0 A.D. trade beds joined with 3 s crossfades, then the end blended into the
