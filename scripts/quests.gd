@@ -5,6 +5,8 @@ extends RefCounted
 const Mendroot := preload("res://scripts/mendroot.gd")
 const YELLOW := Color("#ffd23a")
 const GREY := Color("#b0b0b0")
+const MAIN_COL := Color("#ffae3d")   # main story quests in the log and the tracker: amber, with a gold diamond
+const SIDE_COL := Color("#b9cde0")   # side quests: a cool grey-blue, with a hollow diamond
 
 var main
 var hud
@@ -115,6 +117,28 @@ func chain_text(q: Dictionary) -> String:
 		return ""
 	var parts := list.filter(func(o): return str(o.get("chain", "")) == nm)
 	return "%s, part %d of %d" % [nm, parts.find(q) + 1, parts.size()]
+
+
+## Main story quests (quests.json "main", and "story" where there is one) come first in the quest log
+## and the tracker and carry a gold diamond; every other quest is a side quest.
+func is_main(q: Dictionary) -> bool:
+	var m: Dictionary = qd.get("main", {})
+	var id := str(q["id"])
+	return str(q.get("chain", "")) in m.get("chains", []) or id in m.get("quests", []) or id in qd.get("story", [])
+
+
+## The diamond in front of a quest's title: filled for the main story, hollow for a side quest.
+func mark_of(q: Dictionary) -> String:
+	return "◆ " if is_main(q) else "◇ "
+
+
+func colour_of(q: Dictionary) -> Color:
+	return MAIN_COL if is_main(q) else SIDE_COL
+
+
+## The same quests with the main story ones first, each kind kept in its own order.
+func main_first(qs: Array) -> Array:
+	return qs.filter(func(q): return is_main(q)) + qs.filter(func(q): return not is_main(q))
 
 
 ## The experience a quest pays now. One that belongs to a crypt section pays less past that
@@ -284,6 +308,8 @@ func accept(id: String) -> void:
 	main.quests[id] = {"s": "a", "p": p}
 	hud.chat("sys", "Quest accepted: " + str(q["title"]))
 	main.sfx("ui_book")
+	if main.fights != null:
+		main.fights.locks.on_accept(id)   # a boss door this quest opens says so
 	_check_visit()
 	_changed()
 

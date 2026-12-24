@@ -96,6 +96,8 @@ func _round(b: String) -> void:
 		return
 	main.crypt.level = int(a["level"])
 	fi._wipe_t = 0.0
+	for id in fi.locks.locks.get(b, []):   # its quest is taken, so its door is open (boss_locks_check.gd has the doors)
+		main.quests[str(id)] = {"s": "a", "p": [0, 0, 0]}
 	var g: Array = a["gate"][a["gate"].size() / 2]
 	var gate: Vector3 = main.wd.ct(float(g[0]), float(g[1]))
 	_put([g[0], g[1] + 2])

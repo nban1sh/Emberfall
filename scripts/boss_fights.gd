@@ -51,6 +51,7 @@ var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
 var _pool_sh: Shader
 var _wipe_t := 0.0
+var locks                 # boss_locks.gd: the sealed doors that wait for each boss's quest
 
 
 func setup(main_ref) -> void:
@@ -63,6 +64,8 @@ func setup(main_ref) -> void:
 	data = d.get("bosses", {})
 	for a in wd.cr.get("arenas", []):
 		arenas[str(a["boss"])] = a
+	locks = preload("res://scripts/boss_locks.gd").new()
+	locks.setup(main, self, d)
 	_mark_sh = Shader.new()
 	_mark_sh.code = MARK_CODE
 	_pool_sh = Shader.new()
@@ -137,6 +140,7 @@ func tick(dt: float) -> void:
 			else:
 				reset(m)
 	_shove(dt)
+	locks.tick(dt)
 	if bar != null:
 		bar.show_for(active[0] if busy() else null)
 	if warning != null:

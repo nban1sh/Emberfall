@@ -1791,16 +1791,24 @@ func refresh_quests() -> void:
 	if qref == null or tracker == null:
 		return
 	_clear(tracker)
-	var act: Array = qref.active()
+	# main story first under its own heading, then side quests: a filled amber diamond and a larger
+	# serif title for the story, a hollow grey-blue one for the rest (quests.gd is_main)
+	var act: Array = qref.main_first(qref.active())
 	var n := 0
+	var kind := -1
 	for q in act:
 		if n >= 5:
 			break
 		n += 1
 		var ready: bool = qref.is_ready(q)
-		tracker.add_child(_label(str(q["title"]) + ("  (Complete)" if ready else ""), 15, GOLD))
+		var story: bool = qref.is_main(q)
+		if int(story) != kind:
+			kind = int(story)
+			var head := _label("MAIN STORY" if story else "SIDE QUESTS", 11, qref.colour_of(q).darkened(0.25))
+			tracker.add_child(head)
+		tracker.add_child(_label(qref.mark_of(q) + str(q["title"]) + ("  (Complete)" if ready else ""), 16 if story else 14, qref.colour_of(q), story))
 		for line in _obj_lines(q):
-			tracker.add_child(_label("  - " + line, 13, Color("#9fe08a") if ready else INK))
+			tracker.add_child(_label("     - " + line, 13, Color("#9fe08a") if ready else INK))
 	journal.refresh()
 	if panels.has("dialog") and panels["dialog"].visible and dlg_npc != null:
 		_dialog_list()
