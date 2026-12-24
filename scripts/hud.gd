@@ -73,6 +73,7 @@ var menu_gfx: Button
 var menu_ui: Button
 var menu_music: Button
 var menu_loot: Button
+var menu_tips: Button
 var banner_label: Label
 var death_text: Label
 var banner_tween: Tween
@@ -110,6 +111,7 @@ var death_tint: ColorRect
 var qref
 var dlg_box: VBoxContainer
 var dlg_npc = null
+var dlg_say := ""
 var tracker: VBoxContainer
 var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
@@ -1388,7 +1390,7 @@ func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
 
 ## The Esc menu: save, options and quitting. The game saves itself every 10 seconds too.
 func _build_game_menu() -> void:
-	var v := _panel("menu", "Game Menu", 300, 515)
+	var v := _panel("menu", "Game Menu", 300, 561)
 	v.add_theme_constant_override("separation", 6)
 	var list: Array = [
 		["Resume", func(): close_panel("menu")],
@@ -1397,6 +1399,7 @@ func _build_game_menu() -> void:
 		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
 		["Music", func(): main.toggle_music_setting()],
 		["Auto Loot", func(): main.toggle_auto_loot()],
+		["Tips", func(): main.toggle_tips()],
 		["Controls", func(): close_panel("menu"); toggle_panel("help")],
 		["Save and Quit to Title", func(): main.quit_to_title()],
 		["Save and Quit Game", func(): main.quit_game()],
@@ -1411,6 +1414,7 @@ func _build_game_menu() -> void:
 			"Interface Size": menu_ui = b
 			"Music": menu_music = b
 			"Auto Loot": menu_loot = b
+			"Tips": menu_tips = b
 	var note := _label("Your game also saves itself every 10 seconds.", 12, DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(260, 0)
@@ -1427,6 +1431,7 @@ func refresh_menu() -> void:
 	menu_music.text = "Music: " + ("On" if on else "Off")
 	if menu_loot != null:
 		menu_loot.text = "Auto Loot: " + ("On" if main.auto_loot else "Off")
+	menu_tips.text = "Tips: " + ("On" if main.lessons.on else "Off")
 
 
 func _build_help() -> void:
@@ -1448,12 +1453,12 @@ func _build_help() -> void:
 		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]T[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]P[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. [b]J[/b] or [b]L[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]F[/b] or a click.\n" + \
 		"[b]Loot:[/b] creatures that drop something sparkle with a gold gem. Press [b]F[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything at once; hold [b]Ctrl[/b] to open the loot window instead. [b]B[/b] opens your bags, [b]C[/b] your character. Click gear in your bags to wear it; hover to compare. A Healing Draught drinks from your bags or the action bar.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Both buy what you don't need; grey items are junk to sell.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]G[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]M[/b] opens the map. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
-		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger.\n" + \
+		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger. The game menu turns the tips for new things on or off.\n" + \
 		"[b]Test characters[/b] (ticked when made): [b]F1[/b] gains a level, [b]F2[/b] gives 100 gold, [b]F3[/b] travels to any waystone or the fort, [b]F4[/b] turns damage to you off or on.\n" + \
 		"[b]F11[/b] toggles fullscreen. [b]F10[/b] runs a half-minute speed test and copies the result.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \
@@ -1675,6 +1680,7 @@ func _draw_minimap() -> void:
 			continue
 		_diamond(mini, lp, 5.0, Color.WHITE)
 	_draw_quest_areas(mini, func(w: Vector2) -> Vector2: return ctr + Vector2(w.x / C - px, w.y / C - pz) * sc, sc / C, true)
+	main.guide.draw_small(mini, ctr, sc / C)
 	_arrow(mini, ctr, main.P.face, 8.0, Color.WHITE)
 	mini.draw_string(ThemeDB.fallback_font, Vector2(sz.x / 2.0 - 5, 15), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	mini.draw_rect(Rect2(Vector2.ZERO, sz), LINE, false, 2.0)
@@ -1715,6 +1721,7 @@ func _draw_big_map() -> void:
 		big_map.draw_string(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe9a8") if on else Color("#bbbbbb"))
 	var C: float = wd.C
 	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), sx / C, false)
+	main.guide.draw_big(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy))
 	_arrow(big_map, Vector2(main.P.x / C * sx, main.P.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
 
 
@@ -1729,6 +1736,10 @@ func setup_quests(q) -> void:
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.add_theme_constant_override("separation", 1)
 	_place(tracker, 1, 0, 1, 0, -260, 262, -12, 620)
+	var th := Theme.new()   # a dark edge, so the words can be read against a bright wall or the sky
+	th.set_constant("outline_size", "Label", 5)
+	th.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.85))
+	tracker.theme = th
 	game_box.add_child(tracker)
 	journal = JournalUI.new()
 	journal.setup(self, q)
@@ -1772,8 +1783,11 @@ func _obj_lines(q: Dictionary) -> Array:
 func refresh_quests() -> void:
 	if qref == null or tracker == null:
 		return
-	_clear(tracker)
+	_clear(tracker, 1)   # the first line is the guide's (guide.gd)
+	main.guide.refresh()
 	var act: Array = qref.active()
+	var story: Array = qref.qd.get("story", [])
+	act = act.filter(func(q): return str(q["id"]) in story) + act.filter(func(q): return not str(q["id"]) in story)
 	var n := 0
 	for q in act:
 		if n >= 5:
@@ -1788,8 +1802,10 @@ func refresh_quests() -> void:
 		_dialog_list()
 
 
-func open_dialog(npc) -> void:
+## say: what they have to say about a quest that sent the player to them, in place of a greeting.
+func open_dialog(npc, say: String = "") -> void:
 	dlg_npc = npc
+	dlg_say = say
 	panels["dialog"].visible = true
 	_dialog_list()
 
@@ -1836,7 +1852,11 @@ func _dialog_list() -> void:
 	var npc = dlg_npc
 	_dialog_head(npc.name)
 	dlg_opts = []
-	if not npc.lines.is_empty():
+	if dlg_say != "":
+		var said := _wrap(dlg_say, 16)
+		said.custom_minimum_size = Vector2(360, 0)
+		dlg_box.add_child(said)
+	elif not npc.lines.is_empty():
 		var greet := _wrap(str(npc.lines[npc.li % npc.lines.size()]), 15, DIM)
 		greet.custom_minimum_size = Vector2(360, 0)
 		dlg_box.add_child(greet)

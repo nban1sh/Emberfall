@@ -26,6 +26,8 @@ const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
+const Lessons = preload("res://scripts/lessons.gd")
+const Guide = preload("res://scripts/guide.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Audio = preload("res://scripts/audio.gd")
@@ -172,6 +174,8 @@ var temper_ui
 var forge         # ember_forge.gd
 var bar            # action_bar.gd: what sits on which key
 var spellbook_ui
+var lessons        # lessons.gd: one-time cards that explain new things
+var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
 var speed_test     # speed_test.gd, made the first time F10 is pressed
 var p_class := "warrior"
@@ -339,6 +343,11 @@ func _ready() -> void:
 		combat.plan_spawns()   # they arrive while the title screen shows (_process)
 	qs.setup(self)
 	hud.setup_quests(qs)
+	guide = Guide.new()
+	guide.setup(self)
+	lessons = Lessons.new()
+	lessons.setup(self)
+	lessons.on = tips_on
 	items.setup(self)
 	inv_ui = InvUI.new()
 	inv_ui.setup(hud, items)
@@ -1053,6 +1062,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	talents.reset()
 	enchants.reset()
 	bar.reset()
+	lessons.reset()
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	crypt.forget_deep()
@@ -1061,7 +1071,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	yaw = 0.0
 	_begin()
 	hud.banner(str(game.get("title", "Chained Embers")), "Fort Aldmere, Thornwatch Woods")
-	hud.chat("sys", "Welcome, " + clean + ". Captain Vane, by the keep, has work for you. Look for the yellow ! over his head.")
+	hud.chat("sys", "Welcome, " + clean + ". Captain Elsbeth Vane, at the keep door, has work for you. Look for the yellow ! over her head.")
 	hud.chat("sys", "Press H for controls.")
 	if test_mode:
 		_test_help()
@@ -1086,6 +1096,7 @@ func continue_game() -> void:
 	god_mode = test_mode and bool(sv.get("god", false))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	bar.from_save(sv.get("bar", null))
+	lessons.from_save(sv.get("lessons", null), int(sv.get("lv", 1)))
 	combat.set_class(p_class)
 	items.from_save(sv.get("items", null))
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
@@ -1231,6 +1242,8 @@ func _process(delta: float) -> void:
 	combat.tick(dt)
 	party.tick(dt)
 	qs.tick(dt)
+	guide.tick(dt)
+	lessons.tick(dt)
 	items.tick(dt)
 	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
 		if e != P and e.kind != "adv" and e.step > 0.0:
@@ -2176,10 +2189,10 @@ func on_creature_killed(t) -> void:
 
 func _talk(e: Ent) -> void:
 	e.face = atan2(P.x - e.x, P.z - e.z)
-	qs.on_talk(e.npc_id)
-	if qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
+	var say: String = qs.on_talk(e.npc_id)
+	if say != "" or qs.has_business(e.npc_id) or items.is_vendor(e.npc_id) or not qs.quests_for(e.npc_id).is_empty() or not npc_services(e).is_empty():
 		# A talk window with their greeting and a numbered list: quests, the shop, goodbye.
-		hud.open_dialog(e)
+		hud.open_dialog(e, say)
 		e.li += 1
 		return
 	if e.lines.is_empty():
@@ -2267,6 +2280,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Read from the drawn trees themselves, so any forest layout or tree size is covered.
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
+var tips_on := true     # game menu setting, as saved; lessons.gd holds it in play
 var auto_loot := true   # game menu setting: loot everything with one click
 var autorun := false    # R or Num Lock: keep running forward until you press back or forward
 var shake_amt := 0.0   # camera shake strength in metres, set by shake(), fades fast
@@ -2815,7 +2829,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
-		"bar": bar.to_save(),
+		"bar": bar.to_save(), "lessons": lessons.to_save(),
 		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
@@ -2847,13 +2861,15 @@ func _load_settings() -> void:
 		ui_scale = clampf(float(parsed["ui_scale"]), 0.6, 1.5)
 	if parsed is Dictionary and parsed.has("auto_loot"):
 		auto_loot = bool(parsed["auto_loot"])
+	if parsed is Dictionary and parsed.has("tips"):
+		tips_on = bool(parsed["tips"])
 	_apply_ui_scale()
 
 
 func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot}))
+		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot, "tips": lessons.on}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
@@ -2866,6 +2882,13 @@ func toggle_auto_loot() -> void:
 	auto_loot = not auto_loot
 	_save_settings()
 	hud.chat("sys", "Auto loot on: one click takes everything. Hold Ctrl to pick items." if auto_loot else "Auto loot off: a loot window opens. Hold Ctrl to take everything.")
+	hud.refresh_menu()
+
+
+## The cards that explain new things (lessons.gd).
+func toggle_tips() -> void:
+	lessons.set_on(not lessons.on)
+	_save_settings()
 	hud.refresh_menu()
 
 

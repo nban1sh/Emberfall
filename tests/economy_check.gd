@@ -3,7 +3,7 @@ extends SceneTree
 ## coin they bring, the smithy's stock by level and its prices, and the shop window's pages
 ## (buy, sell, buy back). Prints [econ] lines; exit code 1 if something fails.
 ## Run with: godot --headless --path . --script res://tests/economy_check.gd
-const WOODS := ["welcome", "inspection", "haunch", "letter", "wolves", "mendroot", "tusks", "flour", "sacks", "tower", "report", "alpha"]
+const WOODS := ["welcome", "inspection", "haunch", "letter", "wolves", "mendroot", "tusks", "flour", "sacks", "tower", "report", "alpha", "north_hill", "ready_below"]
 ## The kills a player makes on the way, as [creature level, how many]: wolves and boars near the fort,
 ## tougher ones out by the tower and the lodge, and the Alpha (rare).
 const KILLS := [[1, 8], [2, 8], [3, 6], [4, 6]]
