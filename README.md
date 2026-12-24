@@ -125,6 +125,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   changes how it fights as its health drops (the marks on the bar at the top of the screen). Fall in there and you wake
   at the start of that floor. The fights are written in `data/bosses.json` and run by `scripts/boss_fights.gd`;
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
+- Every marked attack that catches you leaves a wound for 20 seconds: the next one hits harder and healing does less.
+  At four wounds the Gaoler drags you in for his Life Sentence, or the Brood Queen's young hatch out of you.
 - Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
