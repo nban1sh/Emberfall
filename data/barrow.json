@@ -45269,7 +45269,7 @@
    "id": "barrow_door",
    "title": "The Stone over the Stair",
    "kind": "carving",
-   "text": "HERE LIES MORCANT, THANE OF THE STONES. HE SHALL NOT YIELD HIS HILL.\n\nUnder the old letters, cut later and shallower by another hand: Not his hill. His door.",
+   "text": "HERE LIES MORCANT, THANE OF THE STONES, AND FORTY OF HIS SWORN MEN. HE WILL NOT GIVE UP THIS HILL.\n\nMuch later, someone else has scratched underneath: He was not put here to rest. He is guarding the way down. Leave him be.",
    "at": [
     34.29,
     79.73
@@ -45280,7 +45280,7 @@
    "id": "embalmer",
    "title": "An Embalmer's Ledger",
    "kind": "journal",
-   "text": "Forty of his sworn men went down with the thane. All forty were still breathing when the stones were set.\n\nThe priests say the oath needs living hands to hold it. I did not ask what it holds. I do not sleep well.",
+   "text": "Forty of his sworn men went down into the tomb with the thane. All forty were still breathing when the stones were set.\n\nThe priests say his oath only holds if living men go in with him. I asked what it is meant to hold, and they would not tell me. I do not sleep well.",
    "at": [
     117.25,
     25.77
@@ -45291,7 +45291,7 @@
    "id": "oath",
    "title": "Morcant's Oath",
    "kind": "carving",
-   "text": "I, Morcant, swear by stone and by ember: what sleeps below shall not wake while I hold this hill. When my flesh fails, let my bones keep the seal, and let my guard keep my bones.",
+   "text": "I, Morcant, swear that the thing asleep under this hill will not wake while I hold it. When I die, bury me here above the stair, so that my bones keep the way shut. Let my guard stay with me and keep watch.",
    "at": [
     234.29,
     10.15
@@ -45302,7 +45302,7 @@
    "id": "charter",
    "title": "The Gaol Charter",
    "kind": "tablet",
-   "text": "By the word of the first Lords of Aldmere, this gaol is cut beneath the barrow, out of sight of the Light. Its keepers answer to no court and keep no names. What is sent down is not sent back.",
+   "text": "By order of the first Lords of Aldmere, this gaol is cut beneath the barrow, out of sight of the Light. Its keepers answer to no court and keep no names. No one who is sent down here is to come back up.",
    "at": [
     335.71,
     85.41
@@ -45313,7 +45313,7 @@
    "id": "keeper_note",
    "title": "A Turnkey's Note",
    "kind": "journal",
-   "text": "Third bell: two from the village, one from the chapel. Marked for the stair, not the cells. Hollis says not to look at their faces. Easier said down here.",
+   "text": "Third bell: two from the village, one from the chapel. Marked for the stair, not the cells. That means they go down tonight, and nobody comes back from there. Hollis says not to look at their faces. I can't help it.",
    "at": [
     315.83,
     25.77
@@ -45335,7 +45335,7 @@
    "id": "tally",
    "title": "The Weeping Ledger",
    "kind": "journal",
-   "text": "Sent below this winter: nine. The heat on the lower stair has eased. The Warden says it sleeps again. We will need more by spring.",
+   "text": "Sent below this winter: nine. The lower stair is cooler for it. The Warden says the thing down there has gone back to sleep. We will need more people by spring.",
    "at": [
     434.29,
     49.91
@@ -45346,7 +45346,7 @@
    "id": "brannoc",
    "title": "Brannoc's Last Order",
    "kind": "journal",
-   "text": "If the prisoners run short, send the guards. If the guards run short, send yourselves. If the stair grows warm, it is waking. Seal it, and pray the thane still holds the hill above.",
+   "text": "If we run out of prisoners, send the guards. If we run out of guards, go yourselves. If the stair gets warm, the thing below is waking. Seal the door, and pray the thane is still holding the hill above us.",
    "at": [
     524.35,
     22.93
@@ -45357,7 +45357,7 @@
    "id": "broken_wall",
    "title": "A Mason's Warning",
    "kind": "journal",
-   "text": "The gaol's lowest wall broke through into caves no mason ever dug. The marks on these walls are older than Aldmere. Older than men. We bricked it up. Something has unbricked it.",
+   "text": "The lowest wall of the gaol broke through into caves no mason ever dug. There are marks on the rock in there older than Aldmere. Older than men. We bricked the hole up. Something has unbricked it.",
    "at": [
     635.71,
     79.73
@@ -45401,7 +45401,7 @@
    "id": "ember_altar",
    "title": "The Ember Altar",
    "kind": "carving",
-   "text": "A shard of red stone sits in a cradle of bones, warm as a hearth. Carved around it, in a tongue older than the goblins: THE FIRE THAT FELL DID NOT DIE. IT DREAMS. THOSE WHO SLEEP NEAR IT DREAM ITS DREAMS.",
+   "text": "A shard of red stone sits in a cradle of bones, warm as a hearth. Carved around it, in a tongue older than the goblins: THE FIRE THAT FELL FROM THE SKY DID NOT DIE. IT IS ASLEEP. WHOEVER SLEEPS NEAR IT WILL DREAM ITS DREAMS.",
    "at": [
     838.55,
     7.31
@@ -45412,7 +45412,7 @@
    "id": "gate_script",
    "title": "The Gate Script",
    "kind": "tablet",
-   "text": "The kings held the Fallen Flame with a chain. Here the thanes of Aldmere bind it again, with oath and blood. In every age the line of the thanes shall give one life to the stair, or the binding fails and the fire wakes.\n\nThe last name on the list is Morcant.",
+   "text": "The kings held the Fallen Flame with a chain. The thanes of Aldmere hold it now, with an oath and with blood. In every age, one of the thane's own family must give their life to the stair, or the fire will wake.\n\nA list of names follows. The last one is Morcant.",
    "at": [
     938.55,
     28.61
@@ -45423,7 +45423,7 @@
    "id": "ash_testament",
    "title": "Testament of the Ash Priests",
    "kind": "journal",
-   "text": "We kept it before the thanes came. We fed it our own and learned to love its fire. When Aldmere stopped sending offerings, it stopped waiting. Now it calls them, through bells, through dreams, through the stones.",
+   "text": "We kept the fire before the thanes came. We fed it our own people, and we learned to love it. When Aldmere stopped sending anyone, it grew tired of waiting. Now it calls people to it, through bells, through dreams, through the stones.",
    "at": [
     1057.01,
     21.51
@@ -45434,7 +45434,7 @@
    "id": "heart",
    "title": "The Heart of Embers",
    "kind": "tablet",
-   "text": "Vhalgrath, the Emberfall. A demon of the fire under the world, it fell burning out of a split in the sky before the first king was crowned. It could not die, so three kings chained it, and its long sleep warmed the hill and made the valley green.\n\nAldmere was not built in spite of it. Aldmere was built on it, and has been feeding it ever since.",
+   "text": "Vhalgrath, the Emberfall. A demon of the fire under the world, it fell burning out of a split in the sky before the first king was crowned. It could not be killed, so three kings chained it. Its long sleep warmed the hill and made the valley green.\n\nThe lords of Aldmere knew. They built here for the good land, and they have been feeding it ever since to keep it asleep.",
    "at": [
     1142.81,
     10.15
@@ -45445,7 +45445,7 @@
    "id": "king_stair",
    "title": "Cut Over the Stair",
    "kind": "carving",
-   "text": "Down this stair went Osric, Halla and Osric the Younger, kings, with four hundred men and a chain.\n\nThe hill was burning from underneath in those days. Under the names, in letters no thane ever used: IT IS HELD. BUILD HERE, AND KEEP COURT.",
+   "text": "Three kings went down this stair, Osric, Halla and Osric the Younger, with four hundred men and a chain, to bind the fire that was burning under the hill.\n\nUnder the names, in letters no thane ever used: IT IS HELD. BUILD HERE, AND KEEP COURT ABOVE IT.",
    "at": [
     1243,
     79.5
@@ -45489,7 +45489,7 @@
    "id": "queen_word",
    "title": "The Queen's Word",
    "kind": "carving",
-   "text": "The chain holds while there is a crown above it and a court sitting. So we shall sit. No one is to rise until the candles burn down.\n\nI have told the candles not to.",
+   "text": "The chain holds while there is a crown above it and a court sitting. So we shall sit. No one is to rise until the candles burn down.\n\nI have given orders that they never will.",
    "at": [
     1444,
     80.8
@@ -45500,7 +45500,7 @@
    "id": "bargain",
    "title": "What the Chain Was For",
    "kind": "tablet",
-   "text": "Three kings forged it. Every ruler since has been a link of it. While the court sits, the fire sleeps badly and stays where it is.\n\nWhoever breaks up this court had better be ready to go down after it.",
+   "text": "Three kings forged the chain to hold the demon, and it takes a ruler to keep it closed. While the Queen sits here with her court, the demon cannot get loose.\n\nWhoever breaks up this court had better be ready to go down and face it.",
    "at": [
     1417,
     47.6

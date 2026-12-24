@@ -86,7 +86,7 @@ func roll(m) -> void:
 			var p: Vector3 = wd.ct(float(s[0]), float(s[1]))
 			if Vector2(p.x - m.hx, p.z - m.hz).length() < float(data["clear"]):
 				return
-	for o in cb.mobs:
+	for o in cb.mobs if main.crypt == null else main.crypt.all_mobs():
 		if o != m and not o.dead and not o.elite.is_empty() and Vector2(o.hx - m.hx, o.hz - m.hz).length() < float(data["apart"]):
 			return
 	promote(m)

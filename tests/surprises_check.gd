@@ -73,6 +73,9 @@ func _visit(n: int) -> void:
 func _places(n: int) -> void:
 	_visit(n)
 	var su = main.crypt.surprises
+	su._clear_floor(su.plan[n])   # the floor as it is without a shrine
+	su.plan.erase(n)
+	su._maps = {}
 	var reach: Dictionary = su._reached(n)
 	_ok(reach.size() > 300, "floor %d: only %d tiles can be reached" % [n, reach.size()])
 	var none := 0
@@ -84,14 +87,15 @@ func _places(n: int) -> void:
 		if cap.is_empty():
 			none += 1
 		else:
-			_ok(reach.has(su._tile(cap["at"])), "floor %d: the prisoner can't be reached" % n)
+			_ok(su._reached(n).has(su._tile(cap["at"])), "floor %d: the prisoner can't be reached" % n)
 		if not p["shrine"].is_empty():
 			var at: Vector3 = p["shrine"]["pos"]
 			_ok(not main.wd.walkable(at.x, at.z, 0.3), "floor %d: the shrine isn't solid" % n)
 			# it doesn't wall anything off
-			su._maps = {}
-			_ok(su._reached(n).size() > reach.size() - 12, "floor %d: the shrine blocks the way" % n)
-			su._maps = {n: reach}
+			var t: Vector2i = p["shrine"]["tile"]
+			var now: Dictionary = su._reached(n)
+			var lost: Array = reach.keys().filter(func(q): return not now.has(q) and maxi(absi(q.x - t.x), absi(q.y - t.y)) > 1)
+			_ok(lost.is_empty(), "floor %d: the shrine on %s blocks the way to %d tiles" % [n, t, lost.size()])
 	_ok(none == 0, "floor %d: no place for a prisoner in %d of 8" % [n, none])
 
 
@@ -212,6 +216,20 @@ func _prisoner(n: int) -> void:
 			su.tick(0.1)
 		_ok(met == (3 if n <= 3 else 4), "%d lay in wait" % met)
 		_ok(main.items.money > paid and su.plan[n]["captive"]["done"] and su.escort.is_empty(), "the prisoner was not saved: %s" % str(su.escort.get("state")))
+		var home: Array = main.crypt.deep["rescued"]
+		_ok(home.has(e.name), "%s isn't remembered as led out" % e.name)
+		_ok(main.ents.any(func(o): return o.kind == "npc" and o.name == e.name and not main.wd.in_crypt(o.x, o.z)), "%s isn't in the fort" % e.name)
+		_ok(range(40).all(func(_i): return su._pick_captive()["name"] != e.name), "%s is locked up again" % e.name)
+		main.crypt.deep["rescued"] = su.data["prisoner"]["people"].map(func(w): return w["name"])
+		su.settle()
+		su.settle()
+		for w in su.data["prisoner"]["people"]:
+			var there: Array = main.ents.filter(func(o): return o.kind == "npc" and o.name == w["name"])
+			_ok(there.size() == 1 and main.wd.walkable(there[0].x, there[0].z, 0.3), "%s isn't standing in the fort once" % w["name"])
+			if there.size() == 1:
+				_ok(main.ents.all(func(o): return o == there[0] or o.patrol or Vector2(o.x - there[0].x, o.z - there[0].z).length() > 1.2), "%s stands on somebody" % w["name"])
+		_ok(su._pick_captive() in su.data["prisoner"]["others"], "nobody else is found once they are all home")
+		main.crypt.deep["rescued"] = home
 
 
 func _hunter(n: int) -> void:
