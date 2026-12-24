@@ -1,16 +1,16 @@
 {
- "about": "Found gear: every piece a creature or chest drops is rolled by scripts/finds.gd and keeps its own stats. grades: chance is how often a drop is that rarity, props how many bonuses it carries, step how far it lies between the last crypt section's set piece (0) and this section's (1), price against the set piece's. Raw stats must stay below the section's own set, so the sets keep their point (tests/finds_check.gd). props: one bonus each, key is what talents.gd mod() reads, range in percent (or points when flat), text for the tooltip, with slots, stats and classes saying where it can turn up. relics: one power each, written like the enchantments in enchants.json. classes: what suits each class.",
+ "about": "Found gear: every piece a creature or chest drops is rolled by scripts/finds.gd and keeps its own stats. grades: chance is how often a drop is that rarity, props how many bonuses it carries, step how far it lies between the last crypt section's set piece (0) and this section's (1), price against the set piece's. Raw stats must stay below the section's own set, so the sets keep their point (tests/finds_check.gd). props: one bonus each, key is what talents.gd mod() reads, range in percent (or points when flat), text for the tooltip, with slots, stats and classes saying where it can turn up. elite: the extra piece a creature with one power, or two and more, may leave: chance that it does, and its odds. relics: one power each, written like the enchantments in enchants.json. classes: what suits each class.",
  "rarities": ["uncommon", "rare", "epic", "relic"],
  "grades": {
-  "uncommon": {"chance": 0.62, "props": 1, "step": [0, 0.08], "price": 0.4},
-  "rare": {"chance": 0.28, "props": 2, "step": [0.04, 0.15], "price": 0.6},
-  "epic": {"chance": 0.09, "props": 3, "step": [0.06, 0.18], "price": 0.9},
-  "relic": {"chance": 0.01, "props": 2, "step": [0.15, 0.28], "price": 1.6}
+  "uncommon": {"chance": 0.72, "props": 1, "step": [0, 0.08], "price": 0.4},
+  "rare": {"chance": 0.235, "props": 2, "step": [0.04, 0.15], "price": 0.6},
+  "epic": {"chance": 0.04, "props": 3, "step": [0.06, 0.18], "price": 0.9},
+  "relic": {"chance": 0.005, "props": 2, "step": [0.15, 0.28], "price": 1.6}
  },
  "first_section_floor": 0.4,
  "depth_step": 0.03,
  "outdoor_relic": 0.004,
- "elite": [{}, {"count": 1, "min_rarity": "rare", "relic": 0.05}, {"count": 1, "min_rarity": "epic", "relic": 0.12}],
+ "elite": [{}, {"chance": 0.5, "min_rarity": "rare", "relic": 0.01}, {"chance": 0.6, "min_rarity": "rare", "relic": 0.02}],
  "suited": 0.85,
  "slots": {"mainhand": 2, "offhand": 1, "head": 1, "back": 1, "chest": 1, "wrists": 1, "hands": 1, "legs": 1, "feet": 1, "neck": 1, "ring": 2},
  "classes": {

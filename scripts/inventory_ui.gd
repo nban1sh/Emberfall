@@ -342,6 +342,8 @@ func tip_bb(id: String, mode: String = "", brief: bool = false) -> String:
 		L.append(_c(T_GREEN, "Equip: +%d Power" % int(d["power"])))
 	if float(d.get("health", 0)) != 0:
 		L.append(_c(T_GREEN, "Equip: +%d Health" % int(d["health"])))
+	if d.get("masterwork", false):
+		L.append(_c(T_GOLD, "Masterwork"))
 	for line in d.get("mod_lines", []):
 		L.append(_c(T_GREEN, str(line)))
 	if d.has("relic"):
@@ -622,8 +624,8 @@ func _fill_vendor(npc) -> void:
 func _vend_buy(npc, v: Dictionary) -> void:
 	var all: Array = it.for_class(it.vendor_goods(v))
 	var goods: Array = all.filter(func(id): return _suits(str(id))) if vend_mine else all
-	if all.is_empty() and v.has("sets"):
-		var none: Label = hud._wrap("You already own everything I'd sell you. Come back when you're stronger.", 14)
+	if all.is_empty() and v.get("sets", false):
+		var none: Label = hud._wrap("Nothing for you today. Beat the last boss of a crypt section, and I'll have a piece of its set that you miss.", 14)
 		none.custom_minimum_size = Vector2(420, 0)
 		vend_box.add_child(none)
 		return
@@ -698,6 +700,8 @@ func _vend_buy(npc, v: Dictionary) -> void:
 			gtxt = "Fills an empty slot"
 		var afford: bool = it.money >= it.price(id)
 		_vend_row(list, id, 1, it.buy.bind(id), "buy", sub, T_GOLD if afford else T_RED, "Buy", afford, gtxt, gcol)
+	if v.get("sets", false):
+		vend_box.add_child(hud._label("One piece for each section you have beaten. Beat its last boss again for another.", 13, hud.DIM))
 	# What a smith with tiers brings out next.
 	var nt: Array = it.next_tier(v)
 	if int(nt[0]) > 0:

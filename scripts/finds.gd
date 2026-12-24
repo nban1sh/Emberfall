@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## A record: base (item id), sec (crypt section, 0 outdoors), depth (0 to 2, floor within the section),
 ## rarity, q (0 to 1, how good within its rarity), stat (its main stat), props [[id, 0 to 1], ...] and
-## relic (a relic's id). Fields this script doesn't know are kept, so a later system can add its own.
+## relic (a relic's id). A masterwork set piece has only base, sec, props and masterwork. Fields this script doesn't know are kept, so a later system can add its own.
 
 const SLOT_PIECE := {"mainhand": "weapon", "offhand": "shield", "ring": "ring_a"}
 const STAT_CLASS := {"str": "warrior", "agi": "stalker", "int": "arcanist"}
@@ -112,6 +112,8 @@ func _work_out(r: Dictionary) -> Dictionary:
 		else:
 			_outdoor_stats(d, stat, q)
 	_bonuses(d, r)
+	if r.get("masterwork", false):
+		d["masterwork"] = true
 	if r.has("temper") and items.main.get("tempering") != null:
 		items.main.tempering.apply(d, r["temper"])
 	return d
@@ -208,7 +210,7 @@ func place_of(e) -> Array:
 
 
 ## Rolls one piece of gear and returns its id. at is place_of(); want is a loot table's "varied"
-## (min_rarity, relic). base_id is the item to make, or "" to pick one that suits the player's class.
+## (min_rarity, relic), with luck (loot_odds.gd) for the odds of a better rarity. base_id is the item to make, or "" to pick one that suits the player's class.
 func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 	var rng: RandomNumberGenerator = items.rng
 	var sec := int(at[0])
@@ -219,7 +221,7 @@ func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 		var own := str(items.defs[base_id]["rarity"]) if base_id != "" else least
 		if _rank(own) > _rank(least):
 			least = own
-	var rarity := _roll_rarity(least, sec, float(want.get("relic", -1.0)))
+	var rarity := _roll_rarity(least, sec, float(want.get("relic", -1.0)), float(want.get("luck", 0.0)))
 	if rarity == "relic" and base_id != "" and items.defs[base_id].has("flavor"):
 		rarity = "epic"   # a storied piece has a name of its own already
 	if base_id == "":
@@ -234,11 +236,26 @@ func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 	if rarity == "relic":
 		var pool: Array = data["relics"].filter(func(r): return r["slot"] == slot)
 		rec["relic"] = str(pool[rng.randi() % pool.size()]["id"])
-	var ps: Array = data["props"].filter(func(p): return slot in p["slots"] and rec["stat"] in p.get("stats", [rec["stat"]]) \
-		and who in p.get("classes", [who]))
-	for i in mini(int(data["grades"][rarity]["props"]), ps.size()):
-		rec["props"].append([str(ps.pop_at(rng.randi() % ps.size())["id"]), snappedf(rng.randf(), 0.01)])
+	rec["props"] = _some_props(slot, rec["stat"], who, int(data["grades"][rarity]["props"]))
 	return add_record(rec)
+
+
+## n different bonuses that fit a slot, a main stat and a class.
+func _some_props(slot: String, stat: String, who: String, n: int) -> Array:
+	var rng: RandomNumberGenerator = items.rng
+	var out: Array = []
+	var ps: Array = data["props"].filter(func(p): return slot in p["slots"] and stat in p.get("stats", [stat]) \
+		and who in p.get("classes", [who]))
+	for i in mini(n, ps.size()):
+		out.append([str(ps.pop_at(rng.randi() % ps.size())["id"]), snappedf(rng.randf(), 0.01)])
+	return out
+
+
+## A set piece with one bonus of its own. Its stats are the plain piece's. Returns its id.
+func masterwork(base_id: String, sec: int) -> String:
+	var who := str(items.main.p_class)
+	return add_record({"base": base_id, "sec": sec, "masterwork": true,
+		"props": _some_props(str(items.defs[base_id]["slot"]), str(data["classes"][who]["stat"]), who, 1)})
 
 
 ## Gives a record an id of its own.
@@ -253,22 +270,24 @@ func _rank(rarity: String) -> int:
 	return maxi(0, data["rarities"].find(rarity))
 
 
-func _roll_rarity(least: String, sec: int, relic: float) -> String:
+func _roll_rarity(least: String, sec: int, relic: float, luck: float) -> String:
 	var rng: RandomNumberGenerator = items.rng
 	var grades: Dictionary = data["grades"]
 	if relic < 0.0:
 		relic = float(grades["relic"]["chance"]) if sec > 0 else float(data["outdoor_relic"])
-	if least == "relic" or rng.randf() < relic:
+	if least == "relic" or rng.randf() < relic * (1.0 + luck):
 		return "relic"
 	if sec == 0:
 		return least
 	var open: Array = data["rarities"].slice(_rank(least), 3)
+	var lift := {"rare": 1.0 + luck / 2.0, "epic": 1.0 + luck}
+	var chance := func(g: String) -> float: return float(grades[g]["chance"]) * float(lift.get(g, 1.0))
 	var sum := 0.0
 	for g in open:
-		sum += float(grades[g]["chance"])
+		sum += chance.call(g)
 	var x := rng.randf() * sum
 	for g in open:
-		x -= float(grades[g]["chance"])
+		x -= chance.call(g)
 		if x < 0.0:
 			return g
 	return open[-1]
@@ -350,7 +369,8 @@ func _extra_weights(who: String) -> Array:
 ## with; in the crypt all but the storied ones are swapped for something that suits the player.
 func drops(e, table: Dictionary, picks: Array) -> Array:
 	var at := place_of(e)
-	var want: Dictionary = table.get("varied", {})
+	var lk := {"luck": items.odds.luck(e)}
+	var want: Dictionary = table.get("varied", {}).merged(lk)
 	var out: Array = []
 	for id in picks:
 		var d: Dictionary = items.defs[id]
@@ -360,10 +380,10 @@ func drops(e, table: Dictionary, picks: Array) -> Array:
 			out.append(roll(at, want, id if int(at[0]) == 0 or d.has("flavor") else ""))
 	for i in int(want.get("count", 0)):
 		out.append(roll(at, want))
-	# an elite creature (its powers are listed in e.elite) carries a better piece the more it has
+	# an elite creature (its powers are listed in e.elite) often carries a better piece, more so the more it has
 	var powers = e.get("elite")
 	if powers is Array and not powers.is_empty():
-		var gift: Dictionary = data["elite"][mini(powers.size(), 2)]
-		for i in int(gift["count"]):
+		var gift: Dictionary = data["elite"][mini(powers.size(), 2)].merged(lk)
+		if items.rng.randf() < float(gift["chance"]):
 			out.append(roll(at, gift))
 	return out
