@@ -1791,12 +1791,12 @@ func refresh_quests() -> void:
 	if qref == null or tracker == null:
 		return
 	_clear(tracker)
+	var act: Array = qref.active()
+	var n := 0
 	# main story first under its own heading, then side quests: a filled amber diamond and a larger
 	# serif title for the story, a hollow grey-blue one for the rest (quests.gd is_main)
-	var act: Array = qref.main_first(qref.active())
-	var n := 0
 	var kind := -1
-	for q in act:
+	for q in qref.main_first(act):
 		if n >= 5:
 			break
 		n += 1
