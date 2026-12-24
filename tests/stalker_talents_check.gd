@@ -313,7 +313,7 @@ func _assassin() -> void:
 	_use("rouse")
 	_ok(P.rage == 100.0, "Rouse Venom should need venom")
 	_use("cut")
-	_ok(cb.venom_on(m) == 1, "Sinister Cut should leave a dose")
+	_ok(cb.venom_on(m) == 1, "Sly Cut should leave a dose")
 	for i in 7:
 		t.on_auto(m)
 	_ok(cb.venom_on(m) == 5, "venom should stop at 5 doses, not %d" % cb.venom_on(m))

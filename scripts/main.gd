@@ -1576,7 +1576,7 @@ func _update_player(dt: float) -> void:
 		models.cast_pose(P.m, 1.0)
 	elif P.atk_t > 0.0:
 		models.attack_pose(P.m, P.atk_t / combat.SWING_ANIM)
-	combat.strikes.ribbon(dt)
+	combat.strikes.ribbons(dt)
 
 
 ## The height an entity stands at, which also keeps track of whether it is on the watchtower.
