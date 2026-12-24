@@ -2327,6 +2327,7 @@
         "look": {
           "saturation": 0.95,
           "rough_min": 0.85,
+          "lift": 0.65,
           "spec_strength": 0.03
         }
       },
