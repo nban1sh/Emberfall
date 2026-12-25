@@ -58,7 +58,7 @@ func _run() -> void:
 			c.visible = false
 		if k > 6:
 			for l in root.find_children("*", "Label3D", true, false):
-				l.visible = false
+				l.text = ""
 		(game.P.m["root"] as Node3D).visible = k in [0, 2]   # close up, the player would stand in the way
 		await _frames(1)
 		await RenderingServer.frame_post_draw

@@ -89,7 +89,7 @@ static func _pose(kind: String, t: float, seat: float) -> Dictionary:
 			var up := smoothstep(0.0, 1.0, tap)
 			var peer := smoothstep(2.2, 2.6, t) * (1.0 - smoothstep(3.4, 3.9, t))
 			return {"hips": Vector3(0, 68.0, -3), "lean": 0.22 + 0.14 * peer, "nod": 0.4 + 0.1 * peer, "look": 0.35 * peer,
-				"hands": [Vector3(9, 90 + 3 * peer, 33), Vector3(-9 - 5 * up, 93 + 22 * up - 2 * peer, 34 - 10 * up)], "out": 0.8,
+				"hands": [Vector3(9, 90 + 3 * peer, 33), Vector3(-10 - 5 * up, 92 + 11 * up - 2 * peer, 36 - 4 * up)], "out": 0.8,
 				"feet": [Vector3(14, 10.7, 6), Vector3(-15, 10.7, -8)], "knees": Vector3(0, 0, 1)}
 		"doze":
 			# the chin sinks, and comes up with a start

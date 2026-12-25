@@ -32,7 +32,7 @@ THINGS = [
     ("gob_stall", 57, 76, 8, True), ("gob_mat", 57.2, 77.0, 8, False),
     ("gob_hut_a", 61, 74, 0, True), ("gob_mat", 61, 75.0, 0, False), ("gob_rack", 59, 74, 0, True),
     ("gob_hut_b", 64, 75, -40, True), ("gob_mat", 63.4, 75.75, -40, False), ("gob_nest", 62.5, 76.75, -50, False),
-    ("gob_bench", 65, 79, -90, True), ("gob_pantry", 65, 77, -80, True),
+    ("gob_bench", 64.64, 79, -90, True), ("gob_pantry", 65, 77, -80, True),
     ("gob_hut_c", 63, 82, -150, True), ("gob_mat", 62.45, 81.15, -150, False), ("gob_garden", 61, 82, 180, True),
     ("gob_table", 63, 80, 0, True), ("gob_wood", 57, 79, 75, True), ("gob_toy", 58.2, 77.6, 60, False),
     ("gob_string", 59.4, 75.0, 6, False), ("gob_string", 62.7, 78.0, 72, False), ("gob_string", 60.4, 80.7, -8, False),
