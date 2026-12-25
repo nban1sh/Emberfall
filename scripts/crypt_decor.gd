@@ -6,6 +6,7 @@
 extends RefCounted
 
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
+const SOURROOT := "res://assets/crypt/decor/sourroot.glb"      # the goblins' camp on floor 7 (art-src/sourroot/build_sourroot.py)
 const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
 const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure chests (art-src/crypt-decor/build_chests.py)
 const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, banners, rugs (art-src/crypt-decor/build_masonry.py)
@@ -92,6 +93,8 @@ const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05, "
 # Models in the vault are cut from black stone, whatever they are elsewhere.
 const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactites_a", "stalactites_b", "rubble_a", "rubble_b", "rubble_c"]
 
+const HOMELY := ["boulder_a", "boulder_b", "boulder_c", "moss", "pebbles_a", "pebbles_b"]     # what may lie about in a safe camp
+
 var cb                       # crypt_builder.gd
 # Iron you can see between: the cut that opens stonework round the player (crypt_light.gdshaderinc) leaves it whole.
 const SEE_PAST := ["cell_bars", "cell_bars_broken", "cell_side", "door_gate_up", "door_gate_down"]
@@ -105,7 +108,7 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	for f in [FILE, COURT, CHESTS, MASONRY, DOORS, ThroneRoom.FILE]:
+	for f in [FILE, COURT, CHESTS, MASONRY, DOORS, SOURROOT, ThroneRoom.FILE]:
 		if not ResourceLoader.exists(f):
 			continue
 		var sc: Node = (load(f) as PackedScene).instantiate()
@@ -262,10 +265,13 @@ func scatter(cave) -> void:
 				continue
 			var c: Vector3 = wd.ct(x, y)
 			var walled: bool = not (wd.crypt_floor(x - 1, y) and wd.crypt_floor(x + 1, y) and wd.crypt_floor(x, y - 1) and wd.crypt_floor(x, y + 1))
+			var homely: bool = cave.homes.any(func(q): return Vector2(c.x, c.z).distance_to(q[0]) < float(q[1]) + 9.0)      # a camp is swept: no bones, crystals or dripstone
 			for go in 2 if walled else 0:
 				if r.randf() > float(WALL_EVERY[theme]):
 					continue
 				var e := _pick(WALL[theme], r)
+				if homely and not HOMELY.has(str(e[0])):
+					continue
 				var p := Vector2(c.x + r.randf_range(-0.9, 0.9), c.z + r.randf_range(-0.9, 0.9))
 				var sc := r.randf_range(float(e[3]), float(e[4]))
 				var want := float(e[2]) * maxf(sc, 0.85) + 0.15 + float(cave.look["sweep"]) * 0.5   # clear of the ground banked against the rock
@@ -282,6 +288,8 @@ func scatter(cave) -> void:
 					_note(clear, p, 0.75 * sc)
 			if r.randf() < float(GROUND_EVERY[theme]):
 				var e2 := _pick(GROUND[theme], r)
+				if homely and not HOMELY.has(str(e2[0])):
+					continue
 				var p2 := Vector2(c.x + r.randf_range(-1.0, 1.0), c.z + r.randf_range(-1.0, 1.0))
 				if cave._dist_at(p2) > 1.0 and _open(p2) and _free(clear, p2, 0.4):
 					_add(out, str(e2[0]), p2, 0.0, r.randf() * TAU, r.randf_range(float(e2[2]), float(e2[3])))

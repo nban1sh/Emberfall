@@ -261,7 +261,11 @@ func _dark(inside: bool) -> void:
 		amb_c = amb_c.lerp(amb_c.lerp(lc, 0.85), lit_frac)
 		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)), float(cfg.get("lit_ambient_energy", ll.get("lit_ambient_energy", 2.0))), lit_frac)
 		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
-	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
+	# In a safe camp the dark is a warm one (lighting.json is the crypt's; these are the camp's own).
+	var home: float = wd.camp_deep(main.P.x, main.P.z)
+	amb_c = amb_c.lerp(CAMP_AMBIENT, home)
+	amb_e = lerpf(amb_e, CAMP_AMBIENT_ENERGY, home)
+	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm * (1.0 - 0.6 * home), u)
 	# No sky down here for wet stone and iron to mirror.
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if u > 0.5 else Environment.REFLECTION_SOURCE_BG
 	# And where a floor's far walls are left out (crypt_builder.gd), the dark shows, not the sky.
@@ -271,8 +275,13 @@ func _dark(inside: bool) -> void:
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
 	env.tonemap_exposure = lerpf(env.tonemap_exposure, 1.15, u)
-	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))), float(cfg.get("fill_energy", 0.5)) * lerpf(0.75, 1.15, lit_frac), u)
+	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))).lerp(CAMP_FILL, home), lerpf(float(cfg.get("fill_energy", 0.5)) * lerpf(0.75, 1.15, lit_frac), CAMP_FILL_ENERGY, home), u)
 
+
+const CAMP_AMBIENT := Color("#bd9a7a")
+const CAMP_AMBIENT_ENERGY := 0.95
+const CAMP_FILL := Color("#b48a68")
+const CAMP_FILL_ENERGY := 0.55
 
 var _half := Vector4(-1, 0, 0, 0)
 

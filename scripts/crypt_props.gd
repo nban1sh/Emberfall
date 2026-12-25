@@ -262,7 +262,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"tent":
 			_tent(pos, ry)
 		"campfire":
-			_campfire(pos)
+			_campfire(pos, sc)
 		"crate", "barrel":
 			if cb.decor.place(kind, pos, ry) != null:
 				pass
@@ -702,10 +702,11 @@ func _tent(pos: Vector3, ry: float) -> void:
 	_part(h, sk, "bone", Vector3(1.7, 1.35, 1.4))
 
 
-func _campfire(pos: Vector3) -> void:
+## flame: how tall the fire burns; a low one goes under a pot.
+func _campfire(pos: Vector3, flame := 1.0) -> void:
 	if cb.decor.place("campfire", pos, rng.randf() * TAU) != null:
 		var fire := _holder(pos, 0.0)
-		_flame(fire, Vector3(0, 0.15, 0), 1.3)
+		_flame(fire, Vector3(0, 0.15, 0), 1.3 * flame)
 		_light(fire, Vector3(0, 1.3, 0), "#ff8a3a", 11.0, 2.2)
 		return
 	var wb = _wb()

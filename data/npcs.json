@@ -1084,8 +1084,8 @@
     },
     {
      "kind": "ask",
-     "label": "What about the goblins by the fire?",
-     "reply": "That's the Sourroot clan. They came up out of the warrens with Skrag's slavers after them, same as me. They don't eat people, I did ask. Old Vosk hates Skrag even more than I do, so we get along."
+     "label": "Who put up that sign with the root on it?",
+     "reply": "That's the Sourroot clan. They live at the end of that tunnel, behind the gate. They came up out of the warrens with Skrag's slavers after them, same as me. They don't eat people, I did ask. Old Vosk hates Skrag even more than I do, so we get along."
     }
    ]
   },
@@ -1094,11 +1094,13 @@
    "name": "Grandmother Vosk",
    "title": "Sourroot Elder",
    "floor": 7,
-   "x": 636.0,
-   "y": 77.0,
-   "face": -56,
+   "x": 660.0,
+   "y": 76.0,
+   "face": 0,
    "look": {
     "monster": "goblin",
+    "moves": "sit",
+    "seat": 0.42,
     "color": "#6a7c48",
     "scale": 1.15,
     "label_y": 1.4
@@ -1120,11 +1122,12 @@
    "name": "Rikket",
    "title": "Sourroot Peddler",
    "floor": 7,
-   "x": 630.6,
-   "y": 81.0,
-   "face": 129,
+   "x": 657.1,
+   "y": 75.33,
+   "face": 8,
    "look": {
     "monster": "goblin",
+    "moves": "idle",
     "color": "#7f9a4c",
     "scale": 1.1,
     "label_y": 1.4
@@ -1139,30 +1142,110 @@
    "name": "Snib",
    "title": "Sourroot Firekeeper",
    "floor": 7,
-   "x": 631.2,
-   "y": 77.6,
-   "face": 67,
+   "x": 659.0,
+   "y": 79.0,
+   "face": 135,
    "look": {
     "monster": "goblin",
+    "moves": "warm",
+    "seat": 0.35,
     "color": "#768c44",
     "scale": 1.25,
     "label_y": 1.4
    },
    "lines": [
     "I look after the fire. It's a good fire, it doesn't talk.",
-    "The big ones don't come past the tents. They're scared of Vosk."
+    "The big ones don't come past the gate. They're scared of Vosk."
    ],
    "services": [
     {
      "kind": "rest",
      "label": "Sit by the fire",
-     "reply": "You sit with your back to the rock. Snib feeds the fire and says nothing. When you stand up, the aches are gone."
+     "reply": "You sit down on the log beside Snib. Snib feeds the fire and says nothing. When you stand up, the aches are gone."
     },
     {
      "kind": "ask",
      "label": "Is it safe here?",
-     "reply": "Safe enough. Skrag's lot know whose fire this is and they stay away. The spiders don't like the smoke from the root. Just don't go wandering off in the dark past the tents."
+     "reply": "Safe enough. Skrag's lot know whose fire this is and they stay away. The spiders don't like the smoke from the root. Just don't go wandering off in the dark past the gate."
     }
+   ]
+  },
+  {
+   "id": "hob",
+   "name": "Hob",
+   "title": "Sourroot Cook",
+   "floor": 7,
+   "x": 660.72,
+   "y": 77.8,
+   "face": -67,
+   "look": {
+    "monster": "goblin",
+    "moves": "stir",
+    "color": "#84954e",
+    "scale": 1.12,
+    "name_m": 9,
+    "label_y": 1.4
+   },
+   "lines": [
+    "There's plenty, sit down. It's mushrooms and root, and a cave fish if you find a lump.",
+    "Don't let Midge near the pot. Last time she put a boot in it to see what would happen."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What's in the stew?",
+     "reply": "Mushrooms from the garden, mostly, and enough sourroot to keep everybody awake till morning. You get used to the taste. The little ones hold their noses."
+    }
+   ]
+  },
+  {
+   "id": "cogg",
+   "name": "Cogg",
+   "title": "Sourroot Tinker",
+   "floor": 7,
+   "x": 664.1,
+   "y": 79.0,
+   "face": 90,
+   "look": {
+    "monster": "goblin",
+    "moves": "tinker",
+    "color": "#6f8646",
+    "scale": 1.08,
+    "name_m": 9,
+    "label_y": 1.4
+   },
+   "lines": [
+    "Hold on, I've nearly got it. No. No, I haven't.",
+    "If you find any cogs down there, I want them. Bent ones too."
+   ],
+   "services": [
+    {
+     "kind": "ask",
+     "label": "What are you making?",
+     "reply": "It's a bell for the gate. When somebody pulls the rope, this wheel turns that one and the hammer comes down. So far the hammer only comes down on my thumb."
+    }
+   ]
+  },
+  {
+   "id": "old_grub",
+   "name": "Old Grub",
+   "title": "Sourroot",
+   "floor": 7,
+   "x": 662.5,
+   "y": 76.73,
+   "face": -50,
+   "look": {
+    "monster": "goblin",
+    "moves": "doze",
+    "seat": 0.17,
+    "color": "#8a9060",
+    "scale": 1.1,
+    "name_m": 9,
+    "label_y": 1.2
+   },
+   "lines": [
+    "I wasn't asleep. I was resting my eyes. Don't tell Vosk.",
+    "I dug for Skrag for nine years. Now I sit on a cushion. I like the cushion better."
    ]
   },
   {
@@ -1526,6 +1609,46 @@
   }
  ],
  "patrols": [
+  {
+   "id": "midge",
+   "name": "Midge",
+   "title": "Sourroot",
+   "floor": 7,
+   "route": [[662.0, 77.7], [662.0, 79.3], [661.3, 80.1], [659.2, 80.1], [657.9, 79.2], [657.9, 77.7], [659.2, 76.95], [660.9, 76.95]],
+   "speed": 2.3,
+   "look": {
+    "monster": "goblin",
+    "moves": "idle",
+    "color": "#93a85a",
+    "scale": 0.74,
+    "name_m": 9,
+    "label_y": 1.3
+   },
+   "lines": [
+    "I'm being the slaver. Tuck's being Vosk. Vosk always wins.",
+    "I pushed the toy boar all the way to the gate and nobody saw me."
+   ]
+  },
+  {
+   "id": "tuck",
+   "name": "Tuck",
+   "title": "Sourroot",
+   "floor": 7,
+   "route": [[657.9, 79.2], [657.9, 77.7], [659.2, 76.95], [660.9, 76.95], [662.0, 77.7], [662.0, 79.3], [661.3, 80.1], [659.2, 80.1]],
+   "speed": 2.3,
+   "look": {
+    "monster": "goblin",
+    "moves": "idle",
+    "color": "#7d9c56",
+    "scale": 0.68,
+    "name_m": 9,
+    "label_y": 1.3
+   },
+   "lines": [
+    "Are you really from up top? Is it true there's no roof?",
+    "Hob says I can have the lump if I eat the root first."
+   ]
+  },
   {
    "name": "Fort Guard",
    "title": "Allied Powers",

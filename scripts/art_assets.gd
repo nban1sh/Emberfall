@@ -7,6 +7,7 @@ extends RefCounted
 const ROOT := "res://assets/"
 const BossModel = preload("res://scripts/boss_model.gd")
 const ShieldFit = preload("res://scripts/shield_fit.gd")
+const GoblinMoves = preload("res://scripts/goblin_moves.gd")
 
 var cfg: Dictionary = {}
 var report: Array = []
@@ -2707,7 +2708,8 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	var first := true
 	var all: Array = []
 	_mesh_instances(model, all)
-	for sn in spec.get("show_nodes", []):   # parts a model hides by default, e.g. the goblin's dagger
+	var moves := str(o.get("moves", ""))    # a goblin of Sourroot Camp: at peace, so without the dagger
+	for sn in spec.get("show_nodes", []) if moves == "" else []:   # parts a model hides by default, e.g. the goblin's dagger
 		var hn := model.find_child(str(sn), true, false)
 		if hn is Node3D:
 			(hn as Node3D).visible = true
@@ -2736,7 +2738,7 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 		for bs in shapes:   # e.g. the goblin's WeaponGrip, which closes its hand round the dagger
 			var bi := mi.find_blend_shape_by_name(StringName(bs))
 			if bi >= 0:
-				mi.set_blend_shape_value(bi, float(shapes[bs]))
+				mi.set_blend_shape_value(bi, float(shapes[bs]) if moves == "" or GoblinMoves.TOOLS.has(moves) else 0.0)
 		var bb := _xf_to(mi, holder) * _skin_offset(mi) * mi.mesh.get_aabb()
 		aabb = bb if first else aabb.merge(bb)
 		first = false
@@ -2746,6 +2748,17 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	holder.position.y = -aabb.position.y * s
 	holder.rotation.y = deg_to_rad(float(spec.get("yaw_deg", 0.0)))
 	root.scale = Vector3.ONE * float(o.get("scale", 1.0))
+	var set_name := kind
+	if ap != null and moves != "":
+		for sk: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+			var unit: float = _xf_to(sk, holder).basis.get_scale().x * s * root.scale.x
+			var clip := GoblinMoves.give(ap, sk, roles["idle"], moves, float(o.get("seat", 0.0)), unit)
+			if clip != "":
+				roles["rest"] = roles["idle"]      # what they do while they talk (main.gd _npc_attention)
+				roles["idle"] = clip
+				set_name = "camp_" + moves
+			if GoblinMoves.TOOLS.has(moves):
+				GoblinMoves.new().hold(sk, root, moves)
 	if ap != null and roles.has("idle"):
 		ap.play(roles["idle"], -1, 1.0, false)
 		ap.seek(fmod(float(o.get("variant", 0)) * 0.37, maxf(ap.get_animation(roles["idle"]).length, 0.1)), true)
@@ -2754,7 +2767,7 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	root.add_child(neck)
 	if ap == null:
 		return {"root": root, "body": holder, "head": neck, "kind": "prop"}
-	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": kind}
+	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": set_name}
 
 
 var _moved := {}
