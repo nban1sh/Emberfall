@@ -90,12 +90,7 @@ func build_level(n: int) -> Node3D:
 	if n < 1 or n > infos.size():
 		return null
 	var li: Dictionary = infos[n - 1]
-	if not _pre.is_empty() and int(_pre["n"]) != n:
-		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
-		var done: Dictionary = _pre
-		_pre = {}
-		if not levels.has(int(done["n"])):
-			_pre_done[int(done["n"])] = done["meshes"]
+	_tidy_jobs(n)
 	lv = n
 	lx0 = int(li["x"])
 	lx1 = int(li["x"]) + int(li["w"])
@@ -469,10 +464,6 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 	if _pre_done.has(lv):
 		pieces = _pre_done[lv]
 		_pre_done.erase(lv)
-	elif _pre.get("n", 0) == lv:
-		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
-		pieces = _pre["meshes"]
-		_pre = {}
 	elif lv == 1 and not first_shell.is_empty():
 		pieces = first_shell
 	else:
@@ -576,11 +567,6 @@ func _rough_walls(m: Material) -> void:
 	if _pre_done.has(lv):
 		meshes = _pre_done[lv]
 		_pre_done.erase(lv)
-	elif _pre.get("n", 0) == lv:
-		# made ahead on a worker thread while the player was on the level above or below
-		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
-		meshes = _pre["meshes"]
-		_pre = {}
 	else:
 		meshes = _rough_compute(lx0, lx1, theme)
 	for mesh in meshes:
@@ -591,43 +577,68 @@ func _rough_walls(m: Material) -> void:
 
 
 ## Deep-crypt thread: rough wall meshes for a level, made on a worker thread ahead of time so the
-## stair down doesn't stall. Only one runs at a time, and build_level waits for it.
-var _pre := {}             # {"n", "task", "meshes"}
+## stair down doesn't stall. build_level waits for its own.
+var _jobs := {}            # levels being worked out on worker threads: n -> {"task", "cave", "meshes"}
 var _wtheme := "barrow"    # the look _wall_d works to (set by whoever is computing)
 var _pre_done := {}        # n -> meshes made ahead for a level not built yet
 
 
-func prebuild(n: int) -> void:
-	if ready(n) or prebuild_busy():
+## Starts working out level n's walls on a worker thread. One floor at a time, unless now is set: the player
+## is waiting for this one, so it neither queues behind another floor nor holds back from the processor.
+func prebuild(n: int, now := false) -> void:
+	_tidy_jobs()
+	if levels.has(n) or _pre_done.has(n) or _jobs.has(n) or (not now and not _jobs.is_empty()):
 		return
-	if not _pre.is_empty():   # done, but not built yet: keep it for when it is
-		WorkerThreadPool.wait_for_task_completion(int(_pre["task"]))
-		_pre_done[int(_pre["n"])] = _pre["meshes"]
-		_pre = {}
 	var infos: Array = wd.cr.get("level_info", [])
 	if n < 1 or n > infos.size():
 		return
 	var li: Dictionary = infos[n - 1]
-	var job := {"n": n, "meshes": []}
-	_pre = job
+	var job := {"cave": CryptCave.new(), "meshes": [], "task": -1}
+	_jobs[n] = job
 	var x0 := int(li["x"])
 	var x1 := int(li["x"]) + int(li["w"])
 	var th := str(li.get("theme", "barrow"))
-	job["task"] = WorkerThreadPool.add_task(func(): job["meshes"] = _rough_compute(x0, x1, th))
+	if now:
+		CryptCave.hurry_by(1)
+	job["task"] = WorkerThreadPool.add_task(func():
+		job["meshes"] = _rough_compute(x0, x1, th, job["cave"], now)
+		if now:   # here and not in _tidy_jobs, which nobody calls once the player has quit to the title
+			CryptCave.hurry_by(-1)
+		, now)
+
+
+## Moves finished work from _jobs to _pre_done, and with wait_n waits for that level's.
+func _tidy_jobs(wait_n := 0) -> void:
+	for n in _jobs.keys():
+		if n == wait_n or WorkerThreadPool.is_task_completed(int(_jobs[n]["task"])):
+			WorkerThreadPool.wait_for_task_completion(int(_jobs[n]["task"]))
+			_pre_done[n] = _jobs[n]["meshes"]
+			_jobs.erase(n)
 
 
 ## Whether level n can be shown without working out its walls first.
 func ready(n: int) -> bool:
-	return levels.has(n) or _pre_done.has(n) or (int(_pre.get("n", 0)) == n and not prebuild_busy())
+	_tidy_jobs()
+	return levels.has(n) or _pre_done.has(n)
 
 
 func prebuild_busy() -> bool:
-	return not _pre.is_empty() and not WorkerThreadPool.is_task_completed(int(_pre["task"]))
+	_tidy_jobs()
+	return not _jobs.is_empty()
 
 
-func _rough_compute(x_from: int, x_to: int, th: String) -> Array:
+## How far along level n's walls are, 0 to 1.
+func prebuild_progress(n: int) -> float:
+	if ready(n):
+		return 1.0
+	return (_jobs[n]["cave"] as CryptCave).progress() if _jobs.has(n) else 0.0
+
+
+func _rough_compute(x_from: int, x_to: int, th: String, shape: CryptCave = null, hurry := false) -> Array:
 	if bool(wd.cr.get("caverns", true)):
-		return CryptCave.new().compute(wd, x_from, x_to, th, y0, calm_points(x_from, x_to))
+		if shape == null:
+			shape = CryptCave.new()
+		return shape.compute(wd, x_from, x_to, th, y0, calm_points(x_from, x_to), hurry)
 	_wtheme = th
 	var out_meshes: Array = []
 	var faces: Array = []
