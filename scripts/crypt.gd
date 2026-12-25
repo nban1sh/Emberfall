@@ -1205,6 +1205,17 @@ func ever_lit(b: Dictionary) -> bool:
 	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"]))
 
 
+## Whether floor n is finished: every brazier lit and its boss beaten. Its braziers then burn for good,
+## whatever the omen (Nick, Dec 24).
+func done(n: int) -> bool:
+	if not deep["lifted"].has(n):
+		return false
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == n:
+			return deep["seals"].has(str(a["boss"])) or (str(a["boss"]) == last_door.BOSS and _beat_the_last())
+	return true
+
+
 ## The ids of floor n's braziers, from barrow.json, whether or not the floor has been built yet.
 func brazier_ids(n: int) -> Array:
 	var out: Array = []

@@ -277,7 +277,22 @@ func _dying_flames() -> void:
 	_ok(cr.deep["lifted"].has(2), "lighting them all still lifts the dark")
 	om.tick(80.0)
 	cr._beacons()
-	_ok(bs.all(func(b): return not b["lit"]), "even on such a floor they go out")
+	_ok(bs.all(func(b): return not b["lit"]), "even on such a floor they go out, while its boss lives")
+	var boss := str(main.wd.cr["arenas"].filter(func(a): return int(a["level"]) == 2)[0]["boss"])
+	var had: Array = cr.deep["seals"].duplicate()
+	cr.deep["seals"].append(boss)
+	cr._beacons()
+	_ok(cr.done(2) and bs.all(func(b): return b["lit"]), "with its boss beaten too, they burn for good")
+	# Nick's save of Dec 24: back on a finished floor in a trip that had already drawn Dying Flames there
+	om.trip["omens"]["2"] = "embers_die"
+	om.enter(2)
+	cr._beacons()
+	_ok(om.id() != "embers_die" and bs.all(func(b): return b["lit"]), "a finished floor gets another omen (%s)" % om.id())
+	var drawn := {}
+	for i in 300:
+		drawn[om._draw(2)] = true
+	_ok(not drawn.has("embers_die") and drawn.size() > 3, "and never draws that one")
+	cr.deep["seals"] = had
 	_under(2, "risen")
 	cr._beacons()
 	_ok(bs.all(func(b): return b["lit"]), "the next trip finds them burning")

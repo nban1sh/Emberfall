@@ -104,7 +104,7 @@ func enter(fl: int) -> void:
 	away = 0.0
 	if not trip["on"]:
 		_begin()
-	if id() == "":
+	if id() == "" or current().has("burn") and main.crypt.done(fl):   # nothing burns out on a finished floor
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
 	var o := current()
@@ -131,11 +131,13 @@ func _begin() -> void:
 
 
 ## Any omen that may turn up on this floor, but not the last trip's nor one from the floors just above.
+## Dying Flames keeps off floors the player has finished, whose braziers burn for good.
 func _draw(fl: int) -> String:
 	var skip := [str(trip["before"].get(str(fl), ""))]
 	for i in range(1, int(data["trip"]["apart"]) + 1):
 		skip.append(str(trip["omens"].get(str(fl - i), "")))
-	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip)
+	var done: bool = main.crypt.done(fl)
+	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip and not (done and defs[o].has("burn")))
 	return pool[rng.randi() % pool.size()]
 
 
@@ -232,7 +234,7 @@ func elite_odds(m) -> float:
 ## Whether a brazier burns, given whether it would without an omen. (The fire bowls hung in boss
 ## rooms aren't braziers, and always burn.)
 func burns(b: Dictionary, on: bool) -> bool:
-	if not current().has("burn") or int(b["level"]) != floor_n:
+	if not current().has("burn") or int(b["level"]) != floor_n or main.crypt.done(floor_n):
 		return on
 	return burning.has(str(b["id"]))
 
