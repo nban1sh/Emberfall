@@ -60,7 +60,7 @@ func setup(hud_ref, tal_ref) -> void:
 	hud.menu_grid.add_child(menu_btn)
 	meter = Control.new()
 	meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud._place(meter, 0.5, 1, 0.5, 1, -165, -126, 165, -106)
+	hud._place(meter, 0.5, 1, 0.5, 1, -165, -186, 165, -166)   # between the experience and cast bars
 	meter.draw.connect(_draw_meter)
 	hud.game_box.add_child(meter)
 	hud.game_box.move_child(meter, 0)   # under the windows, like the bars
