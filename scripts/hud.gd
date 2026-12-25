@@ -1,9 +1,11 @@
 extends CanvasLayer
+const Notice := preload("res://scripts/notice.gd")
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
 const RewardView = preload("res://scripts/reward_view.gd")
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
+const SpeechBox = preload("res://scripts/speech_box.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
 const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const LootFeed = preload("res://scripts/loot_feed.gd")
@@ -81,6 +83,7 @@ var menu_tips: Button
 var banner_label: Label
 var death_text: Label
 var banner_tween: Tween
+var notices: Notice
 var panels := {}
 var big_map: Control
 var disc_grid: GridContainer
@@ -112,8 +115,10 @@ var dlg_box: VBoxContainer
 var dlg_npc = null
 var dlg_say := ""
 var tracker: VBoxContainer
+const TRACKER_W := 290.0   # quest text wraps at this width
 var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
+var speech: SpeechBox
 var settings                # settings_ui.gd: sound, mouse and keys
 var loot_feed = null        # loot_feed.gd: pop-ups for what the player gets
 var ask_box: VBoxContainer
@@ -950,6 +955,14 @@ func _build_game() -> void:
 	banner_label.modulate.a = 0.0
 	game_box.add_child(banner_label)
 
+	# story and danger lines, under the banner and clear of the attack warning
+	notices = Notice.new()
+	notices.add_theme_font_size_override("font_size", 24)
+	notices.add_theme_color_override("font_color", Color("#fff0cc"))
+	notices.add_theme_font_override("font", serif)
+	_place(notices, 0.24, 0.17, 0.76, 0.17, 0, 135, 0, 205)
+	game_box.add_child(notices)
+
 	# target frame
 	tf_box = UnitFrame.new(self, true)
 	_place(tf_box, 0, 0, 0, 0, 318, 20, 548, 100)
@@ -971,6 +984,9 @@ func _build_game() -> void:
 	bar_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	game_box.add_child(bar_row)
 	_build_bar()
+
+	speech = SpeechBox.new(self)
+	game_box.add_child(speech)
 
 	err_label = _label("", 20, Color("#ff5040"), true)
 	err_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1634,6 +1650,12 @@ func chat(kind: String, msg: String) -> void:
 		chat_log.remove_paragraph(0)
 
 
+## A story or danger moment: written to the log and shown on screen for a few seconds.
+func event(msg: String) -> void:
+	chat("sys", msg)
+	notices.push(msg)
+
+
 func banner(title: String, sub: String) -> void:
 	banner_label.text = title + ("\n" + sub if sub != "" else "")
 	if banner_tween:
@@ -1979,7 +2001,8 @@ func setup_quests(q) -> void:
 	tracker = VBoxContainer.new()
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.add_theme_constant_override("separation", 1)
-	_place(tracker, 1, 0, 1, 0, -260, 262, -12, 620)
+	_place(tracker, 1, 0, 1, 0, -TRACKER_W - 12.0, 262, -12, 620)
+	tracker.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # never past the right edge of the screen
 	var th := Theme.new()   # a dark edge, so the words can be read against a bright wall or the sky
 	th.set_constant("outline_size", "Label", 5)
 	th.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.85))
@@ -2044,12 +2067,25 @@ func refresh_quests() -> void:
 			kind = int(story)
 			var head := _label("MAIN STORY" if story else "SIDE QUESTS", 11, qref.colour_of(q).darkened(0.25))
 			tracker.add_child(head)
-		tracker.add_child(_label(qref.mark_of(q) + str(q["title"]) + ("  (Complete)" if ready else ""), 16 if story else 14, qref.colour_of(q), story))
+		_tracker_line(qref.mark_of(q) + str(q["title"]) + ("  (Complete)" if ready else ""), 16 if story else 14, qref.colour_of(q), story)
 		for line in _obj_lines(q):
-			tracker.add_child(_label("     - " + line, 13, Color("#9fe08a") if ready else INK))
+			# the no-break space keeps the count on the same row as the last word
+			_tracker_line("- " + line.replace(": ", ":\u00a0"), 13, Color("#9fe08a") if ready else INK, false, 18.0)
 	journal.refresh()
 	if panels.has("dialog") and panels["dialog"].visible and dlg_npc != null:
 		_dialog_list()
+
+
+## One tracker row, wrapped to the tracker's width. indent moves the wrapped rows in as well.
+func _tracker_line(text: String, size: int, col: Color, heading: bool = false, indent: float = 0.0) -> void:
+	var l := _label(text, size, col, heading)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(TRACKER_W, 0)
+	if indent > 0.0:
+		var pad := StyleBoxEmpty.new()
+		pad.content_margin_left = indent
+		l.add_theme_stylebox_override("normal", pad)
+	tracker.add_child(l)
 
 
 ## say: what they have to say about a quest that sent the player to them, in place of a greeting.
@@ -2172,10 +2208,10 @@ func _dialog_quest(qid: String) -> void:
 	dlg_box.add_child(_label("Objectives", 17, GOLD, true))
 	if active:
 		for line in _obj_lines(q):
-			dlg_box.add_child(_label("  - " + line, 14))
+			dlg_box.add_child(_wrap("  - " + line, 14))
 	else:
 		for o in q["objectives"]:
-			dlg_box.add_child(_label("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
+			dlg_box.add_child(_wrap("  - %s: %d" % [str(o["label"]), int(o["count"])], 14))
 	dlg_box.add_child(_label("You will receive" if ready else "Rewards", 17, GOLD, true))
 	dlg_box.add_child(RewardView.build(self, q, ready))
 	if ready and not main.items.reward_fits(q):

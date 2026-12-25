@@ -85,7 +85,7 @@ func _begin(n: int) -> void:
 	if not hunt.is_empty():
 		hunt["state"] = "wait"
 		hunt["t"] = rng.randf_range(15.0, 25.0)
-		main.hud.chat("sys", "Behind you, on the stair, something else takes a step.")
+		main.hud.event("Behind you, on the stair, something else takes a step.")
 	elif p["hunts"]:
 		hunt = {"e": null, "state": "wait", "t": _between(data["hunter"]["first"]), "seen": 0, "phase": 0, "sec": _section(n), "home": n}
 	if not p["captive"].is_empty():
@@ -636,7 +636,7 @@ func _stalk(dt: float) -> void:
 			return
 		if e == null:
 			_make_hunter(at)
-			main.hud.chat("sys", "Something is following you.")
+			main.hud.event("Something is following you.")
 			main.sfx("crypt_whisper")
 		hunt["seen"] += 1
 		_show_hunter(at)
@@ -650,9 +650,9 @@ func _stalk(dt: float) -> void:
 		if not hunt.get("told", false):
 			hunt["told"] = true
 			if wd.camp_at(_me().x, _me().z).is_empty():
-				main.hud.chat("sys", "It waits past the edge of the firelight. It will not come near a burning brazier.")
+				main.hud.event("It waits past the edge of the firelight. It will not come near a burning brazier.")
 			else:
-				main.hud.chat("sys", "It waits past the edge of the camp's firelight. It will not come in among the goblins.")
+				main.hud.event("It waits past the edge of the camp's firelight. It will not come in among the goblins.")
 		return
 	if main.combat.in_combat() and held < float(c["patience"]):
 		return
@@ -697,7 +697,7 @@ func _strike(_dt: float) -> void:
 			"text": "Takes %d%% more damage near a lit brazier." % roundi(float(li["more"]) * 100.0)})
 		if not hunt["fire"]:
 			hunt["fire"] = true
-			main.hud.chat("sys", "%s shrinks from the brazier's light." % e.name)
+			main.hud.event("%s shrinks from the brazier's light." % e.name)
 
 
 func _withdraw(txt: String) -> void:
@@ -708,7 +708,7 @@ func _withdraw(txt: String) -> void:
 	hunt["state"] = "wait"
 	hunt["t"] = _between(data["hunter"]["again"])
 	hunt["told"] = false
-	main.hud.chat("sys", txt)
+	main.hud.event(txt)
 
 
 # ---------------- the prisoner ----------------
@@ -768,7 +768,7 @@ func _put_captive(p: Dictionary) -> void:
 	_model(node, theme, "straw_a", Vector3(-0.2, 0, -0.1), 0.0, 1.1)
 	escort = {"e": e, "p": p, "who": who, "state": "bound", "trail": [], "waves": [], "irons": node, "call": 0.0, "t": 0.0}
 	_restat_captive()
-	main.hud.chat("sys", "Somewhere on this floor, a living voice is calling for help.")
+	main.hud.event("Somewhere on this floor, a living voice is calling for help.")
 
 
 func _restat_captive() -> void:
@@ -782,6 +782,8 @@ func _drop_captive() -> void:
 	if escort.is_empty():
 		return
 	var e = escort["e"]
+	if escort["state"] != "saved":      # their thanks can be read after they have gone up the stair
+		main.hud.speech.hush()
 	for m in main.combat.mobs:
 		m.threat.erase(e)
 	main.ents.erase(e)
@@ -823,8 +825,7 @@ func free_captive() -> void:
 func _say(txt: String) -> void:
 	var e = escort["e"]
 	main.hud.chat("say", "%s says: %s" % [e.name, txt])
-	e.bubble.text = txt
-	e.bubble.visible = true
+	main.hud.speech.say(e.name, txt)
 	e.say_t = 5.0
 
 
@@ -839,8 +840,6 @@ func _lead(dt: float) -> void:
 	var cmb = main.combat
 	if e.say_t > 0.0:
 		e.say_t -= dt
-		if e.say_t <= 0.0:
-			e.bubble.visible = false
 	escort["t"] += dt
 	if e.dead:
 		_place_captive(dt)
@@ -849,6 +848,7 @@ func _lead(dt: float) -> void:
 			escort["t"] = 0.0
 			escort["p"]["done"] = true
 			main.hud.banner("%s is dead" % e.name, "")
+			main.hud.speech.hush()
 		elif escort["t"] > 20.0:
 			_drop_captive()
 		return
@@ -887,7 +887,6 @@ func _place_captive(dt: float) -> void:
 	main._place(e, dt, e.cur_speed / 7.5 if e.moving else 0.0)
 	if e.dead:
 		e.m["root"].rotation.x = lerpf(e.m["root"].rotation.x, -1.45, minf(1.0, dt * 6.0))
-		e.bubble.visible = false
 	e.label.visible = not e.dead and _flat(_pos(e), _me()) < 30.0
 
 
