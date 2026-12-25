@@ -21,6 +21,7 @@ func _process(_d: float) -> bool:
 		_marks()
 		_vurn_ward()
 		_ledge()
+		_wrack()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -441,6 +442,44 @@ func _ledge() -> void:
 			_run(3.0)
 		_ok(float(m.ex.get("lift", 0.0)) == 0.0 and main.wd.walkable(m.x, m.z, 0.3), "he should be back on the floor")
 		fi.reset(m)
+
+
+## Nick, Dec 25: Mother Wrack weeps on the ground until someone comes, then floats; she flies at people and
+## comes up under them, and never goes back to her weeping pose while she fights.
+func _wrack() -> void:
+	var fi = main.fights
+	var P = main.P
+	var m = _face("mother_wrack")
+	var up := float(fi.data["mother_wrack"]["float"]["up"])
+	_run(4.0)
+	_ok(str(m.ex["pose"]) != "weep" and absf(float(m.ex["lift"]) - up) < 0.7, "Mother Wrack should be in the air once the fight is on")
+	var st: Dictionary = m.ex["st"]
+	for mv in ["swoop_3", "dive"]:
+		st.erase("cur")
+		st["gap"] = 99.0
+		m.x = m.hx
+		m.z = m.hz
+		var from := Vector2(m.x, m.z)
+		var far := 0.0
+		var low := 0.0
+		var safe := true
+		fi._begin(m, st, P, mv)
+		for i in 400:
+			if not st.has("cur"):
+				break
+			_run(0.05)
+			far = maxf(far, from.distance_to(Vector2(m.x, m.z)))
+			low = minf(low, float(m.ex["lift"]))
+			safe = safe and (float(m.ex["lift"]) > -1.4 or m.evading)
+		_ok(not st.has("cur") and far > 3.0, "%s should carry her across the room and end" % mv)
+		_ok(fi.in_arena(m, m.x, m.z) and main.wd.walkable(m.x, m.z, 0.2), "%s should leave her on open floor" % mv)
+		_ok((low < -3.0) == (mv == "dive") and safe, "only the dive takes her under, and nothing reaches her there")
+		_run(1.5)
+		_ok(not m.evading and not m.ex.has("under") and float(m.ex["lift"]) > 0.5, "after %s she should float in reach again" % mv)
+	fi._begin(m, st, P, "dive")
+	_run(1.6)
+	fi.reset(m)
+	_ok(float(m.ex["lift"]) == 0.0 and str(m.ex["pose"]) == "weep" and not m.ex.has("under"), "after a lost fight she weeps on the ground again")
 
 
 ## A character from before the boss rooms, whose deepest sign is on floor 6, may still go down to it.

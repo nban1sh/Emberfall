@@ -1,6 +1,6 @@
 {
  "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. harder: every boss's health and blow on top of its own numbers. party_hp: extra health for each companion. wound: what a marked blow leaves on the player for dur seconds, up to full of them: each makes the next marked blow marks harder and healing heal_cut weaker. A boss's own wound changes any of that and can answer a full one with a move (then) or a burst. light: a mark that leaves none.",
- "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). fall: chains on a rows mark, with hangs on the boss: spiked weights over those rows drop as the blow lands (scripts/chain_fall.gd). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, perch, lights, move. perch: up on the boss's ledge (at: tiles from the corner of its room, up: metres) while the dead it calls come in; each still alive after time gives back heal of its health and it lands with the move fed, with none left it falls with the move starved. ward first: nothing hurts the boss while the object stands, until this character has beaten it once. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
+ "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). fall: chains on a rows mark, with hangs on the boss: spiked weights over those rows drop as the blow lands (scripts/chain_fall.gd). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it; with a pose it flies in that instead of running, and without stagger a wall only ends it; then: the move that follows), leap, pull, eat, dive (down through the floor, up again under each of its marks; needs float). float: the boss hangs up metres off the ground from when the fight wakes it (wake: seconds it stays down first), in pose; a move's rise lifts it higher. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, perch, lights, move. perch: up on the boss's ledge (at: tiles from the corner of its room, up: metres) while the dead it calls come in; each still alive after time gives back heal of its health and it lands with the move fed, with none left it falls with the move starved. ward first: nothing hurts the boss while the object stands, until this character has beaten it once. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
  "rules": {
   "gap": [2.2, 3.4],
   "party_hp": 0.3,
@@ -144,16 +144,109 @@
    "marks": 1.1,
    "intro": "Somewhere under the water, a woman is counting.",
    "pose": "weep",
+   "intro_secs": 3.6,
+   "float": {"up": 1.1, "pose": "hover", "wake": 0.9},
    "opens": "The black water drains away with a long breath, and the stair stands clear.",
    "moves": {
-    "slash": {"name": "Tally Marks", "anim": "slash", "windup": 0.8, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 80, "length": 5, "mult": 1.4, "status": {"status": "bleed", "dur": 6, "dot": 0.15}}], "first": 3, "range": [0, 5]},
-    "drown": {"name": "Rising Water", "anim": "wail", "windup": 1.3, "cooldown": 12, "marks": [{"shape": "circle", "at": "each", "radius": 2.8, "mult": 1.2, "leave": {"radius": 2.8, "dur": 12, "dps": 0.35, "status": "slow", "color": "#3a8a90"}}], "first": 6, "range": [0, 30]},
-    "wail": {"name": "The Weeping", "anim": "wail", "windup": 2.2, "cooldown": 18, "marks": [{"shape": "ring", "at": "self", "inner": 5, "radius": 40, "delay": 0, "mult": 2.0, "color": "#a0ffd0"}], "first": 10, "range": [0, 40], "hint": "Run to her!"}
+    "slash": {
+     "name": "Tally Marks",
+     "anim": "slash",
+     "windup": 0.8,
+     "cooldown": 8,
+     "marks": [{"shape": "cone", "at": "self", "angle": 80, "length": 5, "mult": 1.4, "status": {"status": "bleed", "dur": 6, "dot": 0.15}}],
+     "first": 3,
+     "range": [0, 5]
+    },
+    "drown": {
+     "name": "Rising Water",
+     "anim": "wail",
+     "windup": 1.3,
+     "cooldown": 12,
+     "marks": [{"shape": "circle", "at": "each", "radius": 2.8, "mult": 1.2, "leave": {"radius": 2.8, "dur": 12, "dps": 0.35, "status": "slow", "color": "#3a8a90"}}],
+     "first": 6,
+     "range": [0, 30]
+    },
+    "wail": {
+     "name": "The Weeping",
+     "anim": "wail",
+     "windup": 2.2,
+     "cooldown": 18,
+     "marks": [{"shape": "ring", "at": "self", "inner": 5, "radius": 40, "delay": 0, "mult": 2.0, "color": "#a0ffd0"}],
+     "first": 10,
+     "range": [0, 40],
+     "hint": "Run to her!",
+     "rise": 2.0
+    },
+    "swoop": {
+     "name": "Cold Embrace",
+     "anim": "swoop",
+     "kind": "charge",
+     "pose": "swoop",
+     "speed": 18,
+     "windup": 1.1,
+     "recover": 0,
+     "cooldown": 15,
+     "length": 24,
+     "width": 3,
+     "mult": 1.5,
+     "knock": 3,
+     "first": 5,
+     "range": [0, 40],
+     "rise": 1.3
+    },
+    "swoop_2": {
+     "name": "Cold Embrace",
+     "anim": "swoop",
+     "kind": "charge",
+     "pose": "swoop",
+     "speed": 18,
+     "windup": 1.1,
+     "recover": 0,
+     "cooldown": 15,
+     "length": 24,
+     "width": 3,
+     "mult": 1.5,
+     "knock": 3,
+     "first": 5,
+     "range": [0, 40],
+     "rise": 1.3,
+     "then": "swoop"
+    },
+    "swoop_3": {
+     "name": "Cold Embrace",
+     "anim": "swoop",
+     "kind": "charge",
+     "pose": "swoop",
+     "speed": 18,
+     "windup": 1.1,
+     "recover": 0,
+     "cooldown": 15,
+     "length": 24,
+     "width": 3,
+     "mult": 1.5,
+     "knock": 3,
+     "first": 5,
+     "range": [0, 40],
+     "rise": 1.3,
+     "then": "swoop_2"
+    },
+    "dive": {
+     "name": "Under the Black Water",
+     "anim": "sink",
+     "kind": "dive",
+     "windup": 1.9,
+     "sink": 0.9,
+     "cooldown": 21,
+     "marks": [{"shape": "circle", "at": "target", "n": 3, "every": 1.2, "radius": 3.2, "mult": 1.5, "look": "water"}],
+     "first": 9,
+     "range": [0, 40],
+     "hint": "She is under the floor. Keep moving!"
+    }
    },
    "phases": [
-    {"at": 1, "moves": ["slash", "drown"]},
-    {"at": 0.7, "say": "Which of us counted you?", "do": [{"decoys": "wrack_echo", "at": [[0.2, 0.5], [0.5, 0.25], [0.8, 0.5]], "pose": "weep", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail"]},
-    {"at": 0.35, "say": "Hush now. Hush. The stair is hungry.", "do": [{"decoys": "wrack_echo", "at": [[0.15, 0.3], [0.5, 0.8], [0.85, 0.3], [0.5, 0.25]], "pose": "weep", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail"], "haste": 1.2}
+    {"at": 1, "moves": ["slash", "drown", "swoop"]},
+    {"at": 0.7, "say": "Which of us counted you?", "do": [{"decoys": "wrack_echo", "at": [[0.2, 0.5], [0.5, 0.25], [0.8, 0.5]], "pose": "mourn", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail", "swoop_2", "dive"]},
+    {"at": 0.35, "say": "Hush now. Hush. The stair is hungry.", "do": [{"decoys": "wrack_echo", "at": [[0.15, 0.3], [0.5, 0.8], [0.85, 0.3], [0.5, 0.25]], "pose": "mourn", "name": "Which One Weeps?", "time": 16, "break": 0.03, "fail": "wail", "hint": "Only one of them casts a light. Find her!"}], "moves": ["slash", "drown", "wail", "swoop_3", "dive"], "haste": 1.2}
    ]
   },
   "gaoler": {

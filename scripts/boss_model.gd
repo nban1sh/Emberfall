@@ -11,6 +11,12 @@
 ##              (hold: how high to keep the hips, where a clip leaps or flies by itself and the
 ##              fight already moves the body)
 ##   poses      clips to hold while a fight script asks: channel, eat, stagger ...
+##   pull       (in a move or pose) limbs pointed by hand over the clip: bone -> [to its left, up, ahead]
+##   hang       the same for every move and pose but those marked "ground": true: a floating body's legs
+##   nod, tilt  (in a move or pose) radians the head hangs forward, and to one side
+##   pitch      (in a move or pose) radians the whole body tips forward about its hips
+##   sob        (in a pose) 0 to 1: how hard it shakes with crying
+##   drips      bones that water runs off
 ##   embers     bone and size of a drift of sparks rising off it [, how many [, the colour they fade to]]
 ##   lamp       how strongly its own lamp shines on it (boss_motion.gd); more for dark iron and hide
 ##   heft       how heavy it is: footfalls shake the ground, turns lean, blows rock it back
@@ -130,6 +136,8 @@ static func dress(mdl: Dictionary, bl: Dictionary, light: bool = false) -> bool:
 	if bl.has("embers"):
 		_embers(sk, bl)
 	mo.setup(sk, root, bl)
+	for n in bl.get("drips", []):
+		_drips(sk, str(n), bl)
 	mdl["boss"] = mo
 	mdl["boss_look"] = bl
 	if light:
@@ -357,6 +365,40 @@ static func _embers(sk: Skeleton3D, bl: Dictionary) -> void:
 	sk.add_child(p)
 
 
+## Water that keeps running off one of its bones.
+static func _drips(sk: Skeleton3D, bone: String, bl: Dictionary) -> void:
+	var b := Motion._find(sk, bone)
+	if b < 0:
+		return
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.012, 0.07)
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(Color(str(bl.get("glow", "#ffffff"))).lerp(Color("#20302c"), 0.45), 0.5)
+	q.material = m
+	p.mesh = q
+	p.amount = 7
+	p.lifetime = 0.75
+	p.randomness = 1.0
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.09
+	p.direction = Vector3.DOWN
+	p.spread = 6.0
+	p.gravity = Vector3(0, -7.0, 0)
+	p.initial_velocity_min = 0.0
+	p.initial_velocity_max = 0.3
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var hold := BoneAttachment3D.new()
+	hold.name = "Drips" + bone
+	sk.add_child(hold)
+	hold.bone_idx = b
+	hold.add_child(p)
+
+
 static func surface(kind: String, bl: Dictionary) -> ShaderMaterial:
 	if not SURFACE.has(kind):
 		kind = "cloth"
@@ -412,6 +454,17 @@ static func _sweep(t: float, hit: float, length: float) -> float:
 	return 1.0 - smoothstep(hit + 0.18, maxf(length, hit + 0.6), t)
 
 
+## Where a move or pose points the limbs, and how the head hangs.
+static func _limbs(mo, bl: Dictionary, spec: Dictionary) -> void:
+	var to: Dictionary = {} if spec.get("ground", false) else bl.get("hang", {}).duplicate()
+	to.merge(spec.get("pull", {}), true)
+	mo.pull = to
+	mo.nod = float(spec.get("nod", 0.0))
+	mo.tilt = float(spec.get("tilt", 0.0))
+	mo.pitch = float(spec.get("pitch", 0.0))
+	mo.sob = float(spec.get("sob", 0.0))
+
+
 ## Drives a boss through what its fight script asks for this frame. act = {"anim", "t", "hit", "len"} or {},
 ## pose = a lasting stance or "". Returns false when there is nothing to show, so the usual walk, attack and
 ## idle go on.
@@ -421,7 +474,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 	var ap: AnimationPlayer = mdl["anim"]
 	var bl: Dictionary = mdl.get("boss_look", {})
 	var mo = mdl.get("boss")
-	if act is Dictionary and not (act as Dictionary).is_empty():
+	if act is Dictionary and not (act as Dictionary).is_empty() and float(act.get("t", 0.0)) >= 0.0:   # below 0: not yet
 		var nm := str(act.get("anim", ""))
 		var clip: String = models.art.anim_name("act_" + nm, mdl)
 		var spec: Dictionary = bl.get("moves", {}).get(nm, {})
@@ -448,6 +501,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 			mdl["act_t"] = 0.1
 			if mo != null:
 				mo.stoop = float(spec.get("stoop", 0.0))
+				_limbs(mo, bl, spec)
 				mo.heat = float(spec.get("heat", 0.0)) * clampf(t / maxf(float(act.get("hit", 1.0)), 0.1), 0.0, 1.0)
 				mo.hold = float(spec.get("hold", -1.0))
 				mo.seated = false
@@ -479,6 +533,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 			mdl["act_t"] = 0.1
 			if mo != null:
 				mo.stoop = float(ps.get("stoop", 0.0))
+				_limbs(mo, bl, ps)
 				mo.heat = float(ps.get("heat", 0.0))
 				mo.sweep = 0.0
 				mo.hold = float(ps.get("hold", -1.0))
@@ -491,6 +546,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 		ap.speed_scale = 1.0
 		if mo != null:
 			mo.stoop = 0.0
+			_limbs(mo, {}, {})
 			mo.heat = 0.0
 			mo.sweep = 0.0
 			mo.hold = -1.0

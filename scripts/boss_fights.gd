@@ -135,6 +135,7 @@ func tick(dt: float) -> void:
 			elif active.has(m):
 				_hang(m)
 				_fight(m, dt)
+				_float(m, dt)
 			else:
 				_hang(m)
 				_wait(m, dt)
@@ -229,7 +230,8 @@ func _start(m) -> void:
 		if b.has("seat"):
 			m.ex["st"]["rise"] = 0.0
 		else:
-			m.ex["act"] = {"anim": "raise", "t": 0.0, "hit": 1.2, "len": 2.4}
+			# one that floats weeps on for a moment before it rises
+			m.ex["act"] = {"anim": "raise", "t": -float(b.get("float", {}).get("wake", 0.0)), "hit": 1.2, "len": 2.4}
 		main.sfx("aggro")
 		main.shake(0.12)
 	if d.has("aggro_yell"):
@@ -261,7 +263,11 @@ func _close(m) -> void:
 	m.ex.erase("act")
 	if float(m.ex.get("walk", 0.0)) > 0.0:
 		_seat(m, 0.0, 0.0)      # what is left of it lies where it can be reached
-	m.ex["lift"] = 0.0
+	if m.dead and data[m.mob_type].has("float"):
+		_come_down(m)
+	else:
+		m.ex["lift"] = 0.0
+	m.ex.erase("under")
 	m.ex["pose"] = str(data[m.mob_type].get("pose", "")) if not m.dead else ""
 	_glow(m, false)
 	pushes.clear()
@@ -360,6 +366,125 @@ func _fight(m, dt: float) -> void:
 	_melee(m, st, tgt, dt)
 
 
+# ---------------- a boss that floats (bosses.json "float") ----------------
+## Nick, Dec 25: Mother Wrack weeps on the ground until someone comes, then hangs in the air. Keeps her
+## (and her echoes, so nothing tells them apart) "up" metres off the floor, higher for a move with "rise",
+## and lets her drop when she is staggered. "pose" is how she hangs between attacks.
+func _float(m, dt: float) -> void:
+	var f: Dictionary = data[m.mob_type].get("float", {})
+	if f.is_empty() or not active.has(m) or not m.ex.has("st"):
+		return
+	var st: Dictionary = m.ex["st"]
+	var cur: Dictionary = st.get("cur", {})
+	if str(cur.get("kind", "")) == "dive":
+		return            # _dive has her
+	var act: Dictionary = m.ex.get("act", {})
+	var asleep: bool = float(st["intro"]) > 0.0 and float(act.get("t", 1.0)) < 0.0
+	var down: bool = str(m.ex.get("pose", "")) == "stagger"
+	var want := 0.0 if asleep or down else float(cur.get("mv", {}).get("rise", f["up"]))
+	if str(cur.get("kind", "")) == "charge" and float(cur["t"]) >= float(cur["wind"]):
+		want = minf(want, 0.4)      # down at them, along the floor
+	st["up"] = move_toward(float(st.get("up", 0.0)), want, dt * (5.0 if down else 1.1 + absf(want - float(st.get("up", 0.0))) * 2.0))
+	if str(m.ex.get("pose", "")) == "" and not asleep or str(m.ex.get("pose", "")) == str(data[m.mob_type].get("pose", "")) and not asleep:
+		m.ex["pose"] = str(f["pose"])
+	m.ex["lift"] = _bob(float(st["up"]), float(st["t"]))
+	for o in st["objects"]:
+		if o.ex.get("echo", false) and not o.dead:
+			o.ex["lift"] = _bob(float(st["up"]), float(st["t"]) + o.x * 1.7)
+
+
+func _bob(up: float, t: float) -> float:
+	return up + 0.09 * sin(t * 1.7) * minf(up, 1.0)
+
+
+## A floating boss that dies sinks to the floor as it falls.
+func _come_down(m) -> void:
+	var from := maxf(0.0, float(m.ex.get("lift", 0.0)))
+	m.ex["lift"] = from
+	if m.m.get("boss") != null:
+		m.m["boss"].pull = {}
+	var tw: Tween = main.create_tween()
+	tw.tween_method(func(v: float): m.ex["lift"] = v, from, 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## Down through the water, then up out of it under someone's feet, once for every mark the move laid.
+func _dive(m, st: Dictionary, cur: Dictionary) -> void:
+	const DEEP := -3.8
+	var t: float = cur["t"]
+	var own: Array = cur["own"]
+	var sink := float(cur["mv"].get("sink", 0.8))
+	if t < sink:
+		m.ex["lift"] = lerpf(float(cur["up"]), DEEP, smoothstep(0.15, 1.0, t / sink))
+		if not cur.get("in", false) and float(m.ex["lift"]) < 0.0:
+			cur["in"] = true
+			_splash(m.x, m.z, 1.0)
+	else:
+		m.ex["lift"] = DEEP
+		for i in own.size():
+			var w: Dictionary = own[i]
+			var a: float = t - float(w["secs"])
+			if a < -0.2 or not w["shown"] or (i < own.size() - 1 and a > 0.65):
+				continue
+			if not w.get("up", false):
+				w["up"] = true
+				m.x = float(w["x"])
+				m.z = float(w["z"])
+				m.face = atan2(main.P.x - m.x, main.P.z - m.z)
+				m.ex["act"] = {"anim": "erupt", "t": 0.0, "hit": 0.25, "len": 0.85}
+				_splash(m.x, m.z, 2.2)
+			var top := 1.5
+			m.ex["lift"] = lerpf(DEEP, top, smoothstep(-0.2, 0.1, a))
+			if i < own.size() - 1:
+				m.ex["lift"] = lerpf(float(m.ex["lift"]), DEEP, smoothstep(0.3, 0.65, a))
+			st["up"] = float(m.ex["lift"])
+	m.evading = float(m.ex["lift"]) < -1.5
+	m.ex["under"] = m.evading
+
+
+## Black water thrown up from the floor.
+func _splash(x: float, z: float, size: float) -> void:
+	main.sfx("gust", 0.6)
+	if Vector2(x - main.P.x, z - main.P.z).length() > 45.0:
+		return
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.16, 0.34)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = cb._flash_tex()
+	q.material = mt
+	p.mesh = q
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.amount = roundi(26 * size)
+	p.lifetime = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.5 * size
+	p.emission_ring_inner_radius = 0.1
+	p.emission_ring_height = 0.1
+	p.direction = Vector3.UP
+	p.spread = 24.0
+	p.gravity = Vector3(0, -11.0, 0)
+	p.initial_velocity_min = 1.6 * size
+	p.initial_velocity_max = 3.4 * size
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.7
+	var g := Gradient.new()
+	g.set_color(0, Color(0.36, 0.62, 0.55, 0.8))
+	g.set_color(1, Color(0.05, 0.12, 0.11, 0.0))
+	p.color_ramp = g
+	p.position = Vector3(x, (wd.CRY_Y if wd.in_crypt(x, z) else wd.floor_y(x, z)) + 0.15, z)
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw: Tween = main.create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_callback(p.queue_free)
+
+
 func _target(m):
 	var tgt = main.P
 	var best := -1.0
@@ -435,6 +560,12 @@ func _held(m, st: Dictionary, _dt: float) -> bool:
 
 
 func _melee(m, st: Dictionary, tgt, dt: float) -> void:
+	if st.has("swipe"):       # one that hangs in a pose needs its plain blow shown as a move
+		st["swipe"] = float(st["swipe"]) + dt
+		if float(st["swipe"]) < 0.6:
+			m.ex["act"] = {"anim": "swipe", "t": st["swipe"], "hit": 0.14, "len": 0.6}
+		else:
+			st.erase("swipe")
 	var reach: float = 1.9 + m.r
 	var d: float = cb.dist(m, tgt)
 	if d > reach:
@@ -446,6 +577,8 @@ func _melee(m, st: Dictionary, tgt, dt: float) -> void:
 	if d <= reach + 0.4 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = cb.SWING_ANIM
+		if data[m.mob_type].has("float"):
+			st["swipe"] = 0.0
 		cb.deal(m, tgt, m.dmg * float(rules["swing"]) * rng.randf_range(0.85, 1.1))
 
 
@@ -915,7 +1048,7 @@ func _choose(m, st: Dictionary, tgt, ids: Array) -> bool:
 	for id in ids:
 		var mv: Dictionary = data[m.mob_type]["moves"][id]
 		var r: Array = mv.get("range", [0, 30])
-		if float(st["cds"].get(id, 0.0)) <= 0.0 and d >= float(r[0]) and d <= float(r[1]) + m.r and not (cb.rooted(m) and str(mv.get("kind", "")) in ["charge", "leap", "eat"]):
+		if float(st["cds"].get(id, 0.0)) <= 0.0 and d >= float(r[0]) and d <= float(r[1]) + m.r and not (cb.rooted(m) and str(mv.get("kind", "")) in ["charge", "leap", "eat", "dive"]):
 			ready.append(id)
 	if ready.is_empty():
 		return false
@@ -927,6 +1060,7 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 	var g: Array = rules.get("gap", [2.2, 3.4])
 	st["gap"] = rng.randf_range(float(g[0]), float(g[1]))
 	st["cds"][id] = float(mv["cooldown"])
+	st.erase("swipe")
 	var wind := float(mv["windup"])
 	m.face = atan2(tgt.x - m.x, tgt.z - m.z)
 	var cur := {"kind": str(mv.get("kind", "")), "mv": mv, "t": 0.0, "wind": wind, "len": wind + float(mv.get("recover", 0.6)), "face": m.face, "hp": m.hp}
@@ -946,6 +1080,10 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 			_mark(m, st, {"shape": "line", "length": maxf(far, 2.0), "width": mv["width"], "mult": 0.0}, Vector2(m.x, m.z), m.face, wind + 0.2)
 			st["marks"][-1]["mv"] = mv
 			cur["hits"] = []
+		"dive":
+			cur["own"] = st["marks"].filter(func(w): return is_same(w.get("mv"), mv))
+			cur["up"] = float(m.ex.get("lift", 0.0))
+			cur["len"] = float(cur["own"][-1]["secs"]) + 0.9
 		"leap":
 			cur["from"] = Vector2(m.x, m.z)
 			cur["to"] = _open_near(Vector2(tgt.x, tgt.z), 0.8) if not mv.has("spot") else _spot(m, mv["spot"])
@@ -1206,23 +1344,39 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 				return
 			if float(cur["far"]) <= 0.0:
 				m.ex["pose"] = ""
-				if cur["hit_wall"]:
+				if cur["hit_wall"] and mv.has("stagger"):
 					main.shake(0.25)
 					cb._dust_burst(m, 3.0, 30)
 					_stagger(m, float(mv["stagger"]))
 				else:
 					st.erase("cur")
+					if mv.has("then"):
+						_begin(m, st, tgt, str(mv["then"]))
 				return
-			m.ex["pose"] = "run"
+			var fast := float(mv.get("speed", 17.0))
+			var wide := float(mv["width"]) * 0.5 + 0.7
+			if mv.has("pose"):
+				wide = float(mv["width"]) * 0.5 - 0.1      # no wider than the lane on the floor
+				if not cur.get("off", false):      # the lane stays marked until it has been flown through
+					cur["off"] = true
+					_mark(m, st, {"shape": "line", "length": maxf(float(cur["far"]), 2.0), "width": mv["width"], "mult": 0.0}, Vector2(m.x, m.z), m.face, float(cur["far"]) / fast)
+					st["marks"][-1]["mv"] = mv
+			m.ex["pose"] = str(mv.get("pose", "run"))
 			m.moving = true
-			m.cur_speed = 17.0
-			var step := minf(17.0 * dt, float(cur["far"]))
+			m.cur_speed = fast
+			var step := minf(fast * dt, float(cur["far"]))
 			cur["far"] = float(cur["far"]) - step
 			m.x += sin(m.face) * step
 			m.z += cos(m.face) * step
-			cb._dust_burst(m, 1.0, 2)
+			if mv.has("pose"):
+				cur["wet"] = float(cur.get("wet", 0.0)) + step
+				if float(cur["wet"]) > 2.5:
+					cur["wet"] = 0.0
+					_splash(m.x, m.z, 0.6)
+			else:
+				cb._dust_burst(m, 1.0, 2)
 			for e in [main.P] + main.party.members():
-				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
+				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < wide:
 					cur["hits"].append(e)
 					if e == main.P:
 						cb.cause = {"move": str(mv["name"]), "marked": float(cur["wind"]), "tip": tip(mv, {"shape": "line"})}
@@ -1232,6 +1386,8 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 					if main.P.dead or not active.has(m):
 						return
 			return
+		"dive":
+			_dive(m, st, cur)
 		"leap":
 			var from: Vector2 = cur["from"]
 			var to: Vector2 = cur["to"]
@@ -1250,6 +1406,9 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			return
 	if t >= float(cur["len"]):
 		m.ex["lift"] = 0.0
+		if str(cur["kind"]) == "dive":
+			m.evading = false
+			m.ex.erase("under")
 		st.erase("cur")
 		if str(cur["kind"]) == "leap" and mv.has("stagger"):
 			main.shake(0.2)
