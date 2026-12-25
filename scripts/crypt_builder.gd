@@ -23,6 +23,7 @@ var corpses: Array = []     # {"node", "pose"}
 
 # Deep-crypt thread, Dec 19: the crypt is twelve levels now (fifteen since the Buried Court). Each level is built into its own node
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
+const WallWriting := preload("res://scripts/wall_writing.gd")
 const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
@@ -482,6 +483,7 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 		match str(pc["kind"]):
 			"wall", "hidden_wall":
 				mi.material_override = wmat
+				mi.layers |= WallWriting.LAYER
 			"crack":
 				mi.material_override = CryptSecrets.crack_mat()
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1109,7 +1111,7 @@ func _marks_data() -> void:
 		var l: Dictionary = l0
 		var at: Array = l["at"]
 		lore.append({"id": str(l["id"]), "title": str(l["title"]), "text": str(l["text"]), "kind": str(l.get("kind", "tablet")),
-			"level": int(l["level"]), "pos": wd.ct(float(at[0]), float(at[1])), "node": null})
+			"wall_art": l.get("wall_art"), "level": int(l["level"]), "pos": wd.ct(float(at[0]), float(at[1])), "node": null})
 
 
 func _brazier(p: Vector3) -> void:
