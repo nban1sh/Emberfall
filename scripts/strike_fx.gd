@@ -205,7 +205,7 @@ func ribbons(dt: float) -> void:
 	var root: Node3D = main.P.m["root"]
 	for hand in ["weapon_node", "off_weapon_node"]:
 		var w = root.get_meta(hand) if root.has_meta(hand) else null
-		if cb.spell_swing or not (w is Node3D) or not is_instance_valid(w) or not (w as Node3D).is_inside_tree():
+		if cb.spell_swing or bool(root.get_meta("sheathed", false)) or not (w is Node3D) or not is_instance_valid(w) or not (w as Node3D).is_inside_tree():
 			if _ribbons.has(hand):
 				_ribbons[hand]["pts"].clear()
 				(_ribbons[hand]["mesh"] as ImmediateMesh).clear_surfaces()

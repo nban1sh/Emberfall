@@ -1074,6 +1074,7 @@ func _player_look() -> Dictionary:
 	if str(pole.get("wkind", "")) == "polearm":
 		look["weapon"] = "polearm"
 		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"
+	look["sheathe"] = true
 	return look
 
 
@@ -1675,6 +1676,7 @@ func _update_player(dt: float) -> void:
 	P.m["air"] = P.air
 	P.m["fighting"] = combat.in_combat() or P.auto != null
 	P.m["vy"] = P.vy
+	_sheathe(dt)
 	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
 	if P.moving and not P.air:
 		step_t -= dt * P.cur_speed
@@ -1686,6 +1688,22 @@ func _update_player(dt: float) -> void:
 	elif P.atk_t > 0.0:
 		models.attack_pose(P.m, P.atk_t / combat.SWING_ANIM)
 	combat.strikes.ribbons(dt)
+
+
+var _calm_t := 99.0       # how long the player has been at peace, somewhere weapons are put away
+
+
+## In Fort Aldmere the player's weapons are put away: sword at the hip, shield and long weapons on the back
+## (scripts/sheathe.gd). Any fight, swing or spell has them in hand in the same frame. The places are data/game.json
+## "sheathe": the names _music_place gives ("fort", "woods", "crypt").
+func _sheathe(dt: float) -> void:
+	if P.dead:
+		return
+	var c: Dictionary = game.get("sheathe", {})
+	var busy: bool = P.m["fighting"] or P.atk_t > 0.0 or P.cast != null or P.charging != null
+	var there: bool = (c.get("places", []) as Array).has(_music_place())
+	_calm_t = _calm_t + dt if there and not busy else 0.0
+	models.sheathe(P.m, _calm_t > float(c.get("after_s", 1.0)), busy)
 
 
 ## Keeps the player's feet on what is under them, or takes them through a jump or a drop.
