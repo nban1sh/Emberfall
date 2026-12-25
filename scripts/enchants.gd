@@ -44,6 +44,22 @@ func slot_name(e: Dictionary) -> String:
 	return str(data["slots"][e["slot"]])
 
 
+## What an enchantment goes on, for the middle of a sentence: "boots".
+func piece_name(e: Dictionary) -> String:
+	return "chest piece" if str(e["slot"]) == "chest" else slot_name(e).to_lower()
+
+
+## What is going to waste: for each slot with no enchantment placed, the first one the player knows.
+func waiting() -> Array:
+	var used := placed.keys().map(func(id): return by_id[id]["slot"])
+	var out: Array = []
+	for e in of_class():
+		if is_known(e) and not e["slot"] in used:
+			used.append(e["slot"])
+			out.append(e)
+	return out
+
+
 ## The enchantment on an item, or empty.
 func on_item(item_id: String) -> Dictionary:
 	for id in placed:

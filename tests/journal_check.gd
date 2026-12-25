@@ -43,6 +43,7 @@ func _run() -> void:
 	_keys()
 	await _quests()
 	await _lore()
+	await _tips()
 	print("[jrn] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -133,6 +134,25 @@ func _quests() -> void:
 		_ok(j._npc_name(main.qs.turn_in_of(q)) != main.qs.turn_in_of(q), "%s: taker has a name" % q["id"])
 		j._turn_to(str(q["id"]))
 		_ok((await _page()).contains(str(q["text"])), "%s: page has its text" % q["id"])
+
+
+func _tips() -> void:
+	var le = main.lessons
+	le.reset()
+	j.show_tab("tips")
+	_ok(_ids("tips").is_empty() and (await _page()).contains("kept here"), "before any tip, the page says what it is for")
+	for id in ["oil", "enchant"]:
+		le.seen[id] = true
+	_ok(_ids("tips") == ["enchant", "oil"], "only tips already shown are listed: %s" % [_ids("tips")])
+	for id in ["enchant", "oil"]:
+		j._turn_to(id)
+		await _shot("tip_" + id)
+	for c in le.data["cards"]:
+		le.seen[str(c["id"])] = true
+		j._turn_to(str(c["id"]))
+		var words: String = await _page()
+		_ok(words.contains(str(c["title"])) and not words.contains("{") and not words.contains("?"), "%s: can be read again, with its keys" % c["id"])
+	le.reset()
 
 
 func _lore() -> void:
