@@ -259,7 +259,7 @@ func _run() -> void:
 
 	# the second bar and its keys
 	await _frames(4)
-	_ok(main.hud.bar_btns.size() == 24 and _slot(12).y < _slot(0).y - 40.0 and absf(_slot(12).x - _slot(0).x) < 1.0, "the second bar stands above the first")
+	_ok(main.hud.bar_btns.size() == 24 and main.hud.bar_btns[12].global_position.y < main.hud.bar_btns[0].global_position.y - 40.0 and absf(main.hud.bar_btns[12].global_position.x - main.hud.bar_btns[0].global_position.x) < 1.0, "the second bar stands above the first")
 	_ok(main.hud.cast_bar.get_global_rect().end.y < main.hud.xp_bar.get_global_rect().position.y and main.hud.xp_bar.get_global_rect().end.y < main.hud.bar_row.get_global_rect().position.y, "the cast and experience bars are clear of both")
 	bar.restore_default()
 	bar.put("wind", 12)
