@@ -17,6 +17,7 @@ void fragment() {
 	ALBEDO = g.albedo;
 	ROUGHNESS = g.rough;
 	SPECULAR = g.spec;
-	EMISSION = g.glow;
-	NORMAL = normalize((VIEW_MATRIX * vec4(g.bump.x, sqrt(max(1.0 - dot(g.bump, g.bump), 0.05)), g.bump.y, 0.0)).xyz);
+	vec3 n = vec3(g.bump.x, sqrt(max(1.0 - dot(g.bump, g.bump), 0.05)), g.bump.y);
+	EMISSION = g.glow + half_light(g.albedo, n);
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
