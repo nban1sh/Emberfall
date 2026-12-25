@@ -8,6 +8,7 @@ extends RefCounted
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
 const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
 const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure chests (art-src/crypt-decor/build_chests.py)
+const ThroneRoom := preload("res://scripts/throne_room.gd")
 const WAX_SHADER := preload("res://assets/shaders/crypt_wax.gdshader")
 const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
 const SURFACES := "res://assets/crypt/decor/crypt_decor_paint.png"   # painted wood, iron, bone... (paint_decor.py)
@@ -77,7 +78,7 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	for f in [FILE, COURT, CHESTS]:
+	for f in [FILE, COURT, CHESTS, ThroneRoom.FILE]:
 		if not ResourceLoader.exists(f):
 			continue
 		var sc: Node = (load(f) as PackedScene).instantiate()
@@ -191,7 +192,8 @@ func _kept_clear() -> Array:
 	for b in cr.get("bones", []):
 		add.call(b, 1.0)
 	if not cr.get("throne", []).is_empty():
-		add.call(cr["throne"], 5.5)
+		for q in ThroneRoom.clear(cr["throne"]):
+			add.call(q[0], q[1])
 	# the way into a hidden room, and the ground in front of the wall that hides it
 	for s in wd.secrets:
 		var k: Array = s["neck"]
