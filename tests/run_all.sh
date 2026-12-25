@@ -9,7 +9,7 @@ mkdir -p "$OUT/data"
 one() {
 	t=$1; fps=""
 	case $t in
-		mob_check|sounds_check|place_sound_check|unseen_check|look_choices_check|character_slots_check|polearm_check|work_check|sheathe_check|sheathe_play_check) fps="--fixed-fps 30" ;;
+		mob_check|sounds_check|place_sound_check|unseen_check|look_choices_check|character_slots_check|polearm_check|work_check|sheathe_check|sheathe_play_check|status_looks_check) fps="--fixed-fps 30" ;;
 		gait_play_check) fps="--fixed-fps 60" ;;
 	esac
 	rm -rf "$OUT/data/$t"

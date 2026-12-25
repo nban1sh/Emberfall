@@ -8,6 +8,7 @@ extends Control
 ## then the ability's own icon). A buff can also bring its own "name", "icon" ([shape, hue, painting],
 ## as in talents.json) and "text". "lasting": true for one with no end in sight, so no seconds show. "from" is the ability it came from, "stacks" a number to show on it.
 ## An ability in classes.json or talents.json can carry "status" too; its dot then shows as that.
+## Burning, bleeding, poison and cold also show on the body itself, see status_looks.gd.
 ## A new kind of effect is a new entry in the json and, if it needs one, a painting in assets/icons/status.
 const WD = preload("res://scripts/world_data.gd")
 const ICON := 30.0
@@ -29,8 +30,13 @@ func _init(main_ref) -> void:
 
 
 static func defs() -> Dictionary:
+	return defs_file()["effects"]
+
+
+## The whole of data/status_effects.json, with what status_looks.gd draws from.
+static func defs_file() -> Dictionary:
 	if _defs.is_empty():
-		_defs = WD.load_json("res://data/status_effects.json")["effects"]
+		_defs = WD.load_json("res://data/status_effects.json")
 	return _defs
 
 
