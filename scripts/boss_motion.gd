@@ -9,10 +9,14 @@ const LAYER := 1 << 18       # what the boss's own lamp shines on: the boss and 
 const STEP_NEAR := 16.0      # metres within which a footfall is felt
 
 var heft := 1.0
+var upright := 0.0          # 0 to 1: how much of a clip's forward and sideways hunch is taken out of the back
 var stoop := 0.0             # radians the back bends forward (staggered, cracked open)
 var heat := 0.0              # 0 to 1: embers and glow burn brighter
 var sweep := 0.0             # -1 to 1: a tail lashed to one side (times how far, radians in all)
 var hold := -1.0             # the height the hips may not pass, in the rig's units, or -1
+var seated := false        # sat on a throne: the sword is held upright in one hand (a pose's "seated")
+var _blade_rest := Transform3D.IDENTITY
+var _blade_up := false
 var speed := 0.0             # metres a second it is really moving
 var pace := {}               # clip role -> metres a second the clip walks at scale 1
 var size := 1.0
@@ -49,6 +53,7 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 	_root = root
 	heft = float(bl.get("heft", 1.0))
 	pace = bl.get("pace", {})
+	upright = float(bl.get("upright", 0.0))
 	size = root.scale.y
 	var holder := root.get_node_or_null("Holder") as Node3D
 	if holder != null:
@@ -110,6 +115,23 @@ static func _find(sk: Skeleton3D, n: String) -> int:
 	return -1
 
 
+## Seated: the sword stands upright from the right hand like a sceptre, and the left arm is let be.
+func _hold_blade() -> void:
+	if not (seated or _blade_up) or not _root.has_meta("weapon_node"):
+		return
+	var blade := _root.get_meta("weapon_node") as Node3D
+	if not _blade_up:
+		_blade_rest = blade.transform
+	_blade_up = seated
+	for c in get_skeleton().get_children():
+		if c is SkeletonModifier3D and "close_palm" in c:
+			c.strength = 0.0 if seated else 1.0
+	blade.transform = _blade_rest
+	if seated:
+		var was := blade.global_transform
+		blade.global_transform = Transform3D(Basis(Vector3.UP, _root.global_rotation.y).scaled(was.basis.get_scale()), was.origin)
+
+
 ## A blow lands on it.
 func hit(force: float = 1.0) -> void:
 	_rock_v += Vector2(randf_range(-0.7, 0.7), -1.0) * 1.9 * force / maxf(heft, 0.4)
@@ -129,6 +151,7 @@ func _process(dt: float) -> void:
 	if _root == null or dt <= 0.0:
 		return
 	_t += dt
+	_hold_blade()
 	_step_cd -= dt
 	var at := _root.global_position
 	if _lamp.light_energy == 0.0:
@@ -174,6 +197,12 @@ func _process_modification() -> void:
 	var breath := sin(_t * 1.6) * 0.012
 	var fwd := _lean.y + _rock.y + _bend + breath
 	var side := _lean.x + _rock.x
+	if upright > 0.0 and _hips >= 0 and _head >= 0:
+		# the great sword clips crouch: a king stands tall. Only what goes past a slight lean is taken out.
+		var spine := sk.get_bone_global_pose(_head).origin - sk.get_bone_global_pose(_hips).origin
+		fwd -= maxf(atan2(spine.z, spine.y) - 0.1, 0.0) * upright
+		var roll := atan2(spine.x, spine.y)
+		side += signf(roll) * maxf(absf(roll) - 0.08, 0.0) * upright   # turning about z takes x the other way
 	# bend about the body's own axes: x to its left, z ahead
 	var q := Quaternion(Vector3.RIGHT, fwd / _spine.size()) * Quaternion(Vector3.BACK, side / _spine.size())
 	for b in _spine:
