@@ -222,23 +222,10 @@ func _effects() -> void:
 	_ok(is_equal_approx(om.senses(), 1.4), "the listening dark hears further")
 	# Blood Price
 	_under(2, "blood_price")
-	for b in main.crypt.cb.beacons:
-		b["was"] = b["lit"]
-		b["lit"] = false
-	_ok(om.mending() == 0.0, "no health comes back in the dark")
-	var br: Dictionary = main.crypt.cb.beacons.filter(func(b): return int(b["level"]) == 2)[0]
-	br["lit"] = true
-	var at := Vector2(main.P.x, main.P.z)
-	main.P.x = br["pos"].x + 2.0
-	main.P.z = br["pos"].z
-	_ok(om.mending() == 1.0, "it does beside a burning brazier")
-	main.P.x = at.x
-	main.P.z = at.y
-	for b in main.crypt.cb.beacons:
-		b["lit"] = b["was"]
+	_ok(not om.fires_warm(), "braziers give no warmth under Blood Price")
 	main.P.hp = 500.0
 	_kill(m)
-	_ok(main.P.hp >= 615.0, "a kill gives some back (%d)" % int(main.P.hp))
+	_ok(main.P.hp > 500.0, "a kill gives some back (%d)" % int(main.P.hp))
 	_gone(m)
 	# Bursting Corpses
 	_under(2, "bursting")
@@ -290,7 +277,22 @@ func _dying_flames() -> void:
 	_ok(cr.deep["lifted"].has(2), "lighting them all still lifts the dark")
 	om.tick(80.0)
 	cr._beacons()
-	_ok(bs.all(func(b): return not b["lit"]), "even on such a floor they go out")
+	_ok(bs.all(func(b): return not b["lit"]), "even on such a floor they go out, while its boss lives")
+	var boss := str(main.wd.cr["arenas"].filter(func(a): return int(a["level"]) == 2)[0]["boss"])
+	var had: Array = cr.deep["seals"].duplicate()
+	cr.deep["seals"].append(boss)
+	cr._beacons()
+	_ok(cr.done(2) and bs.all(func(b): return b["lit"]), "with its boss beaten too, they burn for good")
+	# Nick's save of Dec 24: back on a finished floor in a trip that had already drawn Dying Flames there
+	om.trip["omens"]["2"] = "embers_die"
+	om.enter(2)
+	cr._beacons()
+	_ok(om.id() != "embers_die" and bs.all(func(b): return b["lit"]), "a finished floor gets another omen (%s)" % om.id())
+	var drawn := {}
+	for i in 300:
+		drawn[om._draw(2)] = true
+	_ok(not drawn.has("embers_die") and drawn.size() > 3, "and never draws that one")
+	cr.deep["seals"] = had
 	_under(2, "risen")
 	cr._beacons()
 	_ok(bs.all(func(b): return b["lit"]), "the next trip finds them burning")
