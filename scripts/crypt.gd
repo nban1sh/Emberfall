@@ -1244,20 +1244,9 @@ func _homes(fl: int) -> Array:
 ## bowls, crypt_builder.gd _hanging_lamp), and each one still cold when the boss is fought makes the
 ## boss stronger (boss_mult, used by boss_fights.gd).
 
-## Whether a brazier has been lit at some time; under the Dying Flames omen it may be out again.
+## Whether a brazier has been lit. Once lit it burns for good: nothing puts it out (Nick, Dec 25).
 func ever_lit(b: Dictionary) -> bool:
 	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"]))
-
-
-## Whether floor n is finished: every brazier lit and its boss beaten. Its braziers then burn for good,
-## whatever the omen (Nick, Dec 24).
-func done(n: int) -> bool:
-	if not deep["lifted"].has(n):
-		return false
-	for a in wd.cr.get("arenas", []):
-		if int(a["level"]) == n:
-			return deep["seals"].has(str(a["boss"])) or (str(a["boss"]) == last_door.BOSS and _beat_the_last())
-	return true
 
 
 ## The ids of floor n's braziers, from barrow.json, whether or not the floor has been built yet.
@@ -1269,8 +1258,7 @@ func brazier_ids(n: int) -> Array:
 	return out
 
 
-## How many of floor n's braziers have never been lit (lighting them under the Dying Flames counts,
-## even once they have gone out again).
+## How many of floor n's braziers have never been lit.
 func cold_braziers(n: int) -> int:
 	if deep["lifted"].has(n):
 		return 0
@@ -1335,10 +1323,8 @@ func _spot_braziers() -> void:
 func _beacons() -> void:
 	var total := 0
 	var lit := 0
-	var ever := 0   # those lit at some time, whether or not an omen has put them out since
 	for b in cb.beacons:
-		var kept := ever_lit(b)
-		var on: bool = main.omens.burns(b, kept)
+		var on := ever_lit(b)
 		if b["lit"] != on or (b["ember"] as Node3D).visible == on:
 			b["lit"] = on
 			(b["flame"] as Node3D).visible = on
@@ -1348,10 +1334,8 @@ func _beacons() -> void:
 			total += 1
 			if on:
 				lit += 1
-			if kept:
-				ever += 1
 	lit_frac = float(lit) / float(total) if total > 0 else 1.0
-	if total > 0 and ever == total and level > 0 and not deep["lifted"].has(level):
+	if total > 0 and lit == total and level > 0 and not deep["lifted"].has(level):
 		deep["lifted"].append(level)
 		_save_deep()
 		var li: Dictionary = wd.cr["level_info"][level - 1]
@@ -1372,7 +1356,6 @@ func _light_beacon(b: Dictionary) -> void:
 	if not deep["lit"].has(str(b["id"])):
 		deep["lit"].append(str(b["id"]))
 		_save_deep()
-	main.omens.lit(b)
 	main.sfx("brazier")
 	main.hud.chat("sys", "The brazier catches, and the dark draws back.")
 	_beacons()
