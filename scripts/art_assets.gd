@@ -3089,6 +3089,8 @@ func make_monster(kind: String, o: Dictionary, proc: Dictionary) -> Dictionary:
 		if spec.has("grip"):
 			om["_grip"] = spec["grip"]
 		var mc := make_character(om, proc)
+		if spec.has("body") and not mc.is_empty():   # a rig with no mesh: skeleton_model.gd puts the body on
+			(mc["root"] as Node3D).set_meta("bone_body", ROOT + str(spec["body"]))
 		# A monster whose textures sit beside it (art.json "material": albedo, normal, orm).
 		var mt := _monster_material(spec.get("material", {}))
 		if mt != null and not mc.is_empty():

@@ -687,7 +687,34 @@
         "hit": "mag_standing_react_small_from_front",
         "death": "mag_standing_react_death_forward"
       },
-      "zombie": {
+      "bones_armed": {
+          "idle": "Idle_Shield",
+          "walk": "ss_walk",
+          "run": "ss_run",
+          "walk_back": "ss_walk_2",
+          "run_back": "ss_run_2",
+          "strafe_left": "ss_strafe_2",
+          "strafe_right": "ss_strafe",
+          "run_left": "ss_strafe_3",
+          "run_right": "ss_strafe_4",
+          "attack": "ss_slash",
+          "cast": "ss_casting_2",
+          "hit": "ss_impact",
+          "death": "ss_death",
+          "jump": "aa_jump_up",
+          "fall": "aa_fall_idle",
+          "land": "aa_hard_landing"
+        },
+        "bones": {
+          "idle": "Idle",
+          "walk": "Zombie_Walk_Fwd",
+          "run": "zom_run",
+          "attack": "zom_attack",
+          "attack_2": "Zombie_Scratch",
+          "hit": "ss_impact",
+          "death": "zom_death"
+        },
+        "zombie": {
         "idle": "zom_idle",
         "walk": "zom_walk",
         "run": "zom_run",
@@ -1790,6 +1817,30 @@
         "file": "characters/mixamo/maw_j_leygo.fbx",
         "set": "zombie",
         "height_m": 1.95
+      },
+      "bones": {
+        "file": "undead/skeleton_rig.scn",
+        "body": "undead/skeleton_body.glb",
+        "set": "bones",
+        "height_m": 1.8
+      },
+      "bones_armed": {
+        "file": "undead/skeleton_rig.scn",
+        "body": "undead/skeleton_body.glb",
+        "set": "bones_armed",
+        "height_m": 1.8,
+        "weapon": "sword"
+      },
+      "bones_big": {
+        "file": "undead/skeleton_big_rig.scn",
+        "body": "undead/skeleton_big_body.glb",
+        "set": "bones_armed",
+        "height_m": 1.8,
+        "weapon": "axe",
+        "grip": {
+          "grip_slide_m": 0.12,
+          "grip_palm_m": 0.034
+        }
       },
       "bone_soldier": {
         "file": "characters/mixamo/maw_j_leygo.fbx",

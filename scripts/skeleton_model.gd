@@ -6,6 +6,7 @@
 ## Owned by the crypt thread; crypt.gd calls dress() on crypt undead after they spawn.
 extends RefCounted
 
+const SkullGlare = preload("res://scripts/skull_glare.gd")
 const BONES_GLB := "res://assets/undead/barrow_bones.glb"
 
 static var _cache := {}      # rig signature -> {"mesh": ArrayMesh, "skin": Skin}
@@ -16,10 +17,13 @@ static var _eye_mats := {}
 
 ## Hides the body meshes under root and adds bones on its Skeleton3D. eye is the glow in the
 ## sockets; tint shades the bone; armor adds the iron helm and breastplate (sculpted bones only).
+## kit picks what a skeleton with a body of its own wears without armor (KITS).
 ## Returns false when root has no usable rig.
-static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color = Color(1, 1, 1), armor: bool = false) -> bool:
+static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color = Color(1, 1, 1), armor: bool = false, kit: int = 0) -> bool:
 	if root.has_meta("bones_dressed"):
 		return true
+	if root.has_meta("bone_body"):
+		return _dress_own(root, str(root.get_meta("bone_body")), eye, tint, ["Cloth", "Iron"] if armor else ["Cage"] + KITS[posmod(kit, KITS.size())])
 	var sks := root.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return false
@@ -47,6 +51,91 @@ static func dress(root: Node3D, eye: Color = Color(1.0, 0.45, 0.15), tint: Color
 		mi.set_surface_override_material(2, _iron_mat())
 	root.set_meta("bones_dressed", true)
 	return true
+
+
+# ---------------- skeletons with a body of their own ----------------
+## What the plain dead still wear, so a room of them isn't one skeleton many times over.
+const KITS := [["Cloth", "Scrap"], ["Cloth", "Cowl"], ["Cloth"], ["Cloth", "Cowl", "Scrap"]]
+static var _bodies := {}     # file -> {mesh name: {"mesh": Mesh, "binds": bone names, "kinds": material names}}
+static var _painted := {}
+
+
+## Puts on a body sculpted for this very rig (art-src/bones/build_skeleton.py on the joints of
+## skeleton_rig.scn). Its joints lie where the rig's do, so only the size differs, and the meshes keep the
+## far versions Godot made on import.
+static func _dress_own(root: Node3D, file: String, eye: Color, tint: Color, wear: Array) -> bool:
+	var sks := root.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty() or not ResourceLoader.exists(file):
+		return false
+	var sk: Skeleton3D = sks[0]
+	if not _bodies.has(file):
+		_bodies[file] = _read_body(file)
+	var body: Dictionary = _bodies[file]
+	var bones := _bone_map(sk)
+	if not body.has("Bones") or not bones.has("Head"):
+		return false
+	var size := Basis.IDENTITY.scaled(Vector3.ONE * sk.get_bone_global_rest(bones["Head"]).origin.y / float(body["head_y"]))
+	for part in ["Bones"] + wear:
+		var pd: Dictionary = body[part]
+		if not pd.has("skin"):
+			var skin := Skin.new()
+			for n in pd["binds"]:
+				var b: int = bones[n]
+				skin.add_bind(b, sk.get_bone_global_rest(b).affine_inverse() * Transform3D(size, Vector3.ZERO))
+			pd["skin"] = skin
+		var mi := MeshInstance3D.new()
+		mi.name = part
+		mi.mesh = pd["mesh"]
+		mi.skin = pd["skin"]
+		mi.set_meta("no_char_style", true)
+		sk.add_child(mi)
+		mi.skeleton = mi.get_path_to(sk)
+		for i in pd["kinds"].size():
+			var kind: String = pd["kinds"][i]
+			mi.set_surface_override_material(i, _eye_mat(eye) if kind == "eye" else _paint(kind, tint if kind == "bone" else Color(1, 1, 1)))
+	var glare := SkullGlare.new()
+	glare.name = "SkullGlare"
+	glare.head = bones["Head"]
+	glare.neck = bones["Neck"]
+	glare.spine = bones["Spine"]
+	var aps := root.find_children("*", "AnimationPlayer", true, false)
+	glare.ap = aps[0] if not aps.is_empty() else null
+	sk.add_child(glare)
+	root.set_meta("bones_dressed", true)
+	return true
+
+
+static func _read_body(file: String) -> Dictionary:
+	var out := {}
+	var sc := (load(file) as PackedScene).instantiate()
+	for mi0 in sc.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mi0
+		var sk := mi.get_node(mi.skeleton) as Skeleton3D
+		out["head_y"] = sk.get_bone_global_rest(sk.find_bone("Head")).origin.y
+		var binds := []
+		for i in mi.skin.get_bind_count():
+			var n := String(mi.skin.get_bind_name(i))
+			binds.append(n if n != "" else sk.get_bone_name(mi.skin.get_bind_bone(i)))
+		var kinds := []
+		for i in mi.mesh.get_surface_count():
+			kinds.append(mi.mesh.surface_get_material(i).resource_name.to_lower())
+		out[String(mi.name)] = {"mesh": mi.mesh, "binds": binds, "kinds": kinds}
+	sc.free()
+	return out
+
+
+## The colour is painted into the vertices, light and shade with it, so the surface itself stays dull.
+static func _paint(kind: String, tint: Color) -> StandardMaterial3D:
+	var key := kind + tint.to_html()
+	if not _painted.has(key):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.albedo_color = tint
+		m.roughness = 0.55 if kind in ["iron", "scrap"] else 0.9
+		m.metallic = 0.25 if kind in ["iron", "scrap"] else 0.0
+		m.metallic_specular = 0.45 if kind in ["iron", "scrap"] else 0.2
+		_painted[key] = m
+	return _painted[key]
 
 
 ## Hides the skinned body; weapons, shields and helmets on bone attachments stay.

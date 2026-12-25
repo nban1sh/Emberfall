@@ -40,8 +40,8 @@ var _chitin: StandardMaterial3D
 var _pale: ShaderMaterial
 
 # Bone tint for the deep undead: green-grey gaol bones, scorched vault bones.
-const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.72, 0.76, 0.66), "gaol_warden": Color(0.68, 0.72, 0.62),
-	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.42, 0.33, 0.28), "ember_brute": Color(0.36, 0.28, 0.24),
+const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.76, 0.82, 0.76), "gaol_warden": Color(0.72, 0.78, 0.72),
+	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.62, 0.46, 0.38), "ember_brute": Color(0.55, 0.4, 0.33),
 	"palace_guard": Color(0.84, 0.76, 0.64), "marble_guard": Color(0.5, 0.46, 0.47)}
 
 # Deep-crypt thread, Dec 19: twelve levels (fifteen since the Buried Court). What the player has opened, found and read down there is
@@ -596,7 +596,9 @@ func _dress_undead() -> void:
 		var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
 		# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
 		var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
-		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor):
+		# What a plain skeleton still wears goes by where it stands, so it is the same on every visit.
+		var kit := int(absf(m.x) * 7.0) + int(absf(m.z) * 13.0)
+		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor, kit):
 			root.set_meta("bones_failed", true)
 
 
