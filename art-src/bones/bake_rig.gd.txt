@@ -1,0 +1,77 @@
+extends SceneTree
+## Makes the skeletons' own rigs, assets/undead/skeleton_rig.scn and skeleton_big_rig.scn: the joints of a
+## Mixamo body (so every Mixamo clip fits), no mesh and no textures, with a skeleton's proportions.
+##   godot --headless --script bake_rig.gd -- OUTDIR     (rename from .txt to use)
+## Then dump_joints.gd writes the joints that build_skeleton.py sculpts on.
+const FROM := "res://assets/characters/mixamo/vampire.fbx"
+## How long each bone's way to its parent is, against the body it comes from.
+const PLAIN := {"Shoulder": 1.1, "Arm": 1.06, "ForeArm": 1.0, "Hand": 0.84, "Finger": 0.8, "UpLeg": 1.1,
+	"Leg": 0.97, "Foot": 0.88, "Spine": 1.1, "Neck": 1.0, "Head": 0.95}
+const BIG := {"Shoulder": 1.35, "Arm": 1.35, "ForeArm": 1.08, "Hand": 0.92, "Finger": 0.9, "UpLeg": 1.35,
+	"Leg": 0.9, "Foot": 0.82, "Spine": 1.22, "Neck": 0.9, "Head": 0.85}
+
+
+func _initialize() -> void:
+	var out: String = OS.get_cmdline_user_args()[0]
+	_bake(PLAIN, out + "/skeleton_rig.scn")
+	_bake(BIG, out + "/skeleton_big_rig.scn")
+	quit()
+
+
+func _part(n: String) -> String:
+	n = n.replace("Left", "").replace("Right", "")
+	if n.begins_with("Hand") and n != "Hand":
+		return "Finger"
+	return "Spine" if n.begins_with("Spine") else n
+
+
+func _bake(k: Dictionary, path: String) -> void:
+	var sc: Node = (load(FROM) as PackedScene).instantiate()
+	var src: Skeleton3D = sc.find_children("*", "Skeleton3D", true, false)[0]
+	var unit := src.get_bone_global_rest(src.find_bone("mixamorig_Head")).origin.y
+	var xf := Transform3D()
+	var n: Node = src
+	while n != sc and n != null:
+		xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	print("[rig] node transform ", xf, " head y ", unit)
+	var sk := Skeleton3D.new()
+	sk.name = "Skeleton3D"
+	var ids := {}
+	for i in src.get_bone_count():
+		var nm := src.get_bone_name(i)
+		var short := nm.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
+		if not nm.begins_with("mixamorig") or short.contains("skirt") or short.contains("horn") or (src.get_bone_parent(i) != -1 and not ids.has(src.get_bone_parent(i))):
+			continue
+		var b := sk.add_bone(nm)
+		ids[i] = b
+		var r := src.get_bone_rest(i)
+		if src.get_bone_parent(i) != -1:
+			sk.set_bone_parent(b, ids[src.get_bone_parent(i)])
+			r.origin *= float(k.get(_part(short), 1.0))
+		sk.set_bone_rest(b, r)
+	# The soles back on the ground, and 1.8 metres from there to the crown.
+	var toe := sk.find_bone("mixamorig_LeftToeBase")
+	var top := sk.find_bone("mixamorig_HeadTop_End")
+	var low := sk.get_bone_global_rest(toe).origin.y - 0.015 * unit
+	var hips := sk.find_bone("mixamorig_Hips")
+	var hr := sk.get_bone_rest(hips)
+	hr.origin.y -= low
+	sk.set_bone_rest(hips, hr)
+	sk.reset_bone_poses()
+	var tall := sk.get_bone_global_rest(top).origin.y
+	var root := Node3D.new()
+	root.name = "Skeleton"
+	sk.scale = Vector3.ONE * 1.8 / tall
+	root.add_child(sk)
+	sk.owner = root
+	var ps := PackedScene.new()
+	ps.pack(root)
+	print("[rig] ", path, " ", ResourceSaver.save(ps, path), " bones ", sk.get_bone_count(), " crown ", tall)
+	var H := sk.get_bone_global_rest(sk.find_bone("mixamorig_Head")).origin.y
+	var J := func(a: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone("mixamorig_" + a)).origin / tall * 1.8
+	for p in [["LeftArm","RightArm"],["LeftArm","LeftForeArm"],["LeftForeArm","LeftHand"],["LeftHand","LeftHandMiddle1"],["LeftUpLeg","LeftLeg"],["LeftLeg","LeftFoot"],["Hips","Neck"],["Neck","Head"],["Head","HeadTop_End"]]:
+		print("   ", p, " ", snappedf(((J.call(p[0]) as Vector3) - (J.call(p[1]) as Vector3)).length(), 0.001))
+	print("   hips ", J.call("Hips"), " head ", J.call("Head"))
+	root.free()
+	sc.free()
