@@ -1248,35 +1248,3 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 	tag.name = "tag"
 	h.add_child(tag)
 	return h
-
-
-## A seal across a stair's doorway until the boss that holds it falls: a slab with a burning rune.
-func seal(holder: Node3D, th: String) -> Node3D:
-	var wb = _wb()
-	var s := Node3D.new()
-	s.name = "seal"
-	holder.add_child(s)
-	var m: Material = cb.theme_mat("stone4", Color(0.3, 0.3, 0.32), 2.0)
-	if th == "gaol":
-		for i in 9:
-			_part(s, wb.cyl(0.05, 0.05, 3.4, 6), "iron", Vector3(-1.2 + i * 0.3, 1.7, 0.3), Vector3.ZERO, false)
-		for yy in [0.6, 1.7, 2.8]:
-			_part(s, wb.cyl(0.07, 0.07, 2.7, 6), "iron", Vector3(0, yy, 0.38), Vector3(0, 0, PI * 0.5), false)
-		var lock := _part(s, wb.box(0.4, 0.5, 0.2), "rust", Vector3(0, 1.4, 0.5))
-	elif th == "deep":
-		for k in 6:
-			var b := SphereMesh.new()
-			b.radius = rng.randf_range(0.6, 0.9)
-			b.height = b.radius * 1.6
-			_part(s, b, "rock_dark", Vector3(-1.0 + k * 0.4, 0.5 + (k % 3) * 0.9, 0.2))
-		for k in 3:
-			_part(s, wb.cyl(0.03, 0.03, 1.4, 5), "darkwood", Vector3(-0.8 + k * 0.8, 0.8, 0.9), Vector3(0.3, 0, 0))
-	else:
-		wb.part(s, wb.box(2.7, 3.5, 0.3), m, Vector3(0, 1.75, 0.35))
-		var t := TorusMesh.new()
-		t.inner_radius = 0.55
-		t.outer_radius = 0.62
-		_part(s, t, "rune_blue", Vector3(0, 1.8, 0.52), Vector3(PI * 0.5, 0, 0), false)
-		_part(s, wb.box(0.07, 1.0, 0.02), "rune_blue", Vector3(0, 1.8, 0.52), Vector3.ZERO, false)
-		_part(s, wb.box(1.0, 0.07, 0.02), "rune_blue", Vector3(0, 1.8, 0.52), Vector3.ZERO, false)
-	return s

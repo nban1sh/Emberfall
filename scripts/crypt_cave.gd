@@ -51,6 +51,7 @@ var did_walls := 0.0
 var did_ceiling := 0.0
 var whole := false                    # build walls as one mesh, not one for each 16 m
 var calm: Array = []                  # [Vector2 world xz, radius]: keep walls plain here (stairs, portal)
+var doors: Array = []                 # [Vector2 world xz of a doorway on the wall's face, Vector2 into the rock]: left open for its stair
 var nz: FastNoiseLite                 # wall roughness
 var nw: FastNoiseLite                 # outline wobble
 var nc: FastNoiseLite                 # ceiling
@@ -628,6 +629,18 @@ func _sweep(h: float) -> float:
 	return float(look["sweep"]) * pow(1.0 - clampf(h / 0.6, 0.0, 1.0), 2.4)
 
 
+## Whether a bit of rock or floor whose middle is at p, h over the floor, lies in a doorway's opening or over the
+## stair behind it. The cut follows the middle of the arch's stones (build_doors.py), which hide its rough edge.
+func _in_door(p: Vector2, h: float) -> bool:
+	for d in doors:
+		var by: Vector2 = p - d[0]
+		var deep := by.dot(d[1])
+		var side := absf(by.x * d[1].y - by.y * d[1].x)
+		if side < 1.62 and deep > -1.8 and deep < 5.0 and (h < 2.18 or Vector2(side, h - 2.18).length() < 1.62):
+			return true
+	return false
+
+
 func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, hs: Array) -> void:
 	var ck := Vector2i(int(floor(p0.x / 16.0)), int(floor(p0.y / 16.0))) if not whole else Vector2i.ZERO
 	if not chunks.has(ck):
@@ -669,6 +682,10 @@ func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, hs: Array) -> void:
 		var v01: Array = c0[r + 1]
 		var v10: Array = c1[r]
 		var v11: Array = c1[r + 1]
+		if not doors.is_empty():
+			var mid: Vector3 = (v00[0] + v01[0] + v10[0] + v11[0]) * 0.25
+			if _in_door(Vector2(mid.x, mid.z), mid.y - y0):
+				continue
 		var tri := [v00, v10, v01, v10, v11, v01] if flip else [v00, v01, v10, v10, v01, v11]
 		for vv in tri:
 			st.set_color(vv[1])
@@ -714,6 +731,10 @@ func _ceiling_and_floor() -> Array:
 				for k in [0, 2, 1, 0, 3, 2]:   # seen from below (Godot: clockwise faces front)
 					st.set_color(vs[k][1])
 					st.add_vertex(vs[k][0])
+			if any_f and f[qs[0]] < 0.1 and not doors.is_empty():
+				# the floor goes on under the rock: leave it out where a stair sinks through it
+				var mid: Vector2 = (ps[0] + ps[2]) * 0.5
+				any_f = not doors.any(func(d): return (mid - d[0]).dot(d[1]) > -0.15 and _in_door(mid, 0.0))
 			if any_f:
 				if not fch.has(ck):
 					fch[ck] = SurfaceTool.new()

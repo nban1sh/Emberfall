@@ -8,7 +8,8 @@ extends RefCounted
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
 const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
 const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure chests (art-src/crypt-decor/build_chests.py)
-const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, arches, banners, rugs (art-src/crypt-decor/build_masonry.py)
+const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, banners, rugs (art-src/crypt-decor/build_masonry.py)
+const DOORS := "res://assets/crypt/decor/crypt_doors.glb"       # the stairs' doorways (art-src/crypt-decor/build_doors.py)
 const ThroneRoom := preload("res://scripts/throne_room.gd")
 const WAX_SHADER := preload("res://assets/shaders/crypt_wax.gdshader")
 const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
@@ -100,13 +101,13 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	for f in [FILE, COURT, CHESTS, MASONRY, ThroneRoom.FILE]:
+	for f in [FILE, COURT, CHESTS, MASONRY, DOORS, ThroneRoom.FILE]:
 		if not ResourceLoader.exists(f):
 			continue
 		var sc: Node = (load(f) as PackedScene).instantiate()
 		for n in sc.find_children("*", "MeshInstance3D", true, false):
 			_raw[String(n.name)] = (n as MeshInstance3D).mesh
-			if f == MASONRY:
+			if f in [MASONRY, DOORS]:
 				_built[String(n.name)] = true
 		sc.free()
 
