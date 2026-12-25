@@ -1,6 +1,10 @@
 extends Node3D
 ## Forgotten Sanctuary: a ruined temple complex and the Barrow approach.
 
+const CryptEntrance = preload("res://scripts/crypt_entrance.gd")
+## Pieces of the model that crypt_entrance.gd takes the place of: its low gate and stair lay under the
+## ground, behind their own threshold.
+const OLD_ENTRANCE := ["Canopy ", "Covered stairwell", "Crypt ", "Forged gate", "Gate ", "Stairwell ", "Wrought iron"]
 const SANCTUARY_ART: PackedScene = preload("res://assets/ruins/forgotten_sanctuary_expanded.glb")
 const ART_SCALE := 0.75
 const ART_HORIZONTAL_SCALE := 0.82
@@ -83,22 +87,22 @@ func _make_authored_scene() -> void:
 		entrance.z + CRYPT_THRESHOLD_Y * ART_HORIZONTAL_SCALE
 	)
 	root.add_child(model)
+	_clear_entrance(model, entrance)
 	_ground_flagstones(model)
 	_seat_ruins(model)
 	_add_model_collisions(model)
 
-	for side in [-1.0, 1.0]:
-		var lantern := OmniLight3D.new()
-		lantern.name = "CryptEntranceLantern"
-		lantern.light_color = Color("#ffd39a")
-		lantern.light_energy = 1.1
-		lantern.omni_range = 8.0
-		lantern.position = Vector3(
-			entrance.x + side * 2.7 * ART_HORIZONTAL_SCALE,
-			entrance.y + 1.6 * ART_SCALE,
-			entrance.z - 3.2 * ART_HORIZONTAL_SCALE
-		)
-		root.add_child(lantern)
+	CryptEntrance.build(world, wb, root, entrance)
+
+
+func _clear_entrance(model: Node3D, entrance: Vector3) -> void:
+	for candidate in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		var nm := String(mesh_instance.name)
+		var center: Vector3 = (mesh_instance.global_transform * mesh_instance.get_aabb()).get_center()
+		if OLD_ENTRANCE.any(func(old): return nm.begins_with(old)) \
+				or ((nm.contains("flagstone") or nm.contains("paving")) and CryptEntrance.paves(entrance, center)):
+			mesh_instance.free()
 
 
 func _ground_flagstones(model: Node3D) -> void:
