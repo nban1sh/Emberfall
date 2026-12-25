@@ -241,6 +241,54 @@ def throne():
     m.done()
 
 
+# ---------------- the great door ----------------
+def door(name="king_door", king=True):
+    """The arch over the way into the hall, front toward -y, its middle on the wall's face. The way through is
+    10 m wide between the rocks; the piers cover its corners and leave 9.2 m, 5.7 m high in the middle.
+    Morcant's wears his sign and banners, the other bosses' a skull on the keystone."""
+    m = Model(name, 1.0)
+    IN, FOOT, TOP = 4.6, 3.3, 5.7
+    for s in (-1, 1):
+        m.add(hewn(2.3, 1.9, 0.5, (2.2, 1.8), bev=0.08), ROCK[1], T((s * (IN + 1.05), 0, 0.24)), 1.0)
+        m.add(hewn(2.0, 1.62, 0.3, (1.8, 1.45), bev=0.07), PALE, T((s * (IN + 1.0), 0, 0.62)), 1.0)
+        z = 0.77
+        for i, h in enumerate((0.72, 0.6, 0.74)):
+            if i % 2:
+                for k in (-1, 1):
+                    m.add(hewn(0.84, 1.36, h - 0.02, bev=0.06), R.choice(ROCK), T((s * (IN + 0.95) + k * 0.435, 0, z + h / 2)), 1.0)
+            else:
+                m.add(hewn(1.72, 1.38, h - 0.02, bev=0.06), R.choice(ROCK), T((s * (IN + 0.95), 0, z + h / 2)), 1.0)
+            z += h
+        m.add(hewn(1.96, 1.66, FOOT - z, (2.08, 1.76), bev=0.07), PALE, T((s * (IN + 0.98), 0, (z + FOOT) / 2)), 1.0)
+    # the arch: two rings of cut stones over a dark core, so no light shows through the joints
+    def ring(r0, r1, y0, y1, n, cols, bev, gap=0.03):
+        a, b = arch(2 * IN + 2 * r0, FOOT, FOOT, TOP + r0, 24)[1:-1], arch(2 * IN + 2 * r1, FOOT, FOOT, TOP + r1, 24)[1:-1]
+        last = len(a) - 1
+
+        def at(path, t):
+            f = t * last
+            i = min(int(f), last - 1)
+            return [path[i][k] + (path[i + 1][k] - path[i][k]) * (f - i) for k in (0, 1)]
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n
+            pts = [at(a, t0 + gap / n), at(a, t1 - gap / n), at(b, t1 - gap / n), at(b, t0 + gap / n)]
+            m.add(plate(pts, y0 + R.uniform(-0.04, 0.04), y1, bev), cols[i % len(cols)], Matrix(), 1.0)
+    ring(0.04, 1.3, -0.5, 0.5, 24, [DEEP], 0, 0)
+    ring(0.0, 0.62, -0.7, 0.62, 16, ROCK, 0.06)
+    ring(0.64, 1.36, -0.6, 0.55, 19, [ROCK[2], PALE, ROCK[0], ROCK[3]], 0.06)
+    # the keystone with Morcant's sign, a skull over each foot of the arch, and banners down the piers
+    m.add(hewn(1.25, 1.7, 1.75, (1.65, 1.7), bev=0.08), PALE, T((0, -0.03, TOP + 0.72)), 1.0)
+    if king:
+        device(m, T((0, -0.93, TOP + 0.75)), 0.52)
+    else:
+        bare_skull(m, T((0, -0.95, TOP + 0.8)) @ RX(0.12) @ S(3.0))
+    for s in (-1, 1):
+        bare_skull(m, T((s * (IN + 0.98), -0.86, FOOT + 0.42)) @ RX(0.12) @ S(2.6))
+        if king:
+            hanging(m, T((s * (IN + 0.98), -0.95, FOOT - 0.12)), 1.0, 2.3, 7.0 + s)
+    m.done()
+
+
 # ---------------- columns ----------------
 def column():
     m = Model("king_column", 1.0)
@@ -402,6 +450,8 @@ def carpet(name, L, seed, torn):
 dais(); throne(); column(); guard(); bowl(); chandelier()
 carpet("king_carpet_a", 15.0, 1.0, 1.0)
 carpet("king_carpet_b", 17.0, 5.0, 1.0)
+door()          # after the rest, so the stones made before it keep their chips
+door("boss_door", False)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
                           export_active_vertex_color_when_no_material=True, export_texcoords=True, export_animations=False, export_yup=True)
 for o in bpy.context.scene.objects:

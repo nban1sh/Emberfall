@@ -83,6 +83,13 @@ def things(b, secrets):
         out.append((c["at"][0], c["at"][1], float(c["r"]) + 2.0))
     if b.get("throne"):
         out.append((b["throne"][0], b["throne"][1], 6.0))
+        # the guards and columns of the forecourt (scripts/throne_room.gd)
+        out += [(b["throne"][0] + s * x, b["throne"][1] + y, 2.2) for s in (-1, 1) for x, y in ((4, 24), (5, 27), (5, 31))]
+    for a in b.get("arenas", []):            # nothing in the middle of the way up to a boss's door
+        if a.get("door"):
+            g = a["gate"][len(a["gate"]) // 2]
+            deep = 14 if a["door"] == "king_door" else 6
+            out += [(g[0], g[1] + i, 3.6) for i in range(1, deep + 1)]
     for s in secrets:
         k = s["neck"]
         mid = (k[0] + (k[2] - 1) * 0.5, k[1] + (k[3] - 1) * 0.5)

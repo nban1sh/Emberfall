@@ -11,6 +11,7 @@ const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure ch
 const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, banners, rugs (art-src/crypt-decor/build_masonry.py)
 const DOORS := "res://assets/crypt/decor/crypt_doors.glb"       # the stairs' doorways (art-src/crypt-decor/build_doors.py)
 const ThroneRoom := preload("res://scripts/throne_room.gd")
+const BossDoors := preload("res://scripts/boss_doors.gd")
 const WAX_SHADER := preload("res://assets/shaders/crypt_wax.gdshader")
 const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
 const SURFACES := "res://assets/crypt/decor/crypt_decor_paint.png"   # painted wood, iron, bone... (paint_decor.py)
@@ -93,7 +94,7 @@ const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactite
 
 var cb                       # crypt_builder.gd
 var _raw := {}               # model name -> ArrayMesh as loaded
-var _built := {"king_column": true}   # the models that take the colours in STONEWORK
+var _built := {"king_column": true, "king_door": true, "boss_door": true}   # the models that take the colours in STONEWORK
 var _made := {}              # "theme/name" -> the mesh with that part's materials on it
 var _mats := {}
 
@@ -224,6 +225,8 @@ func _kept_clear() -> Array:
 	if not cr.get("throne", []).is_empty():
 		for q in ThroneRoom.clear(cr["throne"]):
 			add.call(q[0], q[1])
+	for q in BossDoors.clear(cr.get("arenas", [])):
+		add.call(q[0], q[1])
 	# the way into a hidden room, and the ground in front of the wall that hides it
 	for s in wd.secrets:
 		var k: Array = s["neck"]
@@ -282,7 +285,7 @@ func scatter(cave) -> void:
 			if r.randf() < float(HANG_EVERY[theme]):
 				var e3 := _pick(HANG[theme], r)
 				var p3 := Vector2(c.x + r.randf_range(-1.0, 1.0), c.z + r.randf_range(-1.0, 1.0))
-				if cave._dist_at(p3) > 1.2:
+				if cave._dist_at(p3) > 1.2 and not cb.by_door(p3):
 					_add(out, str(e3[0]), p3, cave.ceil_h(p3), r.randf() * TAU, r.randf_range(float(e3[2]), float(e3[3])))
 	_cells(out, r)
 	for name in out:

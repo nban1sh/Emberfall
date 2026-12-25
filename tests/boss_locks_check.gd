@@ -21,7 +21,7 @@ func _process(_d: float) -> bool:
 	if f == 20:
 		main.set_process(false)
 		_be("warrior", 40)
-		var parts := [_data, _story_order, _vurn, _kinds]
+		var parts := [_data, _story_order, _vurn, _pressed, _kinds]
 		for p in parts:
 			p.call()
 		_ok(done == parts.size(), "%d of %d parts ran to the end" % [done, parts.size()])
@@ -138,6 +138,37 @@ func _run(secs: float) -> void:
 	for i in int(secs / 0.05):
 		main.P.hp = main.P.max_hp * 20.0
 		main.combat.tick(0.05)
+
+
+## Nick, Dec 25, got into Hollis's room without Edda's key: whoever walked right up to a sealed door counted as standing
+## in its doorway, and it opened. Pressed against any sealed door, with no quests, the player stays outside.
+func _pressed() -> void:
+	var fi = main.fights
+	var wd = main.wd
+	var P = main.P
+	for b in fi.arenas:
+		var a: Dictionary = fi.arenas[b]
+		main.quests = {}
+		main.crypt._park(int(a["level"]))
+		main.crypt.level = int(a["level"])
+		for g in a["gate"]:
+			_put([g[0], g[1] + 4])
+			_run(0.1)
+			_ok(not _gate_open(a), "%s's door should be sealed" % b)
+			var edge: float = wd.ct(float(g[0]), float(g[1]) + 0.5).z
+			P.z = edge + main.PLAYER_R + 0.01
+			_run(0.1)
+			_ok(not _gate_open(a), "%s's door opens to someone who leans on it at %s" % [b, str(g)])
+		# whoever is in the room or its doorway is let out, and then it shuts behind them
+		for at in [a["inside"], a["gate"][a["gate"].size() / 2]]:
+			_put(at)
+			_run(0.1)
+			_ok(_gate_open(a) or main.crypt.last_door.arena.get("boss", "") == b, "%s's door shuts someone in at %s" % [b, str(at)])
+		_put([a["inside"][0], a["gate"][0][1] + 4])
+		_run(0.1)
+		_ok(not _gate_open(a), "%s's door should shut again behind whoever walks out" % b)
+	main.quests = {}
+	done += 1
 
 
 ## Nick's example: no Vurn before The Restless Dead is handed in and The Bonecaller's Song taken.
