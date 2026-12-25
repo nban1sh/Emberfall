@@ -1707,7 +1707,7 @@ func tick(dt: float) -> void:
 		ring.visible = true
 		var root: Node3D = tg.m["root"]
 		var s: float = root.scale.x * (1.0 if tg.r < 0.6 else 1.1)
-		ring.position = Vector3(tg.x, tg.y + 0.06, tg.z)
+		ring.position = Vector3(tg.x, maxf(tg.y, wd.wet_y(tg.x, tg.z)) + 0.06, tg.z)
 		ring.scale = Vector3(s, 0.15, s)
 		ring_mat.albedo_color = Color(0.3, 1.0, 0.35, 0.85) if friendly(tg) else Color(1.0, 0.23, 0.18, 0.85)
 	else:
@@ -1810,7 +1810,7 @@ func _lay_zone(id: String, a: Dictionary) -> void:
 	var r := float(a["zone_radius"])
 	var node: Node3D = _caltrops_node(r) if str(a["zone"]) == "caltrops" else _snare_node()
 	main.world_root.add_child(node)
-	node.position = Vector3(P.x, P.y + 0.03, P.z)
+	node.position = Vector3(P.x, maxf(P.y, wd.wet_y(P.x, P.z)) + 0.03, P.z)
 	zones.append({"kind": str(a["zone"]), "id": id, "a": a, "x": P.x, "z": P.z, "r": r, "t": float(a["dur"]), "acc": 0.0, "n": 0, "node": node})
 	_dust_burst(P, 1.0, 6)
 
@@ -2346,7 +2346,7 @@ func _move_begin(m, tgt, mv: Dictionary) -> void:
 			cm.material = mat
 			ring.mesh = cm
 			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			ring.position = Vector3(m.x, wd.ground_y(m.x, m.z) + 0.06, m.z)
+			ring.position = Vector3(m.x, wd.wet_y(m.x, m.z) + 0.06, m.z)
 			main.world_root.add_child(ring)
 			var tw: Tween = main.create_tween()
 			tw.tween_property(mat, "albedo_color:a", 0.5, float(mv.get("windup", 1.2)))

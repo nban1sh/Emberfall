@@ -5,6 +5,7 @@
 extends RefCounted
 
 const CryptCave = preload("res://scripts/crypt_cave.gd")
+const WATER_SHADER := preload("res://assets/shaders/crypt_water.gdshader")
 
 var cb                      # crypt_builder.gd
 var _m := {}                # cached materials
@@ -41,7 +42,7 @@ func build_level(n: int) -> void:
 		_prop(str(p["kind"]), pos, deg_to_rad(float(p.get("rot", 0.0))), float(p.get("scale", 1.0)), p)
 	for w0 in wd.cr.get("water", []):
 		if int(w0.get("level", 0)) == n:
-			_water(w0["rect"])
+			_water(w0)
 	var lava: Array = []
 	for t in wd.cr.get("lava", []):
 		if wd.crypt_level(float(t[0])) == n:
@@ -170,13 +171,6 @@ func _mat(key: String) -> Material:
 			s.albedo_color = Color("#b58d50")
 			s.metallic = 0.55
 			s.roughness = 0.5
-			m = s
-		"water":
-			var s := StandardMaterial3D.new()
-			s.albedo_color = Color(0.04, 0.08, 0.06, 0.9)
-			s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			s.roughness = 0.04
-			s.metallic_specular = 0.7
 			m = s
 		_:
 			m = wb.mat("#808080")
@@ -570,17 +564,42 @@ func _chain_pit(pos: Vector3) -> void:
 	_light(h, Vector3(0, 0.6, 0), "#ff3a14", 9.0, 1.8, false)
 
 
-func _water(rect: Array) -> void:
-	var wb = _wb()
+func _water(w: Dictionary) -> void:
+	var rect: Array = w["rect"]
 	var wd = _wd()
-	var a: Vector3 = wd.ct(float(rect[0]) - 0.5, float(rect[1]) - 0.5)
-	var b: Vector3 = wd.ct(float(rect[0]) + float(rect[2]) - 0.5, float(rect[1]) + float(rect[3]) - 0.5)
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(b.x - a.x, b.z - a.z)
+	var half: Vector2 = Vector2(float(rect[2]), float(rect[3])) * cb.C * 0.5
+	var mid: Vector2 = Vector2(wd.CT0 + float(rect[0]), wd.CZ0 + float(rect[1])) * cb.C + half
+	var basin := w.has("sink")
+	# On a flat floor it reaches a little past its tiles: under the uneven walls, and out where the shore breaks up.
+	if not basin:
+		half += Vector2.ONE * 1.2
+	# A fine enough grid to carry how deep the water is (in UV.x, 0 at the shore), which the shader fades it by.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var nx := ceili(half.x * 2.0)
+	var nz := ceili(half.y * 2.0)
+	for j in nz + 1:
+		for i in nx + 1:
+			var p: Vector2 = Vector2(float(i) / nx * 2.0 - 1.0, float(j) / nz * 2.0 - 1.0) * half
+			var deep := minf(half.x - absf(p.x), half.y - absf(p.y))
+			if basin:
+				deep = (wd.sink(mid.x + p.x, mid.y + p.y) - wd.BASIN_BRIM) * 6.0
+			st.set_uv(Vector2(deep, 0.0))
+			st.add_vertex(Vector3(p.x, 0.0, p.y))
+	for j in nz:
+		for i in nx:
+			var a := j * (nx + 1) + i
+			for k in [a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1]:
+				st.add_index(k)
+	var m := ShaderMaterial.new()
+	m.shader = WATER_SHADER
+	m.set_shader_parameter("noise_tex", cb._floor_noise)
+	m.set_shader_parameter("wander", 0.0 if basin else 1.0)
 	var mi := MeshInstance3D.new()
-	mi.mesh = pm
-	mi.material_override = _mat("water")
-	mi.position = Vector3((a.x + b.x) * 0.5, cb.y0 + 0.14, (a.z + b.z) * 0.5)
+	mi.mesh = st.commit()
+	mi.material_override = m
+	mi.position = Vector3(mid.x, cb.y0 + (-wd.BASIN_BRIM if basin else 0.05), mid.y)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root().add_child(mi)
 	# a cold green glow off the water
