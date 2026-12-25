@@ -300,6 +300,7 @@ func _powers() -> void:
 					worked = is_equal_approx(a, 1.0) and is_equal_approx(t.out_mult(m), 1.15)
 				"eat_the_fire":
 					P.hp = P.max_hp * 0.4
+					cb._fought = cb.now   # in the crypt it needs a fight
 					cb.use_ability("wind")
 					worked = m.hp < m.max_hp and m2.hp < m2.max_hp and P.hp > P.max_hp * 0.6
 				"ember_blood":

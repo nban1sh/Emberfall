@@ -15,7 +15,7 @@ extends RefCounted
 ## asks here for the difference as it goes, so there is nothing to undo when the omen goes.
 
 const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false,
-	"dead": [], "sprung": []}   # who stays dead until the trip is over: crypt_fallen.gd
+	"dead": [], "sprung": [], "warmed": []}   # who stays dead until the trip is over: crypt_fallen.gd; warmed: crypt.gd _warm
 
 var main
 var data: Dictionary = {}
@@ -104,7 +104,7 @@ func enter(fl: int) -> void:
 	away = 0.0
 	if not trip["on"]:
 		_begin()
-	if id() == "":
+	if id() == "" or current().has("burn") and main.crypt.done(fl):   # nothing burns out on a finished floor
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
 	var o := current()
@@ -123,6 +123,7 @@ func _begin() -> void:
 		fresh["omens"] = trip["omens"]
 		fresh["before"] = trip["before"]
 		fresh["t"] = trip["t"]
+		fresh["warmed"] = trip["warmed"]
 	fresh["on"] = true
 	trip = fresh
 	main.crypt.fallen.refill()
@@ -130,11 +131,13 @@ func _begin() -> void:
 
 
 ## Any omen that may turn up on this floor, but not the last trip's nor one from the floors just above.
+## Dying Flames keeps off floors the player has finished, whose braziers burn for good.
 func _draw(fl: int) -> String:
 	var skip := [str(trip["before"].get(str(fl), ""))]
 	for i in range(1, int(data["trip"]["apart"]) + 1):
 		skip.append(str(trip["omens"].get(str(fl - i), "")))
-	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip)
+	var done: bool = main.crypt.done(fl)
+	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip and not (done and defs[o].has("burn")))
 	return pool[rng.randi() % pool.size()]
 
 
@@ -218,14 +221,9 @@ func harm(src, t) -> float:
 	return float(now["harm"]) if now.has("harm") and (touches(src) or touches(t)) else 1.0
 
 
-## How well the player mends between fights.
-func mending() -> float:
-	if not now.has("warm"):
-		return 1.0
-	for b in main.crypt.cb.beacons:
-		if b["lit"] and int(b["level"]) == floor_n and Vector2(b["pos"].x - main.P.x, b["pos"].z - main.P.z).length() < float(now["warm"]):
-			return 1.0
-	return 0.0
+## Whether braziers warm whoever stands by them on this floor (crypt.gd _warm).
+func fires_warm() -> bool:
+	return not current().get("cold_fires", false)
 
 
 ## How much likelier than usual a creature here turns out an elite.
@@ -236,7 +234,7 @@ func elite_odds(m) -> float:
 ## Whether a brazier burns, given whether it would without an omen. (The fire bowls hung in boss
 ## rooms aren't braziers, and always burn.)
 func burns(b: Dictionary, on: bool) -> bool:
-	if not current().has("burn") or int(b["level"]) != floor_n:
+	if not current().has("burn") or int(b["level"]) != floor_n or main.crypt.done(floor_n):
 		return on
 	return burning.has(str(b["id"]))
 
