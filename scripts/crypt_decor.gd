@@ -212,6 +212,9 @@ func _kept_clear() -> Array:
 		add.call(b, 1.5)
 	for p in cr.get("props", []):
 		add.call(p["at"], 2.2 if str(p["kind"]) in ["tent", "chain_pit", "ember_heart", "model"] else 1.3)
+		if str(p["kind"]).begins_with("bars"):       # the stone jambs at either end
+			for s in [-1.0, 1.0]:
+				add.call([float(p["at"][0]) + s * (float(p.get("w", 2)) + 0.5) * 0.5, p["at"][1]], 1.1)
 	for d in cr.get("decor", []):
 		if not d.has("y"):
 			add.call(d["at"], 0.8)
