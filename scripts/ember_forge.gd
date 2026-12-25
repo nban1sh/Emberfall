@@ -226,5 +226,7 @@ func flare() -> void:
 
 func _leap(k: float) -> void:
 	light.light_energy = _energy() * (1.0 + 2.0 * k)
+	if _fed.is_empty():
+		return  # the embers were taken out while the fire was still leaping
 	var f: MeshInstance3D = _flames[_fed[-1] - 1]
 	f.scale = Vector3.ONE * _tall() * (1.0 + 0.6 * k)

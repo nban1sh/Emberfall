@@ -26,7 +26,7 @@
     "wall": {
       "folder": "textures/wall",
       "size_m": 2.0,
-      "_note": "Photographed blocks, now only for the Forgotten Sanctuary."
+      "_note": "Photographed blocks, now only for the old shrine's arches."
     },
     "keep_wall": {
       "folder": "textures/keep_wall",

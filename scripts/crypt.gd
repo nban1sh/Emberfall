@@ -140,7 +140,8 @@ func _process(delta: float) -> void:
 	_dark(inside)
 	light.visible = inside
 	if inside:
-		light.position = Vector3(P.x, P.y + 2.3, P.z)
+		light.position = Vector3(P.x, P.y + 3.5, P.z)
+		RenderingServer.global_shader_parameter_set("crypt_player", Vector3(P.x, P.y, P.z))
 		# A slow, faint flicker, like a lamp carried in the hand.
 		light.light_energy = float(cfg.get("light_energy", 1.6)) * (0.94 + 0.06 * sin(clock * 7.3) * sin(clock * 3.1))
 	if not deep_loaded:
@@ -231,6 +232,7 @@ func _dark(inside: bool) -> void:
 	var env: Environment = main.sky.env
 	var u: float = main.sky.under
 	if u <= 0.0:
+		_half_light(Color.BLACK, 0.0, 0.0)
 		base_fog = env.fog_density
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 		env.background_mode = Environment.BG_SKY
@@ -243,9 +245,9 @@ func _dark(inside: bool) -> void:
 	var amb_e := float(cfg.get("ambient_energy", 0.4))
 	var fm := 1.0
 	if not ll.is_empty():
-		var lc := Color(str(ll.get("lit_ambient", "#a89880")))
+		var lc := Color(str(cfg.get("lit_ambient", ll.get("lit_ambient", "#a89880"))))
 		amb_c = amb_c.lerp(amb_c.lerp(lc, 0.85), lit_frac)
-		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)), float(ll.get("lit_ambient_energy", 2.0)), lit_frac)
+		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)), float(cfg.get("lit_ambient_energy", ll.get("lit_ambient_energy", 2.0))), lit_frac)
 		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
 	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
 	# No sky down here for wet stone and iron to mirror.
@@ -257,6 +259,21 @@ func _dark(inside: bool) -> void:
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
 	env.tonemap_exposure = lerpf(env.tonemap_exposure, 1.15, u)
+	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))), float(cfg.get("fill_energy", 0.5)) * lerpf(0.75, 1.15, lit_frac), u)
+
+
+var _half := Vector4(-1, 0, 0, 0)
+
+
+## The painted half-light between the fires (assets/shaders/crypt_light.gdshaderinc).
+func _half_light(c: Color, energy: float, u: float) -> void:
+	var l := c.srgb_to_linear() * energy * u
+	var v := Vector4(l.r, l.g, l.b, u)
+	if v.is_equal_approx(_half):
+		return
+	_half = v
+	RenderingServer.global_shader_parameter_set("crypt_fill", Vector3(v.x, v.y, v.z))
+	RenderingServer.global_shader_parameter_set("crypt_in", u)
 
 
 # ---------------- stairs ----------------
@@ -804,7 +821,7 @@ func _theme(lv: int) -> void:
 	# The build thread's lighting.json "crypt_moods" (main.crypt_mood) wins where it has a value.
 	if main.has_method("crypt_mood"):
 		var mood: Dictionary = main.crypt_mood(lv)
-		for k in ["ambient", "ambient_energy", "fog_density", "fog_color"]:
+		for k in ["ambient", "ambient_energy", "fog_density", "fog_color", "lit_ambient", "lit_ambient_energy", "fill", "fill_energy", "light_energy"]:
 			if mood.has(k):
 				cfg[k] = mood[k]
 		if mood.has("lamp_color"):
@@ -1153,12 +1170,20 @@ func _floor_toughness(m) -> void:
 	if ml < 1:
 		return
 	var li: Dictionary = wd.cr["level_info"][ml - 1]
-	var fd := float(li.get("mob_dmg", 1.0)) * _few_dmg(m, li)
+	var fd := float(li.get("mob_dmg", 1.0)) * _few_dmg(m, li) * _trash_dmg(m)
 	m.dmg *= fd
 	m.ex["base_dmg"] = float(m.ex.get("base_dmg", m.dmg / fd)) * fd
 	var part: float = m.hp / maxf(m.max_hp, 1.0)
 	m.max_hp = roundf(m.max_hp * float(li.get("mob_hp", 1.0)))
 	m.hp = m.max_hp * part
+
+
+## Nick, Dec 24: ordinary creatures a bit harder, but still killed many at a time. So they hit harder
+## (barrow.json "trash_dmg") and fall as fast as before. Not for bosses or what they call up.
+func _trash_dmg(m) -> float:
+	if m.ex.get("add", false) or bool(main.combat.ed["types"][m.mob_type].get("boss", false)):
+		return 1.0
+	return float(wd.cr.get("trash_dmg", 1.0))
 
 
 ## In the deep floors a creature that stands alone or with one or two others hits harder (barrow.json

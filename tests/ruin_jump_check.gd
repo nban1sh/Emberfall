@@ -53,9 +53,8 @@ func _check() -> void:
 			continue
 		pieces += 1
 		var nm := String(mi.name)
-		for token in Sanctuary.NEVER_JUMPABLE:
-			if nm.to_lower().contains(token):
-				_fail("%s is a standing structure but was made jumpable" % nm)
+		if not Sanctuary.LOW.any(func(kind): return nm.begins_with(kind)):
+			_fail("%s is a standing structure but was made jumpable" % nm)
 		for i in mi.get_meta("jump_shapes"):
 			_check_shape(nm, wd.obs[i])
 	if pieces == 0:

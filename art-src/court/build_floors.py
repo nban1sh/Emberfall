@@ -2,7 +2,9 @@
 """Lays out the Buried Court, crypt floors 10 to 12, in data/barrow.json.
 
     python3 art-src/court/build_floors.py
-    python3 art-src/crypt-secrets/place_secrets.py      (always after it: the hidden rooms)
+    python3 art-src/crypt-routes/reroute.py             (always after it: this lays the halls straight)
+    python3 art-src/crypt-braziers/place_braziers.py
+    python3 art-src/crypt-secrets/place_secrets.py
 
 Takes out what it wrote before and writes it again; the other floors stay as they are. "map" as an
 argument prints the floors instead. Each floor is 80 x 91 tiles. The Court lies east of the Ember Vault (AT) though it comes before it on the way down,

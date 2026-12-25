@@ -154,11 +154,11 @@ func _wait(m, dt: float) -> void:
 		m.ex["scaled"] = true
 		main.crypt._floor_toughness(m)
 		var b: Dictionary = data[m.mob_type]
-		# Nick, Dec 24: every boss 10% harder in health and damage (bosses.json rules "harder")
-		var hard := float(rules.get("harder", 1.0))
-		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)) * hard)
+		# Nick, Dec 24: every boss much stronger than its own numbers say (bosses.json rules "harder")
+		var hard: Dictionary = rules.get("harder", {})
+		m.max_hp = roundf(m.max_hp * float(b.get("hp", 1.0)) * float(hard.get("hp", 1.0)))
 		m.hp = m.max_hp
-		m.dmg *= float(b.get("dmg", 1.0)) * hard
+		m.dmg *= float(b.get("dmg", 1.0)) * float(hard.get("dmg", 1.0))
 		m.ex["base_dmg"] = m.dmg
 		m.ex["plain_dmg"] = m.dmg
 		m.ex["full_hp"] = m.max_hp
@@ -174,6 +174,8 @@ func _wait(m, dt: float) -> void:
 				m.face = 0.0
 				m.evading = true   # nothing reaches it through the open gate
 	m.moving = false
+	if m.ex.has("arena") and data[m.mob_type].has("seat"):
+		_seat(m, 1.0, 1.0)
 	m.hp = minf(m.max_hp, m.hp + m.max_hp * 0.3 * dt)
 	if P == null or P.dead or _wipe_t > 0.0:
 		return
@@ -211,14 +213,17 @@ func _start(m) -> void:
 	m.max_hp = roundf(float(m.ex["full_hp"]) * k * (1.0 + float(rules.get("party_hp", 0.45)) * n))
 	m.hp = m.max_hp
 	m.ex["st"] = {"phase": -1, "todo": [], "cds": {}, "gap": 1.5, "marks": [], "pools": [], "adds": [], "objects": [], "haste": 1.0, "power": 1.0, "t": 0.0,
-		"intro": float(rules.get("intro", 2.6)) if m.ex.has("arena") else 0.0, "stun_ok": 0.0, "hurt": 0.0, "hp0": m.hp}
+		"intro": float(b.get("intro_secs", rules.get("intro", 2.6))) if m.ex.has("arena") else 0.0, "stun_ok": 0.0, "hurt": 0.0, "hp0": m.hp}
 	active.append(m)
 	cb.add_threat(m, P, 1.0)
 	_gate(m, true)
 	var d: Dictionary = cb.ed["types"][m.mob_type]
 	if m.ex.has("arena"):
 		main.hud.banner(m.name, str(b.get("intro", "")))
-		m.ex["act"] = {"anim": "raise", "t": 0.0, "hit": 1.2, "len": 2.4}
+		if b.has("seat"):
+			m.ex["st"]["rise"] = 0.0
+		else:
+			m.ex["act"] = {"anim": "raise", "t": 0.0, "hit": 1.2, "len": 2.4}
 		main.sfx("aggro")
 		main.shake(0.12)
 	if d.has("aggro_yell"):
@@ -246,6 +251,8 @@ func _close(m) -> void:
 		_lights(m, true)
 	m.ex.erase("st")
 	m.ex.erase("act")
+	if float(m.ex.get("walk", 0.0)) > 0.0:
+		_seat(m, 0.0, 0.0)      # what is left of it lies where it can be reached
 	m.ex["lift"] = 0.0
 	m.ex["pose"] = str(data[m.mob_type].get("pose", "")) if not m.dead else ""
 	_glow(m, false)
@@ -303,10 +310,15 @@ func _fight(m, dt: float) -> void:
 	m.combat_t = cb.now
 	_pools(m, st, dt)
 	_things(m, st, dt)
+	_ward(m, st, dt)
 	if not active.has(m) or P.dead:
 		return
 	if float(st["intro"]) > 0.0:
 		st["intro"] = float(st["intro"]) - dt
+		if st.has("rise"):
+			if _rise(m, st, dt):
+				st.erase("rise")
+			return
 		m.face = lerp_angle(m.face, atan2(P.x - m.x, P.z - m.z), minf(1.0, dt * 4.0))
 		_act_time(m, dt)
 		return
@@ -350,6 +362,44 @@ func _target(m):
 			best = float(m.threat[e])
 			tgt = e
 	return tgt
+
+
+## Whether this character has beaten the boss before: its stair down is open for good.
+func beaten(m) -> bool:
+	return main.crypt != null and main.crypt.deep["seals"].has(str(m.mob_type))
+
+
+## Whether the things in the room keep the boss from any harm (combat.gd deal).
+func warded(m) -> bool:
+	return m.ex.get("st", {}).get("warded", false)
+
+
+## Nick, Dec 24: the first time Vurn is fought nothing hurts him while a bone heap stands ("ward":
+## "first" on the step that raises them), so they have to be broken. Once he has been beaten the ward
+## is gone and he can be rushed. A thread of light from each heap to him shows where it comes from.
+func _ward(m, st: Dictionary, dt: float) -> void:
+	var by: Array = st["objects"].filter(func(o): return not o.dead and o.ex.get("does", {}).get("ward", "") == "first") if not beaten(m) else []
+	var on := not by.is_empty()
+	if on != warded(m):
+		st["warded"] = on
+		st["thread"] = 0.0
+		_glow(m, on)
+		if on:
+			cb.float_text(m, "Warded", Color("#8fe8ff"), true)
+		else:
+			m.buffs = m.buffs.filter(func(b): return b["id"] != "ward")
+			cb.float_text(m, "The ward breaks", Color("#ffd36b"), true)
+			main.sfx("gust")
+	if not on:
+		return
+	if not m.buffs.any(func(b): return b["id"] == "ward"):
+		cb.buff(m, {"id": "ward", "dur": 600.0, "name": "Song of the Heaps", "icon": ["shield", 200, "hold_line"],
+			"text": "Nothing can hurt him while a bone heap stands."})
+	st["thread"] = float(st["thread"]) - dt
+	if float(st["thread"]) <= 0.0:
+		st["thread"] = 1.4
+		for o in by:
+			cb.bolt_fx(o, m, Color(str(data[m.mob_type]["color"])))
 
 
 ## A stun stops a boss short, but not for long and not again right away. Freezing already leaves
@@ -436,6 +486,8 @@ func _do(m, st: Dictionary, tgt, dt: float) -> bool:
 	if s.has("go"):
 		var p := _spot(m, s["go"])
 		return main._move_toward(m, p.x, p.y, m.speed * 1.5, dt) or t > 5.0
+	if s.has("sit"):
+		return _go_up(m, st, dt) if s["sit"] else _rise(m, st, dt)
 	if s.has("summon"):
 		for uv in s["at"]:
 			_summon(m, st, str(s["summon"]), _spot(m, uv))
@@ -456,7 +508,77 @@ func _do(m, st: Dictionary, tgt, dt: float) -> bool:
 		return _fly(m, st, s, tgt, t, dt, fresh)
 	if s.has("decoys"):
 		return _decoys(m, st, s, tgt, t, fresh)
+	if s.has("perch"):
+		return _perch(m, st, s, tgt, t, fresh)
 	return _hold(m, st, s, tgt, t, fresh)
+
+
+# ---------------- a boss with a throne (bosses.json "seat") ----------------
+## Where it is between where it fights and its throne. walk: 0 where it stands to fight, 1 in front of the
+## seat. sit: 0 on its feet, 1 sat down. front and seat are metres from its own spot (toward the throne),
+## edges how far along the walk each step is, up how high the dais is and on how much higher it sits.
+func _seat(m, walk: float, sit: float) -> void:
+	var s: Dictionary = data[m.mob_type]["seat"]
+	m.ex["walk"] = walk
+	m.ex["sit"] = sit
+	var gone := walk * float(s["front"])
+	m.x = m.hx
+	m.z = m.hz - lerpf(gone, float(s["seat"]), sit)
+	var lift := 0.0
+	for e in s["edges"]:        # a step at a time, taken as it reaches each one
+		lift += float(s["up"]) / s["edges"].size() * smoothstep(float(e) - 0.35, float(e) + 0.15, gone)
+	m.ex["lift"] = lift + sit * float(s["on"])
+	if sit >= 1.0:
+		m.face = 0.0
+
+
+## Gets up and comes down the steps. True once it stands on the floor.
+func _rise(m, st: Dictionary, dt: float) -> bool:
+	var s: Dictionary = data[m.mob_type]["seat"]
+	var up: float = float(st.get("up_t", 0.0)) + dt
+	st["up_t"] = up
+	m.face = 0.0
+	m.ex["pose"] = ""
+	if up < float(s["rise"]):
+		_seat(m, 1.0, 1.0 - smoothstep(0.0, float(s["rise"]), up))
+		return false
+	if _walk_seat(m, -1.0, dt):
+		return false
+	st.erase("up_t")
+	return true
+
+
+## Goes back to its throne, climbs, turns and sits. True once it is down.
+func _go_up(m, st: Dictionary, dt: float) -> bool:
+	var s: Dictionary = data[m.mob_type]["seat"]
+	if not st.has("up_t"):
+		# first to the foot of the steps
+		if float(m.ex.get("walk", 0.0)) <= 0.0 and not main._move_toward(m, m.hx, m.hz, m.speed * 1.5, dt) and float(st["step"]["t"]) < 5.0:
+			return false
+		if _walk_seat(m, 1.0, dt):
+			m.face = lerp_angle(m.face, PI, minf(1.0, dt * 9.0))
+			return false
+		st["up_t"] = 0.0
+	st["up_t"] = float(st["up_t"]) + dt
+	m.moving = false
+	m.face = lerp_angle(m.face, 0.0, minf(1.0, dt * 10.0))
+	m.ex["pose"] = str(data[m.mob_type].get("pose", ""))
+	var k := clampf(float(st["up_t"]) / float(s["turn"]), 0.0, 1.0)
+	_seat(m, 1.0, smoothstep(0.0, 1.0, k))
+	if k < 1.0:
+		return false
+	st.erase("up_t")
+	return true
+
+
+## Along the steps, way 1 toward the throne or -1 away. True while there is still some way to go.
+func _walk_seat(m, way: float, dt: float) -> bool:
+	var s: Dictionary = data[m.mob_type]["seat"]
+	var k: float = clampf(float(m.ex.get("walk", 0.0)) + way * float(s["pace"]) * dt / float(s["front"]), 0.0, 1.0)
+	_seat(m, k, 0.0)
+	m.moving = k > 0.0 and k < 1.0
+	m.cur_speed = float(s["pace"])
+	return m.moving
 
 
 ## Stands in a pose behind a guard until its helpers (or the things round the room) are broken.
@@ -466,7 +588,10 @@ func _hold(m, st: Dictionary, s: Dictionary, tgt, t: float, fresh: bool) -> bool
 		st["name"] = str(s.get("name", ""))
 		cb.buff(m, {"id": "guard", "dur": float(s["time"]), "dr": float(s.get("guard", 0.0)), "name": str(s.get("name", "")), "icon": ["shield", 200, "hold_line"],
 			"text": "Takes less damage." if float(s.get("guard", 0.0)) > 0.0 else "Its shell is open. It takes more damage."})
-	m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), 0.05)
+	if float(m.ex.get("sit", 0.0)) > 0.0:
+		m.face = 0.0           # a throne looks one way
+	else:
+		m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), 0.05)
 	var left := 0
 	match str(s.get("until", "time")):
 		"adds":
@@ -571,6 +696,65 @@ func _fly(m, st: Dictionary, s: Dictionary, tgt, t: float, dt: float, fresh: boo
 	st.erase("name")
 	cb._dust_burst(m, 7.0, 40)
 	main.shake(0.25)
+	return true
+
+
+## Nick, Dec 24: he jumps up on the ledge of his room, out of reach, and calls the dead in. Each one
+## still standing when the time is up is eaten and gives back "heal" of his health, and he comes down on
+## the player ("fed"). With all of them killed in time he falls off it hungry ("starved").
+func _perch(m, st: Dictionary, s: Dictionary, tgt, t: float, fresh: bool) -> bool:
+	var a: Dictionary = data[m.mob_type]["ledge"]
+	var now: Dictionary = st["step"]
+	var room: Dictionary = arenas[m.mob_type]
+	var top: Vector3 = wd.ct(float(room["x"]) + float(a["at"][0]), float(room["y"]) + float(a["at"][1]))
+	var up := float(s.get("jump", 1.1))
+	if fresh:
+		now["from"] = Vector2(m.x, m.z)
+		m.evading = true   # nobody can reach him up there
+		m.ex["act"] = {"anim": "leap", "t": 0.0, "hit": up, "len": up + 0.2}
+		m.face = atan2(top.x - m.x, top.z - m.z)
+		st["marks"].map(_drop)
+		st["marks"].clear()
+		for e in [main.P] + main.party.members():
+			if e.target == m:
+				e.target = null
+			if e.auto == m:
+				e.auto = null
+	_act_time(m, float(st["dt"]))
+	if t < up:
+		var k := clampf((t - 0.3) / (up - 0.3), 0.0, 1.0)
+		m.x = lerpf(now["from"].x, top.x, k)
+		m.z = lerpf(now["from"].y, top.z, k)
+		m.ex["lift"] = float(a["up"]) * k + 1.8 * sin(k * PI)
+		return false
+	if not now.has("called"):
+		now["called"] = []
+		m.x = top.x
+		m.z = top.z
+		m.ex["lift"] = float(a["up"])
+		m.ex["pose"] = "eat"
+		main.shake(0.2)
+		cb._dust_burst(m, 2.5, 20)
+		for uv in s["at"]:
+			now["called"].append(_summon(m, st, str(s["perch"]), _spot(m, uv)))
+	m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), 0.08)
+	var left: Array = now["called"].filter(func(x): return not x.dead)
+	var due: float = float(s["time"]) - (t - up)
+	st["name"] = "%s: %d" % [str(s["name"]), ceili(maxf(due, 0.0))]
+	if not left.is_empty() and due > 0.0:
+		return false
+	for x in left:
+		cb.bolt_fx(x, m, Color(str(data[m.mob_type]["color"])))
+		cb._dust_burst(x, 1.2, 10)
+		_crumble(x)
+	if not left.is_empty():
+		var got := minf(m.max_hp - m.hp, m.max_hp * float(s["heal"]) * left.size())
+		m.hp += got
+		cb.float_text(m, "+%d" % roundi(got), Color("#7dff7d"), true)
+	st.erase("name")
+	m.ex["pose"] = ""
+	m.evading = false
+	_begin(m, st, tgt, str(s["starved"] if left.is_empty() else s["fed"]))
 	return true
 
 
@@ -756,7 +940,8 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 			cur["hits"] = []
 		"leap":
 			cur["from"] = Vector2(m.x, m.z)
-			cur["to"] = _open_near(Vector2(tgt.x, tgt.z), 0.8)
+			cur["to"] = _open_near(Vector2(tgt.x, tgt.z), 0.8) if not mv.has("spot") else _spot(m, mv["spot"])
+			cur["lift"] = float(m.ex.get("lift", 0.0))   # from a ledge
 		"eat":
 			var best := Vector2(m.x, m.z)
 			var bd := INF
@@ -1033,7 +1218,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			var k := clampf((t - 0.45) / maxf(0.1, float(cur["wind"]) - 0.45), 0.0, 1.0)
 			m.x = lerpf(from.x, to.x, k)
 			m.z = lerpf(from.y, to.y, k)
-			m.ex["lift"] = 3.2 * sin(k * PI)
+			m.ex["lift"] = float(cur["lift"]) * (1.0 - k) + 3.2 * sin(k * PI)
 		"pull":
 			if t >= float(cur["wind"]) and not cur.get("done", false):
 				cur["done"] = true
@@ -1046,7 +1231,10 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 	if t >= float(cur["len"]):
 		m.ex["lift"] = 0.0
 		st.erase("cur")
-		if mv.has("then"):
+		if str(cur["kind"]) == "leap" and mv.has("stagger"):
+			main.shake(0.2)
+			_stagger(m, float(mv["stagger"]))
+		elif mv.has("then"):
 			_begin(m, st, tgt, str(mv["then"]))
 
 

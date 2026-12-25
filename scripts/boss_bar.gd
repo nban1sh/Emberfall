@@ -43,7 +43,7 @@ func show_for(m) -> void:
 		_trail -= UnitFrame.TRAIL_SPEED * get_process_delta_time()
 	_wait -= get_process_delta_time()
 	_trail = maxf(_trail, k)
-	var now := "%s %d %d %d %d" % [m.name, int(m.hp), int(m.max_hp), roundi(_trail * 500.0), ceili(UnitFrame.shield(m))]
+	var now := "%s %s %d %d %d %d" % [m.name, fights.warded(m), int(m.hp), int(m.max_hp), roundi(_trail * 500.0), ceili(UnitFrame.shield(m))]
 	if now != _seen:
 		_seen = now
 		queue_redraw()
@@ -60,12 +60,13 @@ func _draw() -> void:
 	var k := clampf(who.hp / maxf(who.max_hp, 1.0), 0.0, 1.0)
 	draw_rect(r.grow(4), Color("#1b1410"))
 	draw_rect(r.grow(4), Color("#8a6a3a"), false, 1.0)
-	UnitFrame.paint_bar(self, r, k, UnitFrame.FOE, _trail, UnitFrame.shield(who) / maxf(who.max_hp, 1.0))
+	var warded: bool = fights.warded(who)   # nothing hurts it now: the bar goes cold
+	UnitFrame.paint_bar(self, r, k, Color("#5f7f8c") if warded else UnitFrame.FOE, _trail, UnitFrame.shield(who) / maxf(who.max_hp, 1.0))
 	for ph in b["phases"]:
 		if float(ph["at"]) < 1.0:
 			var x := WIDE * float(ph["at"])
 			draw_line(Vector2(x, 22), Vector2(x, 26 + TALL), Color("#ffe0a0") if k > float(ph["at"]) else Color("#6a5636"), 2.0)
-	_text(ThemeDB.fallback_font, Vector2(0, 24 + TALL - 5), "%d%%" % ceili(k * 100.0), 13, Color.WHITE)
+	_text(ThemeDB.fallback_font, Vector2(0, 24 + TALL - 5), "%d%%%s" % [ceili(k * 100.0), "  warded" if warded else ""], 13, Color.WHITE)
 	# Nick, Dec 24: the braziers left cold on this floor make it stronger (boss_fights.gd _start)
 	var cold := float(who.ex.get("cold_mult", 1.0))
 	if cold > 1.0001:

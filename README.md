@@ -114,6 +114,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   the Barrow (monsters level 4 to 7, ends with Morcant the Hollow King, 8), the Gaol of Oaths (8 to 11, the Gaoler, 11),
   the Broken Deep (11 to 14, Skrag, 15), the Buried Court (14 to 17, Queen Ysmere, 18) and the Ember Vault
   (18 to 20, Vhalgrath, 20). Vhalgrath is the demon the first kings chained under Aldmere: a horned, winged brute with the Ember burning in his chest (`art-src/bosses/bosses_demon.py`). The court's floors, marble and candles are made in `art-src/court/`.
+- No floor is a straight walk: the way from the stair to the boss winds through the side rooms, two to three times as long
+  as the old straight halls, with dead ends and side loops off it. `art-src/crypt-routes/reroute.py` closed the straight
+  halls and cut the new ones; the lists in it say where. After it, run `place_braziers.py` and `place_secrets.py`, and raise
+  `MAP_VERSION` in `scripts/main.gd` so that characters saved in the crypt wake at the start of their floor.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
 - **Levels and power:** a crypt level is worth about two of the old ones. `power_curve` in `data/classes.json` says how
@@ -171,7 +175,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
 - The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
-  Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, four people wait by the stair where
+  Brother Aldous, Captain Vane and Sister Wren start the first two. The first runs by the Ember Forge: Vane sends you to
+  Old Ansgar, you light the forge for him, and he tempers your weapon before you can go after Morcant. Below that, four people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
 - **The last door** (floor 15) shuts Vhalgrath in and opens only to someone blessed at the Forgotten Shrine in the southeast
@@ -316,9 +321,13 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 ## Forgotten Sanctuary
 - The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
   `scripts/forgotten_sanctuary.gd`.
-- It instances `assets/ruins/forgotten_sanctuary_expanded.glb`, exported from the editable
-  Blender source in `assets/ruins/authoring/`. Its stone-paved approaches use packed stone
-  albedo/normal maps, irregular gaps, and separate ruined structures rather than a solid slab.
+- Its walls, chapels, pillars, tombs and paving are a kit, `assets/ruins/sanctuary/sanctuary_ruins.glb`,
+  made by `art-src/ruins/build_ruins.py` in the same painted plum stone as the crypt's entrance
+  (`art-src/crypt-entrance`). `LAYOUT` in the script says where each piece stands.
+- `overgrown()` in `scripts/world_data.gd` says where paving gives way to grass on the court, and `gloom()`
+  how far the darker grass and the crimson and dead trees reach into the woods round it.
+- The first model, `assets/ruins/forgotten_sanctuary_expanded.glb` and `assets/ruins/authoring/`, is kept
+  but no longer used.
 - The game moves the outdoor Barrow doorway farther from the forest boundary, preserves the
   perimeter trees, blends an irregular terrace into the woods, and seats paving stones against
   the terrain. Masonry collisions and the crypt transition remain in place.

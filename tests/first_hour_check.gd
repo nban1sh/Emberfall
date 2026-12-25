@@ -115,7 +115,8 @@ func _story() -> void:
 		qs.accept(str(id))
 		_go(home)
 		_ok(g.step.has("p") and str(g.step["text"]) != "", "%s: its first step points somewhere (%s)" % [id, g.step])
-		if int(q.get("section", 0)) > 0 or str(id) in ["barrow_dead", "hollow_king"]:
+		var in_fort: bool = q["objectives"].any(func(o): return str(o["kind"]) in ["talk", "temper"])
+		if not in_fort and (int(q.get("section", 0)) > 0 or str(id) in ["barrow_dead", "hollow_king"]):
 			_ok(str(g.step["text"]).contains("Forgotten Sanctuary"), "%s: from the woods, to the barrow door" % id)
 		print("[hour] %s: %s" % [id, g.label.text])
 		var shown: Array = main.hud.tracker.get_children().filter(func(c): return not c.is_queued_for_deletion())
@@ -178,9 +179,36 @@ func _skipped() -> void:
 	main.quests = {"barrow_dead": {"s": "d", "p": [8, 1]}}
 	main.P.lv = 5
 	main.guide.refresh()
-	_ok(str(main.guide.step["text"]) == "Speak with Brother Aldous", "skipping ahead: %s" % main.guide.step["text"])
+	_ok(str(main.guide.step["text"]) == "Speak with Captain Elsbeth Vane", "skipping ahead: %s" % main.guide.step["text"])
+	_forge_road()
 	main.quests = {}
 	main.P.lv = 1
+
+
+## The way by the Ember Forge: its first quest and Vurn's go together, Morcant waits for the weapon, and
+## characters from before it was part of the story aren't stuck or sent back.
+func _forge_road() -> void:
+	var qs = main.qs
+	var g = main.guide
+	var say := func(): g.refresh(); return str(g.step.get("text", ""))
+	var d := {"s": "d", "p": [9, 9, 9]}
+	main.quests = {"barrow_dead": d, "forge_word": d}
+	qs.accept("ember_cold")
+	_ok(say.call() == "Speak with Brother Aldous", "before going down for cinders, Vurn's quest too: %s" % g.step)
+	qs.accept("barrow_song")
+	_ok(say.call().contains("Forgotten Sanctuary"), "then down for both: %s" % g.step)
+	main.P.lv = 6
+	main.quests = {"barrow_dead": d, "barrow_song": d}
+	_ok(not qs.available(qs.by_id["hollow_king"]), "no Morcant before the forge")
+	_ok(say.call() == "Speak with Captain Elsbeth Vane", "an old character who has dealt with Vurn goes to the forge next: %s" % g.step)
+	main.quests["ember_cold"] = d
+	_ok(not qs.available(qs.by_id["forge_word"]) and say.call() == "Speak with Old Ansgar", "one who knows Ansgar isn't sent to meet him: %s" % g.step)
+	main.quests = {"barrow_dead": d, "barrow_song": d, "hollow_king": d}
+	_ok(say.call() == "", "nobody is sent back once Morcant is dead: %s" % g.step)
+	_ok(not qs.available(qs.by_id["forge_word"]) and qs.available(qs.by_id["ember_cold"]), "but the forge can still be lit")
+	main.quests["ember_cold"] = d
+	main.quests["ember_barrow"] = d
+	_ok(not qs.available(qs.by_id["ember_blade"]), "and there is no blade to make for a dead thane")
 
 
 func _cards() -> void:

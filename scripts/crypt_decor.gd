@@ -8,6 +8,8 @@ extends RefCounted
 const FILE := "res://assets/crypt/decor/crypt_decor.glb"
 const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
 const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure chests (art-src/crypt-decor/build_chests.py)
+const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, arches, banners, rugs (art-src/crypt-decor/build_masonry.py)
+const ThroneRoom := preload("res://scripts/throne_room.gd")
 const WAX_SHADER := preload("res://assets/shaders/crypt_wax.gdshader")
 const PROPS_SHADER := preload("res://assets/shaders/crypt_props.gdshader")
 const SURFACES := "res://assets/crypt/decor/crypt_decor_paint.png"   # painted wood, iron, bone... (paint_decor.py)
@@ -15,11 +17,11 @@ const CHUNK := 16.0
 
 # Paint over the models for each part of the crypt: its stone, and what its air does to wood, iron and bone.
 const PAINT := {
-	"barrow": {"tint": Color(0.80, 0.73, 0.66), "other": Color(0.92, 0.88, 0.82)},
-	"gaol": {"tint": Color(0.68, 0.73, 0.65), "other": Color(0.80, 0.86, 0.76)},
-	"deep": {"tint": Color(0.72, 0.68, 0.64), "other": Color(0.88, 0.86, 0.84)},
-	"vault": {"tint": Color(0.86, 0.77, 0.71), "other": Color(0.80, 0.70, 0.66)},
-	"court": {"tint": Color(0.80, 0.75, 0.72), "other": Color(0.90, 0.84, 0.80)},
+	"barrow": {"tint": Color(0.96, 0.94, 1.0), "other": Color(0.96, 0.92, 0.90)},
+	"gaol": {"tint": Color(0.76, 0.88, 0.90), "other": Color(0.84, 0.90, 0.84)},
+	"deep": {"tint": Color(0.78, 0.82, 0.95), "other": Color(0.90, 0.90, 0.90)},
+	"vault": {"tint": Color(0.62, 0.52, 0.60), "other": Color(0.84, 0.74, 0.72)},
+	"court": {"tint": Color(1.0, 0.88, 1.0), "other": Color(0.94, 0.88, 0.86)},
 }
 
 # [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
@@ -62,6 +64,16 @@ const HANG := {
 	"vault": [["stalactites_b", 2, 1.0, 1.8], ["chains_hang", 1, 1.2, 1.6]],
 	"court": [["wax_hang_a", 2, 1.0, 1.8], ["wax_hang_b", 2, 1.0, 1.8], ["banner_a", 3, 1.0, 1.4], ["banner_b", 2, 1.0, 1.4]],
 }
+# Built stonework (crypt_masonry.glb). pillars: what stands where the map has a lone pillar. along: what stands out
+# of a straight wall, [model, how often], one every few tiles. Rugs and chandeliers go in rooms that are lit.
+const BUILT := {
+	"barrow": {"pillars": ["pillar_skulls"], "along": [["wall_pillar_plain", 3], ["wall_pillar_skulls", 2], ["wall_pillar_banner", 1]], "shelf": true, "rugs": true},
+	"gaol": {"pillars": ["pillar_plain"], "along": [["wall_pillar_plain", 4], ["wall_pillar_banner", 1]], "shelf": false, "rugs": true},
+	"vault": {"pillars": ["pillar_skulls", "pillar_banner"], "along": [["wall_pillar_plain", 2], ["wall_pillar_skulls", 1], ["wall_pillar_banner", 1]], "shelf": true, "rugs": true},
+	"court": {"pillars": ["pillar_banner", "pillar_plain"], "along": [["wall_pillar_plain", 2], ["wall_pillar_banner", 2]], "shelf": false, "rugs": true},
+}
+const CHANDELIER_AT := 7.0   # metres over the floor, at the least
+const SPACING := 4           # tiles from one wall pillar to the next
 const WALL_EVERY := {"barrow": 0.62, "gaol": 0.62, "deep": 0.62, "vault": 0.62, "court": 0.46}       # share of wall-side spots that hold something
 const GROUND_EVERY := {"barrow": 0.16, "gaol": 0.15, "deep": 0.18, "vault": 0.13, "court": 0.1}
 const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05, "court": 0.06}
@@ -77,7 +89,7 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	for f in [FILE, COURT, CHESTS]:
+	for f in [FILE, COURT, CHESTS, MASONRY, ThroneRoom.FILE]:
 		if not ResourceLoader.exists(f):
 			continue
 		var sc: Node = (load(f) as PackedScene).instantiate()
@@ -191,7 +203,8 @@ func _kept_clear() -> Array:
 	for b in cr.get("bones", []):
 		add.call(b, 1.0)
 	if not cr.get("throne", []).is_empty():
-		add.call(cr["throne"], 5.5)
+		for q in ThroneRoom.clear(cr["throne"]):
+			add.call(q[0], q[1])
 	# the way into a hidden room, and the ground in front of the wall that hides it
 	for s in wd.secrets:
 		var k: Array = s["neck"]
@@ -215,6 +228,8 @@ func scatter(cave) -> void:
 	for q in _kept_clear():
 		_note(clear, q[0], q[1])
 	var out := {}                # model -> transforms
+	if BUILT.has(theme):
+		_masonry(cave, clear, out, r)
 	for y in wd.CH:
 		for x in range(cb.lx0, cb.lx1):
 			if not wd.crypt_floor(x, y) or wd.cmap[y * wd.CW + x] == wd.RO:
@@ -253,6 +268,85 @@ func scatter(cave) -> void:
 	_cells(out, r)
 	for name in out:
 		_flush(str(name), out[name])
+
+
+## Pillars where the map has them, half-pillars and shelves of skulls down the straight walls, and in lit rooms a rug
+## and a chandelier. Everything comes from the map, so floors can be redrawn without touching this.
+func _masonry(cave, clear: Dictionary, out: Dictionary, r: RandomNumberGenerator) -> void:
+	var wd = cb.wd
+	var b: Dictionary = BUILT[cb.theme]
+	for i in cave.pillars.size():
+		var at: Vector2 = cave.pillars[i]
+		_add(out, str(b["pillars"][i % b["pillars"].size()]), at, 0.0, 0.0, 1.0)
+		_note(clear, at, 1.5)
+	for q in wd.cr.get("arenas", []):            # a boss's gate comes down here
+		for g in q.get("gate", []):
+			if cb._in(float(g[0])):
+				var gp: Vector3 = wd.ct(float(g[0]), float(g[1]))
+				_note(clear, Vector2(gp.x, gp.z), 2.0)
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var side := Vector2i(d.y, d.x)
+		for y in wd.CH:
+			for x in range(cb.lx0, cb.lx1):
+				var step := posmod((x if d.x == 0 else y), SPACING)
+				if step != 0 and not (step == 2 and b["shelf"]):
+					continue
+				var t := Vector2i(x, y)
+				# straight wall for three tiles, and room to pass in front of it
+				if not (_floor(t) and _floor(t + side) and _floor(t - side) and _floor(t - d) and _floor(t - d * 2)):
+					continue
+				if _floor(t + d) or _floor(t + d + side) or _floor(t + d - side):
+					continue
+				var c: Vector3 = wd.ct(x, y)
+				var into := Vector2(-d.x, -d.y)
+				var p: Vector2 = cave.wall_at(Vector2(c.x, c.z), into, 1.8)
+				if p.distance_to(Vector2(c.x, c.z)) > 1.9 or not _free(clear, p, 0.9):
+					continue
+				if cave.calm.any(func(q): return (q as Vector2).distance_to(p) < 1.7):
+					continue
+				var a := atan2(into.x, into.y)
+				if step == 2:
+					if r.randf() < 0.3:
+						_add(out, "skull_shelf", p + into * 0.05, 0.0, a, 1.0)
+						_note(clear, p, 1.1)
+					continue
+				_add(out, str(_pick(b["along"], r)[0]), p, 0.0, a, 1.0)
+				_note(clear, p, 1.2)
+	for q in wd.cr.get("rooms", []):
+		if int(q.get("level", 0)) != cb.lv or not bool(q.get("lit", false)) or str(q.get("kind", "")) == "boss":
+			continue
+		if minf(float(q["w"]), float(q["h"])) < 7.0:
+			continue
+		var m: Vector3 = wd.ct(float(q["x"]) + (float(q["w"]) - 1.0) * 0.5, float(q["y"]) + (float(q["h"]) - 1.0) * 0.5)
+		var mid := Vector2(m.x, m.z)
+		if cave._dist_at(mid) < 4.0:
+			continue
+		var high := maxf(cave.ceil_h(mid) + 0.1, CHANDELIER_AT + 3.7)     # the wheel clears the camera
+		_add(out, "chandelier", mid, high, r.randf() * TAU, 1.15)
+		_chandelier_light(mid, high - 3.9)
+		var turn := 0.0 if float(q["h"]) >= float(q["w"]) else PI * 0.5
+		var way := Vector2(sin(turn), cos(turn))
+		for try_at in [0.0, 3.0, -3.0, 5.0, -5.0]:
+			var at: Vector2 = mid + way * float(try_at)
+			if [-3.0, -1.5, 0.0, 1.5, 3.0].all(func(k): return cave._dist_at(at + way * k) > 1.8 and _open(at + way * k) and _free(clear, at + way * k, 0.9)):
+				_add(out, "rug_long", at, 0.0, turn + r.randf_range(-0.06, 0.06), 1.0)
+				break
+
+
+func _floor(t: Vector2i) -> bool:
+	return cb.wd.crypt_floor(t.x, t.y)
+
+
+func _chandelier_light(p: Vector2, h: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color("#ffb066")
+	l.omni_range = 11.0
+	l.omni_attenuation = 0.8
+	l.light_energy = 1.7
+	l.set_meta("base_energy", l.light_energy)
+	l.position = Vector3(p.x, cb.y0 + h, p.y)
+	cb.wb.root.add_child(l)
+	cb.wb.crypt_lights.append(l)
 
 
 ## Every cell in the gaol was somebody's: straw to lie on, and what is left of them.

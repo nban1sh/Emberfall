@@ -252,6 +252,37 @@ func owned_base(id: String) -> int:
 	return n
 
 
+## The same, counting its twins too: a Stalker's two branches have their own necklace, rings and the like
+## for one shared small set, alike in all but the name, and nobody needs both.
+func owned_piece(id: String) -> int:
+	var d: Dictionary = defs[id]
+	var n := owned_base(id)
+	if not d.has("specs") or d.has("dmg"):
+		return n
+	for o in defs:
+		var t: Dictionary = defs[o]
+		if o != id and t.has("specs") and t.get("bonus_set", "") == d.get("bonus_set", "") and t.get("piece", "") == d["piece"] \
+				and t.get("section", 0) == d["section"]:
+			n += owned_base(str(o))
+	return n
+
+
+## The floors of the bosses that can drop a set piece, in order.
+func floors_of(id: String) -> Array:
+	var d: Dictionary = item(id)
+	var out: Array = []
+	for t in data["loot"]:
+		var sd: Dictionary = data["loot"][t].get("set_drop", {})
+		if sd.is_empty() or int(sd["section"]) != int(d.get("section", 0)) or not str(d.get("piece", "")) in sd["pieces"]:
+			continue
+		for sp in main.wd.cr["spawns"].get(t, []):
+			var n: int = main.wd.crypt_level(float(sp[0]))
+			if n > 0 and not n in out:
+				out.append(n)
+	out.sort()
+	return out
+
+
 ## Gives one owned item an id and a record of its own, so that it can carry changes no other copy
 ## has, and returns the new id. A rolled piece already has one. Enchantments move along with it.
 func make_own(id: String) -> String:
@@ -527,12 +558,36 @@ func unwear_misfits() -> void:
 	_changed()
 
 
+# ---------------- throwing things away ----------------
+## Destroys what is in bag slot i, the whole stack. It is gone for good, so the window asks first
+## (inventory_ui.gd ask_destroy).
+func destroy(i: int) -> void:
+	var s = bags[i]
+	if s == null:
+		return
+	var id: String = s["id"]
+	if is_locked(id):
+		hud.error("That is locked. Ctrl-click it to unlock it.")
+		return
+	hud.chat("loot", "You destroy " + str(item(id)["name"]) + (" x%d" % int(s["n"]) if int(s["n"]) > 1 else "") + ".")
+	bags[i] = null
+	main.enchants.item_gone(id)
+	main.sfx("ui_bag")
+	_changed()
+
+
+## The bag slots that hold junk which isn't locked.
+func junk_slots() -> Array:
+	return range(bags.size()).filter(func(i): return bags[i] != null and str(item(bags[i]["id"]).get("rarity", "")) == "poor" \
+		and not is_locked(bags[i]["id"]))
+
+
 # ---------------- locks and order ----------------
 func is_locked(id: String) -> bool:
 	return locked.has(id)
 
 
-## Locks an item against being sold or broken down, or frees it again. All copies of a plain item go together.
+## Locks an item against being sold, broken down or destroyed, or frees it again. All copies of a plain item go together.
 func toggle_lock(id: String) -> void:
 	if id == "":
 		return
@@ -541,7 +596,7 @@ func toggle_lock(id: String) -> void:
 	else:
 		locked[id] = true
 	main.sfx("ui_ok")
-	hud.chat("loot", str(item(id)["name"]) + (" is locked: it can't be sold or broken down." if locked.has(id) else " is unlocked."))
+	hud.chat("loot", str(item(id)["name"]) + (" is locked: it can't be sold, broken down or destroyed." if locked.has(id) else " is unlocked."))
 	_changed()
 
 
@@ -985,7 +1040,7 @@ func set_pool(sd: Dictionary, owned: bool = false) -> Array:
 				or (sd.has("pieces") and not piece in sd["pieces"]) \
 				or (d.has("specs") and not spec in d["specs"]) or not str(main.p_class) in d.get("classes", []):
 			continue
-		var have := owned_base(str(id))
+		var have := owned_piece(str(id))
 		if owned:
 			if have > 0:
 				pool.append(str(id))
@@ -1155,6 +1210,9 @@ func open_loot(c) -> void:
 			return
 	open_corpse = c
 	ui.show_loot(c)
+	if auto and free_slots() == 0:
+		hud.panels["bags"].visible = true   # there to make room in
+		ui.refresh()
 
 
 ## Takes everything from c and from every other body within reach. Chests are opened one by one.
@@ -1209,7 +1267,7 @@ func take_item(c, idx: int) -> void:
 	var id := str(it[0])
 	var left := add(id, int(it[1]))
 	if left == int(it[1]):
-		hud.error("Your bags are full.")
+		hud.error("Your bags are full. Drag something onto Destroy in your bags to make room.")
 		return
 	_pop(id, int(it[1]) - left)
 	hud.chat("loot", "You receive loot: " + str(item(id)["name"]) + ".")

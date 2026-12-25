@@ -1,10 +1,10 @@
 {
- "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. party_hp: extra health for each companion. wound: what a marked blow leaves on the player for dur seconds, up to full of them: each makes the next marked blow marks harder and healing heal_cut weaker. A boss's own wound changes any of that and can answer a full one with a move (then) or a burst. light: a mark that leaves none.",
- "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, lights, move. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
+ "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. harder: every boss's health and blow on top of its own numbers. party_hp: extra health for each companion. wound: what a marked blow leaves on the player for dur seconds, up to full of them: each makes the next marked blow marks harder and healing heal_cut weaker. A boss's own wound changes any of that and can answer a full one with a move (then) or a burst. light: a mark that leaves none.",
+ "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, perch, lights, move. perch: up on the boss's ledge (at: tiles from the corner of its room, up: metres) while the dead it calls come in; each still alive after time gives back heal of its health and it lands with the move fed, with none left it falls with the move starved. ward first: nothing hurts the boss while the object stands, until this character has beaten it once. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
  "rules": {
   "gap": [2.2, 3.4],
   "party_hp": 0.3,
-  "harder": 1.1,
+  "harder": {"hp": 1.6, "dmg": 1.3},
   "swing": 0.7,
   "marks": 1.6,
   "stun_max": 1.5,
@@ -59,13 +59,13 @@
     {
      "at": 0.7,
      "say": "Up, up! Your master calls!",
-     "do": [{"go": [0.5, 0.2]}, {"object": "bone_heap", "at": [[0.2, 0.35], [0.8, 0.35], [0.5, 0.8]], "every": {"secs": 7, "first": 2, "type": "skeleton", "max": 2, "bound": true}}, {"hold": "channel", "name": "Raising the Dead", "until": "objects", "time": 40, "guard": 0.8, "moves": ["spikes"], "hint": "Break the bone heaps!"}],
+     "do": [{"go": [0.5, 0.2]}, {"object": "bone_heap", "at": [[0.2, 0.35], [0.8, 0.35], [0.5, 0.8]], "every": {"secs": 7, "first": 2, "type": "skeleton", "max": 2, "bound": true}, "ward": "first"}, {"hold": "channel", "name": "Raising the Dead", "until": "objects", "time": 40, "guard": 0.5, "moves": ["spikes"], "hint": "Break the bone heaps!"}],
      "moves": ["spikes", "scatter"]
     },
     {
      "at": 0.4,
      "say": "Sing, my bones! Sing for your master!",
-     "do": [{"object": "bone_heap", "at": [[0.12, 0.7], [0.88, 0.7]], "every": {"secs": 10, "first": 3, "type": "skeleton", "max": 2, "bound": true}, "hint": "More bones are singing. Break them!"}],
+     "do": [{"object": "bone_heap", "at": [[0.12, 0.7], [0.88, 0.7]], "every": {"secs": 10, "first": 3, "type": "skeleton", "max": 2, "bound": true}, "ward": "first", "hint": "More bones are singing. Break them!"}],
      "moves": ["spikes", "scatter", "knell"],
      "haste": 1.15
     },
@@ -76,17 +76,21 @@
    "color": "#ffb040",
    "hp": 1.5,
    "dmg": 1.1,
+   "ledge": {"at": [14, 0], "up": 2.2},
    "intro": "Something enormous stops chewing.",
    "opens": "The heap of the dead slides away from the stair now that nothing is guarding it.",
    "moves": {
     "cleave": {"name": "Meat Hook", "anim": "cleave", "windup": 1.1, "cooldown": 7, "marks": [{"shape": "cone", "at": "self", "angle": 110, "length": 6, "mult": 1.9}], "first": 3, "range": [0, 5.5]},
     "charge": {"name": "Hungry Rush", "anim": "charge", "windup": 1.0, "cooldown": 15, "kind": "charge", "length": 26, "width": 3, "mult": 2.2, "knock": 5, "stagger": 5, "first": 8, "range": [5, 40], "hint": "Put a pillar between you and him!"},
-    "feast": {"name": "Feast", "anim": "eat", "windup": 0.6, "cooldown": 28, "kind": "eat", "spots": [[0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]], "heal": 0.02, "time": 9, "break": 0.05, "hint": "Hit him hard to stop him eating!"}
+    "feast": {"name": "Feast", "anim": "eat", "windup": 0.6, "cooldown": 28, "kind": "eat", "spots": [[0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]], "heal": 0.02, "time": 9, "break": 0.05, "hint": "Hit him hard to stop him eating!"},
+    "flop": {"name": "Gutmaw Drops In", "anim": "leap", "windup": 1.6, "cooldown": 1, "marks": [{"shape": "circle", "at": "target", "radius": 5, "mult": 2.2}], "kind": "leap", "range": [0, 99]},
+    "tumble": {"name": "Too Hungry to Hold On", "anim": "leap", "windup": 1.0, "cooldown": 1, "kind": "leap", "spot": [0.58, 0.35], "stagger": 5, "range": [0, 99], "hint": "He's down. Hit him now!"}
    },
    "phases": [
     {"at": 1, "moves": ["cleave", "charge"]},
-    {"at": 0.6, "say": "Hungry... HUNGRY!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"]},
-    {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
+    {"at": 0.8, "say": "Hungry... HUNGRY!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"]},
+    {"at": 0.6, "say": "Come in, little bones! Dinner!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95]], "time": 16, "heal": 0.08, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"]},
+    {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95], [0.08, 0.4]], "time": 16, "heal": 0.08, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
    ]
   },
   "hollow_king": {
@@ -96,6 +100,8 @@
    "marks": 1.25,
    "intro": "A crowned head lifts. Cold blue light runs down the length of a sword.",
    "pose": "throne",
+   "seat": {"front": 5.0, "seat": 5.5, "edges": [1.3, 2.15, 3.0], "up": 1.26, "on": 0.08, "pace": 2.6, "rise": 1.1, "turn": 0.9},
+   "intro_secs": 3.9,
    "opens": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
    "moves": {
     "cleave": {"name": "Thane's Sweep", "anim": "cleave", "windup": 1.1, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 140, "length": 6.5, "mult": 1.9}], "first": 3, "range": [0, 6]},
@@ -107,7 +113,7 @@
     {
      "at": 0.6,
      "say": "Rise, my sworn! Defend your thane!",
-     "do": [{"go": [0.5, 0.15]}, {"summon": "warden", "n": 1, "at": [[0.5, 0.5]]}, {"summon": "skeleton", "at": [[0.3, 0.4], [0.7, 0.4]]}, {"hold": "throne", "name": "The King Waits", "until": "adds", "time": 45, "guard": 0.99, "hint": "His sworn guard shields him. Kill them!"}],
+     "do": [{"sit": true}, {"summon": "warden", "n": 1, "at": [[0.5, 0.5]]}, {"summon": "skeleton", "at": [[0.3, 0.4], [0.7, 0.4]]}, {"hold": "throne", "name": "The King Waits", "until": "adds", "time": 45, "guard": 0.99, "hint": "His sworn guard shields him. Kill them!"}, {"sit": false}],
      "moves": ["cleave", "overhead", "wave"]
     },
     {"at": 0.25, "say": "You will not leave this barrow!", "do": [{"lights": "out"}], "moves": ["cleave", "overhead", "wave"], "haste": 1.15, "power": 1.15}
@@ -190,8 +196,8 @@
   },
   "brood_queen": {
    "color": "#9fe06a",
-   "hp": 1.58,
-   "dmg": 0.8,
+   "hp": 1.3,
+   "dmg": 0.6,
    "marks": 1.15,
    "wound": {"status": "brood_venom", "full": 4, "marks": 0.35, "heal_cut": 0.2, "burst": {"type": "cave_lurker", "n": 2, "mult": 9.0}, "full_text": "They hatch!", "text": "At four, her young hatch out of you."},
    "intro": "The webs along the walls begin to tremble, all at once.",
@@ -330,8 +336,8 @@
   },
   "pale_huntsman": {
    "color": "#d8c8a0",
-   "hp": 2.0,
-   "dmg": 0.8,
+   "hp": 1.5,
+   "dmg": 0.55,
    "intro": "Something in the dark blows a horn, and something nearer answers.",
    "opens": "The kennel gate swings open. The hounds go past you down the stair, and not one of them looks back.",
    "moves": {

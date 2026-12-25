@@ -14,4 +14,5 @@ void fragment() {
 	float strand = mix(0.94, 0.80 + 0.17 * a * (0.5 + 0.5 * sin(UV.x * 5.3)) + 0.12 * b, seen);
 	ALBEDO = (hair_color + vec3(0.004)) * COLOR.r * strand;
 	ROUGHNESS = 0.8;
+	EMISSION = half_light(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * below(INV_VIEW_MATRIX[3].y);
 }

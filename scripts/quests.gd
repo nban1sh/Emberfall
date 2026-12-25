@@ -105,9 +105,30 @@ func is_ready(q: Dictionary) -> bool:
 func available(q: Dictionary) -> bool:
 	if not st(str(q["id"])).is_empty():
 		return false
-	if q.has("requires") and str(st(str(q["requires"])).get("s", "")) != "d":
+	if closed(q) or not missing(q).is_empty():
 		return false
 	return main.P.lv >= int(q.get("level", 1)) - 1
+
+
+## The quests that come before this one ("requires": one id or several).
+func needs(q: Dictionary) -> Array:
+	var r = q.get("requires", [])
+	return r if r is Array else [str(r)]
+
+
+## Those of them that still stand in its way.
+func missing(q: Dictionary) -> Array:
+	return needs(q).filter(func(id): return not passed(str(id)))
+
+
+## Whether the game has gone past this quest without it: it isn't offered once a quest in its "until" has been taken.
+func closed(q: Dictionary) -> bool:
+	return st(str(q["id"])).is_empty() and q.get("until", []).any(func(id): return not st(str(id)).is_empty())
+
+
+## Finished, or no longer needed.
+func passed(id: String) -> bool:
+	return str(st(id).get("s", "")) == "d" or (by_id.has(id) and closed(by_id[id]))
 
 
 ## Where a quest stands in its chain ("The Names Below, part 2 of 5"), or "".
@@ -295,6 +316,10 @@ func _check_visit() -> void:
 			var o: Dictionary = objs[i]
 			var have := prog_of(str(q["id"]), i)
 			if have >= int(o["count"]):
+				continue
+			if str(o["kind"]) == "temper":
+				if main.tempering.has_tempered(str(o["target"])):
+					prog(str(q["id"]), i, 1)
 				continue
 			if str(o["kind"]) in ["read", "light", "floor", "bless"]:
 				var n := _crypt_count(o)
@@ -489,8 +514,8 @@ func quest_areas(q: Dictionary) -> Array:
 				for b in main.crypt.cb.beacons:
 					if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
 						pts.append(Vector2(b["pos"].x, b["pos"].z))
-			"talk":
-				var e = _npc_ent(str(o["target"]))
+			"talk", "temper":
+				var e = _npc_ent(str(o["target"]) if str(o["kind"]) == "talk" else str(q["giver"]))
 				if e != null:
 					out.append({"p": Vector2(e.x, e.z), "r": 4.0, "ready": false})
 		for c in _clusters(pts, 45.0):

@@ -5,8 +5,9 @@ It rewrites the "smith<section>_<weight>_<slot>" items in data/items.json and Hi
 and leaves the rest of the file as it is. Run it again after the crypt's armour sets change.
 
 Each piece's stats sit STEP of the way from the last section's set piece to this section's (the same
-measure scripts/finds.gd uses for dropped gear). Dropped gear lies 0 to 0.34 of the way (relics at the
-top), so a smithy piece beats nearly every drop of its section and stays well under the set piece.
+measure scripts/finds.gd uses for dropped gear). Ordinary dropped gear lies 0 to 0.24 of the way, so a
+smithy piece beats it. Storied pieces lie from 0.5 and relics from 0.5, so those beat the smithy, and the
+set piece beats them all.
 Section 1 has no set before it, so its pieces start from FLOOR of the set piece, as drops do.
 """
 import json, os, re
