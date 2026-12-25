@@ -811,6 +811,9 @@ func free_captive() -> void:
 	escort["way"] = way
 	escort["waves"] = data["prisoner"]["ambush_at"].map(func(k): return way[int(float(k) * (way.size() - 1))]) if not way.is_empty() else []
 	escort["wave"] = 0
+	escort["scared"] = false
+	# the same places as steps left to the stair, so that going round by another hall doesn't dodge them
+	escort["steps"] = data["prisoner"]["ambush_at"].map(func(k): return int((1.0 - float(k)) * way.size()))
 	main.sfx("trap_set")
 	_say(str(escort["who"]["freed"]))
 	main.hud.banner("%s is free" % e.name, "Lead them back to where this floor begins")
@@ -864,7 +867,7 @@ func _lead(dt: float) -> void:
 		if cmb.now - e.combat_t > 5.0:
 			e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.03 * dt)
 		var k: int = escort["wave"]
-		if k < escort["waves"].size() and _flat(escort["waves"][k], _pos(e)) < 6.0:
+		if k < escort["waves"].size() and not escort["scared"] and _steps_left(e) <= int(escort["steps"][k]):
 			escort["wave"] = k + 1
 			_ambush(k)
 		if _flat(_exit(), _pos(e)) < 5.0 and not cmb.in_combat():
@@ -888,12 +891,41 @@ func _place_captive(dt: float) -> void:
 	e.label.visible = not e.dead and _flat(_pos(e), _me()) < 30.0
 
 
+## How many tiles the prisoner still has to walk to the stair.
+func _steps_left(e) -> int:
+	var got := _reached(floor_n)
+	var t := _tile(_pos(e))
+	for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if got.has(t + d):
+			return int(got[t + d][0])
+	return 9999
+
+
+## Whether something awake is close enough to the prisoner to keep them from walking on.
+func _hemmed_in(e) -> bool:
+	var r := float(data["prisoner"]["fear"])
+	return main.combat.mobs.any(func(m): return not m.dead and (m.threat.has(main.P) or m.threat.has(e)) and _flat(_pos(m), _pos(e)) < r)
+
+
 ## Walks in the player's own footsteps, so no corner or pillar can hold it up. Stands still when the
-## player is close, or while something is trying to kill it.
+## player is close or has run too far ahead, and won't take a step while the dead are at them: the way
+## out has to be fought for, not run (Nick, Dec 24).
 func _follow(e, d: float, dt: float) -> void:
 	var trail: Array = escort["trail"]
 	if trail.is_empty() or _flat(trail[-1], _me()) > 1.5:
 		trail.append(_me())
+	var scared := _hemmed_in(e)
+	if scared and not escort["scared"]:
+		_say("They're here! I'm not moving till they're dead!")
+	escort["scared"] = scared
+	if scared:
+		return
+	escort["call"] -= dt
+	if d > float(data["prisoner"]["leash"]):
+		if escort["call"] <= 0.0:
+			escort["call"] = 8.0
+			_say("Wait! Don't leave me here!")
+		return
 	if d < 3.0:
 		trail.clear()
 		return

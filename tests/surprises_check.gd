@@ -186,7 +186,7 @@ func _prisoner(n: int) -> void:
 		_go(su._pos(e) + Vector3(0.8, 0, 0))
 		main.combat.now += 30.0
 		main.crypt.light_key()
-		_ok(su.escort["state"] == "led" and su.escort["waves"].size() == 2, "T doesn't free the prisoner")
+		_ok(su.escort["state"] == "led" and su.escort["waves"].size() == su.data["prisoner"]["ambush_at"].size(), "T doesn't free the prisoner")
 		if ending == "dies":
 			main.combat.kill(e)
 			_run(0.3)
@@ -198,6 +198,7 @@ func _prisoner(n: int) -> void:
 			_ok(su.escort["state"] == "bound", "the prisoner isn't back in irons after the player dies")
 			P.dead = false
 			continue
+		_no_rushing(e)
 		# walk them out, killing what comes
 		var way: Array = su.escort["way"].duplicate()
 		var paid: int = main.items.money
@@ -214,7 +215,10 @@ func _prisoner(n: int) -> void:
 		main.combat.now += 30.0
 		for i in 100:
 			su.tick(0.1)
-		_ok(met == (3 if n <= 3 else 4), "%d lay in wait" % met)
+		var due := 0
+		for k in su.data["prisoner"]["ambush_size"][su._section(n) - 1]:
+			due += int(k)
+		_ok(met == due, "%d lay in wait, not %d" % [met, due])
 		_ok(main.items.money > paid and su.plan[n]["captive"]["done"] and su.escort.is_empty(), "the prisoner was not saved: %s" % str(su.escort.get("state")))
 		var home: Array = main.crypt.deep["rescued"]
 		_ok(home.has(e.name), "%s isn't remembered as led out" % e.name)
@@ -230,6 +234,28 @@ func _prisoner(n: int) -> void:
 				_ok(main.ents.all(func(o): return o == there[0] or o.patrol or Vector2(o.x - there[0].x, o.z - there[0].z).length() > 1.2), "%s stands on somebody" % w["name"])
 		_ok(su._pick_captive() in su.data["prisoner"]["others"], "nobody else is found once they are all home")
 		main.crypt.deep["rescued"] = home
+
+
+## A prisoner stands still while something awake is near, and when the player runs off without them.
+func _no_rushing(e) -> void:
+	var su = main.crypt.surprises
+	var from: Vector3 = su._pos(e)
+	var way: Array = su.escort["way"]
+	_go(way[mini(8, way.size() - 1)])
+	var m = main.combat.spawn_mob("skeleton", [from.x / main.wd.C + 0.5, from.z / main.wd.C - 0.5, 4, 4])
+	main.combat.add_threat(m, main.P, 1.0)
+	for i in 10:
+		su.tick(0.1)
+	_ok(su._flat(from, su._pos(e)) < 0.1, "the prisoner walks on with a monster beside them")
+	main.combat.mobs.erase(m)
+	m.m["root"].queue_free()
+	main.ents.erase(m)
+	_go(way[-1])
+	for i in 10:
+		su.tick(0.1)
+	_ok(su._flat(from, su._pos(e)) < 0.1, "the prisoner follows a player who has run far ahead")
+	su.escort["trail"].clear()
+	_go(from + Vector3(0.8, 0, 0))
 
 
 func _hunter(n: int) -> void:

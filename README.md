@@ -114,6 +114,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   the Barrow (monsters level 4 to 7, ends with Morcant the Hollow King, 8), the Gaol of Oaths (8 to 11, the Gaoler, 11),
   the Broken Deep (11 to 14, Skrag, 15), the Buried Court (14 to 17, Queen Ysmere, 18) and the Ember Vault
   (18 to 20, Vhalgrath, 20). Vhalgrath is the demon the first kings chained under Aldmere: a horned, winged brute with the Ember burning in his chest (`art-src/bosses/bosses_demon.py`). The court's floors, marble and candles are made in `art-src/court/`.
+- No floor is a straight walk: the way from the stair to the boss winds through the side rooms, two to three times as long
+  as the old straight halls, with dead ends and side loops off it. `art-src/crypt-routes/reroute.py` closed the straight
+  halls and cut the new ones; the lists in it say where. After it, run `place_braziers.py` and `place_secrets.py`, and raise
+  `MAP_VERSION` in `scripts/main.gd` so that characters saved in the crypt wake at the start of their floor.
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
 - **Levels and power:** a crypt level is worth about two of the old ones. `power_curve` in `data/classes.json` says how
