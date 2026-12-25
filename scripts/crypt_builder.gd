@@ -20,7 +20,6 @@ var traps: Array = []       # {"node", "pos", "tile": Vector2i, "damage", "perio
 var urns: Array = []        # {"node", "pos"}
 var stairs: Array = []      # {"id", "dir", "pos" (trigger point), "to", "face", "label", "tag": Label3D}
 var corpses: Array = []     # {"node", "pose"}
-var void_mat: StandardMaterial3D
 
 # Deep-crypt thread, Dec 19: the crypt is twelve levels now (fifteen since the Buried Court). Each level is built into its own node
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
@@ -56,9 +55,6 @@ func build(builder) -> void:
 	C = wd.C
 	y0 = wd.CRY_Y
 	ch = float(wd.cr.get("ceiling_h", 6.0))
-	void_mat = StandardMaterial3D.new()
-	void_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	void_mat.albedo_color = Color("#020202")
 	props = CryptProps.new()
 	props.cb = self
 	decor = CryptDecor.new()
@@ -618,7 +614,9 @@ func prebuild_busy() -> bool:
 
 func _rough_compute(x_from: int, x_to: int, th: String) -> Array:
 	if bool(wd.cr.get("caverns", true)):
-		return CryptCave.new().compute(wd, x_from, x_to, th, y0, calm_points(x_from, x_to))
+		var shape := CryptCave.new()
+		shape.doors = _doors(x_from, x_to)
+		return shape.compute(wd, x_from, x_to, th, y0, calm_points(x_from, x_to))
 	_wtheme = th
 	var out_meshes: Array = []
 	var faces: Array = []
@@ -1297,7 +1295,7 @@ func _gore() -> void:
 
 
 # ---------------- stairs between the levels ----------------
-## Every stair's trigger point and where it leads, for crypt.gd. "holder", "tag" and "seal" are
+## Every stair's trigger point and where it leads, for crypt.gd. "holder", "tag", "seal" and "open" (what shows only once the seal is gone) are
 ## filled in when the stair's level is built.
 func _stairs_data() -> void:
 	for ss in wd.cr.get("stairs", []):
@@ -1311,7 +1309,7 @@ func _stairs_data() -> void:
 			"pos": c + w * 0.45, "to": wd.ct(float(to[0]), float(to[1])),
 			"face": deg_to_rad(float(s.get("to_face_deg", 0.0))), "label": str(s.get("label", "")), "tag": null,
 			"level": int(s.get("level", 0)), "sealed_by": str(s.get("sealed_by", "")),
-			"sealed_text": str(s.get("sealed_text", "")), "seal": null, "holder": null})
+			"sealed_text": str(s.get("sealed_text", "")), "seal": null, "open": null, "holder": null})
 
 
 func _stair_entry(id: String) -> Dictionary:
@@ -1321,128 +1319,131 @@ func _stair_entry(id: String) -> Dictionary:
 	return {}
 
 
+## Where the rock is left open for the stairs of the tiles x_from to x_to: [the doorway on the wall's face, into the rock].
+func _doors(x_from: int, x_to: int) -> Array:
+	var out: Array = []
+	var e: Dictionary = wd.cr.get("entrance", {})
+	var at_wall: Array = [[e["exit_tile"], e.get("exit_wall", [0, 1])]] if e.has("exit_tile") else []
+	for s in wd.cr.get("stairs", []):
+		at_wall.append([s["at"], s["wall"]])
+	for q in at_wall:
+		if float(q[0][0]) >= x_from and float(q[0][0]) < x_to:
+			var into := Vector2(float(q[1][0]), float(q[1][1]))
+			var c: Vector3 = wd.ct(float(q[0][0]), float(q[0][1]))
+			out.append([Vector2(c.x, c.z) + into * C * 0.5, into])
+	return out
+
+
+## The torch on a stair going down, from the doorway (build_doors.py TORCH).
+const DOOR_TORCH := Vector3(0.98, 1.15, -1.9)
+const FIRELIGHT := Color("#ff9a50")
+const SKYLIGHT := Color("#b9cdf2")
+## What bars a stair until its boss falls, by the part of the crypt; anywhere else it is walled up.
+const BARRED := {"gaol": "door_gate_down", "court": "door_gate_down", "deep": "door_seal_rocks"}
+
+
 func _stairs() -> void:
-	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
-	if theme == "gaol":
-		st_m = theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
-	elif theme == "deep":
-		st_m = theme_mat("stone2", Color(0.5, 0.47, 0.44), 3.0)
-	elif theme == "vault":
-		st_m = theme_mat("stone4", Color(0.2, 0.17, 0.16), 3.0)
-	elif theme == "court":
-		st_m = theme_mat("courtwall", Color(0.45, 0.41, 0.43), 4.0)
 	for ss in wd.cr.get("stairs", []):
 		var s: Dictionary = ss
-		var at: Array = s["at"]
-		if not _in(float(at[0])):
+		if not _in(float(s["at"][0])):
 			continue
-		var wl: Array = s["wall"]
-		var w := Vector3(float(wl[0]), 0, float(wl[1]))     # toward the wall
-		var along := Vector3(absf(w.z), 0, absf(w.x))
-		var c: Vector3 = wd.ct(float(at[0]), float(at[1]))
-		var face := c + w * (C * 0.5)
-		var ry := atan2(-w.x, -w.z)
-		var holder := Node3D.new()
-		holder.position = face
-		holder.rotation.y = ry
-		root.add_child(holder)
-		# Local space: -z goes into the wall, +z into the room.
-		wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
-		_doorway(holder, st_m)
 		var down := str(s.get("dir", "down")) == "down"
-		# Steps: going down they sink into the dark, going up they climb into it.
-		for i in 4:
-			var h := 0.12 * (i + 1) if not down else 0.06
-			var stp: MeshInstance3D = wb.part(holder, wb.box(2.5, h, 0.5), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.45), Vector3.ZERO, Vector3.ONE, false)
-			if down:
-				stp.position.y = -0.04 - 0.28 * i
-		if down:
-			# A black well in the floor in front of the doorway, so the stair reads as going down.
-			wb.part(holder, wb.box(2.5, 0.05, 1.6), void_mat, Vector3(0, 0.005, -0.3), Vector3.ZERO, Vector3.ONE, false)
-		var l := OmniLight3D.new()
-		l.light_color = Color("#86a8ff") if down else Color("#ffc890")
-		l.omni_range = 5.5
-		l.light_energy = 0.9
-		l.position = Vector3(0, 2.4, 1.4)
-		holder.add_child(l)
-		wb.crypt_lights.append(l)
-		var tag := Label3D.new()
-		tag.text = str(s.get("label", ""))
-		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.font_size = 40
-		tag.pixel_size = 0.006
-		tag.outline_size = 10
-		tag.modulate = Color("#e8dcc0")
-		tag.no_depth_test = true
-		tag.position = Vector3(0, 3.1, 0.8)
-		tag.visible = false
-		holder.add_child(tag)
+		var holder := _doorway(s["at"], s["wall"], down)
 		var e: Dictionary = _stair_entry(str(s.get("id", "")))
-		e["tag"] = tag
 		e["holder"] = holder
+		e["tag"] = _door_tag(holder, str(s.get("label", "")), 40, 10, Color("#e8dcc0"))
+		(e["tag"] as Label3D).visible = false
+		var way: Node3D = holder.get_node("way")
+		if down:
+			_add_flame(way, DOOR_TORCH, 0.5)
+			_door_light(way, FIRELIGHT, DOOR_TORCH + Vector3(-0.35, 0.3, 0.2), 6.5, 2.6)
+		else:
+			_door_light(way, SKYLIGHT, Vector3(0, 3.6, -2.9), 6.5, 1.6)
+		# enough to find the arch by, in the colour of what lies beyond
+		_door_light(holder, FIRELIGHT if down else SKYLIGHT, Vector3(0, 2.6, 1.9), 5.5, 0.8)
 		if str(s.get("sealed_by", "")) != "":
-			e["seal"] = props.seal(holder, theme)
+			e["seal"] = _door_seal(holder)
+			if not BARRED.has(theme):
+				e["open"] = way                 # nothing shows behind the stones, so its torch can rest
+			elif BARRED[theme] == "door_gate_down":
+				e["open"] = _door_part(holder, "door_gate_up", true)
 
 
-## The stone round a passage 2.6 m wide: a round arch on piers, or plain posts and a beam without the model.
-func _doorway(holder: Node3D, st_m: Material) -> void:
-	var m: Mesh = decor.mesh("doorway", theme)
-	if m != null:
-		wb.part(holder, m, null, Vector3(0, 0, 0.2))
-		return
-	for sx in [-1.0, 1.0]:
-		wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
-	wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+## An arch in the wall named by wall_dir (toward the rock) beside a tile, and the stair behind it. The stair is in a
+## child called "way". Local space: -z goes into the wall, +z into the room.
+func _doorway(at: Array, wall_dir: Array, down: bool) -> Node3D:
+	var w := Vector3(float(wall_dir[0]), 0, float(wall_dir[1]))
+	var holder := Node3D.new()
+	holder.position = wd.ct(float(at[0]), float(at[1])) + w * (C * 0.5)
+	holder.rotation.y = atan2(-w.x, -w.z)
+	root.add_child(holder)
+	_door_part(holder, "door_arch", true)
+	var way := Node3D.new()
+	way.name = "way"
+	holder.add_child(way)
+	_door_part(way, "door_stair_down" if down else "door_stair_up", false)
+	return holder
+
+
+func _door_part(parent: Node3D, model: String, shadow: bool) -> MeshInstance3D:
+	return wb.part(parent, decor.mesh(model, theme), null, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, shadow)
+
+
+func _door_light(parent: Node3D, col: Color, pos: Vector3, reach: float, energy: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.omni_range = reach
+	l.light_energy = energy
+	l.set_meta("base_energy", energy)
+	l.position = pos
+	parent.add_child(l)
+	if col == SKYLIGHT:
+		return                # daylight doesn't flicker
+	wb.crypt_lights.append(l)
+
+
+func _door_seal(holder: Node3D) -> Node3D:
+	var seal := Node3D.new()
+	seal.name = "seal"
+	holder.add_child(seal)
+	_door_part(seal, BARRED.get(theme, "door_seal"), true)
+	if not BARRED.has(theme):
+		props._part(seal, decor.mesh("door_runes", theme), "rune" if theme == "vault" else "rune_blue", Vector3.ZERO, Vector3.ZERO, false)
+	if theme == "barrow":
+		_door_part(seal, "door_seal_bones", true)
+	return seal
+
+
+func _door_tag(holder: Node3D, text: String, size: int, outline: int, col: Color) -> Label3D:
+	var tag := Label3D.new()
+	tag.text = text
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = size
+	tag.pixel_size = 0.006
+	tag.outline_size = outline
+	tag.modulate = col
+	tag.no_depth_test = true
+	tag.position = Vector3(0, 4.9, 0.8)
+	holder.add_child(tag)
+	return tag
 
 
 # ---------------- the way out ----------------
-## A stone arch with a wrought-iron gate at the entrance's exit_tile, against the wall named by exit_wall.
+## The arch at the entrance's exit_tile, its portcullis drawn up and daylight on the stair behind it.
 ## main._crypt_doors sends the player outside when they walk into it.
 func _exit_gate() -> void:
 	var e: Dictionary = wd.cr.get("entrance", {})
 	if not e.has("exit_tile"):
 		return
-	var ex: Array = e["exit_tile"]
-	var wl: Array = e.get("exit_wall", [0, 1])
-	var w := Vector3(float(wl[0]), 0, float(wl[1]))
-	var c: Vector3 = wd.ct(float(ex[0]), float(ex[1]))
-	var holder := Node3D.new()
-	holder.position = c + w * (C * 0.5)
-	holder.rotation.y = atan2(-w.x, -w.z)
-	root.add_child(holder)
-	# Local space: -z goes into the wall, +z into the room.
-	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
-	wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
-	_doorway(holder, st_m)
-	for i in 3:
-		var h := 0.12 * (i + 1)
-		wb.part(holder, wb.box(2.5, h, 0.45), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.4), Vector3.ZERO, Vector3.ONE, false)
-	if wb.assets != null:
-		var gate: Node3D = wb.assets.crypt_gate_node(Vector2(1.9, 2.7))
-		gate.position = Vector3(0, 0, 0.45)
-		holder.add_child(gate)
+	var holder := _doorway(e["exit_tile"], e.get("exit_wall", [0, 1]), false)
+	_door_part(holder, "door_gate_up", true)
+	_door_light(holder, SKYLIGHT, Vector3(0, 3.6, -2.7), 7.5, 4.0)
 	for sx in [-1.0, 1.0]:
-		_wall_sconce(Vector3(sx * 1.68, 1.45, 0.78), 0.0, holder)
-		var l := OmniLight3D.new()
-		l.light_color = Color("#ffad62")
-		l.omni_range = 4.5
-		l.light_energy = 0.85
-		l.set_meta("base_energy", l.light_energy)
-		l.position = Vector3(sx * 1.68, 2.27, 1.25)
-		holder.add_child(l)
-		wb.crypt_lights.append(l)
-	var tag := Label3D.new()
-	tag.text = str(e.get("exit_label", "The way out")).replace(
-		"Standing Stones", "Forgotten Sanctuary")
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.font_size = 48
-	tag.pixel_size = 0.006
-	tag.outline_size = 16
-	tag.modulate = Color("#fff1c8")
-	tag.no_depth_test = true
-	tag.position = Vector3(0, 4.8, 0.8)
+		_wall_sconce(Vector3(sx * 1.8, 1.3, 0.6), 0.0, holder)
+		_door_light(holder, Color("#ffad62"), Vector3(sx * 1.8, 2.1, 1.25), 4.5, 0.85)
+	var tag := _door_tag(holder, str(e.get("exit_label", "The way out")).replace("Standing Stones", "Forgotten Sanctuary"),
+		48, 16, Color("#fff1c8"))
 	tag.visibility_range_end = 24.0
-	holder.add_child(tag)
 
 
 # ---------------- spike traps ----------------

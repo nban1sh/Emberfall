@@ -2,10 +2,10 @@ extends SceneTree
 ## Pictures of crypt floors from where a player would stand, and what each view costs to draw.
 ## Needs a display:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_views.gd -- out=<folder> at=1239,82,180;1217,45,90 lit=1
-## ui=0 leaves the interface and name tags out.
+## ui=0 leaves the interface and name tags out. open=1 shows the stairs down as they are once their bosses have fallen.
 ## at: tile x, tile y and the way the player faces (0 = down the map, 180 = up it), one picture each.
 var main
-var arg := {"out": "user://", "at": "1239,82,180", "gfx": "Medium", "lit": "1", "back": "7", "ui": "1"}
+var arg := {"out": "user://", "at": "1239,82,180", "gfx": "Medium", "lit": "1", "back": "7", "ui": "1", "open": "0"}
 
 
 func _initialize() -> void:
@@ -46,6 +46,10 @@ func _run() -> void:
 				if not b["lit"]:
 					main.crypt.deep["lit"].append(str(b["id"]))
 			main.crypt._beacons()
+		if arg["open"] == "1":
+			for q in main.wd.cr["stairs"]:
+				if q.has("sealed_by") and not main.crypt.deep["seals"].has(str(q["sealed_by"])):
+					main.crypt.deep["seals"].append(str(q["sealed_by"]))
 		root.disable_3d = false
 		root.scaling_3d_scale = 0.25   # small while everything settles, then one frame at full size
 		await _frames(6)

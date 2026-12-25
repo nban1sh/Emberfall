@@ -291,6 +291,8 @@ func _stairs() -> void:
 			tag.text = str(s["label"]) + ("\n(sealed)" if sealed else "")
 		if s.get("seal") != null and is_instance_valid(s["seal"]):
 			(s["seal"] as Node3D).visible = sealed
+			if s["open"] != null:
+				(s["open"] as Node3D).visible = not sealed
 		if not sealed and main.fights != null and main.fights.busy():
 			continue   # no slipping out of a boss fight
 		if sealed:
