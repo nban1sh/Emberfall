@@ -28,6 +28,7 @@ func _process(_d: float) -> bool:
 			_floor(li)
 		_light()
 		_old_save()
+		_doors_save()
 		print("[crypt] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 		quit(1 if fails > 0 else 0)
 	return false
@@ -101,6 +102,8 @@ func _floor(li: Dictionary) -> void:
 	var node: Node3D = cb.build_level(n)
 	var lit := 0
 	var arena: Dictionary = wd.cr["arenas"].filter(func(x): return int(x["level"]) == n)[0]
+	_gate_only(li, arena)
+	_doors_clear(n, node)
 	var in_room := func(p: Vector3) -> bool:
 		var tx: float = p.x / wd.C - wd.CT0
 		var tz: float = p.z / wd.C - wd.CZ0
@@ -120,6 +123,42 @@ func _floor(li: Dictionary) -> void:
 			pieces += (m as MultiMeshInstance3D).multimesh.instance_count
 	_ok(pieces > 150, "floor %d has only %d pieces of decor" % [n, pieces])
 	print("[crypt] floor %d: %d tiles, %d creatures, %d braziers, %d pieces of decor" % [n, seen.size(), mobs, lit, pieces])
+
+
+## Nick, Dec 25: a passage had broken through Morcant's wall, past his gate. With the gate shut, no tile of a boss's
+## room may be walked into from outside it.
+func _gate_only(li: Dictionary, a: Dictionary) -> void:
+	var wd = main.wd
+	var r := Rect2i(int(a["x"]), int(a["y"]), int(a["w"]), int(a["h"]))
+	var gate: Array = a["gate"].map(func(g): return _tile(g))
+	var holes: Array = []
+	for y in range(r.position.y - 1, r.end.y + 1):
+		for x in range(r.position.x - 1, r.end.x + 1):
+			var t := Vector2i(x, y)
+			var corner := (x < r.position.x or x >= r.end.x) and (y < r.position.y or y >= r.end.y)
+			if not r.has_point(t) and not corner and wd.crypt_floor(x, y) and not gate.has(t):
+				holes.append(t)
+	_ok(holes.is_empty(), "floor %d: the boss room is open beside its gate at %s" % [int(li["n"]), str(holes)])
+
+
+## Nothing hangs in front of a stair or the way out (Nick, Dec 25: a chain in Morcant's stairwell).
+func _doors_clear(n: int, node: Node3D) -> void:
+	var cb = main.crypt.cb
+	var names: Array = ["wall_irons_a", "wall_irons_b"]
+	for h in cb.decor.HANG[cb.theme]:
+		names.append(h[0])
+	var hung: Array = names.map(func(k): return cb.decor.mesh(k, cb.theme))
+	var at: Array = []
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		if hung.has(m.mesh):
+			at.append(m.position)
+	for m in node.find_children("*", "MultiMeshInstance3D", true, false):
+		if hung.has(m.multimesh.mesh):
+			for i in m.multimesh.instance_count:
+				at.append(m.position + m.multimesh.get_instance_transform(i).origin)
+	for d in cb._doors(cb.lx0, cb.lx1):
+		for p in at:
+			_ok((d[0] as Vector2).distance_to(Vector2(p.x, p.z)) > 3.0, "floor %d: something hangs in front of the stair at %s" % [n, str(d[0])])
 
 
 func _light() -> void:
@@ -175,6 +214,26 @@ func _moved() -> void:
 	_ok(cr.deep["lit"].size() == 3 and cr.cold_braziers(1) == 7, "each gone one lights one, once (%d cold)" % cr.cold_braziers(1))
 	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 0.15 * 7.0), "seven cold braziers make the boss 105%% stronger (%.2f)" % cr.boss_mult(1))
 	cr.deep["lit"] = keep
+
+
+## Map 7 only moved the ground before the bosses' doors: whoever stood where there is rock now wakes at the floor's
+## stair, anyone else where they were.
+func _doors_save() -> void:
+	var wd = main.wd
+	for q in [[223, 29, 3, true], [239, 20, 3, false], [325, 20, 4, true], [220, 57, 3, false]]:
+		main._save()
+		var sv: Dictionary = main._read_save()
+		var at: Vector3 = wd.ct(float(q[0]), float(q[1]))
+		sv["map"] = 6
+		sv["x"] = at.x
+		sv["z"] = at.z
+		var fa := FileAccess.open(main.SAVE_PATH, FileAccess.WRITE)
+		fa.store_string(JSON.stringify(sv))
+		fa.close()
+		main.continue_game()
+		var start: Array = wd.cr["level_info"][q[2] - 1]["start"]
+		var want: Vector3 = wd.ct(float(start[0]), float(start[1])) if q[3] else at
+		_ok(Vector2(main.P.x - want.x, main.P.z - want.z).length() < 2.0, "a map 6 save at %s woke at %.0f, %.0f" % [str(q), main.P.x, main.P.z])
 
 
 ## A character saved in the crypt before the floors were enlarged wakes at the start of the same floor.

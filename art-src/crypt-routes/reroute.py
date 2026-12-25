@@ -17,6 +17,8 @@ FLOORS, in the floor's own tiles (x to the right, y down, both ends included):
   rock    [x1, y1, x2, y2]  filled in; only halls, never part of a room (split the room for that)
   cut     (width, [points])  a new passage along the points, with ragged sides and small widenings
   rooms   (id, name, x, y, w, h)  new rooms; their ids start with "way_"
+  door    [x1, y1, x2, y2]  the way through the boss room's wall; the row against the room is where the gate falls
+  calm    [x1, y1, x2, y2]  no creature is moved here
   split   {room id: [(x, y, w, h), ...]}  a room cut into pieces; the first keeps the id
 What stood in filled rock moves into the new passages (creatures, traps, bones, blood) or goes (furniture).
 """
@@ -32,6 +34,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "crypt-braziers"))
 from place_braziers import PATH, carve, replace, walk  # noqa: E402
 
 W, H, EDGE = 80, 91, 3
+WALL = 2          # tiles of rock a new passage leaves between itself and a boss room
 CAMP_ROOM = 8     # tiles kept between a safe camp's edge and anything moved
 FLOORS = {
     1: dict(rock=[[32, 58, 47, 71], [48, 56, 63, 65], [31, 24, 47, 35], [39, 22, 47, 24]],
@@ -39,17 +42,22 @@ FLOORS = {
     2: dict(rock=[[33, 58, 46, 72], [29, 17, 40, 30]],
             cut=[(5, [(34, 83), (15, 83), (15, 72)])],
             rooms=[("way_shroud", "The Shroud Racks", 18, 78, 11, 9)]),
-    3: dict(rock=[[33, 66, 46, 70], [33, 32, 45, 46]],
-            cut=[(5, [(13, 46), (13, 31), (26, 31)])],
-            rooms=[("way_shields", "The Broken Shields", 8, 33, 11, 8)]),
-    4: dict(rock=[[36, 50, 46, 55]],
-            cut=[(4, [(70, 58), (74, 58), (74, 32), (70, 32)])],
+    # Nick, Dec 25: the way to Morcant came in through a hole in his wall and a narrow hall. Now both ways round
+    # meet at the foot of a forecourt, and a wide door stands at the head of it (scripts/throne_room.gd).
+    3: dict(rock=[[33, 66, 46, 70], [33, 32, 45, 46], [9, 27, 62, 32]],
+            cut=[(5, [(13, 46), (13, 37)]), (5, [(18, 37), (25, 37), (25, 41), (32, 41)]),
+                 (4, [(65, 30), (59, 30), (59, 41), (47, 41)])],
+            rooms=[("way_shields", "The Broken Shields", 8, 33, 11, 8), ("way_court", "The King's Threshold", 32, 31, 15, 14)],
+            door=[37, 28, 41, 30], calm=[32, 28, 46, 38]),
+    # floors 4 and 6: the hall ran past the boss's door; now it comes in at the foot of the ground before it
+    4: dict(rock=[[36, 50, 46, 55], [23, 19, 32, 21]],
+            cut=[(4, [(70, 58), (74, 58), (74, 32), (70, 32)]), (4, [(22, 23), (33, 23)])],
             rooms=[("way_stores", "The Turnkeys' Store", 67, 44, 9, 8)]),
     5: dict(rock=[[34, 54, 46, 58], [35, 28, 46, 32], [18, 39, 27, 41]],
             cut=[(4, [(8, 61), (5, 61), (5, 48), (17, 48)])],
             rooms=[("way_wash", "The Wash House", 4, 46, 9, 7)]),
-    6: dict(rock=[[43, 58, 57, 60], [21, 28, 34, 31]],
-            cut=[(4, [(70, 63), (74, 63), (74, 42), (70, 42)]), (4, [(8, 63), (5, 63), (5, 51), (11, 51)])],
+    6: dict(rock=[[43, 58, 57, 60], [21, 28, 34, 31], [21, 27, 33, 28]],
+            cut=[(4, [(70, 63), (74, 63), (74, 42), (70, 42)]), (4, [(8, 63), (5, 63), (5, 51), (11, 51)]), (3, [(32, 33), (34, 33)])],
             rooms=[("way_scales", "The Weighing Room", 66, 49, 10, 8)]),
     7: dict(rock=[[28, 58, 74, 61], [48, 27, 51, 47], [28, 26, 51, 28]], cut=[]),
     8: dict(rock=[[33, 72, 48, 76], [4, 28, 18, 31], [18, 25, 46, 28]],
@@ -76,6 +84,24 @@ FLOORS = {
              split={"l12_proc": [(34, 57, 10, 5), (34, 65, 10, 7)]},
              rooms=[("way_urns", "The Hall of Urns", 4, 60, 15, 13), ("way_chains", "The Broken Links", 60, 60, 15, 13),
                     ("way_cinders", "The Cinder Walk", 14, 78, 12, 10)]),
+}
+# The great doors (scripts/boss_doors.gd), Nick, Dec 25: "a small hallway" is no way in to a boss. Each is five tiles wide,
+# with open ground before it: floor -> (its middle, the gate's row, the ground). Morcant's is in FLOORS, with a room of its
+# own; floor 15 keeps its two stone leaves (scripts/last_door.gd).
+DOORS = {
+    1: (40, 16, [33, 17, 47, 22]),
+    2: (44, 16, [38, 17, 50, 25]),
+    4: (40, 18, [33, 19, 47, 25]),
+    5: (40, 15, [33, 16, 47, 22]),
+    6: (38, 26, [34, 27, 44, 34]),
+    7: (40, 16, [34, 17, 46, 24]),
+    8: (37, 16, [31, 17, 43, 24]),
+    9: (39, 26, [33, 27, 46, 31]),
+    10: (39, 19, [32, 20, 46, 24]),
+    11: (39, 18, [33, 19, 45, 22]),
+    12: (39, 35, [33, 36, 45, 40]),
+    13: (39, 19, [33, 20, 45, 25]),
+    14: (40, 17, [34, 18, 46, 20]),
 }
 # Floor 15 had five creatures besides its boss; the longer way there needs more. (type, room)
 MORE = {15: [("ember_dead", 5), ("cinder_ghoul", 6), ("ember_brute", 1), ("ash_priest", 1)]}
@@ -136,6 +162,14 @@ def main():
         rng = random.Random(100 + n)
         arena = next(a for a in b["arenas"] if a["level"] == n)
         ax, ay = arena["x"] - x0, arena["y"]
+        door, ground = rect(fl["door"]) if "door" in fl else set(), set()
+        if n in DOORS:
+            mid, row, r = DOORS[n]
+            door, ground = rect([mid - 2, row, mid + 2, row]), rect(r)
+        if door:
+            arena["gate"] = [[x + x0, y] for x, y in sorted(door) if y == ay + arena["h"]]
+            arena["inside"] = [arena["gate"][len(arena["gate"]) // 2][0], arena["inside"][1]]
+            arena["door"] = "king_door" if arena["boss"] == "hollow_king" else "boss_door"
         boss_room = rect([ax, ay, ax + arena["w"] - 1, ay + arena["h"] - 1]) | {(t[0] - x0, t[1]) for t in arena["gate"]}
 
         # rooms: split, add
@@ -171,7 +205,9 @@ def main():
         cut = set()
         for wide, pts in fl["cut"]:
             cut |= passage(wide, pts, rng)
-        cut = {t for t in cut if EDGE <= t[0] < W - 1 and EDGE <= t[1] < H - 2} - boss_room
+        # A passage that runs beside a boss room must never break through its wall: the only way in is the gate.
+        walls = rect([ax - WALL, ay - WALL, ax + arena["w"] - 1 + WALL, ay + arena["h"] - 1 + WALL])
+        cut = {t for t in cut if EDGE <= t[0] < W - 1 and EDGE <= t[1] < H - 2} - boss_room - walls | door | ground
         fresh = (cut | in_rooms) - {(x, y) for y in range(H) for x in range(W) if before[y][x + x0]}
         halls = ((halls - rock) | cut) - in_rooms
         runs = []
@@ -208,6 +244,8 @@ def main():
         # nothing is put in or beside a safe camp (tests/goblin_camp_check.gd)
         camps = [(c["at"][0] - x0, c["at"][1], c["r"] + CAMP_ROOM) for c in b.get("camps", {}).get("list", [])]
         stand = [t for t in stand if all(math.dist(t, (x, y)) > r for x, y, r in camps)]
+        if "calm" in fl:
+            stand = [t for t in stand if t not in rect(fl["calm"])]
         new = [t for t in stand if t in fresh]
         gate = [(t[0] - x0, t[1]) for t in arena["gate"]]
         way = walk([r[x0:x0 + W] for r in ng], start, gate, 0, W)
