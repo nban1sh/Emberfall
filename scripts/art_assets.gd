@@ -1725,6 +1725,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 	ap.name = "Anim"
 	holder.add_child(ap)
 	ap.root_node = NodePath("..")
+	# Someone who puts their weapons away (scripts/sheathe.gd) has the moves of empty hands too.
+	var unarmed: Dictionary = _roles_for("sheathed") if bool(o.get("sheathe", false)) else {}
 	if not _anims.is_empty():
 		var roles: Dictionary = {}
 		var key := path + "|" + String(holder.get_path_to(skel)) + "|" + aset
@@ -1733,16 +1735,22 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			if roles.is_empty():
 				aset = "base"
 				key = path + "|" + String(holder.get_path_to(skel)) + "|base"
+		if aset == "base":
+			unarmed = {}
+		elif not unarmed.is_empty():
+			key += "|sheathed"
 		if not _lib_cache.has(key):
 			var clips: Array = []
 			if aset != "base":
 				for r in roles:
 					clips.append(roles[r])
+				clips.append_array(unarmed.values())
 			_lib_cache[key] = _build_library(holder, skel, clips)
 			if aset == "base" and not _anim_ready:
 				_choose_anims(_lib_cache[key])
 				_anim_ready = true
 			_apply_loops(_lib_cache[key], _anim_names if aset == "base" else roles)
+			_apply_loops(_lib_cache[key], unarmed)
 		if aset == "base":
 			roles = _anim_names
 		roles_out = roles
@@ -1917,7 +1925,15 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		else:
 			gait.free()
 			gait = null
-	return {"root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
+	var sheathe = null
+	if not unarmed.is_empty():
+		sheathe = load("res://scripts/sheathe.gd").new()
+		if sheathe.setup(self, root, skel, gsc, o, roles_out, unarmed):
+			skel.add_child(sheathe)
+		else:
+			sheathe.free()
+			sheathe = null
+	return {"sheathe": sheathe, "root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
 
 
 ## The hold and strokes of a polearm (scripts/polearm_modifier.gd), when the look's moves are a polearm's:

@@ -504,6 +504,25 @@ func _play_gait(mdl: Dictionary) -> void:
 	ap.speed_scale = mdl["gait_rate"]
 
 
+## Puts a person's weapons away, or takes them out (scripts/sheathe.gd), with the moves to go with it. now is for
+## a fight: they are in hand at once. A body only just made has them where they belong from the start.
+func sheathe(mdl: Dictionary, want: bool, now: bool) -> void:
+	var s = mdl.get("sheathe")
+	if s == null or not is_instance_valid(s):
+		return
+	if not mdl.has("sheathe_seen"):
+		mdl["sheathe_seen"] = true
+		s.snap(want)
+	else:
+		s.put(want, now)
+	if s.swapped:
+		s.swapped = false
+		mdl["roles"] = s.roles_away if s.away else s.roles_out
+		mdl["still_t"] = 0.0
+		if mdl["act"] == "fidget":
+			mdl["act_t"] = 0.0
+
+
 func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) -> void:
 	var ap: AnimationPlayer = mdl["anim"]
 	var on_foot := _set_gait(mdl, moving, dt)
