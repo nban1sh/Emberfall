@@ -31,7 +31,8 @@ static func build(hud, q: Dictionary, handing_in: bool) -> Control:
 	var en: Dictionary = hud.main.enchants.from_quest(str(q["id"]))
 	if not en.is_empty():
 		_cell(hud, grid, _pic(hud, func(c): hud.draw_glyph(c, en["icon"]), false), str(en["name"]), Color(str(en["color"])),
-			"%s enchantment" % hud.main.enchants.slot_name(en), str(en["desc"]))
+			"%s enchantment" % hud.main.enchants.slot_name(en),
+			"%s\nYou learn it for good, and place it on your %s from your character sheet." % [en["desc"], hud.main.enchants.piece_name(en)])
 	var opens: String = hud.main.tempering.opened_by(str(q["id"]))
 	if opens != "":
 		_cell(hud, grid, _pic(hud, _art.bind(_ember(hud, str(q["id"])))), "Ember Forge", Color("#ff9d4a"),

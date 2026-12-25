@@ -143,7 +143,8 @@ func _oil_and_spikes(only: Array) -> void:
 	main.elites.promote(elite, ["swift"])
 	for m in [foe, elite]:
 		main.combat.add_threat(m, main.P, 1.0)
-	_ok("oil now!" in su.hud_text(), "no prompt for the oil")
+	_ok("oil now! (2 monsters" in su.hud_text(), "no prompt for the oil: " + su.hud_text())
+	_ok(main.lessons._due("oil"), "no card explains the oil while it can be lit")
 	main.crypt.light_key()
 	_ok(o["state"] == "burning", "T doesn't light the oil")
 	_run(2.05)
