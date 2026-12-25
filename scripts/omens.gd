@@ -27,7 +27,6 @@ var now: Dictionary = {}         # the omen at work this moment: {} outside and 
 var away := 0.0                  # seconds since leaving the crypt
 var marks: Array = []            # marked spots about to be hit: x, z, t, all, r, col, node, mat, rock, land
 var rising: Array = []           # the fallen about to get up: {"m", "t"}
-var burning: Dictionary = {}     # brazier id -> seconds it still burns
 var _raised: Array = []          # elites made by the champions omen
 var _stone_t := 6.0
 var _box: PanelContainer
@@ -104,7 +103,7 @@ func enter(fl: int) -> void:
 	away = 0.0
 	if not trip["on"]:
 		_begin()
-	if id() == "" or current().has("burn") and main.crypt.done(fl):   # nothing burns out on a finished floor
+	if id() == "":
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
 	var o := current()
@@ -131,13 +130,11 @@ func _begin() -> void:
 
 
 ## Any omen that may turn up on this floor, but not the last trip's nor one from the floors just above.
-## Dying Flames keeps off floors the player has finished, whose braziers burn for good.
 func _draw(fl: int) -> String:
 	var skip := [str(trip["before"].get(str(fl), ""))]
 	for i in range(1, int(data["trip"]["apart"]) + 1):
 		skip.append(str(trip["omens"].get(str(fl - i), "")))
-	var done: bool = main.crypt.done(fl)
-	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip and not (done and defs[o].has("burn")))
+	var pool: Array = defs.keys().filter(func(o): return fl >= int(defs[o]["min_floor"]) and not o in skip)
 	return pool[rng.randi() % pool.size()]
 
 
@@ -190,11 +187,6 @@ func tick(dt: float) -> void:
 		away += dt
 		if away >= float(data["trip"]["grace"]):
 			_end()
-	for b in burning.keys():
-		burning[b] -= dt
-		if burning[b] <= 0.0:
-			burning.erase(b)
-			main.sfx("fire_burst", 0.3)
 	_hud()
 
 
@@ -230,19 +222,6 @@ func fires_warm() -> bool:
 ## How much likelier than usual a creature here turns out an elite.
 func elite_odds(m) -> float:
 	return float(now["odds"]) if now.has("odds") and touches(m) else 1.0
-
-
-## Whether a brazier burns, given whether it would without an omen. (The fire bowls hung in boss
-## rooms aren't braziers, and always burn.)
-func burns(b: Dictionary, on: bool) -> bool:
-	if not current().has("burn") or int(b["level"]) != floor_n or main.crypt.done(floor_n):
-		return on
-	return burning.has(str(b["id"]))
-
-
-func lit(b: Dictionary) -> void:
-	if current().has("burn"):
-		burning[str(b["id"])] = float(current()["burn"])
 
 
 ## A creature has died, whoever killed it.
@@ -430,7 +409,6 @@ func _clear() -> void:
 			k["node"].queue_free()
 	marks = []
 	rising = []
-	burning = {}
 	now = {}
 
 
