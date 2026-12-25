@@ -966,7 +966,7 @@ func grant_reward(q: Dictionary) -> void:
 	main.tempering.quest_done(str(q["id"]))
 	if not en.is_empty():
 		hud.banner(str(en["name"]), "New enchantment")
-		hud.chat("sys", "You have learned an enchantment: %s. Open your character sheet (%s) to place it." % [str(en["name"]), main.keys.name_of("character")])
+		hud.chat("sys", "You have learned an enchantment for your %s: %s. It works once you place it: open your character sheet (%s) and press Enchantments." % [main.enchants.piece_name(en), str(en["name"]), main.keys.name_of("character")])
 	_changed()
 
 

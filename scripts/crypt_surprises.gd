@@ -469,7 +469,7 @@ func _build_oil(node: Node3D, at: Vector3, n: int) -> Dictionary:
 
 
 ## The oil the player could set alight from here: the pool with most monsters in it, then the nearest.
-func _oil_in_reach():
+func oil_in_reach():
 	var best = null
 	var top := -INF
 	for o in plan.get(floor_n, {}).get("oils", []):
@@ -1027,7 +1027,7 @@ func use() -> bool:
 
 ## The "interact" key with oil in reach. busy: only if a monster stands in it.
 func use_oil(busy: bool) -> bool:
-	var o = _oil_in_reach()
+	var o = oil_in_reach()
 	if o == null or (busy and _in_oil(o).is_empty()):
 		return false
 	light_oil(o)
@@ -1068,7 +1068,11 @@ func hud_text() -> String:
 		"captive":
 			t += main.keys.fill("\n[{interact}] Free ") + str(escort["e"].name)
 		_:
-			var o = _oil_in_reach()
+			var o = oil_in_reach()
 			if o != null and crypt._cold_brazier() == null:
-				t += main.keys.fill("\n[{interact}] Set fire to the oil") + (" now!" if not _in_oil(o).is_empty() else "")
+				var n := _in_oil(o).size()
+				if n > 0:
+					t += main.keys.fill("\n[{interact}] Set fire to the oil now! (%d %s in it)" % [n, "monster" if n == 1 else "monsters"])
+				else:
+					t += main.keys.fill("\nLamp oil: lure monsters into it, then [{interact}] to set it alight")
 	return t
