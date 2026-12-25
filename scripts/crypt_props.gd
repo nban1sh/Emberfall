@@ -105,6 +105,8 @@ func _mat(key: String) -> Material:
 			if wm != null:
 				m = wm.duplicate()
 				(m as ShaderMaterial).set_shader_parameter("broken", 0.0)
+				# the cells' long flat faces take the fires full on and turn brown: less red than the cave's own walls
+				(m as ShaderMaterial).set_shader_parameter("wall_tint", CELL_TINT)
 			else:
 				m = cb.theme_mat("bricks2", Color(0.45, 0.47, 0.44), 2.2)
 		"blackstone":
@@ -305,6 +307,9 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 
 
 # ---------------- the gaol ----------------
+const CELL_TINT := Color(0.63, 0.855, 0.87)   # the gaol's walls are (0.72, 0.88, 0.88) in crypt_builder.gd
+
+
 ## Iron bars filling a cell's front, in a frame of cut stone: a header up to the ceiling and a jamb at
 ## each end. The cave's outline is smoothed, so a wall ends in a rounded nose some way short of the bars;
 ## the jambs stand in the rock tiles beside them and square it off, so nothing shows between the two.
