@@ -2,6 +2,7 @@ extends RefCounted
 ## A writing cut into the crypt's rock itself: letters or a picture drawn as scratches on a
 ## clear sheet and projected onto the wall by a Decal, so they follow its curve and bumps.
 ## A lore entry in data/barrow.json asks for it with "wall_art": lines of words, or a picture's name.
+## Words are one short phrase with loose scratches round it (Nick); clicking shows the whole text.
 
 const LAYER := 1 << 14          # the visual layer of the crypt's walls: the marks land on nothing else
 const PX := Vector2i(768, 512)  # the sheet
@@ -42,6 +43,7 @@ static func texture(art) -> Texture2D:
 		var strokes: Array = []   # [from, to, half width]
 		if art is Array:
 			_words(art, rng, strokes)
+			_marks(rng, strokes)
 		elif str(art) == "falling_star":
 			_falling_star(rng, strokes)
 		var img := Image.create_empty(PX.x, PX.y, false, Image.FORMAT_RGBA8)
@@ -71,11 +73,11 @@ static func _cut(rng: RandomNumberGenerator, out: Array, a: Vector2, b: Vector2,
 
 ## Lines of capitals, each centred, leaning and wandering as if cut by hand in the dark.
 static func _words(lines: Array, rng: RandomNumberGenerator, out: Array) -> void:
-	var row_h := PX.y * 0.86 / lines.size()
+	var row_h := PX.y * 0.48 / lines.size()   # the middle of the sheet; loose scratches go round it
 	for i in lines.size():
 		var text := str(lines[i])
-		var u := minf(PX.x * 0.92 / (text.length() * 5.6), row_h * 0.74 / 6.0)   # one font unit
-		var at := Vector2((PX.x - (text.length() * 5.6 - 1.6) * u) * 0.5, PX.y * 0.07 + i * row_h + row_h * 0.13)
+		var u := minf(PX.x * 0.78 / (text.length() * 5.6), row_h * 0.74 / 6.0)   # one font unit
+		var at := Vector2((PX.x - (text.length() * 5.6 - 1.6) * u) * 0.5, PX.y * 0.26 + i * row_h + row_h * 0.13)
 		for ch in text:
 			var drop := rng.randf_range(-0.35, 0.35) * u
 			for stroke: String in FONT.get(ch, []):
@@ -87,6 +89,23 @@ static func _words(lines: Array, rng: RandomNumberGenerator, out: Array) -> void
 				for k in pts.size() - 1:
 					_cut(rng, out, pts[k], pts[k + 1], 5.0)
 			at.x += 5.6 * u
+
+
+## Scratches that are not words, round a phrase: tallies above and below it, stray gouges at the edges.
+static func _marks(rng: RandomNumberGenerator, out: Array) -> void:
+	for at: Vector2 in [Vector2(90, 45), Vector2(235, 70), Vector2(560, 40), Vector2(130, 410), Vector2(430, 425), Vector2(590, 400)]:
+		var from := at + _jitter(rng, 14.0)
+		var count := rng.randi_range(3, 5)
+		for k in count:
+			var x := from + Vector2(k * 19.0, 0) + _jitter(rng, 4.0)
+			_cut(rng, out, x + Vector2(7, 0), x + Vector2(-5, rng.randf_range(48.0, 66.0)), 3.5)
+		if count == 5:
+			_cut(rng, out, from + Vector2(-14, 46), from + Vector2(92, 14), 3.5)
+	for g: Array in [[Vector2(30, 170), Vector2(75, 300)], [Vector2(695, 130), Vector2(740, 265)], [Vector2(330, 35), Vector2(470, 120)],
+			[Vector2(265, 480), Vector2(385, 405)], [Vector2(660, 330), Vector2(735, 470)], [Vector2(20, 395), Vector2(100, 360)]]:
+		var side := (g[1] - g[0] as Vector2).orthogonal().normalized() * 17.0
+		for k in rng.randi_range(2, 3):
+			_cut(rng, out, g[0] + side * k + _jitter(rng, 10.0), g[1] + side * k + _jitter(rng, 10.0), 2.5)
 
 
 ## The Falling Star: a star with a tail of fire over a bare hill, small kneeling figures round it.

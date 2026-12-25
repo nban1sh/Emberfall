@@ -46119,7 +46119,7 @@
   },
   {
    "id": "scratching",
-   "wall_art": ["WENNA", "CHOSEN FOR", "WHAT"],
+   "wall_art": ["CHOSEN", "FOR WHAT"],
    "title": "Scratched into a Cell Wall",
    "kind": "carving",
    "text": "They took Wenna down the deep stair today. Nobody comes back up. The gaolers say she was chosen.\n\nChosen for what. Chosen for WHAT.",
@@ -46236,7 +46236,7 @@
   },
   {
    "id": "king_stair",
-   "wall_art": ["OSRIC  HALLA", "OSRIC", "IT IS HELD.", "BUILD HERE"],
+   "wall_art": ["IT IS HELD"],
    "title": "Cut Over the Stair",
    "kind": "carving",
    "text": "Three kings went down this stair, Osric, Halla and Osric the Younger, with four hundred men and a chain, to bind the fire that was burning under the hill.\n\nUnder the names, in letters no thane ever used: IT IS HELD. BUILD HERE, AND KEEP COURT ABOVE IT.",
