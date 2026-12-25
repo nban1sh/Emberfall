@@ -508,6 +508,15 @@ def gaol():
                 m.add(tube([(x, 0, 0), (x + 0.02, -0.05, 0.12), (x + 0.03, -0.16, 0.22)], [0.026, 0.024, 0.016], 6), RUST, grain=0.35)
         m.done()
 
+    m = Model("cell_side", 0.2)                 # 2 m of plain bars, for a cell with no wall down one side
+    for i in range(12):
+        m.add(rod(0.026, H, 6), IRON if i % 4 else RUST, T(((i + 0.5) / 6 - 1, 0, 0)), 0.35, vary=0.15)
+    for z, hh in ((0.12, 0.08), (1.2, 0.09), (2.2, 0.06), (H - 0.05, 0.09)):
+        m.add(block(2.0, 0.075, hh, 0.012), RUST if z == 2.2 else IRON, T((0, 0, z)), 0.35)
+        for k in range(4):
+            rivet(m, (k * 0.5 - 0.75, -0.037, z), 0.018, RUST)
+    m.done()
+
     def cage(m, z0):
         t = T((0, 0, z0))
         prof = [(0.3, 0.0), (0.44, 0.1), (0.5, 0.35), (0.5, 1.15), (0.42, 1.5), (0.2, 1.76), (0.05, 1.86)]

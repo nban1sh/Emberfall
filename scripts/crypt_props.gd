@@ -234,7 +234,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 			# a big piece from crypt_decor.gd on a tile of its own (barrow.json "model" names it)
 			cb.decor.place(str(d["model"]), pos, ry, sc)
 		"bars", "bars_broken":
-			_bars(pos, ry, float(d.get("w", 2)) * C, kind == "bars_broken")
+			_bars(pos, ry, d["at"], int(d.get("w", 2)), kind == "bars_broken")
 		"cage":
 			_cage(pos, ry, bool(d.get("hang", false)))
 		"rack":
@@ -303,14 +303,18 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 
 
 # ---------------- the gaol ----------------
-## Iron bars filling a cell's front, with a stone header above them up to the ceiling.
-func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
+## Iron bars filling a cell's front, in a frame of cut stone: a header up to the ceiling and a jamb at
+## each end. The cave's outline is smoothed, so a wall ends in a rounded nose some way short of the bars;
+## the jambs stand in the rock tiles beside them and square it off, so nothing shows between the two.
+## at: the middle of the front in crypt tiles, on the line between the cell and the hall; w: tiles wide.
+func _bars(pos: Vector3, ry: float, at: Array, w: int, broken: bool) -> void:
 	var wb = _wb()
+	var width: float = w * cb.C
 	var h := _holder(pos, ry)
-	var bh := 3.2
+	var bh := BARS_H
 	var iron: Mesh = cb.decor.mesh("cell_bars_broken" if broken else "cell_bars", cb.theme)
+	_bars_frame(h, pos, at, w, broken)
 	if iron != null:
-		_part(h, wb.box(width + 0.2, cb.ch - bh + 0.3, 0.55), "brick", Vector3(0, bh + (cb.ch - bh) * 0.5, 0))
 		var mi := MeshInstance3D.new()
 		mi.mesh = iron                  # made 6 m wide
 		mi.scale = Vector3(width / 6.0, 1, 1)
@@ -324,7 +328,6 @@ func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
 		_part(h, wb.cyl(0.028, 0.028, bh, 6), "iron", Vector3(x, bh * 0.5, 0), Vector3.ZERO, false)
 	for yy in [0.12, 1.15, bh - 0.05]:
 		_part(h, wb.box(width, 0.07, 0.07), "iron", Vector3(0, yy, 0), Vector3.ZERO, false)
-	_part(h, wb.box(width + 0.2, cb.ch - bh + 0.3, 0.55), "brick", Vector3(0, bh + (cb.ch - bh) * 0.5, 0))
 	if broken:
 		# the door torn half off its hinges, hanging open into the corridor
 		var door := Node3D.new()
@@ -337,6 +340,91 @@ func _bars(pos: Vector3, ry: float, width: float, broken: bool) -> void:
 		for yy in [0.2, 1.3, 2.55]:
 			_part(door, wb.box(dw, 0.06, 0.06), "rust", Vector3(dw * 0.5, yy, 0), Vector3.ZERO, false)
 		door.rotation.z = deg_to_rad(4.0)
+
+
+const BARS_H := 3.2          # the bars' height, where the stone header begins
+const JAMB := 1.0            # how far a jamb reaches into the rock beside the bars: half a tile, so two cells' jambs meet
+const JAMB_OUT := 0.3        # and how far it stands out into the hall
+const JAMB_IN := 1.3         # and back along the cell's side, past the wall's rounded end
+
+
+## The stone round a cell's front, as one mesh. Where the map has opened the ground beside a barred cell,
+## bars run back along that side too. An opened cell's header carries on to meet the next one's.
+func _bars_frame(h: Node3D, pos: Vector3, at: Array, w: int, broken: bool) -> void:
+	var wd = _wd()
+	var c: float = cb.C
+	var half := w * c * 0.5
+	var back := bars_back(wd, at)
+	var row := int(floor(float(at[1]))) if back < 0 else int(ceil(float(at[1])))
+	var roof := _roof_over(pos, half + JAMB) - pos.y
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var left := -half
+	var right := half
+	for s in [-1, 1]:
+		var tx := int(round(float(at[0]) + s * (w + 1) * 0.5))
+		var reach := half + JAMB
+		if not wd.crypt_floor(tx, row):
+			# z runs from the hall to the cell
+			_stone(st, Vector3(s * (half - 0.12), 0, -back * JAMB_OUT), Vector3(s * reach, roof, back * JAMB_IN))
+		elif not broken:
+			var line: float = s * (half - 0.2)
+			reach = half + 0.1      # the bars turn the corner at a post
+			_stone(st, Vector3(s * (half - 0.5), 0, -back * JAMB_OUT), Vector3(s * reach, roof, back * 0.3))
+			var n := 0
+			while n < w and wd.crypt_floor(tx, row + back * n):
+				_side_bars(h, Vector3(line, 0, back * (n + 0.5) * c))
+				n += 1
+			var end := n * c
+			_stone(st, Vector3(line - 0.2, BARS_H, 0), Vector3(line + 0.2, roof, back * (end + 0.5)))
+			# where they end against the corner of a wall
+			_stone(st, Vector3(s * (half - 0.5), 0, back * (end - 0.2)), Vector3(s * (half + JAMB), roof, back * (end + JAMB)))
+		if s < 0:
+			left = -reach
+		else:
+			right = reach
+	# a hair thinner than the jambs stand out, so no two faces lie in one plane
+	_stone(st, Vector3(left, BARS_H, -JAMB_OUT + 0.01), Vector3(right, roof - 0.02, JAMB_OUT - 0.01))
+	_part(h, st.commit(), "brick", Vector3.ZERO)
+
+
+## Which way the cell lies from its bars: -1 up the map, 1 down it.
+static func bars_back(wd, at: Array) -> int:
+	for q in wd.cr.get("rooms", []):
+		if str(q.get("kind", "")) == "cell" and float(at[0]) > float(q["x"]) - 0.5 and float(at[0]) < float(q["x"]) + float(q["w"]) - 0.5:
+			if is_equal_approx(float(q["y"]) + float(q["h"]) - 0.5, float(at[1])):
+				return -1
+			if is_equal_approx(float(q["y"]) - 0.5, float(at[1])):
+				return 1
+	return 1
+
+
+## Just above the highest the ceiling gets near a cell's front.
+func _roof_over(pos: Vector3, reach: float) -> float:
+	var top: float = cb.ch
+	if cb.cave != null:
+		for i in range(-4, 5):
+			for z in [-1.5, 0.0, 1.5]:
+				top = maxf(top, cb.cave.ceil_h(Vector2(pos.x + reach * i / 4.0, pos.z + z)))
+	return pos.y + top + 0.3
+
+
+func _side_bars(h: Node3D, pos: Vector3) -> void:
+	var m: Mesh = cb.decor.mesh("cell_side", cb.theme)
+	if m == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.position = pos
+	mi.rotation.y = PI * 0.5
+	h.add_child(mi)
+
+
+## A block of masonry between two corners.
+func _stone(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
+	var box := BoxMesh.new()
+	box.size = (b - a).abs()
+	st.append_from(box, 0, Transform3D(Basis(), (a + b) * 0.5))
 
 
 ## A round iron cage, standing or hung from a chain, with bones inside.
