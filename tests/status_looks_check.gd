@@ -1,5 +1,5 @@
 extends SceneTree
-## Burning, bleeding, poisoned and frozen bodies: the right look on the right creature, off its own bones,
+## (Needs --fixed-fps 30: it counts frames.) Burning, bleeding, poisoned and frozen bodies: the right look on the right creature, off its own bones,
 ## in three draws however many there are, and gone again afterwards. Prints [looks] lines; exit code 1 if
 ## something fails. With a display, "-- shots=<folder>" also saves pictures and counts the draws:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --fixed-fps 30 --script res://tests/status_looks_check.gd -- shots=/tmp/shots
@@ -92,6 +92,7 @@ func _shot(nm: String, wait := 1.2) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg(shots.path_join(nm + ".jpg"), 0.92)
 	var vp := root.get_viewport()
+	main.process_mode = Node.PROCESS_MODE_DISABLED   # nobody may walk into view between the two counts
 	var c := []
 	for on in [true, false]:
 		for p in L._pools.values():
@@ -103,6 +104,7 @@ func _shot(nm: String, wait := 1.2) -> void:
 		c.append(vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
 	for p in L._pools.values():
 		p["mi"].layers = 1
+	main.process_mode = Node.PROCESS_MODE_INHERIT
 	root.disable_3d = true
 	print("[looks] %s: +%d draws, +%d triangles" % [nm, c[0] - c[2], c[1] - c[3]])
 	_ok(c[0] - c[2] <= 3, nm + " takes three draws at most")

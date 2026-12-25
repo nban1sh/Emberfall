@@ -1,6 +1,7 @@
 shader_type spatial;
 // Tongues of flame coming off a burning body, all of them everywhere one MultiMesh of cards that
 // turn toward the viewer. INSTANCE_CUSTOM: x when the flame started, y how long it lasts, z a random number.
+// COLOR.xz is how fast the body was moving, so that the flames stream behind a runner but stay on them.
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"
 
@@ -14,7 +15,7 @@ void vertex() {
 	rnd = INSTANCE_CUSTOM.z;
 	age = (now - INSTANCE_CUSTOM.x) / max(INSTANCE_CUSTOM.y, 0.01);
 	float live = age < 0.0 || age >= 1.0 ? 0.0 : smoothstep(0.0, 0.25, age) * (1.0 - 0.45 * age);
-	vec3 pos = MODEL_MATRIX[3].xyz;
+	vec3 pos = MODEL_MATRIX[3].xyz + vec3(COLOR.x, 0.0, COLOR.z) * clamp(age, 0.0, 1.0) * INSTANCE_CUSTOM.y * 0.85;
 	vec2 z = CAMERA_POSITION_WORLD.xz - pos.xz;
 	z = length(z) > 1e-4 ? normalize(z) : vec2(0.0, 1.0);
 	float s = length(MODEL_MATRIX[1].xyz);

@@ -99,6 +99,10 @@ func tick(dt: float) -> void:
 			on.erase(e)
 			_bodies.erase(e)
 			continue
+		var here := Vector3(e.x, 0, e.z)
+		var pace: Vector3 = (here - s.get("was", here)) / maxf(dt, 0.001)
+		s["was"] = here
+		s["pace"] = (s.get("pace", Vector3.ZERO) as Vector3).lerp(pace.limit_length(9.0), minf(1.0, dt * 12.0))
 		for k in RATE:
 			if w.has(k):
 				_shed(e, bd, k, float(w[k]), s, dt)
@@ -133,11 +137,11 @@ func _shed(e, bd: Dictionary, k: String, much: float, s: Dictionary, dt: float) 
 		if k == "burn":
 			var g := size * rng.randf_range(0.42, 0.72)
 			at.y = maxf(at.y - g * 0.4, e.y)
-			_put("flames", at, g, Color(now, FLAME_SECS * rng.randf_range(0.75, 1.0), rng.randf(), 0), FLAME_SECS)
+			_put("flames", at, g, Color(now, FLAME_SECS * rng.randf_range(0.75, 1.0), rng.randf(), 0), FLAME_SECS, Color(s["pace"].x, 0, s["pace"].z))
 		else:
 			var rise := k == "poison"
 			_put("drops", at, clampf(size, 0.8, 1.7) * rng.randf_range(0.034, 0.055) * (0.75 if rise else 1.0),
-				Color(now, 1.0 if rise else 0.0, minf(e.y, at.y), rng.randf()), DROP_SECS, POISON if rise else _blood(e))
+				Color(now, 1.0 if rise else 0.0, minf(e.y, at.y), rng.randf()), DROP_SECS, (POISON if rise else _blood(e)).srgb_to_linear())
 	s["due"][k] = due
 
 
@@ -151,7 +155,7 @@ func _put(pool: String, at: Vector3, size: float, data: Color, secs: float, col 
 	mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
 	mm.set_instance_custom_data(i, data)
 	if mm.use_colors:
-		mm.set_instance_color(i, col.srgb_to_linear())
+		mm.set_instance_color(i, col)
 
 
 func _blood(e) -> Color:
@@ -255,7 +259,7 @@ func _make() -> bool:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
-		mm.use_colors = d[0] == "drops"
+		mm.use_colors = d[0] != "ice"   # the colour of a drop; how fast a flame is carried along
 		mm.mesh = d[1]
 		mm.instance_count = d[3]
 		for i in d[3]:
