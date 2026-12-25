@@ -114,8 +114,14 @@ func _floor(li: Dictionary) -> void:
 			_ok(near.call([b["pos"].x / wd.C - wd.CT0 - 0.5, b["pos"].z / wd.C - wd.CZ0 - 0.5]), "floor %d: a brazier can't be reached" % n)
 			_ok(not in_room.call(b["pos"]), "floor %d: a brazier stands in the boss room" % n)
 			_ok(wd.walkable(b["pos"].x, b["pos"].z, 0.3), "floor %d: a brazier stands in something" % n)
-	# Nick, Dec 24: ten braziers a floor, none in the boss room, which is lit by hung fire bowls
-	_ok(lit == 10, "floor %d has %d braziers, not ten" % [n, lit])
+	# Nick, Dec 25: five braziers a floor, none in the boss room, which is lit by hung fire bowls, and the
+	# first a good way from the stairs
+	_ok(lit == 5, "floor %d has %d braziers, not five" % [n, lit])
+	for b in cb.beacons:
+		if int(b["level"]) == n:
+			var from: Vector3 = wd.ct(float(li["start"][0]), float(li["start"][1]))
+			var off := Vector2(b["pos"].x - from.x, b["pos"].z - from.z).length()
+			_ok(off > 30.0, "floor %d: a brazier stands %d m from the stairs" % [n, roundi(off)])
 	_ok(cb.lamps.filter(func(l): return int(l["level"]) == n and in_room.call(l["pos"])).size() > 0, "floor %d: no fire bowl lights the boss room" % n)
 	var pieces := 0
 	for m in node.find_children("*", "MultiMeshInstance3D", true, false):
@@ -191,7 +197,7 @@ func _light() -> void:
 	_ok(b["lit"] and (b["light"] as OmniLight3D).visible, "T beside a brazier should light it")
 	cr.deep["spotted"] = []
 	cr._spot_braziers()
-	_ok(cr.deep["spotted"].has(str(b["id"])) and cr.deep["spotted"].size() < 10, "only the braziers near the player go on the maps (%d)" % cr.deep["spotted"].size())
+	_ok(cr.deep["spotted"].has(str(b["id"])) and cr.deep["spotted"].size() < 5, "only the braziers near the player go on the maps (%d)" % cr.deep["spotted"].size())
 	_ok(not (b["ember"] as Node3D).visible, "a lit brazier should hide its embers")
 	_ok(not main.wb.crypt_lights.has((b["ember"] as Node3D).get_child(-1)), "an ember glow shouldn't be in crypt_lights")
 	_moved()
@@ -211,8 +217,19 @@ func _moved() -> void:
 	cr._moved_braziers()
 	_ok(cr.deep["lit"].has(ids[0]) and cr.deep["lit"].has(ids[1]), "a gone brazier should light the nearest cold one on its floor (%s)" % str(cr.deep["lit"]))
 	_ok(cr.deep["lit"].all(func(id): return main.wd.crypt_level(float(str(id).trim_prefix("b").get_slice("_", 0)) * 0.5) == 1), "and stay on its floor")
-	_ok(cr.deep["lit"].size() == 3 and cr.cold_braziers(1) == 7, "each gone one lights one, once (%d cold)" % cr.cold_braziers(1))
-	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 0.15 * 7.0), "seven cold braziers make the boss 105%% stronger (%.2f)" % cr.boss_mult(1))
+	_ok(cr.deep["lit"].size() == 3 and cr.cold_braziers(1) == 2, "each gone one lights one, once (%d cold)" % cr.cold_braziers(1))
+	_ok(is_equal_approx(cr.boss_mult(1), 1.0 + 0.3 * 2.0), "two cold braziers make the boss 60%% stronger (%.2f)" % cr.boss_mult(1))
+	# a save from when floors had ten: the same share stays lit, rounded up, on each floor by itself
+	var two: Array = cr.brazier_ids(2)
+	var at: float = main.wd.cr["level_info"][0]["x"]
+	for had in [[1, 1], [4, 2], [5, 3], [9, 5]]:
+		cr.deep["lit"] = range(int(had[0])).map(func(i): return cr.cb.brazier_id(at + 10.0 + i * 6.0, 50.0)) + [two[3]]
+		cr._fewer_braziers(10)
+		_ok(cr.cold_braziers(1) == 5 - int(had[1]) and cr.cold_braziers(2) == 4 and cr.deep["lit"].size() == int(had[1]) + 1,
+			"%d of ten lit should leave %d of five lit (%s)" % [had[0], had[1], str(cr.deep["lit"])])
+	cr.deep["lit"] = [ids[0], ids[1]]
+	cr._fewer_braziers(5)
+	_ok(cr.deep["lit"].size() == 2, "a save from floors of five keeps what it lit")
 	cr.deep["lit"] = keep
 
 

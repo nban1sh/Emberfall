@@ -713,6 +713,7 @@ func _load_deep() -> void:
 				if int(d.get("map", 1)) < 5:
 					_vault_moved()
 					_open_passed(_deepest_known())
+				_fewer_braziers(int(d.get("fires", 10)))
 				_moved_braziers()
 	# whoever wakes on a floor has been let down to it
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
@@ -721,6 +722,7 @@ func _load_deep() -> void:
 			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
+	deep["fires"] = PER_FLOOR
 	surprises.settle()
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
@@ -1249,7 +1251,7 @@ func _homes(fl: int) -> Array:
 ## Deep-crypt thread, Dec 20 (Nick: "bringing light to the darkness"). Braziers start cold: light
 ## one (click it, or press the "interact" key beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
 ## lighting them all lifts it for good and is worth some experience. Kept in the deep save.
-## Nick, Dec 24: every floor has exactly ten, none in its boss room (boss rooms are lit by hung fire
+## Nick, Dec 25: every floor has exactly five (ten before), none in its boss room (boss rooms are lit by hung fire
 ## bowls, crypt_builder.gd _hanging_lamp), and each one still cold when the boss is fought makes the
 ## boss stronger (boss_mult, used by boss_fights.gd).
 
@@ -1275,9 +1277,32 @@ func cold_braziers(n: int) -> int:
 
 
 ## How much stronger floor n's boss is in health, damage and armour for its cold braziers: 1.0 when
-## all are lit, and light_loop "boss_per_cold" more for each one that isn't (Nick, Dec 24: 15%).
+## all are lit, and light_loop "boss_per_cold" more for each one that isn't (30%: five cold ones weigh what ten at 15% did).
 func boss_mult(n: int) -> float:
 	return 1.0 + float(wd.cr.get("light_loop", {}).get("boss_per_cold", 0.0)) * cold_braziers(n)
+
+
+const PER_FLOOR := 5   # braziers on every floor
+
+
+## A deep save from when floors had "had" braziers: the same share of each floor stays lit, rounded up,
+## and those are the braziers nearest to the ones that were lit. A floor lit all through is in "lifted".
+func _fewer_braziers(had: int) -> void:
+	if had <= PER_FLOOR:
+		return
+	var by := {}
+	for id in deep["lit"]:
+		var n: int = wd.crypt_level(float(str(id).trim_prefix("b").get_slice("_", 0)) * 0.5)
+		if not by.has(n):
+			by[n] = []
+		if not by[n].has(id):
+			by[n].append(id)
+	var out: Array = []
+	for n in by:
+		deep["lit"] = by[n]
+		_moved_braziers()
+		out.append_array(deep["lit"].slice(0, ceili(float(by[n].size()) * PER_FLOOR / had)))
+	deep["lit"] = out
 
 
 ## A deep save made before the braziers moved (Dec 24) lit braziers that are gone now. Each such one
