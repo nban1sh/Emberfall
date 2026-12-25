@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "keep"))
-from paint_keep import blur, brushwork, cells, centred, coursed, grey, noise, normal_map, save, slope, smooth, stones, strokes  # noqa: E402
+from paint_keep import blur, brushwork, cells, centred, coursed, edge_distance, grey, noise, normal_map, save, slope, smooth, stones, strokes  # noqa: E402
 
 TEX = os.path.join(HERE, "..", "..", "assets", "textures")
 DEEP = os.path.join(HERE, "..", "..", "assets", "crypt", "textures")
@@ -57,6 +57,104 @@ def finish(name, col, height, depth, folder=None):
     save(os.path.join(DEEP, name + "_n.jpg"), n)
 
 
+# The crypt's palette (sRGB): plum to slate stone, pale where an edge is chipped, near-black violet in the joints.
+SHADE = np.array([0.200, 0.180, 0.255], np.float32)
+MIDDLE = np.array([0.470, 0.440, 0.520], np.float32)
+PALE = np.array([0.800, 0.765, 0.800], np.float32)
+JOINT = np.array([0.090, 0.080, 0.125], np.float32)
+
+
+def ramp(v):
+    """A value from 0 to 1 as stone: shade, middle, pale."""
+    v = np.clip(v, 0, 1)[..., None]
+    return np.where(v < 0.5, SHADE + (MIDDLE - SHADE) * v * 2, MIDDLE + (PALE - MIDDLE) * (v * 2 - 1))
+
+
+def scuffs(n, count, long, seed, mask=None):
+    """Short bent nicks, each a pale lip over a dark one: what a painter puts on a face to say "cut stone"."""
+    r = np.random.default_rng(seed)
+    up, down = np.zeros((n, n), np.uint8), np.zeros((n, n), np.uint8)
+    for _ in range(count):
+        p = r.random(2) * n
+        if mask is not None and not mask[int(p[1]), int(p[0])]:
+            continue
+        a, w = r.uniform(-0.9, 0.9), long * r.uniform(0.35, 1.0)
+        u = np.array([np.cos(a), np.sin(a)])
+        q = np.array([p - u * w / 2, p + np.array([-u[1], u[0]]) * w * r.uniform(-0.25, 0.25), p + u * w / 2])
+        t = max(1, int(round(w * r.uniform(0.04, 0.10))))
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                for m, off in ((up, 0), (down, -t)):
+                    cv2.polylines(m, [np.round((q + (ox, oy + off)) * 16).astype(np.int32)], False, 255, t, cv2.LINE_AA, 4)
+    return blur(up.astype(np.float32) / 255, 0.8), blur(down.astype(np.float32) / 255, 0.8)
+
+
+def chunky(n, polys, seed, gap, bevel, spread=0.07, rim=0.34, joint=1.0, nicks=1.0, warm=0.0):
+    """Hand-cut blocks with fat rounded edges. Every stone has a pale, broken line where its edge has been
+    knocked about, brightest along the top; its face falls from light to dark, and the joints are deep.
+    The light is in the paint, so the stones read as solid even where no lamp reaches them."""
+    r = np.random.default_rng(seed)
+    ids = np.zeros((n, n), np.int32)
+    for i, p in enumerate(polys):
+        p = np.asarray(p, np.float32)
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                cv2.fillPoly(ids, [np.round(p + (ox, oy)).astype(np.int32)], i + 1)
+    # corners rounded off, and outlines that wander like a hand-drawn line
+    soft = blur((ids > 0).astype(np.float32), gap * 0.6) + 0.20 * (noise(n, 26, seed + 1, 2) - 0.5)
+    mask = (soft > 0.62).astype(np.uint8)
+    d = edge_distance(mask)
+    # bites out of the edge: flat facets that catch the light
+    bite = smooth(0.62, 0.70, noise(n, 17, seed + 2, 2)) * smooth(bevel * 2.6, bevel * 0.7, d)
+    k = len(polys) + 1
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    mid = np.array([[0, 0]] + [np.mean(p, 0) for p in polys], np.float32)
+    size = np.array([[1e6, 1e6]] + [np.ptp(np.asarray(p), 0).clip(1) for p in polys], np.float32)
+    ex = ((xx - mid[ids, 0] + n / 2) % n - n / 2) / size[ids, 0]
+    ey = ((yy - mid[ids, 1] + n / 2) % n - n / 2) / size[ids, 1]
+    tone, lean = r.normal(0, spread, k), r.normal(0, 1, (k, 2))
+    lump = noise(n, 7, seed + 3, 2) - 0.5
+    v = 0.45 + tone[ids] - 0.15 * ey + 0.05 * lean[ids, 0] * ex + 0.22 * lump
+    v -= 0.16 * smooth(bevel * 1.9, 0, d)                               # turns away toward the joint
+    height = smooth(0, bevel, d) * (1 - 0.35 * bite) + (mask > 0) * (0.07 * (lean[ids, 0] * ex + lean[ids, 1] * ey) + 0.10 * lump)
+    height = height.astype(np.float32)
+    dx, dy = slope(blur(height, bevel * 0.2))
+    lit = np.clip((0.35 * dx + dy) * bevel, -1, 1)
+    skip = noise(n, 22, seed + 4, 2)                                    # the brush lifts here and there
+    line = smooth(bevel * 0.10, bevel * 0.40, d) * smooth(bevel * 1.05, bevel * 0.55, d)
+    line *= smooth(0.30, 0.58, skip) * (0.62 - 0.75 * ey).clip(0.22, 1.0)
+    v = v + rim * line + 0.15 * np.clip(lit, 0, 1) - 0.16 * np.clip(-lit, 0, 1) + 0.13 * bite
+    up, down = scuffs(n, int(nicks * n * n / 3600), bevel * 1.7, seed + 5, d > bevel * 1.3)
+    v = v + 0.15 * up - 0.13 * down
+    col = ramp(v)
+    # each stone leans its own way between plum, slate and teal
+    hue = np.array([(0.055, -0.012, 0.012), (-0.012, 0.004, 0.022), (-0.040, 0.018, 0.012), (0.034, 0.010, -0.024)], np.float32)
+    mix = r.dirichlet((0.6, 0.9, 0.5, 0.35 + warm), k).astype(np.float32)
+    drift = noise(n, 5, seed + 6, 2)[..., None] - 0.5
+    col = col + (mix @ hue)[ids] * 0.9 + drift * [0.05, -0.01, -0.03]
+    col = col * brushwork(n, int(n * n / 150), bevel * 3.2, bevel * 0.95, (noise(n, 5, seed + 7, 1) - 0.5) * 1.8, seed + 8, 0.34)
+    m = blur(mask.astype(np.float32), 1.6)[..., None]
+    groove = JOINT * (0.75 + 0.6 * noise(n, 14, seed + 9, 2)[..., None])
+    col = (groove * joint + col * (1 - joint)) * (1 - m) + col * m
+    return col.astype(np.float32), height
+
+
+def painted(name, col, height, depth, mean, folder=None):
+    """Saves a painting as it is, only its brightness set: mean is linear and grey, the colour stays the painter's."""
+    big = blur(col, col.shape[0] / 7)
+    col = col - (big - big.mean((0, 1))) * 0.6
+    for _ in range(6):
+        col = (col.clip(0, 1) * (mean / linear(col.clip(0, 1)).mean()) ** (1 / 2.3)).astype(np.float32)
+    n = normal_map(blur(height.astype(np.float32), 2.0) * depth)
+    if folder:
+        save(os.path.join(TEX, folder, folder + "_albedo.png"), col)
+        save(os.path.join(TEX, folder, folder + "_normal.png"), n if n.shape[0] <= 1024 else cv2.resize(n, (1024, 1024), interpolation=cv2.INTER_AREA))
+        return
+    n[..., 1] = 1 - n[..., 1]
+    save(os.path.join(DEEP, name + ".jpg"), col)
+    save(os.path.join(DEEP, name + "_n.jpg"), n)
+
+
 def cracks(col, height, count, seed, reach):
     """Dark hairline breaks that wander across a stone and fork."""
     n = col.shape[0]
@@ -81,11 +179,12 @@ def cracks(col, height, count, seed, reach):
 
 
 def crypt_wall():
+    """The Barrow: fat blocks in uneven courses, some of them split in two."""
     n = 2048
-    polys = coursed(n, 9, 211, 20)
-    col, h = stones(n, polys, 211, 20, 40, 0.06, 0.4, 0.30, 0.15)
-    col, h = cracks(col, h, 9, 212, 190)
-    finish("crypt_wall", col, h, 9, "crypt_wall")
+    polys = coursed(n, 7, 215, 24)
+    col, h = chunky(n, polys, 211, 24, 30)
+    col, h = cracks(col, h, 8, 212, 210)
+    painted("crypt_wall", col, h, 11, 0.175, "crypt_wall")
 
 
 def slabs(n, c, sizes, seed, g, wob):
@@ -114,14 +213,14 @@ def crypt_floor():
     """Worn flagstones, mostly square, some of them double and some with a corner gone."""
     n = 1024
     r = np.random.default_rng(221)
-    polys = slabs(n, 6, [(1, 1), (1, 1), (1, 1), (2, 1), (1, 2), (2, 2)], 224, 4.0, 2.2)
+    polys = slabs(n, 6, [(1, 1), (1, 1), (1, 1), (2, 1), (1, 2), (2, 2)], 224, 6.0, 2.6)
     for q in polys:
         if r.random() < 0.3:
             k = r.integers(0, 4) * 2
             q[k] += (q.mean(0) - q[k]) * r.uniform(0.15, 0.35)
-    col, h = stones(n, polys, 222, 8, 11, 0.05, 0.3, 0.27, 0.075)
-    col, h = cracks(col, h, 22, 223, 170)
-    finish("crypt_floor", col, h, 3, "crypt_floor")
+    col, h = chunky(n, polys, 222, 10, 10, 0.06, 0.30)
+    col, h = cracks(col, h, 14, 223, 150)
+    painted("crypt_floor", col, h, 3.5, 0.185, "crypt_floor")
 
 
 def bricks2():
@@ -137,17 +236,18 @@ def bricks2():
         for w in ws:
             q = np.array([[x + g, ys[j] + g], [x + w / 2, ys[j] + g], [x + w - g, ys[j] + g], [x + w - g, ys[j + 1] - g], [x + w / 2, ys[j + 1] - g], [x + g, ys[j + 1] - g]])
             polys.append(q + r.normal(0, 1.8, q.shape)); x += w
-    col, h = stones(n, polys, 232, 11, 20, 0.06, 0.45, 0.27, 0.15)
-    col, h = cracks(col, h, 7, 233, 120)
-    finish("bricks2", col, h, 7)
+    col, h = chunky(n, polys, 232, 12, 16)
+    col, h = cracks(col, h, 6, 233, 120)
+    painted("bricks2", col, h, 7, 0.18)
 
 
 def bricks4():
-    """Fitted slabs of many sizes with pale joints (the Gaol's and the Vault's paving, the Vault's walls)."""
+    """Fitted slabs of many sizes (the Gaol's and the Vault's paving, the Vault's walls)."""
     n = 1024
-    polys = slabs(n, 8, [(3, 2), (2, 3), (2, 2), (2, 1), (1, 2), (3, 1)], 243, 5.0, 1.5)
-    col, h = stones(n, polys, 242, 10, 18, 0.05, 0.35, 0.86, 0.10)
-    finish("bricks4", col, h, 6)
+    polys = slabs(n, 8, [(3, 2), (2, 3), (2, 2), (2, 1), (1, 2), (3, 1)], 243, 6.0, 2.0)
+    col, h = chunky(n, polys, 242, 11, 13, 0.07, 0.32)
+    col, h = cracks(col, h, 7, 244, 130)
+    painted("bricks4", col, h, 6, 0.18)
 
 
 def dirt1():
