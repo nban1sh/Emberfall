@@ -20,6 +20,11 @@ const TCOL := [
 	Color(0.45, 0.43, 0.4), Color(0.5, 0.47, 0.41), Color(0.5, 0.38, 0.25), Color(0.5, 0.45, 0.38),
 	Color(0.66, 0.6, 0.42), Color(0.34, 0.45, 0.24), Color(0.56, 0.5, 0.42)]
 
+## The ground of the Forgotten Sanctuary, to go with its plum stone: the cobbles, and the grass round them.
+const COURT_COL := Color(0.41, 0.39, 0.47)
+const GLOOM_FLOWERS := [Color("#a98be0"), Color("#8a6fd0"), Color("#c9b6ee")]
+const GLOOM_GRASS := Color(0.27, 0.46, 0.21)
+
 const FOLIAGE_SHADER := """
 shader_type spatial;
 uniform float sway = 0.05;
@@ -418,7 +423,18 @@ func _terrain() -> void:
 				var y := clampi(j + o.y, 0, H - 1)
 				var t: int = wd.gt(x, y)
 				var tc: Color = TCOL[t]
-				if t == WD.ST or t == WD.CY or t == WD.BR:
+				# The sanctuary's court: slate among the ruins, taken back by a dark, cool grass.
+				var gloom: float = wd.gloom(x, y) if t == WD.CY or t == WD.G or t == WD.TR else 0.0
+				var wild: float = wd.overgrown(x + 0.5, y + 0.5) if gloom > 0.0 and t == WD.CY else -1.0
+				if wild >= 0.0:
+					wild = smoothstep(0.35, 0.7, wild)
+					tc = COURT_COL.lerp(GLOOM_GRASS, wild)
+					cob += 0.25 * (1.0 - wild)
+				elif gloom > 0.0 and t != WD.CY:
+					tc = tc.lerp(GLOOM_GRASS, gloom)
+				if wild >= 0.0:
+					pass
+				elif t == WD.ST or t == WD.CY or t == WD.BR:
 					cob += 0.25
 				elif t == WD.PA or t == WD.DI:
 					path += 0.25
@@ -576,6 +592,10 @@ func _vegetation() -> void:
 				var tint := Color.from_hsv(0.0, 0.0, 1.0)
 				tint = Color(0.85 + v * 0.3, 0.9 + v * 0.2, 0.85 + r.randf() * 0.25)
 				var nv: int = r.randi() % 5
+				# Round the sanctuary the trees go crimson, dark or dead. (Its own random numbers.)
+				if ts.z <= 0.5 and wd.gloom(x, y) > wd.hash2(x * 5 + 3, y * 11 + 1) and k >= 0.42:
+					var pick2: float = wd.hash2(x * 17, y * 3 + 9)
+					k = 0.9 if pick2 < 0.55 else (0.2 if pick2 < 0.8 or not veg_meshes.has("deadtree0") else 0.01)
 				if ts.z > 0.5:
 					# A giant redwood-style pine: deep, dark green, sunk a little deeper.
 					_add(bk, _have("pine", nv, 3), Vector3(wx, gy - 0.15, wz), bas, Color.WHITE, Color(0.62 + v * 0.1, 0.78 + v * 0.1, 0.62))
@@ -622,6 +642,11 @@ func _vegetation() -> void:
 						_add(bk, bush, Vector3(wx, wd.ground_y(wx, wz) - 0.05, wz), _bs(a2, a2 * 0.9, a2, v3 * TAU), Color.WHITE, Color(0.9 + v3 * 0.2, 0.95 + v3 * 0.1, 0.9))
 				_skip_old_meadow(r)
 				_meadow_tile(bk, gr, x, y, flower_cols)
+			elif t == WD.CY:
+				# Grass and small growth coming up through the sanctuary's paving.
+				var wild: float = wd.overgrown(x + 0.5, y + 0.5)
+				if wild > 0.3:
+					_meadow_tile(bk, glade_r, x, y, GLOOM_FLOWERS, smoothstep(0.3, 0.75, wild))
 			if gone:
 				bk = all
 				_meadow_tile(bk, glade_r, x, y, flower_cols)
@@ -659,17 +684,20 @@ func _ground_tint(x: float, z: float) -> Color:
 	var VW: int = wd.VW
 	var c := _ground_cols[k].lerp(_ground_cols[k + 1], fx - i).lerp(_ground_cols[k + VW].lerp(_ground_cols[k + VW + 1], fx - i), fz - j)
 	var g: Color = TCOL[0]
+	if wd.gt(i, j) == WD.CY:      # grass between the sanctuary's stones is not the colour of the stone
+		c = GLOOM_GRASS
 	return Color(clampf(pow(c.r / g.r, 2.2), 0.4, 1.4), clampf(pow(c.g / g.g, 2.2), 0.4, 1.4), clampf(pow(c.b / g.b, 2.2), 0.4, 1.4), 1.0)
 
 
 ## One grass tile's ground cover. A patch noise makes deep meadow in some places and short, thin
 ## cover with clover and pebbles in others. Clumps are spread over the quarters of the tile, so the
-## meadow is even without looking planted. Flowers come in same-colour drifts.
-func _meadow_tile(bk: Dictionary, gr: RandomNumberGenerator, x: int, y: int, flower_cols: Array) -> void:
+## meadow is even without looking planted. Flowers come in same-colour drifts. share: how much of the
+## usual grass grows here.
+func _meadow_tile(bk: Dictionary, gr: RandomNumberGenerator, x: int, y: int, flower_cols: Array, share: float = 1.0) -> void:
 	var n: float = wd.vn(x * 0.17 + 3.1, y * 0.17 + 7.7)
 	var m: float = wd.vn(x * 0.6 + 1.3, y * 0.6 - 2.9)
 	var dens := clampf(n * 1.5 - 0.25 + (m - 0.5) * 0.35, 0.0, 1.0)
-	var cnt := int(round(GRASS_MIN + dens * (GRASS_MAX - GRASS_MIN) + gr.randf() - 0.5))
+	var cnt := int(round(GRASS_MIN + dens * (GRASS_MAX - GRASS_MIN) + gr.randf() - 0.5) * share)
 	var quarter := gr.randi() % 4
 	for j in cnt:
 		var qk: int = [0, 3, 1, 2][(quarter + j) % 4]

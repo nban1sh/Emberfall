@@ -316,9 +316,13 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
 ## Forgotten Sanctuary
 - The standalone environment is `scenes/forgotten_sanctuary.tscn`, built by
   `scripts/forgotten_sanctuary.gd`.
-- It instances `assets/ruins/forgotten_sanctuary_expanded.glb`, exported from the editable
-  Blender source in `assets/ruins/authoring/`. Its stone-paved approaches use packed stone
-  albedo/normal maps, irregular gaps, and separate ruined structures rather than a solid slab.
+- Its walls, chapels, pillars, tombs and paving are a kit, `assets/ruins/sanctuary/sanctuary_ruins.glb`,
+  made by `art-src/ruins/build_ruins.py` in the same painted plum stone as the crypt's entrance
+  (`art-src/crypt-entrance`). `LAYOUT` in the script says where each piece stands.
+- `overgrown()` in `scripts/world_data.gd` says where paving gives way to grass on the court, and `gloom()`
+  how far the darker grass and the crimson and dead trees reach into the woods round it.
+- The first model, `assets/ruins/forgotten_sanctuary_expanded.glb` and `assets/ruins/authoring/`, is kept
+  but no longer used.
 - The game moves the outdoor Barrow doorway farther from the forest boundary, preserves the
   perimeter trees, blends an irregular terrace into the woods, and seats paving stones against
   the terrain. Masonry collisions and the crypt transition remain in place.
