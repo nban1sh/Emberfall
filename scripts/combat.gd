@@ -24,6 +24,7 @@ var ring_mat: StandardMaterial3D
 var bolt_mesh: SphereMesh
 var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
 var spells = preload("res://scripts/spell_fx.gd").new()
+var status_looks = preload("res://scripts/status_looks.gd").new()   # flames, blood and ice on those who burn, bleed or freeze
 var strikes = preload("res://scripts/strike_fx.gd").new()
 var impact = preload("res://scripts/impact.gd").new()       # how the player's blows feel
 var hurt_log = preload("res://scripts/hurt_log.gd").new()   # what hurt the player, for the death window
@@ -70,6 +71,7 @@ func setup(main_ref) -> void:
 	bolt_mesh.radial_segments = 10
 	bolt_mesh.rings = 5
 	spells.setup(self)
+	status_looks.setup(self)
 	strikes.setup(self)
 	impact.setup(self)
 	hurt_log.setup(self)
@@ -718,7 +720,6 @@ func _status_marks(m, dt: float) -> void:
 		ring.queue_free()
 	if sl and ring != null:
 		ring.rotate_y(dt * 1.5)
-	main.talents.casters.marks(m)
 
 
 var _spark_mat: StandardMaterial3D
@@ -1605,6 +1606,7 @@ func tick(dt: float) -> void:
 			continue
 		_tick_buffs(m, dt)
 		_status_marks(m, dt)
+	status_looks.tick(dt)
 
 	if not P.dead:
 		var fighting := in_combat()

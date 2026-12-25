@@ -362,18 +362,6 @@ func _hail(at: Vector3, r: float, burning: bool) -> void:
 	_light(at + Vector3.UP * 1.5, ICE, 2.5, r * 1.6, 0.9)
 
 
-## Ice that has closed round a creature's legs, for as long as it is held.
-func ice_block() -> MultiMeshInstance3D:
-	var mm := _multi(_crystal(), 13)
-	for i in 13:
-		var a := TAU * i / 13.0
-		var h := 0.4 + 0.24 * ((i * 3) % 4)
-		var b := Basis(Vector3(sin(a), 0, -cos(a)).normalized(), 0.28) * Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3(1.4, h, 1.4))
-		mm.set_instance_transform(i, Transform3D(b, Vector3(cos(a), 0, sin(a)) * (0.42 + 0.08 * (i % 2))))
-		mm.set_instance_custom_data(i, Color(-1.0, fmod(i * 0.37, 1.0), 0, 0))
-	return _multi_node(mm, _mat("spell_ice", {}), 2.0)
-
-
 # ---------------- light ----------------
 ## Light rising round somebody who is healed or shielded.
 func heal_glow(t, col: Color, power: float) -> void:
