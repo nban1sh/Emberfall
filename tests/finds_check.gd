@@ -99,7 +99,7 @@ func _rolls() -> void:
 			var suited := 0
 			var names := {}
 			for i in 400:
-				var id: String = fi.roll([sec, i % 3], {} if i % 2 == 0 else {"min_rarity": "rare", "relic": 0.1})
+				var id: String = fi.roll([sec, i % 3], {"lv": 5} if i % 2 == 0 else {"min_rarity": "rare", "relic": 0.1, "lv": 5})
 				var d: Dictionary = it.item(id)
 				count[d["rarity"]] = int(count.get(d["rarity"], 0)) + 1
 				names[d["name"]] = true
