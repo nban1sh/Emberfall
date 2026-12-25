@@ -284,6 +284,8 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 			_picks(pos)
 		"broken_wall":
 			_broken_wall(pos)
+		"ledge":
+			_ledge(pos, float(d["wide"]), float(d["high"]))
 		"totem":
 			_totem(pos, ry)
 		"ember_altar":
@@ -728,6 +730,34 @@ func _broken_wall(pos: Vector3) -> void:
 		_part(h, b, "brick", Vector3(rng.randf_range(-1.0, 1.0), 0.15 + (k % 3) * 0.22, rng.randf_range(-0.8, 0.8)),
 			Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
 	_part(h, wb.box(1.6, 1.4, 0.45), "brick", Vector3(0.2, 0.7, -0.9), Vector3(0.0, 0.2, 0.12))
+
+
+## A shelf of rough masonry against the wall behind it, one tile deep, wide and high in metres. Its
+## tiles are "blocked" entries of barrow.json "coffins"; Gutmaw jumps up on it (bosses.json "ledge").
+func _ledge(pos: Vector3, wide: float, high: float) -> void:
+	var wb = _wb()
+	var h := _holder(pos, 0.0)
+	var st := SurfaceTool.new()
+	var put := func(size: Vector3, at: Vector3, turn: float) -> void:
+		st.append_from(wb.box(size.x, size.y, size.z), 0, Transform3D(Basis(Vector3.UP, turn), at))
+	put.call(Vector3(wide, high - 0.25, 2.2), Vector3(0, (high - 0.25) * 0.5, -0.35), 0.0)   # the core, into the wall
+	var rows := 3
+	var tall := (high - 0.25) / rows
+	for y in rows:   # big stones in its face, no two alike
+		var x := -wide * 0.5 - 0.1
+		while x < wide * 0.5 - 0.3:
+			var w := minf(rng.randf_range(0.9, 1.6), wide * 0.5 + 0.1 - x)
+			put.call(Vector3(w - 0.05, tall - 0.05, 0.4), Vector3(x + w * 0.5, tall * (y + 0.5), 0.72 + rng.randf_range(0.0, 0.12)), rng.randf_range(-0.03, 0.03))
+			x += w
+	var x := -wide * 0.5 - 0.2
+	while x < wide * 0.5 - 0.3:   # flagstones on top, over the edge a little
+		var w := minf(rng.randf_range(1.3, 2.1), wide * 0.5 + 0.2 - x)
+		put.call(Vector3(w - 0.04, 0.27, 2.4 + rng.randf_range(0.0, 0.15)), Vector3(x + w * 0.5, high - 0.135, -0.2), 0.0)
+		x += w
+	_part(h, st.commit(), "brick", Vector3.ZERO)
+	_light(h, Vector3(0, high + 1.4, 1.8), "#ffb060", 9.0, 3.0)   # or he is lost in the dark up there
+	for b in [[-0.42, 0.45, "bones_a"], [0.4, 0.3, "bone_heap"], [0.24, 0.55, "skull"]]:   # what he left up there
+		cb.decor.place(b[2], pos + Vector3(wide * float(b[0]), high, float(b[1])), rng.randf() * TAU)
 
 
 func _totem(pos: Vector3, ry: float) -> void:

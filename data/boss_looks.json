@@ -90,6 +90,12 @@
      "clip": "zom_scream",
      "at": 1.0,
      "to": 1.8
+    },
+    "leap": {
+     "clip": "gs_jump_attack",
+     "at": 1.0,
+     "force": 0.3,
+     "hold": 0.6
     }
    },
    "poses": {

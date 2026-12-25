@@ -828,6 +828,11 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	cause = {}
 	if not alive(t) or t.evading:
 		return 0
+	if t.kind == "mob" and main.fights != null and main.fights.warded(t):
+		if src == main.P and not _ticking:
+			float_text(t, "Warded", Color("#8fe8ff"))
+			t.combat_t = now
+		return 0
 	if t == main.P and main.god_mode:
 		return 0   # a test character with damage turned off (F4)
 	var P = main.P

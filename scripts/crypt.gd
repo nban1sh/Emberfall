@@ -1151,12 +1151,20 @@ func _floor_toughness(m) -> void:
 	if ml < 1:
 		return
 	var li: Dictionary = wd.cr["level_info"][ml - 1]
-	var fd := float(li.get("mob_dmg", 1.0)) * _few_dmg(m, li)
+	var fd := float(li.get("mob_dmg", 1.0)) * _few_dmg(m, li) * _trash_dmg(m)
 	m.dmg *= fd
 	m.ex["base_dmg"] = float(m.ex.get("base_dmg", m.dmg / fd)) * fd
 	var part: float = m.hp / maxf(m.max_hp, 1.0)
 	m.max_hp = roundf(m.max_hp * float(li.get("mob_hp", 1.0)))
 	m.hp = m.max_hp * part
+
+
+## Nick, Dec 24: ordinary creatures a bit harder, but still killed many at a time. So they hit harder
+## (barrow.json "trash_dmg") and fall as fast as before. Not for bosses or what they call up.
+func _trash_dmg(m) -> float:
+	if m.ex.get("add", false) or bool(main.combat.ed["types"][m.mob_type].get("boss", false)):
+		return 1.0
+	return float(wd.cr.get("trash_dmg", 1.0))
 
 
 ## In the deep floors a creature that stands alone or with one or two others hits harder (barrow.json

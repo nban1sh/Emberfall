@@ -19,6 +19,8 @@ func _process(_d: float) -> bool:
 		for b in main.fights.arenas:
 			_round(b)
 		_marks()
+		_vurn_ward()
+		_ledge()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -64,7 +66,10 @@ func _data() -> void:
 			var ids: Array = ph.get("moves", []).duplicate()
 			for d in ph.get("do", []):
 				ids += d.get("moves", [])
-				for k in ["summon", "object", "decoys"]:
+				for k in ["starved", "fed"]:
+					if d.has(k):
+						ids.append(d[k])
+				for k in ["summon", "object", "decoys", "perch"]:
 					if d.has(k):
 						_ok(types.has(d[k]), "%s calls a %s, which doesn't exist" % [b, d[k]])
 				if d.has("fail"):
@@ -302,6 +307,101 @@ func _wounds() -> void:
 		fi.reset(m)
 		_ok(fi.wounds(P) == 0, b + ": wounds should go with the fight")
 		P.hp = P.max_hp
+
+
+## A fresh boss with the player in its room and the opening over.
+func _face(b: String):
+	var fi = main.fights
+	for x in fi.active.duplicate():
+		fi.reset(x)
+	var a: Dictionary = fi.arenas[b]
+	main.crypt.level = int(a["level"])
+	main.crypt._park(int(a["level"]))
+	fi._wipe_t = 0.0
+	main.P.buffs = []
+	var at: Array = main.wd.cr["spawns"][b][0]
+	var m = main.combat.spawn_mob(b, [float(main.wd.CT0) + float(at[0]), float(main.wd.CZ0) + float(at[1]), int(at[2]), int(at[3])])
+	_put([a["inside"][0], a["inside"][1] - 1.0])
+	_run(4.0)
+	_ok(fi.active.has(m), b + " should fight")
+	return m
+
+
+## Runs until this holds, at most secs. Returns whether it did.
+func _until(secs: float, what: Callable) -> bool:
+	for i in int(secs / 0.05):
+		if what.call():
+			return true
+		_run(0.05)
+	return what.call()
+
+
+## Nick, Dec 24: nothing hurts Vurn while a bone heap stands, until he has been beaten once.
+func _vurn_ward() -> void:
+	var fi = main.fights
+	var P = main.P
+	var seals: Array = main.crypt.deep["seals"].duplicate()
+	for again in [false, true]:
+		main.crypt.deep["seals"].erase("bonecaller")
+		if again:
+			main.crypt.deep["seals"].append("bonecaller")
+		var m = _face("bonecaller")
+		m.hp = m.max_hp * 0.69
+		_ok(_until(15.0, func(): return m.ex["st"]["objects"].size() == 3), "Vurn should raise three heaps")
+		_run(0.1)
+		var h: float = m.hp
+		main.combat.deal(P, m, 50.0)
+		if again:
+			_ok(m.hp < h, "a beaten Vurn can be rushed")
+			fi.reset(m)
+			continue
+		_ok(m.hp == h and fi.warded(m), "nothing should hurt Vurn while the heaps stand")
+		var heaps: Array = m.ex["st"]["objects"].duplicate()
+		for i in 2:
+			main.combat.deal(P, heaps[i], 99999.0)
+		_run(0.1)
+		_ok(fi.warded(m), "one heap is enough to ward him")
+		main.combat.deal(P, heaps[2], 99999.0)
+		_run(0.1)
+		main.combat.deal(P, m, 50.0)
+		_ok(m.hp < h and not fi.warded(m) and not m.buffs.any(func(b): return b["id"] == "ward"), "with the heaps broken he can be hurt")
+		fi.reset(m)
+	main.crypt.deep["seals"] = seals
+
+
+## Nick, Dec 24: Gutmaw jumps on his ledge, out of reach, while the dead come in. Those left alive
+## feed him; with all of them killed he falls off and lies open.
+func _ledge() -> void:
+	var fi = main.fights
+	var P = main.P
+	var top: Array = fi.data["gutmaw"]["ledge"]["at"]
+	var a: Dictionary = fi.arenas["gutmaw"]
+	var spot: Vector3 = main.wd.ct(float(a["x"]) + float(top[0]), float(a["y"]) + float(top[1]))
+	_ok(not main.wd.walkable(spot.x, spot.z, 0.3), "nobody should walk into the ledge")
+	for kill in [true, false]:
+		var m = _face("gutmaw")
+		m.ex["st"]["phase"] = 1
+		m.hp = m.max_hp * 0.55
+		_ok(_until(15.0, func(): return m.ex["st"]["adds"].size() == 4), "Gutmaw should call four of the dead")
+		_ok(m.evading and Vector2(m.x - spot.x, m.z - spot.z).length() < 0.1 and float(m.ex["lift"]) == float(fi.data["gutmaw"]["ledge"]["up"]), "he should stand on the ledge")
+		var h: float = m.hp
+		main.combat.deal(P, m, 50.0)
+		_ok(m.hp == h, "nobody can reach him there")
+		for x in m.ex["st"]["adds"].duplicate():
+			if kill:
+				main.combat.deal(P, x, 99999.0)
+		if kill:
+			_run(0.2)
+			_ok(m.hp == h and not m.evading, "with the dead killed he gets nothing")
+			_run(1.6)
+			_ok(m.buffs.any(func(b): return b["id"] == "staggered"), "and falls off the ledge")
+		else:
+			_ok(_until(17.0, func(): return not m.evading), "his time up there should end")
+			_ok(m.hp > h + m.max_hp * 0.25, "the ones left alive should feed him")
+			_ok(m.ex["st"]["adds"].filter(func(x): return not x.dead).is_empty(), "he should have eaten them")
+			_run(3.0)
+		_ok(float(m.ex.get("lift", 0.0)) == 0.0 and main.wd.walkable(m.x, m.z, 0.3), "he should be back on the floor")
+		fi.reset(m)
 
 
 ## A character from before the boss rooms, whose deepest sign is on floor 6, may still go down to it.
