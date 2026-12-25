@@ -261,9 +261,7 @@ func tick_circles(dt: float) -> void:
 		if c["id"] == "freezing" and src.dead:
 			continue   # its frost dies with it
 		var at := {"x": c["x"], "y": main.wd.floor_y(c["x"], c["z"]), "z": c["z"]}
-		cb.fx(at, c["col"], float(p["radius"]))
-		if cb._near_player(at):
-			main.sfx("magic")
+		cb.attacks.land(str(p.get("look", "spirit")), p, Vector3(at["x"], at["y"], at["z"]), 0.0, c["col"])
 		for e in [main.P] + main.party.members():
 			if not cb.alive(e) or Vector2(e.x - c["x"], e.z - c["z"]).length() > float(p["radius"]):
 				continue

@@ -21,19 +21,6 @@ void fragment() {
 	ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * max(rim, lead));
 	ALPHA = clamp(0.13 + 0.17 * fill + 0.55 * rim + 0.3 * lead, 0.0, 0.85) * col.a;
 }"
-const POOL_CODE := "shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0, 0.4, 0.1, 1.0);
-uniform float life = 1.0;
-void fragment() {
-	float a = atan(UV2.y, UV2.x);
-	float d = UV.x + 0.05 * sin(a * 5.0 + TIME * 0.7) + 0.04 * sin(a * 9.0 - TIME);
-	float body = smoothstep(0.98, 0.72, d);
-	float swirl = 0.5 + 0.5 * sin(d * 13.0 - TIME * 2.2 + 1.5 * sin(a * 3.0));
-	ALBEDO = col.rgb * (0.55 + 0.6 * swirl);
-	ALPHA = body * (0.34 + 0.2 * swirl) * life;
-}"
-
 const ChainFall = preload("res://scripts/chain_fall.gd")
 const SOON := 1.35   # how long before a marked blow lands someone standing in it moves
 const PLAN := 2.2    # how far ahead they look for where to go
@@ -52,7 +39,6 @@ var warning: Control      # attack_warning.gd
 var chains := {}          # boss type -> the weights hung over its room (chain_fall.gd)
 var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
-var _pool_sh: Shader
 var _wipe_t := 0.0
 var locks                 # boss_locks.gd: the sealed doors that wait for each boss's quest
 
@@ -71,8 +57,6 @@ func setup(main_ref) -> void:
 	locks.setup(main, self, d)
 	_mark_sh = Shader.new()
 	_mark_sh.code = MARK_CODE
-	_pool_sh = Shader.new()
-	_pool_sh.code = POOL_CODE
 	if main.hud != null and main.hud.game_box != null:
 		bar = preload("res://scripts/boss_bar.gd").new()
 		bar.fights = self
@@ -1045,6 +1029,8 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 				main.sfx("chain_rattle")
 			c.warn(int(w["mk"]["phase"]), left)
 		if left > 0.0:
+			if w["shown"]:
+				cb.attacks.coming(_look(m, w), _at(m, w), float(w["mk"].get("radius", 3.0)), left, dt)
 			continue
 		st["marks"].erase(w)
 		_drop(w)
@@ -1057,8 +1043,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 	var mk: Dictionary = w["mk"]
 	var col := Color(str(mk.get("color", data[m.mob_type].get("color", "#ff6a3a"))))
 	var at := {"x": w["x"], "z": w["z"], "y": wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else m.y}
-	if str(mk["shape"]) in ["circle", "ring"]:
-		_burst(at, float(mk["radius"]), col)
+	_show_blow(m, w, col)
 	if mk.has("fall") and chains.has(m.mob_type):
 		var c = chains[m.mob_type]
 		c.strike(int(mk["phase"]))
@@ -1208,7 +1193,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 				m.ex["pose"] = ""
 				if cur["hit_wall"]:
 					main.shake(0.25)
-					cb._dust_burst(m, 3.0, 30)
+					cb.attacks.land("stone", {"radius": 2.6}, Vector3(m.x, m.y, m.z))
 					_stagger(m, float(mv["stagger"]))
 				else:
 					st.erase("cur")
@@ -1220,7 +1205,7 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			cur["far"] = float(cur["far"]) - step
 			m.x += sin(m.face) * step
 			m.z += cos(m.face) * step
-			cb._dust_burst(m, 1.0, 2)
+			cb.attacks.wake(m)
 			for e in [main.P] + main.party.members():
 				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
 					cur["hits"].append(e)
@@ -1541,7 +1526,12 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 	var shape := str(mk["shape"])
 	var root := Node3D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = _pool_sh if pool else _mark_sh
+	if pool:
+		mat = cb.attacks.pool(w["lv"])
+		if str(w["lv"].get("status", "")) == "burn":
+			cb.attacks.pool_flames(root, float(mk["radius"]))
+	else:
+		mat.shader = _mark_sh
 	var c: Color = col if col != null else (Color("#ffd070") if shape == "safe" else Color(1.0, 0.27, 0.12).lerp(Color(str(mk.get("color", "#ff4020"))), 0.45))
 	if mk.get("faint", false):
 		c.a = 0.45
@@ -1633,14 +1623,45 @@ func _strip(wide: float, ln: float) -> ArrayMesh:
 	return s.commit()
 
 
-## Dust and a flash where a blow lands.
-func _burst(at: Dictionary, r: float, col: Color) -> void:
-	var P = main.P
-	if Vector2(at["x"] - P.x, at["z"] - P.z).length() > 45.0 or r > 20.0:
+## How a blow looks as it lands (attack_fx.gd), over the very ground its mark covered.
+func _show_blow(m, w: Dictionary, col: Color) -> void:
+	var mk: Dictionary = w["mk"]
+	# a charge's lane, a haul on the chains, and chains that fall by themselves have their own looks
+	if float(mk.get("mult", 0.0)) <= 0.0 or mk.get("faint", false) or mk.has("fall"):
 		return
-	cb.fx(at, col, r)
-	cb._dust_burst(at, r * 0.7, 10)
-	main.sfx("spikes", 0.35)
+	var look := _look(m, w)
+	var at := _at(m, w)
+	match str(mk["shape"]):
+		"safe":
+			var spots: Array = []
+			for i in 110:
+				var p := _spot(m, [fposmod(i * 0.618034, 1.0), (i + 0.5) / 110.0])
+				if inside(w, p.x, p.y) and wd.walkable(p.x, p.y, 0.3):
+					spots.append(p)
+			cb.attacks.flood(spots, w["pts"], Color(str(data[m.mob_type]["color"])), Vector3(m.x, at.y, m.z))
+		"rows":
+			var a: Dictionary = w["arena"]
+			if a.is_empty():
+				return
+			var i := int(mk["phase"])
+			while (i + 0.5) * float(mk["width"]) < float(a["h"]) * wd.C:
+				cb.attacks.land(look, {"shape": "line", "length": float(a["w"]) * wd.C, "width": mk["width"]},
+					Vector3((wd.CT0 + float(a["x"])) * wd.C, at.y, _row0(w) + (i + 0.5) * float(mk["width"])), PI * 0.5, col)
+				i += 2
+		_:
+			cb.attacks.land(look, mk, at, float(w["face"]), col)
+
+
+func _look(m, w: Dictionary) -> String:
+	if not w.has("look"):
+		var mv: Dictionary = w.get("mv", {})
+		var id = data[m.mob_type]["moves"].find_key(mv)
+		w["look"] = cb.attacks.look_of(m.mob_type, "" if id == null else str(id), mv, w["mk"])
+	return w["look"]
+
+
+func _at(m, w: Dictionary) -> Vector3:
+	return Vector3(w["x"], wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else m.y, w["z"])
 
 
 ## How hard this boss's marked attacks land: the rule for all of them, times its own share.
