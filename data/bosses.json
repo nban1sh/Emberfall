@@ -74,8 +74,8 @@
   },
   "gutmaw": {
    "color": "#ffb040",
-   "hp": 1.5,
-   "dmg": 1.1,
+   "hp": 1.64,
+   "dmg": 1.18,
    "ledge": {"at": [14, 0], "up": 2.2},
    "intro": "Something enormous stops chewing.",
    "opens": "The heap of the dead slides away from the stair now that nothing is guarding it.",
@@ -95,8 +95,8 @@
   },
   "hollow_king": {
    "color": "#ff5a3a",
-   "hp": 1.85,
-   "dmg": 1.13,
+   "hp": 2.02,
+   "dmg": 1.21,
    "marks": 1.25,
    "intro": "A crowned head lifts. Cold blue light runs down the length of a sword.",
    "pose": "throne",
@@ -121,8 +121,8 @@
   },
   "keeper_hollis": {
    "color": "#8fffc0",
-   "hp": 2.45,
-   "dmg": 1.02,
+   "hp": 2.79,
+   "dmg": 1.12,
    "intro": "A ring of keys turns over in a dead hand.",
    "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
    "moves": {
@@ -138,8 +138,8 @@
   },
   "mother_wrack": {
    "color": "#a0ffd0",
-   "hp": 2.65,
-   "dmg": 1.14,
+   "hp": 3.02,
+   "dmg": 1.25,
    "marks": 1.1,
    "intro": "Somewhere under the water, a woman is counting.",
    "pose": "weep",
@@ -157,8 +157,8 @@
   },
   "gaoler": {
    "color": "#80ffb0",
-   "hp": 1.7,
-   "dmg": 0.7,
+   "hp": 1.85,
+   "dmg": 0.77,
    "marks": 1.5,
    "wound": {"status": "links", "full": 4, "marks": 0.5, "heal_cut": 0.18, "then": "sentence", "full_text": "Chained!", "text": "At four links Brannoc hauls you in for sentencing."},
    "intro": "Chains go taut all over the pit.",
@@ -178,8 +178,8 @@
   },
   "gorrak": {
    "color": "#ff7a4a",
-   "hp": 2.6,
-   "dmg": 0.97,
+   "hp": 2.83,
+   "dmg": 1.04,
    "intro": "A cleaver comes out of a chopping block with a crack.",
    "opens": "Without Gorrak shouting at it, the wall of stakes across the stair leans over and falls.",
    "moves": {
@@ -196,8 +196,8 @@
   },
   "brood_queen": {
    "color": "#9fe06a",
-   "hp": 1.3,
-   "dmg": 0.6,
+   "hp": 1.42,
+   "dmg": 0.64,
    "marks": 1.15,
    "wound": {"status": "brood_venom", "full": 4, "marks": 0.35, "heal_cut": 0.2, "burst": {"type": "cave_lurker", "n": 2, "mult": 9.0}, "full_text": "They hatch!", "text": "At four, her young hatch out of you."},
    "intro": "The webs along the walls begin to tremble, all at once.",
@@ -215,8 +215,8 @@
   },
   "skrag": {
    "color": "#ff7a2a",
-   "hp": 1.38,
-   "dmg": 0.66,
+   "hp": 1.5,
+   "dmg": 0.71,
    "intro": "Skrag licks something bright off his fingers, and his eyes catch.",
    "opens": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles.",
    "moves": {
@@ -242,8 +242,8 @@
   },
   "ashen_abbot": {
    "color": "#ff8a40",
-   "hp": 2.47,
-   "dmg": 1.03,
+   "hp": 2.69,
+   "dmg": 1.1,
    "intro": "Every flame in the choir bows toward him.",
    "opens": "The rune on the stair gutters out with the last word of the abbot's prayer.",
    "moves": {
@@ -270,8 +270,8 @@
   },
   "cinderhulk": {
    "color": "#ff5a10",
-   "hp": 2.54,
-   "dmg": 1.61,
+   "hp": 2.77,
+   "dmg": 1.72,
    "marks": 1.2,
    "intro": "Forty men breathe in with one chest.",
    "opens": "The slab of slag across the stair cracks down the middle and goes dark.",
@@ -288,8 +288,8 @@
   },
   "vhalgrath": {
    "color": "#ff5a20",
-   "hp": 1.0,
-   "dmg": 0.86,
+   "hp": 1.09,
+   "dmg": 0.92,
    "intro": "The Heart of Embers beats once, and the thing sleeping round it opens an eye.",
    "opens": "The Heart of Embers dims, and the mountain is quiet.",
    "moves": {
@@ -318,8 +318,8 @@
   },
   "court_captain": {
    "color": "#ffc878",
-   "hp": 2.0,
-   "dmg": 0.86,
+   "hp": 2.18,
+   "dmg": 0.92,
    "marks": 1.3,
    "intro": "What you took for a pillar of candle wax turns its head.",
    "opens": "Halvard lowers his axe. Behind him the gate he was holding swings open by itself.",
@@ -336,8 +336,8 @@
   },
   "pale_huntsman": {
    "color": "#d8c8a0",
-   "hp": 1.5,
-   "dmg": 0.55,
+   "hp": 1.64,
+   "dmg": 0.59,
    "intro": "Something in the dark blows a horn, and something nearer answers.",
    "opens": "The kennel gate swings open. The hounds go past you down the stair, and not one of them looks back.",
    "moves": {
@@ -354,8 +354,8 @@
   },
   "queen_ysmere": {
    "color": "#d8587a",
-   "hp": 1.45,
-   "dmg": 0.64,
+   "hp": 1.58,
+   "dmg": 0.68,
    "intro": "Every candle in the hall leans toward you at once.",
    "opens": "The Black Throne splits from top to bottom, and hot air comes up the stair behind it.",
    "moves": {

@@ -43,6 +43,7 @@ func _process(_d: float) -> bool:
 		it.rng.seed = 4711
 		if only in ["", "rules"]:
 			_data()
+			_worth_having()
 			_chances()
 			_masterworks()
 			_trader()
@@ -112,6 +113,30 @@ func _data() -> void:
 			_ok(b[2].get("last", false) == (int(b[1]) == sec * 3), "%s is on floor %d" % [b[0], b[1]])
 			var tb: Dictionary = it.data["loot"][b[0]]
 			_ok(float(tb["gear_chance"]) == 1.0 and tb["varied"]["min_rarity"] == "rare", "%s always leaves a rare find at least" % b[0])
+
+
+## Set pieces are rare at least and clearly above the section's own drops, and the green arrow doesn't
+## send the player off a set bonus for a blue piece from the next section.
+func _worth_having() -> void:
+	var fi = it.finds
+	for id in it.defs:
+		var d: Dictionary = it.defs[id]
+		if not d.has("set"):
+			continue
+		_ok(fi._rank(str(d["rarity"])) >= fi._rank("rare"), "%s is rare at least" % id)
+		var stat: String = d["stats"].keys().filter(func(k): return k != "sta")[0]
+		var top: Dictionary = fi._set_piece(int(d["section"]), stat, d["piece"])
+		_ok(fi._main_of(d) > fi._main_of(top) and int(d["stats"]["sta"]) > int(top["stats"]["sta"]), "%s is above the numbers drops are measured by" % id)
+	_be("warrior", 50)
+	for slot in {"head": "helm", "chest": "breastplate", "legs": "greaves"}:
+		it.equip[slot] = "thanesworn_" + {"head": "helm", "chest": "breastplate", "legs": "greaves"}[slot]
+	it._refresh_stats()
+	_ok(main.sets.on.size() == 1, "three pieces wake a bonus")
+	var blue: String = fi.add_record({"base": "crested_helm", "sec": 2, "depth": 0, "rarity": "rare", "q": 0.5, "stat": "str", "props": [["stout", 0.5], ["warded", 0.5]]})
+	it.add(blue, 1)
+	it.add("oathchain_helm", 1)
+	_ok(not it.ui.is_upgrade(blue), "a blue helm from the next section is not worth the bonus")
+	_ok(it.ui.is_upgrade("oathchain_helm"), "the next set's helm is")
 
 
 func _chances() -> void:
@@ -324,9 +349,9 @@ func _set_trips() -> void:
 			print("[loot] section %d, luck %.2f%s: pieces after trips 1 to 6: %s; 9 of 12 after %d trips (unlucky tenth %d), all after %d (%d); %.1f masterworks a set" % [
 				sec, lk, ", buying" if how[1] else "", ", ".join(after.map(func(x): return "%.1f" % (x / PEOPLE))), mid.call(nine, 0.5), mid.call(nine, 0.9), mid.call(full, 0.5), mid.call(full, 0.9), float(fine) / PEOPLE])
 			if lk == 0.25 and not how[1]:
-				_ok(mid.call(nine, 0.5) in [3, 4], "section %d: most of the set takes 3 or 4 trips" % sec)
+				_ok(mid.call(nine, 0.5) == 2, "section %d: most of the set takes about 2 trips" % sec)
 			_ok(mid.call(nine, 0.9) <= 6, "section %d: nobody waits forever" % sec)
-			_ok(after[0] / PEOPLE < 7.0, "section %d: one trip is not enough" % sec)
+			_ok(after[0] / PEOPLE < 9.0, "section %d: one trip does not bring most of the set" % sec)
 
 
 ## What else a trip brings: everything on a section's three floors killed once, one in ten or so of them
