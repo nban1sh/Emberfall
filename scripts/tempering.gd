@@ -102,9 +102,30 @@ func risky_next(id: String) -> bool:
 
 
 func cost(id: String) -> int:
+	if is_gift(id):
+		return 0
 	var c: Dictionary = data["cost"]
 	var step: Array = c["steps"]
 	return roundi((float(c["base"]) + float(c["per_level"]) * main.combat.power(float(main.items.item(id).get("level", 1)))) * float(step[mini(list_of(id).size(), step.size() - 1)]))
+
+
+## Whether the player has a piece of this group that has been through a heat; one whose two changes
+## are still waiting for a pick counts with offers.
+func has_tempered(group: String, offers := false) -> bool:
+	for id in main.items.finds.made:
+		if (not list_of(id).is_empty() or offers and not offer_of(id).is_empty()) and main.items.owns(id) and group_of(main.items.item(id)) == group:
+			return true
+	return false
+
+
+## Ansgar takes no money for the first heat when a quest asks for one, so that nobody is stuck without coin.
+func is_gift(id: String) -> bool:
+	var group := group_of(main.items.item(id))
+	for q in main.qs.active():
+		for o in q["objectives"]:
+			if str(o["kind"]) == "temper" and str(o["target"]) == group:
+				return not has_tempered(group, true)
+	return false
 
 
 ## The embers the next heat takes: [[item id, how many], ...]. n is the ember chosen; the risky heat

@@ -3,6 +3,7 @@ extends RefCounted
 ## and answers questions about the ground (height, walkability, zone name).
 ## Engine-neutral logic: everything here is plain data and math.
 
+const ThroneRoom := preload("res://scripts/throne_room.gd")
 const G := 0      # grass
 const PA := 1     # path
 const WA := 2     # water
@@ -44,6 +45,8 @@ var G0 := 58
 var G1 := 86
 # Barrow of the Stones: a separate tile grid placed east of the woods and deep below them.
 var cr: Dictionary = {}
+# Outdoor tiles with no ground drawn on them, for the stair down behind the crypt's door (crypt_entrance.gd).
+var stair_hole := Rect2i()
 var CT0 := 100000
 var CZ0 := 0
 var CW := 0
@@ -1067,6 +1070,9 @@ func load_crypt(path: String) -> void:
 		_cset(int(p[0]), int(p[1]), WL)
 	for p in cr.get("coffins", []):
 		_cset(int(p[0]), int(p[1]), RO)
+	if not cr.get("throne", []).is_empty():
+		for q in ThroneRoom.blocked(cr["throne"]):
+			_cset(q.x, q.y, RO)
 	for p in cr.get("coffins", []):
 		if p.size() <= 3:   # longer entries only block their tile
 			_low_piece(p, "sarcophagus_open" if (int(p[0]) + int(p[1])) % 3 == 0 else "sarcophagus", float(p[2]) if p.size() > 2 else 0.0, 0.9)
@@ -1224,6 +1230,7 @@ func _barrow_surface() -> void:
 	var mnd: Array = e["mound"]
 	ell(float(mnd[0]), float(mnd[1]), float(mnd[2]), float(mnd[3]), WL)
 	var dt: Array = e["door_tile"]
+	stair_hole = Rect2i(int(dt[0]) - 1, int(dt[1]) - 3, 3, 4)
 	var ot: Array = e["outside_tile"]
 	for y in range(int(dt[1]), int(ceil(float(ot[1]))) + 1):
 		for x in range(int(dt[0]) - 2, int(dt[0]) + 3):

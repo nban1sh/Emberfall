@@ -1131,7 +1131,11 @@ func start_bar_drag(src: Control, id: String, from: int):
 
 
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_DRAG_END or bar_drag < 0:
+	if what != NOTIFICATION_DRAG_END:
+		return
+	if main != null and main.inv_ui != null:
+		main.inv_ui.end_bag_drag(get_viewport().gui_is_drag_successful())
+	if bar_drag < 0:
 		return
 	var from := bar_drag
 	bar_drag = -1
@@ -1140,6 +1144,13 @@ func _notification(what: int) -> void:
 		or bar_row.get_global_rect().grow(14.0).has_point(bar_row.get_global_mouse_position()):
 		return
 	main.bar.remove(from)
+
+
+## Whether a spot on the screen is on an open window or the action bar.
+func over_window(at: Vector2) -> bool:
+	var on := func(c: Control, more: float) -> bool:
+		return Rect2(Vector2.ZERO, c.size).grow(more).has_point(c.get_global_transform_with_canvas().affine_inverse() * at)
+	return panels.values().any(func(p): return p.is_visible_in_tree() and on.call(p, 0.0)) or on.call(bar_row, 14.0)
 
 
 func _ability_text(a: Dictionary) -> String:
@@ -1514,7 +1525,8 @@ func _build_help() -> void:
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
 		"[b]Talents:[/b] [b]{talents}[/b] opens them. You pick one of two talents at levels 1, 3, 4, 5 and 6, then choose a specialization at level 7. The last boss of each crypt section gives you a power to pick. Click your choices, then press Accept to make them final.\n" + \
-		"[b]Enchantments:[/b] crypt quests teach them. Open your character sheet with [b]{character}[/b] and press Enchantments to place them on your weapon, chest, gloves and boots.\n" + \
+		"[b]Enchantments:[/b] powers for your weapon, chest, gloves and boots. Some crypt quests teach you one for good, but it does nothing until you place it: open your character sheet with [b]{character}[/b] and press Enchantments. Moving them is free.\n" + \
+		"[b]Lamp oil:[/b] every crypt floor has two brown pools of it. Lure monsters into one, step out, and press [b]{interact}[/b] to burn them.\n" + \
 		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]{interact}[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
@@ -1523,7 +1535,7 @@ func _build_help() -> void:
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Both buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]{group}[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]{map}[/b] opens the map. In the crypt it shows the floor you are on. The waystone in the fort's square takes you to any waystone you have touched, in the crypt or on the Kingsroad, and back. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
-		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger. The game menu turns the tips for new things on or off.\n" + \
+		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger. The game menu turns the tips for new things on or off, and the Tips page of your journal keeps the ones you have seen.\n" + \
 		"[b]Test characters[/b] (ticked when made): [b]F1[/b] gains a level, [b]F2[/b] gives 100 gold, [b]F3[/b] travels to any waystone or the fort, [b]F4[/b] turns damage to you off or on.\n" + \
 		"[b]F11[/b] toggles fullscreen. [b]F10[/b] runs a half-minute speed test and copies the result.\n\n" + \
 		"[color=#b7a98f]Your game saves itself every 10 seconds and when you quit. Esc opens the menu to save or quit.[/color]\n" + \

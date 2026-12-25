@@ -10,6 +10,8 @@ var bag_box: VBoxContainer
 var bag_grid: GridContainer
 var money_label: Label
 var junk_btn: Button
+var destroy_btn: Button
+var bag_drag := {}          # the bag slot being dragged, {} when none
 var chr_box: VBoxContainer
 var vend_box: VBoxContainer
 var loot_box: VBoxContainer
@@ -50,7 +52,13 @@ func setup(hud_ref, items_ref) -> void:
 	row.add_child(sort_btn)
 	junk_btn = hud._button("Sell junk", func(): it.sell_junk())
 	row.add_child(junk_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Ctrl-click locks a piece so it can't be sold. A green arrow marks gear better than yours.", 12, hud.DIM)
+	destroy_btn = hud._button("Destroy", ask_destroy_junk)
+	destroy_btn.tooltip_text = "Drag something here to destroy it. Click to destroy all your junk at once."
+	destroy_btn.set_drag_forwarding(Callable(),
+		func(_at, d): return d is Dictionary and d.has("bag"),
+		func(_at, d): if _still_there(d): ask_destroy(int(d["bag"])))
+	row.add_child(destroy_btn)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
@@ -277,7 +285,7 @@ func _fold(s: String, width: int = 46) -> String:
 
 
 ## The tooltip's part on a crypt set: every piece with its picture, bright when worn, plain when it
-## waits in the bags and dark when not found yet, then the set's bonuses. brief leaves the pieces out.
+## waits in the bags and dark, with the floor whose boss drops it, when not found yet, then the set's bonuses. brief leaves the pieces out.
 func _set_bb(id: String, brief: bool) -> String:
 	var sets = it.main.sets
 	var nm := str(it.item(id)["bonus_set"])
@@ -292,6 +300,10 @@ func _set_bb(id: String, brief: bool) -> String:
 			var txt: String = sets.short_name(p["id"])
 			if p["owned"] > 0 and not p["worn"]:
 				txt += " (in bags)"
+			elif p["owned"] == 0:
+				var at: Array = it.floors_of(p["id"])
+				if not at.is_empty():
+					txt += " (floor %s)" % " or ".join(at.map(func(n): return str(n)))
 			var pic: Texture2D = hud.painting(str(it.item(p["id"])["icon"][0]), "gear")
 			var img := "" if pic == null else "[img=20x20 color=#%s]%s[/img] " % [("ffffff" if p["worn"] else ("b0b0b0" if p["owned"] > 0 else "4a4a4a")), pic.resource_path]
 			cells += "[cell padding=0,1,16,1]" + img + _c(col, txt) + "[/cell]"
@@ -441,9 +453,20 @@ func _start_bag_drag(b: Button, i: int, id: String):
 	holder.add_child(pic)
 	b.set_drag_preview(holder)
 	var d := {"bag": i, "id": id}
+	bag_drag = d
 	if id == it.potion_id():
 		d["bar_id"] = it.main.bar.POTION
 	return d
+
+
+## A drag from the bags has ended (hud.gd). Let go over the world, clear of every window, it asks whether
+## to destroy the thing. A drag called off with Esc still has the button down.
+func end_bag_drag(taken: bool) -> void:
+	var d := bag_drag
+	bag_drag = {}
+	if d.is_empty() or taken or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not _still_there(d) or hud.over_window(bag_box.get_viewport().get_mouse_position()):
+		return
+	ask_destroy(int(d["bag"]))
 
 
 ## Whether what was picked up is still in its slot: the bags can change while it is held.
@@ -500,7 +523,11 @@ func _fill_character() -> void:
 	for pair in pairs:
 		g.add_child(hud._label(pair[0], 14, hud.DIM))
 		g.add_child(hud._label(pair[1], 14))
-	chr_box.add_child(hud._button("Enchantments", it.main.enchant_ui.toggle))
+	var idle: int = it.main.enchants.waiting().size()
+	var ench: Button = hud._button("Enchantments" + (" (%d to place)" % idle if idle > 0 else ""), it.main.enchant_ui.toggle)
+	if idle > 0:
+		ench.add_theme_color_override("font_color", hud.GOLD)
+	chr_box.add_child(ench)
 	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
 
 
@@ -661,6 +688,42 @@ func _sell_again(i: int, id: String) -> void:
 	# the bags may have changed while the question stood
 	if it.vendor_open() and it.bags[i] != null and str(it.bags[i]["id"]) == id:
 		it.sell(i)
+
+
+# ---------------- throwing things away ----------------
+## Asks before a bag slot is destroyed, and says so when it is something to be sorry for.
+func ask_destroy(i: int) -> void:
+	var s = it.bags[i]
+	if s == null:
+		return
+	var id := str(s["id"])
+	if it.is_locked(id):
+		it.destroy(i)   # which says that it is locked
+		return
+	var n := int(s["n"])
+	var d: Dictionary = it.item(id)
+	var text := "Destroy %s?\n\nIt is gone for good, and you get nothing for it." % (str(d["name"]) + (" x%d" % n if n > 1 else ""))
+	if it.precious(id):
+		text = "Destroy %s?\n\nThis is one of your better pieces. It is gone for good, and you get nothing for it." % d["name"]
+	hud.ask(text, "Destroy it", func(): _destroy_again(i, id, n))
+
+
+## The bags may have changed while the question stood.
+func _destroy_again(i: int, id: String, n: int) -> void:
+	var s = it.bags[i]
+	if s != null and str(s["id"]) == id and int(s["n"]) == n:
+		it.destroy(i)
+
+
+func ask_destroy_junk() -> void:
+	var list: Array = it.junk_slots()
+	if list.is_empty():
+		hud.error("You have no junk. Drag something here to destroy it.")
+		return
+	var held: Array = list.map(func(i): return it.bags[i].duplicate())
+	hud.ask("Destroy all your junk?\n\nA merchant would give you %s for it." % it.money_text(it.junk_value()), "Destroy it", func():
+		for k in list.size():
+			_destroy_again(list[k], str(held[k]["id"]), int(held[k]["n"])))
 
 
 func ask_sell_spare() -> void:

@@ -229,7 +229,10 @@ func _fuel() -> void:
 		var e: Dictionary = tp.ember(fuel)
 		side.add_child(_text("The %s Ember %s. You will be offered two changes and pick one. A piece takes the same ember twice at most." % [e["name"], e["what"]], 13, hud.DIM))
 	var price: Array = tp.embers_needed(chosen, fuel).map(func(n): return "%d %s" % [int(n[1]), it.item(str(n[0]))["name"]])
-	side.add_child(_text("Cost: %s and %s.  You have %s." % [it.money_text(tp.cost(chosen)), "one of each ember" if risky else ", ".join(price), it.money_text(it.money)]))
+	if tp.is_gift(chosen):
+		side.add_child(_text("Cost: %s. Ansgar won't take any money for this one." % ", ".join(price)))
+	else:
+		side.add_child(_text("Cost: %s and %s.  You have %s." % [it.money_text(tp.cost(chosen)), "one of each ember" if risky else ", ".join(price), it.money_text(it.money)]))
 	var no: String = tp.why_not(chosen, fuel)
 	var b: Button = hud._button("Risk the fourth heat" if risky else "Heat it", _heat)
 	b.custom_minimum_size = Vector2(0, 42)

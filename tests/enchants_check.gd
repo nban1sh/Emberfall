@@ -102,8 +102,8 @@ func _data() -> void:
 	for q in main.qs.list:
 		var id := str(q["id"])
 		_ok(not seen.has(id), id + ": only once")
-		if q.has("requires"):
-			_ok(seen.has(str(q["requires"])), id + ": comes after the quest it needs")
+		for r in main.qs.needs(q):
+			_ok(seen.has(str(r)), id + ": comes after the quest it needs")
 		seen.append(id)
 		for who in [str(q["giver"]), main.qs.turn_in_of(q)]:
 			_ok(main.qs._npc_ent(who) != null, "%s: %s stands somewhere" % [id, who])
@@ -211,6 +211,12 @@ func _play(q: Dictionary) -> void:
 				main.crypt._beacons()
 			"floor":
 				main.crypt.level = int(o["target"])
+			"temper":
+				var it = main.items
+				it.equip["mainhand"] = "militia_longsword"
+				var id: String = main.tempering.heat("militia_longsword", 1)
+				if id != "":
+					main.tempering.pick(id, str(main.tempering.offer_of(id)["of"][0]))
 			"talk":
 				qs.on_talk(str(o["target"]))
 			"visit":
@@ -231,8 +237,12 @@ func _placing() -> void:
 	en.place("thanes_edge")
 	_ok(en.placed.is_empty(), "an unlearned enchantment can't be placed")
 	_learn_all()
+	_ok(en.waiting().size() == 4, "one for each empty slot is waiting to be placed")
+	main.lessons.reset()
+	_ok(main.lessons._due("enchant") and main.lessons.words(main.lessons._card("enchant")).contains("Barrow March[/b], for your boots"), "the card names one and what it goes on")
 	var hp: float = main.P.armor
 	en.place("stonefoot")
+	_ok(en.waiting().size() == 3 and not en.waiting().any(func(e): return e["slot"] == "feet"), "the boots have theirs")
 	_ok(is_equal_approx(main.P.armor, hp * 1.1), "Stonefoot gives 10%% armor: %.1f from %.1f" % [main.P.armor, hp])
 	en.place("barrow_march")
 	_ok(en.placed.size() == 1 and is_equal_approx(main.P.armor, hp), "the second on the boots takes the first one's place")

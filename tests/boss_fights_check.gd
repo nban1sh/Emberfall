@@ -137,7 +137,8 @@ func _round(b: String) -> void:
 	_ok(not P.dead and Vector2(P.x - home.x, P.z - home.z).length() < 3.0, b + ": should wake at the start of the floor")
 	_run(6.0)
 	_ok(main.combat.mobs.filter(func(x): return x.ex.get("add", false)).size() <= mobs0, b + ": what it called should be gone")
-	_ok(Vector2(m.x - m.hx, m.z - m.hz).length() < 1.5, b + " should be back at its place")
+	var back := float(fi.data[b].get("seat", {}).get("seat", 0.0))     # one with a throne waits on it
+	_ok(Vector2(m.x - m.hx, m.z - (m.hz - back)).length() < 1.5, b + " should be back at its place")
 	# and once more, to the end
 	_put([a["inside"][0], a["inside"][1] - 1.0])
 	_run(4.0)

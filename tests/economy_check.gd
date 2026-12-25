@@ -90,7 +90,7 @@ func _stock() -> void:
 	var it = main.items
 	var hilde: Dictionary = it.data["vendors"]["hilde"]
 	var marta: Dictionary = it.data["vendors"]["marta"]
-	var want := {1: ["common"], 3: ["common", "uncommon"], 6: ["common", "uncommon", "rare"], 10: ["common", "uncommon", "rare", "epic"]}
+	var want := {1: ["common"], 3: ["common", "uncommon"], 6: ["common", "uncommon", "rare"], 10: ["common", "uncommon", "rare"], 12: ["common", "uncommon", "rare", "epic"]}
 	for lv in want:
 		main.combat.init_player(main.P, lv, 0)
 		var r := _rarities(hilde)

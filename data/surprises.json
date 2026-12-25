@@ -26,8 +26,9 @@
   ]
  },
  "prisoner": {
-  "health": 0.9, "armor": 0.6, "speed": 6.8, "far": [32, 75], "kills_worth": 4,
-  "ambush_at": [0.35, 0.72], "hate": 0.3, "ambush_size": [[1, 2], [2, 2], [2, 2], [2, 2], [2, 2]],
+  "_note": "far: how many tiles from the stair they are locked up. ambush_at: how far along the way out each ambush comes, ambush_size: how many rise in each, per section. fear: with something awake this near (metres) they won't walk on. leash: nor when the player is further off than this.",
+  "health": 0.9, "armor": 0.6, "speed": 5.6, "fear": 16, "leash": 20, "far": [75, 135], "kills_worth": 7,
+  "ambush_at": [0.15, 0.4, 0.65, 0.9], "hate": 0.5, "ambush_size": [[1, 2, 2, 2], [2, 2, 2, 3], [2, 2, 2, 3], [2, 2, 2, 3], [2, 2, 2, 3]],
   "_people_note": "people: who can be found locked up. home is where they go once they have been led out: a tile in the fort (npcs.json), their title there and what they say. Nobody who has gone home is locked up again; when all of them have, others are found instead.",
   "people": [
    {"name": "Harrod", "skin": "#d5a074", "hair": "#5a4a3a", "title": "Lost Gravedigger", "female": false, "uniform": "mason", "call": "Is somebody there? Over here!", "freed": "Thank you. I'm Harrod, I dig the graves for the fort. I came down to see who'd been digging them up again. Let's be quick, they come after me when I move.", "thanks": "That's daylight up there! Here, take this. I'm going back to the fort, and I'm going to find some other sort of digging.", "home": {"title": "Digger", "x": 131.5, "y": 130.6, "face": 60, "lines": ["You're the one who got me out. I still dream about those chains.", "Osric needs footings dug for his wall, so I've got work. It's a lot like the old job, only nobody gets up afterwards."]}},
