@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 
 #include "res://assets/shaders/crypt_ground.gdshaderinc"
+#include "res://assets/shaders/crypt_stone_light.gdshaderinc"
 
 uniform sampler2D wall_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -161,8 +162,8 @@ void fragment() {
 	}
 
 	ALBEDO = c;
-	ROUGHNESS = r;
-	SPECULAR = spec;
 	EMISSION = glow + half_light(c, nn);
-	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
+	ROUGHNESS = 0.9;
+	bump_n = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
+	bump_shine = shine(bump_n, r, spec);
 }
