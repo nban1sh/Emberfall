@@ -147,11 +147,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   ten seconds (`scripts/hurt_log.gd`). A new kind of attack sets `combat.cause` just before it deals its blow.
 - Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
   (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
-- Braziers start cold. Click one, or press **T** beside it, to light it for good; the more of a floor's braziers burn,
+- Braziers start cold. Click one, or press **F** beside it, to light it for good; the more of a floor's braziers burn,
   the further its dark draws back, and lighting them all is worth experience. Every floor has ten, all on the way from
   the stairs to the boss and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
-  embers. Braziers still cold when you fight the floor's boss make it stronger in health, damage and armour: one cold
-  adds 4%, three 36%, five 100%, and with none lit it has five times its strength, which nobody can beat alone. The
+  embers, and the maps show every one you have been near. Braziers still cold when you fight the floor's boss make it stronger in health, damage and armour: each
+  one adds 15% (barrow.json `boss_per_cold`), so with none lit it has two and a half times as much of all three. The
   brazier count at the top and the boss bar show it. Every boss is also 10% harder than before (bosses.json `harder`). The spots are chosen by
   `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that

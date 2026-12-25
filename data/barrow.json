@@ -58789,9 +58789,8 @@
   ]
  ],
  "light_loop": {
-  "_note": "The player brings light to the dark. Every floor has ten braziers, none in its boss room (boss rooms are lit by hung fire bowls, hanging_lamps). They start cold; clicking one (or pressing T beside it) lights it for good, and the more of a floor's braziers burn, the further its dark draws back. Braziers still cold when the floor's boss is fought make the boss stronger in health, damage and armour: by boss_cold_max when none burn, and along the curve (cold share) ^ boss_cold_curve in between. Placed by art-src/crypt-braziers/place_braziers.py.",
-  "boss_cold_max": 4.0,
-  "boss_cold_curve": 2.0,
+  "_note": "The player brings light to the dark. Every floor has ten braziers, none in its boss room (boss rooms are lit by hung fire bowls, hanging_lamps). They start cold; clicking one (or pressing T beside it) lights it for good, and the more of a floor's braziers burn, the further its dark draws back. Braziers still cold when the floor's boss is fought make the boss stronger in health, damage and armour, by boss_per_cold each. Placed by art-src/crypt-braziers/place_braziers.py.",
+  "boss_per_cold": 0.15,
   "brazier_range": 18.0,
   "brazier_energy": 3.6,
   "dark_ambient_mult": 3.0,
