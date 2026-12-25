@@ -53,6 +53,43 @@ func _window(nm: String, p: Control) -> void:
 	await _shot(nm)
 
 
+## Every quest's tracker text stays on the screen, at the normal and the largest interface size.
+func _tracker() -> void:
+	var qs = main.qs
+	var had: Dictionary = main.quests.duplicate(true)
+	for scale in [1.0, 1.15]:
+		main.ui_scale = scale
+		main._apply_ui_scale()
+		var bad: Array = []
+		var lowest := 0.0
+		for i in range(0, qs.list.size(), 5):
+			for ready in [false, true]:
+				main.quests.clear()
+				for q in qs.list.slice(i, i + 5):
+					var p: Array = q["objectives"].map(func(o): return int(o["count"]) if ready else 0)
+					main.quests[str(q["id"])] = {"s": "a", "p": p}
+				hud.refresh_quests()
+				await _frames()
+				var screen := Rect2(Vector2.ZERO, hud.ui_root.size).grow(1.0)
+				for c in hud.tracker.get_children():
+					if c.visible and not c.is_queued_for_deletion():
+						lowest = maxf(lowest, c.get_global_rect().end.y / hud.ui_root.size.y)
+						if not screen.encloses(c.get_global_rect()):
+							bad.append(c.text)
+		_ok(bad.is_empty(), "the quest tracker stays on the screen at size %s, lowest %d%% down: %s" % [scale, int(lowest * 100.0), str(bad)])
+	main.ui_scale = 1.0
+	main._apply_ui_scale()
+	# the quests a player reported cut off
+	main.quests.clear()
+	for q in qs.list:
+		if str(q["title"]) in ["Where They Took Wenna", "The Wardens' Keys", "What the Goblins Dug"]:
+			main.quests[str(q["id"])] = {"s": "a", "p": q["objectives"].map(func(_o): return 0)}
+	hud.refresh_quests()
+	await _shot("tracker")
+	main.quests = had
+	hud.refresh_quests()
+
+
 func _run() -> void:
 	await _frames(5)
 	hud = main.hud
@@ -68,6 +105,7 @@ func _run() -> void:
 	await _frames(5)
 	hud.close_panels()
 	await _shot("hud")
+	await _tracker()
 	if only_temper:
 		await _temper()
 		_finish()

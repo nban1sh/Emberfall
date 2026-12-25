@@ -1042,7 +1042,7 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 func _land(m, st: Dictionary, w: Dictionary) -> void:
 	var mk: Dictionary = w["mk"]
 	var col := Color(str(mk.get("color", data[m.mob_type].get("color", "#ff6a3a"))))
-	var at := {"x": w["x"], "z": w["z"], "y": wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else m.y}
+	var at := {"x": w["x"], "z": w["z"], "y": wd.wet_y(w["x"], w["z"]) if wd.in_crypt(w["x"], w["z"]) else m.y}
 	_show_blow(m, w, col)
 	if mk.has("fall") and chains.has(m.mob_type):
 		var c = chains[m.mob_type]
@@ -1572,7 +1572,7 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 	var y: float = wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else wd.floor_y(w["x"], w["z"])
 	if mk.has("fall"):
 		mat.set_shader_parameter("at_once", 1.0)
-	# above the water some rooms stand in, and drawn after it
+	# above the water that stands a little below the floor in some rooms, and drawn after it
 	root.position = Vector3(float(w["x"]), y + (0.155 if pool else 0.17), float(w["z"]))
 	mat.render_priority = 1 if pool else 2
 	main.world_root.add_child(root)
@@ -1661,7 +1661,7 @@ func _look(m, w: Dictionary) -> String:
 
 
 func _at(m, w: Dictionary) -> Vector3:
-	return Vector3(w["x"], wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else m.y, w["z"])
+	return Vector3(w["x"], wd.wet_y(w["x"], w["z"]) if wd.in_crypt(w["x"], w["z"]) else m.y, w["z"])
 
 
 ## How hard this boss's marked attacks land: the rule for all of them, times its own share.

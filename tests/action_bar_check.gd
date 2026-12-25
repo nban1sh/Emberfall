@@ -261,6 +261,8 @@ func _run() -> void:
 	await _frames(4)
 	_ok(main.hud.bar_btns.size() == 24 and main.hud.bar_btns[12].global_position.y < main.hud.bar_btns[0].global_position.y - 40.0 and absf(main.hud.bar_btns[12].global_position.x - main.hud.bar_btns[0].global_position.x) < 1.0, "the second bar stands above the first")
 	_ok(main.hud.cast_bar.get_global_rect().end.y < main.hud.xp_bar.get_global_rect().position.y and main.hud.xp_bar.get_global_rect().end.y < main.hud.bar_row.get_global_rect().position.y, "the cast and experience bars are clear of both")
+	var meter: Rect2 = main.talent_ui.meter.get_global_rect()
+	_ok([main.hud.bar_row, main.hud.xp_bar, main.hud.cast_bar].all(func(c): return not meter.intersects(c.get_global_rect())), "the talent meter is clear of the bars")
 	bar.restore_default()
 	bar.put("wind", 12)
 	main.P.cds = {}

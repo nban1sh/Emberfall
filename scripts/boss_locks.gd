@@ -113,7 +113,7 @@ func on_accept(id: String) -> void:
 			if str(other) != id and str(main.qs.st(str(other)).get("s", "")) in ["a", "d"]:
 				before = true
 		if not before:
-			main.hud.chat("sys", "%s will open the door to %s." % [key_of(main.qs.by_id[id]), boss_name(str(boss))])
+			main.hud.event("%s will open the door to %s." % [key_of(main.qs.by_id[id]), boss_name(str(boss))])
 
 
 # ---------------- per frame ----------------

@@ -467,7 +467,7 @@ func _fight(s: Dictionary, dt: float) -> void:
 	if main.P.dead or fled or _away(_chest(s)) > GIVE_UP:
 		_reset(st)
 		if not main.P.dead:
-			main.hud.chat("sys", "The guards fall back to dust. The chest is still cursed.")
+			main.hud.event("The guards fall back to dust. The chest is still cursed.")
 		return
 	if left > 0:
 		return
@@ -525,9 +525,9 @@ func tick(dt: float) -> void:
 			# told once it is in plain view, or anyway once the player is right beside it
 			if not hinted.has(id) and (d < REACH + 1.5 or (d < HINT and crypt.surprises._open_line(Vector3(main.P.x, 0, main.P.z), _doorstep(wd, s)))):
 				hinted[id] = true
-				main.hud.chat("sys", "Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
+				main.hud.event("Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
 				if crypt.deep["found"].is_empty():
-					main.hud.chat("sys", main.keys.fill("A glowing crack marks a hidden room. Gold means treasure, red a cursed chest that must be fought for. Press {interact} beside it, or click it, to open the wall."))
+					main.hud.event(main.keys.fill("A glowing crack marks a hidden room. Gold means treasure, red a cursed chest that must be fought for. Press {interact} beside it, or click it, to open the wall."))
 				if cursed:
 					main.sfx("crypt_whisper", 0.7)
 				else:
