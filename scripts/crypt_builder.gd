@@ -28,6 +28,7 @@ const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const ThroneRoom = preload("res://scripts/throne_room.gd")
+const BossDoors = preload("res://scripts/boss_doors.gd")
 const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
 const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
@@ -581,6 +582,9 @@ var _pre_done := {}        # n -> meshes made ahead for a level not built yet
 
 ## Starts working out level n's walls on a worker thread. One floor at a time, unless now is set: the player
 ## is waiting for this one, so it neither queues behind another floor nor holds back from the processor.
+## Always a high priority task: Godot gets the graphics card's quick versions of new materials ready in the low
+## priority slots, of which a four-core PC has one or two. A floor in there kept them waiting for its whole
+## making, and until they come everything new is drawn the slow way.
 func prebuild(n: int, now := false) -> void:
 	_tidy_jobs()
 	if levels.has(n) or _pre_done.has(n) or _jobs.has(n) or (not now and not _jobs.is_empty()):
@@ -600,7 +604,7 @@ func prebuild(n: int, now := false) -> void:
 		job["meshes"] = _rough_compute(x0, x1, th, job["cave"], now)
 		if now:   # here and not in _tidy_jobs, which nobody calls once the player has quit to the title
 			CryptCave.hurry_by(-1)
-		, now)
+		, true)
 
 
 ## Moves finished work from _jobs to _pre_done, and with wait_n waits for that level's.
@@ -778,6 +782,7 @@ func _furniture() -> void:
 	var tp: Array = cr.get("throne", [])
 	if not tp.is_empty() and _in(float(tp[0])):
 		ThroneRoom.build(self)
+	BossDoors.build(self)
 
 
 # ---------------- Nick's bloodied woman ----------------
@@ -1353,6 +1358,14 @@ func _doors(x_from: int, x_to: int) -> Array:
 	return out
 
 
+const DOOR_CLEAR := 3.6      # metres round a doorway where nothing hangs on the wall or from the roof
+
+
+## Whether p (world x, z) is so near a stair or the way out that something hung there would dangle in front of it.
+func by_door(p: Vector2) -> bool:
+	return _doors(lx0, lx1).any(func(d): return (d[0] as Vector2).distance_to(p) < DOOR_CLEAR)
+
+
 ## The torch on a stair going down, from the doorway (build_doors.py TORCH).
 const DOOR_TORCH := Vector3(0.98, 1.15, -1.9)
 const FIRELIGHT := Color("#ff9a50")
@@ -1637,7 +1650,10 @@ func _wall_chains() -> void:
 			var n := Vector3(-wx, 0, -wz)
 			var wp: Vector3 = wd.ct(x, y) - n * (C * 0.5 - 0.12)
 			wp.y = y0 + float(wcc.get("height", 1.6))
-			var mi: Node3D = decor.place("wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b", wp, atan2(n.x, n.z))
+			var irons := "wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b"
+			if by_door(Vector2(wp.x, wp.z)):
+				continue
+			var mi: Node3D = decor.place(irons, wp, atan2(n.x, n.z))
 			if mi != null:
 				mi.position = _on_wall(wp, n, 1.95 if theme == "gaol" else 2.1)
 				continue
@@ -1666,6 +1682,8 @@ func _dressing() -> void:
 			continue
 		var p: Vector3 = wd.ct(float(at[0]), float(at[1]))
 		p.y = y0 + float(d.get("y", 0.0))
+		if d.has("y") and by_door(Vector2(p.x, p.z)):
+			continue
 		var urn: String = {"vase": "urn_a", "pot": "urn_b", "vase_small": "urn_c"}.get(str(d["kind"]), "")
 		if str(d["kind"]) == "wall_chain":
 			var a := deg_to_rad(float(d.get("rot", 0.0)))

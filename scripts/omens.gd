@@ -3,7 +3,7 @@ extends RefCounted
 ## finds. Beating floor bosses adds to those odds until the trip ends. The numbers are in data/omens.json.
 ##
 ## A trip starts when the player steps into the crypt and ends a little after they leave it (crypt.gd
-## calls enter(), settle() and tick()). A floor's omen is drawn the first time the trip gets there and is kept in the
+## calls enter(), settle() and tick()). It goes on while the player is home by a candle's door (portal.gd). A floor's omen is drawn the first time the trip gets there and is kept in the
 ## crypt save, so quitting doesn't change it. Dying costs the luck built up, not the trip.
 ##
 ##     main.omens.current()     the omen of the floor the player is on, as in omens.json, or {}
@@ -98,7 +98,7 @@ func enter(fl: int) -> void:
 	_clear()
 	floor_n = fl
 	if fl == 0:
-		if trip["on"] and trip_luck() > 0.0:
+		if trip["on"] and trip_luck() > 0.0 and not main.portal.holds():
 			main.hud.chat("sys", "You have left the crypt. Go back within %d seconds, or your loot luck is gone." % int(data["trip"]["grace"]))
 		return
 	away = 0.0
@@ -150,6 +150,7 @@ func _end() -> void:
 	trip["extra"] = 0.0
 	main.crypt.fallen.refill()
 	_save()
+	main.portal.trip_over()
 
 
 ## The player died.
@@ -185,7 +186,7 @@ func beaten(t) -> void:
 func tick(dt: float) -> void:
 	if floor_n > 0:
 		trip["t"] = float(trip["t"]) + dt
-	elif trip["on"] and not main.P.dead:
+	elif trip["on"] and not main.P.dead and not main.portal.holds():
 		away += dt
 		if away >= float(data["trip"]["grace"]):
 			_end()

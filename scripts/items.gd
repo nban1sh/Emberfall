@@ -665,6 +665,8 @@ func use_bag(i: int) -> void:
 	var d := item(id)
 	if str(d.get("use", "")) == "potion":
 		drink_potion()
+	elif str(d.get("use", "")) == "candle":
+		main.portal.light()
 	elif d.has("slot"):
 		equip_from_bag(i)
 	else:
@@ -1087,6 +1089,8 @@ func on_kill(t) -> void:
 	for id in odds.boss_drop(t, tb.get("set_drop", {})):
 		got.append([id, 1])
 	got.append_array(main.tempering.dropped_by(t, tb))
+	if main.portal.dropped_by(t):
+		got.append([main.portal.item_id(), 1])
 	if m <= 0 and got.is_empty():
 		return
 	corpses.append({"e": t, "money": m, "items": got, "fx": _mark_drop(t, got, best)})

@@ -1548,7 +1548,7 @@ func _build_help() -> void:
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. [b]{journal}[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
 		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. A Healing Draught drinks from your bags or the action bar.\n" + \
-		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Both buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
+		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Marta in the fort sells Homeward Candles, which take you to the fort from anywhere and back once. They all buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]{group}[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]{map}[/b] opens the map. In the crypt it shows the floor you are on. The waystone in the fort's square takes you to any waystone you have touched, in the crypt or on the Kingsroad, and back. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
 		"[b]Graphics[/b] switches between Low, Medium and High. Use Low on an older computer. [b]UI[/b] makes the interface smaller or larger. The game menu turns the tips for new things on or off, and the Tips page of your journal keeps the ones you have seen.\n" + \
@@ -1885,6 +1885,13 @@ func _draw_ways(c: Control, to_px: Callable, s: float, named: bool) -> void:
 			_diamond(c, p, s * 1.2, WAY_BLUE)
 			if named:
 				_map_name(c, p + Vector2(0, -s * 1.2 - 6.0), "Waystone", WAY_BLUE)
+	var ember = main.portal.door()
+	if ember != null and (fl > 0) == wd.in_crypt(ember.x, ember.z) and (fl == 0 or wd.crypt_level(ember.x / wd.C - wd.CT0) == fl):
+		var p: Vector2 = to_px.call(Vector2(ember.x, ember.z))
+		if box.has_point(p):
+			_diamond(c, p, s * 1.2, main.portal.EMBER)
+			if named:
+				_map_name(c, p + Vector2(0, -s * 1.2 - 6.0), "Your candle's door", main.portal.EMBER)
 
 
 ## The floor of the crypt the player is on, as large as fits.

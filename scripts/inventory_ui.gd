@@ -58,7 +58,7 @@ func setup(hud_ref, items_ref) -> void:
 		func(_at, d): return d is Dictionary and d.has("bag"),
 		func(_at, d): if _still_there(d): ask_destroy(int(d["bag"])))
 	row.add_child(destroy_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
