@@ -197,7 +197,7 @@
   "brood_queen": {
    "color": "#9fe06a",
    "hp": 1.3,
-   "dmg": 0.7,
+   "dmg": 0.6,
    "marks": 1.15,
    "wound": {"status": "brood_venom", "full": 4, "marks": 0.35, "heal_cut": 0.2, "burst": {"type": "cave_lurker", "n": 2, "mult": 9.0}, "full_text": "They hatch!", "text": "At four, her young hatch out of you."},
    "intro": "The webs along the walls begin to tremble, all at once.",
@@ -337,7 +337,7 @@
   "pale_huntsman": {
    "color": "#d8c8a0",
    "hp": 1.5,
-   "dmg": 0.7,
+   "dmg": 0.55,
    "intro": "Something in the dark blows a horn, and something nearer answers.",
    "opens": "The kennel gate swings open. The hounds go past you down the stair, and not one of them looks back.",
    "moves": {

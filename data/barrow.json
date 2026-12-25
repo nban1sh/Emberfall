@@ -58787,7 +58787,7 @@
   ]
  },
  "caverns": true,
- "trash_dmg": 1.12,
+ "trash_dmg": 1.06,
  "xp_sections": {
   "_note": "Each three-floor section only teaches so much: at soft_cap - 1 kills and braziers there give half experience, at soft_cap a fifth, one above it a twentieth, and nothing past that. mob_hp and mob_dmg in level_info make a floor's creatures tougher; they are tuned for a character wearing the section before's armour set.",
   "soft_cap": [
