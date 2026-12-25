@@ -204,6 +204,7 @@ func _process(delta: float) -> void:
 	seal_msg_t -= dt
 	_stairs()
 	_waystones()
+	_warm()
 	_camp()
 	_lore_tags()
 	_events(dt)
@@ -845,6 +846,12 @@ func _waystones() -> void:
 				main.sfx("wonder")
 	if at != near_way:
 		near_way = at
+		if at != "" and level > 0 and not P.dead and not main.combat.in_fight() and not main.omens.trip["warmed"].has("way " + at) \
+				and (P.hp < P.max_hp * 0.9 or main.combat.res_kind() == "mana" and P.rage < main.combat.rage_max() * 0.9):
+			main.omens.trip["warmed"].append("way " + at)   # once a trip, like a brazier's warmth
+			main.omens._save()
+			main.combat.refresh(1.0, 1.0)
+			main.hud.chat("sys", "The waystone makes you whole. It will not do so again on this trip.")
 		if at != "":
 			_open_waystone(at)
 		elif panel != null and panel.visible and panel.get_meta("kind", "") == "way":
@@ -1198,6 +1205,17 @@ func ever_lit(b: Dictionary) -> bool:
 	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"]))
 
 
+## Whether floor n is finished: every brazier lit and its boss beaten. Its braziers then burn for good,
+## whatever the omen (Nick, Dec 24).
+func done(n: int) -> bool:
+	if not deep["lifted"].has(n):
+		return false
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == n:
+			return deep["seals"].has(str(a["boss"])) or (str(a["boss"]) == last_door.BOSS and _beat_the_last())
+	return true
+
+
 ## The ids of floor n's braziers, from barrow.json, whether or not the floor has been built yet.
 func brazier_ids(n: int) -> Array:
 	var out: Array = []
@@ -1317,6 +1335,32 @@ func _light_beacon(b: Dictionary) -> void:
 
 
 const LIGHT_REACH := 3.0
+
+
+## Health and mana don't come back by themselves down here (classes.json "crypt_rest"), but a burning
+## brazier warms whoever comes to it hurt or spent: once a trip each, outside a fight, and never
+## when it would be wasted, so a fire passed in good health is still there to go back to.
+func _warm() -> void:
+	var cbt = main.combat
+	var P = main.P
+	var r: Dictionary = cbt.crypt_rest()
+	if P.dead or r.is_empty() or cbt.in_fight() or not main.omens.fires_warm():
+		return
+	var warmth := float(r.get("brazier_health", 0.0))
+	var mana := float(r.get("brazier_mana", 0.0))
+	if P.hp > P.max_hp * (1.0 - warmth) and (cbt.res_kind() != "mana" or P.rage > cbt.rage_max() * (1.0 - mana)):
+		return
+	for b in cb.beacons:
+		if int(b["level"]) != level or not b["lit"] or main.omens.trip["warmed"].has(str(b["id"])):
+			continue
+		if Vector2(b["pos"].x - P.x, b["pos"].z - P.z).length() < LIGHT_REACH:
+			main.omens.trip["warmed"].append(str(b["id"]))
+			main.omens._save()
+			cbt.refresh(warmth, mana)
+			cbt.fx(P, Color("#ffb060"), 1.4)
+			main.sfx("brazier")
+			main.hud.chat("sys", "The brazier's warmth gives you strength. It will not do so again on this trip.")
+			return
 
 
 ## The nearest cold brazier the player could light from where they stand, or null.

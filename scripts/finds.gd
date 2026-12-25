@@ -230,11 +230,13 @@ func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 		if _rank(least) == 0 and rarity != "relic" and rng.randf() > float(data["suited"]):
 			var others: Array = data["classes"].keys().filter(func(c): return not data["classes"][c].get("retired", false))
 			who = others[rng.randi() % others.size()]
-		base_id = pick_base(who, rarity)
+		base_id = pick_base(who, rarity, _woods_tier(int(want.get("lv", 0))) if sec == 0 else 4)
 	var base: Dictionary = items.defs[base_id]
 	var slot := str(base["slot"])
 	var rec := {"base": base_id, "sec": sec, "depth": int(at[1]), "rarity": rarity, "q": snappedf(rng.randf(), 0.01),
 		"stat": _stat_for(base, who), "props": []}
+	if sec == 0 and _rank(rarity) >= 1:
+		rec["q"] = snappedf(0.5 + rec["q"] / 2.0, 0.01)   # a good find in the woods is good for its level
 	if rarity == "relic":
 		var pool: Array = data["relics"].filter(func(r): return r["slot"] == slot)
 		rec["relic"] = str(pool[rng.randi() % pool.size()]["id"])
@@ -310,7 +312,7 @@ func _stat_for(base: Dictionary, who: String) -> String:
 
 ## A base item for a class: the slot first, so rings turn up as often as the many swords, then a
 ## base in it, more often one whose own tier goes with the rarity.
-func pick_base(who: String, rarity: String) -> String:
+func pick_base(who: String, rarity: String, most: int = 4) -> String:
 	var rng: RandomNumberGenerator = items.rng
 	var c: Dictionary = data["classes"][who]
 	var great: bool = who == str(items.main.p_class) and items.main.talents.wants_two_hand()
@@ -327,7 +329,7 @@ func pick_base(who: String, rarity: String) -> String:
 		if x < 0.0:
 			slot = s
 			break
-	var tier := mini(4, 2 + _rank(rarity))
+	var tier := mini(most, 2 + _rank(rarity))
 	var wears: Array = items.weights_for(who, _spec_of(who))
 	var extra := _extra_weights(who)
 	var pool: Array = []
@@ -336,9 +338,21 @@ func pick_base(who: String, rarity: String) -> String:
 			continue
 		if slot == "mainhand" and great and not items.defs[id].get("two_hand", false):
 			continue
+		if int(items.defs[id]["tier"]) > most:
+			continue
 		for i in (4 if int(items.defs[id]["tier"]) == tier else 1):
 			pool.append(id)
 	return pool[rng.randi() % pool.size()]
+
+
+## The best item tier (items.json "tier") something of this level can leave in the woods. Without a
+## limit a level 2 wolf could drop a weapon stronger than the first crypt section's set.
+func _woods_tier(lv: int) -> int:
+	var out := 2
+	for step in data["woods_tiers"]:
+		if lv >= int(step[0]):
+			out = int(step[1])
+	return out
 
 
 ## Whether an ordinary item (no set piece, storied piece or starting gear) is one the class could
@@ -371,7 +385,7 @@ func _extra_weights(who: String) -> Array:
 ## with; in the crypt all but the storied ones are swapped for something that suits the player.
 func drops(e, table: Dictionary, picks: Array) -> Array:
 	var at := place_of(e)
-	var lk := {"luck": items.odds.luck(e)}
+	var lk := {"luck": items.odds.luck(e), "lv": e.lv}
 	var want: Dictionary = table.get("varied", {}).merged(lk)
 	var out: Array = []
 	for id in picks:
