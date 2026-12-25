@@ -782,6 +782,8 @@ func _drop_captive() -> void:
 	if escort.is_empty():
 		return
 	var e = escort["e"]
+	if escort["state"] != "saved":      # their thanks can be read after they have gone up the stair
+		main.hud.speech.hush()
 	for m in main.combat.mobs:
 		m.threat.erase(e)
 	main.ents.erase(e)
@@ -823,8 +825,7 @@ func free_captive() -> void:
 func _say(txt: String) -> void:
 	var e = escort["e"]
 	main.hud.chat("say", "%s says: %s" % [e.name, txt])
-	e.bubble.text = txt
-	e.bubble.visible = true
+	main.hud.speech.say(e.name, txt)
 	e.say_t = 5.0
 
 
@@ -839,8 +840,6 @@ func _lead(dt: float) -> void:
 	var cmb = main.combat
 	if e.say_t > 0.0:
 		e.say_t -= dt
-		if e.say_t <= 0.0:
-			e.bubble.visible = false
 	escort["t"] += dt
 	if e.dead:
 		_place_captive(dt)
@@ -849,6 +848,7 @@ func _lead(dt: float) -> void:
 			escort["t"] = 0.0
 			escort["p"]["done"] = true
 			main.hud.banner("%s is dead" % e.name, "")
+			main.hud.speech.hush()
 		elif escort["t"] > 20.0:
 			_drop_captive()
 		return
@@ -887,7 +887,6 @@ func _place_captive(dt: float) -> void:
 	main._place(e, dt, e.cur_speed / 7.5 if e.moving else 0.0)
 	if e.dead:
 		e.m["root"].rotation.x = lerpf(e.m["root"].rotation.x, -1.45, minf(1.0, dt * 6.0))
-		e.bubble.visible = false
 	e.label.visible = not e.dead and _flat(_pos(e), _me()) < 30.0
 
 
