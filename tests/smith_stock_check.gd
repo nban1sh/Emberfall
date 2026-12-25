@@ -127,7 +127,7 @@ func _relics() -> void:
 				var hers := [float(d["stats"][stat]), float(d["stats"]["sta"]), float(d.get("armor", 0))]
 				_ok(mine[0] >= hers[0] and mine[1] >= hers[1] and mine[2] >= hers[2], "%s: the worst section %d relic (%s) is no worse than her %s (%s)" % [cls, sec, mine, d["name"], hers])
 	# Weapons: her steel has no section, so it is what she has out by the level the section ends. A caster's
-	# weapon counts by its power, and is left out here: her staves outdo even the sets (known, not settled).
+	# weapon counts by its power rather than its damage, and is not measured here.
 	main.p_class = "warrior"
 	cb.set_class("warrior")
 	for sec in range(1, 6):
