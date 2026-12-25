@@ -20,7 +20,7 @@ const SOLID_BOTH := [
 	[3.7, 5.3, 6.6, 8.2, 3.4]]          # the columns in the court
 ## Loose stones, low enough to jump: [east, south, radius, top].
 const LOOSE := [[8.9, 2.5, 0.4, 0.45], [9.3, 1.5, 0.3, 0.35], [-8.9, 2.5, 0.4, 0.45], [-9.3, 1.5, 0.3, 0.35], [6.05, 7.9, 0.6, 0.85]]
-## The paving laid here takes the place of the old flagstones inside this: half its width, north, south.
+## The avenue's slabs (forgotten_sanctuary.gd) stop short of the paving laid here: half its width, north, south.
 const PAVED := [5.4, -8.0, 9.0]
 
 
@@ -30,11 +30,9 @@ static func build(wd, wb, parent: Node3D, at: Vector3) -> void:
 	model.name = "CryptEntrance"
 	model.position = at
 	parent.add_child(model)
-	var paint := ShaderMaterial.new()
-	paint.shader = PAINT
-	paint.set_shader_parameter("paint", SURFACES)
+	var stone := paint()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		mi.material_override = paint
+		mi.material_override = stone
 		if mi.name == "court":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for s in SOLID:
@@ -63,7 +61,15 @@ static func build(wd, wb, parent: Node3D, at: Vector3) -> void:
 	parent.add_child(below)
 
 
-## Whether an old flagstone whose middle lies at p would come through the new paving.
+## The painted stone that the door and the ruins round it share.
+static func paint() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = PAINT
+	m.set_shader_parameter("paint", SURFACES)
+	return m
+
+
+## Whether a slab of the avenue whose middle lies at p would come through the paving laid here.
 static func paves(at: Vector3, p: Vector3) -> bool:
 	return absf(p.x - at.x) < PAVED[0] and p.z - at.z > PAVED[1] and p.z - at.z < PAVED[2]
 

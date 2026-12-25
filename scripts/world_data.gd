@@ -509,6 +509,43 @@ func _sanctuary_courtyard() -> void:
 				st(x, y, CY)
 
 
+## How far the forest has taken back a spot of the sanctuary's court, in tiles: 0 down the avenue and before
+## the door, where the paving still lies close, up to 1 in the grass at the court's edge. -1 is off the court.
+func overgrown(x: float, y: float) -> float:
+	if gt(int(x), int(y)) != CY or not _by_sanctuary(x, y, 1.2):
+		return -1.0
+	var door: Array = cr["entrance"]["door_tile"]
+	var east := x - float(door[0]) - 0.5
+	var side := absf(east)
+	var south := y - float(door[1]) - 0.5
+	# Close by the avenue, round the door in a half circle, and along the way in from the road in the west.
+	var away := minf(maxf(side - 2.6, 0.0), Vector2(side * 0.8, south - 3.0).length() - 4.5)
+	if south > 23.0:
+		away += (south - 23.0) * 0.8
+	elif south < -1.0:
+		away += (-1.0 - south) * 1.2
+	if east < 0.0:
+		away = minf(away, maxf(absf(south - 11.0) - 1.4, 0.0))
+	return clampf(away / 7.5 + (vn(x * 0.45 + 5.0, y * 0.45) - 0.5) * 0.9 * smoothstep(0.0, 2.0, away), 0.0, 1.0)
+
+
+## The shade that hangs about the sanctuary: 1 on the court, fading out among the trees round it.
+func gloom(x: float, y: float) -> float:
+	if cr.is_empty() or not _by_sanctuary(x, y, 1.9):
+		return 0.0
+	var door: Array = cr["entrance"]["door_tile"]
+	var d := Vector2((x - float(door[0])) / 15.0, (y - float(door[1]) - SANCTUARY_SITE_CENTER_Y_FROM_DOOR) / 17.0).length()
+	return 1.0 - smoothstep(1.05, 1.85, d)
+
+
+## Whether a tile lies within k times the size of the sanctuary's court.
+func _by_sanctuary(x: float, y: float, k: float) -> bool:
+	var door: Array = cr.get("entrance", {}).get("door_tile", [])
+	if door.is_empty():
+		return false
+	return Vector2((x - float(door[0])) / 15.0, (y - float(door[1]) - SANCTUARY_SITE_CENTER_Y_FROM_DOOR) / 17.0).length() < k
+
+
 ## The farm east of the Mossbrook: cleared ground, a ploughed field, and fenced pen and coop whose
 ## fences block movement except at their gates.
 func _farm() -> void:

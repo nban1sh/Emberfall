@@ -9,7 +9,8 @@ global uniform vec3 crypt_player;    // where the player stands
 // nearer than the player and in front of them or of the ground before them. at and player are in view space,
 // height is the point's height over the player's feet.
 bool in_the_way(vec3 at, vec3 player, float height, vec2 pixel) {
-	if (height < 1.7 || -at.z > -player.z - 1.0) {
+	// Outdoors crypt_player isn't kept up to date, and the ruins there wear this stone too.
+	if (crypt_in < 0.5 || height < 1.7 || -at.z > -player.z - 1.0) {
 		return false;
 	}
 	vec2 by = at.xy / -at.z - player.xy / -player.z;     // on the screen, up and right of the player
