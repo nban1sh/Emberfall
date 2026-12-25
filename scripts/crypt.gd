@@ -187,8 +187,11 @@ func _process(delta: float) -> void:
 		_beacons()
 		_spot_braziers()
 		# make the next level's walls ahead of time, so its stair doesn't stall
-		if level > 0 and going == "" and not cb.prebuild_busy():
-			for n in [level + 1, level - 1]:
+		# and those of the floors a waystone can take the player to
+		if (level > 0 or near_way != "") and going == "" and not cb.prebuild_busy():
+			var near: Array = [level + 1, level - 1] if level > 0 else []
+			var far: Array = cb.waystones.filter(func(w): return is_attuned(str(w["id"]))).map(func(w): return int(w["level"]))
+			for n in (far + near if near_way != "" else near + far):
 				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.ready(n):
 					cb.prebuild(n)
 					break
@@ -900,7 +903,7 @@ func _camp() -> void:
 ## Working out a floor's walls takes seconds. It is done on a worker thread while the light gathers,
 ## and the player goes when it is ready; a floor that is ready already takes no time at all.
 var going := ""   # the waystone the player is on the way to
-var going_t := 0.0
+var going_k := 0.0   # how full the bar is
 
 ## Where a waystone, or the shrine's flame, can set the player down.
 func _place(id: String) -> Dictionary:
@@ -920,7 +923,8 @@ func set_out(id: String) -> void:
 		travel(id)
 		return
 	going = id
-	going_t = 0.0
+	going_k = 0.0
+	cb.prebuild(int(w["level"]), true)
 	if panel != null:
 		panel.visible = false
 
@@ -933,15 +937,18 @@ func _set_out_tick(dt: float) -> void:
 		main.hud.error("Interrupted")
 		return
 	var n: int = _place(going)["level"]
-	if cb.ready(n):
+	if cb.ready(n) and going_k < 1.0:
+		going_k = 1.0   # one frame with the bar full: setting the floor up takes a moment too
+	elif cb.ready(n):
 		var id := going
 		going = ""
 		main.hud.set_cast(-1.0, "")
 		travel(id)
 		return
-	cb.prebuild(n)   # waits its turn if another floor is being worked out
-	going_t += dt
-	main.hud.set_cast(1.0 - exp(-going_t * 0.5), "The light gathers")
+	else:
+		cb.prebuild(n, true)
+		going_k = lerpf(going_k, maxf(going_k, cb.prebuild_progress(n) * 0.95), minf(dt * 8.0, 1.0))
+	main.hud.set_cast(going_k, "The light gathers")
 
 
 func travel(id: String) -> void:
