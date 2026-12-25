@@ -1635,6 +1635,14 @@ func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
 
 # ---------------- wall chains, urns and wall lights ----------------
 ## Chains on some of the barrow's and the gaol's walls, by a fixed seed so they stay put.
+## Whether tile x, y is so near a writing cut into the wall that irons hung there would cross it.
+func by_writing(x: int, y: int) -> bool:
+	for l in wd.cr.get("lore", []):
+		if l.has("wall_art") and Vector2(x - float(l["at"][0]), y - float(l["at"][1])).length() < 2.2:
+			return true
+	return false
+
+
 func _wall_chains() -> void:
 	if theme in ["deep", "vault", "court"]:
 		return
@@ -1653,7 +1661,7 @@ func _wall_chains() -> void:
 			var wp: Vector3 = wd.ct(x, y) - n * (C * 0.5 - 0.12)
 			wp.y = y0 + float(wcc.get("height", 1.6))
 			var irons := "wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b"
-			if by_door(Vector2(wp.x, wp.z)):
+			if by_door(Vector2(wp.x, wp.z)) or by_writing(x, y):
 				continue
 			var mi: Node3D = decor.place(irons, wp, atan2(n.x, n.z))
 			if mi != null:
