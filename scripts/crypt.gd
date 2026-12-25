@@ -229,11 +229,19 @@ func _process(delta: float) -> void:
 
 
 # ---------------- light and dark ----------------
+const FARTHEST := 170.0   # metres; the longest line of sight on any floor is 150 (tests/crypt_sight_check.gd)
+
+
 ## Inside, the world is almost black: thick black fog, a dim cold ambient, and only the player's
 ## light and the lit rooms to see by. Runs after day_night.gd has set the sky each frame.
 func _dark(inside: bool) -> void:
 	var env: Environment = main.sky.env
 	var u: float = main.sky.under
+	# The sun gives no light down here, but as long as it is there the graphics card draws its shadows and works
+	# them out for every pixel. And lamps are sorted by depth in 32 steps of the view distance, stone in 16, so
+	# seeing no further than there is anything to see means fewer lamps a pixel and less drawn behind stone.
+	main.sky.sun.visible = u < 1.0
+	main.cam.far = minf(main.gfx.view_distance + 80.0, FARTHEST) if u >= 1.0 else main.gfx.view_distance + 80.0
 	if u <= 0.0:
 		_half_light(Color.BLACK, 0.0, 0.0)
 		base_fog = env.fog_density
