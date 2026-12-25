@@ -30,7 +30,7 @@ func _process(_d: float) -> bool:
 		main.set_process(false)
 		main.sets.data["sets"] = {}   # armour set bonuses would blur the numbers; armor_sets_check.gd has those
 		# each part says it reached its end, so a script error half-way can't pass as success
-		var parts := [_picking, _saves, _bulwark, _reaver, _powers, _drops, _compare]
+		var parts := [_picking, _saves, _bulwark, _reaver, _powers, _drops, _compare, _spam]
 		for p in parts:
 			p.call()
 		_ok(done == parts.size(), "%d of %d parts ran to the end" % [done, parts.size()])
@@ -300,6 +300,7 @@ func _powers() -> void:
 					worked = is_equal_approx(a, 1.0) and is_equal_approx(t.out_mult(m), 1.15)
 				"eat_the_fire":
 					P.hp = P.max_hp * 0.4
+					cb._fought = cb.now   # in the crypt it needs a fight
 					cb.use_ability("wind")
 					worked = m.hp < m.max_hp and m2.hp < m2.max_hp and P.hp > P.max_hp * 0.6
 				"ember_blood":
@@ -433,4 +434,17 @@ func _compare() -> void:
 				res[""][0] * 100, res[""][1], res["bulwark"][0] * 100, res["bulwark"][1], res["reaver"][0] * 100, res["reaver"][1]])
 			_ok(res["bulwark"][0] < res[""][0], "a Bulwark should lose less than a plain warrior")
 			_ok(res["reaver"][1] < res["bulwark"][1], "a Reaver should kill faster than a Bulwark")
+	done += 1
+
+
+## Pressing nothing but Sundering Strike must stay well behind using the whole kit (strike_sim.gd has every step).
+func _spam() -> void:
+	for sp in ["bulwark", "reaver"]:
+		_spec(sp, 20)
+		for id in FULL[sp]:
+			_buy(id)
+		var all: float = _fight(7, "deep_goblin", 1, ["retribution", "bash", "strike"] if sp == "bulwark" else ["sever", "reave", "bash", "strike"])[1]
+		var only: float = _fight(7, "deep_goblin", 1, ["strike"])[1]
+		print("[tal] %s, one goblin: the whole kit %.1f s, only Sundering Strike %.1f s" % [sp, all, only])
+		_ok(only > all * 1.2, "%s: only pressing Sundering Strike should be clearly slower than the whole kit" % sp)
 	done += 1

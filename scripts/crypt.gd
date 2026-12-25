@@ -40,8 +40,8 @@ var _chitin: StandardMaterial3D
 var _pale: ShaderMaterial
 
 # Bone tint for the deep undead: green-grey gaol bones, scorched vault bones.
-const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.72, 0.76, 0.66), "gaol_warden": Color(0.68, 0.72, 0.62),
-	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.42, 0.33, 0.28), "ember_brute": Color(0.36, 0.28, 0.24),
+const BONE_TINT := {"warden": Color(0.85, 0.82, 0.75), "gaol_skeleton": Color(0.76, 0.82, 0.76), "gaol_warden": Color(0.72, 0.78, 0.72),
+	"keeper_hollis": Color(0.75, 0.78, 0.7), "ember_dead": Color(0.62, 0.46, 0.38), "ember_brute": Color(0.55, 0.4, 0.33),
 	"palace_guard": Color(0.84, 0.76, 0.64), "marble_guard": Color(0.5, 0.46, 0.47)}
 
 # Deep-crypt thread, Dec 19: twelve levels (fifteen since the Buried Court). What the player has opened, found and read down there is
@@ -204,6 +204,7 @@ func _process(delta: float) -> void:
 	seal_msg_t -= dt
 	_stairs()
 	_waystones()
+	_warm()
 	_camp()
 	_lore_tags()
 	_events(dt)
@@ -596,7 +597,9 @@ func _dress_undead() -> void:
 		var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
 		# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
 		var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
-		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor):
+		# What a plain skeleton still wears goes by where it stands, so it is the same on every visit.
+		var kit := int(absf(m.x) * 7.0) + int(absf(m.z) * 13.0)
+		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor, kit):
 			root.set_meta("bones_failed", true)
 
 
@@ -845,6 +848,12 @@ func _waystones() -> void:
 				main.sfx("wonder")
 	if at != near_way:
 		near_way = at
+		if at != "" and level > 0 and not P.dead and not main.combat.in_fight() and not main.omens.trip["warmed"].has("way " + at) \
+				and (P.hp < P.max_hp * 0.9 or main.combat.res_kind() == "mana" and P.rage < main.combat.rage_max() * 0.9):
+			main.omens.trip["warmed"].append("way " + at)   # once a trip, like a brazier's warmth
+			main.omens._save()
+			main.combat.refresh(1.0, 1.0)
+			main.hud.chat("sys", "The waystone makes you whole. It will not do so again on this trip.")
 		if at != "":
 			_open_waystone(at)
 		elif panel != null and panel.visible and panel.get_meta("kind", "") == "way":
@@ -1198,6 +1207,17 @@ func ever_lit(b: Dictionary) -> bool:
 	return deep["lit"].has(str(b["id"])) or deep["lifted"].has(int(b["level"]))
 
 
+## Whether floor n is finished: every brazier lit and its boss beaten. Its braziers then burn for good,
+## whatever the omen (Nick, Dec 24).
+func done(n: int) -> bool:
+	if not deep["lifted"].has(n):
+		return false
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == n:
+			return deep["seals"].has(str(a["boss"])) or (str(a["boss"]) == last_door.BOSS and _beat_the_last())
+	return true
+
+
 ## The ids of floor n's braziers, from barrow.json, whether or not the floor has been built yet.
 func brazier_ids(n: int) -> Array:
 	var out: Array = []
@@ -1317,6 +1337,32 @@ func _light_beacon(b: Dictionary) -> void:
 
 
 const LIGHT_REACH := 3.0
+
+
+## Health and mana don't come back by themselves down here (classes.json "crypt_rest"), but a burning
+## brazier warms whoever comes to it hurt or spent: once a trip each, outside a fight, and never
+## when it would be wasted, so a fire passed in good health is still there to go back to.
+func _warm() -> void:
+	var cbt = main.combat
+	var P = main.P
+	var r: Dictionary = cbt.crypt_rest()
+	if P.dead or r.is_empty() or cbt.in_fight() or not main.omens.fires_warm():
+		return
+	var warmth := float(r.get("brazier_health", 0.0))
+	var mana := float(r.get("brazier_mana", 0.0))
+	if P.hp > P.max_hp * (1.0 - warmth) and (cbt.res_kind() != "mana" or P.rage > cbt.rage_max() * (1.0 - mana)):
+		return
+	for b in cb.beacons:
+		if int(b["level"]) != level or not b["lit"] or main.omens.trip["warmed"].has(str(b["id"])):
+			continue
+		if Vector2(b["pos"].x - P.x, b["pos"].z - P.z).length() < LIGHT_REACH:
+			main.omens.trip["warmed"].append(str(b["id"]))
+			main.omens._save()
+			cbt.refresh(warmth, mana)
+			cbt.fx(P, Color("#ffb060"), 1.4)
+			main.sfx("brazier")
+			main.hud.chat("sys", "The brazier's warmth gives you strength. It will not do so again on this trip.")
+			return
 
 
 ## The nearest cold brazier the player could light from where they stand, or null.

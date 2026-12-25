@@ -155,7 +155,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   brazier count at the top and the boss bar show it. Every boss is also 10% harder than before (bosses.json `harder`). The spots are chosen by
   `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
-  burst, stones that fall from the roof or braziers that burn out. The harder the omen, the better the loot luck on
+  burst, stones that fall from the roof or braziers that burn out (never on a floor whose braziers
+  are all lit and whose boss is beaten). The harder the omen, the better the loot luck on
   that floor. Every floor boss you beat adds another tenth, up to a half, until you die or have been out of the crypt
   for 20 seconds. Point at the plate at the top of the screen to read both. The omens and their numbers are in
   `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
