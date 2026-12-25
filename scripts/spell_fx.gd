@@ -508,7 +508,7 @@ func _hand(e) -> Vector3:
 
 ## p on the ground, but never far above or below at, so a wave doesn't climb a wall or fall down a hole.
 func _drape(at: Vector3, p: Vector3) -> Vector3:
-	return Vector3(p.x, clampf(cb.wd.floor_y(p.x, p.z), at.y - 1.2, at.y + 1.2), p.z)
+	return Vector3(p.x, clampf(cb.wd.wet_y(p.x, p.z), at.y - 1.2, at.y + 1.2), p.z)
 
 
 ## Sends node from src's hand to t, following it if it moves, then calls land with where it hit.
