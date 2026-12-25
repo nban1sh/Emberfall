@@ -25,6 +25,16 @@ const PAINT := {
 	"court": {"tint": Color(1.0, 0.88, 1.0), "other": Color(0.94, 0.88, 0.86)},
 }
 
+# Pillars and arches stand among walls that crypt_wall.gdshader darkens with grime and damp, so their stone is painted
+# darker than the loose things about them, or they shine out. Tuned by eye, side by side, against WALLS in crypt_builder.gd.
+const STONEWORK := {
+	"barrow": Color(0.67, 0.64, 0.74),
+	"gaol": Color(0.52, 0.62, 0.63),
+	"deep": Color(0.50, 0.53, 0.64),
+	"vault": Color(0.54, 0.41, 0.46),
+	"court": Color(0.55, 0.50, 0.60),
+}
+
 # [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
 const WALL := {
 	"barrow": [["rubble_a", 5, 0.9, 0.7, 1.1], ["rubble_b", 4, 0.9, 0.7, 1.0], ["rubble_c", 3, 0.8, 0.7, 1.1],
@@ -83,6 +93,7 @@ const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactite
 
 var cb                       # crypt_builder.gd
 var _raw := {}               # model name -> ArrayMesh as loaded
+var _built := {"king_column": true}   # the models that take the colours in STONEWORK
 var _made := {}              # "theme/name" -> the mesh with that part's materials on it
 var _mats := {}
 
@@ -96,17 +107,21 @@ func _load() -> void:
 		var sc: Node = (load(f) as PackedScene).instantiate()
 		for n in sc.find_children("*", "MeshInstance3D", true, false):
 			_raw[String(n.name)] = (n as MeshInstance3D).mesh
+			if f == MASONRY:
+				_built[String(n.name)] = true
 		sc.free()
 
 
-func _mat(theme: String, dark: bool) -> ShaderMaterial:
-	var key := theme + ("/dark" if dark else "")
+func _mat(theme: String, dark: bool, built := false) -> ShaderMaterial:
+	var key := theme + ("/built" if built else "/dark" if dark else "")
 	if _mats.has(key):
 		return _mats[key]
 	var p: Dictionary = PAINT.get(theme, PAINT["barrow"])
 	var m := ShaderMaterial.new()
 	m.shader = PROPS_SHADER
 	var t: Color = p["tint"]
+	if built:
+		t = STONEWORK.get(theme, STONEWORK["barrow"])
 	m.set_shader_parameter("tint", t.darkened(0.55) if dark else t)
 	m.set_shader_parameter("other_tint", p["other"])
 	m.set_shader_parameter("paint", load(SURFACES))
@@ -144,7 +159,7 @@ func mesh(name: String, theme: String) -> Mesh:
 		for s in m.get_surface_count():
 			var src: Material = m.surface_get_material(s)
 			var kind := src.resource_name if src != null else ""
-			m.surface_set_material(s, _glow() if kind.begins_with("glow") else _wax() if kind.begins_with("wax") else _mat(theme, theme == "vault" and VAULT_DARK.has(name)))
+			m.surface_set_material(s, _glow() if kind.begins_with("glow") else _wax() if kind.begins_with("wax") else _mat(theme, theme == "vault" and VAULT_DARK.has(name), _built.has(name)))
 		_made[key] = m
 	return _made[key]
 
@@ -198,6 +213,9 @@ func _kept_clear() -> Array:
 		add.call(b, 1.5)
 	for p in cr.get("props", []):
 		add.call(p["at"], 2.2 if str(p["kind"]) in ["tent", "chain_pit", "ember_heart", "model"] else 1.3)
+		if str(p["kind"]).begins_with("bars"):       # the stone jambs at either end
+			for s in [-1.0, 1.0]:
+				add.call([float(p["at"][0]) + s * (float(p.get("w", 2)) + 0.5) * 0.5, p["at"][1]], 1.1)
 	for d in cr.get("decor", []):
 		if not d.has("y"):
 			add.call(d["at"], 0.8)

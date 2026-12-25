@@ -133,12 +133,17 @@ def tumbled(m, spots):
             m.add(stone(r, 1), pick(PLUM), T((x, y, r * 0.35)) @ RZ(R.uniform(0, 6)), 0.9)
 
 
-def frieze(m, x, y, z, wide, n, face=0.0):
-    """A dark slot with a row of stone skulls looking out."""
+def frieze(m, x, y, z, wide, n, face=0.0, skulls=()):
+    """A dark slot with a row of small stones standing in it. skulls: which of them are carved as skulls. Keep those
+    few: Nick found the ruins had too many (the crypt's door has plenty of its own)."""
     at = T((x, y, z)) @ RZ(face)
     m.add(block(wide, 0.03, 0.36, 0), "#30283a", at, 0.5)
     for i in range(n):
-        skull(m, at @ T(((i - (n - 1) / 2) * wide / n, -0.03, 0.01)) @ S(1.75), pick(TRIM), 200)
+        spot = at @ T(((i - (n - 1) / 2) * wide / n, -0.03, 0.01))
+        if i in skulls:
+            skull(m, spot @ S(1.75), pick(TRIM), 200)
+        else:
+            E.stud(m, spot, wide / n * 0.76)
 
 
 # ---------------- the pieces ----------------
@@ -163,7 +168,6 @@ def wall_window(m):
     wall(m, -1.0, 1.0, -0.42, 0.42, lambda a: 0.95, high=0.47)
     jambs(m, 0, 1.0, 1.2, 2.5, -0.56, 0.56)
     pointed(m, 0, 1.0, 2.5, -0.58, 0.58, 0.36)
-    head(m, 0, 1.4, -0.36, 2.2, 0.2)
     tumbled(m, [(2.9, -1.0, 0.45), (2.2, -0.85, 0.2), (3.5, 0.6, 0.36), (-2.6, -0.8, 0.18)])
 
 
@@ -183,8 +187,6 @@ def chapel(m):
     head(m, 0, 1.94, 1.24, 2.4)
     box(m, -1.0, 1.0, 0.75, 1.4, 0, 0.85, pick(SLATE), 0.06)
     box(m, -1.12, 1.12, 0.65, 1.42, 0.85, 1.05, pick(TRIM), 0.06)
-    for x in (-0.62, 0.5):
-        head(m, x, 1.2, 0.95, 2.0, R.uniform(-0.4, 0.4))
 
 
 def flare(m, x, z, foot, neck, tall, deep=1.0):
@@ -226,11 +228,11 @@ def pillar_tall(m):
 
 
 def pillar_whole(m):
-    E.post(m, 0, 0, True)
+    E.post(m, 0, 0, True, False)
 
 
 def pillar_broken(m):
-    E.post(m, 0, 0, False)
+    E.post(m, 0, 0, False, False)
 
 
 def fallen_shaft(m):
@@ -254,7 +256,7 @@ def tomb(m):
     """A stone coffin above ground, its lid pushed askew. Low enough to jump."""
     box(m, -1.3, 1.3, -0.72, 0.72, 0, 0.18, pick(TRIM), 0.06)
     box(m, -1.1, 1.1, -0.52, 0.52, 0.18, 0.74, pick(PLUM), 0.05)
-    frieze(m, 0, -0.53, 0.46, 1.8, 5)
+    frieze(m, 0, -0.53, 0.46, 1.8, 5, skulls=(2,))
     frieze(m, 0, 0.53, 0.46, 1.8, 5, math.pi)
     lid = T((0.06, -0.05, 0.86)) @ RZ(0.09)
     chipped(m, hexa([(x * k, y * k2, z) for z, k, k2 in ((-0.11, 1.25, 0.66), (0.1, 1.16, 0.54)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0.05), pick(TRIM), lid, 0.9)
@@ -262,7 +264,6 @@ def tomb(m):
 
 def grave_a(m):
     chipped(m, prism([(-0.42, -0.3), (0.42, -0.3), (0.45, 0.62), (0, 1.12), (-0.45, 0.62)], -0.13, 0.13, 0.05), pick(PLUM), RX(-0.07) @ RZ(0.05), 0.9)
-    skull(m, RX(-0.07) @ T((0, -0.13, 0.62)) @ S(1.7), pick(TRIM), 200)
     box(m, -0.6, 0.6, -0.26, 0.26, -0.1, 0.16, pick(SLATE), 0.05)
 
 
@@ -298,11 +299,10 @@ def gateway(m):
                 for (p, w), (q, v) in (((foot, 0.13), (neck, 0.13)), ((neck, 0.13), (tip, 0.04))):
                     c = [(o[0] + dx * u, o[1] + dy * u, o[2]) for o, u in ((p, w), (q, v)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
                     chipped(m, hexa(c, 0.025), pick(TRIM), grain=0.8)
-        for turn in (1, -1):                                # a skull in a pointed niche, front and back
+        for turn in (1, -1):                                # a pointed niche, front and back, long empty
             n = Model("x", 0.5)
             n.v, n.f, n.c, n.g, n.uv, n.k = [], [], [], [], [], []
             E.frame(n, 0, -0.84, 2.9, E.NICHE, 0.13, 0.2, TRIM)
-            head(n, 0, 2.84, -0.92, 2.4)
             o = len(m.v)
             m.v += [Vector((x + p.x * turn, p.y * turn, p.z)) for p in n.v]
             m.f += [[i + o for i in f] for f in n.f]
