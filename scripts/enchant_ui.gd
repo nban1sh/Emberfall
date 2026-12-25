@@ -15,7 +15,7 @@ func setup(hud_ref, en_ref) -> void:
 	hud = hud_ref
 	en = en_ref
 	var box: VBoxContainer = hud._panel(KEY, "Enchantments", W, H)
-	var about: Label = hud._wrap("Crypt quests teach these for good. Each piece of gear holds one. You can move them whenever you aren't fighting.", 14, hud.DIM)
+	var about: Label = hud._wrap("Powers for your gear. Crypt quests teach them for good. Press Place to put one on the piece you're wearing: it does nothing until then. Each piece holds one, and moving them is free whenever you aren't fighting.", 14, hud.DIM)
 	about.custom_minimum_size = Vector2(W - 60.0, 0)
 	box.add_child(about)
 	var scroll := ScrollContainer.new()

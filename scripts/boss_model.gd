@@ -450,6 +450,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 				mo.stoop = float(spec.get("stoop", 0.0))
 				mo.heat = float(spec.get("heat", 0.0)) * clampf(t / maxf(float(act.get("hit", 1.0)), 0.1), 0.0, 1.0)
 				mo.hold = float(spec.get("hold", -1.0))
+				mo.seated = false
 				mo.sweep = float(spec.get("sweep", 0.0)) * _sweep(t, float(act.get("hit", 1.0)), float(act.get("len", full)))
 				mo.strike(t, float(act.get("hit", 1.0)), float(spec.get("force", 0.0)))
 			return true
@@ -481,6 +482,7 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 				mo.heat = float(ps.get("heat", 0.0))
 				mo.sweep = 0.0
 				mo.hold = float(ps.get("hold", -1.0))
+				mo.seated = bool(ps.get("seated", false))
 			return true
 	if str(mdl.get("boss_pose", "")) != "" or str(mdl.get("act", "")) == "boss":
 		mdl["boss_pose"] = ""
@@ -492,4 +494,5 @@ static func act_pose(models, mdl: Dictionary, act, pose: String) -> bool:
 			mo.heat = 0.0
 			mo.sweep = 0.0
 			mo.hold = -1.0
+			mo.seated = false
 	return false

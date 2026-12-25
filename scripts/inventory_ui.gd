@@ -523,7 +523,11 @@ func _fill_character() -> void:
 	for pair in pairs:
 		g.add_child(hud._label(pair[0], 14, hud.DIM))
 		g.add_child(hud._label(pair[1], 14))
-	chr_box.add_child(hud._button("Enchantments", it.main.enchant_ui.toggle))
+	var idle: int = it.main.enchants.waiting().size()
+	var ench: Button = hud._button("Enchantments" + (" (%d to place)" % idle if idle > 0 else ""), it.main.enchant_ui.toggle)
+	if idle > 0:
+		ench.add_theme_color_override("font_color", hud.GOLD)
+	chr_box.add_child(ench)
 	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
 
 
