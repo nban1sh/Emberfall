@@ -16,7 +16,6 @@ const ICE := Color("#bfefff")
 var tal
 var _fire := 0       # Kindling the hit being worked out sets off
 var _broke := false  # and whether it breaks a frozen target
-var _flame_mesh: QuadMesh
 
 
 # ---------------- stacks ----------------
@@ -231,60 +230,3 @@ func after_cast(id: String, a: Dictionary, ft) -> void:
 			cb.bolt_fx(ft, low, Color("#8fff8f"))
 			cb.spells.heal_glow(low, Color("#9dffa0"), 0.7)
 			cb.heal(low, cb._power_amount(a["heal"]) * float(a["chain_heal"]), P)
-
-
-# ---------------- what it looks like ----------------
-## Flames on a creature with Kindling, more of them for each one, and ice round a frozen one.
-func marks(m) -> void:
-	var root: Node3D = m.m["root"]
-	var near: bool = not m.dead and tal.main.combat._near_player(m)
-	var n := count(m, "kindling") if near else 0
-	var flames: CPUParticles3D = root.get_node_or_null("Kindling")
-	if n > 0 and flames == null:
-		flames = _flames()
-		root.add_child(flames)
-	if flames != null:
-		flames.emitting = n > 0
-		flames.scale_amount_max = 0.7 + 0.15 * n
-	var ice: Node3D = root.get_node_or_null("Ice")
-	var cold: bool = near and (frozen(m) or m.buffs.any(func(b): return b["id"] == "root" and str(b.get("from", "")) == "nova"))
-	if cold and ice == null:
-		ice = tal.main.combat.spells.ice_block()
-		ice.name = "Ice"
-		root.add_child(ice)
-	if ice != null:
-		ice.visible = cold
-
-
-func _flames() -> CPUParticles3D:
-	if _flame_mesh == null:
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.vertex_color_use_as_albedo = true
-		mat.albedo_texture = tal.main.combat._flash_tex()
-		_flame_mesh = QuadMesh.new()
-		_flame_mesh.size = Vector2(0.17, 0.34)
-		_flame_mesh.material = mat
-	var p := CPUParticles3D.new()
-	p.name = "Kindling"
-	p.mesh = _flame_mesh
-	p.amount = 44
-	p.lifetime = 0.5
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.24, 0.5, 0.24)
-	p.position = Vector3(0, 0.7, 0)
-	p.direction = Vector3.UP
-	p.spread = 12.0
-	p.initial_velocity_min = 0.7
-	p.initial_velocity_max = 1.5
-	p.gravity = Vector3.ZERO
-	p.scale_amount_min = 0.4
-	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.55, 0.16, 0.75))
-	g.set_color(1, Color(0.8, 0.12, 0.02, 0.0))
-	p.color_ramp = g
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return p

@@ -194,7 +194,8 @@
    "held": {
     "weapon": "sword",
     "weapon_model": "weapons/bosses/hollis_sword.glb",
-    "weapon_length": 1.36
+    "weapon_length": 2.14,
+    "two_hand": true
    },
    "anims": {
     "idle": "gs_idle",
@@ -231,9 +232,11 @@
     }
    },
    "poses": {},
-   "iron": "#d2cdc4",
+   "iron": "#7e7d84",
+   "gold": "#e8b070",
    "cloth": "#eceadc",
-   "lamp": 11
+   "upright": 0.6,
+   "lamp": 1.4
   },
   "mother_wrack": {
    "parts": [

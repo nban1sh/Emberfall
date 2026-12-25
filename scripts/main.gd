@@ -26,6 +26,7 @@ const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const Shrine = preload("res://scripts/shrine.gd")
+const Portal = preload("res://scripts/portal.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const Lessons = preload("res://scripts/lessons.gd")
 const Guide = preload("res://scripts/guide.gd")
@@ -47,7 +48,7 @@ var SAVE_PATH := "user://emberfall_slot_1.json"   # the picked slot's save file 
 ## F3 travel anywhere, F4 no damage. They do nothing for other characters.
 var test_mode := false
 var god_mode := false
-const MAP_VERSION := 6            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP_VERSION := 7            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
@@ -180,6 +181,7 @@ var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
 var shrine        # shrine.gd
+var portal        # portal.gd: the Homeward Candle and the door it opens
 var keys = Keys.new()   # keys.gd: which key does what
 var mouse_speed := 1.0
 var bar            # action_bar.gd: what sits on which key
@@ -187,7 +189,7 @@ var spellbook_ui
 var lessons        # lessons.gd: one-time cards that explain new things
 var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
-var speed_test     # speed_test.gd, made the first time F10 is pressed
+var speed_test     # speed_test.gd, also notes slow spells while playing
 var p_class := "warrior"
 var pending_loot = null
 var approach = null
@@ -337,6 +339,10 @@ func _ready() -> void:
 	cam.current = true
 	_make_marker()
 
+	speed_test = SpeedTest.new()
+	speed_test.main = self
+	add_child(speed_test)
+
 	gfx = Graphics.new()
 	gfx.load_presets("res://data/graphics_presets.json")
 	_load_settings()
@@ -363,6 +369,8 @@ func _ready() -> void:
 	lessons.setup(self)
 	lessons.on = tips_on
 	items.setup(self)
+	portal = Portal.new()
+	portal.setup(self)
 	inv_ui = InvUI.new()
 	inv_ui.setup(hud, items)
 	talent_ui = TalentUI.new()
@@ -1066,6 +1074,7 @@ func _player_look() -> Dictionary:
 	if str(pole.get("wkind", "")) == "polearm":
 		look["weapon"] = "polearm"
 		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"
+	look["sheathe"] = true
 	return look
 
 
@@ -1129,6 +1138,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	crypt.forget_deep()
+	portal.reset()
 	_create_player(clean)
 	party.from_save([])
 	yaw = 0.0
@@ -1165,6 +1175,14 @@ func continue_game() -> void:
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
+	if int(sv.get("map", 1)) == 6 and wd.in_crypt(px, pz) and not wd.walkable(px, pz, PLAYER_R):
+		# Only the ground before the bosses' doors has moved since 6: whoever stood where there is rock now wakes at the floor's stair.
+		var n6: int = wd.crypt_level(px / wd.C - wd.CT0)
+		if n6 > 0:
+			var s6: Array = wd.cr["level_info"][n6 - 1]["start"]
+			var at6: Vector3 = wd.ct(float(s6[0]), float(s6[1]))
+			px = at6.x
+			pz = at6.z
 	if int(sv.get("map", 1)) < 6:
 		# The crypt's floors have changed since (enlarged in 3, boss rooms in 4, new ways in 6): wake at the foot of the
 		# stair on the floor you were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
@@ -1216,6 +1234,7 @@ func continue_game() -> void:
 	for id in sv.get("disc", []):
 		disc[str(id)] = true
 	enchants.from_save(sv.get("enchants", null))
+	portal.from_save(sv.get("portal", null) if int(sv.get("map", 1)) == MAP_VERSION else null)
 	items._refresh_stats()
 	refresh_gear_look()
 	_begin()
@@ -1309,6 +1328,7 @@ func _process(delta: float) -> void:
 	party.tick(dt)
 	qs.tick(dt)
 	guide.tick(dt)
+	portal.tick(dt)
 	lessons.tick(dt)
 	items.tick(dt)
 	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
@@ -1656,6 +1676,7 @@ func _update_player(dt: float) -> void:
 	P.m["air"] = P.air
 	P.m["fighting"] = combat.in_combat() or P.auto != null
 	P.m["vy"] = P.vy
+	_sheathe(dt)
 	_place(P, dt, P.cur_speed / 7.5 if P.moving else 0.0)
 	if P.moving and not P.air:
 		step_t -= dt * P.cur_speed
@@ -1667,6 +1688,22 @@ func _update_player(dt: float) -> void:
 	elif P.atk_t > 0.0:
 		models.attack_pose(P.m, P.atk_t / combat.SWING_ANIM)
 	combat.strikes.ribbons(dt)
+
+
+var _calm_t := 99.0       # how long the player has been at peace, somewhere weapons are put away
+
+
+## In Fort Aldmere the player's weapons are put away: sword at the hip, shield and long weapons on the back
+## (scripts/sheathe.gd). Any fight, swing or spell has them in hand in the same frame. The places are data/game.json
+## "sheathe": the names _music_place gives ("fort", "woods", "crypt").
+func _sheathe(dt: float) -> void:
+	if P.dead:
+		return
+	var c: Dictionary = game.get("sheathe", {})
+	var busy: bool = P.m["fighting"] or P.atk_t > 0.0 or P.cast != null or P.charging != null
+	var there: bool = (c.get("places", []) as Array).has(_music_place())
+	_calm_t = _calm_t + dt if there and not busy else 0.0
+	models.sheathe(P.m, _calm_t > float(c.get("after_s", 1.0)), busy)
 
 
 ## Keeps the player's feet on what is under them, or takes them through a jump or a drop.
@@ -2737,10 +2774,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					hud.toggle_panel("menu")
 				click_target = false
 			KEY_F10:
-				if speed_test == null:
-					speed_test = SpeedTest.new()
-					speed_test.main = self
-					add_child(speed_test)
 				speed_test.run()
 			KEY_F11:
 				toggle_fullscreen()
@@ -2755,7 +2788,7 @@ func toggle_fullscreen() -> void:
 
 ## The one key for everything within reach. What can't wait comes first (oil under a monster's feet),
 ## then plants, bodies and chests, what the crypt holds (cracked walls, curses, shrines, prisoners,
-## braziers), people, writings and urns. Oil with nobody in it is last, and not right after looting,
+## braziers), a candle's door, people, writings and urns. Oil with nobody in it is last, and not right after looting,
 ## so that a press too many doesn't waste it.
 func interact() -> void:
 	if P.dead:
@@ -2773,7 +2806,7 @@ func interact() -> void:
 		_looted_at = Time.get_ticks_msec()
 		items.open_loot(c)
 		return
-	if inside and crypt.use_beside():
+	if inside and crypt.use_beside() or portal.use():
 		return
 	if _talk_nearest():
 		return
@@ -3057,7 +3090,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
-		"bar": bar.to_save(), "lessons": lessons.to_save(),
+		"bar": bar.to_save(), "lessons": lessons.to_save(), "portal": portal.to_save(),
 		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.

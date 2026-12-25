@@ -257,8 +257,46 @@ func _marks() -> void:
 		main.combat.tick(0.05)
 		main.party.tick(0.05)
 	_ok(Vector2(e.x, e.z).distance_to(here) > 3.0, "a companion should step out of the mark")
+	_chains(m)
 	fi.reset(m)
 	_wounds()
+
+
+## Hollis's chains hang ready before the fight, reach the floor in the tick their rows hurt and not
+## before, only over the rows that hurt, and go back up after.
+func _chains(m) -> void:
+	var fi = main.fights
+	var P = main.P
+	var c = fi.chains.get("keeper_hollis")
+	_ok(c != null, "Hollis's chains should hang before the fight")
+	if c == null:
+		return
+	var marks: Array = fi.data["keeper_hollis"]["moves"]["slam"]["marks"]
+	for w in m.ex["st"]["marks"]:
+		fi._drop(w)
+	m.ex["st"]["marks"].clear()
+	for half in 2:
+		_ok(c.rows[half].size() > 30, "each half of the rows should have its chains (%d)" % c.rows[half].size())
+		for o in 2:
+			var w := {"mk": marks[o], "x": 0.0, "z": 0.0, "arena": m.ex["arena"]}
+			_ok(c.rows[half].all(func(p): return fi.inside(w, p.x, p.y) == (o == half)), "chains %d should hang over their own rows only" % half)
+		P.buffs = []
+		P.x = c.rows[half][20].x
+		P.z = c.rows[half][20].y
+		P.hp = P.max_hp
+		fi._mark(m, m.ex["st"], marks[half], Vector2(m.x, m.z), 0.0, 1.6)
+		var hurt := -1
+		var down := -1
+		for i in 60:
+			main.combat.tick(0.05)
+			if hurt < 0 and P.hp < P.max_hp:
+				hurt = i
+			if down < 0 and c.up[half] < 0.01:
+				down = i
+			P.hp = maxf(P.hp, P.max_hp * 0.8)
+			P.dead = false
+		_ok(hurt > 0 and hurt == down, "chains %d should land as they hurt (hurt in tick %d, down in tick %d)" % [half, hurt, down])
+		_ok(c.up[half] == c.REST, "chains %d should be hauled up again" % half)
 
 
 ## Marked blows wound the player: the next one hits harder, healing does less, and a full count

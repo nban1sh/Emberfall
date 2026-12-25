@@ -1,5 +1,8 @@
 {
  "about": "Active effects shown as icons under the player's and the target's health bars (scripts/status_row.gd). Keys are a buff's \"status\", or its \"id\" when it has none. icon: [folder in assets/icons, file]. good: true gives a green edge, false a red one. text: what it does, only needed for something a buff's own keys (dot, slow, dr ...) don't already say. An ability that isn't listed here shows its own icon and name.",
+ "about_looks": "What scripts/status_looks.gd draws on the body. cold: holds and slows that are ice, by the buff's id or the ability it came from. blood: its colour by the monster's model.",
+ "cold": ["nova", "lance", "chill", "frozen", "elite_frost", "elite_chill", "ench_cold_roots", "ench_winterbite"],
+ "blood": {"default": "#a30d0a", "skeleton": "#5a0f0c", "spider": "#7d8c1f"},
  "effects": {
   "stun": {"name": "Stunned", "icon": ["status", "stun"], "good": false},
   "root": {"name": "Held in place", "icon": ["status", "slow"], "good": false},
