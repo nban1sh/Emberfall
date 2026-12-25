@@ -127,7 +127,7 @@ func tick(dt: float) -> void:
 		if a.is_empty():
 			continue
 		var here := lv == int(a["level"]) and P != null
-		var want: bool = here and not is_open(str(boss)) and not _inside(a, P)
+		var want: bool = here and not is_open(str(boss)) and not _inside(a, P, shut.get(boss, false))
 		_set_tiles(str(boss), a, want)
 		var other := want and _other_door_shut(str(boss))   # that door shows and speaks for itself
 		_set_veil(str(boss), a, want and not other)
@@ -160,12 +160,14 @@ func _sub(boss: String) -> String:
 	return " or ".join(names) + " opens it"
 
 
-## Inside the room or still in its doorway: such a player is never shut in.
-func _inside(a: Dictionary, e) -> bool:
+## Inside the room or still in its doorway: such a player is never shut in. While the door stands open the doorway
+## reaches a body's width past the gate, so it doesn't shut on someone. Once it is shut, whoever leans on it is outside.
+func _inside(a: Dictionary, e, is_shut: bool) -> bool:
 	var wd = main.wd
 	var tx: float = e.x / wd.C - wd.CT0
 	var tz: float = e.z / wd.C - wd.CZ0
-	return tx >= float(a["x"]) - 0.5 and tx <= float(a["x"]) + float(a["w"]) + 0.5 and tz >= float(a["y"]) - 0.5 and tz <= float(a["y"]) + float(a["h"]) + 1.5
+	var body: float = 0.0 if is_shut else main.PLAYER_R / wd.C
+	return tx >= float(a["x"]) - 0.5 and tx <= float(a["x"]) + float(a["w"]) + 0.5 and tz >= float(a["y"]) - 0.5 and tz <= float(a["y"]) + float(a["h"]) + 1.0 + body
 
 
 func _middle(a: Dictionary) -> Vector3:

@@ -97,5 +97,10 @@
  "fall_hurt": 0.04,
  "gravity": 18.0,
  "player_class": "warrior",
+ "sheathe": {
+  "_note": "Where the player's weapons are put away when nothing is being fought: fort, woods, crypt. after_s: how long after the last blow.",
+  "places": ["fort"],
+  "after_s": 1.0
+ },
  "backpedal_speed": 4.0
 }

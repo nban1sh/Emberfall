@@ -578,6 +578,7 @@
       "pole_butt": {"from": "gs_idle", "at": 0, "length": 0.95}
     },
     "anim_sets": {
+      "sheathed": {"_note": "Weapons put away (scripts/sheathe.gd): only the moves that differ from the class's own.", "idle": "bow_unarmed_idle_01", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop", "walk_back": "mag_standing_walk_back", "run_back": "mag_standing_run_back", "strafe_left": "mag_standing_walk_left", "strafe_right": "mag_standing_walk_right", "run_left": "mag_standing_run_left", "run_right": "mag_standing_run_right"},
       "holy": {
         "idle": "ss_idle",
         "walk": "ss_walk",
@@ -1471,6 +1472,24 @@
     "_great_set_note": "great: Mixamo Great Sword Pack (Nick, Dec 21) for every two-handed melee weapon (items.json two_hand on sword, axe, hammer, mace, spear). attack, attack_2, attack_3 take turns on auto attacks; abilities pick attack_heavy / attack_spin / attack_kick / attack_leap / attack_slide with \"anim\" in classes.json, and fall back to attack in sets without them. jump/fall/land and idle_2..4 come from the Action Adventure and Great Sword packs (aa_*, gs_* in assets/animations/mixamo)."
   },
   "weapons": {
+    "sheathed": {
+     "_note": "Where weapons hang when put away (scripts/sheathe.gd), in metres and degrees. back: at is [toward the left, up from the neck] and tip_deg the lean of the weapon, head to the left below or to the right above. hip: at is [unused, up from the hips, ahead], tip_deg [head to the rear, out from the leg]. by is the part of the weapon that lies there. They settle against the body by themselves; kinds changes some of it for one kind.",
+     "leather_color": "#4b2f1d", "fitting_color": "#8d8468",
+     "back": {"at": [0.0, -0.3], "tip_deg": [33, 0], "by": "middle", "floor_m": 0.3},
+   "cape_m": 0.05, "cape_room_m": 0.11,
+     "hip": {"at": [0, 0.04, 0.1], "tip_deg": [38, 6], "by": "grip"},
+     "kinds": {
+      "shield": {"back": {"at": [0.0, -0.3]}},
+      "staff": {"back": {"head_up": true, "tip_deg": [20, 0]}},
+      "polearm": {"back": {"head_up": true, "tip_deg": [20, 0]}},
+      "spear": {"back": {"head_up": true, "tip_deg": [20, 0]}},
+      "bow": {"back": {"head_up": true, "tip_deg": [25, 0]}},
+      "axe": {"hip": {"head_up": true, "by": "head", "at": [0, 0.08, 0.02], "tip_deg": [15, -9]}},
+      "mace": {"hip": {"head_up": true, "by": "head", "at": [0, 0.08, 0.02], "tip_deg": [15, -9]}},
+      "hammer": {"hip": {"head_up": true, "by": "head", "at": [0, 0.08, 0.02], "tip_deg": [15, -9]}},
+      "dagger": {"hip": {"tip_deg": [20, 4]}}
+     }
+    },
     "folder": "weapons",
     "grip_rot_deg": [
       50,

@@ -108,7 +108,7 @@ func _due(when: String) -> bool:
 		"rest":
 			return not P.dead and P.hp < P.max_hp * 0.7 and main.combat.crypt_rest().is_empty()
 		"crypt_hurt":
-			return not P.dead and P.hp < P.max_hp * 0.7 and not main.combat.crypt_rest().is_empty()
+			return main.crypt.level > 0 and not P.dead and P.hp < P.max_hp * 0.7 and not main.combat.crypt_rest().is_empty()
 		"foe":
 			return _creature(func(m): return main.elites.rank(m) != "object")
 		"elite":
@@ -141,6 +141,10 @@ func _due(when: String) -> bool:
 			return main.crypt.level > 0
 		"fallen":
 			return main.crypt.level > 0 and main.omens.trip["dead"].size() >= 5
+		"candle":
+			return it.count(main.portal.item_id()) > 0
+		"candle_home":
+			return main.portal.holds()
 		"waystone":
 			return main.crypt.near_way != ""
 		"hidden":

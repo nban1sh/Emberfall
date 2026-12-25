@@ -22,3 +22,4 @@ back.svg = delapouite/cape.svg
 wrists.svg = delapouite/bracer.svg
 neck.svg = lorc/gem-pendant.svg
 ring.svg = delapouite/ring.svg
+candle.svg = made for this game

@@ -17,6 +17,72 @@ var _code := 0.0               # ms of game code and animation this frame
 var _draw := 0.0               # ms spent handing the frame to the graphics card, waiting for it included
 
 
+# ---------------- slow spells ----------------
+const SLOW_FPS := 20.0      # below this for a whole second is a slow spell
+const SPELLS_KEPT := 8
+var spells: Array = []      # what the game was busy with in each, for the end of the F10 report
+var _spell := {}            # the one going on
+var _sec_t := 0.0
+var _sec_n := 0
+var _sec_code := 0.0
+var _sec_pipes := 0
+
+
+## Notes when the game ran slowly and what it was doing, so a slow spell that is over by the time anyone presses F10
+## can still be explained.
+func _process(dt: float) -> void:
+	if main == null or not main.started or main.P == null or running or not DisplayServer.window_is_focused():
+		_sec_t = 0.0
+		_sec_n = 0
+		_sec_code = 0.0
+		return
+	_sec_t += dt
+	_sec_n += 1
+	_sec_code += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	if _sec_t < 1.0:
+		return
+	var pipes := _new_materials()
+	_note_second(_sec_n / _sec_t, _sec_code / _sec_n, pipes - _sec_pipes, main.crypt.cb != null and main.crypt.cb.prebuild_busy())
+	_sec_pipes = pipes
+	_sec_t = 0.0
+	_sec_n = 0
+	_sec_code = 0.0
+
+
+## How many versions of materials the engine has made ready for the graphics card so far.
+func _new_materials() -> int:
+	var n := 0
+	for k in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		n += RenderingServer.get_rendering_info(k)
+	return n
+
+
+func _note_second(fps: float, code: float, materials: int, floors: bool) -> void:
+	if fps >= SLOW_FPS:
+		_spell = {}
+		return
+	if _spell.is_empty():
+		_spell = {"at": Time.get_ticks_msec() / 1000, "x": int(main.P.x / main.wd.C), "z": int(main.P.z / main.wd.C), "floor": main.crypt.level,
+			"secs": 0, "fps": fps, "code": 0.0, "materials": 0, "floors": 0}
+		spells.append(_spell)
+		if spells.size() > SPELLS_KEPT:
+			spells.pop_front()
+	_spell["secs"] += 1
+	_spell["fps"] = minf(_spell["fps"], fps)
+	_spell["code"] = maxf(_spell["code"], code)
+	_spell["materials"] += materials
+	_spell["floors"] += int(floors)
+
+
+func _spell_lines() -> Array:
+	var out: Array = ["Slow spells (under %d FPS) since the game started: %s" % [int(SLOW_FPS), "none" if spells.is_empty() else ""]]
+	for s in spells:
+		out.append("%d s after the start, %d s long, down to %d FPS, at tile %d, %d%s: game code up to %.0f ms, %d new materials, making floors for %d s" % [
+			s["at"], s["secs"], roundi(s["fps"]), s["x"], s["z"], ", crypt floor %d" % s["floor"] if s["floor"] > 0 else "", s["code"], s["materials"], s["floors"]])
+	return out
+
+
 ## Main process: game code runs between process_frame and frame_pre_draw, drawing up to frame_post_draw.
 func _clock(on: bool) -> void:
 	for l in [[get_tree().process_frame, _on_start], [RenderingServer.frame_pre_draw, _on_pre], [RenderingServer.frame_post_draw, _on_post]]:
@@ -98,6 +164,7 @@ func run() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, false)
 	DisplayServer.window_set_vsync_mode(vsync)
 	Engine.max_fps = cap
+	lines.append_array(_spell_lines())
 	var text := "\n".join(lines)
 	print(text)
 	DisplayServer.clipboard_set(text)

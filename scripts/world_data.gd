@@ -4,6 +4,7 @@ extends RefCounted
 ## Engine-neutral logic: everything here is plain data and math.
 
 const ThroneRoom := preload("res://scripts/throne_room.gd")
+const BossDoors := preload("res://scripts/boss_doors.gd")
 const G := 0      # grass
 const PA := 1     # path
 const WA := 2     # water
@@ -1110,6 +1111,8 @@ func load_crypt(path: String) -> void:
 	if not cr.get("throne", []).is_empty():
 		for q in ThroneRoom.blocked(cr["throne"]):
 			_cset(q.x, q.y, RO)
+	for q in BossDoors.blocked(cr.get("arenas", [])):
+		_cset(q.x, q.y, RO)
 	for p in cr.get("coffins", []):
 		if p.size() <= 3:   # longer entries only block their tile
 			_low_piece(p, "sarcophagus_open" if (int(p[0]) + int(p[1])) % 3 == 0 else "sarcophagus", float(p[2]) if p.size() > 2 else 0.0, 0.9)

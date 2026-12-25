@@ -10,9 +10,11 @@ const DRAG := 0.4           # air resistance; higher settles sooner
 const GRAVITY := 4.0
 const WIND := 0.9           # how strongly the idle breeze stirs it
 const FLUTTER := 0.22       # ripple added for each metre per second of movement
+const PRESS_M := 0.06       # room for the cloth under what hangs on the back
 const JUMP_M := 2.5         # moved further than this in a frame: a teleport, so settle at once
 const CULL_M := 45.0        # further from the camera than this the cape holds still
 
+var _back: Array = []       # the soft shapes behind the back: [shape, its place, its bone's rest]
 var _last := Vector3.INF
 var _t := 0.0
 var _speed := 0.0
@@ -61,9 +63,9 @@ func _build(skel: Skeleton3D, chains: Array) -> void:
 		set_enable_all_child_collisions(i, true)
 	# The back: one wide, shallow curve per spine section, so it leans with the body. They are much
 	# wider than the body and set forward, because a tight round shape lets the cape slip off sideways.
-	_capsule(skel, "Hips", "Spine2", 0.35, Vector3(0, 0, 0.085))
-	_capsule(skel, "Spine2", "Spine3", 0.35, Vector3(0, 0, 0.055))
-	_capsule(skel, "Spine3", "Neck", 0.35, Vector3(0, 0, 0.08))
+	_capsule(skel, "Hips", "Spine2", 0.35, Vector3(0, 0, 0.085), true)
+	_capsule(skel, "Spine2", "Spine3", 0.35, Vector3(0, 0, 0.055), true)
+	_capsule(skel, "Spine3", "Neck", 0.35, Vector3(0, 0, 0.08), true)
 	for side in ["Left", "Right"]:
 		_capsule(skel, side + "UpLeg", side + "Leg", 0.09)
 		_capsule(skel, side + "Leg", side + "Foot", 0.075)
@@ -71,7 +73,7 @@ func _build(skel: Skeleton3D, chains: Array) -> void:
 
 
 ## A capsule along the body from one bone to another, carried by the first.
-func _capsule(skel: Skeleton3D, from: String, to: String, r: float, shift := Vector3.ZERO) -> void:
+func _capsule(skel: Skeleton3D, from: String, to: String, r: float, shift := Vector3.ZERO, back := false) -> void:
 	var a := _bone(skel, from)
 	var b := _bone(skel, to)
 	if a < 0 or b < 0:
@@ -86,7 +88,17 @@ func _capsule(skel: Skeleton3D, from: String, to: String, r: float, shift := Vec
 	add_child(c)
 	c.bone = a
 	c.position_offset = rest.affine_inverse() * ((pa + pb) * 0.5 + shift)
+	if back:
+		_back.append([c, c.position_offset, rest, (pa.z + pb.z) * 0.5 + shift.z - r])
 	c.rotation_offset = rest.basis.orthonormalized().get_rotation_quaternion().inverse() * Quaternion(Vector3.UP, up)
+
+
+## Something hangs on the back (scripts/sheathe.gd), its near side at z in the rest pose: the soft shapes make
+## room for the cloth in front of it. INF lets it hang free again.
+func press(z: float) -> void:
+	for b in _back:
+		var give := maxf(0.0, z + PRESS_M - float(b[3])) if is_finite(z) else 0.0
+		(b[0] as SpringBoneCollision3D).position_offset = (b[1] as Vector3) + (b[2] as Transform3D).basis.inverse() * Vector3(0, 0, give)
 
 
 func _process(delta: float) -> void:

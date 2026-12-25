@@ -472,10 +472,11 @@ var _mana_due := -1.0   # mana that still comes back by itself in the crypt sinc
 
 
 ## The crypt's own rules for what comes back between fights (classes.json "crypt_rest"). Empty
-## outdoors and in a safe camp, where health and mana come back as usual.
+## outdoors and in a safe camp, where health and mana come back as usual, but not for someone who is only
+## home by a candle's door in the middle of a crypt trip (portal.gd).
 func crypt_rest() -> Dictionary:
 	var P = main.P
-	if not wd.has_crypt() or not wd.in_crypt(P.x, P.z) or not wd.camp_at(P.x, P.z).is_empty():
+	if not main.portal.holds() and (not wd.has_crypt() or not wd.in_crypt(P.x, P.z) or not wd.camp_at(P.x, P.z).is_empty()):
 		return {}
 	var r: Dictionary = cd.get("crypt_rest", {})
 	var own: Dictionary = r.get("classes", {}).get(str(main.p_class), {})
