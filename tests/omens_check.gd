@@ -89,7 +89,7 @@ func _run() -> void:
 	main.P.hp = 1000.0
 	_trips()
 	_effects()
-	_dying_flames()
+	_braziers_stay_lit()
 	_champions()
 	if shots != "":
 		await _pictures()
@@ -261,41 +261,34 @@ func _effects() -> void:
 	_ok(om.marks.is_empty() and om.now.is_empty(), "leaving the floor clears it all")
 
 
-func _dying_flames() -> void:
+## Nick, Dec 25: nothing puts a lit brazier out. The Dying Flames omen is gone, also from saves made under it.
+func _braziers_stay_lit() -> void:
 	var cr = main.crypt
-	_under(2, "embers_die")
+	_ok(not om.defs.has("embers_die") and not om.defs.values().any(func(o): return o.has("burn")), "no omen burns braziers out")
+	_go(0)
+	om.trip["on"] = true
+	om.trip["omens"] = {"2": "embers_die", "3": "risen"}
+	om.trip["before"] = {"2": "embers_die"}
+	om._save()
+	om.from_save({})
+	cr._load_deep()
+	_ok(om.trip["omens"] == {"3": "risen"} and om.trip["before"].is_empty(), "a save made under it loads without it")
+	cr.level = 0
+	_go(2)
+	_ok(om.id() != "" and om.id() != "embers_die" and om.defs.has(om.id()), "and that floor draws another omen: " + om.id())
 	var bs: Array = cr.cb.beacons.filter(func(b): return int(b["level"]) == 2)
 	cr.deep["lit"] = []
+	cr.deep["lifted"].erase(2)
 	cr._beacons()
 	cr._light_beacon(bs[0])
-	_ok(bs[0]["lit"], "a brazier can be lit under the dying flames")
-	om.tick(80.0)
+	for i in 30:
+		om.tick(20.0)
 	cr._beacons()
-	_ok(not bs[0]["lit"] and cr.ever_lit(bs[0]), "it burns out, and still counts as lit for quests")
+	_ok(bs[0]["lit"] and bs.slice(1).all(func(b): return not b["lit"]), "a lit brazier still burns ten minutes later")
 	for b in bs:
 		cr._light_beacon(b)
-	_ok(cr.deep["lifted"].has(2), "lighting them all still lifts the dark")
-	om.tick(80.0)
 	cr._beacons()
-	_ok(bs.all(func(b): return not b["lit"]), "even on such a floor they go out, while its boss lives")
-	var boss := str(main.wd.cr["arenas"].filter(func(a): return int(a["level"]) == 2)[0]["boss"])
-	var had: Array = cr.deep["seals"].duplicate()
-	cr.deep["seals"].append(boss)
-	cr._beacons()
-	_ok(cr.done(2) and bs.all(func(b): return b["lit"]), "with its boss beaten too, they burn for good")
-	# Nick's save of Dec 24: back on a finished floor in a trip that had already drawn Dying Flames there
-	om.trip["omens"]["2"] = "embers_die"
-	om.enter(2)
-	cr._beacons()
-	_ok(om.id() != "embers_die" and bs.all(func(b): return b["lit"]), "a finished floor gets another omen (%s)" % om.id())
-	var drawn := {}
-	for i in 300:
-		drawn[om._draw(2)] = true
-	_ok(not drawn.has("embers_die") and drawn.size() > 3, "and never draws that one")
-	cr.deep["seals"] = had
-	_under(2, "risen")
-	cr._beacons()
-	_ok(bs.all(func(b): return b["lit"]), "the next trip finds them burning")
+	_ok(cr.deep["lifted"].has(2) and bs.all(func(b): return b["lit"]), "lighting them all lifts the dark")
 
 
 func _champions() -> void:

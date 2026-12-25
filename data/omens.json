@@ -4,8 +4,6 @@
  "omens": {
   "risen": {"name": "The Fallen Rise", "icon": ["abilities", "spirit"], "color": "#8fd8ff", "luck": 0.2, "min_floor": 1,
    "text": "Some of the fallen get up once more, at a third of their health.", "chance": 0.3, "delay": 2.2, "health": 0.35},
-  "embers_die": {"name": "Dying Flames", "icon": ["abilities", "candle"], "color": "#ff9a4a", "luck": 0.15, "min_floor": 1,
-   "text": "Braziers burn out after a while. Light them again to hold back the dark.", "burn": 75},
   "champions": {"name": "Champions Below", "icon": ["abilities", "crossed_blades"], "color": "#e3ecff", "luck": 0.1, "min_floor": 1, "no_hunter": true,
    "text": "Many more elite monsters walk this floor.", "odds": 1.8},
   "restless": {"name": "Restless Blood", "icon": ["abilities", "quick"], "color": "#ff6a5a", "luck": 0.25, "min_floor": 2, "no_hunter": true, "no_prisoner": true,
