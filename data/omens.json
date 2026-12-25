@@ -11,7 +11,7 @@
   "restless": {"name": "Restless Blood", "icon": ["abilities", "quick"], "color": "#ff6a5a", "luck": 0.25, "min_floor": 2, "no_hunter": true, "no_prisoner": true,
    "text": "Monsters move and strike faster.", "pace": 1.15},
   "blood_price": {"name": "Blood Price", "icon": ["abilities", "ember_blood"], "color": "#e0483c", "luck": 0.2, "min_floor": 1,
-   "text": "Health comes back only beside a burning brazier, but every kill restores some of it.", "heal": 0.12, "warm": 6.0},
+   "text": "The braziers give no warmth here, but every kill restores a little health.", "heal": 0.03, "cold_fires": true},
   "bursting": {"name": "Bursting Corpses", "icon": ["abilities", "blast"], "color": "#b6ff3a", "luck": 0.15, "min_floor": 1,
    "text": "The dead burst a moment after they fall. Step out of the circle and let their friends stand in it.", "fuse": 1.7, "radius": 3.4, "mult": 1.2, "to_mobs": 0.15},
   "thin_veil": {"name": "Thin Veil", "icon": ["abilities", "crossed_blades"], "color": "#d8b4ff", "luck": 0.1, "min_floor": 2, "no_hunter": true,
