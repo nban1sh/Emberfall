@@ -58,7 +58,7 @@ func setup(hud_ref, items_ref) -> void:
 		func(_at, d): return d is Dictionary and d.has("bag"),
 		func(_at, d): if _still_there(d): ask_destroy(int(d["bag"])))
 	row.add_child(destroy_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it, or a draught or candle to the action bar. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
@@ -118,7 +118,7 @@ func refresh() -> void:
 		_fill_vendor(it.vendor_ent)
 	if hud.panels["loot"].visible and it.open_corpse != null:
 		_fill_loot(it.open_corpse)
-	hud.refresh_potion()
+	hud.refresh_items()
 	if it.main.enchant_ui != null:
 		it.main.enchant_ui.refresh()
 	if it.main.temper_ui != null:
@@ -438,7 +438,7 @@ func _fill_bags() -> void:
 	junk_btn.visible = vendor_visible()
 
 
-## Picks up what is in a bag slot. A Healing Draught can also be dropped on the action bar.
+## Picks up what is in a bag slot. What can be used can also be dropped on the action bar.
 func _start_bag_drag(b: Button, i: int, id: String):
 	if id == "":
 		return null
@@ -454,8 +454,8 @@ func _start_bag_drag(b: Button, i: int, id: String):
 	b.set_drag_preview(holder)
 	var d := {"bag": i, "id": id}
 	bag_drag = d
-	if id == it.potion_id():
-		d["bar_id"] = it.main.bar.POTION
+	if it.item(id).has("use"):
+		d["bar_id"] = it.main.bar.POTION if id == it.potion_id() else id
 	return d
 
 
@@ -1080,29 +1080,29 @@ func _draw_better(b: Button) -> void:
 
 
 ## The potion's painting, as it stands among the abilities, or its bag icon without one.
-func draw_potion_icon(c: Control) -> void:
+func draw_item_icon(c: Control, id: String) -> void:
 	var r := Rect2(Vector2.ZERO, c.size)
-	var art: Texture2D = hud.painting(it.potion_id())
+	var art: Texture2D = hud.painting(id) if id == it.potion_id() else null
 	if art != null:
 		c.draw_texture_rect(art, r.grow(-3.0), false)
 	else:
-		draw_icon(c, r.grow(-9.0), it.potion_id())
+		draw_icon(c, r.grow(-9.0), id)
 
 
-## The potion on the action bar: its picture, how many are left and its cooldown.
-func draw_potion(b: Button) -> void:
+## A usable item on the action bar: its picture, how many are left and, for the potion, its cooldown.
+func draw_bar_item(b: Button, id: String) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
-	var pid: String = it.potion_id()
-	var n: int = it.count(pid)
-	draw_potion_icon(b)
+	var n: int = it.count(id)
+	var cd: float = it.potion_cd if id == it.potion_id() else 0.0
+	draw_item_icon(b, id)
 	var f := ThemeDB.fallback_font
 	if n <= 0:
 		b.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.55))
-	if it.potion_cd > 0.0:
-		var k: float = it.potion_cd / it.potion_cd_max()
+	if cd > 0.0:
+		var k: float = cd / it.potion_cd_max()
 		b.draw_rect(Rect2(2, 2 + (r.size.y - 4) * (1.0 - k), r.size.x - 4, (r.size.y - 4) * k), Color(0, 0, 0, 0.6))
-		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
-		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(it.potion_cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
+		b.draw_string_outline(f, Vector2(0, r.size.y / 2 + 7), str(ceili(cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, 3, Color.BLACK)
+		b.draw_string(f, Vector2(0, r.size.y / 2 + 7), str(ceili(cd)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, Color.WHITE)
 	_draw_count(b, n)
 
 

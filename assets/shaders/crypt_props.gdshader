@@ -9,6 +9,7 @@ uniform sampler2DArray paint : source_color, filter_linear_mipmap, repeat_enable
 uniform vec4 tint : source_color = vec4(1.0);     // the stone of this part of the crypt
 uniform vec4 other_tint : source_color = vec4(1.0);     // what its air has done to wood, iron, bone and the rest
 uniform float paint_mean = 0.214;    // mid grey, linear: the average of every surface
+uniform bool see_past = false;     // bars and grates: thin enough to see past, so never cut away
 
 varying flat float layer;
 
@@ -17,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (!IN_SHADOW_PASS && in_the_way(VERTEX, (VIEW_MATRIX * vec4(crypt_player, 1.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - crypt_player.y, FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && !see_past && in_the_way(VERTEX, (VIEW_MATRIX * vec4(crypt_player, 1.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - crypt_player.y, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 g = texture(paint, vec3(UV, layer)).rgb / paint_mean;

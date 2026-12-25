@@ -93,6 +93,9 @@ const HANG_EVERY := {"barrow": 0.05, "gaol": 0.03, "deep": 0.1, "vault": 0.05, "
 const VAULT_DARK := ["pebbles_a", "pebbles_b", "slabs_a", "slabs_b", "stalactites_a", "stalactites_b", "rubble_a", "rubble_b", "rubble_c"]
 
 var cb                       # crypt_builder.gd
+# Iron you can see between: the cut that opens stonework round the player (crypt_light.gdshaderinc) leaves it whole.
+const SEE_PAST := ["cell_bars", "cell_bars_broken", "cell_side", "door_gate_up", "door_gate_down"]
+
 var _raw := {}               # model name -> ArrayMesh as loaded
 var _built := {"king_column": true, "king_door": true, "boss_door": true}   # the models that take the colours in STONEWORK
 var _made := {}              # "theme/name" -> the mesh with that part's materials on it
@@ -113,8 +116,8 @@ func _load() -> void:
 		sc.free()
 
 
-func _mat(theme: String, dark: bool, built := false) -> ShaderMaterial:
-	var key := theme + ("/built" if built else "/dark" if dark else "")
+func _mat(theme: String, dark: bool, built := false, see_past := false) -> ShaderMaterial:
+	var key := theme + ("/built" if built else "/dark" if dark else "") + ("/see_past" if see_past else "")
 	if _mats.has(key):
 		return _mats[key]
 	var p: Dictionary = PAINT.get(theme, PAINT["barrow"])
@@ -126,6 +129,7 @@ func _mat(theme: String, dark: bool, built := false) -> ShaderMaterial:
 	m.set_shader_parameter("tint", t.darkened(0.55) if dark else t)
 	m.set_shader_parameter("other_tint", p["other"])
 	m.set_shader_parameter("paint", load(SURFACES))
+	m.set_shader_parameter("see_past", see_past)
 	_mats[key] = m
 	return m
 
@@ -160,7 +164,7 @@ func mesh(name: String, theme: String) -> Mesh:
 		for s in m.get_surface_count():
 			var src: Material = m.surface_get_material(s)
 			var kind := src.resource_name if src != null else ""
-			m.surface_set_material(s, _glow() if kind.begins_with("glow") else _wax() if kind.begins_with("wax") else _mat(theme, theme == "vault" and VAULT_DARK.has(name), _built.has(name)))
+			m.surface_set_material(s, _glow() if kind.begins_with("glow") else _wax() if kind.begins_with("wax") else _mat(theme, theme == "vault" and VAULT_DARK.has(name), _built.has(name), SEE_PAST.has(name)))
 		_made[key] = m
 	return _made[key]
 
@@ -207,7 +211,7 @@ func _kept_clear() -> Array:
 		add.call(e["exit_tile"], 3.6)
 	for k in ["chests", "lore", "waystones", "traps"]:
 		for d in cr.get(k, []):
-			add.call(d["at"], 2.0)
+			add.call(d["at"], 3.0 if d is Dictionary and d.has("wall_art") else 2.0)   # nothing hangs over a writing
 	for d in cr.get("corpses", []):
 		add.call(d["at"], 2.0)
 	for b in cr.get("braziers", []):

@@ -96,7 +96,7 @@ var pf_box: UnitFrame         # the player's own frame
 var pf_status: StatusRow     # active effects under the player's frame, and under the target's
 var tf_status: StatusRow
 var tf_portrait: TargetPortrait   # the round picture in the target's frame
-var bar_row: HBoxContainer
+var bar_row: VBoxContainer   # the two action bars, the second above the first
 var menu_grid: GridContainer
 var bar_btns: Array = []   # the action bar's slots, in key order
 var slots := {}            # ability id -> the slot it sits on
@@ -965,12 +965,11 @@ func _build_game() -> void:
 
 	# experience bar and action bar
 	xp_bar = _bar(Color("#7b4fc9"), Vector2(330, 12))
-	_place(xp_bar, 0.5, 1, 0.5, 1, -165, -100, 165, -88)
+	_place(xp_bar, 0.5, 1, 0.5, 1, -165, -162, 165, -150)
 	game_box.add_child(xp_bar)
-	bar_row = HBoxContainer.new()
-	bar_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar_row = VBoxContainer.new()
 	bar_row.add_theme_constant_override("separation", 6)
-	_place(bar_row, 0.5, 1, 0.5, 1, -170, -80, 170, -20)
+	_place(bar_row, 0.5, 1, 0.5, 1, -170, -142, 170, -20)
 	bar_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	game_box.add_child(bar_row)
 	_build_bar()
@@ -1065,8 +1064,16 @@ func setup_combat(cb) -> void:
 	refresh_bar()
 
 
-## The twelve slots stay for the whole game; refresh_bar() fills them.
+## The slots stay for the whole game; refresh_bar() fills them.
 func _build_bar() -> void:
+	var rows: Array = []
+	for n in main.bar.SIZE / main.bar.ROW:
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 6)
+		bar_row.add_child(row)
+		bar_row.move_child(row, 0)
+		rows.append(row)
 	for i in main.bar.SIZE:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(56, 56)
@@ -1080,7 +1087,7 @@ func _build_bar() -> void:
 			func(_at): return start_bar_drag(b, main.bar.at(i), i),
 			func(_at, d): return d is Dictionary and d.has("bar_id"),
 			func(_at, d): main.bar.put(str(d["bar_id"]), i))
-		bar_row.add_child(b)
+		rows[i / main.bar.ROW].add_child(b)
 		bar_btns.append(b)
 
 
@@ -1097,22 +1104,26 @@ func refresh_bar() -> void:
 		b.set_meta("state", 0)
 		b.self_modulate = Color.WHITE
 		b.tooltip_text = ""
-		if id == main.bar.POTION:
-			refresh_potion()
+		if main.bar.is_item(id):
+			pass   # refresh_items(), below
 		elif id != "":
 			slots[id] = b
 			_set_slot_lock(b, combat_ref.abil[id], main.P != null and int(main.P.lv) < int(combat_ref.abil[id].get("level", 1)))
 		b.queue_redraw()
+	refresh_items()
 	if main.spellbook_ui != null:
 		main.spellbook_ui.refresh()
 
 
-## The potion's slot: how many are left, the cooldown and the tooltip.
-func refresh_potion() -> void:
-	var i: int = main.bar.slot_of(main.bar.POTION)
-	if i >= 0 and main.inv_ui != null:
-		bar_btns[i].tooltip_text = main.inv_ui.tip(main.items.potion_id(), false)
-		bar_btns[i].queue_redraw()
+## The slots that hold items: how many are left, the cooldown and the tooltip.
+func refresh_items() -> void:
+	if main.inv_ui == null:
+		return
+	for i in bar_btns.size():
+		var id: String = main.bar.at(i)
+		if main.bar.is_item(id):
+			bar_btns[i].tooltip_text = main.inv_ui.tip(main.bar.item_of(id), false)
+			bar_btns[i].queue_redraw()
 
 
 func _set_slot_lock(b: Button, a: Dictionary, locked: bool) -> void:
@@ -1120,7 +1131,7 @@ func _set_slot_lock(b: Button, a: Dictionary, locked: bool) -> void:
 	b.tooltip_text = str(a["name"]) + "\n" + _ability_text(a) + ("\nLearned at level " + str(int(a["level"])) if locked else "")
 
 
-## The picture of an ability or the potion on its own, for the spellbook and under the cursor while dragging.
+## The picture of an ability or item on its own, for the spellbook and under the cursor while dragging.
 func bar_icon(id: String, px: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(px, px)
@@ -1128,16 +1139,16 @@ func bar_icon(id: String, px: float) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # a dragged icon is outside game_box
 	# looked up now: the picture may still be drawn after the ability itself is gone
-	var ic: Array = [] if id == main.bar.POTION else combat_ref.abil[id].get("icon", ["sword", 15])
+	var ic: Array = [] if main.bar.is_item(id) else combat_ref.abil[id].get("icon", ["sword", 15])
 	c.draw.connect(func():
-		if id == main.bar.POTION:
-			main.inv_ui.draw_potion_icon(c)
+		if main.bar.is_item(id):
+			main.inv_ui.draw_item_icon(c, main.bar.item_of(id))
 		else:
 			draw_glyph(c, ic))
 	return c
 
 
-## Starts dragging an ability or the potion, from bar slot "from" or from the spellbook (-1).
+## Starts dragging an ability or item, from bar slot "from" or from the spellbook (-1).
 ## In a fight the bar only moves while the spellbook is open, so a hasty click can't pull it apart.
 func start_bar_drag(src: Control, id: String, from: int):
 	if id == "" or (from >= 0 and combat_ref.in_combat() and not panels["spellbook"].visible):
@@ -1303,9 +1314,9 @@ func draw_glyph(b: Control, ic: Array) -> void:
 func _draw_slot(b: Button) -> void:
 	var sz := b.size
 	var id := str(b.get_meta("id", ""))
-	if id == "" or id == main.bar.POTION:
+	if id == "" or main.bar.is_item(id):
 		if id != "":
-			main.inv_ui.draw_potion(b)
+			main.inv_ui.draw_bar_item(b, main.bar.item_of(id))
 		_draw_slot_key(b, DIM if id == "" else GOLD)
 		return
 	var a: Dictionary = combat_ref.abil[id]
@@ -1363,7 +1374,7 @@ func update_combat(p, t, cb) -> void:
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
 		potion_cd_seen = pcd
-		refresh_potion()
+		refresh_items()
 	for id in slots:
 		var b: Button = slots[id]
 		var a: Dictionary = cb.abil[id]
@@ -1493,7 +1504,7 @@ func _build_game_menu() -> void:
 	var list: Array = [
 		["Resume", func(): close_panel("menu")],
 		["Save Game", func(): main.save_now()],
-		["Settings", func(): toggle_panel("settings"); close_panel("menu")],
+		["Settings and Keys", func(): toggle_panel("settings"); close_panel("menu")],
 		["Graphics", func(): main.cycle_gfx(); refresh_menu()],
 		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
 		["Auto Loot", func(): main.toggle_auto_loot()],
@@ -1542,7 +1553,7 @@ func _build_help() -> void:
 		"Left-click selects. Right-click the ground to walk there, or right-click someone or something far away to walk over to it.\n" + \
 		"[b]{jump}[/b] jumps. [b]{walk}[/b] or the Running button switches between running and walking. [b]{autorun}[/b] or [b]Num Lock[/b] runs forward on its own until you press {forward} or {back}.\n" + \
 		"[b]{interact}[/b] does whatever is beside you: talk, loot, gather, open a cracked wall, light a brazier, read or break an urn. Clicking works too.\n" + \
-		"[b]Combat:[/b] click a creature or press [b]{target}[/b] to target it. Right-click it to attack. The keys [b]{slot1}[/b] to [b]{slot12}[/b] use what is on your action bar (more abilities are learned at levels 4 and 5, and with your specialization). Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit). The game stands still while the menu, the settings or this page is open.\n" + \
+		"[b]Combat:[/b] click a creature or press [b]{target}[/b] to target it. Right-click it to attack. The keys [b]{slot1}[/b] to [b]{slot12}[/b] use what is on your action bar (more abilities are learned at levels 4 and 5, and with your specialization). Shift with the same keys (S+1 on the button) uses the bar above it, and you can change keys under Settings and Keys in the game menu. Warriors build Rage by fighting, Stalkers spend fast-refilling Energy, and Arcanists and Clerics spend Mana. Spells with a cast time stop if you move. [b]Esc[/b] closes windows, then clears your target, then opens the game menu (save, options, quit). The game stands still while the menu, the settings or this page is open.\n" + \
 		"Wolves attack on sight. Boars only fight back. The Thornwatch Alpha in the far northwest is much tougher.\n" + \
 		"[b]Elites and bosses:[/b] an elite is a tougher monster with random powers, a silver name, a glow and a winged portrait. Point at the icons under its health bar to see what it can do. Bosses have a gold name and a horned skull. Both show as diamonds on the small map, and both drop better loot.\n" + \
 		"[b]Talents:[/b] [b]{talents}[/b] opens them. You pick one of two talents at levels 1, 3, 4, 5 and 6, then choose a specialization at level 7. The last boss of each crypt section gives you a power to pick. Click your choices, then press Accept to make them final.\n" + \
@@ -1552,7 +1563,7 @@ func _build_help() -> void:
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
 		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. [b]{journal}[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
-		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. A Healing Draught drinks from your bags or the action bar.\n" + \
+		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. Drag a Healing Draught or a Homeward Candle from your bags to the action bar to use it with a key.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Marta in the fort sells Homeward Candles, which take you to the fort from anywhere and back once. They all buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]{group}[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
 		"[b]{map}[/b] opens the map. In the crypt it shows the floor you are on. The waystone in the fort's square takes you to any waystone you have touched, in the crypt or on the Kingsroad, and back. There are eleven landmarks in Thornwatch Woods. Find them all. [b]Ctrl+M[/b] turns the music on or off.\n" + \
@@ -1982,7 +1993,7 @@ func setup_quests(q) -> void:
 	journal = JournalUI.new()
 	journal.setup(self, q)
 	cast_bar = _bar(Color("#d9b048"), Vector2(260, 18))
-	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -152, 130, -132)
+	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -214, 130, -194)
 	cast_bar.visible = false
 	game_box.add_child(cast_bar)
 
