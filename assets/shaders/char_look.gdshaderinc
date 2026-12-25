@@ -2,12 +2,24 @@
 // together. Soft wrap light with a gentle step toward bands, a soft rim, no hard highlights.
 // Settings come from data/art.json "char_style" through scripts/char_style.gd.
 
+#include "res://assets/shaders/crypt_light.gdshaderinc"
+
 uniform float band_count = 3.0;
 uniform float band_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float wrap : hint_range(0.0, 1.0) = 0.35;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.18;
 uniform float rim_power = 3.0;
 uniform float spec_strength : hint_range(0.0, 1.0) = 0.08;
+
+// Down in the crypt, pale cloth and skin would outshine the stone round them: the paler, the more is held back.
+// cam_y: the camera's height. Portraits are drawn up in the daylight even while the player is below.
+float below(float cam_y) {
+	return crypt_in * step(cam_y, -20.0);
+}
+
+vec3 crypt_tone(vec3 c, float cam_y) {
+	return c * mix(vec3(1.0), vec3(0.86, 0.83, 0.90) / (1.0 + 1.3 * dot(c, vec3(0.3, 0.59, 0.11))), below(cam_y));
+}
 
 void light() {
 	// A model with a broken normal (zero length, or NaN from a normal map on a mesh with no tangents)
@@ -25,6 +37,7 @@ void light() {
 	float soft = mix(d, stepped, band_strength);
 	float rim = pow(1.0 - clamp(dot(nrm, VIEW), 0.0, 1.0), rim_power) * clamp(nl + 0.4, 0.0, 1.0);
 	vec3 diffuse = (soft + rim * rim_strength) * att * LIGHT_COLOR / PI;
+	diffuse *= mix(1.0, 1.0 / (1.0 + 1.0 * dot(ALBEDO, vec3(0.3, 0.59, 0.11))), below(INV_VIEW_MATRIX[3].y));
 	// A tiny lift keeps the half vector from being zero length (light straight behind the eye).
 	vec3 h = normalize(LIGHT + VIEW + vec3(0.0, 0.0001, 0.0));
 	float s = pow(clamp(dot(nrm, h), 0.0, 1.0), 24.0) * clamp(nl, 0.0, 1.0);

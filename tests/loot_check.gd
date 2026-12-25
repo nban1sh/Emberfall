@@ -46,6 +46,7 @@ func _process(_d: float) -> bool:
 			_chances()
 			_masterworks()
 			_trader()
+			_both_sets()
 			_scrap()
 			_saves()
 		if only in ["", "trips"]:
@@ -208,6 +209,35 @@ func _trader() -> void:
 	main.crypt.deep["seals"] = ["bonecaller", "hollow_king"]
 	_ok(it.vendor_goods(v).size() == 1, "an open stair counts as beaten")
 	main.crypt.deep["seals"] = []
+
+
+## Each section has two sets. Between them its bosses carry every piece of both, the tooltip says on which
+## floor, and a Stalker who changes branch isn't given the same jewellery twice.
+func _both_sets() -> void:
+	for cls in CLASSES:
+		_be(cls, 50)
+		for sec in range(1, 6):
+			var names := {}
+			for id in it.set_pool({"section": sec}):
+				var at: Array = it.floors_of(id)
+				_ok(not at.is_empty() and at.all(func(n): return (n - 1) / 3 + 1 == sec), "%s drops in its own section: %s" % [id, at])
+				if it.defs[id].has("bonus_set"):
+					names[it.defs[id]["bonus_set"]] = true
+			_ok(names.size() == 2, "%s has two sets in section %d: %s" % [cls, sec, names.keys()])
+	_be("stalker", 50)
+	main.talents.spec = "assassin"
+	it.add("gravewind_band", 1)
+	it.add("gravewind_hood", 1)
+	it.equip["ring1"] = "gravewind_band"
+	it.equip["ring2"] = "gravelink_band"
+	_ok(main.sets.worn("Grave-King's Hoard") == 1, "a ring and its twin are one piece of the set")
+	it.equip = {}
+	main.talents.spec = "gladiator"
+	var pool: Array = it.set_pool({"section": 1})
+	_ok(not "gravelink_band" in pool and "gravelink_loop" in pool, "the other branch's ring will do")
+	_ok("gravelink_hood" in pool, "its hood is another set's, and is still wanted")
+	_ok(it.ui.tip_bb("gravelink_hood").contains("(floor 2)"), "the tooltip says where a missing piece drops")
+	main.talents.spec = ""
 
 
 func _scrap() -> void:

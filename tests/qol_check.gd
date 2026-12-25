@@ -60,6 +60,7 @@ func _run() -> void:
 	await _pause()
 	await _selling()
 	await _bags()
+	await _destroying()
 	await _looting()
 	await _settings()
 	await _waystone()
@@ -181,8 +182,11 @@ func _selling() -> void:
 
 ## Drags with the mouse, as a player does, from one bag slot to another.
 func _drag(from: int, to: int) -> void:
+	await _drag_to(from, _slot_at(to))
+
+
+func _drag_to(from: int, b: Vector2) -> void:
 	var a: Vector2 = _slot_at(from)
-	var b: Vector2 = _slot_at(to)
 	for k in [[a, 0, true], [a + Vector2(6, 0), 1, true], [a.lerp(b, 0.5), 1, true], [b, 1, true], [b, 0, false]]:
 		var ev: InputEventMouse
 		if k[1] == 0:
@@ -230,6 +234,50 @@ func _bags() -> void:
 	hud.panels["bags"].visible = false
 
 
+func _destroying() -> void:
+	it._empty_bags()
+	for k in [[0, "wolf_fang", 3], [1, "warden_blade", 1], [2, "thanesworn_helm", 1], [3, "matted_fur", 2], [4, "healing_draught", 5], [5, "warden_blade", 1]]:
+		it.bags[k[0]] = {"id": k[1], "n": k[2]}
+	it._changed()
+	hud.panels["bags"].visible = true
+	await _frames(3)
+	var money: int = it.money
+	var bin: Vector2 = it.ui.destroy_btn.get_global_transform_with_canvas() * (it.ui.destroy_btn.size / 2.0)
+	await _drag_to(1, bin)
+	_ok(hud.panels["ask"].visible and it.bags[1] != null, "dropped on Destroy, it asks first")
+	await _shot("destroy")
+	hud.answer(false)
+	_ok(it.bags[1] != null, "Cancel keeps it")
+	await _drag_to(1, bin)
+	hud.answer(true)
+	await _frames(2)
+	_ok(it.bags[1] == null and it.bags[5] != null and it.money == money, "it is gone, and only that one")
+	await _drag_to(4, Vector2(root.get_visible_rect().size.x * 0.4, 260))
+	_ok(hud.panels["ask"].visible, "let go over the world, it asks too")
+	hud.answer(true)
+	await _frames(2)
+	_ok(it.bags[4] == null, "the whole stack goes")
+	var edge: Vector2 = hud.panels["bags"].get_global_transform_with_canvas() * Vector2(hud.panels["bags"].size.x / 2.0, 8)
+	_ok(hud.over_window(edge) and not hud.over_window(Vector2(root.get_visible_rect().size.x * 0.4, 260)), "a window is told from the world")
+	it.toggle_lock("thanesworn_helm")
+	await _frames(2)
+	await _drag_to(2, bin)
+	_ok(not hud.panels["ask"].visible and it.bags[2] != null, "a locked piece can't be destroyed")
+	it.toggle_lock("thanesworn_helm")
+	it.ui.ask_destroy(2)
+	it.move_bag(2, 9)
+	hud.answer(true)
+	_ok(it.owns("thanesworn_helm"), "a piece moved while the question stood stays")
+	it.toggle_lock("matted_fur")
+	it.ui.ask_destroy_junk()
+	_ok(hud.panels["ask"].visible, "junk goes at one click, once it is agreed")
+	hud.answer(true)
+	_ok(it.count("wolf_fang") == 0 and it.count("matted_fur") == 2 and it.owns("warden_blade"), "all of it but what is locked")
+	it.toggle_lock("matted_fur")
+	hud.panels["bags"].visible = false
+	await _frames(2)
+
+
 ## A dead creature with loot at a spot, as items.gd keeps them.
 func _body(x: float, z: float, m: int, list: Array):
 	var e = main.new_ent()
@@ -274,6 +322,10 @@ func _looting() -> void:
 	main.interact()
 	_ok(it.open_corpse == c and it.corpses.has(c), "with full bags the loot stays, in its window")
 	_ok(not it.take_more(c), "and nothing more is taken")
+	_ok(hud.panels["bags"].visible, "the bags open, to make room in")
+	it.destroy(0)
+	_ok(it.take_more(c) and it.corpses.is_empty() and it.owns(rare), "with a slot freed the loot fits")
+	hud.panels["bags"].visible = false
 	it.ui.close_loot()
 	it.open_corpse = null
 	it.corpses = []

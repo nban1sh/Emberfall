@@ -18,13 +18,17 @@ const SHINE := 0.28      # how bright the stone is right beside a hidden wall's 
 # Per look: blur (m), outline threshold, wall height above the floor (m), how high the dome rises,
 # how far it takes to rise, wall roughness, outline wobble, how far the ground sweeps up into the rock (m).
 const LOOKS := {
-	"barrow": {"big": 0.3, "sigma": 1.05, "iso": 0.42, "wall_h": 5.8, "dome": 3.6, "dome_r": 8.0, "amp": 0.32, "wobble": 0.16, "freq": 0.32, "sweep": 0.5},
-	"gaol": {"big": 0.15, "sigma": 0.62, "iso": 0.45, "wall_h": 5.7, "dome": 2.4, "dome_r": 6.0, "amp": 0.16, "wobble": 0.06, "freq": 0.5, "sweep": 0.28},
+	"barrow": {"big": 0.14, "sigma": 1.05, "iso": 0.42, "wall_h": 5.8, "dome": 3.6, "dome_r": 8.0, "amp": 0.13, "wobble": 0.08, "freq": 0.32, "sweep": 0.5},
+	"gaol": {"big": 0.08, "sigma": 0.62, "iso": 0.45, "wall_h": 5.7, "dome": 2.4, "dome_r": 6.0, "amp": 0.09, "wobble": 0.06, "freq": 0.5, "sweep": 0.28},
 	"deep": {"big": 1.1, "sigma": 1.35, "iso": 0.40, "wall_h": 5.9, "dome": 6.5, "dome_r": 11.0, "amp": 0.7, "wobble": 0.22, "freq": 0.26, "sweep": 0.55},
-	"vault": {"big": 0.7, "sigma": 1.0, "iso": 0.42, "wall_h": 6.0, "dome": 5.5, "dome_r": 10.0, "amp": 0.3, "wobble": 0.14, "freq": 0.2, "sweep": 0.4},
-	"court": {"big": 0.9, "sigma": 1.15, "iso": 0.41, "wall_h": 6.4, "dome": 7.0, "dome_r": 11.0, "amp": 0.42, "wobble": 0.18, "freq": 0.22, "sweep": 0.65},
+	"vault": {"big": 0.25, "sigma": 1.0, "iso": 0.42, "wall_h": 6.0, "dome": 5.5, "dome_r": 10.0, "amp": 0.14, "wobble": 0.08, "freq": 0.2, "sweep": 0.4},
+	"court": {"big": 0.25, "sigma": 1.15, "iso": 0.41, "wall_h": 6.4, "dome": 7.0, "dome_r": 11.0, "amp": 0.15, "wobble": 0.08, "freq": 0.22, "sweep": 0.65},
 }
 
+# Where people have built, a lone island is a pillar of cut stone (crypt_decor.gd stands it there), not a column of rock.
+const BUILT := ["barrow", "gaol", "vault", "court"]
+
+var pillars: Array = []                # Vector2 world xz
 var wd
 var look := {}
 var th := "barrow"
@@ -682,6 +686,9 @@ func _columns() -> Array:
 	var tiles := _column_tiles()
 	var at: Array = []
 	for t: Vector2i in tiles:
+		if BUILT.has(th) and not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return tiles.has(t + d)):
+			pillars.append(_tile_mid(t))
+			continue
 		at.append(_tile_mid(t))
 		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
 			if tiles.has(t + d):

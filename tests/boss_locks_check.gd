@@ -108,8 +108,10 @@ func _story_order() -> void:
 		n += 1
 		main.quests = {}
 		var chain := [q]
-		while chain[-1].has("requires"):
-			chain.append(qs.by_id[str(chain[-1]["requires"])])
+		for c in chain:   # grows as it goes
+			for r in qs.needs(c):
+				if not chain.has(qs.by_id[str(r)]):
+					chain.append(qs.by_id[str(r)])
 		for c in chain:
 			main.quests[str(c["id"])] = {"s": "a" if c == q else "d", "p": []}
 		for k in range(0, fl.max()):
@@ -198,7 +200,7 @@ func _vurn() -> void:
 func _kinds() -> void:
 	var qs = main.qs
 	_ok(qs.is_main(qs.by_id["barrow_song"]) and qs.is_main(qs.by_id["vault_emberfall"]), "the crypt story should be main")
-	_ok(not qs.is_main(qs.by_id["wren_carvings"]) and not qs.is_main(qs.by_id["ember_cold"]) and not qs.is_main(qs.by_id["haunch"]), "Wren, the forge and the fort's errands should be side quests")
+	_ok(not qs.is_main(qs.by_id["wren_carvings"]) and qs.is_main(qs.by_id["ember_cold"]) and not qs.is_main(qs.by_id["ember_links"]) and not qs.is_main(qs.by_id["haunch"]), "lighting the forge should be main; Wren, the rest of the forge and the fort's errands side quests")
 	main.quests = {}
 	for id in ["haunch", "barrow_dead", "mendroot", "wolves"]:
 		qs.accept(id)

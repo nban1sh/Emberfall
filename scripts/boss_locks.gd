@@ -81,9 +81,10 @@ func need_text(boss: String) -> String:
 		if q.is_empty():
 			continue
 		var s := key_of(q) + " opens it. "
-		var req := str(q.get("requires", ""))
+		var before: Array = main.qs.missing(q)
+		var req := "" if before.is_empty() else str(before[0])
 		var take := "take %s from %s." % [str(q["title"]), _npc(str(q["giver"]))]
-		if req != "" and str(main.qs.st(req).get("s", "")) != "d" and main.qs.by_id.has(req):
+		if req != "" and main.qs.by_id.has(req):
 			var rq: Dictionary = main.qs.by_id[req]
 			s += "Hand in %s to %s, then %s" % [str(rq["title"]), _npc(main.qs.turn_in_of(rq)), take]
 		else:
