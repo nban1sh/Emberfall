@@ -35,6 +35,9 @@ void fragment() {
 }"
 
 const ChainFall = preload("res://scripts/chain_fall.gd")
+const ChainLash = preload("res://scripts/chain_lash.gd")
+const REEL := 24.0     # metres a second someone on the hook is dragged
+const LAND := 2.6      # metres in front of the boss they are dropped
 const SOON := 1.35   # how long before a marked blow lands someone standing in it moves
 const PLAN := 2.2    # how far ahead they look for where to go
 
@@ -50,6 +53,7 @@ var pushes: Array = []    # {"e", "dx", "dz", "t"}: whoever is being thrown or h
 var bar: Control          # boss_bar.gd
 var warning: Control      # attack_warning.gd
 var chains := {}          # boss type -> the weights hung over its room (chain_fall.gd)
+var lashes := {}          # boss type -> the hook and chains it throws and swings (chain_lash.gd)
 var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
 var _pool_sh: Shader
@@ -265,7 +269,7 @@ func _close(m) -> void:
 	m.ex["pose"] = str(data[m.mob_type].get("pose", "")) if not m.dead else ""
 	_glow(m, false)
 	pushes.clear()
-	main.P.buffs = main.P.buffs.filter(func(b): return b["id"] != "wound")
+	main.P.buffs = main.P.buffs.filter(func(b): return not b["id"] in ["wound", "boss_hook"])
 	_gate(m, false)
 	if m.bubble != null:
 		m.bubble.visible = false
@@ -912,14 +916,18 @@ func make_object(d: Dictionary) -> Dictionary:
 func _choose(m, st: Dictionary, tgt, ids: Array) -> bool:
 	var d: float = cb.dist(m, tgt)
 	var ready: Array = []
-	for id in ids:
+	for id: String in ids:
 		var mv: Dictionary = data[m.mob_type]["moves"][id]
 		var r: Array = mv.get("range", [0, 30])
 		if float(st["cds"].get(id, 0.0)) <= 0.0 and d >= float(r[0]) and d <= float(r[1]) + m.r and not (cb.rooted(m) and str(mv.get("kind", "")) in ["charge", "leap", "eat"]):
 			ready.append(id)
 	if ready.is_empty():
 		return false
-	return _begin(m, st, tgt, str(ready[rng.randi() % ready.size()]))
+	var id: String = str(ready[rng.randi() % ready.size()])
+	var first: Dictionary = data[m.mob_type]["moves"][id].get("near", {})
+	if not first.is_empty() and cb.dist(m, main.P) < float(first["within"]):
+		id = str(first["move"])      # the hook is for someone out of reach, so put them there
+	return _begin(m, st, tgt, id)
 
 
 func _begin(m, st: Dictionary, tgt, id: String) -> bool:
@@ -937,6 +945,10 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 		_hint(st, str(mv["hint"]))
 	_lay(m, st, tgt, mv)
 	match str(cur["kind"]):
+		"hook":
+			cur["len"] = INF      # it is over when whoever it catches has landed
+			m.ex["act"]["len"] = wind + 3.0
+			main.sfx("chain_rattle")
 		"charge":
 			var far := 0.0
 			while far < float(mv["length"]) and wd.walkable(m.x + sin(m.face) * (far + 0.5), m.z + cos(m.face) * (far + 0.5), 0.5):
@@ -1036,6 +1048,14 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 			w["x"] = w["follow"].x
 			w["z"] = w["follow"].z
 			_draw(m, w)
+		if w["mk"].get("aim", false):
+			w["x"] = m.x
+			w["z"] = m.z
+			w["face"] = atan2(main.P.x - m.x, main.P.z - m.z)
+			if w["node"] != null:
+				w["node"].position = Vector3(m.x, w["node"].position.y, m.z)
+				w["node"].rotation.y = float(w["face"])
+				w["node"].scale.z = maxf(0.05, cb.dist(m, main.P) / float(w["mk"]["length"]))
 		if w["node"] != null:
 			var span: float = float(w["lead"]) if w["follow"] != null else float(w["secs"])
 			(w["mat"] as ShaderMaterial).set_shader_parameter("k", clampf(1.0 - left / maxf(span, 0.01), 0.0, 1.0))
@@ -1195,6 +1215,8 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 	cur["t"] = float(cur["t"]) + dt
 	var t: float = cur["t"]
 	_act_time(m, dt)
+	if mv.has("whirl"):
+		_whirl(m, mv, t)
 	match str(cur["kind"]):
 		"stagger":
 			if t >= float(cur["len"]):
@@ -1239,12 +1261,10 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			m.x = lerpf(from.x, to.x, k)
 			m.z = lerpf(from.y, to.y, k)
 			m.ex["lift"] = float(cur["lift"]) * (1.0 - k) + 3.2 * sin(k * PI)
-		"pull":
-			if t >= float(cur["wind"]) and not cur.get("done", false):
-				cur["done"] = true
-				for e in [main.P] + main.party.members():
-					if not e.dead and cb.dist(m, e) < float(mv["marks"][0]["radius"]):
-						_throw(e, Vector2(m.x - e.x, m.z - e.z), maxf(0.0, cb.dist(m, e) - 2.6))
+		"hook":
+			_hook(m, st, cur, mv, dt)
+			if m.dead or main.P.dead or not active.has(m):
+				return
 		"eat":
 			_eat(m, st, cur, mv, dt)
 			return
@@ -1255,7 +1275,122 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			main.shake(0.2)
 			_stagger(m, float(mv["stagger"]))
 		elif mv.has("then"):
-			_begin(m, st, tgt, str(mv["then"]))
+			_begin(m, st, tgt, _next(m, st, mv["then"]))
+
+
+## The move that follows: the one named, or of several any that belongs to the phase it is in.
+func _next(m, st: Dictionary, then) -> String:
+	if not then is Array:
+		return str(then)
+	var known: Array = data[m.mob_type]["phases"][maxi(0, int(st["phase"]))].get("moves", [])
+	var can: Array = then.filter(func(id): return known.has(id))
+	return str(then[0] if can.is_empty() else can[rng.randi() % can.size()])
+
+
+## The hook: swung round overhead, thrown at the player, whom it always finds, and hauled back in with them
+## on it. They fly straight over whatever stands in the way, so nothing in the room can stop the pull, and
+## come down in front of the boss, held for "snare" seconds more. Whatever it does next ("then") has to
+## leave them time to run after that.
+func _hook(m, st: Dictionary, cur: Dictionary, mv: Dictionary, dt: float) -> void:
+	var P = main.P
+	var t: float = float(cur["t"]) - float(cur["wind"])
+	var lash = lashes.get(m.mob_type)
+	var weapon = _weapon(m)
+	var hand: Vector3 = weapon.global_position if weapon != null else Vector3(m.x, m.y + 2.4, m.z)
+	var chest := Vector3(P.x, P.y + 1.1, P.z)
+	if not cur.has("down"):
+		m.face = lerp_angle(m.face, atan2(P.x - m.x, P.z - m.z), minf(1.0, dt * 10.0))
+	var body = m.m.get("boss")
+	if t < 0.0:
+		if body != null:
+			body.reach_for(Vector3(m.x, m.y + 9.0, m.z), 0.0)
+		if lash != null:
+			lash.circle(hand, Vector3(m.x, m.y + 3.7, m.z), 1.0 + t / float(cur["wind"]), weapon)
+		return
+	if body != null:      # the arm follows the hook out, then hauls it back
+		body.reach_for(chest, 0.0 if not cur.has("caught") else smoothstep(0.0, 0.25, t - float(cur["caught"])))
+	if not cur.has("fly"):
+		cur["fly"] = clampf(cb.dist(m, P) / 45.0, 0.12, 0.6)
+		main.sfx("chain_drop")
+	if t < float(cur["fly"]):
+		if lash != null:
+			lash.shot(hand, hand.lerp(chest, t / float(cur["fly"])), 1.0, weapon)
+		return
+	if not cur.has("caught"):
+		cur["caught"] = t
+		P.charging = null
+		P.cast = null
+		main.hud.set_cast(-1.0, "")
+		main.approach = null
+		for p in pushes.duplicate():
+			if p["e"] == P:
+				pushes.erase(p)
+		_snared(P, 9.0)
+		var far: float = maxf(0.0, cb.dist(m, P) - LAND)
+		if far > 1.0:      # off their feet for as long as it takes, but never much above head height
+			P.air = true
+			P.vy = clampf(float(main.game.get("gravity", 18.0)) * far / REEL * 0.5, 2.5, 6.0)
+		m.ex["act"] = {"anim": "haul", "t": 0.0, "hit": maxf(0.3, far / REEL), "len": far / REEL + 0.7}
+		main.shake(0.2)
+		main.sfx("chain_rattle")
+		cb._dust_burst(P, 1.0, 8)
+		if float(mv.get("mult", 0.0)) > 0.0:
+			cb.cause = {"move": str(mv["name"]), "tip": tip(mv, {"shape": "circle"})}
+			_strike(m, st, P, float(mv["mult"]), false)
+			if P.dead or not active.has(m):
+				return
+	if not cur.has("down"):
+		var d: float = cb.dist(m, P)
+		var go := minf(REEL * dt, d - LAND)
+		if go > 0.0:
+			P.x += (m.x - P.x) / d * go
+			P.z += (m.z - P.z) / d * go
+		if d - go <= LAND + 0.05:
+			var at := _open_near(Vector2(P.x, P.z), main.PLAYER_R)
+			P.x = at.x
+			P.z = at.y
+			cur["down"] = t
+			_snared(P, float(mv["snare"]))
+			cb._dust_burst(P, 1.4, 10)
+			cur["len"] = float(cur["t"]) + float(mv.get("recover", 0.25))
+	if lash != null:
+		lash.shot(hand, Vector3(P.x, P.y + 1.1, P.z), 0.0 if not cur.has("down") else 0.6, weapon)
+
+
+## Held on the chain: free to fight, but not to walk.
+func _snared(e, secs: float) -> void:
+	cb.buff(e, {"id": "boss_hook", "status": "hooked", "dur": secs, "root": true})
+
+
+## The hook in the boss's hand, or null.
+func _weapon(m):
+	var root = m.m.get("root")
+	if root == null or not root.has_meta("weapon_node"):
+		return null
+	var w = root.get_meta("weapon_node")
+	return w if is_instance_valid(w) and w.is_inside_tree() else null
+
+
+## A move with "whirl": the chains go round faster and faster and reach the outer edge of each of its
+## rings just as that ring lands.
+func _whirl(m, mv: Dictionary, t: float) -> void:
+	var lash = lashes.get(m.mob_type)
+	if lash == null:
+		return
+	var wind := float(mv["windup"])
+	var reach := lerpf(0.8, ChainLash.CLOSE - 0.5, smoothstep(0.0, wind * 0.7, t))
+	var last := wind
+	for mk in mv["marks"]:
+		last = wind + float(mk.get("delay", 0.0))
+		reach = lerpf(reach, float(mk["radius"]), smoothstep(last - 0.3, last, t))
+	reach = lerpf(reach, 0.8, smoothstep(last + 0.12, last + 0.45, t))
+	if t > last + 0.45:
+		return
+	var body = m.m.get("boss")
+	if body != null:
+		body.reach_for(Vector3(m.x, m.y + 9.0, m.z), 0.0)
+	var turn := t * 3.0 + 2.2 * minf(t, wind) * minf(t, wind) + 7.0 * maxf(0.0, t - wind)
+	lash.storm(Vector3(m.x, m.y, m.z), turn, reach, smoothstep(wind * 0.5, wind, t), _weapon(m))
 
 
 func _eat(m, st: Dictionary, cur: Dictionary, mv: Dictionary, dt: float) -> void:
@@ -1316,6 +1451,11 @@ func _shove(dt: float) -> void:
 
 
 # ---------------- who stands where ----------------
+## A faint mark that hurts nobody only announces what is coming; there is no stepping out of it.
+func _only_news(w: Dictionary) -> bool:
+	return w["mk"].get("faint", false) and float(w["mk"].get("mult", 0.0)) <= 0.0
+
+
 ## Whether a point is inside a mark or a pool. For "safe" marks: outside every circle of light.
 func inside(w: Dictionary, x: float, z: float) -> bool:
 	var mk: Dictionary = w["mk"]
@@ -1359,7 +1499,7 @@ func danger(x: float, z: float, secs := 9.0, seen := 0.0) -> bool:
 				return true
 		for w in st["marks"]:
 			var ahead := maxf(secs, 3.6) if secs >= SOON and str(w["mk"]["shape"]) == "safe" else secs
-			if w["shown"] and float(w["secs"]) - float(w["t"]) <= ahead and float(w["t"]) >= seen and inside(w, x, z):
+			if w["shown"] and not _only_news(w) and float(w["secs"]) - float(w["t"]) <= ahead and float(w["t"]) >= seen and inside(w, x, z):
 				return true
 	return false
 
@@ -1387,7 +1527,7 @@ func dodge(e, dt: float, seen := 0.4, spd := 7.5) -> bool:
 func _due(seen: float) -> Array:
 	return _all("marks").filter(func(w):
 		var left: float = float(w["secs"]) - float(w["t"])
-		return w["shown"] and float(w["t"]) >= seen and left <= (3.6 if str(w["mk"]["shape"]) == "safe" else PLAN))
+		return w["shown"] and not _only_news(w) and float(w["t"]) >= seen and left <= (3.6 if str(w["mk"]["shape"]) == "safe" else PLAN))
 
 
 func _all(what: String) -> Array:
@@ -1471,6 +1611,12 @@ func _gate(m, shut: bool) -> void:
 ## Hangs the chains of a "fall" mark over the boss's room. Done as
 ## its floor is entered, not when the attack comes. "hangs": true in bosses.json asks for it.
 func _hang(m) -> void:
+	if data[m.mob_type].get("lash", false) and not lashes.has(m.mob_type) and m.ex.has("arena") and main.crypt.level == int(m.ex["arena"]["level"]):
+		var l := ChainLash.new()
+		l.level = int(m.ex["arena"]["level"])
+		main.world_root.add_child(l)
+		l.setup(Color(str(data[m.mob_type]["color"])))
+		lashes[m.mob_type] = l
 	if chains.has(m.mob_type) or not data[m.mob_type].get("hangs", false) or not m.ex.has("arena") or main.crypt.level != int(m.ex["arena"]["level"]):
 		return
 	var b: Dictionary = data[m.mob_type]
@@ -1502,14 +1648,15 @@ func _hang(m) -> void:
 
 
 func _hung(dt: float) -> void:
-	for t in chains.keys():
-		var c = chains[t]
-		if not is_instance_valid(c) or main.crypt.level != c.level:
-			chains.erase(t)
-			if is_instance_valid(c):
-				c.queue_free()
-			continue
-		c.step(dt)
+	for all: Dictionary in [chains, lashes]:
+		for t in all.keys():
+			var c = all[t]
+			if not is_instance_valid(c) or main.crypt.level != c.level:
+				all.erase(t)
+				if is_instance_valid(c):
+					c.queue_free()
+				continue
+			c.step(dt)
 
 
 ## What closes the door: a grid of iron, or in the caves a row of sharpened stakes.

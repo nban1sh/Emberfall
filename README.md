@@ -143,6 +143,9 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Every marked attack that catches you leaves a wound for 20 seconds: the next one hits harder and healing does less.
   At four wounds the Gaoler drags you in for his Life Sentence, or the Brood Queen's young hatch out of you.
+- Brannoc the Gaoler throws a hook that always finds you, hauls you in and holds you for a moment; someone standing at
+  his feet gets his boot first. What follows is a Bonebreaker (run) or, later on, a Chain Storm (stay close). The hook
+  and the whirling chains are `scripts/chain_lash.gd`.
 - A warning in the upper middle of the screen names each marked attack, counts down to it and says what to do
   (`scripts/attack_warning.gd`). It and the edges of the screen turn red while you stand where the blow will land. A
   boss's attacks always show, everything else's only while you are in one. The advice is a move's `hint` in

@@ -21,6 +21,7 @@ func _process(_d: float) -> bool:
 		_marks()
 		_vurn_ward()
 		_ledge()
+		_hooked()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -81,7 +82,8 @@ func _data() -> void:
 				_ok(moves.has(id), "%s has no move %s" % [b, id])
 		var wound: Dictionary = fi.data[b].get("wound", {})
 		for id in moves.keys() + ([str(wound["then"])] if wound.has("then") else []):
-			for nx in [str(moves.get(id, {}).get("then", "")), str(wound.get("then", ""))]:
+			var after = moves.get(id, {}).get("then", "")
+			for nx in (after if after is Array else [str(after)]) + [str(wound.get("then", "")), str(moves.get(id, {}).get("near", {}).get("move", ""))]:
 				if nx != "":
 					used[nx] = true
 					_ok(moves.has(nx), "%s has no move %s" % [b, nx])
@@ -406,6 +408,57 @@ func _vurn_ward() -> void:
 		_ok(m.hp < h and not fi.warded(m) and not m.buffs.any(func(b): return b["id"] == "ward"), "with the heaps broken he can be hurt")
 		fi.reset(m)
 	main.crypt.deep["seals"] = seals
+
+
+## Nick, Dec 25: Brannoc's hook always brings the player in, from anywhere in the room and over whatever
+## stands in it, holds them a moment, and leaves enough time after that to run from the Bonebreaker.
+func _hooked() -> void:
+	var fi = main.fights
+	var P = main.P
+	var pit: Vector3 = main.wd.ct(538.55, 15.83)
+	for uv in [[0.05, 0.9], [0.5, 0.95], [0.95, 0.9], [0.5, 0.52]]:
+		var m = _face("gaoler")
+		var st: Dictionary = m.ex["st"]
+		st["cds"] = {}
+		for w in st["marks"]:
+			fi._drop(w)
+		st["marks"].clear()
+		st.erase("cur")
+		var p: Vector2 = fi._spot(m, uv)
+		if uv[1] == 0.52:      # the pit in the middle of the room right between them
+			p = Vector2(pit.x, pit.z + 6.0)
+			m.x = pit.x
+			m.z = pit.z - 6.0
+		P.x = p.x
+		P.z = p.y
+		fi._begin(m, st, P, "pull")
+		_ok(_until(4.0, func(): return st.get("cur", {}).has("down")), "the hook should bring the player in from %s" % str(uv))
+		_ok(main.combat.dist(m, P) < 4.0 and main.wd.walkable(P.x, P.z, 0.3) and main.combat.rooted(P), "from %s they should lie at his feet, held (%.1f m)" % [str(uv), main.combat.dist(m, P)])
+		_ok(_until(1.0, func(): return str(st.get("cur", {}).get("mv", {}).get("name", "")) == "Bonebreaker"), "the Bonebreaker should follow")
+		_ok(_until(1.5, func(): return not main.combat.rooted(P)), "the chain should let go")
+		var left: float = 0.0
+		for w in st["marks"]:
+			left = float(w["secs"]) - float(w["t"])
+		var run: float = (6.0 - main.combat.dist(m, P)) / 7.5
+		_ok(left > run + 0.3 and left < 1.4, "%.2f s to run %.2f s from the Bonebreaker" % [left, run])
+		fi.reset(m)
+		_ok(not main.combat.rooted(P), "the hook should go with the fight")
+	# someone who stands right by him is kicked away first
+	var b = _face("gaoler")
+	var bt: Dictionary = b.ex["st"]
+	for w in bt["marks"]:
+		fi._drop(w)
+	bt["marks"].clear()
+	bt.erase("cur")
+	P.x = b.x
+	P.z = b.z + 3.0
+	fi._choose(b, bt, P, ["pull"] if float(bt["cds"].get("pull", 0.0)) <= 0.0 else [])
+	bt["cds"]["pull"] = 0.0
+	if not bt.has("cur"):
+		fi._choose(b, bt, P, ["pull"])
+	_ok(str(bt["cur"]["mv"]["name"]) == "Gaoler's Boot", "he should kick away someone close first")
+	_ok(_until(3.0, func(): return str(bt.get("cur", {}).get("mv", {}).get("name", "")) == "Haul In") and main.combat.dist(b, P) > 7.0, "and then throw the hook (%.1f m)" % main.combat.dist(b, P))
+	fi.reset(b)
 
 
 ## Nick, Dec 24: Gutmaw jumps on his ledge, out of reach, while the dead come in. Those left alive
