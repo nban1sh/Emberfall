@@ -28,6 +28,7 @@ const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
+const ThroneRoom = preload("res://scripts/throne_room.gd")
 const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
 const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
@@ -757,26 +758,9 @@ func _furniture() -> void:
 			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12))
 			loose.append(Transform3D(b.scaled(Vector3(ln, ln, ln)), p + Vector3(cos(a) * d, 0.035 * ln / 0.4, sin(a) * d)))
 	wb._mm(_bone_mesh(), bone, loose, false)
-	# The Hollow King's throne on a raised dais, lit cold blue.
 	var tp: Array = cr.get("throne", [])
 	if not tp.is_empty() and _in(float(tp[0])):
-		var p: Vector3 = wd.ct(float(tp[0]), float(tp[1]))
-		wb.part(root, wb.box(9.0, 0.35, 6.0), st_m, p + Vector3(0, 0.17, 0.2))
-		wb.part(root, wb.box(6.0, 0.35, 4.0), st_m, p + Vector3(0, 0.52, 0.0))
-		wb.part(root, wb.box(1.8, 0.6, 1.2), st_m, p + Vector3(0, 0.99, -0.3))
-		wb.part(root, wb.box(1.8, 3.6, 0.35), st_m, p + Vector3(0, 2.5, -0.9))
-		for sx in [-1.0, 1.0]:
-			wb.part(root, wb.box(0.3, 1.0, 1.2), st_m, p + Vector3(sx * 0.95, 1.4, -0.3))
-			_named_prop(["skull", "large_bone"], 0.35, p + Vector3(sx * 2.3, 0.7, 0.8), rng.randf() * TAU)
-		var l := OmniLight3D.new()
-		l.light_color = Color("#6f9dff")
-		l.omni_range = 16.0
-		l.light_energy = 2.6
-		l.position = p + Vector3(0, 3.5, 2.5)
-		root.add_child(l)
-		# Two fire bowls hang either side of the dais, so the king sits in firelight against the cold blue.
-		for sx in [-1.0, 1.0]:
-			_hanging_lamp(p + Vector3(sx * 4.2, 0.0, 2.2))
+		ThroneRoom.build(self)
 
 
 # ---------------- Nick's bloodied woman ----------------

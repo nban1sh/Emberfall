@@ -237,8 +237,12 @@ func _placing() -> void:
 	en.place("thanes_edge")
 	_ok(en.placed.is_empty(), "an unlearned enchantment can't be placed")
 	_learn_all()
+	_ok(en.waiting().size() == 4, "one for each empty slot is waiting to be placed")
+	main.lessons.reset()
+	_ok(main.lessons._due("enchant") and main.lessons.words(main.lessons._card("enchant")).contains("Barrow March[/b], for your boots"), "the card names one and what it goes on")
 	var hp: float = main.P.armor
 	en.place("stonefoot")
+	_ok(en.waiting().size() == 3 and not en.waiting().any(func(e): return e["slot"] == "feet"), "the boots have theirs")
 	_ok(is_equal_approx(main.P.armor, hp * 1.1), "Stonefoot gives 10%% armor: %.1f from %.1f" % [main.P.armor, hp])
 	en.place("barrow_march")
 	_ok(en.placed.size() == 1 and is_equal_approx(main.P.armor, hp), "the second on the boots takes the first one's place")
