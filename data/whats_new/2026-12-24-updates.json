@@ -1,0 +1,49 @@
+{
+	"date": "2026-12-24",
+	"new": [
+		"The game has its name: Chained Embers.",
+		"A guided first hour: early quests lead from the fort to the crypt, a \"Next\" line and a gold arrow show the way, and tip cards explain each new thing. The journal ({journal}) keeps them.",
+		"Sourroot Camp on crypt floor 7: friendly goblins with quests, a trader and a fire to rest at.",
+		"Eadric, a wight at the crypt door, has warnings and hints that change as you go deeper.",
+		"The Forgotten Shrine has a purpose: its blessing opens the last door of the crypt.",
+		"One key, {interact}, talks, loots, gathers and uses whatever is in reach.",
+		"A waystone in the fort's square takes you to any crypt waystone you have touched.",
+		"Maps of the crypt floors on {map}, with stairs, waystones and the braziers you have found.",
+		"The menu, settings and help pause the game, and Settings has volume, mouse speed and keys.",
+		"Boss attacks are named and counted down before they land, and a window tells you what killed you.",
+		"Spears and halberds are held in two hands and have their own moves.",
+		"You can jump over tables, fences, railings and other low things.",
+		"Destroy items you don't want by dragging them out of the bags.",
+		"Painted treasure chests for each part of the crypt."
+	],
+	"changed": [
+		"In the crypt you no longer heal by yourself: use draughts, light braziers or rest at a waystone.",
+		"Every crypt floor has ten braziers. Each one you leave unlit makes that floor's boss 15% stronger.",
+		"Monsters you kill in the crypt stay dead for the whole trip.",
+		"Crypt floors wind through side rooms with branches and dead ends, and leading a prisoner out is a real fight.",
+		"Floor bosses wait behind a seal until you have taken their quest.",
+		"The crypt now runs from level 4 to 20. Existing characters keep their strength.",
+		"Standing in a boss's marked attacks leaves wounds that make the next one worse.",
+		"Forest fights are harder.",
+		"Sundering Strike has a 2 second cooldown, and the Warrior's other moves hit harder.",
+		"The crypt pays much less gold, and Hilde sells crypt armour worth saving for.",
+		"The main story leads to the Ember Forge before you face Morcant.",
+		"Morcant has a new look, a throne room and a throne he fights from.",
+		"The crypt's last boss has a new body and new attacks.",
+		"Crypt skeletons have new bodies, armour and stances.",
+		"The way into the crypt is a great stone arch with a stair going down.",
+		"Portraits and level badges for you, your target and your companions.",
+		"Quest rewards show as pictures, and main and side quests are listed apart.",
+		"People speak more naturally, and rescued prisoners move into the fort.",
+		"The thickest woods open into glades with trails, and meadows, village and farm have their own sounds."
+	],
+	"fixed": [
+		"Quests stay open until their reward fits in your bags, so nothing is lost.",
+		"Travelling by waystone no longer freezes the game.",
+		"Wolves, boars and goblins no longer turn pure black at night.",
+		"Some weapons were white or held backwards.",
+		"Shields sit on the arm instead of floating beside it.",
+		"The smithy's door is clear, and the stable stalls are whole.",
+		"The watchtower's roof stays in sight from the deck."
+	]
+}
