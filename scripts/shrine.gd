@@ -147,7 +147,7 @@ func use() -> bool:
 	elif ready():
 		bless()
 	else:
-		main.hud.chat("sys", "A small flame burns in the bowl. There's no wood or oil under it, and nobody seems to look after it.")
+		main.hud.event("A small flame burns in the bowl. There's no wood or oil under it, and nobody seems to look after it.")
 	return true
 
 

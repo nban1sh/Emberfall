@@ -1042,6 +1042,8 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 			if ResourceLoader.exists(ROOT + ef):
 				extra.append(ef)
 		ms["extra_models"] = extra
+		for k in ["legs", "feet"]:
+			ms[k + "_model"] = str(o.get("models", {}).get(k, "")).replace("%s", "female" if is_female else "male")
 		ms["parts"] = parts
 		var mc0: Dictionary = cfg.get("characters", {}).get("mixamo", {})
 		var r0 := str(mc0.get("by_role", {}).get(str(o.get("role", "")), ""))
@@ -1513,6 +1515,90 @@ func _attach_outfit(path: String, skel: Skeleton3D, material_override: Material 
 	return added
 
 
+var _shins := {}   # leg armour's file -> its shin cloth, or null when it reaches the ankle
+
+
+## The plain trouser leg from the knee down, to show under leg armour that stops short of the ankle.
+## Such armour is made for its own set's tall boots, so any other footwear would leave the shins open.
+## Gives null when there is nothing to fill. The cloth takes the colour of the armour's lower edge.
+func shin_cloth(legs: String, feet: String) -> Mesh:
+	if legs == "" or legs.get_base_dir() == feet.get_base_dir():
+		return null
+	if not _shins.has(legs):
+		_shins[legs] = _cut_shins(legs)
+	return _shins[legs]
+
+
+func _trousers(legs: String) -> String:
+	var smooth := str(cfg.get("characters", {}).get("modular", {}).get("smooth", ""))
+	return ROOT + smooth % ("pt_female_armor_cloth_00_legs" if legs.contains("female") else "pt_male_armor_cloth_00_legs")
+
+
+func _first_mesh(path: String) -> Mesh:
+	var sc := _scene(path)
+	if sc == null:
+		return null
+	var mis: Array = []
+	_mesh_instances(sc, mis)
+	var mesh: Mesh = null if mis.is_empty() else (mis[0] as MeshInstance3D).mesh
+	sc.free()
+	return mesh
+
+
+func _cut_shins(legs: String) -> Mesh:
+	var armour := _first_mesh(ROOT + legs)
+	var cloth := _first_mesh(_trousers(legs))
+	if armour == null or cloth == null:
+		return null
+	var bottom := armour.get_aabb().position.y
+	if bottom < cloth.get_aabb().position.y + 0.05:
+		return null
+	var worn := armour.surface_get_arrays(0)
+	var worn_at: PackedVector3Array = worn[Mesh.ARRAY_VERTEX]
+	var lowest := 0
+	for i in worn_at.size():
+		if worn_at[i].y < worn_at[lowest].y:
+			lowest = i
+	var arr := cloth.surface_get_arrays(0)
+	var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var index: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for t in range(0, index.size(), 3):
+		if (at[index[t]].y + at[index[t + 1]].y + at[index[t + 2]].y) / 3.0 < bottom + 0.07:   # tucked under the edge
+			kept.append_array([index[t], index[t + 1], index[t + 2]])
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var shade := PackedColorArray()
+	uv.resize(at.size())
+	uv2.resize(at.size())
+	shade.resize(at.size())
+	uv.fill((worn[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[lowest])
+	uv2.fill(Vector2(8.0, 0.0))   # marks our own armour for pt_armor.gdshader, which reads its shading from COLOR
+	shade.fill(Color(0.4, 0.1, 0.5))
+	for i in at.size():
+		at[i] -= normals[i] * 0.0015   # just inside the armour, so the two never flicker
+	arr[Mesh.ARRAY_VERTEX] = at
+	arr[Mesh.ARRAY_INDEX] = kept
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_COLOR] = shade
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+func _fill_shins(legs: String, feet: String, skel: Skeleton3D, material: Material) -> void:
+	var cloth := shin_cloth(legs, feet)
+	if cloth == null:
+		return
+	var had := skel.get_child_count()
+	_attach_outfit(_trousers(legs), skel, material)   # brings the skin the cut piece needs
+	for i in range(had, skel.get_child_count()):
+		(skel.get_child(i) as MeshInstance3D).mesh = cloth
+		skel.get_child(i).name = "Shins"
+
+
 ## Puts on one of the painted people's pieces. On the Low preset its plainer far versions take over sooner.
 func _attach_person(path: String, skel: Skeleton3D, material: Material) -> int:
 	var had := skel.get_child_count()
@@ -1667,6 +1753,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			var had := skel.get_child_count()
 			if _attach_outfit(ROOT + str(ef), skel, modular_material) == 0:
 				push_warning("[art] Could not attach armour piece: " + str(ef))
+			elif str(ef) == str(mx.get("legs_model", "")):
+				_fill_shins(str(ef), str(mx.get("feet_model", "")), skel, modular_material)
 			elif str(o.get("uniform", "")) != "":
 				for i in range(had, skel.get_child_count()):
 					skel.get_child(i).set_meta("uniform", true)

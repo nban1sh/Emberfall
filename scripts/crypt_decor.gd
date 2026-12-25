@@ -423,7 +423,7 @@ func _free(clear: Dictionary, p: Vector2, rad: float) -> bool:
 func _add(out: Dictionary, name: String, p: Vector2, h: float, a: float, sc: float) -> void:
 	if not out.has(name):
 		out[name] = []
-	out[name].append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * sc), Vector3(p.x, cb.y0 + h, p.y)))
+	out[name].append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * sc), Vector3(p.x, cb.y0 - cb.wd.sink(p.x, p.y) + h, p.y)))
 
 
 ## Instances of one model, a batch for each 16 m of floor, dropped from view when too far to make out.

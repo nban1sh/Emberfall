@@ -242,7 +242,7 @@ func disc(x: float, z: float, r: float, col: Color) -> Dictionary:
 	node.add_child(disc)
 	node.add_child(main.combat._ground_ring(r, Color(col, 0.9)))
 	main.world_root.add_child(node)
-	node.position = Vector3(x, main.wd.floor_y(x, z) + 0.08, z)
+	node.position = Vector3(x, main.wd.wet_y(x, z) + 0.08, z)
 	return {"node": node, "mat": mat}
 
 

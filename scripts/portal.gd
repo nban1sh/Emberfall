@@ -175,7 +175,7 @@ func _open() -> void:
 	_clear()
 	way = {"x": P.x, "z": P.z, "face": P.face, "dx": at.x, "dz": at.z, "lv": main.crypt.level}
 	main.sfx("holy_strike")
-	main.hud.chat("sys", main.keys.fill("The candle burns down at once, and a door of embers opens. Press {interact} beside it to go to Fort Aldmere."))
+	main.hud.event(main.keys.fill("The candle burns down at once, and a door of embers opens. Press {interact} beside it to go to Fort Aldmere."))
 	main._save()
 
 
@@ -185,7 +185,7 @@ func close(txt := "") -> void:
 		return
 	reset()
 	if txt != "":
-		main.hud.chat("sys", txt)
+		main.hud.event(txt)
 	main._save()
 
 
@@ -218,9 +218,9 @@ func _go_home() -> void:
 	var to := _fort("to")
 	var at := _fort("at")
 	main.teleport(to, atan2(to.x - at.x, to.z - at.z))
-	main.hud.chat("sys", "You step out into Fort Aldmere. The door stays open behind you, and takes you back once.")
+	main.hud.event("You step out into Fort Aldmere. The door stays open behind you, and takes you back once.")
 	if holds():
-		main.hud.chat("sys", "The crypt waits as you left it, and its chill comes with you: nothing heals by itself until you go back or let the door burn out.")
+		main.hud.event("The crypt waits as you left it, and its chill comes with you: nothing heals by itself until you go back or let the door burn out.")
 	main._save()
 
 
