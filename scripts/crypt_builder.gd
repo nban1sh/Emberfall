@@ -1635,10 +1635,11 @@ func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
 
 # ---------------- wall chains, urns and wall lights ----------------
 ## Chains on some of the barrow's and the gaol's walls, by a fixed seed so they stay put.
-## Whether tile x, y is so near a writing cut into the wall that irons hung there would cross it.
+## Whether tile x, y is so near a writing cut into the wall, or a lectern against it, that irons
+## hung there would cross it.
 func by_writing(x: int, y: int) -> bool:
 	for l in wd.cr.get("lore", []):
-		if l.has("wall_art") and Vector2(x - float(l["at"][0]), y - float(l["at"][1])).length() < 2.2:
+		if (l.has("wall_art") or str(l.get("kind")) == "journal") and Vector2(x - float(l["at"][0]), y - float(l["at"][1])).length() < 2.2:
 			return true
 	return false
 
