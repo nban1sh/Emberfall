@@ -376,7 +376,7 @@ for i in range(RIBS):
     if i < 5:
         fronts.append((z - 0.085 * U, CY - cage(z - 0.085 * U)[1]))
 st = Blob(0.0055 * U)
-stt = Vector((0, fronts[0][1] - 0.004 * U, fronts[0][0] + 0.028 * U))
+stt = Vector((0, fronts[0][1] + 0.012 * U, fronts[0][0] + 0.05 * U))
 stb = Vector((0, fronts[4][1] - 0.002 * U, fronts[4][0] - 0.01 * U))
 st.ball(stt, (0.036 * U, 0.013 * U, 0.03 * U))
 st.rod(stt, stb, 0.019 * U)
@@ -386,18 +386,27 @@ add_piece(st.mesh(320), "Spine2", "cage")
 # ------------------------------------------------------------------ shoulders
 for side, sx in (("Left", 1), ("Right", -1)):
     arm, shb = P(side + "Arm"), side + "Shoulder"
-    cs = stt + LEFT * sx * 0.026 * U + UP * 0.014 * U
-    ce = arm + UP * 0.034 * U + FWD * 0.004 * U
-    add_piece(tube(bez(cs, cs.lerp(ce, 0.45) + FWD * 0.045 * U + UP * 0.012 * U, ce, 8),
-                   [r * U * G for r in (0.016, 0.014, 0.0125, 0.012, 0.012, 0.013, 0.015, 0.012)], 7), shb)
+    # collarbone: a short S from the top of the breastbone to the point of the shoulder, lying close on the
+    # ribs. It bends with both ends, so it stays joined when the shoulder moves, and goes under a breastplate.
+    cs = stt + LEFT * sx * 0.022 * U + UP * 0.012 * U
+    ce = arm + UP * 0.012 * U + BACKV * 0.006 * U - LEFT * sx * 0.02 * U
+    c1 = cs.lerp(ce, 0.33) + FWD * 0.03 * U - UP * 0.004 * U
+    c2 = cs.lerp(ce, 0.7) + BACKV * 0.022 * U + UP * 0.004 * U
+    pts = [cs * (1 - t) ** 3 + c1 * 3 * t * (1 - t) ** 2 + c2 * 3 * t * t * (1 - t) + ce * t ** 3 for t in [i / 9 for i in range(10)]]
+
+    def along(p, cs=cs, ce=ce, shb=shb):
+        t = smooth(0.1, 0.85, (p.x - cs.x) / (ce.x - cs.x))
+        return {"Spine2": 1.0 - t, shb: t}
+
+    add_piece(tube(pts, [r * U * G for r in (0.0135, 0.0115, 0.01, 0.0095, 0.0095, 0.01, 0.0105, 0.0115, 0.0125, 0.011)], 7), along, "cage")
     sp = Blob(0.0055 * U)
     bc = Vector((sx * SHX * 0.5, CY + CD * 0.93, Z1 - 0.075 * U))
     turn = Quaternion(UP, -sx * 0.45)
     sp.ball(bc, (0.052 * U, 0.013 * U, 0.066 * U), rot=turn)
     sp.ball(bc - UP * 0.062 * U - LEFT * sx * 0.016 * U, (0.022 * U, 0.011 * U, 0.036 * U), rot=turn)
-    acro = arm + UP * 0.036 * U + BACKV * 0.014 * U
-    sp.rod(bc + UP * 0.03 * U - LEFT * sx * 0.035 * U, acro, 0.015 * U)
-    sp.ball(acro, (0.026 * U, 0.024 * U, 0.014 * U))
+    acro = arm + BACKV * 0.022 * U - LEFT * sx * 0.03 * U      # tucked in behind the shoulder, not a second rail
+    sp.rod(bc + UP * 0.012 * U - LEFT * sx * 0.02 * U, acro, 0.015 * U)
+    sp.ball(acro, (0.02 * U, 0.018 * U, 0.014 * U))
     add_piece(sp.mesh(300), shb, "cage")
 
 # ------------------------------------------------------------------ pelvis
@@ -614,6 +623,24 @@ def pauldron(side, sx, kind, lames=3, size=1.0):
 
 for side, sx in (("Left", 1), ("Right", -1)):
     pauldron(side, sx, "iron")
+    # the shoulder of the harness: one plate from the neck of the breastplate out under the pauldron, so the
+    # arm doesn't hang off the armour by a bare bone
+    A = P(side + "Arm")
+    i0, i1 = Vector((sx * CW * 0.42, CY, Z1 + 0.022 * U)), Vector((A.x - sx * 0.012 * U, A.y, A.z + 0.052 * U))
+
+    def yoke(u, v, i0=i0, i1=i1):
+        a = (u - 0.5) * math.pi
+        half = (CD * 0.86 + 0.03 * U * G) * (1.0 - v) + 0.062 * U * G * v
+        p = i0.lerp(i1, v)
+        return p + Vector((0, -math.sin(a) * half, math.cos(a) * 0.03 * U - 0.035 * U + 0.028 * U * math.sin(v * math.pi)))
+
+    def ride(p, i0=i0, i1=i1, side=side):
+        t = smooth(0.15, 0.9, (p.x - i0.x) / (i1.x - i0.x))
+        return {"Spine2": 1.0 - t, side + "Shoulder": t}
+
+    add_piece(shell(yoke, 12, 6, 0.008 * U, closed=False), ride, "iron")
+    add_piece(tube([yoke(0.0, j / 6) for j in range(7)], [0.0065 * U] * 7, 5), ride, "iron")
+    add_piece(tube([yoke(1.0, j / 6) for j in range(7)], [0.0065 * U] * 7, 5), ride, "iron")
     # greave on the shin and a vambrace on the forearm
     for a, b, bn, r in ((P(side + "Leg"), P(side + "Foot"), side + "Leg", 0.055), (P(side + "ForeArm"), P(side + "Hand"), side + "ForeArm", 0.043)):
         d = (b - a).normalized()
