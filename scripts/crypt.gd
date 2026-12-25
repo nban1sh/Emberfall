@@ -161,7 +161,7 @@ func _process(delta: float) -> void:
 			if PART_TEXT.has(th) and not deep["parts"].has(th):
 				deep["parts"].append(th)
 				_save_deep()
-				main.hud.chat("sys", str(PART_TEXT[th]))
+				main.hud.event(str(PART_TEXT[th]))
 		cb.show_level(lv)
 		main.omens.enter(lv)   # first: a new trip rolls the surprises afresh, and they look at the omen
 		surprises.enter(lv)
@@ -336,7 +336,7 @@ func _seals() -> void:
 				_save_deep()
 				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
 				main.hud.banner("A way opens below", "")
-				main.hud.chat("sys", txt)
+				main.hud.event(txt)
 				break
 
 
@@ -889,7 +889,7 @@ func _waystones() -> void:
 			main.omens.trip["warmed"].append("way " + at)   # once a trip, like a brazier's warmth
 			main.omens._save()
 			main.combat.refresh(1.0, 1.0)
-			main.hud.chat("sys", "The waystone makes you whole. It will not do so again on this trip.")
+			main.hud.event("The waystone makes you whole. It will not do so again on this trip.")
 		if at != "":
 			_open_waystone(at)
 		elif panel != null and panel.visible and panel.get_meta("kind", "") == "way":
@@ -905,7 +905,7 @@ func _camp() -> void:
 	in_camp = id
 	if id != "" and not camps_seen.has(id):
 		camps_seen[id] = true
-		main.hud.chat("sys", "You are in %s. %s" % [str(c["name"]), str(c.get("text", ""))])
+		main.hud.event("You are in %s. %s" % [str(c["name"]), str(c.get("text", ""))])
 
 
 ## Working out a floor's walls takes seconds. It is done on a worker thread while the light gathers,
@@ -970,7 +970,7 @@ func travel(id: String) -> void:
 	if panel != null:
 		panel.visible = false
 	main.teleport(w["to"], PI)
-	main.hud.chat("sys", w["text"])
+	main.hud.event(str(w["text"]))
 	if id == CANDLE:
 		main.portal.came_back()
 		return
@@ -1089,7 +1089,7 @@ func read_lore(l: Dictionary) -> void:
 	if not deep["read"].has(l["id"]):
 		deep["read"].append(l["id"])
 		_save_deep()
-		main.hud.chat("sys", "You read: " + str(l["title"]) + ". It is in your journal (%s)." % main.keys.name_of("journal"))
+		main.hud.event("You read: " + str(l["title"]) + ". It is in your journal (%s)." % main.keys.name_of("journal"))
 		main.hud.journal.refresh()
 
 
@@ -1380,7 +1380,7 @@ func _beacons() -> void:
 		if xp > 0 and P.lv < main.combat.max_level():
 			P.xp += xp
 			main.combat.float_text(P, "+" + str(xp) + " XP", Color("#c9a7ff"))
-			main.hud.chat("sys", "Every brazier on " + str(li.get("name", "this floor")) + " burns. +" + str(xp) + " experience.")
+			main.hud.event("Every brazier on " + str(li.get("name", "this floor")) + " burns. +" + str(xp) + " experience.")
 			main.combat.level_check()
 
 
