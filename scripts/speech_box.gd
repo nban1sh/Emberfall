@@ -6,7 +6,7 @@ extends PanelContainer
 const UiSkin = preload("res://scripts/ui_skin.gd")
 const WIDE := 420.0
 const FADE := 0.6
-const ABOVE := 160.0        # clear of the action bar and the cast bar
+const ABOVE := 222.0        # clear of both action bars, the XP bar and the cast bar (PR 149)
 
 var who: Label
 var said: VBoxContainer
