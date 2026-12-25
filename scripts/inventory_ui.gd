@@ -555,6 +555,7 @@ var _vend_sc: ScrollContainer = null
 var _vend_scroll := 0
 var _vend_where := ""        # page and tab the scroll belongs to
 
+const SET_BONUS_SCORE := 5.0   # what one set bonus counts for beside a piece's stats (_against_worn)
 const VEND_SORTS := [["price", "Cheapest first"], ["upgrade", "Upgrades first"], ["rarity", "Best first"]]
 const RARITY_ORDER := ["poor", "common", "uncommon", "rare", "epic", "relic"]
 
@@ -637,7 +638,15 @@ func _against_worn(id: String):
 	var w: Dictionary = it.item(cur)
 	if bool(d.get("two_hand", false)) != bool(w.get("two_hand", false)):
 		return null
-	return float(_gain(id)[0]) + _extras(d) - _extras(w)
+	return float(_gain(id)[0]) + _extras(d) - _extras(w) + _set_gain(id)
+
+
+## What a swap does to the set bonuses: a piece that would break one has to be clearly better to be worth it.
+func _set_gain(id: String) -> float:
+	if it.main.sets.on.is_empty() and not it.item(id).has("bonus_set"):
+		return 0.0
+	var bonuses: Array = it.main.sets.swap(id)
+	return (bonuses[0].size() - bonuses[1].size()) * SET_BONUS_SCORE
 
 
 ## Whether the player could put this on now and be better off.

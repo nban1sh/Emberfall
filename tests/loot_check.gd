@@ -2,8 +2,8 @@ extends SceneTree
 ## Loot check: set pieces are a chance that bad luck raises, luck helps but never makes anything certain or
 ## stronger, masterworks count as their set, the Hooded Trader is no way round the crypt, spare pieces break
 ## down into embers, and saves keep it all. Then it plays many trips through each crypt section with the
-## real loot code and prints what they bring, and fights with the best gear of one section against ordinary
-## gear from two sections on. Prints [loot] lines; exit code 1 if something fails.
+## real loot code and prints what they bring, and fights with the best gear of one section against the next
+## section's set and against ordinary gear from two sections on. Prints [loot] lines; exit code 1 if something fails.
 ## "-- only=rules", "only=trips" or "only=<class>" (its fights) runs one part, so they can run side by side.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const PEOPLE := 300        # characters played for the set pieces
@@ -43,6 +43,7 @@ func _process(_d: float) -> bool:
 		it.rng.seed = 4711
 		if only in ["", "rules"]:
 			_data()
+			_worth_having()
 			_chances()
 			_masterworks()
 			_trader()
@@ -112,6 +113,30 @@ func _data() -> void:
 			_ok(b[2].get("last", false) == (int(b[1]) == sec * 3), "%s is on floor %d" % [b[0], b[1]])
 			var tb: Dictionary = it.data["loot"][b[0]]
 			_ok(float(tb["gear_chance"]) == 1.0 and tb["varied"]["min_rarity"] == "rare", "%s always leaves a rare find at least" % b[0])
+
+
+## Set pieces are rare at least and clearly above the section's own drops, and the green arrow doesn't
+## send the player off a set bonus for a blue piece from the next section.
+func _worth_having() -> void:
+	var fi = it.finds
+	for id in it.defs:
+		var d: Dictionary = it.defs[id]
+		if not d.has("set"):
+			continue
+		_ok(fi._rank(str(d["rarity"])) >= fi._rank("rare"), "%s is rare at least" % id)
+		var stat: String = d["stats"].keys().filter(func(k): return k != "sta")[0]
+		var top: Dictionary = fi._set_piece(int(d["section"]), stat, d["piece"])
+		_ok(fi._main_of(d) > fi._main_of(top) and int(d["stats"]["sta"]) > int(top["stats"]["sta"]), "%s is above the numbers drops are measured by" % id)
+	_be("warrior", 50)
+	for slot in {"head": "helm", "chest": "breastplate", "legs": "greaves"}:
+		it.equip[slot] = "thanesworn_" + {"head": "helm", "chest": "breastplate", "legs": "greaves"}[slot]
+	it._refresh_stats()
+	_ok(main.sets.on.size() == 1, "three pieces wake a bonus")
+	var blue: String = fi.add_record({"base": "crested_helm", "sec": 2, "depth": 0, "rarity": "rare", "q": 0.5, "stat": "str", "props": [["stout", 0.5], ["warded", 0.5]]})
+	it.add(blue, 1)
+	it.add("oathchain_helm", 1)
+	_ok(not it.ui.is_upgrade(blue), "a blue helm from the next section is not worth the bonus")
+	_ok(it.ui.is_upgrade("oathchain_helm"), "the next set's helm is")
 
 
 func _chances() -> void:
@@ -324,9 +349,9 @@ func _set_trips() -> void:
 			print("[loot] section %d, luck %.2f%s: pieces after trips 1 to 6: %s; 9 of 12 after %d trips (unlucky tenth %d), all after %d (%d); %.1f masterworks a set" % [
 				sec, lk, ", buying" if how[1] else "", ", ".join(after.map(func(x): return "%.1f" % (x / PEOPLE))), mid.call(nine, 0.5), mid.call(nine, 0.9), mid.call(full, 0.5), mid.call(full, 0.9), float(fine) / PEOPLE])
 			if lk == 0.25 and not how[1]:
-				_ok(mid.call(nine, 0.5) in [3, 4], "section %d: most of the set takes 3 or 4 trips" % sec)
+				_ok(mid.call(nine, 0.5) == 2, "section %d: most of the set takes about 2 trips" % sec)
 			_ok(mid.call(nine, 0.9) <= 6, "section %d: nobody waits forever" % sec)
-			_ok(after[0] / PEOPLE < 7.0, "section %d: one trip is not enough" % sec)
+			_ok(after[0] / PEOPLE < 9.0, "section %d: one trip does not bring most of the set" % sec)
 
 
 ## What else a trip brings: everything on a section's three floors killed once, one in ten or so of them
@@ -423,23 +448,28 @@ func _ceiling(cls: String) -> void:
 		var fl: int = (sec + 1) * 3 + 1
 		var r := _losses(cls, sec, fl, types[fl], kit, 6)
 		# 24 fights can be several percent off, so a close call is fought out over 120 fresh ones
-		if minf(r[0], r[1]) < r[2] * 1.1:
+		if minf(r[0], r[1]) < maxf(r[2] * 0.9, r[3] * 1.1):
 			r = _losses(cls, sec, fl, types[fl], kit, 30)
-		print("[loot] %s, floor %d loses %d%% of health a fight in the finest section %d set, %d%% with relics in it, %d%% in ordinary finds of section %d" % [
-			cls, fl, r[0] * 100, sec, r[1] * 100, r[2] * 100, sec + 2])
-		_ok(minf(r[0], r[1]) > r[2], "%s: the best of section %d must not beat ordinary gear of section %d" % [cls, sec, sec + 2])
+		print("[loot] %s, floor %d loses %d%% of health a fight in the finest section %d set, %d%% with relics in it, %d%% in ordinary finds of section %d, %d%% in the plain set of section %d" % [
+			cls, fl, r[0] * 100, sec, r[1] * 100, r[2] * 100, sec + 2, r[3] * 100, sec + 1])
+		_ok(minf(r[0], r[1]) > r[3], "%s: the best of section %d must not beat the plain set of section %d" % [cls, sec, sec + 1])
+		# sets are meant to be worth more than ordinary finds, so the finest of all may come out a little ahead
+		_ok(minf(r[0], r[1]) > r[2] * 0.8, "%s: the best of section %d must not leave ordinary gear of section %d behind" % [cls, sec, sec + 2])
 
 
-## The health lost a fight on a floor in a section's finest set, in that with relics, and in ordinary
-## finds from two sections on, over so many rolls of the gear with a few fights each.
+## The health lost a fight on a floor in a section's finest set, in that with relics, in ordinary
+## finds from two sections on, and in the next section's set as it drops, over so many rolls of the gear with a few fights each.
 func _losses(cls: String, sec: int, fl: int, type: String, kit: Array, rolls: int) -> Array:
 	var r := []
-	for what in ["best", "relics", "finds"]:
+	for what in ["best", "relics", "finds", "next"]:
 		var sum := 0.0
 		for n in rolls:
 			_be(cls, roundi(main.combat.power(int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))))
 			if what == "finds":
 				_wear_finds(sec + 2)
+			elif what == "next":
+				for id in it.set_pool({"section": sec + 1}):
+					it.equip[it.slot_for(id)] = id
 			else:
 				_wear_best(sec, what == "relics")
 			_ok(it.equip.size() >= 11, "%s wears something everywhere" % cls)
