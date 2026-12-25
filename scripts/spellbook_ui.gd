@@ -24,6 +24,9 @@ func setup(hud_ref, bar_ref) -> void:
 	var reset: Button = hud._button("Reset bar", func(): bar.restore_default())
 	reset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(reset)
+	var change: Button = hud._button("Change keys", func(): hud.toggle_panel("settings"))
+	change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(change)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -48,7 +51,8 @@ func refresh() -> void:
 	rows = {}
 	for id in bar.main.combat.kit:
 		_row(str(id))
-	_row(bar.POTION)
+	for id in bar.usable():
+		_row(id)
 
 
 ## The ability in the book under the cursor, or "".
@@ -62,8 +66,8 @@ func pointed_at() -> String:
 
 
 func _row(id: String) -> void:
-	var potion: bool = id == bar.POTION
-	var a: Dictionary = bar.main.items.item(bar.main.items.potion_id()) if potion else bar.main.combat.abil[id]
+	var potion: bool = bar.is_item(id)   # or another item from the bags
+	var a: Dictionary = bar.main.items.item(bar.item_of(id)) if potion else bar.main.combat.abil[id]
 	var need_lv := 1 if potion else int(a.get("level", 1))
 	var locked: bool = bar.main.P.lv < need_lv
 	var slot: int = bar.slot_of(id)
