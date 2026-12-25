@@ -4,6 +4,8 @@
 ## crypt_builder.gd calls build_level(n) while it builds level n, with wb.root set to that level's node.
 extends RefCounted
 
+const CryptCave = preload("res://scripts/crypt_cave.gd")
+
 var cb                      # crypt_builder.gd
 var _m := {}                # cached materials
 var _rocks: Array = []      # meshes from assets/nature-extra/rocks-made
@@ -420,11 +422,22 @@ func _side_bars(h: Node3D, pos: Vector3) -> void:
 	h.add_child(mi)
 
 
-## A block of masonry between two corners.
+## A block of masonry between two corners, shaded as the cave shades its own walls (crypt_cave.gd): darker toward
+## the foot and up into the dark. Left white it comes out half as bright again, and browner than the walls beside it.
 func _stone(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 	var box := BoxMesh.new()
 	box.size = (b - a).abs()
-	st.append_from(box, 0, Transform3D(Basis(), (a + b) * 0.5))
+	box.subdivide_height = int(box.size.y / 0.5)     # the shading is per corner: cut it often enough up the height
+	var arr := box.get_mesh_arrays()
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var wall_h := float(CryptCave.LOOKS["gaol"]["wall_h"])
+	for i in arr[Mesh.ARRAY_INDEX]:
+		var v: Vector3 = verts[i] + (a + b) * 0.5
+		var shade := 0.8 * lerpf(0.65, 1.0, clampf(v.y / 1.5, 0.0, 1.0)) * lerpf(1.0, 0.7, clampf((v.y - wall_h + 1.0) / 3.0, 0.0, 1.0))
+		st.set_color(Color(shade, shade * 0.97, shade * 0.93))
+		st.set_normal(norms[i])
+		st.add_vertex(v)
 
 
 ## A round iron cage, standing or hung from a chain, with bones inside.
