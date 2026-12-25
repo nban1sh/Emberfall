@@ -2489,7 +2489,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 	hud.banner(str(l["name"]), str(l["desc"]))
 	hud.chat("disc", "Discovered: " + str(l["name"]) + " (" + str(disc.size()) + "/" + str(total) + ")")
 	if disc.size() == total:
-		hud.chat("sys", "You found every place in the woods. You are now an Explorer of Thornwatch.")
+		hud.event("You found every place in the woods. You are now an Explorer of Thornwatch.")
 	_save()
 
 

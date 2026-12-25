@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Notice := preload("res://scripts/notice.gd")
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
 const RewardView = preload("res://scripts/reward_view.gd")
@@ -81,6 +82,7 @@ var menu_tips: Button
 var banner_label: Label
 var death_text: Label
 var banner_tween: Tween
+var notices: Notice
 var panels := {}
 var big_map: Control
 var disc_grid: GridContainer
@@ -950,6 +952,14 @@ func _build_game() -> void:
 	banner_label.modulate.a = 0.0
 	game_box.add_child(banner_label)
 
+	# story and danger lines, under the banner and clear of the attack warning
+	notices = Notice.new()
+	notices.add_theme_font_size_override("font_size", 24)
+	notices.add_theme_color_override("font_color", Color("#fff0cc"))
+	notices.add_theme_font_override("font", serif)
+	_place(notices, 0.24, 0.17, 0.76, 0.17, 0, 135, 0, 205)
+	game_box.add_child(notices)
+
 	# target frame
 	tf_box = UnitFrame.new(self, true)
 	_place(tf_box, 0, 0, 0, 0, 318, 20, 548, 100)
@@ -1621,6 +1631,12 @@ func chat(kind: String, msg: String) -> void:
 	chat_log.newline()
 	while chat_log.get_paragraph_count() > 80:
 		chat_log.remove_paragraph(0)
+
+
+## A story or danger moment: written to the log and shown on screen for a few seconds.
+func event(msg: String) -> void:
+	chat("sys", msg)
+	notices.push(msg)
 
 
 func banner(title: String, sub: String) -> void:
