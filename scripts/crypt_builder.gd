@@ -581,6 +581,9 @@ var _pre_done := {}        # n -> meshes made ahead for a level not built yet
 
 ## Starts working out level n's walls on a worker thread. One floor at a time, unless now is set: the player
 ## is waiting for this one, so it neither queues behind another floor nor holds back from the processor.
+## Always a high priority task: Godot gets the graphics card's quick versions of new materials ready in the low
+## priority slots, of which a four-core PC has one or two. A floor in there kept them waiting for its whole
+## making, and until they come everything new is drawn the slow way.
 func prebuild(n: int, now := false) -> void:
 	_tidy_jobs()
 	if levels.has(n) or _pre_done.has(n) or _jobs.has(n) or (not now and not _jobs.is_empty()):
@@ -600,7 +603,7 @@ func prebuild(n: int, now := false) -> void:
 		job["meshes"] = _rough_compute(x0, x1, th, job["cave"], now)
 		if now:   # here and not in _tidy_jobs, which nobody calls once the player has quit to the title
 			CryptCave.hurry_by(-1)
-		, now)
+		, true)
 
 
 ## Moves finished work from _jobs to _pre_done, and with wait_n waits for that level's.
