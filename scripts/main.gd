@@ -2499,7 +2499,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 	hud.banner(str(l["name"]), str(l["desc"]))
 	hud.chat("disc", "Discovered: " + str(l["name"]) + " (" + str(disc.size()) + "/" + str(total) + ")")
 	if disc.size() == total:
-		hud.chat("sys", "You found every place in the woods. You are now an Explorer of Thornwatch.")
+		hud.event("You found every place in the woods. You are now an Explorer of Thornwatch.")
 	_save()
 
 
@@ -2677,7 +2677,7 @@ func _update_marker(dt: float) -> void:
 		return
 	marker_t += dt
 	marker.visible = true
-	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.floor_y(ctx, ctz)) + 0.06, ctz)
+	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.wet_y(ctx, ctz)) + 0.06, ctz)
 	var s := 1.0 + 0.15 * sin(marker_t * 6.0)
 	marker.scale = Vector3(s, 1.0, s)
 

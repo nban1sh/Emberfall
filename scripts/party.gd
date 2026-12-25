@@ -194,7 +194,7 @@ func on_death(e) -> void:
 	e.respawn_at = cb.now + float(data.get("respawn_seconds", 30))
 	e.foe = null
 	if cb._near_player(e):
-		hud.chat("sys", e.name + " has died.")
+		hud.event(e.name + " has died.")
 	refresh_ui()
 
 
