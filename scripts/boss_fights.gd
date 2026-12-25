@@ -477,7 +477,7 @@ func _splash(x: float, z: float, size: float) -> void:
 	g.set_color(0, Color(0.36, 0.62, 0.55, 0.8))
 	g.set_color(1, Color(0.05, 0.12, 0.11, 0.0))
 	p.color_ramp = g
-	p.position = Vector3(x, (wd.CRY_Y if wd.in_crypt(x, z) else wd.floor_y(x, z)) + 0.15, z)
+	p.position = Vector3(x, wd.wet_y(x, z) + 0.05, z)
 	main.world_root.add_child(p)
 	p.emitting = true
 	var tw: Tween = main.create_tween()
