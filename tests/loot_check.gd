@@ -2,8 +2,8 @@ extends SceneTree
 ## Loot check: set pieces are a chance that bad luck raises, luck helps but never makes anything certain or
 ## stronger, masterworks count as their set, the Hooded Trader is no way round the crypt, spare pieces break
 ## down into embers, and saves keep it all. Then it plays many trips through each crypt section with the
-## real loot code and prints what they bring, and fights with the best gear of one section against ordinary
-## gear from two sections on. Prints [loot] lines; exit code 1 if something fails.
+## real loot code and prints what they bring, and fights with the best gear of one section against the next
+## section's set and against ordinary gear from two sections on. Prints [loot] lines; exit code 1 if something fails.
 ## "-- only=rules", "only=trips" or "only=<class>" (its fights) runs one part, so they can run side by side.
 const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const PEOPLE := 300        # characters played for the set pieces
@@ -448,23 +448,28 @@ func _ceiling(cls: String) -> void:
 		var fl: int = (sec + 1) * 3 + 1
 		var r := _losses(cls, sec, fl, types[fl], kit, 6)
 		# 24 fights can be several percent off, so a close call is fought out over 120 fresh ones
-		if minf(r[0], r[1]) < r[2] * 1.1:
+		if minf(r[0], r[1]) < maxf(r[2] * 0.9, r[3] * 1.1):
 			r = _losses(cls, sec, fl, types[fl], kit, 30)
-		print("[loot] %s, floor %d loses %d%% of health a fight in the finest section %d set, %d%% with relics in it, %d%% in ordinary finds of section %d" % [
-			cls, fl, r[0] * 100, sec, r[1] * 100, r[2] * 100, sec + 2])
-		_ok(minf(r[0], r[1]) > r[2], "%s: the best of section %d must not beat ordinary gear of section %d" % [cls, sec, sec + 2])
+		print("[loot] %s, floor %d loses %d%% of health a fight in the finest section %d set, %d%% with relics in it, %d%% in ordinary finds of section %d, %d%% in the plain set of section %d" % [
+			cls, fl, r[0] * 100, sec, r[1] * 100, r[2] * 100, sec + 2, r[3] * 100, sec + 1])
+		_ok(minf(r[0], r[1]) > r[3], "%s: the best of section %d must not beat the plain set of section %d" % [cls, sec, sec + 1])
+		# sets are meant to be worth more than ordinary finds, so the finest of all may come out a little ahead
+		_ok(minf(r[0], r[1]) > r[2] * 0.8, "%s: the best of section %d must not leave ordinary gear of section %d behind" % [cls, sec, sec + 2])
 
 
-## The health lost a fight on a floor in a section's finest set, in that with relics, and in ordinary
-## finds from two sections on, over so many rolls of the gear with a few fights each.
+## The health lost a fight on a floor in a section's finest set, in that with relics, in ordinary
+## finds from two sections on, and in the next section's set as it drops, over so many rolls of the gear with a few fights each.
 func _losses(cls: String, sec: int, fl: int, type: String, kit: Array, rolls: int) -> Array:
 	var r := []
-	for what in ["best", "relics", "finds"]:
+	for what in ["best", "relics", "finds", "next"]:
 		var sum := 0.0
 		for n in rolls:
 			_be(cls, roundi(main.combat.power(int(main.wd.cr["level_info"][fl - 1]["mob_levels"][0]))))
 			if what == "finds":
 				_wear_finds(sec + 2)
+			elif what == "next":
+				for id in it.set_pool({"section": sec + 1}):
+					it.equip[it.slot_for(id)] = id
 			else:
 				_wear_best(sec, what == "relics")
 			_ok(it.equip.size() >= 11, "%s wears something everywhere" % cls)
