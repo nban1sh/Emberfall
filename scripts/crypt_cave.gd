@@ -43,6 +43,12 @@ var f := PackedFloat32Array()        # blurred mask - threshold: > 0 open, < 0 r
 var dist := PackedFloat32Array()     # metres to the nearest rock
 var foot := PackedFloat32Array()     # metres to the nearest rock or column: what the ground is shaded by
 var island := PackedByteArray()      # 1 where a small island of rock stands (drawn as a column)
+# How far compute() has come, for the travel bar: 0 to 1 for the outline, the walls, and the ceiling and floor.
+static var hurried := 0   # how many floors a player is waiting for: the ones made ahead of time stand aside
+var in_hurry := false
+var did_shape := 0.0
+var did_walls := 0.0
+var did_ceiling := 0.0
 var whole := false                    # build walls as one mesh, not one for each 16 m
 var calm: Array = []                  # [Vector2 world xz, radius]: keep walls plain here (stairs, portal)
 var doors: Array = []                 # [Vector2 world xz of a doorway on the wall's face, Vector2 into the rock]: left open for its stair
@@ -58,7 +64,9 @@ func _idx(i: int, j: int) -> int:
 
 ## Meshes for crypt tiles x_from..x_to-1 in look th: [{"kind": "wall"|"ceil"|"floor", "mesh": ArrayMesh}].
 ## calm_points: Vector3s (world) where something sits against a wall; the rock stays plain near them.
-func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, calm_points: Array) -> Array:
+## hurry: someone is waiting for it, so the ceiling is worked out beside the walls on another thread.
+func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, calm_points: Array, hurry := false) -> Array:
+	in_hurry = hurry
 	wd = wd_ref
 	th = look_name if LOOKS.has(look_name) else "barrow"
 	look = LOOKS[th]
@@ -69,11 +77,20 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	_noise()
 	_grid(x_from, x_to)
 	_blur()
+	did_shape = 0.6
 	_distance()
 	_foot_distance()
+	did_shape = 1.0
 	var out: Array = []
-	out += _walls()
-	out += _ceiling_and_floor()
+	if hurry:
+		var top := []
+		var task := WorkerThreadPool.add_task(func(): top.append_array(_ceiling_and_floor()), true)
+		out += _walls()
+		WorkerThreadPool.wait_for_task_completion(task)
+		out += top
+	else:
+		out += _walls()
+		out += _ceiling_and_floor()
 	out += _columns()
 	for s in wd.secrets:
 		if float(s["neck"][0]) >= x_from and float(s["neck"][0]) < x_to:
@@ -184,6 +201,25 @@ func _blur() -> void:
 	_blur_part(mask, Rect2i(0, 0, nx, ny))
 
 
+static var _hurry_lock := Mutex.new()
+
+
+static func hurry_by(n: int) -> void:
+	_hurry_lock.lock()
+	hurried += n
+	_hurry_lock.unlock()
+
+
+func _stand_aside() -> void:
+	while hurried > 0 and not in_hurry:
+		OS.delay_msec(20)
+
+
+## How much of compute() is done, 0 to 1. Safe to ask from another thread.
+func progress() -> float:
+	return did_shape * 0.25 + did_walls * 0.3 + did_ceiling * 0.45
+
+
 ## Works out f from a map of open cells m, inside the cells of box.
 func _blur_part(m: PackedFloat32Array, box: Rect2i) -> void:
 	var s := float(look["sigma"]) / R
@@ -196,23 +232,35 @@ func _blur_part(m: PackedFloat32Array, box: Rect2i) -> void:
 		tot += w
 	for o in k.size():
 		k[o] /= tot
+	var wide := k.size()
 	var tmp := PackedFloat32Array()
 	tmp.resize(nx * ny)
 	for j in range(maxi(box.position.y - rad, 0), mini(box.end.y + rad, ny)):
+		_stand_aside()
 		for i in range(box.position.x, box.end.x):
 			var a := 0.0
-			for o in range(-rad, rad + 1):
-				var ii := clampi(i + o, 0, nx - 1)
-				a += m[_idx(ii, j)] * k[o + rad]
-			tmp[_idx(i, j)] = a
+			if i >= rad and i < nx - rad:   # written out in full: this runs millions of times
+				var q := j * nx + i - rad
+				for o in wide:
+					a += m[q + o] * k[o]
+			else:
+				for o in range(-rad, rad + 1):
+					var ii := clampi(i + o, 0, nx - 1)
+					a += m[_idx(ii, j)] * k[o + rad]
+			tmp[j * nx + i] = a
 	var iso := float(look["iso"])
 	var wob := float(look["wobble"])
 	for j in range(box.position.y, box.end.y):
 		for i in range(box.position.x, box.end.x):
 			var a := 0.0
-			for o in range(-rad, rad + 1):
-				var jj := clampi(j + o, 0, ny - 1)
-				a += tmp[_idx(i, jj)] * k[o + rad]
+			if j >= rad and j < ny - rad:
+				var q := (j - rad) * nx + i
+				for o in wide:
+					a += tmp[q + o * nx] * k[o]
+			else:
+				for o in range(-rad, rad + 1):
+					var jj := clampi(j + o, 0, ny - 1)
+					a += tmp[_idx(i, jj)] * k[o + rad]
 			var p := _pt(i, j)
 			f[_idx(i, j)] = a - iso + wob * nw.get_noise_2d(p.x, p.y) * _calm(p)
 	# the level's own tiles never show rock where you walk: keep every walkable cell open
@@ -417,6 +465,9 @@ func _outline(box: Rect2i, other := PackedFloat32Array()) -> Dictionary:
 	var top := wall_h + 2.0
 	var hs := _heights(top)
 	for j in range(box.position.y, box.end.y):
+		if not whole:
+			_stand_aside()
+			did_walls = float(j) / ny
 		for i in range(box.position.x, box.end.x):
 			var a := f[_idx(i, j)]
 			var b := f[_idx(i + 1, j)]
@@ -653,6 +704,8 @@ func _ceiling_and_floor() -> Array:
 			if f[q] > -0.25:
 				hc[q] = ceil_h(_pt(i, j))
 	for j in ny - 1:
+		_stand_aside()
+		did_ceiling = float(j) / ny
 		for i in nx - 1:
 			var qs := [_idx(i, j), _idx(i + 1, j), _idx(i + 1, j + 1), _idx(i, j + 1)]
 			var ps := [_pt(i, j), _pt(i + 1, j), _pt(i + 1, j + 1), _pt(i, j + 1)]

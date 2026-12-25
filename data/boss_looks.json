@@ -133,7 +133,7 @@
    "held": {
     "weapon": "sword",
     "weapon_model": "weapons/bosses/morcant_sword.glb",
-    "weapon_length": 1.7,
+    "weapon_length": 2.9,
     "two_hand": true
    },
    "anims": {

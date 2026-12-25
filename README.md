@@ -125,8 +125,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   before, and levels 4 to 20 carry the strength the old levels 4 to 40 had. Characters saved before this keep their
   strength: on loading, their level becomes the new level of the same power (`_rescale_levels` in `scripts/main.gd`).
 - A floor boss may drop a piece of that section's armour set for your class, never one you already have. It is a chance
-  (50% for the first two floors, 70% for the third, where a second piece can come with it), every miss adds 20% to the next
-  boss's chance in that section, and it always leaves a rare find at least. Most of a set takes about three or four trips.
+  (75% for the first two floors, 85% for the third, and a second piece can come with it), every miss adds 20% to the next
+  boss's chance in that section, and it always leaves a rare find at least. Most of a set takes about two trips.
   Now and then the piece is a **masterwork**, with one bonus of its own. All these chances are in `data/loot_odds.json`
   (`scripts/loot_odds.gd`), the rarity of other finds in `data/finds.json`. Luck raises chances and never how strong gear is.
   `tests/loot_check.gd` plays many trips and prints what they bring.
@@ -220,7 +220,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   weight; a Reckoning Cleric also wears Heavy, and finds plate with Intellect. Cloaks, necklaces, rings and plain bracers suit
   everyone. `weight` in `data/items.json`, `armor_weight` in `data/classes.json`, `wears` in `data/talents.json`;
   `tests/armor_weights_check.gd` checks it and `tests/armor_weights_look.gd` takes tooltip pictures.
-  One set piece over the same piece from the last section is worth about one character level.
+  One set piece over the same piece from the last section is worth about one character level. Every set piece is rare or better,
+  and stronger than its numbers in `items.json` by its section's `set_edge` in `data/finds.json`; found gear is measured without it.
   Each section's sets have their own weapon and shield models. Section 1 warriors and
   stalkers wear the Militia armour, and every set's Bracers show on the character. An item's
   `look.models` names a skinned .glb per slot; `assets/characters/authoring/build_militia.py` models

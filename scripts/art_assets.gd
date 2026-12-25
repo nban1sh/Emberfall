@@ -312,10 +312,19 @@ func _nmap_safe(mi: MeshInstance3D, mat: Material) -> Material:
 	return mat
 
 
+## Every model file used so far. Godot drops a file nothing holds, so without this each creature read its
+## model again. The goblins also swap their material, which threw the model's own one away and made the
+## graphics driver prepare it anew for each of the 104 goblins: most of the wait when the game started.
+var _packed: Dictionary = {}
+
+
 func _scene_raw(path: String) -> Node:
+	if _packed.has(path):
+		return (_packed[path] as PackedScene).instantiate()
 	if ResourceLoader.exists(path):
 		var ps = load(path)
 		if ps is PackedScene:
+			_packed[path] = ps
 			return ps.instantiate()
 	# Not imported by the editor yet: read the file directly.
 	if path.get_extension().to_lower() == "fbx":

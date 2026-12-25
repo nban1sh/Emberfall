@@ -35,6 +35,7 @@ var skin_row: GridContainer
 var hair_row: GridContainer
 var eye_row: HBoxContainer
 var cont_btn: Button          # on character creation: back to the character list
+var create_exit_btn: Button   # on character creation when there is no character list to go back to
 var test_btn: Button          # on character creation: makes the new character a test character
 var sel_test := false
 var select_box: PanelContainer   # the character select screen
@@ -495,6 +496,8 @@ func _build_title() -> void:
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
+	create_exit_btn = _exit_button()
+	go.add_child(create_exit_btn)
 	go.add_child(_label("Drag to turn the character, scroll to zoom.\nF11 toggles fullscreen.", 12, DIM))
 
 
@@ -546,7 +549,19 @@ func _build_select() -> void:
 	del_slot_btn = _button("Delete", _on_delete_slot)
 	del_slot_btn.add_theme_font_size_override("font_size", 17)
 	go.add_child(del_slot_btn)
-	v.add_child(_label("F11 toggles fullscreen.", 13, DIM))
+	var foot := HBoxContainer.new()
+	v.add_child(foot)
+	var f11 := _label("F11 toggles fullscreen.", 13, DIM)
+	f11.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(f11)
+	foot.add_child(_exit_button())
+
+
+## Closes the game from the title screens. Nothing is being played there, so nothing is saved.
+func _exit_button() -> Button:
+	var b := _button("Exit Game", func(): main.quit_game())
+	b.add_theme_font_size_override("font_size", 17)
+	return b
 
 
 ## Covers the screen while main.gd goes back to the title screen, which takes a second or two.
@@ -824,6 +839,7 @@ func show_create(back: bool) -> void:
 	title_box.visible = true
 	game_box.visible = false
 	cont_btn.visible = back
+	create_exit_btn.visible = not back
 
 
 ## Kept for older callers: the title screen with or without saved characters.

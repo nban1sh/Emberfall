@@ -18,7 +18,7 @@ var next := 1                    # the number the next piece gets
 var _defs: Dictionary = {}       # id -> item details worked out from the record
 var _props: Dictionary = {}
 var _relics: Dictionary = {}
-var _sets: Dictionary = {}       # "section class piece" -> the set piece the numbers are measured by
+var _sets: Dictionary = {}       # "section class piece" -> the set piece the numbers are measured by, as written in items.json
 
 
 func load_data(items_ref) -> void:
@@ -37,7 +37,26 @@ func load_data(items_ref) -> void:
 		if d.has("specs") and not "" in d["specs"]:
 			continue   # a specialization's own version
 		for c in d.get("classes", []):
-			_sets["%d %s %s" % [int(d["section"]), c, d["piece"]]] = d
+			_sets["%d %s %s" % [int(d["section"]), c, d["piece"]]] = d.duplicate(true)
+	for id in items.defs:
+		if items.defs[id].has("set"):
+			_sharpen(items.defs[id])
+
+
+## Lifts a set piece above the numbers in items.json by its section's set_edge. Found gear goes on being
+## measured by the numbers as written, so a better set never makes ordinary drops better too.
+func _sharpen(d: Dictionary) -> void:
+	var edges: Array = data.get("set_edge", [])
+	var sec := int(d["section"])
+	if sec < 1 or sec > edges.size():
+		return
+	var k := 1.0 + float(edges[sec - 1])
+	for s in d["stats"]:
+		d["stats"][s] = roundi(float(d["stats"][s]) * k)
+	if d.has("armor"):
+		d["armor"] = roundi(float(d["armor"]) * k)
+	if d.has("dmg"):
+		d["dmg"] = [roundi(float(d["dmg"][0]) * k), roundi(float(d["dmg"][1]) * k)]
 
 
 func reset() -> void:

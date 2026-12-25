@@ -267,9 +267,17 @@ func _ready() -> void:
 	if kept.is_empty():
 		wd = WorldData.new()
 		wd.load_crypt("res://data/barrow.json")
-		wd.load_zone("res://data/thornwatch_woods.json")
+		# The zone is worked out on another thread while the models and textures are read.
+		var zone := WorkerThreadPool.add_task(wd.load_zone.bind("res://data/thornwatch_woods.json"))
+		art_assets = ArtAssets.new()
+		art_assets.load_all()
+		models = Models.new()
+		models.art = art_assets
+		WorkerThreadPool.wait_for_task_completion(zone)
 	else:
 		wd = kept["wd"]
+		art_assets = kept["art"]
+		models = kept["models"]
 	combat = Combat.new()
 	combat.load_data(wd)
 	qs = Quests.new()
@@ -298,14 +306,6 @@ func _ready() -> void:
 	talents.load_data()
 	bar = ActionBar.new()
 	bar.main = self
-	if kept.is_empty():
-		art_assets = ArtAssets.new()
-		art_assets.load_all()
-		models = Models.new()
-		models.art = art_assets
-	else:
-		art_assets = kept["art"]
-		models = kept["models"]
 	audio = Audio.new()
 	audio.name = "Audio"
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS   # the music plays on while the game is paused
@@ -350,10 +350,11 @@ func _ready() -> void:
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
 	combat.setup(self)
-	if kept.is_empty():
-		combat.spawn_all()
-	else:
-		combat.plan_spawns()   # they arrive while the title screen shows (_process)
+	# The creatures arrive while the title screen shows (_process), and whoever is still to come when a
+	# character enters the world comes then. A test script starts playing at once, so it gets them all now.
+	combat.plan_spawns()
+	if kept.is_empty() and get_tree().get_script() != null:
+		combat.spawn_rest()
 	qs.setup(self)
 	hud.setup_quests(qs)
 	guide = Guide.new()
@@ -400,6 +401,8 @@ func _ready() -> void:
 		use_slot(free_slot())
 		_title_look({})
 		hud.show_create(false)
+	if kept.is_empty():
+		print("[load] The title screen was ready %.1f s after the game started." % (Time.get_ticks_msec() / 1000.0))
 	if not kept.is_empty():
 		# The first frames are drawn before the camera is aimed and anyone has struck a pose.
 		var cover: Control = hud.show_leaving()
@@ -1294,7 +1297,7 @@ func _process(delta: float) -> void:
 	if audio != null:
 		place_sound.update(self, dt)
 	if not started:
-		combat.spawn_some(5.0)
+		combat.spawn_some(10.0)
 		_title_camera(dt)
 		return
 

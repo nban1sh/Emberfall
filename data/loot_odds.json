@@ -1,11 +1,11 @@
 {
- "about": "How often good gear drops in the crypt (scripts/loot_odds.gd). Every chance here can be changed on its own; tests/loot_check.gd plays many trips and prints what they bring. Aim: about 9 of a section's 12 set pieces after three or four trips. How strong gear may be is not decided here but in finds.json and items.json, and no luck ever raises it.",
+ "about": "How often good gear drops in the crypt (scripts/loot_odds.gd). Every chance here can be changed on its own; tests/loot_check.gd plays many trips and prints what they bring. Aim: about 9 of a section's 12 set pieces after two trips, so the set is worth waiting for before going deeper. How strong gear may be is not decided here but in finds.json and items.json, and no luck ever raises it.",
  "luck_note": "Luck comes from the crypt's omens (omens.gd luck) and from a creature's own ex[\"luck\"]. Every chance below is multiplied by 1 + luck. Rare finds get half of it.",
  "luck_max": 1.0,
  "set_note": "floor: the bosses of a section's first two floors. last: the boss of its third. chance: that it drops a set piece you miss; second: that a second comes with it. Each boss that had a piece to give and gave none adds miss_step to the next boss's chance in that section, until one drops. max: no chance goes above this.",
  "set": {
-  "floor": {"chance": 0.5, "second": 0.0},
-  "last": {"chance": 0.7, "second": 0.3},
+  "floor": {"chance": 0.75, "second": 0.3},
+  "last": {"chance": 0.85, "second": 0.55},
   "miss_step": 0.2,
   "max": 0.95
  },

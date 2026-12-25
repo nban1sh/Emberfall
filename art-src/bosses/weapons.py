@@ -52,34 +52,35 @@ def bone_staff():
 
 
 def king_sword():
+    """At its real size (2.9 m, data/boss_looks.json weapon_length): the king stands nearly 4 m tall."""
     P = "morcant_sword"
-    grip(P, 0.03, 0.33, 0.019, (0.12, 0.03, 0.03))
-    orb(P, (0, 0, 0.0), (0.042, 0.026, 0.042), GOLD, "Gold", "Hips", 14, 9)
-    orb(P, (0, -0.02, 0.0), (0.017, 0.012, 0.017), (1.0, 0.16, 0.06), "Gold", "Hips", 8, 6, glow=0.9)
+    grip(P, 0.05, 0.61, 0.026, (0.12, 0.03, 0.03))
+    orb(P, (0, 0, 0.0), (0.074, 0.046, 0.074), GOLD, "Gold", "Hips", 16, 10)
+    for y in (-1, 1):
+        orb(P, (0, y * 0.036, 0.0), (0.032, 0.02, 0.032), (1.0, 0.16, 0.06), "Gold", "Hips", 10, 7, glow=0.9)
+    for z in (0.07, 0.6):
+        orb(P, (0, 0, z), (0.036, 0.036, 0.018), GOLD, "Gold", "Hips", 12, 6)
     for x in (-1, 1):
-        tube(P, curve([V(0, 0, 0.345), V(x * 0.09, 0, 0.35), V(x * 0.17, 0, 0.385), V(x * 0.2, 0, 0.44)], 12), np.linspace(0.024, 0.01, 12), painted(GOLD, rust=0.35), "Gold", "Hips", 8, 0.75)
-    orb(P, (0, 0, 0.35), (0.045, 0.034, 0.036), GOLD, "Gold", "Hips", 12, 8)
-    n = 16
+        tube(P, curve([V(0, 0, 0.63), V(x * 0.15, 0, 0.635), V(x * 0.29, 0, 0.68), V(x * 0.345, 0, 0.78)], 14), np.linspace(0.046, 0.017, 14), painted(GOLD, rust=0.35), "Gold", "Hips", 9, 0.75)
+        orb(P, (x * 0.345, 0, 0.785), (0.028, 0.024, 0.032), GOLD, "Gold", "Hips", 10, 7)
+    orb(P, (0, 0, 0.64), (0.09, 0.062, 0.07), GOLD, "Gold", "Hips", 14, 9)
+    n = 26
+    t = np.linspace(0, 1, n)
     for s in (1, -1):
-        pts = []
-        for t in np.linspace(0, 1, n):
-            w = 0.052 * (1 - 0.28 * t) * (1 if t < 0.88 else (1 - t) / 0.12 * 0.9 + 0.02) + 0.012 * math.exp(-((t - 0.02) / 0.05) ** 2)
-            nick = 0.012 * (math.sin(t * 61 + s) > 0.86)
-            pts.append((0.0, s * max(0.001, w - nick), 0.36 + 1.12 * t))
-        rows = [[V(a, 0.011, h), V(lerp(a, b, 0.25), 0.0085, h), V(lerp(a, b, 0.65), 0.0095, h), V(b, 0, h), V(lerp(a, b, 0.65), -0.0095, h), V(lerp(a, b, 0.25), -0.0085, h), V(a, -0.011, h)] for a, b, h in pts]
+        rows = []
+        for u in t:
+            w = 0.14 * (1 - 0.3 * u) * (1 if u < 0.86 else (1 - u) / 0.14 * 0.95 + 0.02)
+            w += 0.05 * math.exp(-((u - 0.13) / 0.022) ** 2) - 0.03 * (u < 0.1)     # a waist above the guard, then two lugs
+            w -= 0.02 * (0.2 < u < 0.84 and math.sin(u * 61 + s) > 0.86)            # nicks
+            b, h, k = s * max(0.001, w), 0.655 + 2.171 * u, 1 - 0.35 * u
+            rows.append([V(0, 0.016 * k, h), V(b * 0.2, 0.016 * k, h), V(b * 0.32, 0.027 * k, h), V(b * 0.68, 0.022 * k, h), V(b, 0, h),
+                         V(b * 0.68, -0.022 * k, h), V(b * 0.32, -0.027 * k, h), V(b * 0.2, -0.016 * k, h), V(0, -0.016 * k, h)])
         v = np.array(rows).reshape(-1, 3)
-        c = painted((0.2, 0.195, 0.2), rust=0.4, seed=3)(v * V(1, 5, 1))
-        c = lerp(c, V(0.5, 0.49, 0.47), np.tile([0, 0, 0.1, 0.9, 0.1, 0, 0], n)[:, None])
-        run = np.tile([1, 1, 0, 0, 0, 1, 1], n) * np.repeat((np.sin(np.linspace(0, 1, n) * 40) > -0.2) * (np.linspace(0, 1, n) < 0.7), 7) * 0.0
-        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 0.9), glow=run)
+        c = painted((0.2, 0.195, 0.2), rust=0.4, seed=3)(v * V(1, 4, 1))
+        c = lerp(c, V(0.5, 0.49, 0.47), np.tile([0, 0, 0.35, 0.1, 0.9, 0.1, 0.35, 0, 0], n)[:, None])     # light on the edge and ridges
+        c = c * np.tile([0.55, 0.6, 1, 1, 1, 1, 1, 0.6, 0.55], n)[:, None]                               # the groove down the middle
+        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 1.7))
         split_edges(P, 14)
-    for k in range(8):      # runes in the fuller, cold red
-        h = 0.47 + 0.075 * k
-        r = np.random.default_rng(k)
-        for y in (0.0105, -0.0105):
-            for j in range(2):
-                a, b = r.uniform(-0.011, 0.011, 2)
-                tube(P, [V(a, y, h + 0.018 * j), V(b, y, h + 0.018 * (j + 1))], 0.0024, (1.0, 0.18, 0.07), "Iron", "Hips", 4, glow=1.0)
 
 
 def gaol_blade():
