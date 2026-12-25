@@ -55,3 +55,7 @@ crypt_in={
 "type": "float",
 "value": 0.0
 }
+
+[threading]
+
+worker_pool/low_priority_thread_ratio=0.5

@@ -187,7 +187,7 @@ var spellbook_ui
 var lessons        # lessons.gd: one-time cards that explain new things
 var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
-var speed_test     # speed_test.gd, made the first time F10 is pressed
+var speed_test     # speed_test.gd, also notes slow spells while playing
 var p_class := "warrior"
 var pending_loot = null
 var approach = null
@@ -336,6 +336,10 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	_make_marker()
+
+	speed_test = SpeedTest.new()
+	speed_test.main = self
+	add_child(speed_test)
 
 	gfx = Graphics.new()
 	gfx.load_presets("res://data/graphics_presets.json")
@@ -2745,10 +2749,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					hud.toggle_panel("menu")
 				click_target = false
 			KEY_F10:
-				if speed_test == null:
-					speed_test = SpeedTest.new()
-					speed_test.main = self
-					add_child(speed_test)
 				speed_test.run()
 			KEY_F11:
 				toggle_fullscreen()
