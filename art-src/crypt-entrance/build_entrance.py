@@ -138,6 +138,11 @@ def head(m, x, z, y, size=2.3, turn=0.0, tilt=0.0):
     skull(m, T((x, y, z)) @ RZ(turn) @ RX(tilt) @ S(size), SKULL)
 
 
+def stud(m, at, wide):
+    """A small upright stone standing out of a dark slot, facing -y."""
+    chipped(m, hexa([(p * wide / 2, y, q) for q in (-0.13, 0.13) for p, y in ((-1, -0.08), (1, -0.08), (1, 0.06), (-1, 0.06))], 0.03), pick(TRIM), at, 0.8)
+
+
 def frame(m, x, y, z, pts, wide, deep, cols):
     """A raised stone frame along a closed outline of (x, z), its front at y - deep."""
     n = len(pts)
@@ -339,15 +344,19 @@ def passage(m):
     box(m, 0, 1.8, end + 0.3, 7.2, -0.35, 0.1, pick(SLATE), 0.04)
 
 
-def post(m, x, y, whole):
-    """A square column standing free in the court, a row of skulls cut into its foot."""
+def post(m, x, y, whole, skulls=True):
+    """A square column standing free in the court, a row of skulls cut into its foot, or plain stones there."""
     box(m, x - 0.8, x + 0.8, y - 0.8, y + 0.8, 0, 0.32, pick(PLUM), 0.07)
     box(m, x - 0.62, x + 0.62, y - 0.62, y + 0.62, 0.3, 0.78, pick(PLUM), 0.05)
     for f in range(4):
         face = T((x, y, 0.54)) @ RZ(f * math.pi / 2)
         m.add(block(0.98, 0.03, 0.34, 0), "#30283a", face @ T((0, -0.63, 0)), 0.5)
         for i in range(3):
-            skull(m, face @ T(((i - 1) * 0.31, -0.585, 0.01)) @ S(1.75), pick(TRIM), 200)
+            at = face @ T(((i - 1) * 0.31, -0.585, 0.01))
+            if skulls:
+                skull(m, at @ S(1.75), pick(TRIM), 200)
+            else:
+                stud(m, at, 0.24)
     box(m, x - 0.74, x + 0.74, y - 0.74, y + 0.74, 0.78, 1.04, pick(TRIM), 0.07)
     z = 1.04
     for i, h in enumerate((0.72, 0.66, 0.7) if whole else (0.72, 0.6)):
@@ -356,7 +365,8 @@ def post(m, x, y, whole):
         z += h
     if whole:
         box(m, x - 0.72, x + 0.72, y - 0.72, y + 0.72, z, z + 0.36, pick(TRIM), 0.08)
-        head(m, x + 0.05, z + 0.36 + 0.17, y - 0.1, 2.4, 0.25)
+        if skulls:
+            head(m, x + 0.05, z + 0.36 + 0.17, y - 0.1, 2.4, 0.25)
     else:                                       # snapped off: the rest lies beside it
         c = [(x - 0.45, y - 0.45, z), (x + 0.45, y - 0.45, z), (x + 0.45, y + 0.45, z), (x - 0.45, y + 0.45, z),
              (x - 0.4, y - 0.42, z + 0.5), (x + 0.38, y - 0.4, z + 0.12), (x + 0.4, y + 0.4, z + 0.2), (x - 0.36, y + 0.4, z + 0.42)]
