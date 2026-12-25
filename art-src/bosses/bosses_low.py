@@ -232,80 +232,150 @@ def king():
 
 # ------------------------------------------------------------------ floor 4: Keeper Hollis
 def hollis():
+    """The gaol's warden, plated like one of its doors: a barred helm under an iron brim, a barred window in the
+    breastplate with the light of those he keeps behind it, shackles for cuffs, and the keys and lantern."""
     P = "hollis"
-    coat = cloth((0.085, 0.095, 0.085), 1.6, 0.15, 0.7, 4)
-    cuirass(P, (0.12, 0.115, 0.11), RUST, z0=1.0, rust=0.75, off=0.012)
-    # the long coat, open down the front, with a high collar
-    skirt(P, "HoS", 1.1, 0.13, 0.13, coat, rag=0.12, folds=7, open_=0.85, nch=8, off=0.035, seed=5.0, back=0.05, depth=0.016)
-    g = [[torso(z, a, 0.03 + 0.012 * math.sin(a * 5 + z * 9)) for a in np.linspace(0.42, 2 * math.pi - 0.42, 50)] for z in np.linspace(1.6, 1.07, 12)]
-    grid(P, g, coat, "Cloth", 0.05, False, 0.006, (0.006, (0.05, 0.05, 0.045), "Cloth"), out=(0, 0, 1.3))
-    for x in (-1, 1):
-        g = []
-        for t in np.linspace(0, 1, 10):
-            r = 0.088 + 0.028 * t + 0.012 * math.sin(t * 5)
-            c = J["LeftArm"] + (J["LeftHand"] - J["LeftArm"]) * lerp(-0.12, 0.86, t)
-            g.append([(c + V(0, math.cos(w) * r * 0.85, math.sin(w) * r - 0.012 * t)) * V(x, 1, 1) for w in np.linspace(0, 2 * math.pi, 18, endpoint=False)])
-        grid(P, g, coat, "Cloth", 0.05, True, 0.0, (0.008, (0.07, 0.06, 0.05), "Cloth"), out=lerp(J["LeftArm"], J["LeftHand"], 0.4) * V(x, 1, 1))
-    g = [[V(math.sin(a) * lerp(0.105, 0.155, t), 0.0 - math.cos(a) * lerp(0.1, 0.15, t), lerp(1.63, 1.79 - 0.07 * math.cos(a), t)) for a in np.linspace(0.6, 2 * math.pi - 0.6, 34)] for t in np.linspace(0, 1, 6)]
-    grid(P, g, coat, "Cloth", "Spine2", False, 0.007, (0.006, (0.05, 0.05, 0.045), "Cloth"), out=(0, 0, 1.7))
-    # a shoulder cape
-    g = [[V(math.sin(a) * lerp(0.13, 0.4, t ** 0.8), 0.03 - math.cos(a) * lerp(0.11, 0.235, t ** 0.8), lerp(1.66, 1.4 + bd.tatter(i, 60, 0.05, 3), t ** 1.5) + 0.05 * math.sin(a) ** 2 * math.sin(math.pi * min(1, t * 1.1))) for i, a in enumerate(np.linspace(0, 2 * math.pi, 60, endpoint=False))] for t in np.linspace(0, 1, 8)]
-    grid(P, g, cloth((0.07, 0.08, 0.07), 1.7, 1.3, 0.5, 6), "Cloth", 0.06, True, out=(0, 0, 1.4))
-    # the mask: a riveted iron face with one barred slit, under a wide-brimmed hat
-    F = Full((-0.16, -0.2, -0.2), (0.16, 0.2, 0.17), 0.007)
+    plate, dark, rim = (0.2, 0.205, 0.215), (0.1, 0.1, 0.108), (0.38, 0.235, 0.075)
+    soul = (0.5, 1.0, 0.7)
+    rivet = (0.4, 0.4, 0.4)
+    bar = painted((0.3, 0.3, 0.305), rust=0.35, seed=4)
+    coat = cloth((0.075, 0.1, 0.1), 1.1, 0.15, 0.7, 4)
+
+    def stud(p, how, r=0.0085, col=rivet):
+        orb(P, p, (r, r * 0.8, r), col, "Iron", how, 6, 4)
+
+    cuirass(P, plate, rim, z0=1.0, rust=0.3, off=0.022, ridge=0.004)
+    # straps of iron round the plate, studded like a cell door's
+    for z in (1.125, 1.215):
+        tube(P, [torso(z, a, 0.032) for a in np.linspace(-math.pi, math.pi, 44)], 0.024, painted(dark, rust=0.5), "Iron", 0.045, 7, 0.4, cap=False, up=(0, 0, 1))
+        for a in np.linspace(-1.35, 1.35, 9):
+            stud(torso(z, a, 0.044), "Spine1", 0.0105)
+    # the window: an arch cut in the breast, lit from behind, barred
+    lo, hi, half = 1.27, 1.5, 0.52
+    top = lambda u: hi - 0.075 * abs(u) ** 2.4
+    g = [[torso(lerp(lo, top(u), t), u * half, 0.047) for u in np.linspace(-1, 1, 17)] for t in np.linspace(0, 1, 9)]
+    back = lambda v: lerp(V(0.03, 0.05, 0.045), V(*soul), (smooth(1.5, 1.3, v[:, 2]) * (0.45 + 0.45 * fbm(v, 14)))[:, None])
+    gv = np.array(g).reshape(-1, 3)
+    grid(P, g, back, "Iron", "Spine2", out=(0, 0, 1.4), glow=np.clip(smooth(1.52, 1.28, gv[:, 2]) * (0.42 + 0.75 * fbm(gv, 11)), 0, 1) * 0.8)
+    for u in np.linspace(-0.72, 0.72, 5):
+        tube(P, [torso(lerp(lo - 0.01, top(u) + 0.008, t), u * half, 0.062) for t in np.linspace(0, 1, 6)], 0.0105, bar, "Iron", "Spine2", 7)
+    tube(P, [torso(1.375, u * half, 0.069) for u in np.linspace(-1, 1, 12)], 0.0085, bar, "Iron", "Spine2", 6, 0.6, up=(0, 0, 1))
+    frame_ = [torso(lo, u * half, 0.056) for u in np.linspace(1, -1, 11)] + [torso(lerp(lo, top(1), t), -half, 0.056) for t in (0.33, 0.66)] \
+        + [torso(top(u), u * half, 0.056) for u in np.linspace(-1, 1, 15)] + [torso(lerp(top(1), lo, t), half, 0.056) for t in (0.33, 0.66, 1.0)]
+    tube(P, frame_, 0.0165, painted(rim, wear=(0.7, 0.5, 0.2), rust=0.3), "Gold", "Spine2", 7, cap=False)
+    for u, z in [(u, lo) for u in (-0.95, -0.32, 0.32, 0.95)] + [(u, top(u)) for u in (-0.95, -0.5, 0, 0.5, 0.95)]:
+        stud(torso(z, u * half, 0.075), "Spine2", 0.0095)
+    # a high collar of plate
+    g = [[V(math.sin(a) * lerp(0.13, 0.168, t), 0.008 - math.cos(a) * lerp(0.125, 0.16, t), lerp(1.6, 1.725 - 0.075 * math.cos(a), t)) for a in np.linspace(0.42, 2 * math.pi - 0.42, 34)] for t in np.linspace(0, 1, 6)]
+    grid(P, g, painted(plate, rust=0.3, seed=7), "Iron", "Spine2", False, 0.009, (0.009, rim, "Gold"), out=(0, 0, 1.6))
+
+    # the helm: a bucket of riveted iron, its face a barred gate, under a wide iron brim
+    F = Full((-0.18, -0.22, -0.24), (0.18, 0.21, 0.2), 0.007)
     F.d[:] = 9
-    F.ball((0, 0.012, 0.02), (0.1, 0.124, 0.125), 0.02)
-    F.ball((0, -0.04, -0.075), (0.082, 0.1, 0.085), 0.03)
-    F.cone((0, -0.128, 0.03), (0, -0.142, -0.05), 0.012, 0.016, 0.015)
-    F.cone((-0.075, -0.13, 0.012), (0.075, -0.13, 0.012), 0.0125, 0.0125, 0.004, cut=True)
-    for x in (-0.05, -0.025, 0.025, 0.05):
-        F.cone((x, -0.16, -0.045), (x, -0.12, -0.1), 0.0065, 0.0065, 0.003, cut=True)
+    F.ball((0, 0.008, 0.03), (0.112, 0.134, 0.125), 0.02)
+    F.cone((0, -0.006, 0.02), (0, -0.018, -0.125), 0.118, 0.098, 0.03)
+    for z, w in ((0.026, 0.062), (-0.005, 0.06), (-0.035, 0.056), (-0.065, 0.05), (-0.09, 0.044)):       # the gateway of the face
+        F.cone((-w, -0.142, z), (w, -0.142, z), 0.028, 0.028, 0.006, cut=True)
     v, f, n = solid(F, 4200)
     o = hollow(F, v, n, 0.01, 0.022)
-    c = painted((0.17, 0.165, 0.16), rust=0.8, seed=3)(v * 1.6)
-    c = lerp(c, V(0.012, 0.01, 0.01), smooth(0.9, 0.35, o)[:, None] * 0.96)
+    c = painted(plate, rust=0.35, seed=3)(v * 1.6)
+    gate = smooth(0.094, 0.082, np.abs(v[:, 0])) * smooth(0.062, 0.05, v[:, 2]) * smooth(-0.13, -0.115, v[:, 2]) * (v[:, 1] < 0) * smooth(0.004, -0.004, F.at(v * V(1, 1.06, 1)) - 0.012)
+    gate = np.maximum(gate, smooth(0.9, 0.35, o))
+    c = lerp(c, V(0.01, 0.013, 0.012), gate[:, None] * 0.97)
     add(P, v * HK + hd(0, 0, 0), f, c, "Iron", "Head")
-    tube(P, [hd(x, -0.132 + 1.6 * x * x, 0.012) for x in np.linspace(-0.066, 0.066, 9)], 0.006, (0.5, 1.0, 0.7), "Eye", "Head", 6)
-    for a in np.linspace(-1.2, 1.2, 9):
-        for z in (0.052, -0.03):
-            orb(P, hd(math.sin(a) * 0.1, 0.01 - math.cos(a) * 0.126, z), 0.0065, STEEL, "Iron", "Head", 6, 5)
-    hat = lambda v: np.array((0.055, 0.045, 0.04)) * (1 + 0.5 * fbm(v, 10))[:, None]
-    n = 48
-    prof = ((0.0, 0.17), (0.055, 0.168), (0.082, 0.15), (0.1, 0.1), (0.112, 0.062), (0.17, 0.05), (0.235, 0.055))
-    g = [[hd(math.sin(a) * r, 0.012 - math.cos(a) * r * 1.12, z + (r / 0.235) ** 4 * (0.035 * math.sin(a) ** 2 - 0.03 * math.cos(a) + 0.012 * math.sin(a * 5))) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)] for r, z in prof]
-    grid(P, g, hat, "Cloth", "Head", True, 0.005, None, 0.004, out=hd(0, 0, -0.1))
-    tube(P, [hd(math.sin(a) * 0.112, 0.012 - math.cos(a) * 0.126, 0.072) for a in np.linspace(0, 2 * math.pi, 40)], 0.011, (0.15, 0.1, 0.05), "Cloth", "Head", 6, 0.6, cap=False)
-    # chains crossed over the chest, a belt, the ring of keys and a grave lantern
-    for sx in (1, -1):
-        pts = [torso(lerp(1.6, 1.06, t), sx * lerp(-0.75, 0.8, t), 0.05) for t in np.linspace(0, 1, 22)]
-        links(P, pts, 0.026, 0.05)
-    belt(P, 1.065, 0.026, LEATHER, off=0.045, buckle=IRON)
-    p = torso(1.05, -0.95, 0.07)
-    nm = chain("HoK", "Hips", [p - V(0, 0, 0.075 * k) for k in range(5)], "heavy")
-    links(P, [p, p - V(0, 0, 0.1)], 0.02, ("rigid", nm))
-    rc = p - V(0, 0, 0.185)
-    tube(P, [rc + V(0.0, math.sin(a), math.cos(a)) * 0.085 for a in np.linspace(0, 2 * math.pi, 26)], 0.0075, (0.22, 0.2, 0.17), "Iron", nm + "2", 7, cap=False)
-    for i, a in enumerate(np.linspace(2.0, 4.3, 7)):
-        k0 = rc + V(0.006 * (-1) ** i, math.sin(a) * 0.085, math.cos(a) * 0.085)
-        d = V(0.012 * (-1) ** i, math.sin(a) * 0.35, -1); d /= np.linalg.norm(d)
-        L = 0.12 + 0.03 * (i % 3)
-        c_ = BRASS if i % 3 == 0 else (0.2, 0.19, 0.18)
+    for x in (-1, 1):       # two eyes far back in the dark
+        orb(P, hd(x * 0.036, -0.122, -0.012), (0.021, 0.014, 0.0115), soul, "Eye", "Head", 10, 6)
+    for x in (-0.066, -0.033, 0.0, 0.033, 0.066):
+        k = 1 - (x / 0.13) ** 2
+        tube(P, [hd(x, -0.146 * k, 0.052), hd(x * 0.97, -0.156 * k, 0.0), hd(x * 0.9, -0.153 * k, -0.06), hd(x * 0.8, -0.14 * k, -0.115)], 0.0062, bar, "Iron", "Head", 6)
+    for z, w, y in ((-0.028, 0.09, 0.15), (-0.108, 0.07, 0.143)):
+        tube(P, [hd(w * u, -y + 0.05 * u * u, z) for u in np.linspace(-1, 1, 9)], 0.0085, painted(rim, rust=0.3), "Gold", "Head", 6, 0.6, up=(0, 0, 1))
+    for a in np.linspace(-2.6, 2.6, 13):
+        stud(hd(math.sin(a) * 0.121, 0.006 - math.cos(a) * 0.14, 0.05), "Head", 0.0075)
+    k = 48          # crown and brim in one, dipping before and behind
+    prof = ((0.0, 0.17), (0.045, 0.165), (0.082, 0.147), (0.108, 0.112), (0.12, 0.074), (0.15, 0.062), (0.2, 0.052), (0.25, 0.034))
+    g = [[hd(math.sin(a) * r, 0.006 - math.cos(a) * r * 1.13, z + (r / 0.25) ** 3 * (0.026 * math.sin(a) ** 2 - 0.016 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, k, endpoint=False)] for r, z in prof]
+    grid(P, g, painted((0.17, 0.172, 0.18), rust=0.4, seed=9), "Iron", "Head", True, 0.007, None, 0.003, out=hd(0, 0, -0.1))
+    tube(P, g[-1] + g[-1][:1], 0.0095, painted(rim, wear=(0.7, 0.5, 0.2), rust=0.3), "Gold", "Head", 6, cap=False)
+    tube(P, [hd(math.sin(a) * 0.123, 0.006 - math.cos(a) * 0.139, 0.082) for a in np.linspace(0, 2 * math.pi, 40)], 0.0125, painted(dark, rust=0.4), "Iron", "Head", 6, 0.6, cap=False, up=(0, 0, 1))
+    for q in (0, math.pi / 2):          # two straps over the crown
+        tube(P, [hd(math.sin(q) * r * s, 0.006 - math.cos(q) * r * s * 1.13, z + 0.006) for r, z, s in [(r, z, -1) for r, z in prof[4:0:-1]] + [(0, 0.17, 1)] + [(r, z, 1) for r, z in prof[1:5]]],
+             0.011, painted(dark, rust=0.4), "Iron", "Head", 6, 0.55, up=(0, 0, 1))
+    for a in np.linspace(0, 2 * math.pi, 14, endpoint=False):
+        stud(hd(math.sin(a) * 0.205, 0.006 - math.cos(a) * 0.205 * 1.13, 0.06 + 0.55 * (0.026 * math.sin(a) ** 2 - 0.016 * math.cos(a))), "Head", 0.008)
+
+    # plate on every limb, shackles for cuffs
+    for sd, x in SIDES:
+        m = V(x, 1, 1)
+        pauldron(P, sd, x, 0.185 if x > 0 else 0.165, 4, plate, rim, flare=0.05, rust=0.3)
+        a = J["LeftArm"] * m
+        for y in (-0.1, -0.035, 0.035, 0.1):
+            stud(a + V(x * 0.0, y * 1.1, math.sqrt(max(0.0, 0.178 ** 2 - y * y)) + 0.012 + (0.02 if x > 0 else 0)), sd + "Arm", 0.013)
+        limb_plate(P, J["LeftArm"] * m, J["LeftForeArm"] * m, 0.07, 0.056, sd + "Arm", plate, rim, 0.35, 0.95, rust=0.3, face=(0, 0, 1))
+        orb(P, J["LeftForeArm"] * m, (0.066, 0.066, 0.066), painted(dark)(np.zeros((1, 3)))[0] * 1.6, "Iron", sd + "ForeArm", 12, 8)
+        limb_plate(P, J["LeftForeArm"] * m, J["LeftHand"] * m, 0.066, 0.05, sd + "ForeArm", plate, rim, 0.1, 0.78, rust=0.3, face=(0, 0, 1))
+        w0, w1 = lerp(J["LeftForeArm"], J["LeftHand"], 0.8) * m, lerp(J["LeftForeArm"], J["LeftHand"], 1.0) * m
+        tube(P, [w0, lerp(w0, w1, 0.12), lerp(w0, w1, 0.88), w1], [0.062, 0.07, 0.068, 0.06], painted(dark, rust=0.45), "Iron", sd + "ForeArm", 14)
+        for t in (0.06, 0.94):
+            tube(P, [lerp(w0, w1, t - 0.05), lerp(w0, w1, t + 0.05)], 0.075, painted(rim, rust=0.35), "Gold", sd + "ForeArm", 14)
+        p = lerp(w0, w1, 0.5) - V(0, 0, 0.075)
+        nm = chain("HoM" + sd[0], sd + "ForeArm", [p - V(0, 0, 0.085 * i) for i in range(4)], "charm")
+        links(P, [p + V(0, 0, 0.02), p - V(0, 0, 0.25)], 0.024, ("rigid", nm))
+        h, k1 = J["LeftHand"] * m, J["LeftHandMiddle1"] * m
+        orb(P, lerp(h, k1, 0.55) + V(0, 0, 0.016), (0.052, 0.05, 0.024), plate, "Iron", sd + "Hand", 12, 7)
+        limb_plate(P, J["LeftUpLeg"] * m, J["LeftLeg"] * m, 0.098, 0.074, sd + "UpLeg", plate, rim, 0.2, 0.93, rust=0.3, arc=2.4)
+        limb_plate(P, J["LeftLeg"] * m, J["LeftFoot"] * m, 0.07, 0.06, sd + "Leg", plate, rim, -0.06, 0.98, rust=0.3, fin=0.018)
+        orb(P, J["LeftLeg"] * m + V(0, -0.07, 0.0), (0.058, 0.032, 0.066), dark, "Iron", sd + "Leg", 12, 8)
+        stud(J["LeftLeg"] * m + V(0, -0.104, 0.0), sd + "Leg", 0.018, rim)
+        f_, t_ = J["LeftFoot"] * m, J["LeftToeBase"] * m
+        d = J["LeftToe_End"] * m - t_
+        for i, (c_, r) in enumerate(((lerp(f_, t_, 0.3), 0.066), (lerp(f_, t_, 0.7), 0.06), (t_ + d * 0.15, 0.054), (t_ + d * 0.6, 0.044))):
+            orb(P, c_ + V(0, 0, 0.024), (r, r * 1.35, r * 0.72), np.array(plate) * (0.8 + 0.1 * i), "Iron", sd + ("Foot" if i < 2 else "ToeBase"), 12, 7)
+        nm = chain("HoT" + sd[0], "Hips", [torso(1.0, x * 0.62, 0.05) + V(x * 0.02 * i, -0.012 * i, -0.12 * i) for i in range(4)], "plate")
+        for i in range(3):
+            g = [[torso(1.02, x * (0.62 + w), 0.055 - 0.004 * i) + V(x * 0.02 * (i + t), -0.012 * (i + t) - 0.014 * (1 - (w / 0.42) ** 2), -0.115 * (i + t)) for w in np.linspace(-0.42, 0.42, 9)] for t in np.linspace(0, 1.1, 5)]
+            grid(P, g, painted(plate, rust=0.3, seed=i), "Iron", nm + str(i + 1), False, 0.008, (0.007, rim, "Gold"), 0.002, out=(0, 0, 0.9))
+            for w in (-0.3, 0.3):
+                stud(g[3][4 + int(np.sign(w)) * 3] + V(0, -0.009, 0), nm + str(i + 1), 0.0095)
+
+    # the long coat under it, open down the front, and what is left of a cape
+    skirt(P, "HoS", 1.06, 0.13, 0.13, coat, rag=0.14, folds=7, open_=0.95, nch=8, off=0.03, seed=5.0, back=0.05, depth=0.016)
+    cape(P, "HoC", cloth((0.06, 0.095, 0.095), TOP + 0.08, 0.3, 0.7, 6), top=TOP + 0.08, z1=0.42, w0=0.19, w1=0.36, rag=0.3, ncol=31, nrow=16, folds=9, y0=0.165, seed=2.0, out=0.17)
+
+    # belt with a lock for a buckle, a loop of chain slung under it, the ring of keys, the lantern
+    belt(P, 1.055, 0.03, LEATHER, off=0.048)
+    b0 = torso(1.045, 0, 0.075)
+    grid(P, [[b0 + V(x_, -0.004 * (1 - abs(x_) / 0.06), z_) for x_ in np.linspace(-w_, w_, 7)] for z_, w_ in ((0.062, 0.035), (0.045, 0.056), (-0.03, 0.06), (-0.065, 0.04), (-0.085, 0.012))],
+         painted(rim, wear=(0.7, 0.5, 0.2), rust=0.25), "Gold", "Hips", False, 0.022, (0.006, dark, "Iron"), out=(0, 0.1, 1.04))
+    orb(P, b0 + V(0, -0.0175, 0.012), (0.0145, 0.005, 0.0145), (0.01, 0.01, 0.01), "Iron", "Hips", 10, 5)
+    tube(P, [b0 + V(0, -0.0175, 0.006), b0 + V(0, -0.0175, -0.036)], [0.006, 0.0095], (0.01, 0.01, 0.01), "Iron", "Hips", 6, 0.5, up=(0, 1, 0))
+    links(P, [torso(1.03, a, 0.1) - V(0, 0, 0.14 * (1 - (a / 0.85) ** 2)) for a in np.linspace(-0.85, 0.85, 18)], 0.027, "Hips", col=(0.27, 0.265, 0.265))
+    p = torso(1.05, -1.0, 0.1)
+    nm = chain("HoK", "Hips", [p - V(0, 0, 0.09 * i) for i in range(5)], "heavy")
+    links(P, [p, p - V(0, 0, 0.09)], 0.022, ("rigid", nm))
+    R = 0.115
+    rc = p - V(0, 0, 0.09 + R)
+    tube(P, [rc + V(0.0, math.sin(a), math.cos(a)) * R for a in np.linspace(0, 2 * math.pi, 30)], 0.0105, painted((0.3, 0.29, 0.27), rust=0.4), "Iron", nm + "2", 7, cap=False)
+    for i, a in enumerate(np.linspace(1.9, 4.4, 6)):
+        k0 = rc + V(0.009 * (-1) ** i, math.sin(a) * R, math.cos(a) * R)
+        d = V(0.03 * (-1) ** i, math.sin(a) * 0.35, -1); d /= np.linalg.norm(d)
+        L = 0.17 + 0.045 * (i % 3)
+        c_ = (0.5, 0.31, 0.1) if i % 2 == 0 else (0.33, 0.32, 0.31)
+        kd = "Gold" if i % 2 == 0 else "Iron"
         s_ = np.cross(d, V(1, 0, 0))
-        tube(P, [k0 + (d * math.cos(b) + s_ * math.sin(b)) * 0.018 + d * 0.012 for b in np.linspace(0, 2 * math.pi, 10)], 0.004, c_, "Iron", nm + "3", 5, cap=False)
-        tube(P, [k0 + d * 0.03, k0 + d * L], 0.0055, c_, "Iron", nm + "3", 6)
-        for q in (0.72, 0.88, 1.0):
-            tube(P, [k0 + d * L * q, k0 + d * L * q + s_ * 0.026], 0.005, c_, "Iron", nm + "3", 5)
-    p = torso(1.05, 1.15, 0.09)
-    nm = chain("HoL", "Hips", [p - V(0, 0, 0.09 * k) for k in range(5)], "heavy")
-    links(P, [p, p - V(0, 0, 0.12)], 0.02, ("rigid", nm))
-    c = p - V(0, 0, 0.23)
-    for z, r in ((0.09, 0.03), (0.07, 0.06), (0.062, 0.062), (-0.075, 0.058), (-0.095, 0.05)):
-        tube(P, [c + V(0, 0, z), c + V(0, 0, z - 0.012)], r, IRON, "Iron", nm + "3", 12)
+        tube(P, [k0 + (d * math.cos(b) + s_ * math.sin(b)) * 0.027 + d * 0.018 for b in np.linspace(0, 2 * math.pi, 12)], 0.0065, c_, kd, nm + "3", 5, cap=False)
+        tube(P, [k0 + d * 0.044, k0 + d * L], 0.008, c_, kd, nm + "3", 6)
+        for q in (0.72, 0.86, 0.98):
+            tube(P, [k0 + d * L * q, k0 + d * L * q + s_ * (0.042 if q != 0.86 else 0.03)], 0.0075, c_, kd, nm + "3", 5)
+    p = torso(1.05, 1.15, 0.115)
+    nm = chain("HoL", "Hips", [p - V(0, 0, 0.09 * i) for i in range(5)], "heavy")
+    links(P, [p, p - V(0, 0, 0.12)], 0.022, ("rigid", nm))
+    c = p - V(0, 0, 0.245)
+    for z, r in ((0.105, 0.03), (0.085, 0.062), (0.07, 0.076), (-0.085, 0.072), (-0.105, 0.06)):
+        tube(P, [c + V(0, 0, z), c + V(0, 0, z - 0.015)], r, painted(rim if r > 0.07 else dark, rust=0.3), "Gold" if r > 0.07 else "Iron", nm + "3", 8)
     for a in np.linspace(0, 2 * math.pi, 6, endpoint=False):
-        tube(P, [c + V(math.cos(a) * 0.052, math.sin(a) * 0.052, 0.065), c + V(math.cos(a) * 0.052, math.sin(a) * 0.052, -0.08)], 0.005, IRON, "Iron", nm + "3", 5)
-    tube(P, [c + V(0, 0, -0.07), c + V(0, 0, -0.03), c, c + V(0, 0, 0.045)], [0.03, 0.036, 0.024, 0.002], (0.45, 1.0, 0.65), "Eye", nm + "3", 9)
-    pauldron(P, "Right", -1, 0.15, 3, (0.15, 0.14, 0.135), RUST, rust=0.7)
-    limb_plate(P, J["LeftForeArm"] * V(-1, 1, 1), J["LeftHand"] * V(-1, 1, 1), 0.06, 0.045, "RightForeArm", (0.15, 0.14, 0.135), RUST, rust=0.7, face=(0, 0, 1))
+        tube(P, [c + V(math.cos(a) * 0.064, math.sin(a) * 0.064, 0.07), c + V(math.cos(a) * 0.064, math.sin(a) * 0.064, -0.09)], 0.0065, bar, "Iron", nm + "3", 5)
+    tube(P, [c + V(0, 0, -0.08), c + V(0, 0, -0.035), c, c + V(0, 0, 0.055)], [0.036, 0.044, 0.03, 0.002], soul, "Eye", nm + "3", 9)
 
 
 # ------------------------------------------------------------------ floor 5: Mother Wrack

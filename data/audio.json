@@ -124,6 +124,25 @@
    "volume": 0.6,
    "min_gap": 2.0
   },
+  "chain_rattle": {
+   "files": [
+    "crypt/ambient_chains_01.ogg",
+    "crypt/ambient_chains_02.ogg"
+   ],
+   "volume": 0.7,
+   "pitch": 1.45,
+   "min_gap": 0.8
+  },
+  "chain_drop": {
+   "files": [
+    "crypt/spikes_01.ogg",
+    "crypt/spikes_02.ogg",
+    "crypt/spikes_03.ogg"
+   ],
+   "volume": 0.6,
+   "pitch": 0.72,
+   "min_gap": 0.4
+  },
   "spikes": {
    "files": [
     "crypt/spikes_01.ogg",

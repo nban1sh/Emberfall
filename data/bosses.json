@@ -123,12 +123,13 @@
    "color": "#8fffc0",
    "hp": 2.79,
    "dmg": 1.12,
+   "hangs": true,
    "intro": "A ring of keys turns over in a dead hand.",
    "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
    "moves": {
     "cleave": {"name": "Turnkey's Swing", "anim": "cleave", "windup": 1.0, "cooldown": 7, "marks": [{"shape": "cone", "at": "self", "angle": 110, "length": 6, "mult": 1.8}], "first": 3, "range": [0, 5.5]},
     "shackle": {"name": "Shackles", "anim": "throw", "windup": 1.2, "cooldown": 11, "marks": [{"shape": "circle", "at": "each", "radius": 2.2, "mult": 0.8, "status": {"status": "root", "dur": 3.5, "root": true}, "color": "#a8c0b0"}], "first": 5, "range": [0, 30]},
-    "slam": {"name": "Lock Down", "anim": "slam", "windup": 1.6, "cooldown": 14, "marks": [{"shape": "rows", "at": "arena", "width": 4, "phase": 0, "mult": 2.0, "color": "#a8c0b0"}, {"shape": "rows", "at": "arena", "width": 4, "phase": 1, "delay": 1.3, "mult": 2.0, "color": "#a8c0b0"}], "first": 9, "range": [0, 30], "hint": "Step into the row that has already fallen!"}
+    "slam": {"name": "Lock Down", "anim": "slam", "windup": 1.6, "cooldown": 14, "marks": [{"shape": "rows", "at": "arena", "width": 4, "phase": 0, "mult": 2.0, "color": "#a8c0b0", "fall": "chains"}, {"shape": "rows", "at": "arena", "width": 4, "phase": 1, "delay": 1.3, "mult": 2.0, "color": "#a8c0b0", "fall": "chains"}], "first": 9, "range": [0, 30], "hint": "Stand clear of the first chains, then step to where they fell!"}
    },
    "phases": [
     {"at": 1, "moves": ["cleave", "shackle"]},

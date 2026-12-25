@@ -84,24 +84,44 @@ def king_sword():
 
 
 def gaol_blade():
-    """Hollis's headsman's sword: square-ended, for work rather than war."""
+    """Hollis's sword is a gaol key as tall as a man: a ring to turn it by, and the wards cut in the end of the blade."""
     P = "hollis_sword"
-    grip(P, 0.03, 0.34, 0.018)
-    orb(P, (0, 0, 0.0), (0.034, 0.03, 0.034), IRON, "Iron", "Hips", 8, 6)
-    tube(P, [V(-0.13, 0, 0.355), V(-0.06, 0, 0.35), V(0.06, 0, 0.35), V(0.13, 0, 0.355)], [0.019, 0.015, 0.015, 0.019], painted(IRON, rust=0.7), "Iron", "Hips", 6)
+    bronze = painted((0.4, 0.25, 0.08), wear=(0.7, 0.5, 0.2), rust=0.3)
+    iron = painted(IRON, rust=0.5)
+    grip(P, 0.03, 0.5, 0.022)
+    # the bow of the key: three rings
+    for x, z, r in ((0, -0.075, 0.062), (-0.075, -0.015, 0.045), (0.075, -0.015, 0.045)):
+        tube(P, [V(x + r * math.sin(a), 0, z + r * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 18)], 0.014, bronze, "Gold", "Hips", 7, cap=False)
+    for z in (0.03, 0.27, 0.5):
+        orb(P, (0, 0, z), (0.034, 0.034, 0.016), (0.4, 0.25, 0.08), "Gold", "Hips", 10, 6)
+    # a guard like the bolt of a lock
+    tube(P, [V(-0.2, 0, 0.53), V(0.2, 0, 0.53)], 0.032, iron, "Iron", "Hips", 6, 0.8)
+    for x in (-0.2, 0.2):
+        tube(P, [V(x - 0.016, 0, 0.53), V(x + 0.016, 0, 0.53)], 0.043, bronze, "Gold", "Hips", 8)
+    orb(P, (0, 0, 0.53), (0.062, 0.05, 0.062), (0.4, 0.25, 0.08), "Gold", "Hips", 12, 8)
+    top = 2.0
+    hs = np.array([0.555, 0.62, 0.66, 0.9, 1.15, 1.4, 1.499, 1.5, 1.58, 1.581, 1.66, 1.661, 1.74, 1.741, 1.82, 1.821, 1.93, 1.96, top])
     for s in (1, -1):
         rows = []
-        for t in np.linspace(0, 1, 14):
-            w = 0.06 + 0.012 * t if t < 0.97 else 0.045
-            w -= 0.014 * (math.sin(t * 47 + 2 * s) > 0.9)
-            h = 0.36 + 0.98 * t
-            rows.append([V(0, 0.01, h), V(s * w * 0.3, 0.007, h), V(s * w * 0.7, 0.008, h), V(s * w, 0, h), V(s * w * 0.7, -0.008, h), V(s * w * 0.3, -0.007, h), V(0, -0.01, h)])
+        for i, h in enumerate(hs):
+            w = 0.082 + 0.016 * (h - 0.55) if h > 0.64 else 0.062
+            if s > 0 and h > 1.4995:          # the bit: teeth standing out past the edge, gaps between
+                w = 0.2 if (1.4995 < h < 1.5805 or 1.6605 < h < 1.7405 or 1.8205 < h < 1.95) else 0.115
+            if h > 1.95:
+                w -= (h - 1.95) * (0.9 if s > 0 else 0.6)
+            k = 1 - 0.2 * (h - 0.55)
+            rows.append([V(0, 0.012 * k, h), V(s * w * 0.22, 0.012 * k, h), V(s * w * 0.34, 0.021 * k, h), V(s * w * 0.75, 0.017 * k, h), V(s * w, 0.002, h),
+                         V(s * w, -0.002, h), V(s * w * 0.75, -0.017 * k, h), V(s * w * 0.34, -0.021 * k, h), V(s * w * 0.22, -0.012 * k, h), V(0, -0.012 * k, h)])
         v = np.array(rows).reshape(-1, 3)
-        c = painted((0.16, 0.155, 0.15), rust=0.85, seed=s + 5)(v * V(1, 5, 1))
-        c = lerp(c, V(0.4, 0.38, 0.35), np.tile([0, 0, 0.1, 0.9, 0.1, 0, 0], 14)[:, None])
-        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 0.9))
+        c = painted((0.21, 0.21, 0.22), rust=0.4, seed=s + 5)(v * V(1, 5, 1))
+        c = lerp(c, V(0.5, 0.49, 0.47), np.tile([0, 0, 0.3, 0.1, 0.9, 0.9, 0.1, 0.3, 0, 0], len(hs))[:, None])
+        c = c * np.tile([0.5, 0.55, 1, 1, 1, 1, 1, 1, 0.55, 0.5], len(hs))[:, None]
+        grid(P, rows, lambda q, c=c: c, "Iron", "Hips", False, out=(0, 0, 1.3))
         split_edges(P, 14)
-    grid(P, [[V(x, y, 1.34) for x in (-0.045, 0, 0.045)] for y in (-0.009, 0.009)], IRON, "Iron", "Hips", out=(0, 0, 1))
+    # the slit through the bit, and the light in the groove
+    for y in (-1, 1):
+        for z in (0.78, 0.9, 1.02, 1.14, 1.26):
+            orb(P, (0, y * 0.0125, z), (0.011, 0.0035, 0.034), (0.5, 1.0, 0.7), "Iron", "Hips", 8, 5, glow=0.75)
 
 
 def hook():
