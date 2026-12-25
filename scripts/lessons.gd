@@ -145,8 +145,10 @@ func _due(when: String) -> bool:
 			return main.crypt.near_way != ""
 		"hidden":
 			return not main.crypt.secrets.hinted.is_empty()
-		"shrine", "oil":
-			return _on_floor(when)
+		"shrine":
+			return _by_shrine()
+		"oil":   # as soon as the prompt to light it can show
+			return main.crypt.level > 0 and main.crypt.surprises.oil_in_reach() != null
 		"last_door":
 			return main.crypt.has_mark("door_seen") and not main.crypt.has_mark("shrine")
 		"hunter":
@@ -156,7 +158,7 @@ func _due(when: String) -> bool:
 		"set":
 			return it.bags.any(func(s): return s != null and it.item(str(s["id"])).has("set"))
 		"enchant":
-			return main.enchants.of_class().any(func(e): return main.enchants.is_known(e))
+			return not main.enchants.waiting().is_empty()
 		"temper":
 			return main.tempering.stage() > 0
 	return false
@@ -171,25 +173,36 @@ func _creature(ok: Callable) -> bool:
 	return false
 
 
-## Whether the player is near this floor's shrine or one of its pools of oil.
-func _on_floor(what: String) -> bool:
+## Whether the player is near this floor's shrine.
+func _by_shrine() -> bool:
 	var sp = main.crypt.surprises
 	var p: Dictionary = sp.plan.get(sp.floor_n, {})
-	if p.is_empty():
+	if p.is_empty() or p["shrine"].is_empty():
 		return false
-	var all: Array = p["oils"] if what == "oil" else ([] if p["shrine"].is_empty() else [p["shrine"]])
-	return all.any(func(o): return Vector2(o["pos"].x - main.P.x, o["pos"].z - main.P.z).length() < 10.0)
+	var at: Vector3 = p["shrine"]["pos"]
+	return Vector2(at.x - main.P.x, at.z - main.P.z).length() < 10.0
 
 
 # ---------------- the card ----------------
-func words(c: Dictionary) -> String:
-	var s := str(c["text"])
+## in_journal: as the journal's Tips tab has it, to be read at any time.
+func words(c: Dictionary, in_journal := false) -> String:
+	var s := str(c.get("page", c["text"]) if in_journal else c["text"])
 	var bar = main.bar
 	s = s.replace("{resource}", str(data["resource"].get(main.combat.res_kind(), "")))
 	for k in {"potion": bar.POTION, "new": learned}:
 		var i: int = bar.slot_of(bar.POTION if k == "potion" else learned) if s.contains("{key:" + k + "}") else -1
 		s = s.replace("{key:" + k + "}", bar.key_name(i) if i >= 0 else "?")
+	if s.contains("{enchantment}"):
+		var en = main.enchants
+		var waiting: Array = en.waiting()
+		var e: Dictionary = waiting[0] if not waiting.is_empty() else en.of_class()[0]
+		s = s.replace("{enchantment}", str(e["name"])).replace("{piece}", en.piece_name(e))
 	return main.keys.fill(s)
+
+
+## The cards this character has been shown, in the order of the list, for the journal.
+func shown() -> Array:
+	return data.get("cards", []).filter(func(c): return seen.has(str(c["id"])))
 
 
 func show(c: Dictionary) -> void:
@@ -237,5 +250,8 @@ func _build() -> void:
 	body.custom_minimum_size = Vector2(390, 0)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(body)
+	var again: Label = hud._label("", 12, hud.DIM)
+	hud.keyed(again, "text", "You can read this again in your journal ({journal}), under Tips.")
+	v.add_child(again)
 	hud.game_box.add_child(box)
 	hud.game_box.move_child(box, 0)   # windows open over it

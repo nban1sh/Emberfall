@@ -100,7 +100,7 @@
     7
    ],
    "model": "skeleton",
-   "art_kind": "ghoul",
+   "art_kind": "bones",
    "color": "#d9d2bc",
    "weapon": "none",
    "label_y": 2.2,
@@ -114,7 +114,7 @@
     7
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "bones_big",
    "color": "#c9c1aa",
    "weapon": "axe",
    "bone_armor": true,
@@ -137,7 +137,7 @@
    "weapon": "greatsword",
    "crown": true,
    "eyes": "#ff5a3a",
-   "scale": 1.45,
+   "scale": 1.8,
    "label_y": 3.25,
    "boss": true,
    "rare": true,
@@ -312,7 +312,7 @@
     11
    ],
    "model": "skeleton",
-   "art_kind": "bone_soldier",
+   "art_kind": "bones_armed",
    "color": "#c4c8b0",
    "weapon": "sword",
    "bone_armor": true,
@@ -327,7 +327,7 @@
     11
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "bones_big",
    "color": "#b8bca4",
    "weapon": "axe",
    "bone_armor": true,
@@ -644,7 +644,7 @@
     20
    ],
    "model": "skeleton",
-   "art_kind": "bone_soldier",
+   "art_kind": "bones_armed",
    "color": "#6a5a50",
    "weapon": "sword",
    "bone_armor": true,
@@ -710,7 +710,7 @@
     19
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "bones_big",
    "color": "#5a4a42",
    "weapon": "axe",
    "scale": 1.25,
@@ -898,7 +898,7 @@
     17
    ],
    "model": "skeleton",
-   "art_kind": "bone_soldier",
+   "art_kind": "bones_armed",
    "color": "#9a948c",
    "weapon": "sword",
    "bone_armor": true,
@@ -974,7 +974,7 @@
     17
    ],
    "model": "skeleton",
-   "art_kind": "warrok",
+   "art_kind": "bones_big",
    "color": "#4a4648",
    "weapon": "axe",
    "bone_armor": true,

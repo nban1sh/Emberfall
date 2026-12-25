@@ -127,12 +127,14 @@
    "bone": "#c4b48e",
    "eyes": "#ff5a3a",
    "glow": "#ff3a1c",
-   "heft": 1.2,
+   "heft": 1.4,
+   "upright": 0.9,
    "girth": 1.15,
    "held": {
     "weapon": "sword",
     "weapon_model": "weapons/bosses/morcant_sword.glb",
-    "weapon_length": 1.5
+    "weapon_length": 1.7,
+    "two_hand": true
    },
    "anims": {
     "idle": "gs_idle",
@@ -170,7 +172,8 @@
    },
    "poses": {
     "throne": {
-     "clip": "Sitting_Idle"
+     "clip": "Sitting_Idle",
+     "seated": true
     }
    },
    "iron": "#b8b2b2",

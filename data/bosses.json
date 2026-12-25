@@ -100,6 +100,8 @@
    "marks": 1.25,
    "intro": "A crowned head lifts. Cold blue light runs down the length of a sword.",
    "pose": "throne",
+   "seat": {"front": 5.0, "seat": 5.5, "edges": [1.3, 2.15, 3.0], "up": 1.26, "on": 0.08, "pace": 2.6, "rise": 1.1, "turn": 0.9},
+   "intro_secs": 3.9,
    "opens": "Behind the Hollow King's throne, a seal of cold iron cracks and falls away.",
    "moves": {
     "cleave": {"name": "Thane's Sweep", "anim": "cleave", "windup": 1.1, "cooldown": 8, "marks": [{"shape": "cone", "at": "self", "angle": 140, "length": 6.5, "mult": 1.9}], "first": 3, "range": [0, 6]},
@@ -111,7 +113,7 @@
     {
      "at": 0.6,
      "say": "Rise, my sworn! Defend your thane!",
-     "do": [{"go": [0.5, 0.15]}, {"summon": "warden", "n": 1, "at": [[0.5, 0.5]]}, {"summon": "skeleton", "at": [[0.3, 0.4], [0.7, 0.4]]}, {"hold": "throne", "name": "The King Waits", "until": "adds", "time": 45, "guard": 0.99, "hint": "His sworn guard shields him. Kill them!"}],
+     "do": [{"sit": true}, {"summon": "warden", "n": 1, "at": [[0.5, 0.5]]}, {"summon": "skeleton", "at": [[0.3, 0.4], [0.7, 0.4]]}, {"hold": "throne", "name": "The King Waits", "until": "adds", "time": 45, "guard": 0.99, "hint": "His sworn guard shields him. Kill them!"}, {"sit": false}],
      "moves": ["cleave", "overhead", "wave"]
     },
     {"at": 0.25, "say": "You will not leave this barrow!", "do": [{"lights": "out"}], "moves": ["cleave", "overhead", "wave"], "haste": 1.15, "power": 1.15}

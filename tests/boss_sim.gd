@@ -11,7 +11,7 @@ const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 1
 	"ashen_abbot": 36, "cinderhulk": 37, "vhalgrath": 39}
 const SPECS := {"bulwark": "warrior", "reaver": "warrior", "pyre": "arcanist", "rime": "arcanist", "gladiator": "stalker", "assassin": "stalker", "vigil": "cleric", "reckoning": "cleric"}
 const PRESS := {
-	"warrior": ["charge", "sweep", "strike"], "bulwark": ["charge", "retribution", "bash", "sweep", "strike"], "reaver": ["charge", "sever", "reave", "sweep", "strike"],
+	"warrior": ["charge", "bash", "sweep", "thunder", "strike"], "bulwark": ["charge", "retribution", "bash", "sweep", "thunder", "strike"], "reaver": ["charge", "sever", "reave", "bash", "sweep", "thunder", "strike"],
 	"arcanist": ["ward", "flamestrike", "blast", "bolt"], "pyre": ["ward", "flashover", "cinderfall", "flamestrike", "blast", "bolt"], "rime": ["ward", "shatter", "deep_winter", "hailstorm", "splinter", "rimebolt"],
 	"stalker": ["fan", "evis", "garrote", "cut"], "gladiator": ["crossguard", "thumbs_down", "evis", "twinstrike", "fan", "cut"], "assassin": ["rouse", "evis", "fan", "garrote", "cut"],
 	"cleric": ["bulwark", "sear", "holynova", "smite"], "vigil": ["bulwark", "daybreak", "sear", "holynova", "smite"], "reckoning": ["bulwark", "hammerfall", "wings_of_dawn", "sear", "holynova", "hallowed_strike"]}

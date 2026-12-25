@@ -457,6 +457,8 @@ func _terrain() -> void:
 				if j == j1:
 					break
 				for i in cw - 1:
+					if wd.stair_hole.has_point(Vector2i(ci + i, j)):
+						continue
 					var a := (j - cj) * cw + i
 					var b2 := a + 1
 					var c := a + cw
