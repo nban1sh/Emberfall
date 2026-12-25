@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing). turn_in defaults to the giver. requires names the quest before it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing), temper (own a piece of that group, weapon, armor or jewel, changed at the Ember Forge; until then its giver heats the first one for no money). turn_in defaults to the giver. requires names the quest before it, or lists several that must all be done; until lists quests that make this one pointless: once one of them has been taken this one is no longer offered, and counts as done for whatever requires it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
  "story": [
   "welcome",
   "wolves",
@@ -8,7 +8,11 @@
   "north_hill",
   "ready_below",
   "barrow_dead",
+  "forge_word",
+  "ember_cold",
   "barrow_song",
+  "ember_barrow",
+  "ember_blade",
   "hollow_king"
  ],
  "quests": [
@@ -422,6 +426,32 @@
    "chain": "The Thane's Oath"
   },
   {
+   "id": "forge_word",
+   "chain": "The Thane's Oath",
+   "section": 1,
+   "giver": "vane",
+   "turn_in": "ansgar",
+   "requires": "barrow_dead",
+   "until": [
+    "ember_cold",
+    "hollow_king"
+   ],
+   "level": 5,
+   "title": "A Song About a Thane",
+   "text": "Aldous has been through his books, and he thinks it's a thane called Morcant under that hill. I know a song about him. In the song they break every sword they've got on him and he just laughs. I don't want you finding out if that part's true. Go and talk to Old Ansgar, at the forge beside the keep. He says he knows how to put a fire in a weapon that'll kill even the darkest things down there.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "ansgar",
+     "count": 1,
+     "label": "Speak with Old Ansgar at the Ember Forge"
+    }
+   ],
+   "xp": 80,
+   "money": 15,
+   "end": "The captain sent you to me? Well, that's a first. It's true, though. You heat a weapon with an ember and it changes. My grandfather used to say nothing down there was so dark it could stand up to a blade out of this forge. I've never done it myself, mind. We'd have to get the thing lit first."
+  },
+  {
    "id": "barrow_song",
    "chain": "The Thane's Oath",
    "section": 1,
@@ -446,10 +476,111 @@
    ],
    "xp": 450,
    "money": 20,
-   "end": "Forty men, and they were still breathing when the stones went on? And somebody wrote that down and went home to supper. Light forgive them. You'd better tell Captain Vane. The thane himself is still down there.",
+   "end": "Forty men, and they were still breathing when the stones went on? And somebody wrote that down and went home to supper. Light forgive them. The thane himself is still down there, you know. Please don't go near him until Ansgar's done something about your weapon.",
    "item": [
     "healing_draught",
     3
+   ]
+  },
+  {
+   "id": "ember_cold",
+   "chain": "The Ember Forge",
+   "section": 1,
+   "giver": "ansgar",
+   "level": 4,
+   "title": "The Cold Forge",
+   "text": "This is the Ember Forge. It doesn't burn wood or coal, it burns embers, and those had to be carried up from under the hill. It's been out since before I was born, so all I've got to go on is what my grandfather told me. He said whatever came up from down there still had a bit of warmth in it. You've fought those dead. See if they've left any cinders, and light some braziers so you can find your way back.",
+   "objectives": [
+    {
+     "kind": "loot",
+     "target": "skeleton",
+     "item": "Grave-Warm Cinder",
+     "chance": 0.5,
+     "count": 6,
+     "label": "Grave-Warm Cinders gathered",
+     "also": [
+      "ghoul",
+      "zombie"
+     ]
+    },
+    {
+     "kind": "light",
+     "target": 1,
+     "count": 3,
+     "label": "Braziers lit in the Barrow Halls"
+    }
+   ],
+   "xp": 300,
+   "money": 12,
+   "end": "Here, hold one. Feels like a cold stone, doesn't it? Now give it a moment. There, did you feel it move? They've still got some life in them.",
+   "item": [
+    "healing_draught",
+    2
+   ],
+   "requires": "forge_word"
+  },
+  {
+   "id": "ember_barrow",
+   "chain": "The Ember Forge",
+   "section": 1,
+   "giver": "ansgar",
+   "requires": [
+    "ember_cold",
+    "barrow_song"
+   ],
+   "level": 5,
+   "title": "First Breath",
+   "text": "Those cinders smoke, but they won't catch. I need a proper ember. There's an old legend about a gravewife under that hill, with a powerful soul, who wraps up the dead and never lets them get cold. I couldn't tell you if there's any truth in it. But if there is, find her and bring me her ember. And ask Hilde if I can borrow the long bellows before you go. If she says no, ask her again.",
+   "objectives": [
+    {
+     "kind": "kill",
+     "target": "gravewife",
+     "count": 1,
+     "label": "The Gravewife's ember taken (floor 2)"
+    },
+    {
+     "kind": "talk",
+     "target": "hilde",
+     "count": 1,
+     "label": "Ask Hilde for the long bellows",
+     "say": "The long bellows? No, those were my grandfather's. Wait, he really thinks he can light it? All right, take them. But if he burns my roof down, he's paying for it."
+    }
+   ],
+   "xp": 450,
+   "money": 18,
+   "end": "So she was real? My grandfather would've loved that. Right, stand back. Bit further. Ha! Look at that, it's lit! Eighty years it's been cold, and it's lit. I didn't expect blue. That one draws the warmth out of whatever it touches, so your gear will learn to do the same. Bring me any Barrow Embers you find, and we'll see how it comes out.",
+   "item": [
+    "barrow_ember",
+    3
+   ]
+  },
+  {
+   "id": "ember_blade",
+   "chain": "The Ember Forge",
+   "section": 1,
+   "giver": "ansgar",
+   "turn_in": "vane",
+   "requires": "ember_barrow",
+   "until": [
+    "hollow_king"
+   ],
+   "level": 5,
+   "title": "A Blade for Morcant",
+   "text": "Now for what you came for. Give me your weapon and one of those Barrow Embers. There's two ways it can go, and you tell me which you want. I won't take any money for the first one, I've waited long enough to try it. Then go and show Captain Vane. If you're really going after that thane, I'd like her to know what you're carrying.",
+   "objectives": [
+    {
+     "kind": "temper",
+     "target": "weapon",
+     "count": 1,
+     "label": "Have Ansgar temper your weapon"
+    }
+   ],
+   "xp": 200,
+   "money": 20,
+   "end": "That's Ansgar's work? I can feel the cold coming off it from here. And all these years I thought he only swept that forge. All right. If anything's going to hurt Morcant, it's that.",
+   "item": [
+    "healing_draught",
+    2
    ]
   },
   {
@@ -457,7 +588,7 @@
    "giver": "vane",
    "level": 6,
    "title": "The Hollow King",
-   "text": "There's an old song about a thane called Morcant. They buried him under those stones with his sworn guard, and he swore he'd never give up his hill. I always thought it was only a song. If he's up and walking, the woods won't be safe until somebody stops him. He'll be on his throne at the bottom of the barrow. Take some people with you if you can.",
+   "text": "Then it's time. Morcant will be on his throne at the bottom of the barrow. They buried him there with his sworn guard, and he swore he'd never give up his hill. I always thought it was only a song. If he's up and walking, the woods won't be safe until somebody stops him. You've got a better weapon than anyone in that song had. Take some people with you as well, if you can.",
    "objectives": [
     {
      "kind": "kill",
@@ -478,7 +609,7 @@
     "medium": "wolfhide_jerkin"
    },
    "chain": "The Thane's Oath",
-   "requires": "barrow_song",
+   "requires": "ember_blade",
    "set_piece": 1
   },
   {
@@ -519,7 +650,7 @@
    "requires": "wren_carvings",
    "level": 6,
    "title": "The Two Who Would Not Rest",
-   "text": "I keep thinking about that stone. If Morcant's guarding something, I want to know what. He swore an oath before he died, and it's written up near his throne, on the third floor down. Could you read it for me? And there are two of his own people who won't let the others rest. The Gravewife steals from the dead she's sewn into their shrouds, and Gutmaw eats them. Please put a stop to it.",
+   "text": "I keep thinking about that stone. If Morcant's guarding something, I want to know what. He swore an oath before he died, and it should be written up near his throne. Could you find it and read it for me? And Brother Aldous has two more names in his book. The Gravewife is supposed to have stolen from the dead while she sewed them into their shrouds, and Gutmaw ate them. If they're really down there, please put a stop to it.",
    "objectives": [
     {
      "kind": "kill",
@@ -1588,82 +1719,17 @@
    "end": "Hold your hands out. The abbot showed me how to carry fire so it doesn't hurt. I think he thought he was being kind. You might as well get some use out of it."
   },
   {
-   "id": "ember_cold",
-   "chain": "The Ember Forge",
-   "section": 1,
-   "giver": "ansgar",
-   "level": 4,
-   "title": "The Cold Forge",
-   "text": "This is the Ember Forge. My family were looking after it back when the keep was only a fence. It doesn't burn wood or coal, it burns embers, and those had to be carried up from under the hill. It's been out since before I was born. I'd like to see it lit once before I go, if I'm honest with you. The dead down in that barrow still have a bit of warmth in them, so bring me some cinders and I'll see if I can get it going.",
-   "objectives": [
-    {
-     "kind": "loot",
-     "target": "skeleton",
-     "item": "Grave-Warm Cinder",
-     "chance": 0.5,
-     "count": 6,
-     "label": "Grave-Warm Cinders gathered",
-     "also": [
-      "ghoul",
-      "zombie"
-     ]
-    },
-    {
-     "kind": "light",
-     "target": 1,
-     "count": 3,
-     "label": "Braziers lit in the Barrow Halls"
-    }
-   ],
-   "xp": 300,
-   "money": 12,
-   "end": "Here, hold one. Feels like a cold stone, doesn't it? Now give it a moment. There, did you feel it move? They've still got some life in them.",
-   "item": [
-    "healing_draught",
-    2
-   ]
-  },
-  {
-   "id": "ember_barrow",
-   "chain": "The Ember Forge",
-   "section": 1,
-   "giver": "ansgar",
-   "requires": "ember_cold",
-   "level": 5,
-   "title": "First Breath",
-   "text": "Those cinders smoke, but they won't catch. I need a proper ember, one that somebody's looked after. There's a woman on the second floor down there, the Gravewife, who wraps up the dead and never lets them go cold. I'd bet she has one. And when you're back, ask Hilde at the smithy if I can borrow the long bellows. She'll say no the first time. Just ask her again.",
-   "objectives": [
-    {
-     "kind": "kill",
-     "target": "gravewife",
-     "count": 1,
-     "label": "The Gravewife's ember taken"
-    },
-    {
-     "kind": "talk",
-     "target": "hilde",
-     "count": 1,
-     "label": "Ask Hilde for the long bellows",
-     "say": "The long bellows? No, those were my grandfather's. Wait, he's really got it going? All right, take them. But if he burns my roof down, he's paying for it."
-    }
-   ],
-   "xp": 450,
-   "money": 18,
-   "end": "Right, stand back. Bit further. Ha! Look at that, it's lit! Eighty years it's been cold, and it's lit. I didn't expect blue. That one draws the warmth out of whatever it touches, so your gear will learn to do the same. Bring me something of yours, and any Barrow Embers you find, and we'll see how it comes out.",
-   "item": [
-    "barrow_ember",
-    3
-   ]
-  },
-  {
    "id": "ember_links",
    "chain": "A Colder Iron",
    "section": 2,
    "giver": "ansgar",
-   "requires": "ember_barrow",
+   "requires": [
+    "ember_barrow",
+    "hollow_king"
+   ],
    "level": 8,
    "title": "Iron That Remembers",
-   "text": "You'll think I'm daft, but the forge wants something else now. I sat up with it all night and I'm sure of it. There's a gaol under the barrow, isn't there? Iron that's been holding people for a hundred years might be just the thing, so bring me some links off their chains. There's a charter down there as well. Read it, will you? I'd like to know who paid for all that iron.",
+   "text": "Captain Vane's scouts say there's a prison under the barrow. I've lived here all my life and nobody ever told me about it. But if it's there, they'll have used a lot of iron, and it's been lying next to whatever keeps those dead warm. I'd like to see what the forge makes of it, so bring me some links off the chains. And if anybody wrote down who built the place, read it for me.",
    "objectives": [
     {
      "kind": "loot",
@@ -1700,7 +1766,7 @@
    "requires": "ember_links",
    "level": 9,
    "title": "The Binding Coal",
-   "text": "I found a note my grandfather left up the flue. He says the gaolers had a coal of their own for sealing the locks, and whoever kept the names looked after it. That'd be Keeper Hollis. See if he's still got it. And light the braziers by the gaol gate on your way. It's easier to get an ember out of a place that's warm.",
+   "text": "I found a note my grandfather left up the flue. He'd heard that the gaolers had a coal of their own for sealing the locks, and that whoever kept the names looked after it. He doesn't say who that was, or if he ever saw it. See if you can find out. And light the braziers by the gaol gate on your way. It's easier to get an ember out of a place that's warm.",
    "objectives": [
     {
      "kind": "kill",
@@ -1731,7 +1797,7 @@
    "requires": "ember_gaol",
    "level": 11,
    "title": "What the Goblins Dug",
-   "text": "That's two colors, and there's still room for more. That hill goes down a lot further than the gaol. There are goblins digging down there, and they must be after something, so bring me some of those warm stones they carry. And there's an old carving, older than this fort. Tell me what's on it, would you? I'd go and look myself, but my knees won't do those stairs.",
+   "text": "That's two colors, and there's still room for more. You say the hill goes down a lot further than the gaol, and there are goblins digging in it? They must be after something, then. If they're carrying anything warm, bring me some. And if there are any old carvings down there, tell me what's on them, would you? I'd go and look myself, but my knees won't do those stairs.",
    "objectives": [
     {
      "kind": "loot",
@@ -1768,7 +1834,7 @@
    "requires": "ember_chips",
    "level": 12,
    "title": "The Heart of the Stone",
-   "text": "There's ember in these stones all right, but I can't get at it. I've broken two hammers trying. What I need is one that's already cracked open. That big brute Gorrak, the Cave-Butcher, spends all day hitting things, so see if there's a bit stuck to his cleaver. And light the braziers along the broken stair as you go. I don't want it going cold on the way up.",
+   "text": "There's ember in these stones all right, but I can't get at it. I've broken two hammers trying. What I need is one that's already cracked open, and that'd take somebody a lot stronger than me. If one of those goblins spends all day smashing rocks, have a look at what he does it with. And light the braziers along the stair as you go. I don't want it going cold on the way up.",
    "objectives": [
     {
      "kind": "kill",
@@ -1837,7 +1903,7 @@
    "requires": "ember_pale",
    "level": 18,
    "title": "It Knows My Name",
-   "text": "I heard the forge talking last night. It said my name, and then it said my father's. I always thought this was our fire. I don't think it is. I think it belongs to something, and that something's waking up. I ought to tell you to leave it alone. But I've come this far, and I want to see it done. Bring me some living fire from the vault. And read what's on the black gate, so at least I know what I'm getting into.",
+   "text": "I heard the forge talking last night. It said my name, and then it said my father's. I always thought this was our fire. I don't think it is. I think it belongs to something, and that something's waking up. I ought to tell you to leave it alone, but I've come this far. Bring me some of whatever's burning at the bottom. And if there's anything written on the way in, read it, so at least I know what I'm getting into.",
    "objectives": [
     {
      "kind": "loot",
@@ -1874,7 +1940,7 @@
    "requires": "ember_waking",
    "level": 19,
    "title": "The Last Color",
-   "text": "There's a thing called Cinderhulk in the Burning Halls. It used to be the guards from the gaol, forty or fifty of them, until the fire melted them into one. What's in its chest is the last color I need. I know it's a lot to ask. But if there's anyone left in there, I think they'd be glad of it.",
+   "text": "There's one color left. That living flame you brought me is nearly it, but it's only sparks, and sparks come off something bigger. If there's something down there with a whole fire in its chest, that's what I need. I know it's a lot to ask. But most of what you've met down there used to be people, and if there's anyone left in this one, I think they'd be glad of it.",
    "objectives": [
     {
      "kind": "kill",

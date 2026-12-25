@@ -39,22 +39,36 @@ func refresh() -> void:
 		label.text = "Next: " + str(step["text"]) + _way(step)
 
 
-## The story quest to work on: the first one under way, else the one after the furthest finished.
-func story_quest() -> Dictionary:
+## The story quest under way, or {}.
+func _under_way() -> Dictionary:
+	for id in qs.qd.get("story", []):
+		if str(qs.st(str(id)).get("s", "")) == "a":
+			return qs.by_id[str(id)]
+	return {}
+
+
+## The next story quest to take: the one after the furthest finished, or what it still waits for. {} when
+## there is none, or when it waits for one that is under way.
+func _to_take() -> Dictionary:
 	var out := {}
 	for id in qs.qd.get("story", []):
-		var s := str(qs.st(str(id)).get("s", ""))
-		if s == "a":
-			return qs.by_id[str(id)]
-		if s == "d":
+		if str(qs.st(str(id)).get("s", "")) == "d":
 			out = {}
-		elif out.is_empty():
+		elif out.is_empty() and qs.st(str(id)).is_empty() and not qs.passed(str(id)):
 			out = qs.by_id[str(id)]
+	while not out.is_empty():
+		var before: Array = qs.missing(out)
+		if before.is_empty():
+			break
+		out = qs.by_id[str(before[0])] if qs.st(str(before[0])).is_empty() else {}
 	return out
 
 
 func find() -> Dictionary:
-	var q := story_quest()
+	var q := _under_way()
+	var next := _to_take()
+	if q.is_empty():
+		q = next
 	if q.is_empty():
 		return {}
 	var lv := int(q["level"])
@@ -63,7 +77,11 @@ func find() -> Dictionary:
 		if not other.is_empty():
 			other["text"] = "Reach level %d. %s" % [lv, other["text"]]
 			return other
-	return _for(q)
+	var s := _for(q)
+	# take the next story quest along before going down, so that one trip does for both
+	if s.has("down") and next != q and not next.is_empty() and main.P.lv >= int(next["level"]):
+		return _for(next)
+	return s
 
 
 ## What to do about one quest: take it, do its next objective or hand it in.
@@ -95,6 +113,7 @@ func _to_the_door(s: Dictionary) -> Dictionary:
 	var at: Array = main.wd.cr["entrance"]["door_tile"]
 	var d: Vector3 = main.wd.tw(float(at[0]), float(at[1]))
 	s["text"] = "Go down into the barrow under the Forgotten Sanctuary"
+	s["down"] = true
 	s["p"] = Vector2(d.x, d.z)
 	s["r"] = 0.0
 	return s

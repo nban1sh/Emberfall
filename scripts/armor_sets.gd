@@ -42,7 +42,7 @@ func _base(id: String) -> String:
 
 
 ## The set pieces in some worn gear (slot -> item id): set name -> {piece: true}. A second copy of the
-## same ring or dagger adds nothing.
+## same ring or dagger adds nothing, and neither does its twin from the Stalker's other branch.
 func _count(equip: Dictionary) -> Dictionary:
 	var out := {}
 	for slot in equip:
@@ -52,7 +52,7 @@ func _count(equip: Dictionary) -> Dictionary:
 			continue
 		if not out.has(nm):
 			out[nm] = {}
-		out[nm][_base(id)] = true
+		out[nm][str(main.items.item(id)["piece"])] = true
 	return out
 
 
@@ -94,7 +94,7 @@ func pieces(id: String) -> Array:
 			continue   # the Stalker's other branch has its own
 		if who == "warrior" and str(p["piece"]) in (["weapon", "shield"] if great else ["great"]):
 			continue
-		out.append({"id": base, "worn": have.has(base), "owned": it.owned_base(base)})
+		out.append({"id": base, "worn": have.has(str(p["piece"])), "owned": it.owned_piece(base)})
 	return out
 
 

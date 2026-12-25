@@ -228,13 +228,24 @@ func _worth() -> void:
 
 func _shrines() -> void:
 	var su = main.crypt.surprises
-	# the spot that used to wall off part of floor 9
 	_go(9)
 	su.new_trip()
 	su._clear_floor(su.plan[9])
 	su.plan.erase(9)
 	su._maps.erase(9)
-	_ok(su._cuts_off(9, Vector2i(818, 28)), "a shrine on (818, 28) would cut floor 9 in two")
+	# a gap one tile wide in the only passage up to the boss, made for this check
+	var wd = main.wd
+	var was: Array = []
+	for x in range(804, 820):
+		was.append(wd.cmap[34 * wd.CW + x])
+		if x != 810 and was[-1] != wd.WL:
+			wd._cset(x, 34, wd.WL)
+	su._maps.erase(9)
+	_ok(su._reached(9).has(Vector2i(810, 30)), "floor 9's passage is walked through its gap")
+	_ok(su._cuts_off(9, Vector2i(810, 34)), "a shrine in the gap at (810, 34) would cut floor 9 in two")
+	for i in was.size():
+		wd._cset(804 + i, 34, was[i])
+	su._maps.erase(9)
 	for fl in range(1, 16):
 		main.crypt.cb.build_level(fl)
 		var whole: int = su._reached(fl).size()
