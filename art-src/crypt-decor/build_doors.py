@@ -36,6 +36,10 @@ def arch():
     m = Model("door_arch", 0.6)
     ring(m, SPRING, 1.50, 2.10, -0.52, 0.30, 11, PLUM, uneven=0.09, bev=0.06, key=0.30)
     ring(m, SPRING, W, 1.54, -0.22, BACK, 13, SLATE, bev=0.035)
+    for i in range(18):                          # dark mortar, or the light on the stair shines through the joints
+        a, b = PI * i / 18, PI * (i + 1) / 18
+        c = [(q * math.cos(t), y, SPRING + q * math.sin(t)) for y in (-0.47, 0.32) for q, t in ((1.53, a), (2.03, a), (2.03, b), (1.53, b))]
+        m.add(hexa(c, 0), be.DARK, grain=0.6)
     head(m, 0, SPRING + 1.86, -0.70, 2.9)
     for s in (-1, 1):
         def span(a, b, *r, **k):
@@ -49,8 +53,6 @@ def arch():
         span(W - 0.05, 2.22, -0.62, 0.38, z, SPRING, pick(TRIM), bev=0.055)
     box(m, -1.42, 0.2, -0.66, 0.05, -0.25, 0.05, pick(SLATE), 0.035)          # the threshold
     box(m, 0.22, 1.42, -0.66, 0.05, -0.25, 0.05, pick(SLATE), 0.035)
-    for i, c in enumerate(m.c):                  # nearer the walls' own shade
-        m.c[i] = [x * 0.86 for x in c[:3]] + c[3:]
     m.done()
 
 

@@ -107,7 +107,7 @@ func _load() -> void:
 		var sc: Node = (load(f) as PackedScene).instantiate()
 		for n in sc.find_children("*", "MeshInstance3D", true, false):
 			_raw[String(n.name)] = (n as MeshInstance3D).mesh
-			if f == MASONRY:
+			if f in [MASONRY, DOORS]:
 				_built[String(n.name)] = true
 		sc.free()
 

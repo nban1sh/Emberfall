@@ -1358,7 +1358,7 @@ func _stairs() -> void:
 			_add_flame(way, DOOR_TORCH, 0.5)
 			_door_light(way, FIRELIGHT, DOOR_TORCH + Vector3(-0.35, 0.3, 0.2), 6.5, 2.6)
 		else:
-			_door_light(way, SKYLIGHT, Vector3(0, 3.6, -2.9), 6.5, 1.6)
+			_door_light(way, SKYLIGHT, Vector3(0, 3.6, -2.9), 6.5, 3.0)
 		# enough to find the arch by, in the colour of what lies beyond
 		_door_light(holder, FIRELIGHT if down else SKYLIGHT, Vector3(0, 2.6, 1.9), 5.5, 0.8)
 		if str(s.get("sealed_by", "")) != "":
@@ -1437,7 +1437,7 @@ func _exit_gate() -> void:
 		return
 	var holder := _doorway(e["exit_tile"], e.get("exit_wall", [0, 1]), false)
 	_door_part(holder, "door_gate_up", true)
-	_door_light(holder, SKYLIGHT, Vector3(0, 3.6, -2.7), 7.5, 4.0)
+	_door_light(holder, SKYLIGHT, Vector3(0, 3.6, -2.7), 7.5, 7.0)
 	for sx in [-1.0, 1.0]:
 		_wall_sconce(Vector3(sx * 1.8, 1.3, 0.6), 0.0, holder)
 		_door_light(holder, Color("#ffad62"), Vector3(sx * 1.8, 2.1, 1.25), 4.5, 0.85)
