@@ -45,6 +45,8 @@ var G0 := 58
 var G1 := 86
 # Barrow of the Stones: a separate tile grid placed east of the woods and deep below them.
 var cr: Dictionary = {}
+# Outdoor tiles with no ground drawn on them, for the stair down behind the crypt's door (crypt_entrance.gd).
+var stair_hole := Rect2i()
 var CT0 := 100000
 var CZ0 := 0
 var CW := 0
@@ -1228,6 +1230,7 @@ func _barrow_surface() -> void:
 	var mnd: Array = e["mound"]
 	ell(float(mnd[0]), float(mnd[1]), float(mnd[2]), float(mnd[3]), WL)
 	var dt: Array = e["door_tile"]
+	stair_hole = Rect2i(int(dt[0]) - 1, int(dt[1]) - 3, 3, 4)
 	var ot: Array = e["outside_tile"]
 	for y in range(int(dt[1]), int(ceil(float(ot[1]))) + 1):
 		for x in range(int(dt[0]) - 2, int(dt[0]) + 3):
