@@ -226,6 +226,8 @@ const PITCH_MAX := 1.35
 const CAM_NEAR := 0.9
 var dist := 11.0
 var walking := false
+var walk_held := 0.0    # seconds the walk key has been down
+var shift_used := false # an action bar key was pressed with the Shift that is held now
 var ui_scale := 1.0
 
 var click_target := false
@@ -1635,7 +1637,15 @@ func _update_player(dt: float) -> void:
 		else:
 			dir = (_toward(P, ctx, ctz, ct_up) - Vector2(P.x, P.z)).normalized()
 
-	var slow := walking != keys.down("walk")
+	# Shift also picks the second action bar: it only means walking once it has been held a moment with
+	# no bar key pressed, so using that bar on the run doesn't slow the player down.
+	if keys.down("walk"):
+		walk_held += dt
+	else:
+		walk_held = 0.0
+		shift_used = false
+	var shift_walk: bool = keys.of["walk"] == KEY_SHIFT
+	var slow := walking != (keys.down("walk") and not (shift_walk and (shift_used or walk_held < 0.2)))
 	P.moving = false
 	# Keyboard moves keep the character facing ahead: S backpedals, A and D strafe.
 	var mv := "fwd"
@@ -2718,8 +2728,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud.dialog_open() and k.keycode >= KEY_1 and k.keycode <= KEY_9:
 			hud.dialog_pick(k.keycode - KEY_1)
 			return
-		var act: String = keys.action(k.keycode)
+		var act: String = keys.pressed(k.keycode, k.shift_pressed)
 		var slot: int = bar.slot_for_action(act)
+		if slot >= 0 and k.shift_pressed:
+			shift_used = true
 		if slot >= 0:
 			# Pointing at something in the spellbook, its key puts it on the bar.
 			var picked: String = spellbook_ui.pointed_at()

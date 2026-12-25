@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prison cells check: on the gaol's floors the bars, the stone round them and the cave's walls leave no
 ## gap. Builds each floor and looks straight through the wall line beside and above every cell's front.
-## Every line that passes a rock tile or goes over the bars must meet stone.
+## Every line that passes a rock tile or goes over the bars must meet stone. And the bars themselves are never cut away.
 ## Prints [cells] lines; exit code 1 if something fails.
 ##   godot --headless --path . --script res://tests/cell_gaps_check.gd
 const CryptProps := preload("res://scripts/crypt_props.gd")
@@ -24,9 +24,24 @@ func _process(_d: float) -> bool:
 		for li in main.wd.cr["level_info"]:
 			if main.wd.cr["props"].any(func(p): return str(p["kind"]).begins_with("bars") and int(p["level"]) == int(li["n"])):
 				_floor(int(li["n"]))
+		_never_cut()
 		print("[cells] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 		quit(1 if fails > 0 else 0)
 	return false
+
+
+## Bars and grates are thin enough to see past, so the cut that hides stonework near the player leaves them whole.
+func _never_cut() -> void:
+	for name in ["cell_bars", "cell_bars_broken", "cell_side", "door_gate_up", "door_gate_down"]:
+		var m: Mesh = main.crypt.cb.decor.mesh(name, "gaol")
+		var cut := 0
+		for s in m.get_surface_count():
+			var mat := m.surface_get_material(s) as ShaderMaterial
+			if mat != null and mat.shader.resource_path.ends_with("crypt_props.gdshader") and mat.get_shader_parameter("see_past") != true:
+				cut += 1
+		print("[cells] %s: %d surfaces that vanish near the player" % [name, cut])
+		if cut > 0:
+			fails += 1
 
 
 func _floor(n: int) -> void:

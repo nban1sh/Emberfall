@@ -1,14 +1,15 @@
 extends RefCounted
-## The action bar: which ability, or the potion, sits on which of its twelve keys. hud.gd draws the
-## bar, spellbook_ui.gd lists everything that can go on it. Each ability has one place at most, and
+## The action bar: which ability, or usable item, sits on which of the twenty-four places of its two
+## bars. hud.gd draws them, spellbook_ui.gd lists everything that can go on it. Each ability has one place at most, and
 ## the layout is kept in the character's save.
 
-const SIZE := 12
+const ROW := 12      # places on each bar
+const SIZE := 24     # the first bar's twelve, then the second's
 const POTION := "potion"
 const POTION_SLOT := 5   # the sixth place, between the first five abilities and the rest
 
 var main
-# What each slot holds: the potion, an ability or "". An ability that a specialization swaps for
+# What each slot holds: the potion, another usable item by its id, an ability or "". An ability that a specialization swaps for
 # another (Pommel Strike for Skullcracker) is kept under the first one's id, so the new one takes over its place.
 var slots: Array = []
 var known: Dictionary = {}   # abilities that have had a place; one the player took off stays off
@@ -41,7 +42,8 @@ func to_save() -> Dictionary:
 	return {"slots": slots, "known": known.keys()}
 
 
-## Reads a save. One from before the bar could be changed gets the standard layout.
+## Reads a save. One from before the bar could be changed gets the standard layout, and one from
+## before there were two bars keeps its first and has the second one empty.
 func from_save(sv) -> void:
 	reset()
 	if not (sv is Dictionary and sv.get("slots") is Array and sv.get("known") is Array):
@@ -53,6 +55,25 @@ func from_save(sv) -> void:
 			slots[i] = id
 	for id in sv["known"]:
 		known[str(id)] = true
+
+
+## Whether this is something from the bags: the potion, or anything else in items.json with a "use".
+func is_item(id: String) -> bool:
+	return id == POTION or main.items.item(id).has("use")
+
+
+## The item in items.json behind a slot's id.
+func item_of(id: String) -> String:
+	return main.items.potion_id() if id == POTION else id
+
+
+## The usable items that can be put on the bar, the potion first.
+func usable() -> Array:
+	var out: Array = [POTION]
+	for id in main.items.defs:
+		if main.items.defs[id].has("use") and id != main.items.potion_id():
+			out.append(str(id))
+	return out
 
 
 ## The id an ability is kept under.
@@ -67,7 +88,7 @@ func sync() -> void:
 		if not homes.has(id):
 			known.erase(id)
 	for i in SIZE:
-		if slots[i] != POTION and not homes.has(slots[i]):
+		if not is_item(slots[i]) and not homes.has(slots[i]):
 			slots[i] = ""
 	for i in homes.size():
 		var id: String = homes[i]
@@ -82,20 +103,20 @@ func sync() -> void:
 		known[id] = true
 
 
-## What slot i holds now: an ability id, POTION or "".
+## What slot i holds now: an ability id, an item's id (POTION for the draught) or "".
 func at(i: int) -> String:
 	for id in main.combat.kit:
 		if _home(str(id)) == slots[i]:
 			return str(id)
-	return POTION if slots[i] == POTION else ""
+	return slots[i] if is_item(slots[i]) else ""
 
 
-## The slot an ability or the potion sits on, or -1.
+## The slot an ability or item sits on, or -1.
 func slot_of(id: String) -> int:
 	return slots.find(_home(id))
 
 
-## Puts an ability or the potion on slot i. Moved from another slot, it trades places with what was
+## Puts an ability or item on slot i. Moved from another slot, it trades places with what was
 ## there; fresh from the spellbook, it takes the place over.
 func put(id: String, i: int) -> void:
 	var from := slot_of(id)
@@ -131,5 +152,7 @@ func use(i: int) -> void:
 	var id := at(i)
 	if id == POTION:
 		main.items.drink_potion()
+	elif is_item(id):
+		main.items.use_item(id)
 	elif id != "":
 		main.use_ability(id)
