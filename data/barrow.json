@@ -43999,15 +43999,6 @@
   {
    "kind": "wall_chain",
    "at": [
-    416.55,
-    63.0
-   ],
-   "y": 1.5,
-   "rot": 90
-  },
-  {
-   "kind": "wall_chain",
-   "at": [
     424.55,
     58.0
    ],
@@ -46128,13 +46119,11 @@
   },
   {
    "id": "scratching",
+   "wall_art": ["CHOSEN", "FOR WHAT"],
    "title": "Scratched into a Cell Wall",
    "kind": "carving",
    "text": "They took Wenna down the deep stair today. Nobody comes back up. The gaolers say she was chosen.\n\nChosen for what. Chosen for WHAT.",
-   "at": [
-    417.25,
-    62.25
-   ],
+   "at": [416.75, 62.6],
    "level": 5
   },
   {
@@ -46172,13 +46161,11 @@
   },
   {
    "id": "fall_carving",
+   "wall_art": "falling_star",
    "title": "Carving: The Falling Star",
    "kind": "carving",
    "text": "Worn deep into the rock: a star with a tail of fire falls over a bare hill. Small kneeling figures surround the place where it lands.",
-   "at": [
-    637.13,
-    31.45
-   ],
+   "at": [639.7, 28.9],
    "level": 7
   },
   {
@@ -46249,13 +46236,11 @@
   },
   {
    "id": "king_stair",
+   "wall_art": ["IT IS HELD"],
    "title": "Cut Over the Stair",
    "kind": "carving",
    "text": "Three kings went down this stair, Osric, Halla and Osric the Younger, with four hundred men and a chain, to bind the fire that was burning under the hill.\n\nUnder the names, in letters no thane ever used: IT IS HELD. BUILD HERE, AND KEEP COURT ABOVE IT.",
-   "at": [
-    1243,
-    79.5
-   ],
+   "at": [1244.4, 79.5],
    "level": 10
   },
   {

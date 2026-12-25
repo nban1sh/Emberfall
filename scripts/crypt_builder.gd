@@ -23,6 +23,7 @@ var corpses: Array = []     # {"node", "pose"}
 
 # Deep-crypt thread, Dec 19: the crypt is twelve levels now (fifteen since the Buried Court). Each level is built into its own node
 # (CryptLevel<n>) the first time it is needed, so startup stays as quick as with three levels.
+const WallWriting := preload("res://scripts/wall_writing.gd")
 const CryptProps = preload("res://scripts/crypt_props.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const CryptDecor = preload("res://scripts/crypt_decor.gd")
@@ -483,6 +484,7 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 		match str(pc["kind"]):
 			"wall", "hidden_wall":
 				mi.material_override = wmat
+				mi.layers |= WallWriting.LAYER
 			"crack":
 				mi.material_override = CryptSecrets.crack_mat()
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1114,7 +1116,7 @@ func _marks_data() -> void:
 		var l: Dictionary = l0
 		var at: Array = l["at"]
 		lore.append({"id": str(l["id"]), "title": str(l["title"]), "text": str(l["text"]), "kind": str(l.get("kind", "tablet")),
-			"level": int(l["level"]), "pos": wd.ct(float(at[0]), float(at[1])), "node": null})
+			"wall_art": l.get("wall_art"), "level": int(l["level"]), "pos": wd.ct(float(at[0]), float(at[1])), "node": null})
 
 
 func _brazier(p: Vector3) -> void:
@@ -1633,6 +1635,14 @@ func crypt_barrel(pos: Vector3, ry: float, sc: float = 1.0) -> Node3D:
 
 # ---------------- wall chains, urns and wall lights ----------------
 ## Chains on some of the barrow's and the gaol's walls, by a fixed seed so they stay put.
+## Whether tile x, y is so near a writing cut into the wall that irons hung there would cross it.
+func by_writing(x: int, y: int) -> bool:
+	for l in wd.cr.get("lore", []):
+		if l.has("wall_art") and Vector2(x - float(l["at"][0]), y - float(l["at"][1])).length() < 2.2:
+			return true
+	return false
+
+
 func _wall_chains() -> void:
 	if theme in ["deep", "vault", "court"]:
 		return
@@ -1651,7 +1661,7 @@ func _wall_chains() -> void:
 			var wp: Vector3 = wd.ct(x, y) - n * (C * 0.5 - 0.12)
 			wp.y = y0 + float(wcc.get("height", 1.6))
 			var irons := "wall_irons_a" if rng.randf() < 0.55 else "wall_irons_b"
-			if by_door(Vector2(wp.x, wp.z)):
+			if by_door(Vector2(wp.x, wp.z)) or by_writing(x, y):
 				continue
 			var mi: Node3D = decor.place(irons, wp, atan2(n.x, n.z))
 			if mi != null:

@@ -207,7 +207,7 @@ func _kept_clear() -> Array:
 		add.call(e["exit_tile"], 3.6)
 	for k in ["chests", "lore", "waystones", "traps"]:
 		for d in cr.get(k, []):
-			add.call(d["at"], 2.0)
+			add.call(d["at"], 3.0 if d is Dictionary and d.has("wall_art") else 2.0)   # nothing hangs over a writing
 	for d in cr.get("corpses", []):
 		add.call(d["at"], 2.0)
 	for b in cr.get("braziers", []):

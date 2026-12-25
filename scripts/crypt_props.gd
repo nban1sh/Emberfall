@@ -4,6 +4,7 @@
 ## crypt_builder.gd calls build_level(n) while it builds level n, with wb.root set to that level's node.
 extends RefCounted
 
+const WallWriting := preload("res://scripts/wall_writing.gd")
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 
 var cb                      # crypt_builder.gd
@@ -53,7 +54,7 @@ func build_level(n: int) -> void:
 			w["node"] = _waystone(w["pos"])
 	for l in cb.lore:
 		if int(l["level"]) == n:
-			l["node"] = _lore_mark(l["pos"], str(l["kind"]))
+			l["node"] = _wall_lore(l) if l["wall_art"] != null and cb.cave != null else _lore_mark(l["pos"], str(l["kind"]))
 
 
 # ---------------- materials ----------------
@@ -1254,6 +1255,42 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 				for j in 5:
 					_part(h, wb.box(0.65, 0.03, 0.02), "rune_gold", Vector3(0, 1.25 - j * 0.18, 0.15), Vector3(-0.08, 0, 0), false)
 	_light(h, Vector3(0, 1.4, 0.7), "#ffd690", 4.0, 1.0, false)
+	_lore_tag(h, Vector3(0, 2.2, 0))
+	return h
+
+
+## A writing scratched into the nearest rock. The entry's place moves to just in front of it,
+## so reading, the name tag and walking over work as they do for a standing piece.
+func _wall_lore(l: Dictionary) -> Node3D:
+	var from := Vector2(l["pos"].x, l["pos"].z)
+	var toward := Vector2.ZERO
+	var near := INF
+	for k in 32:
+		var d := Vector2.from_angle(k * TAU / 32.0)
+		var r := 0.0
+		while r < 14.0 and cb.cave._field(from + d * r)[0] > 0.0:
+			r += 0.1
+		if r < near - 0.001:
+			near = r
+			toward = d
+	# face the marks the way the rock itself faces there, not along the ray that found it
+	var hit := from + toward * near
+	var grad: Vector2 = cb.cave._field(hit)[1]
+	var out := grad.normalized() if grad.length() > 1e-5 else -toward
+	var face: Vector2 = cb.cave.wall_at(hit + out * 0.3, out, 1.35)
+	var h := _holder(Vector3(face.x, l["pos"].y, face.y), atan2(out.x, out.y))
+	var dec := WallWriting.decal(l["wall_art"])
+	dec.basis = Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
+	dec.position = Vector3(0, 1.35, 0)
+	h.add_child(dec)
+	_light(h, Vector3(0, 2.1, 0.9), "#ffd690", 3.0, 0.7, false)
+	_lore_tag(h, Vector3(0, 2.25, 0.35))
+	var stand := face + out * 0.6
+	l["pos"] = Vector3(stand.x, l["pos"].y, stand.y)
+	return h
+
+
+func _lore_tag(h: Node3D, at: Vector3) -> void:
 	var tag := Label3D.new()
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.font_size = 36
@@ -1261,8 +1298,7 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 	tag.outline_size = 10
 	tag.modulate = Color("#ffe2a8")
 	tag.no_depth_test = true
-	tag.position = Vector3(0, 2.2, 0)
+	tag.position = at
 	tag.visible = false
 	tag.name = "tag"
 	h.add_child(tag)
-	return h
