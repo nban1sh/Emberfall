@@ -1,6 +1,6 @@
 extends SceneTree
-## Saves from before map 5, when the Ember Vault was floors 10 to 12: the character wakes where they
-## stood, the way down stays open as far as they had been, and what the crypt save says of floors by
+## Saves from before map 5, when the Ember Vault was floors 10 to 12: the character wakes on the floor they
+## stood on, the way down stays open as far as they had been, and what the crypt save says of floors by
 ## number still means the same floors. Prints [saves] lines; exit code 1 if something fails.
 ## It writes and removes character slot 6.
 var main
