@@ -11,5 +11,5 @@ void fragment() {
 	ALBEDO = c * (1.0 - 0.5 * min(UV2.x, 1.0));
 	ROUGHNESS = max(UV.y, 0.5);
 	METALLIC = UV.x * 0.5;
-	EMISSION = c * UV2.x;
+	EMISSION = c * UV2.x + half_light(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * below(INV_VIEW_MATRIX[3].y);
 }

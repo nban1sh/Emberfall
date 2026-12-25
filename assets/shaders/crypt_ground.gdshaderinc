@@ -1,6 +1,8 @@
 // What the crypt's ground looks like at a point, shared by crypt_floor.gdshader and by the foot of
 // the walls in crypt_wall.gdshader, so that the ground runs up the rock with no line between them.
 // dx and dy are the screen derivatives of p.
+#include "res://assets/shaders/crypt_light.gdshaderinc"
+
 uniform sampler2D pave_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pave_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
