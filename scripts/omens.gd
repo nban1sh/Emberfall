@@ -98,7 +98,7 @@ func enter(fl: int) -> void:
 	floor_n = fl
 	if fl == 0:
 		if trip["on"] and trip_luck() > 0.0 and not main.portal.holds():
-			main.hud.chat("sys", "You have left the crypt. Go back within %d seconds, or your loot luck is gone." % int(data["trip"]["grace"]))
+			main.hud.event("You have left the crypt. Go back within %d seconds, or your loot luck is gone." % int(data["trip"]["grace"]))
 		return
 	away = 0.0
 	if not trip["on"]:
@@ -107,7 +107,7 @@ func enter(fl: int) -> void:
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
 	var o := current()
-	main.hud.chat("sys", "Omen: %s. %s Loot luck +%d%% on this floor." % [o["name"], o["text"], roundi(float(o["luck"]) * 100.0)])
+	main.hud.event("Omen: %s. %s Loot luck +%d%% on this floor." % [o["name"], o["text"], roundi(float(o["luck"]) * 100.0)])
 
 
 ## A new trip. One that was over in a moment keeps its omens, so there is no point in going in and out
@@ -140,7 +140,7 @@ func _draw(fl: int) -> String:
 
 func _end() -> void:
 	if trip_luck() > 0.0:
-		main.hud.chat("sys", "Your crypt trip is over, and its loot luck with it.")
+		main.hud.event("Your crypt trip is over, and its loot luck with it.")
 	trip["on"] = false
 	trip["fell"] = trip["fell"] or not trip["won"].is_empty()   # the next trip draws anew
 	trip["won"] = []
@@ -174,7 +174,7 @@ func beaten(t) -> void:
 	trip["won"].append(str(floor_n))
 	_save()
 	if trip_luck() > was:
-		main.hud.chat("sys", "Loot luck +%d%% for the rest of this trip. It is lost if you die or leave the crypt." % roundi(trip_luck() * 100.0))
+		main.hud.event("Loot luck +%d%% for the rest of this trip. It is lost if you die or leave the crypt." % roundi(trip_luck() * 100.0))
 	else:
 		main.hud.chat("sys", "Your loot luck is as high as it goes.")
 

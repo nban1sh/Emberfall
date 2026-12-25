@@ -744,7 +744,7 @@ func _tower_ground() -> void:
 # ---------------- queries ----------------
 func ground_y(x: float, z: float) -> float:
 	if x >= CT0 * C:
-		return CRY_Y
+		return CRY_Y - sink(x, z)
 	var fx := clampf(x / C, 0.0, W - 0.001)
 	var fz := clampf(z / C, 0.0, H - 0.001)
 	var i := int(fx)
@@ -1090,6 +1090,12 @@ func load_crypt(path: String) -> void:
 	CH = int(cr["size"][1])
 	CRY_Y = float(cr.get("floor_y", -40.0))
 	crypt_rooms = cr.get("rooms", [])
+	basins.clear()
+	for w in cr.get("water", []):
+		if w.has("sink"):
+			var r: Array = w["rect"]
+			var half := Vector2(float(r[2]), float(r[3])) * C * 0.5
+			basins.append([Vector2(CT0 + float(r[0]), CZ0 + float(r[1])) * C + half, half, float(w["sink"])])
 	cmap.resize(CW * CH)
 	cmap.fill(WL)
 	for r in crypt_rooms:
@@ -1237,7 +1243,35 @@ func has_crypt() -> bool:
 
 ## Crypt tile (local) to world position on the crypt floor.
 func ct(x: float, y: float) -> Vector3:
-	return Vector3((CT0 + x) * C + C / 2.0, CRY_Y, (CZ0 + y) * C + C / 2.0)
+	var p := Vector3((CT0 + x) * C + C / 2.0, CRY_Y, (CZ0 + y) * C + C / 2.0)
+	p.y -= sink(p.x, p.z)
+	return p
+
+
+# Hollows in the crypt floor that flood water lies in: the barrow.json "water" entries with a "sink", in metres.
+const BASIN_SLOPE := 2.2       # metres from a basin's rim to its bottom
+const BASIN_BRIM := 0.07       # how far below the floor round it the water stands
+var basins: Array = []         # [middle Vector2, half size Vector2, how deep], in world metres
+
+
+## How far the crypt floor lies below its usual height at a world point: 0 outside a basin.
+func sink(x: float, z: float) -> float:
+	for b in basins:
+		var q := Vector2(absf(x - b[0].x), absf(z - b[0].y)) - (b[1] as Vector2)
+		if q.x > 0.0 or q.y > 0.0:
+			continue
+		# metres in from the rim, which is rounded at the corners and wanders a little
+		var c := q + Vector2(3.0, 3.0)
+		var inside := 3.0 - c.max(Vector2.ZERO).length() - minf(maxf(c.x, c.y), 0.0)
+		inside -= 0.45 + 0.28 * sin(x * 0.9 + z * 0.5) + 0.17 * sin(z * 1.7 - x * 1.3)
+		return float(b[2]) * smoothstep(0.0, BASIN_SLOPE, inside)
+	return 0.0
+
+
+## The ground, or the top of the water where it stands over the ground: where to lay a mark so that it shows.
+func wet_y(x: float, z: float) -> float:
+	var y := floor_y(x, z)
+	return y if y >= CRY_Y - BASIN_BRIM or not in_crypt(x, z) else CRY_Y - BASIN_BRIM
 
 
 func in_crypt(x: float, z: float) -> bool:

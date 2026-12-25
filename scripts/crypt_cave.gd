@@ -751,7 +751,12 @@ func _ceiling_and_floor() -> Array:
 				for k in 4:
 					var p: Vector2 = ps[k]
 					var fv: float = f[qs[k]]
-					vs2.append([Vector3(p.x, y0, p.y), _ground_col(p, fv, foot[qs[k]])])
+					var low: float = wd.sink(p.x, p.y)
+					var col := _ground_col(p, fv, foot[qs[k]])
+					if low > 0.0:   # a basin's sides are wet, and darker for facing away from the light
+						var wet := lerpf(1.0, 0.72, smoothstep(0.0, 0.08, low))
+						col = Color(col.r * wet, col.g * wet, col.b * wet, col.a)
+					vs2.append([Vector3(p.x, y0 - low, p.y), col])
 				for k in [0, 1, 2, 0, 2, 3]:   # seen from above
 					st2.set_color(vs2[k][1])
 					st2.add_vertex(vs2[k][0])
