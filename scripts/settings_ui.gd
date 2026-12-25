@@ -48,6 +48,7 @@ func setup(hud_ref) -> void:
 	v.add_child(note)
 	var grid: GridContainer = null
 	var head := ""
+	v.add_child(hud._wrap("For the action bars you can also hold Shift and press a key. S+1 on a button means Shift and 1.", 13, hud.DIM))
 	for a in main.keys.LIST:
 		if a[3] != head:
 			head = a[3]
@@ -105,7 +106,7 @@ func refresh() -> void:
 		b.text = "Press a key" if a == waiting else main.keys.name_of(a)
 		b.add_theme_color_override("font_color", hud.GOLD if a == waiting else hud.INK)
 	if waiting != "":
-		note.text = "Press the new key for \"%s\". Esc keeps the old one." % main.keys.title_of(waiting)
+		note.text = "Press the new key for \"%s\". Esc keeps the old one." % _full_title(waiting)
 
 
 func _pick(act: String) -> void:
@@ -114,7 +115,16 @@ func _pick(act: String) -> void:
 	refresh()
 
 
+## "Slot 3" alone could be on either bar.
+func _full_title(act: String) -> String:
+	for a in main.keys.LIST:
+		if a[0] == act:
+			return "%s, %s" % [a[3], a[1]] if act.begins_with("slot") else str(a[1])
+	return act
+
+
 func _stop_waiting() -> void:
+	note.add_theme_color_override("font_color", hud.DIM)
 	waiting = ""
 	note.text = "Click a key to change it."
 	refresh()
@@ -132,7 +142,10 @@ func _input(event: InputEvent) -> void:
 	if waiting == "" or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	get_viewport().set_input_as_handled()
-	take(event.keycode)
+	var bar_slot := waiting.begins_with("slot")
+	if bar_slot and event.keycode == KEY_SHIFT:
+		return   # wait for the key that goes with it
+	take(event.keycode | (KEY_MASK_SHIFT if bar_slot and event.shift_pressed else 0))
 
 
 func take(key: int) -> void:
@@ -140,13 +153,20 @@ func take(key: int) -> void:
 	if key == KEY_ESCAPE:
 		_stop_waiting()
 		return
-	if key in main.keys.FIXED:
+	if (key & KEY_CODE_MASK) in main.keys.FIXED:
 		note.text = "That key always does the same thing. Press another."
+		return
+	var held: String = main.keys.blocked(act, key)
+	if held != "":
+		_stop_waiting()
+		note.text = "Already taken: \"%s\" has that key. Give \"%s\" another key first, or press a different one." % [_full_title(held), _full_title(held)]
+		note.add_theme_color_override("font_color", Color("#ffb04a"))
 		return
 	var other: String = main.keys.put(act, key)
 	_stop_waiting()
 	if other != "":
-		note.text = "\"%s\" had that key, so it now has %s." % [main.keys.title_of(other), main.keys.name_of(other)]
+		note.text = "Already taken: \"%s\" had that key. It now has %s." % [_full_title(other), main.keys.name_of(other)]
+		note.add_theme_color_override("font_color", Color("#ffb04a"))
 	hud.rewrite_keys()
 	main._save_settings()
 

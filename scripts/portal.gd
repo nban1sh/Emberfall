@@ -140,6 +140,9 @@ func _boss_near() -> bool:
 func light() -> void:
 	if main.P.dead or lighting >= 0.0:
 		return
+	if main.items.count(item_id()) <= 0:
+		main.hud.error("You have no Homeward Candles. Marta and Rikket sell them.")
+		return
 	var why := refusal()
 	if why == "" and _spot() == null:
 		why = "There is no room for a door here"
