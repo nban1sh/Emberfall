@@ -4,6 +4,7 @@ extends CanvasLayer
 const RewardView = preload("res://scripts/reward_view.gd")
 const JournalUI = preload("res://scripts/journal_ui.gd")
 const UiSkin = preload("res://scripts/ui_skin.gd")
+const SpeechBox = preload("res://scripts/speech_box.gd")
 const StatusRow = preload("res://scripts/status_row.gd")
 const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const LootFeed = preload("res://scripts/loot_feed.gd")
@@ -114,6 +115,7 @@ var dlg_say := ""
 var tracker: VBoxContainer
 var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
+var speech: SpeechBox
 var settings                # settings_ui.gd: sound, mouse and keys
 var loot_feed = null        # loot_feed.gd: pop-ups for what the player gets
 var ask_box: VBoxContainer
@@ -971,6 +973,9 @@ func _build_game() -> void:
 	bar_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	game_box.add_child(bar_row)
 	_build_bar()
+
+	speech = SpeechBox.new(self)
+	game_box.add_child(speech)
 
 	err_label = _label("", 20, Color("#ff5040"), true)
 	err_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
