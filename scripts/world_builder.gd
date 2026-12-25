@@ -114,6 +114,9 @@ func build(world, parent: Node3D) -> void:
 	W = wd.W
 	H = wd.H
 	C = wd.C
+	if wd.has_crypt():
+		crypt_build = CryptBuilder.new()
+		crypt_build.prepare(self)
 	_make_shared()
 	_terrain()
 	_water()
@@ -142,8 +145,9 @@ func build_crypt() -> void:
 		return
 	var had := root.get_child_count()
 	var old = crypt_build
-	crypt_build = CryptBuilder.new()
-	if old != null:
+	if old == null or not old.levels.is_empty():   # not the one build() has just prepared
+		crypt_build = CryptBuilder.new()
+	if old != null and old != crypt_build:
 		crypt_build.first_shell = old.first_shell
 		old.props = null   # they point back at old, which would keep it in memory for good
 		old.decor = null

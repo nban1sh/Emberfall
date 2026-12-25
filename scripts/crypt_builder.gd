@@ -48,7 +48,9 @@ var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "ember", 
 var lamps: Array = []       # {"level", "pos", "flame", "light"}: fire bowls hung in boss rooms, always lit
 
 
-func build(builder) -> void:
+## Learns where everything in the crypt is and starts on the first floor's walls on a worker thread, so
+## they are ready by the time the outdoor world is built. build() does the rest.
+func prepare(builder) -> void:
 	wb = builder
 	wd = builder.wd
 	root = builder.root
@@ -68,6 +70,13 @@ func build(builder) -> void:
 	_stairs_data()
 	_chests_data()
 	_marks_data()
+	if first_shell.is_empty():
+		prebuild(1)
+
+
+func build(builder) -> void:
+	if wb == null:
+		prepare(builder)
 	# Only the first floor is built now. The floor below is worked out on a worker thread while the
 	# player is on the one above (prebuild), so loading the game waits for one floor.
 	build_level(1)
