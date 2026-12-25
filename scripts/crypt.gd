@@ -9,6 +9,7 @@ const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
 const CryptFallen = preload("res://scripts/crypt_fallen.gd")
 const LastDoor = preload("res://scripts/last_door.gd")
 const LAST_DOOR := "last_door"   # a place set_out() can go to besides the waystones
+const CANDLE := "candle"         # another: where the player lit a Homeward Candle (portal.gd)
 
 var main
 var wd
@@ -547,6 +548,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mp: Vector2 = event.position
 	if P.dead or panel != null and panel.visible:
 		return
+	if main.portal.click(mp, cam):
+		get_viewport().set_input_as_handled()
+		return
 	if not wd.in_crypt(P.x, P.z):
 		if main.shrine.click(mp, cam):
 			get_viewport().set_input_as_handled()
@@ -907,10 +911,12 @@ func _camp() -> void:
 var going := ""   # the waystone the player is on the way to
 var going_k := 0.0   # how full the bar is
 
-## Where a waystone, or the shrine's flame, can set the player down.
+## Where a waystone, the shrine's flame or a candle's door can set the player down.
 func _place(id: String) -> Dictionary:
 	if id == LAST_DOOR:
 		return {"level": int(last_door.arena["level"]), "to": last_door.front(), "text": "The flame folds round you, and you stand before the last door."}
+	if id == CANDLE:
+		return main.portal.place()
 	for w in ways():
 		if str(w["id"]) == id:
 			return {"level": int(w["level"]), "to": w["to"], "text": "The waystone's light folds round you, and you stand at " + str(w["name"]) + "."}
@@ -963,6 +969,9 @@ func travel(id: String) -> void:
 		panel.visible = false
 	main.teleport(w["to"], PI)
 	main.hud.chat("sys", w["text"])
+	if id == CANDLE:
+		main.portal.came_back()
+		return
 	near_way = id
 
 

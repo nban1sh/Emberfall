@@ -96,6 +96,15 @@
     ]
   ],
   "starting_money": 25,
+  "candle": {
+    "_note": "The Homeward Candle (scripts/portal.gd). seconds: how long it takes to light. drop, elite_drop: the chance that an ordinary or an elite crypt creature leaves one. at: the tile of its door in the fort; to: where the player steps out.",
+    "item": "homeward_candle",
+    "seconds": 3.0,
+    "drop": 0.015,
+    "elite_drop": 0.06,
+    "at": [119.6, 126.8],
+    "to": [119.6, 125.6]
+  },
   "potion": {
     "item": "healing_draught",
     "heal_pct": 0.35,
@@ -641,6 +650,18 @@
         "#d02a2a"
       ],
       "desc": "Restores 35% of your health."
+    },
+    "homeward_candle": {
+      "name": "Homeward Candle",
+      "use": "candle",
+      "rarity": "common",
+      "stack": 5,
+      "price": 30,
+      "icon": [
+        "candle",
+        "#ff9a4a"
+      ],
+      "desc": "Click to light it. After three seconds a door opens to Fort Aldmere, which brings you back to the same spot once. Not in a fight, nor in the room of a living boss."
     },
     "wolf_fang": {
       "name": "Wolf Fang",
@@ -23459,6 +23480,7 @@
       "greeting": "Plain fort issue, cheap and honest, and I'll buy back what you don't want. Hilde at the smithy has the good steel.",
       "_note": "Common gear only, at list price. The finer pieces moved to Hilde's smithy.",
       "goods": [
+        "homeward_candle",
         "broad_dirk",
         "curved_skinner",
         "leaf_dagger",
@@ -23528,6 +23550,7 @@
       "greeting": "Red draughts, brewed from cave-blood and a little honest rot. And Rikket buys whatever you take off Skrag's lot: bones, ears, rings. Rikket doesn't ask whose.",
       "_note": "Sourroot Camp, floor 7 (barrow.json camps). Draughts at list price, and buys like any shop.",
       "goods": [
+        "homeward_candle",
         "healing_draught"
       ]
     },

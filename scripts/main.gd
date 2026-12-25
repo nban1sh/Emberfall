@@ -26,6 +26,7 @@ const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const Shrine = preload("res://scripts/shrine.gd")
+const Portal = preload("res://scripts/portal.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const Lessons = preload("res://scripts/lessons.gd")
 const Guide = preload("res://scripts/guide.gd")
@@ -180,6 +181,7 @@ var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var forge         # ember_forge.gd
 var shrine        # shrine.gd
+var portal        # portal.gd: the Homeward Candle and the door it opens
 var keys = Keys.new()   # keys.gd: which key does what
 var mouse_speed := 1.0
 var bar            # action_bar.gd: what sits on which key
@@ -363,6 +365,8 @@ func _ready() -> void:
 	lessons.setup(self)
 	lessons.on = tips_on
 	items.setup(self)
+	portal = Portal.new()
+	portal.setup(self)
 	inv_ui = InvUI.new()
 	inv_ui.setup(hud, items)
 	talent_ui = TalentUI.new()
@@ -1129,6 +1133,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	combat.set_class(p_class)
 	items.reset_new(p_class)
 	crypt.forget_deep()
+	portal.reset()
 	_create_player(clean)
 	party.from_save([])
 	yaw = 0.0
@@ -1216,6 +1221,7 @@ func continue_game() -> void:
 	for id in sv.get("disc", []):
 		disc[str(id)] = true
 	enchants.from_save(sv.get("enchants", null))
+	portal.from_save(sv.get("portal", null) if int(sv.get("map", 1)) == MAP_VERSION else null)
 	items._refresh_stats()
 	refresh_gear_look()
 	_begin()
@@ -1309,6 +1315,7 @@ func _process(delta: float) -> void:
 	party.tick(dt)
 	qs.tick(dt)
 	guide.tick(dt)
+	portal.tick(dt)
 	lessons.tick(dt)
 	items.tick(dt)
 	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
@@ -2755,7 +2762,7 @@ func toggle_fullscreen() -> void:
 
 ## The one key for everything within reach. What can't wait comes first (oil under a monster's feet),
 ## then plants, bodies and chests, what the crypt holds (cracked walls, curses, shrines, prisoners,
-## braziers), people, writings and urns. Oil with nobody in it is last, and not right after looting,
+## braziers), a candle's door, people, writings and urns. Oil with nobody in it is last, and not right after looting,
 ## so that a press too many doesn't waste it.
 func interact() -> void:
 	if P.dead:
@@ -2773,7 +2780,7 @@ func interact() -> void:
 		_looted_at = Time.get_ticks_msec()
 		items.open_loot(c)
 		return
-	if inside and crypt.use_beside():
+	if inside and crypt.use_beside() or portal.use():
 		return
 	if _talk_nearest():
 		return
@@ -3057,7 +3064,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
-		"bar": bar.to_save(), "lessons": lessons.to_save(),
+		"bar": bar.to_save(), "lessons": lessons.to_save(), "portal": portal.to_save(),
 		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.
