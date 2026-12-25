@@ -12,11 +12,12 @@ render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_nev
 uniform vec4 col : source_color = vec4(1.0, 0.3, 0.15, 1.0);
 uniform float k = 0.0;
 uniform float good = 0.0;
+uniform float at_once = 0.0;     // 1: the whole strip brightens evenly, for what falls on all of it together
 void fragment() {
 	// UV.x: 0 where the blow starts to 1 where it ends. UV.y: 0 at the middle to 1 at the rim.
 	float rim = smoothstep(0.90, 0.97, max(UV.x, UV.y));
-	float fill = step(UV.x, k);
-	float lead = smoothstep(0.08, 0.0, abs(UV.x - k)) * (1.0 - good);
+	float fill = mix(step(UV.x, k), k * k * 1.3, at_once);
+	float lead = smoothstep(0.08, 0.0, abs(UV.x - k)) * (1.0 - good) * (1.0 - at_once);
 	ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * max(rim, lead));
 	ALPHA = clamp(0.13 + 0.17 * fill + 0.55 * rim + 0.3 * lead, 0.0, 0.85) * col.a;
 }"
@@ -33,6 +34,7 @@ void fragment() {
 	ALPHA = body * (0.34 + 0.2 * swirl) * life;
 }"
 
+const ChainFall = preload("res://scripts/chain_fall.gd")
 const SOON := 1.35   # how long before a marked blow lands someone standing in it moves
 const PLAN := 2.2    # how far ahead they look for where to go
 
@@ -47,6 +49,7 @@ var rng := RandomNumberGenerator.new()
 var pushes: Array = []    # {"e", "dx", "dz", "t"}: whoever is being thrown or hauled across the floor
 var bar: Control          # boss_bar.gd
 var warning: Control      # attack_warning.gd
+var chains := {}          # boss type -> the weights hung over its room (chain_fall.gd)
 var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
 var _pool_sh: Shader
@@ -130,8 +133,10 @@ func tick(dt: float) -> void:
 				if active.has(m):
 					_won(m)
 			elif active.has(m):
+				_hang(m)
 				_fight(m, dt)
 			else:
+				_hang(m)
 				_wait(m, dt)
 	for m in active.duplicate():
 		if not cb.mobs.has(m):   # the player is on another floor
@@ -140,6 +145,7 @@ func tick(dt: float) -> void:
 			else:
 				reset(m)
 	_shove(dt)
+	_hung(dt)
 	locks.tick(dt)
 	if bar != null:
 		bar.show_for(active[0] if busy() else null)
@@ -249,6 +255,8 @@ func _close(m) -> void:
 			_crumble(a)
 	if st.get("dark", false):
 		_lights(m, true)
+	if chains.has(m.mob_type):
+		chains[m.mob_type].rest()
 	m.ex.erase("st")
 	m.ex.erase("act")
 	if float(m.ex.get("walk", 0.0)) > 0.0:
@@ -1031,6 +1039,11 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 		if w["node"] != null:
 			var span: float = float(w["lead"]) if w["follow"] != null else float(w["secs"])
 			(w["mat"] as ShaderMaterial).set_shader_parameter("k", clampf(1.0 - left / maxf(span, 0.01), 0.0, 1.0))
+		if w["mk"].has("fall") and chains.has(m.mob_type):
+			var c = chains[m.mob_type]
+			if left <= c.NOTICE and left + dt > c.NOTICE:
+				main.sfx("chain_rattle")
+			c.warn(int(w["mk"]["phase"]), left)
 		if left > 0.0:
 			continue
 		st["marks"].erase(w)
@@ -1046,6 +1059,13 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 	var at := {"x": w["x"], "z": w["z"], "y": wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else m.y}
 	if str(mk["shape"]) in ["circle", "ring"]:
 		_burst(at, float(mk["radius"]), col)
+	if mk.has("fall") and chains.has(m.mob_type):
+		var c = chains[m.mob_type]
+		c.strike(int(mk["phase"]))
+		for p in c.nearest(int(mk["phase"]), Vector2(main.P.x, main.P.z), 5):
+			cb._dust_burst({"x": p.x, "z": p.y, "y": at["y"]}, 1.6, 7)
+		main.sfx("chain_drop")
+		main.shake(0.1)
 	if float(mk.get("mult", 0.0)) > 0.0:
 		for e in [main.P] + main.party.members():
 			if e.dead or not inside(w, e.x, e.z):
@@ -1448,6 +1468,50 @@ func _gate(m, shut: bool) -> void:
 			tw.tween_callback(old.queue_free)
 
 
+## Hangs the chains of a "fall" mark over the boss's room. Done as
+## its floor is entered, not when the attack comes. "hangs": true in bosses.json asks for it.
+func _hang(m) -> void:
+	if chains.has(m.mob_type) or not data[m.mob_type].get("hangs", false) or not m.ex.has("arena") or main.crypt.level != int(m.ex["arena"]["level"]):
+		return
+	var b: Dictionary = data[m.mob_type]
+	var spots: Array = [[], []]
+	for mv in b.get("moves", {}).values():
+		for mk in mv.get("marks", []):
+			if not mk.has("fall") or not spots[int(mk["phase"])].is_empty():
+				continue
+			var a: Dictionary = m.ex["arena"]
+			var wide := float(mk["width"])
+			var x0: float = (wd.CT0 + float(a["x"])) * wd.C
+			var z0 := _row0({"arena": a})
+			var i := int(mk["phase"])
+			while (i + 0.5) * wide < float(a["h"]) * wd.C:
+				var n := 0
+				var x := x0 + 0.9 + 0.55 * (i % 3)
+				while x < x0 + float(a["w"]) * wd.C - 0.6:
+					var p := Vector2(x, z0 + (i + 0.5) * wide + (1.0 if n % 2 == 0 else -1.0))
+					if wd.walkable(p.x, p.y, 0.55) and not main.crypt.cb.lamps.any(func(l): return Vector2(l["pos"].x, l["pos"].z).distance_to(p) < 1.1):
+						spots[int(mk["phase"])].append(p)
+					n += 1
+					x += ChainFall.STEP
+				i += 2
+	var c := ChainFall.new()
+	c.level = int(m.ex["arena"]["level"])
+	c.setup(spots, wd.CRY_Y, Color(str(b["color"])))
+	main.world_root.add_child(c)
+	chains[m.mob_type] = c
+
+
+func _hung(dt: float) -> void:
+	for t in chains.keys():
+		var c = chains[t]
+		if not is_instance_valid(c) or main.crypt.level != c.level:
+			chains.erase(t)
+			if is_instance_valid(c):
+				c.queue_free()
+			continue
+		c.step(dt)
+
+
 ## What closes the door: a grid of iron, or in the caves a row of sharpened stakes.
 func _gate_node(theme: String, width: float) -> Node3D:
 	var n := Node3D.new()
@@ -1516,6 +1580,8 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 				root.add_child(l)
 	root.rotation.y = float(w["face"])
 	var y: float = wd.CRY_Y if wd.in_crypt(w["x"], w["z"]) else wd.floor_y(w["x"], w["z"])
+	if mk.has("fall"):
+		mat.set_shader_parameter("at_once", 1.0)
 	# above the water some rooms stand in, and drawn after it
 	root.position = Vector3(float(w["x"]), y + (0.155 if pool else 0.17), float(w["z"]))
 	mat.render_priority = 1 if pool else 2

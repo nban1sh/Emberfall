@@ -15,7 +15,7 @@ for make in (bosses_low.bonecaller, bosses_low.gutmaw, bosses_low.king, bosses_l
              bosses_high.gorrak, bosses_high.abbot, bosses_high.cinderhulk, *bosses_court.ALL, bosses_demon.demon):
     make()
 # about 40k triangles a boss is the most the game should draw; those with a skeleton showing spend 14k on it
-for part, total, big in (("vurn", 22000, None), ("gutmaw", 32000, 15500), ("morcant", 27000, None), ("hollis", 25500, None),
+for part, total, big in (("vurn", 22000, None), ("gutmaw", 32000, 15500), ("morcant", 27000, None), ("hollis", 27000, None),
                          ("brannoc", 37000, 13000), ("gorrak", 37500, 15500), ("cinderhulk", 36000, 31000),
                          ("halvard", 25500, None), ("huntsman", 24500, None), ("ysmere", 27000, None), ("vhalgrath", 42000, 30000)):
     kit.slim(part, total, big)

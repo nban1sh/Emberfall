@@ -254,6 +254,26 @@
   "n": 4,
   "kind": "hair"
  },
+ "HoML": {
+  "parent": "LeftForeArm",
+  "n": 4,
+  "kind": "charm"
+ },
+ "HoTL": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "plate"
+ },
+ "HoMR": {
+  "parent": "RightForeArm",
+  "n": 4,
+  "kind": "charm"
+ },
+ "HoTR": {
+  "parent": "Hips",
+  "n": 4,
+  "kind": "plate"
+ },
  "HoSA": {
   "parent": "Hips",
   "n": 4,
@@ -293,6 +313,26 @@
   "parent": "Hips",
   "n": 4,
   "kind": "cloth"
+ },
+ "HoCA": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HoCB": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HoCC": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
+ },
+ "HoCD": {
+  "parent": "Spine2",
+  "n": 6,
+  "kind": "cape"
  },
  "HoK": {
   "parent": "Hips",

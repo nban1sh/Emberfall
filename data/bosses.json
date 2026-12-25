@@ -1,6 +1,6 @@
 {
  "about": "The fifteen scripted boss fights, one per crypt floor, run by scripts/boss_fights.gd in the closed rooms of barrow.json \"arenas\". Damage (mult, dps, dot) is a share of the boss's own blow. Points [across, down] go from 0 to 1 over the arena; 0 down is the wall with the stair. swing and marks: how hard every boss's plain blows and its marked attacks land. hp and dmg are the balance numbers: multiply the boss's health and blow, set with tests/boss_sim.gd. harder: every boss's health and blow on top of its own numbers. party_hp: extra health for each companion. wound: what a marked blow leaves on the player for dur seconds, up to full of them: each makes the next marked blow marks harder and healing heal_cut weaker. A boss's own wound changes any of that and can answer a full one with a move (then) or a burst. light: a mark that leaves none.",
- "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, perch, lights, move. perch: up on the boss's ledge (at: tiles from the corner of its room, up: metres) while the dead it calls come in; each still alive after time gives back heal of its health and it lands with the move fed, with none left it falls with the move starved. ward first: nothing hurts the boss while the object stands, until this character has beaten it once. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
+ "moves_note": "marks: circle, ring, cone, line, rows (strips over the whole room) or safe (everything outside the circles is hit). fall: chains on a rows mark, with hangs on the boss: spiked weights over those rows drop as the blow lands (scripts/chain_fall.gd). at: self, target, each (every one on the player's side), random, spots, arena. n/every: how many, how far apart in time. leave: a pool that stays. Move kinds: charge (staggers if a pillar stops it), leap, pull, eat. phases: at = share of health left; do = steps played once: go, summon, object, hold, decoys, fly, perch, lights, move. perch: up on the boss's ledge (at: tiles from the corner of its room, up: metres) while the dead it calls come in; each still alive after time gives back heal of its health and it lands with the move fed, with none left it falls with the move starved. ward first: nothing hurts the boss while the object stands, until this character has beaten it once. An object's every raises monsters while it stands (max: how many alive at once); with bound they fall apart when it breaks.",
  "rules": {
   "gap": [2.2, 3.4],
   "party_hp": 0.3,
@@ -123,12 +123,13 @@
    "color": "#8fffc0",
    "hp": 2.79,
    "dmg": 1.12,
+   "hangs": true,
    "intro": "A ring of keys turns over in a dead hand.",
    "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
    "moves": {
     "cleave": {"name": "Turnkey's Swing", "anim": "cleave", "windup": 1.0, "cooldown": 7, "marks": [{"shape": "cone", "at": "self", "angle": 110, "length": 6, "mult": 1.8}], "first": 3, "range": [0, 5.5]},
     "shackle": {"name": "Shackles", "anim": "throw", "windup": 1.2, "cooldown": 11, "marks": [{"shape": "circle", "at": "each", "radius": 2.2, "mult": 0.8, "status": {"status": "root", "dur": 3.5, "root": true}, "color": "#a8c0b0"}], "first": 5, "range": [0, 30]},
-    "slam": {"name": "Lock Down", "anim": "slam", "windup": 1.6, "cooldown": 14, "marks": [{"shape": "rows", "at": "arena", "width": 4, "phase": 0, "mult": 2.0, "color": "#a8c0b0"}, {"shape": "rows", "at": "arena", "width": 4, "phase": 1, "delay": 1.3, "mult": 2.0, "color": "#a8c0b0"}], "first": 9, "range": [0, 30], "hint": "Step into the row that has already fallen!"}
+    "slam": {"name": "Lock Down", "anim": "slam", "windup": 1.6, "cooldown": 14, "marks": [{"shape": "rows", "at": "arena", "width": 4, "phase": 0, "mult": 2.0, "color": "#a8c0b0", "fall": "chains"}, {"shape": "rows", "at": "arena", "width": 4, "phase": 1, "delay": 1.3, "mult": 2.0, "color": "#a8c0b0", "fall": "chains"}], "first": 9, "range": [0, 30], "hint": "Stand clear of the first chains, then step to where they fell!"}
    },
    "phases": [
     {"at": 1, "moves": ["cleave", "shackle"]},
