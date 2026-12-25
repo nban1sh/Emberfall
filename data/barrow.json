@@ -17998,6 +17998,11 @@
   ]
  ],
  "coffins": [
+  [142, 4, 0, "blocked"],
+  [143, 4, 0, "blocked"],
+  [144, 4, 0, "blocked"],
+  [145, 4, 0, "blocked"],
+  [146, 4, 0, "blocked"],
   [
    48,
    48,
@@ -46070,6 +46075,7 @@
   }
  ],
  "props": [
+  {"kind": "ledge", "at": [144, 4], "level": 2, "wide": 10.0, "high": 2.2},
   {
    "kind": "bars",
    "at": [
@@ -59036,6 +59042,7 @@
   ]
  },
  "caverns": true,
+ "trash_dmg": 1.06,
  "xp_sections": {
   "_note": "Each three-floor section only teaches so much: at soft_cap - 1 kills and braziers there give half experience, at soft_cap a fifth, one above it a twentieth, and nothing past that. mob_hp and mob_dmg in level_info make a floor's creatures tougher; they are tuned for a character wearing the section before's armour set.",
   "soft_cap": [

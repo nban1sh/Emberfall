@@ -164,7 +164,7 @@ func _few() -> void:
 				m.ex["add"] = how == "add"
 				var was: float = m.dmg
 				main.crypt._floor_toughness(m)
-				var want: float = float(li["mob_dmg"]) * (float(few[n - 1]) if how == "plain" and n <= few.size() else 1.0)
+				var want: float = float(li["mob_dmg"]) * (float(few[n - 1]) if how == "plain" and n <= few.size() else 1.0) * (float(cr["trash_dmg"]) if how != "add" else 1.0)
 				_ok(is_equal_approx(m.dmg, was * want) and is_equal_approx(m.ex["base_dmg"], m.dmg), "floor %d, %s among %d: %.2f times the damage, not %.2f" % [fl, how, n, m.dmg / was, want])
 				main.combat.mobs.erase(m)
 				main.ents.erase(m)
