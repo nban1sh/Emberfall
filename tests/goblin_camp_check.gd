@@ -115,7 +115,7 @@ func _goblins() -> void:
 			var e2 = main.qs._npc_ent(o)
 			if o != id and e2 != null:
 				_ok(Vector2(e2.x - e.x, e2.z - e.z).length() > 5.0, "%s and %s stand apart, so talking picks the right one" % [id, o])
-	for id in ["hob", "cogg", "old_grub", "midge", "tuck"]:
+	for id in ["mabb", "cogg", "old_grub", "midge", "tuck"]:
 		var c = main.qs._npc_ent(id)
 		_ok(c != null and _in_camp(c.x, c.z) and wd.walkable(c.x, c.z, 0.3), id + " is at home in the camp")
 		if c != null and c.patrol:

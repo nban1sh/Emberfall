@@ -1171,8 +1171,8 @@
    ]
   },
   {
-   "id": "hob",
-   "name": "Hob",
+   "id": "mabb",
+   "name": "Mabb",
    "title": "Sourroot Cook",
    "floor": 7,
    "x": 660.72,
@@ -1646,7 +1646,7 @@
    },
    "lines": [
     "Are you really from up top? Is it true there's no roof?",
-    "Hob says I can have the lump if I eat the root first."
+    "Mabb says I can have the lump if I eat the root first."
    ]
   },
   {
