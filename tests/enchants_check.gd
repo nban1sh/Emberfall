@@ -102,8 +102,8 @@ func _data() -> void:
 	for q in main.qs.list:
 		var id := str(q["id"])
 		_ok(not seen.has(id), id + ": only once")
-		if q.has("requires"):
-			_ok(seen.has(str(q["requires"])), id + ": comes after the quest it needs")
+		for r in main.qs.needs(q):
+			_ok(seen.has(str(r)), id + ": comes after the quest it needs")
 		seen.append(id)
 		for who in [str(q["giver"]), main.qs.turn_in_of(q)]:
 			_ok(main.qs._npc_ent(who) != null, "%s: %s stands somewhere" % [id, who])
@@ -211,6 +211,12 @@ func _play(q: Dictionary) -> void:
 				main.crypt._beacons()
 			"floor":
 				main.crypt.level = int(o["target"])
+			"temper":
+				var it = main.items
+				it.equip["mainhand"] = "militia_longsword"
+				var id: String = main.tempering.heat("militia_longsword", 1)
+				if id != "":
+					main.tempering.pick(id, str(main.tempering.offer_of(id)["of"][0]))
 			"talk":
 				qs.on_talk(str(o["target"]))
 			"visit":

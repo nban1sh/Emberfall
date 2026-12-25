@@ -40,7 +40,7 @@ func _run() -> void:
 	for l in main.wd.cr["level_info"]:
 		main.crypt.cb.build_level(int(l["n"]))   # a floor's braziers are counted once it is built
 	while not todo.is_empty():
-		var open: Array = todo.filter(func(q): return not q.has("requires") or done.has(str(q["requires"])))
+		var open: Array = todo.filter(func(q): return qs.needs(q).all(func(r): return done.has(str(r))))
 		if open.is_empty():
 			_ok(false, "nothing opens these: " + ", ".join(todo.map(func(q): return str(q["id"]))))
 			break
@@ -99,6 +99,8 @@ func _play(q: Dictionary) -> void:
 				qs._check_visit()
 			"bless":
 				cr.deep["blessed"].append(str(o["target"]))
+			"temper":
+				_temper(what)
 			"talk":
 				_ok(qs._npc_ent(str(o["target"])) != null, what)
 				qs.on_talk(str(o["target"]))
@@ -111,6 +113,24 @@ func _play(q: Dictionary) -> void:
 	qs.complete(id)
 	main.forge.refresh()
 	_ok(str(qs.st(id).get("s", "")) == "d", id + " is finished")
+
+
+## With no money and only what the quest before it pays, the weapon in hand can be heated.
+func _temper(what: String) -> void:
+	var it = main.items
+	var tp = main.tempering
+	var purse: int = it.money
+	it.money = 0
+	_ok(it.count("barrow_ember") > 0, what + ", with an ember to do it")
+	var id := str(it.equip["mainhand"])
+	_ok(tp.cost(id) == 0, what + ", for nothing the first time")
+	id = tp.heat(id, 1)
+	_ok(id != "" and tp.cost("militia_longsword") > 0, what + ", but only one piece")
+	if id != "":
+		main.qs._check_visit()
+		_ok(not main.qs.is_ready(main.qs.by_id["ember_blade"]), what + ", not done before a change is picked")
+		tp.pick(id, str(tp.offer_of(id)["of"][0]))
+	it.money = purse
 
 
 ## The deepest floor an objective needs: where its writing or braziers are, or the floor by which there
@@ -143,11 +163,15 @@ func _order() -> void:
 			if str(o["kind"]) != "kill" or not boss_floor.has(str(o["target"])):
 				continue
 			var at := int(boss_floor[str(o["target"])])
-			var before: Dictionary = q
-			while before.has("requires"):
-				before = main.qs.by_id[str(before["requires"])]
-				for b in before["objectives"]:
-					_ok(_floor_of(b) <= at, "%s asks for %s on floor %d, but %s before it needs floor %d (%s)" % [q["id"], o["target"], at, before["id"], _floor_of(b), b["label"]])
+			var chain := [q]
+			for c in chain:   # grows as it goes
+				for r in main.qs.needs(c):
+					var before: Dictionary = main.qs.by_id[str(r)]
+					if chain.has(before):
+						continue
+					chain.append(before)
+					for b in before["objectives"]:
+						_ok(_floor_of(b) <= at, "%s asks for %s on floor %d, but %s before it needs floor %d (%s)" % [q["id"], o["target"], at, before["id"], _floor_of(b), b["label"]])
 
 
 func _rewards() -> void:

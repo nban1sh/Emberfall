@@ -148,6 +148,9 @@ func _forge() -> void:
 		if q["giver"] != "ansgar":
 			continue
 		var id := str(q["id"])
+		for r in main.qs.needs(q):   # what other people's quests ask for first
+			if str(main.qs.by_id[str(r)]["giver"]) != "ansgar":
+				main.quests[str(r)] = {"s": "d", "p": []}
 		_ok(main.qs.available(q), id + " can be taken")
 		main.qs.accept(id)
 		for i in q["objectives"].size():
