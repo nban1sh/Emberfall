@@ -663,14 +663,21 @@ func use_bag(i: int) -> void:
 		ui.ask_sell(i)
 		return
 	var d := item(id)
-	if str(d.get("use", "")) == "potion":
-		drink_potion()
-	elif str(d.get("use", "")) == "candle":
-		main.portal.light()
+	if d.has("use"):
+		use_item(id)
 	elif d.has("slot"):
 		equip_from_bag(i)
 	else:
 		hud.error("You can't use that. A merchant will buy it.")
+
+
+## Uses a usable item, clicked in the bags or on the action bar: the same limits either way.
+func use_item(id: String) -> void:
+	match str(item(id).get("use", "")):
+		"potion":
+			drink_potion()
+		"candle":
+			main.portal.light()
 
 
 func equip_from_bag(i: int) -> void:
