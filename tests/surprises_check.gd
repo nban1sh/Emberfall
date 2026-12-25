@@ -188,10 +188,14 @@ func _prisoner(n: int) -> void:
 		main.combat.now += 30.0
 		main.crypt.light_key()
 		_ok(su.escort["state"] == "led" and su.escort["waves"].size() == su.data["prisoner"]["ambush_at"].size(), "T doesn't free the prisoner")
+		var box = main.hud.speech
+		_ok(box.visible and box.who.text == e.name and box.said.get_child_count() >= 1, "what they say on being freed isn't in the box")
+		_ok(e.bubble == null or not e.bubble.visible, "the line is over their head as well")
 		if ending == "dies":
 			main.combat.kill(e)
 			_run(0.3)
 			_ok(su.escort["state"] == "lost" and su.plan[n]["captive"]["done"], "a dead prisoner is still led")
+			_ok(not box.visible, "the dead still talk")
 			continue
 		if ending == "fails":
 			P.dead = true

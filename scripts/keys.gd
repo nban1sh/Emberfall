@@ -3,6 +3,7 @@ extends RefCounted
 ## (settings_ui.gd); some have a second one that never changes (the arrow keys, Num Lock) and gives way
 ## when the player puts that key to another use. The choices are kept in the settings file, for all
 ## characters. Esc, F1 to F4, F10, F11 and Ctrl keep their jobs.
+## An action bar slot can also be given Shift with a key; its value then carries KEY_MASK_SHIFT.
 ##
 ## Words on the screen that name a key are written with the action in braces, "Bags ({bags})", and go
 ## through fill(). A control that stays up is given to hud.keyed(), which writes it anew after a change.
@@ -40,6 +41,18 @@ const LIST := [
 	["slot10", "Slot 10", KEY_0, "Action bar"],
 	["slot11", "Slot 11", KEY_MINUS, "Action bar"],
 	["slot12", "Slot 12", KEY_EQUAL, "Action bar"],
+	["slot13", "Slot 1", KEY_MASK_SHIFT | KEY_1, "Second action bar"],
+	["slot14", "Slot 2", KEY_MASK_SHIFT | KEY_2, "Second action bar"],
+	["slot15", "Slot 3", KEY_MASK_SHIFT | KEY_3, "Second action bar"],
+	["slot16", "Slot 4", KEY_MASK_SHIFT | KEY_4, "Second action bar"],
+	["slot17", "Slot 5", KEY_MASK_SHIFT | KEY_5, "Second action bar"],
+	["slot18", "Slot 6", KEY_MASK_SHIFT | KEY_6, "Second action bar"],
+	["slot19", "Slot 7", KEY_MASK_SHIFT | KEY_7, "Second action bar"],
+	["slot20", "Slot 8", KEY_MASK_SHIFT | KEY_8, "Second action bar"],
+	["slot21", "Slot 9", KEY_MASK_SHIFT | KEY_9, "Second action bar"],
+	["slot22", "Slot 10", KEY_MASK_SHIFT | KEY_0, "Second action bar"],
+	["slot23", "Slot 11", KEY_MASK_SHIFT | KEY_MINUS, "Second action bar"],
+	["slot24", "Slot 12", KEY_MASK_SHIFT | KEY_EQUAL, "Second action bar"],
 ]
 const ALSO := {
 	KEY_UP: "forward", KEY_DOWN: "back", KEY_LEFT: "left", KEY_RIGHT: "right",
@@ -75,7 +88,7 @@ func from_save(sv) -> void:
 	if not (sv is Dictionary):
 		return
 	for a in sv:
-		if of.has(a) and not int(sv[a]) in FIXED:
+		if of.has(a) and not (int(sv[a]) & KEY_CODE_MASK) in FIXED:
 			of[a] = int(sv[a])
 	# A file changed by hand may give one key to two actions, which would leave one of them dead.
 	if of.values().any(func(k): return of.values().count(k) > 1):
@@ -88,6 +101,14 @@ func action(key: int) -> String:
 	return str(a) if a != null else str(ALSO.get(key, ""))
 
 
+## The action for a key pressed, with or without Shift. Shift with a key that has no job of its own
+## does what the key alone does, so windows still open while the player holds Shift to walk.
+func pressed(code: int, shift: bool) -> String:
+	if shift and of.find_key(KEY_MASK_SHIFT | code) != null:
+		return action(KEY_MASK_SHIFT | code)
+	return action(code)
+
+
 ## Whether the key of an action is held down.
 func down(act: String) -> bool:
 	if Input.is_key_pressed(of[act]):
@@ -98,10 +119,21 @@ func down(act: String) -> bool:
 	return false
 
 
+## The action that keeps a key from being given away: only a bar slot can take a Shift key in trade,
+## so a slot that has one can't take the key of anything else. "" if the key can be had.
+func blocked(act: String, key: int) -> String:
+	var other = of.find_key(key)
+	if other == null or not (of[act] & KEY_MASK_SHIFT) or str(other).begins_with("slot"):
+		return ""
+	return str(other)
+
+
 ## Gives an action another key. If that key had a job, the two actions trade keys, so none is left
 ## without one. Returns the action it traded with, or "". A fixed key changes nothing.
 func put(act: String, key: int) -> String:
-	if key in FIXED or of[act] == key:
+	if (key & KEY_CODE_MASK) in FIXED or of[act] == key or (key & KEY_MASK_SHIFT and not act.begins_with("slot")):
+		return ""
+	if blocked(act, key) != "":
 		return ""
 	var other = of.find_key(key)
 	if other != null:
@@ -111,7 +143,8 @@ func put(act: String, key: int) -> String:
 
 
 func name_of(act: String) -> String:
-	return SHORT.get(of[act], OS.get_keycode_string(of[act]))
+	var code: int = of[act] & KEY_CODE_MASK
+	return ("S+" if of[act] & KEY_MASK_SHIFT else "") + str(SHORT.get(code, OS.get_keycode_string(code)))
 
 
 ## The action's name as the Settings window shows it.
