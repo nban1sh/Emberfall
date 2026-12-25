@@ -175,7 +175,8 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
 - The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
-  Brother Aldous, Captain Vane and Sister Wren start the first two. Below that, four people wait by the stair where
+  Brother Aldous, Captain Vane and Sister Wren start the first two. The first runs by the Ember Forge: Vane sends you to
+  Old Ansgar, you light the forge for him, and he tempers your weapon before you can go after Morcant. Below that, four people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
   a piece of that section's set you don't have. Quest experience falls off past a section's level like the monsters' does.
 - **The last door** (floor 15) shuts Vhalgrath in and opens only to someone blessed at the Forgotten Shrine in the southeast
