@@ -48,7 +48,7 @@ var SAVE_PATH := "user://emberfall_slot_1.json"   # the picked slot's save file 
 ## F3 travel anywhere, F4 no damage. They do nothing for other characters.
 var test_mode := false
 var god_mode := false
-const MAP_VERSION := 6            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP_VERSION := 7            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
@@ -189,7 +189,7 @@ var spellbook_ui
 var lessons        # lessons.gd: one-time cards that explain new things
 var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
-var speed_test     # speed_test.gd, made the first time F10 is pressed
+var speed_test     # speed_test.gd, also notes slow spells while playing
 var p_class := "warrior"
 var pending_loot = null
 var approach = null
@@ -338,6 +338,10 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	_make_marker()
+
+	speed_test = SpeedTest.new()
+	speed_test.main = self
+	add_child(speed_test)
 
 	gfx = Graphics.new()
 	gfx.load_presets("res://data/graphics_presets.json")
@@ -1170,6 +1174,14 @@ func continue_game() -> void:
 	_create_player(str(sv.get("name", "Aldric")), int(sv.get("lv", 1)), int(sv.get("xp", 0)))
 	var px := float(sv.get("x", P.x))
 	var pz := float(sv.get("z", P.z))
+	if int(sv.get("map", 1)) == 6 and wd.in_crypt(px, pz) and not wd.walkable(px, pz, PLAYER_R):
+		# Only the ground before the bosses' doors has moved since 6: whoever stood where there is rock now wakes at the floor's stair.
+		var n6: int = wd.crypt_level(px / wd.C - wd.CT0)
+		if n6 > 0:
+			var s6: Array = wd.cr["level_info"][n6 - 1]["start"]
+			var at6: Vector3 = wd.ct(float(s6[0]), float(s6[1]))
+			px = at6.x
+			pz = at6.z
 	if int(sv.get("map", 1)) < 6:
 		# The crypt's floors have changed since (enlarged in 3, boss rooms in 4, new ways in 6): wake at the foot of the
 		# stair on the floor you were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
@@ -2744,10 +2756,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					hud.toggle_panel("menu")
 				click_target = false
 			KEY_F10:
-				if speed_test == null:
-					speed_test = SpeedTest.new()
-					speed_test.main = self
-					add_child(speed_test)
 				speed_test.run()
 			KEY_F11:
 				toggle_fullscreen()

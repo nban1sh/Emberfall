@@ -1,5 +1,5 @@
 ## Morcant's throne room on floor 3: the dais and throne, two rows of columns with their banners, stone
-## guards, fire bowls, chandeliers and a carpet. The models are assets/crypt/decor/throne_room.glb
+## guards, fire bowls, chandeliers and a carpet, and the forecourt outside its door (the door is in boss_doors.gd). The models are assets/crypt/decor/throne_room.glb
 ## (art-src/throne-room/build_throne_room.py). Everything is placed from the throne's tile (barrow.json
 ## "throne"), so the room can be moved by moving that.
 extends RefCounted
@@ -7,9 +7,10 @@ extends RefCounted
 const FILE := "res://assets/crypt/decor/throne_room.glb"
 const TOP := 1.26                  # the dais's height, metres
 const DAIS := [3, -1, 2]           # tiles either side, first and last row: too steep for anyone but a king
-const COLUMNS := [[-6, 5], [6, 5], [-6, 10], [6, 10], [-6, 15], [6, 15]]       # tiles from the throne
+const COLUMNS := [[-6, 5], [6, 5], [-6, 10], [6, 10], [-6, 15], [6, 15],       # tiles from the throne
+	[-5, 27], [5, 27], [-5, 31], [5, 31]]     # and in the forecourt
 const BOWLS := [[-3, 3], [3, 3]]
-const GUARDS := [[-4, 1, 0.0], [4, 1, 0.0], [-4, 19, 90.0], [4, 19, -90.0]]    # and which way they face
+const GUARDS := [[-4, 1, 0.0], [4, 1, 0.0], [-4, 19, 90.0], [4, 19, -90.0], [-4, 24, 0.0], [4, 24, 0.0]]    # and which way they face
 const CHANDELIERS := [7.5, 12.5]   # rows down the hall
 const FIRE := Color("#ff9040")
 
@@ -33,6 +34,8 @@ static func clear(throne: Array) -> Array:
 		out.append([[float(throne[0]) + float(q[0]), float(throne[1]) + float(q[1])], 1.6])
 	for i in 10:                   # the carpet
 		out.append([[float(throne[0]), float(throne[1]) + 3.0 + i * 1.9], 2.2])
+	for i in 7:                    # the forecourt's carpet
+		out.append([[float(throne[0]), float(throne[1]) + 24.5 + i * 1.2], 2.2])
 	return out
 
 
@@ -45,6 +48,7 @@ static func build(cb) -> void:
 	_put(cb, "king_throne", p + Vector3(0, TOP, -0.6), 0.0)
 	_put(cb, "king_carpet_a", p + Vector3(0, 0, 5.0), 0.0, false)
 	_put(cb, "king_carpet_b", p + Vector3(0.12, 0, 21.0), 0.0, false)
+	_put(cb, "king_carpet_b", at.call(0.05, 27.6), PI, false)
 	for g in GUARDS:
 		_put(cb, "king_guard", at.call(float(g[0]), float(g[1])), deg_to_rad(float(g[2])))
 	for q in COLUMNS:
