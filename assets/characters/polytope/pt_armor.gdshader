@@ -172,8 +172,9 @@ void fragment() {
 		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
 		c *= mix(0.28, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
 	}
-	ALBEDO = c;
+	ALBEDO = crypt_tone(c, INV_VIEW_MATRIX[3].y);
 	// Matte like the other packs: no mirror-smooth parts, metal only half as shiny.
 	ROUGHNESS = max(rough, 0.55);
 	METALLIC = met * 0.5;
+	EMISSION += half_light(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * below(INV_VIEW_MATRIX[3].y);
 }

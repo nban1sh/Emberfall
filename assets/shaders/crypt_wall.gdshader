@@ -163,6 +163,6 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = r;
 	SPECULAR = spec;
-	EMISSION = glow;
+	EMISSION = glow + half_light(c, nn);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
 }

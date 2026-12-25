@@ -273,32 +273,32 @@ func _shell() -> void:
 
 # What each part of the crypt is floored with: the paving, what has drifted over it, damp and embers.
 const FLOORS := {
-	"barrow": {"pave": "", "pave_tint": Color(0.74, 0.69, 0.63), "pave_size": 6.0,
-		"drift": "dirt1", "drift_tint": Color(0.52, 0.44, 0.35), "drift_size": 3.0, "dirt": 0.3, "wet": 0.2},
-	"gaol": {"pave": "bricks4", "pave_tint": Color(0.5, 0.53, 0.48), "pave_size": 3.6, "light_joints": true,
-		"drift": "dirt1", "drift_tint": Color(0.38, 0.38, 0.29), "drift_size": 2.8, "dirt": 0.2, "wet": 0.6},
-	"deep": {"pave": "rocks2", "pave_tint": Color(0.62, 0.57, 0.5), "pave_size": 2.4,
-		"drift": "dirt1", "drift_tint": Color(0.68, 0.6, 0.5), "drift_size": 3.6, "dirt": 0.62, "wet": 0.35},
-	"vault": {"pave": "bricks4", "pave_tint": Color(0.42, 0.37, 0.35), "pave_size": 5.0, "light_joints": true,
-		"drift": "ash", "drift_tint": Color(0.72, 0.65, 0.62), "drift_size": 2.6, "dirt": 0.12, "ember": 1.2},
-	"court": {"pave": "courtmarble", "pave_tint": Color(0.62, 0.63, 0.7), "pave_size": 6.0,
-		"drift": "courtwax", "drift_tint": Color(0.74, 0.68, 0.58), "drift_size": 3.4, "dirt": 0.06, "wet": 0.35},
+	"barrow": {"pave": "", "pave_tint": Color(0.82, 0.82, 0.88), "pave_size": 6.0,
+		"drift": "dirt1", "drift_tint": Color(0.44, 0.38, 0.42), "drift_size": 3.0, "dirt": 0.12, "wet": 0.1},
+	"gaol": {"pave": "bricks4", "pave_tint": Color(0.68, 0.82, 0.80), "pave_size": 4.2,
+		"drift": "dirt1", "drift_tint": Color(0.33, 0.37, 0.33), "drift_size": 2.8, "dirt": 0.08, "wet": 0.4},
+	"deep": {"pave": "rocks2", "pave_tint": Color(0.80, 0.84, 0.95), "pave_size": 3.4,
+		"drift": "dirt1", "drift_tint": Color(0.52, 0.50, 0.54), "drift_size": 3.6, "dirt": 0.45, "wet": 0.3},
+	"vault": {"pave": "bricks4", "pave_tint": Color(0.62, 0.50, 0.56), "pave_size": 5.0,
+		"drift": "ash", "drift_tint": Color(0.72, 0.62, 0.66), "drift_size": 2.6, "dirt": 0.05, "ember": 1.2},
+	"court": {"pave": "courtmarble", "pave_tint": Color(0.68, 0.66, 0.72), "pave_size": 6.0,
+		"drift": "courtwax", "drift_tint": Color(0.74, 0.68, 0.62), "drift_size": 3.4, "dirt": 0.06, "wet": 0.3},
 }
 var _floor_noise: NoiseTexture2D
 # And what it is walled with: the masonry, how much has fallen to show the rock, damp and moss.
 const WALLS := {
-	"barrow": {"face": "", "tint": Color(1.65, 1.58, 1.48), "size": 3.2, "grey": 0.45, "broken": 0.14,
-		"rock": Color(0.86, 0.79, 0.7), "stain": Color(0.42, 0.39, 0.34), "bank": 0.4, "ceil": Color(0.24, 0.22, 0.2)},
-	"gaol": {"face": "bricks2", "tint": Color(0.58, 0.6, 0.55), "size": 2.6, "grey": 0.3, "broken": 0.16,
-		"rock": Color(0.6, 0.62, 0.56), "stain": Color(0.33, 0.37, 0.3), "moss": Color(0.13, 0.19, 0.07, 0.6), "bank": 0.4,
-		"ceil": Color(0.2, 0.21, 0.19)},
-	"deep": {"face": "stone2", "tint": Color(0.74, 0.68, 0.61), "size": 4.2, "broken": 0.0,
-		"rock": Color(1, 1, 1), "stain": Color(0.3, 0.29, 0.26), "moss": Color(0.12, 0.17, 0.08, 0.35), "bank": 0.55,
-		"ceil": Color(0.2, 0.19, 0.18)},
-	"vault": {"face": "bricks4", "tint": Color(0.72, 0.64, 0.6), "size": 5.0, "light_joints": true, "broken": 0.3,
-		"rock": Color(0.62, 0.54, 0.5), "stain": Color(0.3, 0.26, 0.25), "bank": 0.35, "ceil": Color(0.1, 0.085, 0.08)},
-	"court": {"face": "courtwall", "tint": Color(0.7, 0.68, 0.74), "size": 4.6, "broken": 0.16,
-		"rock": Color(0.52, 0.5, 0.54), "stain": Color(0.3, 0.29, 0.31), "bank": 0.45, "ceil": Color(0.13, 0.115, 0.12)},
+	"barrow": {"face": "", "tint": Color(0.98, 0.96, 1.0), "size": 4.4, "broken": 0.04,
+		"rock": Color(0.62, 0.58, 0.72), "stain": Color(0.40, 0.37, 0.44), "bank": 0.25, "ceil": Color(0.20, 0.19, 0.25)},
+	"gaol": {"face": "bricks2", "tint": Color(0.72, 0.88, 0.88), "size": 3.6, "broken": 0.05,
+		"rock": Color(0.46, 0.54, 0.56), "stain": Color(0.30, 0.38, 0.37), "moss": Color(0.10, 0.19, 0.10, 0.45), "bank": 0.25,
+		"ceil": Color(0.16, 0.19, 0.20)},
+	"deep": {"face": "stone2", "tint": Color(0.66, 0.68, 0.84), "size": 4.2, "broken": 0.0,
+		"rock": Color(1, 1, 1), "stain": Color(0.28, 0.32, 0.36), "moss": Color(0.08, 0.20, 0.17, 0.35), "bank": 0.5,
+		"ceil": Color(0.17, 0.18, 0.23)},
+	"vault": {"face": "bricks4", "tint": Color(0.66, 0.52, 0.58), "size": 5.0, "broken": 0.14,
+		"rock": Color(0.46, 0.37, 0.43), "stain": Color(0.30, 0.25, 0.28), "bank": 0.25, "ceil": Color(0.10, 0.08, 0.10)},
+	"court": {"face": "courtwall", "tint": Color(0.74, 0.70, 0.78), "size": 4.6, "broken": 0.05,
+		"rock": Color(0.50, 0.44, 0.58), "stain": Color(0.32, 0.29, 0.36), "bank": 0.3, "ceil": Color(0.13, 0.11, 0.15)},
 }
 
 
@@ -1364,9 +1364,7 @@ func _stairs() -> void:
 		root.add_child(holder)
 		# Local space: -z goes into the wall, +z into the room.
 		wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
-		for sx in [-1.0, 1.0]:
-			wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
-		wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+		_doorway(holder, st_m)
 		var down := str(s.get("dir", "down")) == "down"
 		# Steps: going down they sink into the dark, going up they climb into it.
 		for i in 4:
@@ -1402,6 +1400,17 @@ func _stairs() -> void:
 			e["seal"] = props.seal(holder, theme)
 
 
+## The stone round a passage 2.6 m wide: a round arch on piers, or plain posts and a beam without the model.
+func _doorway(holder: Node3D, st_m: Material) -> void:
+	var m: Mesh = decor.mesh("doorway", theme)
+	if m != null:
+		wb.part(holder, m, null, Vector3(0, 0, 0.2))
+		return
+	for sx in [-1.0, 1.0]:
+		wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
+	wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+
+
 # ---------------- the way out ----------------
 ## A stone arch with a wrought-iron gate at the entrance's exit_tile, against the wall named by exit_wall.
 ## main._crypt_doors sends the player outside when they walk into it.
@@ -1420,9 +1429,7 @@ func _exit_gate() -> void:
 	# Local space: -z goes into the wall, +z into the room.
 	var st_m: Material = _crypt_mat("crypt_wall", Color(0.5, 0.47, 0.45), "#4e4842")
 	wb.part(holder, wb.box(2.6, 3.4, 0.6), void_mat, Vector3(0, 1.7, 0.05), Vector3.ZERO, Vector3.ONE, false)
-	for sx in [-1.0, 1.0]:
-		wb.part(holder, wb.box(0.7, 4.0, 0.8), st_m, Vector3(sx * 1.65, 2.0, 0.25))
-	wb.part(holder, wb.box(4.0, 0.8, 0.9), st_m, Vector3(0, 4.2, 0.25))
+	_doorway(holder, st_m)
 	for i in 3:
 		var h := 0.12 * (i + 1)
 		wb.part(holder, wb.box(2.5, h, 0.45), st_m, Vector3(0, h * 0.5, 0.3 - i * 0.4), Vector3.ZERO, Vector3.ONE, false)
@@ -1431,13 +1438,13 @@ func _exit_gate() -> void:
 		gate.position = Vector3(0, 0, 0.45)
 		holder.add_child(gate)
 	for sx in [-1.0, 1.0]:
-		_wall_sconce(Vector3(sx * 1.4, 2.0, 0.66), 0.0, holder)
+		_wall_sconce(Vector3(sx * 1.68, 1.45, 0.78), 0.0, holder)
 		var l := OmniLight3D.new()
 		l.light_color = Color("#ffad62")
 		l.omni_range = 4.5
 		l.light_energy = 0.85
 		l.set_meta("base_energy", l.light_energy)
-		l.position = Vector3(sx * 1.4, 2.82, 1.06)
+		l.position = Vector3(sx * 1.68, 2.27, 1.25)
 		holder.add_child(l)
 		wb.crypt_lights.append(l)
 	var tag := Label3D.new()

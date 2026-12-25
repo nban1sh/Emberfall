@@ -39,61 +39,86 @@
     "shadows_nearest": 4
   },
   "crypt_moods": {
-    "_note": "One mood per part of the crypt, picked by floor. lamp_color tints torches and the carried lamp; ambient/ambient_energy/fog_density/fog_color set the darkness between lights.",
+    "_note": "One mood per part of the crypt, picked by floor. lamp_color tints torches and the carried lamp; ambient/ambient_energy/fog_density/fog_color set the darkness between lights, lit_ambient what the ambient turns to once every brazier burns; fill/fill_energy is the painted half-light that gives stone and people their shape in the dark (assets/shaders/crypt_light.gdshaderinc); light_energy is the carried lamp's strength.",
     "barrow": {
       "floors": [
         1,
         3
       ],
-      "lamp_color": "#ffb466",
-      "ambient": "#4a5068",
-      "ambient_energy": 0.45,
-      "fog_density": 0.05,
-      "fog_color": "#07080c"
+      "lamp_color": "#ffc080",
+      "ambient": "#525768",
+      "ambient_energy": 0.62,
+      "fog_density": 0.032,
+      "fog_color": "#0b0e18",
+      "lit_ambient": "#8e8a86",
+      "fill": "#9a9ebc",
+      "fill_energy": 0.7,
+      "light_energy": 2.3,
+      "lit_ambient_energy": 1.7
     },
     "gaol": {
       "floors": [
         4,
         6
       ],
-      "lamp_color": "#ffb070",
-      "ambient": "#506a64",
-      "ambient_energy": 0.8,
-      "fog_density": 0.042,
-      "fog_color": "#030605"
+      "lamp_color": "#ffc48a",
+      "ambient": "#3f6470",
+      "ambient_energy": 0.78,
+      "fog_density": 0.03,
+      "fog_color": "#06100f",
+      "lit_ambient": "#84908c",
+      "fill": "#6cb4b8",
+      "fill_energy": 0.65,
+      "light_energy": 2.3,
+      "lit_ambient_energy": 1.8
     },
     "deep": {
       "floors": [
         7,
         9
       ],
-      "lamp_color": "#ffd2a0",
-      "ambient": "#56606e",
-      "ambient_energy": 0.85,
-      "fog_density": 0.035,
-      "fog_color": "#040507"
+      "lamp_color": "#ffd0a0",
+      "ambient": "#4c5a74",
+      "ambient_energy": 0.82,
+      "fog_density": 0.026,
+      "fog_color": "#080c16",
+      "lit_ambient": "#8a8e92",
+      "fill": "#86a0c0",
+      "fill_energy": 0.65,
+      "light_energy": 2.3,
+      "lit_ambient_energy": 1.8
     },
     "court": {
       "floors": [
         10,
         12
       ],
-      "lamp_color": "#ffdcb4",
-      "ambient": "#66667e",
-      "ambient_energy": 0.95,
-      "fog_density": 0.036,
-      "fog_color": "#0a080b"
+      "lamp_color": "#ffd2a4",
+      "ambient": "#56566c",
+      "ambient_energy": 0.75,
+      "fog_density": 0.027,
+      "fog_color": "#100b18",
+      "lit_ambient": "#908a8c",
+      "fill": "#9896b4",
+      "fill_energy": 0.55,
+      "light_energy": 2.3,
+      "lit_ambient_energy": 1.6
     },
     "vault": {
       "floors": [
         13,
         15
       ],
-      "lamp_color": "#ffb070",
-      "ambient": "#7a4432",
-      "ambient_energy": 1.0,
-      "fog_density": 0.03,
-      "fog_color": "#1a0603"
+      "lamp_color": "#ffb880",
+      "ambient": "#6e404c",
+      "ambient_energy": 0.9,
+      "fog_density": 0.023,
+      "fog_color": "#1a070a",
+      "lit_ambient": "#a07868",
+      "fill": "#a8688c",
+      "fill_energy": 0.6,
+      "light_energy": 2.3,
+      "lit_ambient_energy": 1.9
     },
     "_deep_note": "gaol, deep and vault values tuned by the deep-crypt thread against pictures of the new floors (Dec 20)."
   }

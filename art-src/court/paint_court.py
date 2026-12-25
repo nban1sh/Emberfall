@@ -1,13 +1,11 @@
-"""Paints the Buried Court's marble and wax: broad brushed planes with lit edges and no photo grain, held
+"""Paints the Buried Court's wax: broad brushed planes with lit edges and no photo grain, held
 round mid grey so the tables in scripts/crypt_builder.gd give the colour.
 
     python3 art-src/court/paint_court.py [OUTDIR]        (numpy, scipy, Pillow)
 
 Writes <name>.jpg and <name>_n.jpg (green points down the picture) for:
-    courtmarble   square palace flags with pale veins, light and dark in turn
-    courtwall     big courses of veined masonry under candle soot
     courtwax      wax that has run over the floor and set
-All of them tile."""
+It tiles. The Court's walls and floor are painted by art-src/crypt-paint/paint_crypt.py."""
 import os
 import sys
 import numpy as np
@@ -34,33 +32,6 @@ def field(seed, size, stretch=(1, 1)):
 def step(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
-
-
-def stones(points, warp, sx=1.0, sy=1.0):
-    """Which stone each pixel belongs to and how far it is from the joint (in tiles of the picture)."""
-    wx = X + (field(warp, 90) - 0.5) * 0.05 + (field(warp + 1, 26) - 0.5) * 0.012
-    wy = Y + (field(warp + 2, 90) - 0.5) * 0.05 + (field(warp + 3, 26) - 0.5) * 0.012
-    d1 = np.full((N, N), 9.0, np.float32)
-    d2 = d1.copy()
-    who = np.zeros((N, N), np.int32)
-    for k, (px, py) in enumerate(points):
-        dx = np.abs(((wx - px) + 0.5) % 1 - 0.5) * sx
-        dy = np.abs(((wy - py) + 0.5) % 1 - 0.5) * sy
-        d = np.sqrt(dx * dx + dy * dy)
-        near = d < d1
-        d2 = np.where(near, d1, np.minimum(d2, d))
-        who = np.where(near, k, who)
-        d1 = np.where(near, d, d1)
-    return who, (d2 - d1) * 0.5
-
-
-def planes(who, n, seed):
-    """Each stone tilts its own way: a slope across it, and its own tone."""
-    r = np.random.default_rng(seed)
-    tone, ax, ay = r.uniform(-1, 1, n)[who], r.uniform(-1, 1, n)[who], r.uniform(-1, 1, n)[who]
-    fx = (field(seed + 5, 150) - 0.5)
-    fy = (field(seed + 6, 150) - 0.5)
-    return tone.astype(np.float32), (ax * fx + ay * fy).astype(np.float32) * 2
 
 
 def brush(seed):
@@ -90,92 +61,6 @@ def cool(amount, seed):
     return np.stack([-a * 0.7, b * 0.6 - a * 0.1, a * 0.5], -1)
 
 
-def scatter(n, seed):
-    """Points spread evenly over a tile, by trying many and keeping the loneliest."""
-    r = np.random.default_rng(seed)
-    out = [r.random(2)]
-    while len(out) < n:
-        c = r.random((60, 2))
-        d = np.min([np.hypot(*(np.abs(((c - p) + 0.5) % 1 - 0.5)).T) for p in out], 0)
-        out.append(c[np.argmax(d)])
-    return out
-
-
-def veins(seed, wide=0.006):
-    """Marble's veins: a few long wandering lines and a net of fine ones between them, from 0 to 1."""
-    out = np.zeros((N, N), np.float32)
-    for n, size, w, k in ((0, 230, 1.0, 1.0), (1, 120, 0.6, 0.7), (2, 60, 0.5, 0.4)):
-        a = np.abs(field(seed + n, size) - 0.5 + (field(seed + n + 7, 40) - 0.5) * 0.12)
-        out = np.maximum(out, (1 - step(wide * w * 0.4, wide * w * 2.2, a)) * k * step(0.40, 0.62, field(seed + n + 13, 150)))
-    return out
-
-
-def courtmarble():
-    # square palace flags, four by four, light and dark in turn, every one cut from its own piece
-    k = 4
-    wx = X + (field(11, 50) - 0.5) * 0.006
-    wy = Y + (field(12, 50) - 0.5) * 0.006
-    cx, cy = np.floor(wx * k).astype(int) % k, np.floor(wy * k).astype(int) % k
-    who = cy * k + cx
-    fx, fy = wx * k - np.floor(wx * k), wy * k - np.floor(wy * k)
-    e = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)) / k
-    chip = step(0.62, 0.8, field(15, 34)) * 0.016 * step(0.5, 0.62, field(16, 150))       # knocked edges
-    e = e - chip
-    tone, tilt = planes(who, k * k, 21)
-    joint = 1 - step(0.0015, 0.0055, e)
-    worn = step(0.0, 0.03, e)
-    crack = np.abs(field(41, 130) - 0.5)
-    crack = (1 - step(0.0015, 0.006, crack)) * step(0.56, 0.63, field(42, 200)) * (1 - joint)
-    light = ((cx + cy) % 2).astype(np.float32)
-    v = np.zeros((N, N), np.float32)
-    for g in range(3):                                  # the veins stop at the joints: neighbours are other stones
-        m = (who * 7 // 3) % 3 == g
-        v[m] = veins(300 + g * 40)[m]
-    t = 0.30 + 0.24 * light + 0.05 * tone + 0.09 * tilt + 0.07 * brush(61)
-    t = t + v * (0.34 - 0.12 * light)
-    t = t * (0.82 + 0.18 * worn) - 0.12 * crack
-    t = t * (1 - 0.6 * joint)
-    h = worn * 4 + tilt * 2.5 - crack * 2.5 - joint * 2
-    warm = np.stack([v * 0.10 + light * 0.05, v * 0.04, -v * 0.06 + light * 0.02], -1)
-    save("courtmarble", blur(t, 0.7), cool(0.08, 81) + warm, blur(h, 1.4), 0.5)
-
-
-def courtwall():
-    # five courses, each with its own run of blocks: cut stone, so the lines are straight and only worn
-    rows, r = 5, np.random.default_rng(7)
-    wx = X + (field(12, 40) - 0.5) * 0.012
-    wy = (Y + (field(13, 60) - 0.5) * 0.014) % 1
-    row = np.floor(wy * rows).astype(int) % rows
-    fy = wy * rows - np.floor(wy * rows)
-    who = np.zeros((N, N), int)
-    ex = np.zeros((N, N), np.float32)
-    k = 0
-    for j in range(rows):
-        cuts = np.cumsum(r.uniform(0.8, 1.35, 4))
-        cuts = cuts / cuts[-1]
-        at = (wx + r.random()) % 1
-        b = np.searchsorted(cuts, at).clip(0, 3)
-        lo = np.concatenate([[0], cuts[:-1]])[b]
-        d = np.minimum(at - lo, cuts[b] - at)
-        m = row == j
-        who[m] = (k + b)[m]
-        ex[m] = d[m]
-        k += 4
-    ey = np.minimum(fy, 1 - fy) / rows
-    e = np.minimum(ex, ey)
-    tone, tilt = planes(who, k, 23)
-    joint = 1 - step(0.002, 0.009, e)
-    worn = step(0.0, 0.035, e)
-    vein = veins(340, 0.005) * (1 - joint)
-    smoke = step(0.56, 0.80, field(53, 150))                       # soot from the candles
-    t = 0.45 + 0.07 * tone + 0.12 * tilt + 0.10 * brush(63)
-    t = t * (0.72 + 0.28 * worn)
-    t = t + vein * 0.26 - smoke * 0.10
-    t = t * (1 - 0.72 * joint)
-    h = worn * 8 + tilt * 6 + blur(brush(63), 3) * 3
-    save("courtwall", blur(t, 0.7), cool(0.08, 83), blur(h, 1.4), 0.6)
-
-
 def courtwax():
     """Wax that has run and set, layer over layer."""
     run = field(91, 200, (1.5, 0.6))
@@ -186,6 +71,4 @@ def courtwax():
     save("courtwax", blur(t, 1.0), cool(0.04, 85), blur(h, 2.0), 0.5)
 
 
-courtmarble()
-courtwall()
 courtwax()

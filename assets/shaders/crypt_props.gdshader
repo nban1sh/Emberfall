@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode diffuse_burley;
 
+#include "res://assets/shaders/crypt_light.gdshaderinc"
+
 uniform sampler2DArray paint : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);     // the stone of this part of the crypt
 uniform vec4 other_tint : source_color = vec4(1.0);     // what its air has done to wood, iron, bone and the rest
@@ -15,9 +17,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (!IN_SHADOW_PASS && in_the_way(VERTEX, (VIEW_MATRIX * vec4(crypt_player, 1.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y - crypt_player.y, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 g = texture(paint, vec3(UV, layer)).rgb / paint_mean;
 	ALBEDO = COLOR.rgb * mix(vec3(1.0), g, clamp(COLOR.a * 1.4, 0.3, 1.0)) * (layer < 0.5 ? tint.rgb : other_tint.rgb);
 	bool iron = layer > 1.5 && layer < 2.5;
 	ROUGHNESS = iron ? 0.5 : (layer > 2.5 && layer < 4.5 ? 0.68 : 0.88);
 	SPECULAR = iron ? 0.6 : 0.35;
+	EMISSION = half_light(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }

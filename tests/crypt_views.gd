@@ -2,9 +2,10 @@ extends SceneTree
 ## Pictures of crypt floors from where a player would stand, and what each view costs to draw.
 ## Needs a display:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/crypt_views.gd -- out=<folder> at=1239,82,180;1217,45,90 lit=1
+## ui=0 leaves the interface and name tags out.
 ## at: tile x, tile y and the way the player faces (0 = down the map, 180 = up it), one picture each.
 var main
-var arg := {"out": "user://", "at": "1239,82,180", "gfx": "Medium", "lit": "1", "back": "7"}
+var arg := {"out": "user://", "at": "1239,82,180", "gfx": "Medium", "lit": "1", "back": "7", "ui": "1"}
 
 
 func _initialize() -> void:
@@ -57,6 +58,12 @@ func _run() -> void:
 			for what in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
 				n.append(RenderingServer.viewport_get_render_info(vr, ty, what))
 		print("[look] %s: %d + %d shadow draws, %dk + %dk triangles" % [s, n[0], n[2], n[1] / 1000, n[3] / 1000])
+		if arg["ui"] == "0":   # the picture alone
+			for c in root.find_children("*", "CanvasLayer", true, false):
+				c.visible = false
+			for l in root.find_children("*", "Label3D", true, false):
+				l.visible = false
+			await _frames(1)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/crypt_%d.png" % [arg["out"], i])
 		main.set_process(true)

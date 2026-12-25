@@ -5,9 +5,10 @@
   assets/crypt/textures/<name>.jpg, _n.jpg  the rest; which section uses what is in FLOORS and WALLS
                                             in scripts/crypt_builder.gd
 
-Brushes and style are those of the keep (art-src/keep/paint_keep.py). Each texture keeps the average
-colour of the photograph it replaced (MEAN, linear), so the tints in crypt_builder.gd still hold: a new
-texture can pick any mean. The crypt's shaders read a stone's height off its brightness, so joints must be
+The stone is in the style of Nick's three pictures (2026-12-25): chunky(), fat blocks in plum and slate with pale
+chipped edges and deep joints, the light already in the paint. It keeps its own colours, so the tints in
+crypt_builder.gd stay near white and only lean a section one way. Earth and ash use the keep's quieter brushes
+(art-src/keep/paint_keep.py) and hold to an average colour (MEAN, linear). The crypt's shaders read a stone's height off its brightness, so joints must be
 clearly darker than the stones, or clearly lighter where the row says "light_joints" (bricks4).
 The _n.jpg normal maps have green pointing down the picture; crypt_wall and crypt_floor have it up."""
 import os
@@ -22,15 +23,8 @@ from paint_keep import blur, brushwork, cells, centred, coursed, edge_distance, 
 TEX = os.path.join(HERE, "..", "..", "assets", "textures")
 DEEP = os.path.join(HERE, "..", "..", "assets", "crypt", "textures")
 MEAN = {
-    "bricks2": (0.303, 0.298, 0.298),
-    "bricks4": (0.27, 0.272, 0.253),
     "dirt1": (0.28, 0.273, 0.249),
-    "rocks2": (0.253, 0.251, 0.246),
     "ash": (0.073, 0.104, 0.123),
-    "stone2": (0.258, 0.254, 0.239),
-    "stone4": (0.304, 0.276, 0.235),
-    "crypt_wall": (0.078, 0.057, 0.032),
-    "crypt_floor": (0.299, 0.28, 0.255),
 }
 
 
@@ -89,7 +83,7 @@ def scuffs(n, count, long, seed, mask=None):
     return blur(up.astype(np.float32) / 255, 0.8), blur(down.astype(np.float32) / 255, 0.8)
 
 
-def chunky(n, polys, seed, gap, bevel, spread=0.07, rim=0.34, joint=1.0, nicks=1.0, warm=0.0):
+def chunky(n, polys, seed, gap, bevel, spread=0.07, rim=0.34, joint=1.0, nicks=1.0, warm=0.0, tones=None):
     """Hand-cut blocks with fat rounded edges. Every stone has a pale, broken line where its edge has been
     knocked about, brightest along the top; its face falls from light to dark, and the joints are deep.
     The light is in the paint, so the stones read as solid even where no lamp reaches them."""
@@ -113,6 +107,8 @@ def chunky(n, polys, seed, gap, bevel, spread=0.07, rim=0.34, joint=1.0, nicks=1
     ex = ((xx - mid[ids, 0] + n / 2) % n - n / 2) / size[ids, 0]
     ey = ((yy - mid[ids, 1] + n / 2) % n - n / 2) / size[ids, 1]
     tone, lean = r.normal(0, spread, k), r.normal(0, 1, (k, 2))
+    if tones is not None:                                               # one for each stone, on top of its own
+        tone[1:] += tones
     lump = noise(n, 7, seed + 3, 2) - 0.5
     v = 0.45 + tone[ids] - 0.15 * ey + 0.05 * lean[ids, 0] * ex + 0.22 * lump
     v -= 0.16 * smooth(bevel * 1.9, 0, d)                               # turns away toward the joint
@@ -287,9 +283,10 @@ def mixed(n, few, many, seed, gap, bevel, value, warm, mortar, light, patches):
 
 def rocks2():
     """The Broken Deep's floor: broken rock trodden flat, large and small."""
-    col, h = mixed(1024, 6, 13, 261, 8, 16, 0.06, 0.35, 0.24, 0.12, 6)
-    col, h = cracks(col, h, 8, 266, 120)
-    finish("rocks2", col, h, 5)
+    n = 1024
+    col, h = chunky(n, cells(n, 7, 261, 11), 262, 11, 13, 0.08, 0.32)
+    col, h = cracks(col, h, 6, 266, 120)
+    painted("rocks2", col, h, 5, 0.18)
 
 
 def ash():
@@ -328,11 +325,15 @@ def rock(name, seed, tall, big, fine, split, depth):
     height = blur(height, 2.5)
     dx, dy = slope(height)
     lit = np.clip((0.4 * dx + dy) * 22, -1, 1)
-    val = 0.48 + blur(val, 1.6) + 0.11 * lit + (noise(n, 4, seed + 3, 2) - 0.5) * 0.10
-    col = grey(val, (noise(n, 5, seed + 4, 2) - 0.5) * 1.6)
+    # planes that face up are pale, and where two meet the ridge is picked out in a broken line
+    ridge = np.clip(blur(height, 3) - blur(height, 14), 0, None)
+    ridge = smooth(0.25, 0.8, ridge / np.percentile(ridge, 98)) * smooth(0.35, 0.6, noise(n, 18, seed + 8, 2))
+    val = 0.42 + blur(val, 1.6) * 1.25 + 0.15 * lit + 0.20 * ridge + (noise(n, 4, seed + 3, 2) - 0.5) * 0.12
+    drift = noise(n, 5, seed + 4, 2)[..., None] - 0.5
+    col = (ramp(val) + drift * np.array([0.09, -0.02, -0.05], np.float32)).astype(np.float32)
     col = col * brushwork(n, 9000, 80, 20, np.pi / 2 + (noise(n, 4, seed + 5, 1) - 0.5) * 1.8, seed + 6, 0.42)
     col, height = cracks(col, height, split, seed + 7, 260)
-    finish(name, col, height, depth)
+    painted(name, col, height, depth, 0.17)
 
 
 def stone2():
@@ -343,7 +344,24 @@ def stone4():
     rock("stone4", 321, 2.3, 18, 80, 7, 10)
 
 
-ALL = [crypt_wall, crypt_floor, bricks2, bricks4, dirt1, rocks2, ash, stone2, stone4]
+def courtwall():
+    """The Buried Court: big palace blocks."""
+    n = 1024
+    col, h = chunky(n, coursed(n, 5, 281, 11), 282, 11, 14, 0.06, 0.36, nicks=0.5, warm=0.4)
+    painted("courtwall", col, h, 6, 0.19)
+
+
+def courtmarble():
+    """The Court's floor: square flags, light and dark in turn."""
+    n = 1024
+    polys = slabs(n, 4, [(1, 1)], 291, 5.0, 2.0)
+    turn = [0.13 if (i + i // 4) % 2 else -0.13 for i in range(16)]
+    col, h = chunky(n, polys, 292, 9, 11, 0.03, 0.30, nicks=0.5, warm=0.4, tones=turn)
+    col, h = cracks(col, h, 5, 294, 140)
+    painted("courtmarble", col, h, 3, 0.19)
+
+
+ALL = [crypt_wall, crypt_floor, bricks2, bricks4, dirt1, rocks2, ash, stone2, stone4, courtwall, courtmarble]
 if __name__ == "__main__":
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

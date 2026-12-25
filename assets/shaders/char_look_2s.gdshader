@@ -41,7 +41,7 @@ void fragment() {
 		discard;
 	}
 	float l = dot(a.rgb, vec3(0.2126, 0.7152, 0.0722));
-	ALBEDO = clamp(mix(vec3(l), a.rgb, saturation) * tint * pow(max(l, 0.002), lift - 1.0), 0.0, 1.0);
+	ALBEDO = crypt_tone(clamp(mix(vec3(l), a.rgb, saturation) * tint * pow(max(l, 0.002), lift - 1.0), 0.0, 1.0), INV_VIEW_MATRIX[3].y);
 	ROUGHNESS = max(base_rough, rough_min);
 	METALLIC = 0.0;
 	if (use_normal) {
@@ -52,5 +52,5 @@ void fragment() {
 	if (use_emission_tex) {
 		e *= texture(emission_tex, UV).rgb;
 	}
-	EMISSION = e;
+	EMISSION = e + half_light(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * below(INV_VIEW_MATRIX[3].y);
 }
