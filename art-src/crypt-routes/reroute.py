@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "crypt-braziers"))
 from place_braziers import PATH, carve, replace, walk  # noqa: E402
 
 W, H, EDGE = 80, 91, 3
+CAMP_ROOM = 8     # tiles kept between a safe camp's edge and anything moved
 FLOORS = {
     1: dict(rock=[[32, 58, 47, 71], [48, 56, 63, 65], [31, 24, 47, 35], [39, 22, 47, 24]],
             cut=[(5, [(9, 54), (9, 45), (27, 45)])]),
@@ -204,6 +205,9 @@ def main():
         far = flood(ng, x0, start)
         stand = [t for t in sorted(far) if t not in boss_room and all(
             (t[0] + i, t[1] + j) in far for i in (-1, 0, 1) for j in (-1, 0, 1))]
+        # nothing is put in or beside a safe camp (tests/goblin_camp_check.gd)
+        camps = [(c["at"][0] - x0, c["at"][1], c["r"] + CAMP_ROOM) for c in b.get("camps", {}).get("list", [])]
+        stand = [t for t in stand if all(math.dist(t, (x, y)) > r for x, y, r in camps)]
         new = [t for t in stand if t in fresh]
         gate = [(t[0] - x0, t[1]) for t in arena["gate"]]
         way = walk([r[x0:x0 + W] for r in ng], start, gate, 0, W)
