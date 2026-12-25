@@ -1204,6 +1204,7 @@
       "name": "Barrowbone Staff",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "power": 8,
       "price": 96,
@@ -1231,6 +1232,7 @@
       "name": "Stonewatch Longbow",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "power": 4,
       "price": 80,
@@ -1258,6 +1260,7 @@
       "name": "Gravelight Mace",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "power": 6,
       "price": 64,
@@ -1285,6 +1288,7 @@
       "name": "Shadowmarrow Knife",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "power": 4,
       "price": 48,
@@ -1361,6 +1365,7 @@
       "name": "Nightsteel Longsword",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 64,
       "icon": [
@@ -1494,6 +1499,7 @@
       "name": "Runed Greatsword",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -1550,6 +1556,7 @@
       "name": "Glass Throwing Knife",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 48,
       "icon": [
@@ -1813,6 +1820,7 @@
       "name": "Great Double Axe",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -1842,6 +1850,7 @@
       "name": "Warden's Double Axe",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -1871,6 +1880,7 @@
       "name": "Kingsguard Double Axe",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2008,6 +2018,7 @@
       "name": "Twin Moon Halberd",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2037,6 +2048,7 @@
       "name": "Great Moon Halberd",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2066,6 +2078,7 @@
       "name": "Royal Moon Halberd",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2095,6 +2108,7 @@
       "name": "Crystal Greataxe",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2176,6 +2190,7 @@
       "name": "Gilded Flanged Mace",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 64,
       "icon": [
@@ -2377,6 +2392,7 @@
       "name": "Goldbound Maul",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 64,
       "icon": [
@@ -2404,6 +2420,7 @@
       "name": "Rootwood Hammer",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 64,
       "icon": [
@@ -2511,6 +2528,7 @@
       "name": "Goldbound Great Hammer",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2540,6 +2558,7 @@
       "name": "Twistwood Great Hammer",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2703,6 +2722,7 @@
       "name": "Needle Lance",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2732,6 +2752,7 @@
       "name": "Glass Spear",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 96,
       "icon": [
@@ -2816,6 +2837,7 @@
       "name": "Willow Wand",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "level": 1,
       "price": 64,
       "icon": [
@@ -3860,6 +3882,7 @@
       "name": "Goldhilt Sword",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "price": 64,
       "icon": [
         "sword",
@@ -3913,6 +3936,7 @@
       "name": "Bloodgroove Longsword",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "price": 64,
       "icon": [
         "sword",
@@ -3940,6 +3964,7 @@
       "name": "Ebon Crossblade",
       "slot": "mainhand",
       "rarity": "rare",
+      "shop_from": 8,
       "price": 64,
       "icon": [
         "sword",
@@ -23121,11 +23146,11 @@
           "price": 3.0
         },
         "epic": {
-          "level": 7,
+          "level": 12,
           "price": 4.0
         }
       },
-      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Her crypt armour (smith<section>_<weight>_<slot>, made by art-src/economy/smith_stock.py) is one plain line per crypt section and armour weight: it comes out at its shop_from level, two levels before it can be worn, and beats nearly every piece that section drops while staying well under its set (tests/smith_stock_check.gd).",
+      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Her crypt armour (smith<section>_<weight>_<slot>, made by art-src/economy/smith_stock.py) is one plain line per crypt section and armour weight: it comes out at its shop_from level, two levels before it can be worn, and beats the ordinary finds of that section while staying well under its set and its relics (tests/smith_stock_check.gd). Her weapons run a section behind the crypt: rare ones wait for level 8 (their shop_from), when the Barrow is done, and epic ones for level 12, after the Gaol. Storied pieces (with a flavor) are never for sale: they belong to whoever drops them.",
       "goods": [
         "militia_longsword",
         "ironbound_shield",
@@ -23230,13 +23255,11 @@
         "shadowmarrow_knives",
         "bloodgroove_longsword",
         "ebon_crossblade",
-        "fang_of_the_alpha",
         "gilded_flanged_mace",
         "goldbound_maul",
         "goldhilt_sword",
         "gravelight_mace",
         "nightsteel_longsword",
-        "oathblade_of_morcant",
         "rootwood_hammer",
         "willow_wand",
         "stonewatch_longbow",
@@ -23302,7 +23325,6 @@
         "sunlily_shield",
         "templar_heater",
         "templar_roundel",
-        "thanes_aegis",
         "verdant_kite",
         "dawnward_aegis",
         "barrowguard_helm",
@@ -23313,8 +23335,6 @@
         "shadow_jerkin",
         "trapper_vest",
         "wolfhide_jerkin",
-        "alphahide_hauberk",
-        "hollow_kings_mantle",
         "boarhide_gloves",
         "gravewarden_grips",
         "recruit_trousers",

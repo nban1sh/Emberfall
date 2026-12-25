@@ -44,6 +44,7 @@ func _process(_d: float) -> bool:
 		fi = it.finds
 		cb = main.combat
 		_stock()
+		_relics()
 		var gold := _trip_gold()
 		_prices(gold)
 		print("[smith] ", "PASS" if fails == 0 else "%d FAILED" % fails)
@@ -101,6 +102,69 @@ func _stock() -> void:
 	main.p_class = "warrior"
 	cb.set_class("warrior")
 	cb.init_player(main.P, 1, 0)
+
+
+## Relics and storied pieces must be worth more than what she sells by the time they are found, or killing
+## a boss pays worse than a visit to the shop. The worst relic of a section, from its first floor, is held
+## against her crypt armour (its power and bonuses come on top), and against every weapon and shield she has out while that section is played.
+func _relics() -> void:
+	var hilde: Dictionary = it.data["vendors"]["hilde"]
+	_ok(hilde["goods"].all(func(id): return not it.defs[id].has("flavor")), "no storied piece is for sale")
+	for cls in ["warrior", "stalker", "arcanist", "cleric"]:
+		var stat := str(fi.data["classes"][cls]["stat"])
+		main.p_class = cls
+		cb.set_class(cls)
+		for sec in range(1, 6):
+			for slot in SLOTS:
+				var d: Dictionary = it.item(_smith_id(sec, CLASSES[cls], slot))
+				var base := ""
+				for b in it.defs:
+					if fi.suits(it.defs[b], slot, fi.data["classes"][cls], it.weights_for(cls)):
+						base = str(b)
+						break
+				var r := _worst_relic(sec, stat, base)
+				var mine := [float(r["stats"][stat]), float(r["stats"]["sta"]), float(r.get("armor", 0))]
+				var hers := [float(d["stats"][stat]), float(d["stats"]["sta"]), float(d.get("armor", 0))]
+				_ok(mine[0] >= hers[0] and mine[1] >= hers[1] and mine[2] >= hers[2], "%s: the worst section %d relic (%s) is no worse than her %s (%s)" % [cls, sec, mine, d["name"], hers])
+	# Weapons: her steel has no section, so it is what she has out by the level the section ends. A caster's
+	# weapon counts by its power, and is left out here: her staves outdo even the sets (known, not settled).
+	main.p_class = "warrior"
+	cb.set_class("warrior")
+	for sec in range(1, 6):
+		var last := 0
+		for li in main.wd.cr["level_info"]:
+			if (int(li["n"]) - 1) / 3 + 1 == sec:
+				last = maxi(last, int(li["mob_levels"][1]))
+		cb.init_player(main.P, last, 0)
+		for id in it.vendor_goods(hilde):
+			var d: Dictionary = it.item(id)
+			if not d["stats"].has("str") or not str(d["slot"]) in ["mainhand", "offhand"]:
+				continue
+			var r := _worst_relic(sec, "str", str(id))
+			if d.has("dmg"):
+				_ok(fi._dps(r) > fi._dps(d), "the worst section %d relic hits harder than %s (%.1f vs %.1f)" % [sec, d["name"], fi._dps(r), fi._dps(d)])
+			it.equip = {str(d["slot"]): str(id)}
+			var own: String = fi.add_record(_worst(sec, "str", str(id)))
+			_ok(it.ui.is_upgrade(own), "and the bags mark it better than %s" % d["name"])
+			it.equip = {}
+	# Morcant's own sword and mantle, at their worst, against what she has at the level of his floor
+	for id in ["oathblade_of_morcant", "hollow_kings_mantle"]:
+		var d: Dictionary = fi._work_out({"base": id, "sec": 1, "depth": 2, "rarity": "rare", "q": 0.0, "stat": "str", "props": []})
+		if d.has("dmg"):
+			_ok(fi._dps(d) > fi._dps(it.defs["nightsteel_longsword"]), "%s hits harder than her rare swords" % d["name"])
+		else:
+			_ok(int(d["armor"]) >= int(it.defs["smith1_heavy_chest"]["armor"]), "%s is no worse than her breastplate" % d["name"])
+	fi.reset()
+	cb.init_player(main.P, 1, 0)
+
+
+func _worst(sec: int, stat: String, base: String) -> Dictionary:
+	return {"base": base, "sec": sec, "depth": 0, "rarity": "relic", "q": 0.0, "stat": stat, "props": [],
+		"relic": fi.data["relics"].filter(func(r): return r["slot"] == it.defs[base]["slot"])[0]["id"]}
+
+
+func _worst_relic(sec: int, stat: String, base: String) -> Dictionary:
+	return fi._work_out(_worst(sec, stat, base))
 
 
 func _json(path: String) -> Variant:

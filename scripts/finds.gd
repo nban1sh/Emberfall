@@ -132,7 +132,9 @@ func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: f
 	var arm_now := _set_piece(sec, "str", piece) if heavy else now
 	var arm_last := (_set_piece(sec - 1, "str", piece) if sec > 1 else {}) if heavy else last
 	var low := float(data["first_section_floor"])
-	var step := lerpf(float(grade["step"][0]), float(grade["step"][1]), q) + float(data["depth_step"]) * depth
+	# a storied piece (Morcant's own sword) is better than its rarity, or the smith's plain steel would beat it
+	var span: Array = data["storied_step"] if d.has("flavor") else grade["step"]
+	var step := lerpf(float(span[0]), float(span[1]), q) + float(data["depth_step"]) * depth
 	var mix := func(a: float, b: float) -> float: return lerpf(b * low if last.is_empty() else a, b, step)
 	d["stats"] = {stat: maxi(1, roundi(mix.call(_main_of(last), _main_of(now)))),
 		"sta": maxi(1, roundi(mix.call(float(last.get("stats", {}).get("sta", 0)), float(now["stats"]["sta"]))))}

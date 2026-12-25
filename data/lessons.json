@@ -32,7 +32,7 @@
   {"id": "oil", "when": "oil", "title": "Lamp oil", "text": "That pool on the floor is lamp oil. Lure monsters into it and press [b]{interact}[/b] nearby to set it alight. Don't stand in it yourself."},
   {"id": "hunter", "when": "hunter", "title": "Something is hunting you", "text": "A hunter is on this floor. It strikes, then slips away twice before you can finish it. It won't come near a burning brazier, so light your way."},
   {"id": "captive", "when": "captive", "title": "A prisoner", "text": "Someone on this floor is alive and locked up. Find them, press [b]{interact}[/b] to free them, and lead them back to the stair you came down by for a reward."},
-  {"id": "set", "when": "set", "title": "Armor sets", "text": "That piece belongs to an armor set. Wearing several pieces of one set gives you extra powers. Point at the piece to see which ones."},
+  {"id": "set", "when": "set", "title": "Armor sets", "text": "That piece belongs to an armor set. Wearing several pieces of one set gives you extra powers. Point at the piece to see which ones, and which floor's boss drops the pieces you are missing."},
   {"id": "power", "when": "power", "title": "A boss's power", "text": "The last boss of each part of the crypt leaves you a power. Press [b]{talents}[/b] and choose one of the two on offer."},
   {"id": "spec", "when": "spec", "title": "Choose your path", "text": "You can now pick a specialization, which changes how your class fights. Press [b]{talents}[/b] and read both before you press Accept."},
   {"id": "enchant", "when": "enchant", "title": "Enchantments", "text": "You've learned an enchantment. Press [b]{character}[/b], then Enchantments, to place it on a piece of your gear. You can move it later."},

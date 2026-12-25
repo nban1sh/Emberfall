@@ -1131,7 +1131,11 @@ func start_bar_drag(src: Control, id: String, from: int):
 
 
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_DRAG_END or bar_drag < 0:
+	if what != NOTIFICATION_DRAG_END:
+		return
+	if main != null and main.inv_ui != null:
+		main.inv_ui.end_bag_drag(get_viewport().gui_is_drag_successful())
+	if bar_drag < 0:
 		return
 	var from := bar_drag
 	bar_drag = -1
@@ -1140,6 +1144,13 @@ func _notification(what: int) -> void:
 		or bar_row.get_global_rect().grow(14.0).has_point(bar_row.get_global_mouse_position()):
 		return
 	main.bar.remove(from)
+
+
+## Whether a spot on the screen is on an open window or the action bar.
+func over_window(at: Vector2) -> bool:
+	var on := func(c: Control, more: float) -> bool:
+		return Rect2(Vector2.ZERO, c.size).grow(more).has_point(c.get_global_transform_with_canvas().affine_inverse() * at)
+	return panels.values().any(func(p): return p.is_visible_in_tree() and on.call(p, 0.0)) or on.call(bar_row, 14.0)
 
 
 func _ability_text(a: Dictionary) -> String:
