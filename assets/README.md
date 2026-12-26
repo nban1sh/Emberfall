@@ -19,6 +19,7 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |
 | weapons/sets/ | 28 crypt set weapons and shields, and the guards' halberd and two shields, made for Chained Embers by `authoring/build_weapons.py` | held at the origin at real size, colours in the mesh; an item names one in look.weapon_model or look.shield_model |
 | characters/uniforms/ | what the fort's guards and the rangers wear, made for Chained Embers by `characters/authoring/build_uniforms.py` | one mesh plus headgear; an NPC wears one with look.uniform in data/npcs.json, set up in data/art.json characters.modular.uniforms |
+| characters/starters/ | what new characters start in, made for Chained Embers by `characters/authoring/build_starters.py` | one body per class, and shared trousers and boots; named in `data/items.json` look.models |
 | dungeon/props/ | Quaternius Fantasy Props MegaKit, 12 pieces (.obj) + 5 textures | crypt decoration: wall torches, wall lanterns, vases, pots, rubble, weapon racks, shelves, a table with a scroll and potion |
 | audio/combat | bow and arrow sounds | the Ranger |
 | audio/foley | recorded blows, footsteps, spells, voices and window sounds, built by art-src/audio/build_sfx.py | most game events (data/audio.json) |
