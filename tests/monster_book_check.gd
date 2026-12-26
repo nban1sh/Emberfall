@@ -3,20 +3,21 @@ extends SceneTree
 ## counted and a boss's double or eggs are not, the count is saved, a save from before the book loads with its
 ## bosses known, and creatures not beaten yet are not named.
 ## Prints [book] lines; exit code 1 if something fails.
-## With "-- shots=<folder>" (needs a display) it also saves pictures of pages; "all" as well: of every page.
+## With "-- shots=<folder>" (needs a display) it only draws pictures of pages: of every page, or of those in "only=wolf,boar".
 var main
 var book
 var j
 var fails := 0
 var shots := ""
-var every := false
+var only: Array = []
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("shots="):
 			shots = a.trim_prefix("shots=")
-		every = every or a == "all"
+		if a.begins_with("only="):
+			only = Array(a.trim_prefix("only=").split(","))
 	if shots != "":
 		root.size = Vector2i(1920, 1080)
 		root.disable_3d = true
@@ -42,9 +43,7 @@ func _words() -> String:
 
 
 func _shot(nm: String) -> void:
-	if shots == "":
-		return
-	await _frames(12)
+	await _frames(4)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().get_region(Rect2i(490, 200, 940, 680)).save_png(shots.path_join(nm + ".png"))
 
@@ -58,6 +57,10 @@ func _run() -> void:
 	main.crypt.set_process(false)
 	book = main.items.beasts
 	j = main.hud.journal
+	if shots != "":
+		await _pictures()
+		quit()
+		return
 	_data()
 	await _counting()
 	_saves()
@@ -150,7 +153,16 @@ func _pages() -> void:
 		words = await _words()
 		_ok(words.contains(str(book.def(t)["name"])) and words.contains(str(book.data["types"][t]["text"])), "%s has its page" % t)
 		_ok(j.monsters.view != null and not j.monsters.view._model.is_empty(), "%s has its picture" % t)
-		if every or t in ["wolf", "goblin", "gutmaw", "vhalgrath"]:
-			await _shot(t)
 	j.show_tab("lore")
 	_ok(j.monsters.view == null, "leaving the page puts the picture away")
+
+
+func _pictures() -> void:
+	for t in book.data["types"]:
+		book.beaten[t] = 1 + absi(hash(t)) % 60
+	j.tab = "monsters"
+	main.hud.toggle_panel("quests")
+	for t in book.data["types"]:
+		if only.is_empty() or t in only:
+			j._turn_to(t)
+			await _shot(t)
