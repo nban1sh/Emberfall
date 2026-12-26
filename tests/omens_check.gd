@@ -257,8 +257,56 @@ func _effects() -> void:
 	om.tick_fight(1.7)
 	_ok(is_equal_approx(main.P.hp, 880.0), "one hits whoever stays under it (%d)" % int(main.P.hp))
 	main.P.hp = 1000.0
+	_new_ones()
 	_go(0)
 	_ok(om.marks.is_empty() and om.now.is_empty(), "leaving the floor clears it all")
+
+
+## The Dead Hold Grudges, Heavy Tread, Grave Goods, Pale Light.
+func _new_ones() -> void:
+	_under(2, "grudge")
+	var foes := []
+	for i in 6:
+		foes.append(_foe("skeleton", 0.4 + 0.2 * i))
+	var last = foes[5]
+	_ok(om.harm(last, main.P) == 1.0, "nobody holds a grudge at first")
+	_kill(foes[0])
+	_ok(is_equal_approx(om.harm(last, main.P), 1.12) and om.harm(main.P, last) == 1.0, "a death makes the others hit harder")
+	for i in range(1, 5):
+		_kill(foes[i])
+	_ok(is_equal_approx(om.harm(last, main.P), 1.36), "three times at most")
+	last.threat.clear()
+	om.tick_fight(0.0)
+	_ok(om.harm(last, main.P) == 1.0, "the grudge ends with the fight")
+	for m in foes:
+		_gone(m)
+	_under(3, "heavy_tread")
+	var m = _foe()
+	_ok(is_equal_approx(cb.speed_mult(m), 0.8) and is_equal_approx(om.harm(m, main.P), 1.35) and om.harm(main.P, m) == 1.0, "heavy creatures are slow and hit hard")
+	_gone(m)
+	_under(2, "grave_goods")
+	m = _foe()
+	_ok(is_equal_approx(om.harm(main.P, m), 0.8) and om.harm(m, main.P) == 1.0, "Grave Goods makes creatures sturdier")
+	var gold: float = main.talents.mod("gold_find")
+	main.fights.active.append(m)
+	om.tick_fight(0.0)
+	_ok(is_equal_approx(gold - main.talents.mod("gold_find"), 1.0), "and twice as rich, bosses aside")
+	main.fights.active.clear()
+	_under(2, "pale_light")
+	main.P.combat_t = cb.now
+	om._light_t = 0.1
+	om.tick_fight(0.2)
+	_ok(not om.light.is_empty() and not om.in_light() and om.harm(main.P, m) == 1.0, "a pale light falls near the player")
+	var was := Vector2(main.P.x, main.P.z)
+	if not om.light.is_empty():
+		main.P.x = om.light["x"]
+		main.P.z = om.light["z"]
+		_ok(is_equal_approx(om.harm(main.P, m), 1.3) and om.harm(m, main.P) == 1.0, "the player hits harder in it")
+		main.P.x = was.x
+		main.P.z = was.y
+	om.tick_fight(10.0)
+	_ok(om.light.is_empty(), "it goes out")
+	_gone(m)
 
 
 ## Nick, Dec 25: nothing puts a lit brazier out. The Dying Flames omen is gone, also from saves made under it.

@@ -121,6 +121,43 @@ func _shrine(n: int) -> void:
 	su.enter(n + 1 if n < 15 else 1)
 	_ok(P.max_hp == full and su.mod("all_dmg") == 0.0 and P.buffs.is_empty(), "the bargain outlives the floor")
 	su.enter(n)
+	_new_bargains(n)
+
+
+## The Stone Vow, the Dry Cup, the Robber's Share and the Borrowed Breath.
+func _new_bargains(n: int) -> void:
+	var su = main.crypt.surprises
+	var P = main.P
+	var cb = main.combat
+	var full: float = P.max_hp
+	for b in su.data["shrine"]["bargains"]:
+		var s: Dictionary = {"used": false, "pos": su._me(), "heart": Node3D.new()}
+		su.strike_bargain(s, b)
+		s["heart"].free()
+		_ok(absf(P.max_hp / full - (1.0 - float(b["health"]))) < 0.01, "%s takes the wrong health" % b["name"])
+		match str(b["id"]):
+			"stone_vow":
+				_ok(P.buffs[0].get("dr", 0.0) == 0.15 and is_equal_approx(su.mod("speed"), -0.12), "the Stone Vow doesn't hold")
+			"dry_cup":
+				P.hp = 1.0
+				cb.heal(P, 100.0)
+				_ok(absf(P.hp - 1.0 - 60.0 * (1.0 + main.talents.mod("healed"))) <= 1.0, "the Dry Cup lets %d of 100 health through" % (P.hp - 1.0))
+			"robbers_share":
+				var om = main.omens
+				var here: bool = om.floor_n > 0 and om.trip["on"]
+				_ok(not here or om.luck(P) >= 0.25, "the Robber's Share gives no luck")
+				_ok(is_equal_approx(om._shrine_luck(), 0.25), "the Robber's Share gives %.2f luck" % om._shrine_luck())
+			"borrowed_breath":
+				P.hp = 0.0
+				main.talents.casters.rescue(P)
+				_ok(P.hp == roundf(P.max_hp * 0.4), "the Borrowed Breath leaves %d of %d health" % [P.hp, P.max_hp])
+				P.buffs = P.buffs.filter(func(x): return float(x["t"]) > 0.0)   # as the next tick does
+				P.hp = 0.0
+				main.talents.casters.rescue(P)
+				_ok(P.hp == 0.0 and P.buffs.any(func(x): return x["id"] == "bargain"), "the Borrowed Breath works twice")
+	su._end_bargain()
+	P.hp = P.max_hp
+	_ok(P.max_hp == full and P.buffs.is_empty(), "a bargain leaves something behind")
 
 
 func _foe(at: Vector3, kind := "skeleton"):
