@@ -50,6 +50,7 @@ var did_shape := 0.0
 var did_walls := 0.0
 var did_ceiling := 0.0
 var whole := false                    # build walls as one mesh, not one for each 16 m
+var homes: Array = []         # [middle, metres] of each safe camp here (barrow.json camps)
 var calm: Array = []                  # [Vector2 world xz, radius]: keep walls plain here (stairs, portal)
 var doors: Array = []                 # [Vector2 world xz of a doorway on the wall's face, Vector2 into the rock]: left open for its stair
 var nz: FastNoiseLite                 # wall roughness
@@ -74,6 +75,7 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	for p in calm_points:
 		var v: Vector3 = p
 		calm.append(Vector2(v.x, v.z))
+	homes = wd.camp_grounds(x_from, x_to)
 	_noise()
 	_grid(x_from, x_to)
 	_blur()
@@ -426,7 +428,10 @@ func _sample(arr: PackedFloat32Array, p: Vector2) -> float:
 ## 1 out in the open (crypt_ground.gdshaderinc drifts dirt by it). The foot of a wall takes the same.
 func _ground_col(p: Vector2, fv: float, away_m: float) -> Color:
 	var sh := clampf(0.8 + nw.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.3, 0.5, 1.0) * lerpf(0.6, 1.0, clampf((fv + 0.1) / 0.25, 0.0, 1.0))
-	return Color(sh, sh * 0.97, sh * 0.94, clampf((away_m - 0.3) / 2.4, 0.0, 1.0))
+	var open := clampf((away_m - 0.3) / 2.4, 0.0, 1.0)
+	for q in homes:       # a camp's floor is trodden earth from wall to wall
+		open *= smoothstep(-3.0, 1.0, p.distance_to(q[0]) - float(q[1]))
+	return Color(sh, sh * 0.97, sh * 0.94, open)
 
 
 ## Heights of the rows of a wall that ends at top: close together at the foot, where the ground
@@ -448,6 +453,8 @@ func ceil_h(p: Vector2) -> float:
 	var hang := 0.0
 	if th == "deep":
 		hang = -maxf(0.0, n - 0.35) * 3.0     # hanging rock
+	for q in homes:       # and its roof is low
+		rise *= lerpf(0.25, 1.0, smoothstep(-3.0, 3.0, p.distance_to(q[0]) - float(q[1])))
 	return float(look["wall_h"]) + 0.35 + rise + n * 0.55 * smoothstep(0.5, 3.0, d) + hang * smoothstep(1.0, 4.0, d)
 
 
@@ -744,7 +751,12 @@ func _ceiling_and_floor() -> Array:
 				for k in 4:
 					var p: Vector2 = ps[k]
 					var fv: float = f[qs[k]]
-					vs2.append([Vector3(p.x, y0, p.y), _ground_col(p, fv, foot[qs[k]])])
+					var low: float = wd.sink(p.x, p.y)
+					var col := _ground_col(p, fv, foot[qs[k]])
+					if low > 0.0:   # a basin's sides are wet, and darker for facing away from the light
+						var wet := lerpf(1.0, 0.72, smoothstep(0.0, 0.08, low))
+						col = Color(col.r * wet, col.g * wet, col.b * wet, col.a)
+					vs2.append([Vector3(p.x, y0 - low, p.y), col])
 				for k in [0, 1, 2, 0, 2, 3]:   # seen from above
 					st2.set_color(vs2[k][1])
 					st2.add_vertex(vs2[k][0])

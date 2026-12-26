@@ -48,7 +48,7 @@ var SAVE_PATH := "user://emberfall_slot_1.json"   # the picked slot's save file 
 ## F3 travel anywhere, F4 no damage. They do nothing for other characters.
 var test_mode := false
 var god_mode := false
-const MAP_VERSION := 7            # goes up when the zone's layout moves, so old saves can be placed again
+const MAP_VERSION := 8            # goes up when the zone's layout moves, so old saves can be placed again
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
@@ -80,6 +80,7 @@ class Ent:
 	var hx := 0.0
 	var hz := 0.0
 	var home_face := 0.0
+	var name_m := 30.0            # how near the player has to be to read their name
 	var on_post := false           # on guard: keeps watching the same way when the player comes near
 	var glance_t := 0.0            # seconds of looking up at the player still to go
 	var route: Array = []
@@ -406,11 +407,10 @@ func _ready() -> void:
 				break
 	if slot > 0:
 		select_slot(slot)
-		hud.show_select()
 	else:
 		use_slot(free_slot())
 		_title_look({})
-		hud.show_create(false)
+	hud.show_front()
 	if kept.is_empty():
 		print("[load] The title screen was ready %.1f s after the game started." % (Time.get_ticks_msec() / 1000.0))
 	if not kept.is_empty():
@@ -748,6 +748,7 @@ func _make_npc(nm: String, title: String, look: Dictionary, lines: Array, x: flo
 		e.on_post = bool(lk.get("on_post", str(lk["role"]) == "guard" or str(lk.get("_set", "")) == "torch"))
 		_attach_glance(e.m)
 	var root: Node3D = e.m["root"]
+	e.name_m = float(look.get("name_m", e.name_m))
 	e.label = _tag(nm + "\n<" + title + ">", label_y, Color("#ffe36b"), 40)
 	root.add_child(e.label)
 	e.bubble = _tag("", label_y + 0.4, Color.WHITE, 36)
@@ -871,8 +872,10 @@ func _spawn_life() -> void:
 			look["skin"] = gskins[gi % gskins.size()]
 			gi += 1
 		var route: Array = []
+		if pt.has("floor") and not wd.has_crypt():
+			continue
 		for r in pt["route"]:
-			route.append(wd.tw(float(r[0]), float(r[1])))
+			route.append(wd.ct(float(r[0]), float(r[1])) if pt.has("floor") else wd.tw(float(r[0]), float(r[1])))
 		var start: Vector3 = route[0]
 		var e := _make_npc(str(pt["name"]), str(pt["title"]), look, pt.get("lines", npcd.get("guard_lines", [])), start.x, start.z)
 		e.npc_id = str(pt.get("id", ""))
@@ -1185,6 +1188,13 @@ func continue_game() -> void:
 			var at6: Vector3 = wd.ct(float(s6[0]), float(s6[1]))
 			px = at6.x
 			pz = at6.z
+	if int(sv.get("map", 1)) in [6, 7]:
+		# Sourroot Camp has a cave of its own since 8: whoever saved among the tents wakes in the new one.
+		var moved: Dictionary = wd.camp_was(px, pz)
+		if not moved.is_empty():
+			var to8: Vector3 = wd.ct(float(moved["to"][0]), float(moved["to"][1]))
+			px = to8.x
+			pz = to8.z
 	if int(sv.get("map", 1)) < 6:
 		# The crypt's floors have changed since (enlarged in 3, boss rooms in 4, new ways in 6): wake at the foot of the
 		# stair on the floor you were on. Outdoors, a save from before the woods were spread out wakes in the fort's courtyard.
@@ -1236,7 +1246,7 @@ func continue_game() -> void:
 	for id in sv.get("disc", []):
 		disc[str(id)] = true
 	enchants.from_save(sv.get("enchants", null))
-	portal.from_save(sv.get("portal", null) if int(sv.get("map", 1)) == MAP_VERSION else null)
+	portal.from_save(sv.get("portal", null) if int(sv.get("map", 1)) >= 7 else null)   # nothing walked on in 7 is rock in 8
 	items._refresh_stats()
 	refresh_gear_look()
 	_begin()
@@ -1842,7 +1852,7 @@ func _move_toward(e: Ent, tx: float, tz: float, spd: float, dt: float, up: bool 
 		var a: float = want + float(off)
 		var sx := sin(a) * step
 		var sz := cos(a) * step
-		if wd.can_step(e.x, e.z, e.x + sx, e.z + sz, r, e.up):
+		if wd.can_step(e.x, e.z, e.x + sx, e.z + sz, r, e.up) and not (e.kind == "mob" and wd.camp_bars(e.x, e.z, e.x + sx, e.z + sz)):
 			e.x += sx
 			e.z += sz
 			moved_dir = a
@@ -2000,7 +2010,7 @@ func _update_ent(e: Ent, dt: float) -> void:
 			e.say_t -= dt
 			if e.say_t <= 0.0:
 				e.bubble.visible = false
-		e.label.visible = pd < 30.0
+		e.label.visible = pd < e.name_m
 		if pd < HAIL_RANGE and e.has_meta("by_depth"):
 			_hail(e)
 		_npc_attention(e, dt, pdx, pdz, pd)
@@ -2014,8 +2024,8 @@ func _update_ent(e: Ent, dt: float) -> void:
 
 
 ## Clip sets (data/art.json anim_sets) that show someone at a job, done facing the thing they work on.
-const JOB_SETS := ["farm_harvest", "farm_water", "farm_plant", "woodcutter", "kneel_fix"]
-const SEATS := ["sit", "sit_talk"]
+const JOB_SETS := ["farm_harvest", "farm_water", "farm_plant", "woodcutter", "kneel_fix", "camp_stir", "camp_tinker"]
+const SEATS := ["sit", "sit_talk", "camp_sit", "camp_warm", "camp_doze"]
 const GLANCE_M := 5.0          # someone with work to do looks up when the player comes this near
 const GLANCE_S := 2.4
 
@@ -2112,7 +2122,7 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 			models.attack_pose(e.m, maxf(e.atk_t, 0.0) / combat.SWING_ANIM)
 		# Name only, with the level when targeted, and only close by, so packs don't stack labels.
 		var tgt: bool = P != null and P.target == e
-		e.label.visible = tgt or pd < 22.0
+		e.label.visible = (tgt or pd < 22.0) and not e.ex.get("under", false)
 		var want: String = str(e.label.get_meta("full", e.label.text)) if tgt else e.name
 		if e.label.text != want:
 			e.label.text = want
@@ -2499,7 +2509,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 	hud.banner(str(l["name"]), str(l["desc"]))
 	hud.chat("disc", "Discovered: " + str(l["name"]) + " (" + str(disc.size()) + "/" + str(total) + ")")
 	if disc.size() == total:
-		hud.chat("sys", "You found every place in the woods. You are now an Explorer of Thornwatch.")
+		hud.event("You found every place in the woods. You are now an Explorer of Thornwatch.")
 	_save()
 
 
@@ -2677,7 +2687,7 @@ func _update_marker(dt: float) -> void:
 		return
 	marker_t += dt
 	marker.visible = true
-	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.floor_y(ctx, ctz)) + 0.06, ctz)
+	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.wet_y(ctx, ctz)) + 0.06, ctz)
 	var s := 1.0 + 0.15 * sin(marker_t * 6.0)
 	marker.scale = Vector3(s, 1.0, s)
 

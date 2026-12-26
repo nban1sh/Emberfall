@@ -11,10 +11,29 @@ func _ready() -> void:
 	# An exported game carries its imports with it.
 	var missing := unimported() if OS.has_feature("editor") else PackedStringArray()
 	if missing.is_empty():
-		get_tree().change_scene_to_file.call_deferred(GAME)
+		_load_game()
 		return
 	push_error("Files not imported yet (%d): %s" % [missing.size(), ", ".join(missing)])
 	_tell(missing)
+
+
+## Loading holds the window still for a while, so the title picture goes up first.
+func _load_game() -> void:
+	var art: Control = load("res://scripts/title_art.gd").new()
+	add_child(art)
+	var l := Label.new()
+	l.text = "Loading..."
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_color", Color("#f0d9a8"))
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color("#120d14"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -90
+	art.add_child(l)
+	for i in 3:   # until it is on the screen
+		await get_tree().process_frame
+	get_tree().change_scene_to_file(GAME)
 
 
 ## Source files whose imported copy is not there. It reads folder listings only; a .import file is

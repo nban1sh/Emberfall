@@ -158,6 +158,6 @@ func tell(before: Array) -> void:
 			main.hud.chat("sys", "%s sleeps again: you wear fewer than %d pieces of %s." % [b["name"], int(b["at"]), title(b["set"])])
 	for b in on:
 		if not before.has(b):
-			main.hud.chat("sys", "%s wakes (%d pieces of %s): %s" % [b["name"], int(b["at"]), title(b["set"]), b["desc"]])
+			main.hud.event("%s wakes (%d pieces of %s): %s" % [b["name"], int(b["at"]), title(b["set"]), b["desc"]])
 			main.combat.fx(main.P, Color("#ffd24a"), 2.0)
 			main.sfx("wonder")

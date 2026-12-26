@@ -18,7 +18,7 @@ func setup(main_ref) -> void:
 	qs = main.qs
 	label = main.hud._label("", 15, GOLD)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(245, 0)
+	label.custom_minimum_size = Vector2(main.hud.TRACKER_W, 0)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.visible = false
 	main.hud.tracker.add_child(label)

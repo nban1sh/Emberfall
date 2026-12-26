@@ -744,7 +744,7 @@ func _tower_ground() -> void:
 # ---------------- queries ----------------
 func ground_y(x: float, z: float) -> float:
 	if x >= CT0 * C:
-		return CRY_Y
+		return CRY_Y - sink(x, z)
 	var fx := clampf(x / C, 0.0, W - 0.001)
 	var fz := clampf(z / C, 0.0, H - 0.001)
 	var i := int(fx)
@@ -1090,6 +1090,12 @@ func load_crypt(path: String) -> void:
 	CH = int(cr["size"][1])
 	CRY_Y = float(cr.get("floor_y", -40.0))
 	crypt_rooms = cr.get("rooms", [])
+	basins.clear()
+	for w in cr.get("water", []):
+		if w.has("sink"):
+			var r: Array = w["rect"]
+			var half := Vector2(float(r[2]), float(r[3])) * C * 0.5
+			basins.append([Vector2(CT0 + float(r[0]), CZ0 + float(r[1])) * C + half, half, float(w["sink"])])
 	cmap.resize(CW * CH)
 	cmap.fill(WL)
 	for r in crypt_rooms:
@@ -1133,6 +1139,10 @@ const LOW_MODELS := {
 	"sacks": [0.0, 0.0, 0.57, 0.33, 0.6], "barrel_broken": [0.1, -0.1, 0.5, 0.5, 0.78],
 	"minecart": [0.0, 0.0, 0.65, 0.45, 0.9], "barricade": [0.0, 0.0, 0.8, 0.4, 1.0],
 	"boulder_b": [0.05, 0.05, 0.8, 0.75, 0.55], "fallen_pillar": [0.0, 0.0, 1.0, 0.8, 0.8],
+	# Sourroot Camp (sourroot.glb)
+	"gob_chair": [0.0, 0.0, 0.42, 0.36, 0.6], "gob_log": [0.0, 0.0, 0.78, 0.22, 0.34], "gob_pot": [0.0, 0.0, 0.6, 0.6, 0.85],
+	"gob_table": [0.0, 0.0, 0.6, 0.6, 0.45], "gob_garden": [0.0, 0.0, 0.88, 0.4, 0.45], "gob_wood": [0.0, 0.0, 0.55, 0.42, 0.72],
+	"gob_stall": [0.0, 0.0, 1.1, 0.33, 0.74],
 }
 var low_pieces := {}      # crypt tile index -> its shape, as in obs
 
@@ -1233,7 +1243,35 @@ func has_crypt() -> bool:
 
 ## Crypt tile (local) to world position on the crypt floor.
 func ct(x: float, y: float) -> Vector3:
-	return Vector3((CT0 + x) * C + C / 2.0, CRY_Y, (CZ0 + y) * C + C / 2.0)
+	var p := Vector3((CT0 + x) * C + C / 2.0, CRY_Y, (CZ0 + y) * C + C / 2.0)
+	p.y -= sink(p.x, p.z)
+	return p
+
+
+# Hollows in the crypt floor that flood water lies in: the barrow.json "water" entries with a "sink", in metres.
+const BASIN_SLOPE := 2.2       # metres from a basin's rim to its bottom
+const BASIN_BRIM := 0.07       # how far below the floor round it the water stands
+var basins: Array = []         # [middle Vector2, half size Vector2, how deep], in world metres
+
+
+## How far the crypt floor lies below its usual height at a world point: 0 outside a basin.
+func sink(x: float, z: float) -> float:
+	for b in basins:
+		var q := Vector2(absf(x - b[0].x), absf(z - b[0].y)) - (b[1] as Vector2)
+		if q.x > 0.0 or q.y > 0.0:
+			continue
+		# metres in from the rim, which is rounded at the corners and wanders a little
+		var c := q + Vector2(3.0, 3.0)
+		var inside := 3.0 - c.max(Vector2.ZERO).length() - minf(maxf(c.x, c.y), 0.0)
+		inside -= 0.45 + 0.28 * sin(x * 0.9 + z * 0.5) + 0.17 * sin(z * 1.7 - x * 1.3)
+		return float(b[2]) * smoothstep(0.0, BASIN_SLOPE, inside)
+	return 0.0
+
+
+## The ground, or the top of the water where it stands over the ground: where to lay a mark so that it shows.
+func wet_y(x: float, z: float) -> float:
+	var y := floor_y(x, z)
+	return y if y >= CRY_Y - BASIN_BRIM or not in_crypt(x, z) else CRY_Y - BASIN_BRIM
 
 
 func in_crypt(x: float, z: float) -> bool:
@@ -1248,6 +1286,42 @@ func camp_at(x: float, z: float) -> Dictionary:
 		var p := ct(float(c["at"][0]), float(c["at"][1]))
 		if Vector2(x - p.x, z - p.z).length() <= float(c["r"]) * C:
 			return c
+	return {}
+
+
+## [middle, metres] of each safe camp between two crypt tile columns.
+func camp_grounds(x_from: int, x_to: int) -> Array:
+	var out: Array = []
+	for c in cr.get("camps", {}).get("list", []):
+		if float(c["at"][0]) >= x_from and float(c["at"][0]) < x_to:
+			var p := ct(float(c["at"][0]), float(c["at"][1]))
+			out.append([Vector2(p.x, p.z), float(c["r"]) * C])
+	return out
+
+
+## How far into a safe camp (x, z) is: 0 outside, 1 from a few steps past its edge.
+func camp_deep(x: float, z: float) -> float:
+	var c := camp_at(x, z)
+	if c.is_empty():
+		return 0.0
+	var p := ct(float(c["at"][0]), float(c["at"][1]))
+	return smoothstep(0.0, 6.0, float(c["r"]) * C - Vector2(x - p.x, z - p.z).length())
+
+
+## Whether a step from (x, z) to (nx, nz) goes into a safe camp. No creature takes it; one that is in there may leave.
+func camp_bars(x: float, z: float, nx: float, nz: float) -> bool:
+	return in_crypt(nx, nz) and not camp_at(nx, nz).is_empty() and camp_at(x, z).is_empty()
+
+
+## The "was" of a camp that has moved, when (x, z) is where it used to be, or {}.
+func camp_was(x: float, z: float) -> Dictionary:
+	if in_crypt(x, z):
+		for c in cr.get("camps", {}).get("list", []):
+			var was: Dictionary = c.get("was", {})
+			if not was.is_empty():
+				var p := ct(float(was["at"][0]), float(was["at"][1]))
+				if Vector2(x - p.x, z - p.z).length() <= float(was["r"]) * C:
+					return was
 	return {}
 
 

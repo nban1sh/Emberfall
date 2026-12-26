@@ -1313,7 +1313,7 @@ func _gore() -> void:
 		var s := float(g.get("size", 1.0)) * C * 0.6
 		var kind := str(g.get("kind", "pool"))
 		var b := Basis(Vector3.UP, deg_to_rad(float(g.get("rot", 0.0)))).scaled(Vector3(s, 1.0, s))
-		groups.get(kind, groups["pool"]).append(Transform3D(b, Vector3(p.x, y0 + 0.012 + groups[kind].size() * 0.0004, p.z)))
+		groups.get(kind, groups["pool"]).append(Transform3D(b, Vector3(p.x, p.y + 0.012 + groups[kind].size() * 0.0004, p.z)))
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1, 1)
 	for kind in groups:

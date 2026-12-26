@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Chooses ten brazier spots on every crypt floor and writes them into data/barrow.json.
+"""Chooses five brazier spots on every crypt floor and writes them into data/barrow.json.
 
-    python3 art-src/crypt-braziers/place_braziers.py
+    python3 art-src/crypt-braziers/place_braziers.py          every floor
+    python3 art-src/crypt-braziers/place_braziers.py 7 9      only these floors, the rest stay as they are
 
-Nick, Dec 24: exactly ten braziers on each floor, none in the boss room, and easier to find. Every cold
-brazier makes that floor's boss stronger (scripts/boss_fights.gd), so they have to be where a player
-walking from the stairs to the boss will see them.
+Nick, Dec 25: five braziers on each floor (ten before), none in the boss room, and the first a good way
+from the stairs, so nobody lights two as soon as they arrive. Every cold brazier makes that floor's boss
+stronger (scripts/crypt.gd boss_mult), so they have to be where a player walking from the stairs to the
+boss will see them.
 
 How a spot is chosen:
-- The shortest walk from the floor's stair to its boss gate is found.
+- The shortest walk from the floor's stair to its boss gate is found. Its first FIRST tiles are left
+  without a brazier and the rest is cut into five equal stretches, one brazier for each.
 - A spot is open floor with open floor all round it (so it never narrows a hall), at least two tiles off
   that walk, outside the boss room, and clear of everything else that stands somewhere: chests,
   writings, waystones, traps, creatures, camps, props, stairs and the ways into hidden rooms.
-- From each spot, the tiles of the walk it can be seen from (a clear line over open floor, up to SEE
-  tiles away) are counted. Spots are taken one at a time, each the one seen from the most of the walk
-  that the spots before it don't already cover, and kept apart from each other.
+- It is at least FIRST tiles' walk from the stair, side branches included.
+- It must be seen (a clear line over open floor, up to SEE tiles away) from at least SEEN tiles of its
+  stretch. Of those, one a few steps aside from the walk is liked best, so each is a small find.
 
 The braziers that stood in boss rooms (and the one in the first room, Barrow Steps) become fire bowls
 hung on chains ("hanging_lamps"), so those rooms keep their light. Brazier props go. The script only
@@ -24,15 +27,19 @@ floors change. tests/crypt_layout_check.gd checks the result.
 import json
 import math
 import os
+import sys
 from collections import deque
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PATH = os.path.join(ROOT, "data", "barrow.json")
-PER_FLOOR = 10
+PER_FLOOR = 5
 SEE = 11.0        # tiles (22 m): about as far as a lit brazier shows through the crypt's dark
 OFF_WALK = 2      # tiles kept between a brazier and the shortest walk, so it never stands in the way
-APART = 9.0       # tiles kept between braziers, less where a floor is small
-APART_LEAST = 4.0
+FIRST = 28        # tiles (56 m) of walking from the stair before the first brazier
+SEEN = 5          # tiles of its stretch of the walk (and a quarter either side) a brazier must be seen from
+ASIDE = 7         # tiles off the walk up to which further aside is better
+APART = 12.0      # tiles between braziers
+KEEP = 200
 KEEP_LIT_ROOMS = ["entry"]   # rooms that aren't boss rooms but keep a hung fire bowl
 
 
@@ -78,7 +85,7 @@ def things(b, secrets):
         out += [(p[0], p[1], r) for p in b.get(k, [])]
     out += [(c[0], c[1], 1.4) for c in b["coffins"]]
     for pts in b.get("spawns", {}).values():
-        out += [(p[0], p[1], 2.0) for p in pts]
+        out += [(p[0], p[1], 1.4) for p in pts]
     for c in b.get("camps", {}).get("list", []):
         out.append((c["at"][0], c["at"][1], float(c["r"]) + 2.0))
     if b.get("throne"):
@@ -123,6 +130,20 @@ def walk(g, start, goals, x0, x1):
     return []
 
 
+def steps(g, start, x0, x1):
+    """How many tiles' walk every reachable tile is from start."""
+    far = {start: 0}
+    q = deque([start])
+    while q:
+        t = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (t[0] + dx, t[1] + dy)
+            if x0 <= n[0] < x1 and 0 <= n[1] < len(g) and g[n[1]][n[0]] == 1 and n not in far:
+                far[n] = far[t] + 1
+                q.append(n)
+    return far
+
+
 def clear_line(g, a, b):
     """Whether nothing taller than a coffin stands between the middles of tiles a and b."""
     n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 3) + 1
@@ -136,6 +157,7 @@ def clear_line(g, a, b):
 
 
 def main():
+    only = [int(a) for a in sys.argv[1:]]
     with open(PATH, encoding="utf-8") as f:
         text = f.read()
     b = json.loads(text)
@@ -159,6 +181,9 @@ def main():
     out = []
     for li in b["level_info"]:
         n, x0, x1 = li["n"], li["x"], li["x"] + li["w"]
+        if only and n not in only:
+            out += [p for p in b["braziers"] if x0 <= p[0] < x1]
+            continue
         arena = arenas[n]
         start = (int(round(li["start"][0])), int(round(li["start"][1])))
         route = walk(g, start, [tuple(t) for t in arena["gate"]], x0, x1)
@@ -166,10 +191,14 @@ def main():
             raise SystemExit("floor %d: no walk from the stair to the boss" % n)
         here = [s for s in stuff if x0 - 3 <= s[0] < x1 + 3]
         on_route = set(route)
+        far = steps(g, start, x0, x1)
+        long = (len(route) - FIRST) / PER_FLOOR   # tiles in a stretch
         cands = []
         for y in range(1, len(g) - 1):
             for x in range(x0 + 1, x1 - 1):
                 if any(g[y + dy][x + dx] != 1 for dy in (-1, 0, 1) for dx in (-1, 0, 1)):
+                    continue
+                if far.get((x, y), 0) < FIRST:
                     continue
                 if in_rect(x, y, arena, 2.0) or any(in_rect(x, y, r, 1.0) for r in lit_rooms):
                     continue
@@ -177,30 +206,32 @@ def main():
                     continue
                 if any(abs(x - tx) <= OFF_WALK and abs(y - ty) <= OFF_WALK for tx, ty in on_route):
                     continue
-                seen = frozenset(i for i, t in enumerate(route)
-                                 if (t[0] - x) ** 2 + (t[1] - y) ** 2 <= SEE * SEE and clear_line(g, (x, y), t))
-                if seen:
-                    cands.append(((x, y), seen))
-        chosen = []
-        covered = set()
-        apart = APART
-        while len(chosen) < PER_FLOOR:
-            best, bs = None, -1.0
-            for c, seen in cands:
-                if c in chosen or any(math.dist(c, o) < apart for o in chosen):
-                    continue
-                s = len(seen - covered) + 0.2 * len(seen)
-                if s > bs:
-                    best, bs = c, s
-            if best is None:
-                apart -= 1.0
-                if apart < APART_LEAST:
-                    raise SystemExit("floor %d: only %d brazier spots" % (n, len(chosen)))
-                continue
-            chosen.append(best)
-            covered |= dict(cands)[best]
-        print("floor %2d: walk %3d tiles, %3d seen from a brazier, braziers %.0f+ tiles apart" % (n, len(route), len(covered), apart))
-        out += [[x, y] for x, y in sorted(chosen, key=lambda c: min(range(len(route)), key=lambda i: math.dist(c, route[i])))]
+                seen = [i for i, t in enumerate(route)
+                        if (t[0] - x) ** 2 + (t[1] - y) ** 2 <= SEE * SEE and clear_line(g, (x, y), t)]
+                aside = min(max(abs(x - tx), abs(y - ty)) for tx, ty in route)
+                for k in range(PER_FLOOR):
+                    mid = FIRST + (k + 0.5) * long
+                    # a stretch with no room for a brazier may use a little of its neighbours
+                    # (and one in a side branch off the empty first part, far enough to walk to, is fine)
+                    own = sum(1 for i in seen if abs(i - mid) <= long * 0.75 or k == 0 and i < mid)
+                    if own >= SEEN:
+                        near = min(seen, key=lambda i: math.dist((x, y), route[i]))
+                        s = min(own, 12) + 1.5 * min(aside, ASIDE) - 20.0 * abs(near - mid) / long
+                        cands.append((k, s, (x, y), near))
+        cands.sort(key=lambda c: (-c[1], c[2]))
+        # one for each stretch, all far enough from each other, with the best sum of scores (the best
+        # KEEP beginnings are carried from stretch to stretch)
+        sets = [(0.0, [])]
+        for k in range(PER_FLOOR):
+            sets = [(s + c[1], got + [c]) for s, got in sets for c in cands
+                    if c[0] == k and all(math.dist(c[2], o[2]) >= APART for o in got)]
+            sets = sorted(sets, key=lambda t: (-t[0], [c[2] for c in t[1]]))[:KEEP]
+            if not sets:
+                raise SystemExit("floor %d: no brazier spot in stretch %d of the walk" % (n, k + 1))
+        chosen = sorted(sets[0][1], key=lambda c: c[3])
+        print("floor %2d: walk %3d tiles, braziers beside tile %s, %s tiles' walk from the stair" % (
+            n, len(route), " ".join("%3d" % c[3] for c in chosen), min(far[c[2]] for c in chosen)))
+        out += [list(c[2]) for c in chosen]
 
     b["braziers"] = out
     b["hanging_lamps"] = lamps
