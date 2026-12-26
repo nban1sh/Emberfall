@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-26",
+	"changed": ["The crypt is lighter on your computer, and Fort Aldmere a little: whatever is hidden behind solid walls is no longer drawn. What you can see looks the same."],
+	"fixed": ["A tiny stutter that came twice a second, everywhere in the game, is gone."]
+}
