@@ -1,0 +1,12 @@
+{
+	"date": "2026-12-25",
+	"new": [
+		"Mother Wrack has two new attacks: she flies across the room at you, and sinks into the black water to burst up under your feet."
+	],
+	"changed": [
+		"Mother Wrack looks far more frightening. She weeps on the ground until you come near, then rises and floats through the fight."
+	],
+	"fixed": [
+		"Mother Wrack no longer slides around in her weeping pose for the first part of her fight."
+	]
+}

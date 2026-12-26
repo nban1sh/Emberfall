@@ -18,6 +18,11 @@ var seated := false        # sat on a throne: the sword is held upright in one h
 var _blade_rest := Transform3D.IDENTITY
 var _blade_up := false
 var speed := 0.0             # metres a second it is really moving
+var pull := {}               # bone -> which way it points (x its left, y up, z ahead), over the clip
+var nod := 0.0               # radians the head hangs forward
+var tilt := 0.0              # and to one side
+var sob := 0.0               # 0 to 1: its shoulders heave with crying
+var pitch := 0.0             # radians the whole body tips forward about its hips, for one that flies
 var pace := {}               # clip role -> metres a second the clip walks at scale 1
 var size := 1.0
 
@@ -44,6 +49,10 @@ var _rock := Vector2.ZERO
 var _rock_v := Vector2.ZERO
 var _bend := 0.0
 var _heat := 0.0
+var _pulled: Array = []      # [bone, the bone it points to, its name, direction, how far it has taken hold]
+var _nod := 0.0
+var _tilt := 0.0
+var _pitch := 0.0
 var _t := 0.0
 var _struck := false
 var _step_cd := 0.0
@@ -80,6 +89,12 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 	_hips = _find(sk, str(rig.get("hips", "Hips")))
 	for m in root.find_children("Boss_*", "MeshInstance3D", true, false):
 		_meshes.append(m)
+	for n in bl.get("hang", {}):
+		_can_pull(sk, str(n))
+	for set_of in ["poses", "moves"]:
+		for k in bl.get(set_of, {}):
+			for n in bl[set_of][k].get("pull", {}):
+				_can_pull(sk, str(n))
 	_t = randf() * 9.0
 	_lamp = OmniLight3D.new()
 	_lamp.name = "BossLamp"
@@ -92,6 +107,23 @@ func setup(sk: Skeleton3D, root: Node3D, bl: Dictionary) -> void:
 	_lamp.shadow_enabled = false
 	_lamp.set_meta("energy", float(bl.get("lamp", 4.0)))
 	add_child(_lamp)
+
+
+## Notes a limb that some pose or move of its look points somewhere, in the order from the body outward.
+func _can_pull(sk: Skeleton3D, n: String) -> void:
+	if _pulled.any(func(p): return p[2] == n):
+		return
+	var b := _find(sk, n)
+	if b < 0:
+		return
+	var tip := -1
+	for c in sk.get_bone_children(b):
+		if tip < 0 or String(sk.get_bone_name(c)).contains("Middle"):
+			tip = c
+	if tip < 0:
+		return
+	_pulled.append([b, tip, n, Vector3.DOWN, 0.0])
+	_pulled.sort_custom(func(p, q): return p[0] < q[0])
 
 
 ## Sets the lamp up once the boss stands in the world: its weapon and glow are on by then.
@@ -175,6 +207,17 @@ func _process(dt: float) -> void:
 	_rock_v += (-_rock * k - _rock_v * 9.0) * dt
 	_rock = (_rock + _rock_v * dt).limit_length(0.4)
 	_bend = lerpf(_bend, stoop, minf(dt * 5.0, 1.0))
+	_nod = lerpf(_nod, nod, minf(dt * 5.0, 1.0))
+	_tilt = lerpf(_tilt, tilt, minf(dt * 5.0, 1.0))
+	_pitch = lerpf(_pitch, pitch, minf(dt * 8.0, 1.0))
+	for p in _pulled:
+		var on: bool = pull.has(p[2])
+		if on:
+			var w: Array = pull[p[2]]
+			var to := Vector3(float(w[0]), float(w[1]), float(w[2])).normalized()
+			# the first time it is simply there, after that it swings over
+			p[3] = to if p[4] <= 0.001 else ((p[3] as Vector3).lerp(to, minf(dt * 9.0, 1.0))).normalized()
+		p[4] = move_toward(p[4], 1.0 if on else 0.0, dt * 3.5)
 	var h := lerpf(_heat, heat, minf(dt * 3.0, 1.0))
 	_hold = move_toward(_hold, 1.0 if hold >= 0.0 else 0.0, dt * 4.0)
 	if hold >= 0.0:
@@ -194,7 +237,9 @@ func _process_modification() -> void:
 		var up := sk.get_bone_global_pose(pb).basis.inverse() * Vector3.UP if pb >= 0 else Vector3.UP
 		var over := maxf(sk.get_bone_global_pose(_hips).origin.y - _hold_y, 0.0)
 		sk.set_bone_pose_position(_hips, sk.get_bone_pose_position(_hips) - up * over * _hold)
-	var breath := sin(_t * 1.6) * 0.012
+	if absf(_pitch) > 0.001 and _hips >= 0:
+		_turn_bone(sk, _hips, Quaternion(Vector3.RIGHT, _pitch))
+	var breath := sin(_t * 1.6) * 0.012 + sob * 0.055 * sin(_t * 11.0) * maxf(0.0, sin(_t * 1.5))
 	var fwd := _lean.y + _rock.y + _bend + breath
 	var side := _lean.x + _rock.x
 	if upright > 0.0 and _hips >= 0 and _head >= 0:
@@ -209,7 +254,16 @@ func _process_modification() -> void:
 		_turn_bone(sk, b, q)
 	if _head >= 0:
 		# the head keeps its eyes up through a stoop, and snaps a little further with a blow
-		_turn_bone(sk, _head, Quaternion(Vector3.RIGHT, _rock.y * 0.5 - _bend * 0.35))
+		_turn_bone(sk, _head, Quaternion(Vector3.BACK, _tilt) * Quaternion(Vector3.RIGHT, _rock.y * 0.5 - _bend * 0.35 + _nod))
+	for i in _pulled.size():
+		var p: Array = _pulled[i]
+		if p[4] <= 0.0:
+			continue
+		var is_at := sk.get_bone_global_pose(p[1]).origin - sk.get_bone_global_pose(p[0]).origin
+		var drift := Vector3(sin(_t * 1.3 + i * 1.7), 0.0, cos(_t * 1.1 + i * 2.3)) * 0.06     # it never hangs quite still
+		var to: Vector3 = ((p[3] as Vector3) + drift).normalized()
+		if is_at.length_squared() > 1e-8 and is_at.normalized().dot(to) > -0.999:
+			_turn_bone(sk, p[0], Quaternion.IDENTITY.slerp(Quaternion(is_at.normalized(), to), smoothstep(0.0, 1.0, p[4])))
 	for i in _tail.size():
 		var late := _lash if absf(sweep) > 0.001 else _lash + 0.12 * sin(_t * 0.9 - i * 0.7)
 		_turn_bone(sk, _tail[i], Quaternion(Vector3.UP, late / _tail.size()))
