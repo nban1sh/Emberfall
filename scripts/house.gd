@@ -190,6 +190,8 @@ func _make(room: String) -> void:
 
 func _leave_room() -> void:
 	ui.close()
+	if main.bank_ui.is_open():
+		main.hud.close_panel(main.bank_ui.KEY)   # the chest stays behind in the cellar
 	if main.crypt.panel != null and main.crypt.panel.get_meta("kind", "") == PANEL:
 		main.crypt.panel.visible = false
 	for m in nest:
