@@ -1,6 +1,6 @@
 extends RefCounted
 ## The journal (J or L): the quests you're on, the quests you've finished, what you've learned about
-## the world, and the tips you've been shown (lessons.gd). A list on the left, the chosen page on the right.
+## the world, the tips you've been shown (lessons.gd) and the armour sets (sets_page.gd). A list on the left, the chosen page on the right.
 ## Quest text is in data/quests.json; lore is in data/lore.json, plus the writings found in the
 ## crypt (data/barrow.json "lore").
 
@@ -9,7 +9,7 @@ const W := 940.0
 const H := 680.0
 const LIST_W := 310.0
 const PAGE_W := 560.0
-const TABS := ["active", "done", "lore", "tips"]
+const TABS := ["active", "done", "lore", "sets", "tips"]
 const HIDDEN := Color("#6f6656")
 const DONE := Color("#9fe08a")
 
@@ -17,12 +17,13 @@ var hud
 var qs
 var main
 var tab := "active"
-var chosen := {"active": "", "done": "", "lore": "", "tips": ""}   # the open page on each tab
+var chosen := {"active": "", "done": "", "lore": "", "sets": "", "tips": ""}   # the open page on each tab
 var tab_btns := {}
 var list_box: VBoxContainer
 var page: VBoxContainer
 var page_scroll: ScrollContainer
 var lore: Dictionary = {}
+var sets = preload("res://scripts/sets_page.gd").new()
 var sure := ""               # the quest whose Abandon button has been clicked once
 
 
@@ -30,6 +31,7 @@ func setup(hud_ref, quests) -> void:
 	hud = hud_ref
 	qs = quests
 	main = hud.main
+	sets.setup(self)
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/lore.json"))
 	if parsed is Dictionary:
 		lore = parsed
@@ -85,6 +87,8 @@ func entries(t: String) -> Array:
 			return _active()
 		"done":
 			return _done()
+		"sets":
+			return sets.entries()
 		"tips":
 			return _tips()
 	return _lore()
@@ -177,6 +181,7 @@ func refresh() -> void:
 	tab_btns["active"].text = "Active (%d)" % qs.active().size()
 	tab_btns["done"].text = "Completed (%d/%d)" % [qs.done_count(), qs.list.size()]
 	tab_btns["lore"].text = "Lore (%d/%d)" % n
+	tab_btns["sets"].text = "Sets (%d/%d)" % sets.total()
 	tab_btns["tips"].text = "Tips (%d)" % main.lessons.shown().size()
 	for t in TABS:
 		tab_btns[t].add_theme_color_override("font_color", hud.GOLD if t == tab else hud.DIM)
@@ -184,7 +189,10 @@ func refresh() -> void:
 	var ids := lines.map(func(e): return str(e.get("id", ""))).filter(func(id): return id != "")
 	if not ids.has(chosen[tab]):
 		chosen[tab] = ids[0] if not ids.is_empty() else ""
+	sets.save_doll(tab == "sets")
 	hud._clear(list_box)
+	if tab == "sets":
+		list_box.add_child(sets.class_button())
 	for e in lines:
 		list_box.add_child(_line(e))
 	hud._clear(page)
@@ -206,12 +214,23 @@ func _line(e: Dictionary) -> Control:
 	return b
 
 
+## Opens the journal at the player's own sets (the character sheet's Armor sets button).
+func open_sets() -> void:
+	sets.cls = ""
+	tab = "sets"
+	if not hud.panels[PANEL].visible:
+		hud.toggle_panel(PANEL)
+	refresh()
+
+
 func _page(id: String) -> void:
 	if id == "":
 		_text({"active": "You have no quests. Look for a yellow ! over someone's head.", "done": "You haven't finished any quests yet.",
 			"tips": "Tips on how things work are kept here once you've seen them."}.get(tab, ""), 16, hud.DIM)
 	elif tab == "tips":
 		_tip_page(id)
+	elif tab == "sets":
+		sets.page(id)
 	elif tab == "lore":
 		_lore_page(id.get_slice(":", 0), id.get_slice(":", 1))
 	else:

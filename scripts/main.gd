@@ -971,15 +971,21 @@ func _saved_marks(sv: Dictionary) -> Dictionary:
 
 
 func _player_look() -> Dictionary:
+	return look_in(items.equip, p_class, hide_gear)
+
+
+## The player's character as a class wearing equip (slot -> item id), for models.make_human. bare: without
+## the gear.
+func look_in(equip: Dictionary, cls: String, bare: bool = false) -> Dictionary:
 	var look: Dictionary = game.get("player_look", {}).duplicate()
 	look["skin"] = p_skin
 	look["hair"] = p_hair
-	look["role"] = p_class
+	look["role"] = cls
 	look["female"] = p_female
 	var parts: Dictionary = look.get("parts", {}).duplicate()
 	# Bare skin shows wherever nothing is worn.
 	for slot in BARE_PARTS:
-		if not items.equip.has(slot) or hide_gear:
+		if not equip.has(slot) or bare:
 			var piece: Array = BARE_PARTS[slot]
 			parts[piece[0]] = piece[1]
 	look["parts"] = parts
@@ -992,13 +998,13 @@ func _player_look() -> Dictionary:
 		colors["eyes"] = p_eye_color
 	look["colors"] = colors
 	# What the character wears shows on the model.
-	if hide_gear or (items.equip.is_empty() and P == null):
-		if hide_gear:
+	if bare or (equip.is_empty() and P == null):
+		if bare:
 			look["weapon"] = ""
 			look["shield"] = false
 		return look
-	for slot in items.equip:
-		var d: Dictionary = items.item(str(items.equip[slot]))
+	for slot in equip:
+		var d: Dictionary = items.item(str(equip[slot]))
 		var ic: Array = d.get("icon", ["", "#888888"])
 		match str(slot):
 			"chest":
@@ -1052,21 +1058,21 @@ func _player_look() -> Dictionary:
 		var ec: Dictionary = look.get("colors", {}).duplicate()
 		ec["eyes"] = p_eye_color
 		look["colors"] = ec
-	if not items.equip.has("offhand"):
+	if not equip.has("offhand"):
 		look["shield"] = false
 	if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
 		look["pack"] = false
-	if not items.equip.has("mainhand"):
+	if not equip.has("mainhand"):
 		look["weapon"] = ""
 	# Moves that fit the weapon in hand: a ranger or arcanist holding a sword, axe or mace swings it
 	# with the sword-and-shield moves (their bow or spell moves let the blade hang loose), and anyone
 	# holding a bow or staff uses those moves.
 	var wk2 := str(look.get("weapon", ""))
-	if wk2 in ["sword", "axe", "mace", "hammer", "dagger", "spear"] and p_class in ["ranger", "arcanist"]:
+	if wk2 in ["sword", "axe", "mace", "hammer", "dagger", "spear"] and cls in ["ranger", "arcanist"]:
 		look["_set"] = "sword"
-	elif wk2 == "bow" and p_class != "ranger":
+	elif wk2 == "bow" and cls != "ranger":
 		look["_set"] = "bow"
-	elif wk2 == "staff" and p_class not in ["arcanist", "cleric"]:
+	elif wk2 == "staff" and cls not in ["arcanist", "cleric"]:
 		look["_set"] = "magic"
 	if look.has("off_weapon"):
 		look["_set"] = "dual"
@@ -1075,7 +1081,7 @@ func _player_look() -> Dictionary:
 		look["_set"] = "great"
 	# Spears, halberds and the like have a hold and moves of their own (scripts/polearm_modifier.gd): the
 	# pointed ones mostly thrust, the ones with a blade on the side mostly cut.
-	var pole: Dictionary = items.item(str(items.equip.get("mainhand", "")))
+	var pole: Dictionary = items.item(str(equip.get("mainhand", "")))
 	if str(pole.get("wkind", "")) == "polearm":
 		look["weapon"] = "polearm"
 		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"

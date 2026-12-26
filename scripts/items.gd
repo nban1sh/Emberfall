@@ -15,6 +15,11 @@ var vendor_id := ""
 var vendor_ent = null
 var buyback: Array = []   # what was sold lately, newest first: {"id", "n", "paid"}; saved with the character
 const BUYBACK_MAX := 30
+## Places besides the body and the bags where the player keeps gear: name -> {"where": "in the bank",
+## "ids": Callable that gives an Array of the item ids kept there, one entry for each copy}. What lies there
+## counts as owned for set pieces and keeps its rolled record in the save. Whoever adds a place saves its
+## contents itself, and calls _changed() when they change.
+var stores: Dictionary = {}
 var locked: Dictionary = {}   # ids of the items the player has locked: they can't be sold or broken down
 const LOOT_REACH := 8.0       # metres round the player that one press or click loots
 const LootSparkle := preload("res://scripts/loot_sparkle.gd")
@@ -25,6 +30,7 @@ var dirty := false
 var rng := RandomNumberGenerator.new()
 var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with their own stats
 var odds = preload("res://scripts/loot_odds.gd").new()   # how often bosses drop set pieces, and luck
+var set_log = preload("res://scripts/set_log.gd").new()      # the set pieces ever found, and who drops them
 
 
 func load_data() -> void:
@@ -39,6 +45,7 @@ func load_data() -> void:
 	rng.randomize()
 	finds.load_data(self)
 	odds.load_data(self)
+	set_log.setup(self)
 	_empty_bags()
 
 
@@ -62,6 +69,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	equip = {}
 	finds.reset()
 	odds.reset()
+	set_log.reset()
 	locked = {}
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
@@ -84,11 +92,12 @@ func to_save() -> Dictionary:
 	for s in bags:
 		if s != null:
 			held.append(s["id"])
+	held.append_array(stored_ids())
 	var locks: Array = locked.keys().filter(func(id): return id in held)
 	for s in buyback:
 		held.append(s["id"])
 	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"odds": odds.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
+		"odds": odds.to_save(), "collection": set_log.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -125,6 +134,7 @@ func from_save(sv) -> void:
 	for s in sv.get("buyback", []):
 		if s is Array and s.size() == 3 and known(str(s[0])):
 			buyback.append({"id": str(s[0]), "n": maxi(1, int(s[1])), "paid": maxi(0, int(s[2]))})
+	set_log.from_save(sv.get("collection", null))
 
 
 func _clear_world() -> void:
@@ -243,43 +253,54 @@ func owns(id: String) -> bool:
 	return owned(id) > 0
 
 
-## How many of a set piece the player has, counting any made their own (make_own).
+## Every item id kept in the stores, one entry for each copy.
+func stored_ids() -> Array:
+	var out: Array = []
+	for nm in stores:
+		out.append_array(stores[nm]["ids"].call())
+	return out
+
+
+## How many of a set piece the player has, worn, in the bags or in a store, counting any made their own
+## (make_own).
 func owned_base(id: String) -> int:
-	var n := owned(id)
+	var kept := stored_ids()
+	var n: int = owned(id) + kept.count(id)
 	for m in finds.made:
 		if str(finds.made[m]["base"]) == id:
-			n += owned(m)
+			n += owned(m) + kept.count(m)
 	return n
 
 
 ## The same, counting its twins too: a Stalker's two branches have their own necklace, rings and the like
 ## for one shared small set, alike in all but the name, and nobody needs both.
 func owned_piece(id: String) -> int:
-	var d: Dictionary = defs[id]
 	var n := owned_base(id)
+	for o in twins(id):
+		n += owned_base(o)
+	return n
+
+
+## The same piece as made for a Stalker's other branch.
+func twins(id: String) -> Array:
+	var out: Array = []
+	var d: Dictionary = defs[id]
 	if not d.has("specs") or d.has("dmg"):
-		return n
+		return out
 	for o in defs:
 		var t: Dictionary = defs[o]
 		if o != id and t.has("specs") and t.get("bonus_set", "") == d.get("bonus_set", "") and t.get("piece", "") == d["piece"] \
 				and t.get("section", 0) == d["section"]:
-			n += owned_base(str(o))
-	return n
+			out.append(str(o))
+	return out
 
 
 ## The floors of the bosses that can drop a set piece, in order.
 func floors_of(id: String) -> Array:
-	var d: Dictionary = item(id)
 	var out: Array = []
-	for t in data["loot"]:
-		var sd: Dictionary = data["loot"][t].get("set_drop", {})
-		if sd.is_empty() or int(sd["section"]) != int(d.get("section", 0)) or not str(d.get("piece", "")) in sd["pieces"]:
-			continue
-		for sp in main.wd.cr["spawns"].get(t, []):
-			var n: int = main.wd.crypt_level(float(sp[0]))
-			if n > 0 and not n in out:
-				out.append(n)
-	out.sort()
+	for s in set_log.sources(id):
+		if not s["floor"] in out:
+			out.append(s["floor"])
 	return out
 
 
@@ -1321,6 +1342,7 @@ func tick(dt: float) -> void:
 	clock += dt
 	if dirty:
 		dirty = false
+		set_log.note()
 		if ui != null:
 			ui.refresh()
 		main._save()

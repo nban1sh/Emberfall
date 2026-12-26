@@ -106,9 +106,10 @@ func boss_drop(e, sd: Dictionary) -> Array:
 ## The pieces of a boss's part of the set of which the player has no masterwork.
 func _only_plain(sd: Dictionary) -> Array:
 	var have := {}
+	var kept: Array = items.stored_ids()
 	for id in items.finds.made:
 		var r: Dictionary = items.finds.made[id]
-		if r.get("masterwork", false) and items.owns(id):
+		if r.get("masterwork", false) and (items.owns(id) or kept.has(id)):
 			have[r["base"]] = true
 	return items.set_pool(sd, true).filter(func(id): return not have.has(id))
 
