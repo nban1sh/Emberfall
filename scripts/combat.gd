@@ -3,6 +3,7 @@ extends RefCounted
 ## experience and death. All the numbers live in data/enemies.json and data/classes.json.
 
 const CryptFallen = preload("res://scripts/crypt_fallen.gd")
+const Comfort = preload("res://scripts/comfort.gd")
 const Detour = preload("res://scripts/detour.gd")
 const SWING_ANIM := 0.35
 
@@ -1694,7 +1695,7 @@ func tick(dt: float) -> void:
 		var s: float = root.scale.x * (1.0 if tg.r < 0.6 else 1.1)
 		ring.position = Vector3(tg.x, maxf(tg.y, wd.wet_y(tg.x, tg.z)) + 0.06, tg.z)
 		ring.scale = Vector3(s, 0.15, s)
-		ring_mat.albedo_color = Color(0.3, 1.0, 0.35, 0.85) if friendly(tg) else Color(1.0, 0.23, 0.18, 0.85)
+		ring_mat.albedo_color = Color(Comfort.color("friend" if friendly(tg) else "foe"), 0.85)
 	else:
 		ring.visible = false
 		if tg != null and tg.dead and now - tg.combat_t > 3.0:
@@ -2330,7 +2331,7 @@ func _move_begin(m, tgt, mv: Dictionary) -> void:
 			var mat := StandardMaterial3D.new()
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.albedo_color = Color(1.0, 0.25, 0.15, 0.18)
+			mat.albedo_color = Color(Comfort.ground(Color(1.0, 0.25, 0.15)), 0.18)
 			mat.no_depth_test = false
 			cm.material = mat
 			ring.mesh = cm
