@@ -406,11 +406,10 @@ func _ready() -> void:
 				break
 	if slot > 0:
 		select_slot(slot)
-		hud.show_select()
 	else:
 		use_slot(free_slot())
 		_title_look({})
-		hud.show_create(false)
+	hud.show_front()
 	if kept.is_empty():
 		print("[load] The title screen was ready %.1f s after the game started." % (Time.get_ticks_msec() / 1000.0))
 	if not kept.is_empty():

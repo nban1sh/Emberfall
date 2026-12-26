@@ -16,6 +16,11 @@ Stones crypt. The level cap is 50. Sound effects and the real art come included 
 
 The first open takes a minute while Godot imports the project.
 
+## Title screen and What's New
+The game opens on a title screen that lists what changed since the player last played. Each change is a small file in
+`data/whats_new/`; `CLAUDE.md` says how to write one. The game keeps the files already shown in
+`user://emberfall_updates_seen.json`. The picture is made by `art-src/title/`.
+
 ## Controls
 - **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
 - **Mouse drag** (left or right button): look around. Right drag also turns your character.
