@@ -198,7 +198,7 @@ func rescue(t) -> void:
 	g["t"] = 0.0   # spent; the next tick clears it away
 	t.hp = roundf(t.max_hp * float(g["rescue"]))
 	tal.main.combat.spells.heal_glow(t, Color("#ffdc82"), 1.5)
-	tal.main.combat.float_text(t, "Guardian Light", Color("#ffe08a"), true)
+	tal.main.combat.float_text(t, str(g.get("says", "Guardian Light")), Color("#ffe08a"), true)
 
 
 ## The player's friends in reach of e, without e: the player and the companions in their party.

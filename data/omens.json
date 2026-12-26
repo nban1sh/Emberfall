@@ -17,6 +17,14 @@
   "loose_stones": {"name": "Loose Stones", "icon": ["abilities", "comet"], "color": "#ff8f3a", "luck": 0.2, "min_floor": 1,
    "text": "Fighting shakes stones from the roof. They fall where the ground is marked, on monsters too.", "every": [5.0, 8.0], "fuse": 1.6, "radius": 2.6, "hurt": 0.12, "to_mobs": 0.2},
   "listening": {"name": "The Listening Dark", "icon": ["abilities", "hooded"], "color": "#9a8cff", "luck": 0.15, "min_floor": 1, "no_prisoner": true,
-   "text": "Monsters notice you from further away and call more of their kind.", "senses": 1.4}
+   "text": "Monsters notice you from further away and call more of their kind.", "senses": 1.4},
+  "grudge": {"name": "The Dead Hold Grudges", "icon": ["abilities", "war_cry"], "color": "#ff5f9e", "luck": 0.2, "min_floor": 1, "no_hunter": true,
+   "text": "Each monster that falls makes those fighting beside it hit harder, up to three times.", "grudge": 0.12, "grudges": 3, "near": 14.0},
+  "heavy_tread": {"name": "Heavy Tread", "icon": ["abilities", "mace"], "color": "#d9a066", "luck": 0.15, "min_floor": 2,
+   "text": "Monsters are slower on their feet and with their blows, but each blow lands much harder.", "pace": 0.8, "blow": 1.35},
+  "grave_goods": {"name": "Grave Goods", "icon": ["gear", "coins"], "color": "#ffd24a", "luck": 0.1, "min_floor": 1,
+   "text": "Monsters are harder to kill, but carry twice as much gold.", "tough": 1.15, "gold": 1.0},
+  "pale_light": {"name": "Pale Light", "icon": ["abilities", "wings"], "color": "#fff3c4", "luck": 0.05, "min_floor": 1,
+   "text": "In a fight, a pale light falls on the floor for a while. Stand in it and you hit harder.", "light_every": [7.0, 11.0], "light_for": 9.0, "light_r": 3.2, "light_dmg": 0.3}
  }
 }

@@ -32,6 +32,8 @@ var marks: Array = []            # marked spots about to be hit: x, z, t, all, r
 var rising: Array = []           # the fallen about to get up: {"m", "t"}
 var _raised: Array = []          # elites made by the champions omen
 var _stone_t := 6.0
+var light: Dictionary = {}      # the pale light on the floor: x, z, t, node, mat
+var _light_t := 2.0
 var _box: PanelContainer
 var _pic: TextureRect
 var _name: Label
@@ -68,7 +70,12 @@ func luck(e) -> float:
 	if not trip["on"] or not wd.has_crypt() or not wd.in_crypt(e.x, e.z):
 		return 0.0
 	var fl: int = wd.crypt_level(e.x / wd.C - wd.CT0)
-	return trip_luck() + float(defs.get(str(trip["omens"].get(str(fl), "")), {}).get("luck", 0.0))
+	return trip_luck() + float(defs.get(str(trip["omens"].get(str(fl), "")), {}).get("luck", 0.0)) + (_shrine_luck() if fl == floor_n else 0.0)
+
+
+## What a shrine's bargain adds, on the floor it was struck on.
+func _shrine_luck() -> float:
+	return main.crypt.surprises.mod("loot_luck") if main.crypt != null and main.crypt.surprises != null else 0.0
 
 
 func add_luck(x: float) -> void:
@@ -220,7 +227,21 @@ func senses() -> float:
 
 ## Damage from src to t, for fights between the player's side and the floor's creatures.
 func harm(src, t) -> float:
-	return float(now["harm"]) if now.has("harm") and (touches(src) or touches(t)) else 1.0
+	var k := 1.0
+	if now.has("harm") and (touches(src) or touches(t)):
+		k *= float(now["harm"])
+	if touches(src):
+		k *= float(now.get("blow", 1.0)) * (1.0 + float(now.get("grudge", 0.0)) * int(src.ex.get("grudge", 0)))
+	if touches(t):
+		k /= float(now.get("tough", 1.0))
+		if src == main.P and in_light():
+			k *= 1.0 + float(now["light_dmg"])
+	return k
+
+
+## How much more gold creatures on this floor carry, on top of what the player finds anyway (talents.gd mod).
+func gold() -> float:
+	return float(now.get("gold", 0.0))
 
 
 ## Whether braziers warm whoever stands by them on this floor (crypt.gd _warm).
@@ -247,11 +268,28 @@ func on_kill(t) -> void:
 			main.combat.deal(t, e, blow))
 	if now.has("heal") and t.tag == "p":
 		main.combat.heal(main.P, main.P.max_hp * float(now["heal"]))
+	if now.has("grudge"):
+		_grudge(t)
+
+
+## Those who were fighting beside t take its death badly.
+func _grudge(t) -> void:
+	var cb = main.combat
+	t.ex.erase("grudge")
+	for m in cb.mobs:
+		var n := int(m.ex.get("grudge", 0))
+		if m != t and cb.alive(m) and not m.threat.is_empty() and n < int(now["grudges"]) and touches(m) and cb.dist(m, t) <= float(now["near"]):
+			m.ex["grudge"] = n + 1
+			cb.fx(m, Color(str(now["color"])), 1.0 + 0.25 * n)
 
 
 ## Every frame of the fight, from combat.gd.
 func tick_fight(dt: float) -> void:
 	now = {} if floor_n == 0 or main.fights == null or main.fights.busy() else current()
+	if now.has("grudge"):
+		for m in main.combat.mobs:
+			if m.threat.is_empty() and m.ex.has("grudge"):
+				m.ex.erase("grudge")   # the fight is over, and so is the grudge
 	for r in rising.duplicate():
 		r["t"] -= dt
 		if r["t"] <= 0.0:
@@ -264,6 +302,54 @@ func tick_fight(dt: float) -> void:
 			_stones()
 	for k in marks.duplicate():
 		_fall(k, dt)
+	_shine(dt)
+
+
+# ---------------- the pale light ----------------
+func in_light() -> bool:
+	return not light.is_empty() and Vector2(main.P.x - light["x"], main.P.z - light["z"]).length() <= float(now.get("light_r", 0.0))
+
+
+func _shine(dt: float) -> void:
+	if not light.is_empty():
+		light["t"] -= dt
+		if light["t"] <= 0.0 or not now.has("light_every"):
+			_douse()
+			return
+		(light["mat"] as StandardMaterial3D).albedo_color = Color(str(now["color"]), (0.34 if in_light() else 0.16) * clampf(light["t"], 0.0, 1.0))
+	elif now.has("light_every") and not main.P.dead and main.combat.in_combat():
+		_light_t -= dt
+		if _light_t <= 0.0:
+			_light_t = rng.randf_range(float(now["light_every"][0]), float(now["light_every"][1]))
+			_kindle()
+
+
+## A light a few steps from the player, where they can walk to.
+func _kindle() -> void:
+	var P = main.P
+	var col := Color(str(now["color"]))
+	for i in 12:
+		var a := rng.randf() * TAU
+		var far := rng.randf_range(3.5, 6.0)
+		var x: float = P.x + sin(a) * far
+		var z: float = P.z + cos(a) * far
+		if not main.wd.walkable(x, z, 0.8) or not main.crypt.surprises._open_line(Vector3(P.x, 0, P.z), Vector3(x, 0, z)):
+			continue
+		var d: Dictionary = main.elites.disc(x, z, float(now["light_r"]), col)
+		var l := OmniLight3D.new()
+		l.light_color = col
+		l.light_energy = 1.8
+		l.omni_range = 7.0
+		l.position = Vector3(0, 3.0, 0)
+		d["node"].add_child(l)
+		light = {"x": x, "z": z, "t": float(now["light_for"]), "node": d["node"], "mat": d["mat"]}
+		return
+
+
+func _douse() -> void:
+	if not light.is_empty() and is_instance_valid(light["node"]):
+		light["node"].queue_free()
+	light = {}
 
 
 # ---------------- the fallen rise ----------------
@@ -416,6 +502,8 @@ func _clear() -> void:
 			k["node"].queue_free()
 	marks = []
 	rising = []
+	_douse()
+	_light_t = 2.0
 	now = {}
 
 
@@ -431,7 +519,8 @@ func _hud() -> void:
 	if not on:
 		return
 	var o := current()
-	var all := float(o["luck"]) + trip_luck()
+	var shrine := _shrine_luck()
+	var all := float(o["luck"]) + trip_luck() + shrine
 	var luck_text := "Loot luck +%d%%" % roundi(all * 100.0)
 	if _name.text == str(o["name"]) and _luck.text == luck_text:
 		return
@@ -439,9 +528,10 @@ func _hud() -> void:
 	_name.add_theme_color_override("font_color", Color(str(o["color"])))
 	_luck.text = luck_text
 	_pic.texture = main.hud.painting(str(o["icon"][1]), str(o["icon"][0]))
-	_box.tooltip_text = "Omen: %s\n%s\n\nLoot luck +%d%%: better odds of set pieces from bosses,\nand of rare, epic and relic finds.\n  +%d%% from this floor's omen\n  +%d%% from this trip (%d%% for each floor boss beaten, up to %d%%)\nThe trip's part is lost if you die or leave the crypt." % [
+	_box.tooltip_text = "Omen: %s\n%s\n\nLoot luck +%d%%: better odds of set pieces from bosses,\nand of rare, epic and relic finds.\n  +%d%% from this floor's omen\n  +%d%% from this trip (%d%% for each floor boss beaten, up to %d%%)%s\nThe trip's part is lost if you die or leave the crypt." % [
 		o["name"], o["text"], roundi(all * 100.0), roundi(float(o["luck"]) * 100.0), roundi(trip_luck() * 100.0),
-		roundi(float(data["trip"]["per_floor"]) * 100.0), roundi(float(data["trip"]["most"]) * 100.0)]
+		roundi(float(data["trip"]["per_floor"]) * 100.0), roundi(float(data["trip"]["most"]) * 100.0),
+		"\n  +%d%% from the shrine's bargain" % roundi(shrine * 100.0) if shrine > 0.0 else ""]
 
 
 func _build() -> void:
