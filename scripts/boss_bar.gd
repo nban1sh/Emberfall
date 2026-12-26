@@ -35,6 +35,7 @@ func show_for(m) -> void:
 	var k: float = clampf(m.hp / maxf(m.max_hp, 1.0), 0.0, 1.0)
 	if m != who:
 		who = m
+		fights.main.items.set_log.meet(str(m.mob_type))
 		_trail = k
 	elif k < _hp - 0.0001:
 		_wait = UnitFrame.TRAIL_WAIT
