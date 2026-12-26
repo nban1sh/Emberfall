@@ -8,4 +8,4 @@ from `house.slain`.
 Watch out: the lines are added to each person's `lines` while the game runs (own ones kept in the meta "own_lines"), so
 data/npcs.json stays the place for what they normally say. After loading a save people start with their win line again.
 The two poles block the way only while they stand; a guard's round passes 2 m from the left one.
-Left open: the owner picked the banners from pictures. The wording of the lines is waiting for the owner's yes.
+Left open: nothing. The owner picked the banners from pictures and approved the lines.
