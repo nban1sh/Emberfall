@@ -1,0 +1,10 @@
+{
+	"date": "2026-12-26",
+	"new": [],
+	"changed": [],
+	"fixed": [
+		"Dressing a wooden figure in a set now gives it both of a Stalker's blades, and two different rings when you have them.",
+		"You can drag gear off a wooden figure and into your bags.",
+		"The bank window closes when you leave the chest in your cellar."
+	]
+}
