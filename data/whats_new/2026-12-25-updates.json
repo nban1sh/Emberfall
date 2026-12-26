@@ -1,0 +1,33 @@
+{
+	"date": "2026-12-25",
+	"new": [
+		"Homeward Candle: light one from your bags to open a door to Fort Aldmere, and use it once more to go back to the same spot. Marta in the fort and Rikket on crypt floor 7 sell them, and crypt monsters sometimes drop one.",
+		"The crypt has a painted look: new stonework, arches, banners and light in all five parts.",
+		"The ruins round the crypt entrance are rebuilt in the same dark stone, with an avenue, chapels, tombs and crimson trees.",
+		"Boss rooms have proper arched entrances, and the stairs between crypt floors are real stairways.",
+		"Keeper Hollis is redesigned as an armoured jail warden, and real chains drop from the ceiling in his fight.",
+		"A second action bar, used with Shift and the same keys. Healing Draughts and Homeward Candles can go on either bar.",
+		"Burning, bleeding, poison and frost now show on the body of whoever has them.",
+		"Weapons are put away on your hip or back while you are in Fort Aldmere.",
+		"Story moments and dangers now show on the screen, not only in the message log.",
+		"Exit Game button on the character screens."
+	],
+	"changed": [
+		"Crypt bosses are much tougher: more health, harder hits and new moves for Vurn and Gutmaw. Ordinary crypt monsters hit a little harder.",
+		"Crypt sets are worth collecting: every set piece is at least blue, stronger than before, and drops more often from bosses. Pieces you already own improve too.",
+		"The game starts faster, and so does travel by waystone.",
+		"The crypt runs faster on High.",
+		"Morcant has a greatsword that fits his size.",
+		"Flood water in the crypt looks like water, and Mother Wrack's room is a sunken pool.",
+		"What prisoners say while you lead them out shows in a box above the action bar.",
+		"Edda's message is scratched into her cell wall instead of standing on a stone.",
+		"The Dying Flames omen, which put braziers out, is gone.",
+		"Easier key changes: they cover both action bars and warn you when a key is taken."
+	],
+	"fixed": [
+		"Sealed boss doors no longer open when you walk right up against them.",
+		"Prison cells have no gaps between bars and walls, and the bars no longer vanish when you come close.",
+		"Legs no longer have missing shins when you mix armour sets.",
+		"Long goals in the quest list wrap instead of running off the screen."
+	]
+}
