@@ -272,7 +272,12 @@ func _soften_line(a: Vector2, b: Vector2) -> void:
 
 
 # ---------------- what the walls hide ----------------
+# Where nothing stands in the way, the engine takes the camera's furthest sight for a wall, and at the edge of the
+# screen that is nearer than what can still be seen. So only what lies within HIDE_REACH metres of the square is ever
+# hidden, and only while all of that is well within sight.
+const HIDE_REACH := 90.0
 const HIDE_NEAR := 110.0       # metres from the square; further off the walls hide too little to look
+var _marked := false
 var _core_v := PackedVector3Array()
 var _core_ix := PackedInt32Array()
 var _solid: Array = []         # [world to house, half its size] of each closed house
@@ -286,12 +291,28 @@ func _core(a: Vector2, b: Vector2, low: float, top: float) -> void:
 	_core_ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
 
 
-## Whether the walls and houses may hide things from a camera at p: near the fort, and not from inside a house's wall.
-func hides(p: Vector3) -> bool:
-	var sp := _w(wd.d["spawn"])
-	return Vector2(p.x, p.z).distance_to(sp) < HIDE_NEAR and not _solid.any(func(s):
+## Whether the walls and houses may hide things from a camera at p that sees `far` metres: near the fort, and not
+## from inside a house's wall.
+func hides(p: Vector3, far: float) -> bool:
+	var square := _w(wd.d["spawn"])
+	if Vector2(p.x, p.z).distance_to(square) > minf(HIDE_NEAR, far - HIDE_REACH - 10.0):
+		return false
+	if not _marked:
+		_marked = true
+		_keep_far(square)
+	return not _solid.any(func(s):
 		var q: Vector3 = s[0] * p
 		return absf(q.x) < s[1].x + 0.4 and absf(q.z) < s[1].y + 0.4 and q.y < 7.0)
+
+
+## Whatever reaches further than HIDE_REACH from the square is always drawn.
+func _keep_far(square: Vector2) -> void:
+	for n: GeometryInstance3D in wb.root.find_children("*", "GeometryInstance3D", true, false):
+		var own := n.custom_aabb if n.custom_aabb.has_volume() else n.get_aabb()
+		var box: AABB = n.global_transform * own
+		var away := Vector2(maxf(absf(box.position.x - square.x), absf(box.end.x - square.x)), maxf(absf(box.position.z - square.y), absf(box.end.z - square.y)))
+		if away.length() > HIDE_REACH and box.end.y > wd.CRY_Y + 25.0:   # not the crypt, which hides its own
+			n.ignore_occlusion_culling = true
 
 
 # ---------------- stone walls ----------------

@@ -44,11 +44,14 @@ func _fort(game) -> void:
 	var fort = game.wb.fort
 	var sp: Array = game.wd.d["spawn"]
 	var square: Vector3 = game.wd.tw(float(sp[0]), float(sp[1])) + Vector3(0, 3, 0)
-	_ok(fort._core_v.size() > 40 and fort.hides(square), "the fort's walls hide what is behind them")
-	_ok(not fort.hides(square + Vector3(300, 0, 0)), "but not far away")
+	_ok(fort._core_v.size() > 40 and fort.hides(square, 240.0), "the fort's walls hide what is behind them")
+	_ok(not fort.hides(square + Vector3(300, 0, 0), 240.0), "but not far away")
+	_ok(not fort.hides(square + Vector3(80, 0, 0), 175.0), "nor where the camera's sight ends before the fort does")
+	var ground: Array = game.world_root.get_node("Terrain").find_children("*", "GeometryInstance3D", true, false)
+	_ok(ground.any(func(n): return n.ignore_occlusion_culling), "far ground is always drawn")
 	for h in game.wd.d["fort"]["houses"]:
 		var at: Vector3 = game.wd.tw(float(h["x"]), float(h["y"]))
-		_ok(not fort.hides(Vector3(at.x, game.wd.FORT_LEVEL + 2.0, at.z)), "nor from inside the house at %s, %s" % [h["x"], h["y"]])
+		_ok(not fort.hides(Vector3(at.x, game.wd.FORT_LEVEL + 2.0, at.z), 240.0), "nor from inside the house at %s, %s" % [h["x"], h["y"]])
 
 
 func _floor(game, n: int, pieces: Array) -> void:

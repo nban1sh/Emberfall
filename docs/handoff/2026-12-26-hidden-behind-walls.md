@@ -9,5 +9,8 @@ Watch out: what hides things are sheets that are never drawn, inside the rock an
 closed house of the fort gets a window or an opening to see through, leave out its _core call. In the crypt, new
 wall looks in crypt_cave.gd LOOKS with deep hollows may need a CORE_IN of their own; crypt_hidden_check tells.
 crypt.gd sets the viewport's use_occlusion_culling every frame, so change `leave_out` there, not the viewport.
+Godot also leaves out what is further off than the camera's `far`, measured slantwise, so far ground went missing at the
+screen's edge. fort_square.gd _keep_far therefore exempts everything over 90 m from the square. In the crypt `far` (170 m)
+is longer than any view (150 m); keep it so.
 Left open: how much it helps on the GTX 1050. The F10 speed test now has a line for it ("skipping what walls hide").
 Deep in the woods there are no walls to hide behind, so only the stutter fix reaches there.

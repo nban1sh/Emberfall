@@ -181,7 +181,7 @@ func _process(delta: float) -> void:
 		_park(level)
 	# What stands wholly behind the crypt's rock, or the fort's walls and houses, is not drawn.
 	var eye: Vector3 = main.cam.global_position
-	main.get_viewport().use_occlusion_culling = leave_out and (cb.hides(level, eye) if level > 0 else main.wb.fort.hides(eye))
+	main.get_viewport().use_occlusion_culling = leave_out and (cb.hides(level, eye) if level > 0 else main.wb.fort.hides(eye, main.cam.far))
 	main.omens.tick(dt)
 	if going != "":
 		_set_out_tick(dt)
