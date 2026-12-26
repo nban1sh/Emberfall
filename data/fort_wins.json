@@ -1,0 +1,80 @@
+{
+	"about": "What Fort Aldmere makes of the player's wins in the crypt (scripts/fort_wins.gd). One part for each part of the crypt, in the order the banners hang. boss: its last boss (enemies.json). sign, cloth, trim: its banner. lines: what people (npcs.json ids) say once that boss is dead; each says only the newest one they have, first of all and then in turn with their own lines.",
+	"poles": [
+		[
+			116.1,
+			121.9
+		],
+		[
+			122.4,
+			121.9
+		]
+	],
+	"parts": [
+		{
+			"boss": "hollow_king",
+			"sign": "sword",
+			"cloth": "#33507a",
+			"trim": "#c3ccd8",
+			"lines": {
+				"vane": "I caught myself humming that old song about the thane this morning. I suppose it needs a new last verse.",
+				"tess": "The horses slept last night. All of them, lying down. They haven't done that since the bells rang.",
+				"corin": "It's quieter up on the north hill. I told everyone about that humming for years, and now I've got nothing to show them.",
+				"jory": "Was he really sitting on a throne? Was his sword as big as people say? Hilde told me not to ask.",
+				"wren": "I lit one for Morcant last night. I know what he was. I still think somebody should."
+			}
+		},
+		{
+			"boss": "gaoler",
+			"sign": "chain",
+			"cloth": "#4c5a4a",
+			"trim": "#a9a48e",
+			"lines": {
+				"vane": "A gaol, under my own hill. I've been through every order this fort was ever sent, and nobody wrote a word about it.",
+				"kell": "Somebody told the lads you fought a man who swings chains. Now they all want to try it. Thank you for that.",
+				"bess": "Eat something. I heard how they starved those prisoners, and I can't stop cooking.",
+				"aldous": "I've started a page in the book for the people from the gaol. Most of it's blank. I'd like it not to be.",
+				"rusk": "Aldo bet me you wouldn't come back from the gaol. So I've got money now. Thanks."
+			}
+		},
+		{
+			"boss": "skrag",
+			"sign": "crown",
+			"cloth": "#a8641f",
+			"trim": "#e6cf9a",
+			"lines": {
+				"osric": "Goblins dug all that? What with? No, don't tell me, I'll only be jealous.",
+				"gerda": "If you bring me anything of that goblin king's, it goes in a bucket of water first. I've got paper in here.",
+				"tilda": "There's a song about you and the goblin king going round the tavern. It doesn't rhyme yet.",
+				"corin": "Nothing's happened all day again. I'm starting to think that's you.",
+				"piers": "If you found a goblin king's treasure down there, I'd give you a fair price. Fairish."
+			}
+		},
+		{
+			"boss": "queen_ysmere",
+			"sign": "candle",
+			"cloth": "#6b2340",
+			"trim": "#ecdcb0",
+			"lines": {
+				"orrin": "There was a queen down there, and she isn't in any of my records. I've left a line for her. How do you spell it?",
+				"wren": "These are for the people outside the walls. I've put one at the end for a queen. Is that silly?",
+				"hall_guard_e": "That captain of hers kept his post all that time, and nobody ever came to relieve him. I was early for my watch today.",
+				"marta": "I've sold more candles this week than I did all winter. People heard about the Queen, and now they want a light in the window.",
+				"dunn": "Tess says they had hounds down there. Were they all right? The hounds, I mean."
+			}
+		},
+		{
+			"boss": "vhalgrath",
+			"sign": "flame",
+			"cloth": "#2a2326",
+			"trim": "#e2702a",
+			"lines": {
+				"vane": "I've written to the capital three times to tell them what you did. I don't think they believe me. Stand there while I write the fourth.",
+				"hilde": "The ground by the forge has gone cold. I never noticed it was warm until it stopped.",
+				"brom": "Go on through. You don't have to stop for me any more, you know. I just like to say hello.",
+				"jory": "Hilde let me make a blade! It's only a little one. I named it after your demon, but I don't think I spelled it right.",
+				"wat": "The axle's gone again. You can kill a thing the size of a barn, and I can't keep a wheel on a wagon."
+			}
+		}
+	]
+}
