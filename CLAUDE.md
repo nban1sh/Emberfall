@@ -50,7 +50,7 @@ Account: main | second
 Changed: what is different now
 Files: the shared files or systems touched
 Watch out: anything that could catch the other account out
-Left open: what is unfinished, or a question for the other account or Nick
+Left open: what is unfinished, or a question for the other account or the owner
 ```
 
 - **Never push to main directly and never force-push.** Merge a pull request only when the owner says so. Before
