@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-26",
+	"new": [],
+	"changed": [],
+	"fixed": ["Creatures that chase you now find their way round big boulders instead of running back and forth behind them."]
+}
