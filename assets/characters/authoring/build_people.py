@@ -32,7 +32,7 @@ def heads(out,sex):
         for v,k in enumerate(w): vg.add([v],1-float(k),'REPLACE')
         bpy.ops.object.select_all(action='DESELECT'); x.modifiers.clear(); bpy.context.view_layer.objects.active=x; x.select_set(True); m=x.modifiers.new('d','DECIMATE'); m.ratio=5200/len(me.polygons); m.vertex_group='keep'; m.vertex_group_factor=3.; bpy.ops.object.modifier_apply(modifier='d'); x.vertex_groups.remove(x.vertex_groups['keep']); x.data.shade_smooth()
         if (n:=x.data.attributes.get('custom_normal')): x.data.attributes.remove(n)   # the pack's own shading, made for its old lips and eyes
-        print('custom normals left:',x.data.has_custom_normals)
+        seam_shade(x.data,sex,1. if abs(np.array([v.co for v in x.data.vertices])).max()>5 else 100.)
         write(x,arm,f'{out}/{x.name}.glb'); bpy.data.objects.remove(x)
 def grown(out,sex,arm,bm,name,fill,goal):
     H=Hair(bm,4); fill(H); x=H.slim(H.mesh(name),goal); x.data.shade_smooth(); g=x.vertex_groups.new(name='PT_Head'); g.add(range(len(x.data.vertices)),1.,'REPLACE')
@@ -81,6 +81,7 @@ def body(out,sex,marks=False):
             else: o.modifiers.clear(); o.parent=None
             o.data.shade_smooth()
             if shirt: o.data.set_sharp_from_angle(angle=math.radians(40))
+            if part=='naked_body_01': seam_shade(o.data,sex,1. if abs(np.array([v.co for v in o.data.vertices])).max()>5 else 100.)
             write(o,arm,f'{out}/pt_{sex}_armor_{part}.glb')
         if not shirt: t=bpy.data.meshes.new('t'); bm.to_mesh(t); all_.from_mesh(t)
         bm.free()
