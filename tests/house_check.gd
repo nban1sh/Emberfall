@@ -265,9 +265,80 @@ func _figures() -> void:
 	for i in it.bags.size():
 		if it.bags[i] != null and it.bags[i]["id"] == "healing_draught":
 			it.bags[i] = null
+	await _dragging()
+	_pairs()
 	ho.ui.close()
 	qs.complete("house_figures")
 	_ok(ho.has_key() and ho._done("house_figures"), "the house is given away")
+
+
+## A piece dragged off a figure on to the bags: on to an empty slot, on to gear for another place, which
+## must not go on the figure, and on to gear for the same place, which does.
+func _dragging() -> void:
+	it._empty_bags()
+	it.storage.reset()
+	it.add("thanesworn_helm", 1)
+	it.add("thanesworn_greaves", 1)
+	it.add("chain_coif", 1)
+	ho.men.put(1, 0)
+	var before := _all()
+	it.ui.refresh()
+	await _frames(3)
+	var from: Control = ho.ui.grid.get_child(ho.men.places.find("head"))
+	await _drag(from, it.ui.bag_grid.get_child(5))
+	_ok(ho.men.worn(1).is_empty() and it.bags[5] != null and it.bags[5]["id"] == "thanesworn_helm", "a helmet dragged off a figure goes to that bag slot")
+	ho.men.put(1, 5)
+	_ok(ho.men.take(1, "head", 1) and ho.men.worn(1).is_empty() and it.bags[1]["id"] == "thanesworn_greaves", "let go over greaves, the helmet takes a free slot and the greaves stay")
+	ho.men.put(1, _bag_of("thanesworn_helm"))
+	_ok(ho.men.take(1, "head", 2) and ho.men.worn(1) == {"head": "chain_coif"} and it.bags[2]["id"] == "thanesworn_helm", "let go over another helmet, the two change places")
+	_ok(_all() == before, "and nothing is lost or doubled")
+	ho.men.strip(1)
+
+
+func _bag_of(id: String) -> int:
+	return it.bags.find_custom(func(s): return s != null and s["id"] == id)
+
+
+## Drags with the mouse from one slot to another.
+func _drag(a: Control, b: Control) -> void:
+	var p: Vector2 = a.get_global_transform_with_canvas() * (a.size / 2.0)
+	var q: Vector2 = b.get_global_transform_with_canvas() * (b.size / 2.0)
+	for k in 11:   # over it, button down, eight steps, button up
+		var e: InputEventMouse = InputEventMouseButton.new() if k in [1, 10] else InputEventMouseMotion.new()
+		if e is InputEventMouseButton:
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = k == 1
+		else:
+			e.relative = (q - p) / 8.0
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if k in range(1, 10) else 0
+		e.position = p.lerp(q, clampf((k - 1) / 8.0, 0.0, 1.0))
+		e.global_position = e.position
+		root.push_input(e, true)   # in the windows' own units, whatever the size of the screen
+		await _frames(2)
+
+
+## Dressing in a set fills both fingers with different rings, and both hands of a class that fights with two.
+func _pairs() -> void:
+	it._empty_bags()
+	it.storage.reset()
+	for id in ["thanesworn_signet", "thanesworn_signet", "thanesworn_oathring"]:
+		it.add(id, 1)
+	_ok(ho.men.sets_at_hand().get("Thanesworn", 0) == 2, "three rings fill two places")
+	ho.men.dress(1, "Thanesworn")
+	var on: Dictionary = ho.men.worn(1)
+	_ok(on.size() == 2 and on["ring1"] != on["ring2"], "a figure gets two different rings of a set: %s" % [on])
+	ho.men.strip(1)
+	it._empty_bags()
+	it.add("gravewind_knives", 2)
+	ho.men.dress(1, "Gravewind")
+	_ok(ho.men.worn(1).size() == 1, "one dagger for a Warrior's figure")
+	ho.men.strip(1)
+	main.combat.set_class("stalker")
+	_ok(ho.men.sets_at_hand().get("Gravewind", 0) == 2 and ho.men.dress(1, "Gravewind") == 2, "a Stalker's gets both")
+	_ok(ho.men.worn(1) == {"mainhand": "gravewind_knives", "offhand": "gravewind_knives"}, "one in each hand")
+	main.combat.set_class("warrior")
+	ho.men.strip(1)
+	it._empty_bags()
 
 
 func _set_name() -> String:
@@ -358,8 +429,8 @@ func _repairs() -> void:
 	_ok(main.bank_ui.is_open(), "the chest opens the strongroom")
 	await _frames(40)
 	_ok(main.bank_ui.is_open(), "and it stays open")
-	main.hud.close_panel("bank")
 	ho.enter("main")
+	_ok(not main.bank_ui.is_open(), "until the player goes up from the cellar")
 	ho.enter("upstairs")
 	_flood()
 	_use("balcony")
