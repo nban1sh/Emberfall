@@ -243,6 +243,9 @@ func _cards() -> void:
 	got = _run_cards(40.0)
 	_ok(got == ["quest"], "with a quest, how quests work: %s" % [got])
 	# out by the wolves
+	for m in main.combat.mobs:   # an elite that happens to stand here would bring its own card
+		m.elite = m.elite.duplicate()
+		m.elite.clear()
 	var wolf = main.combat.mobs.filter(func(m): return m.mob_type == "wolf" and not m.dead)[0]
 	var home := Vector2(P.x, P.z)
 	P.x = wolf.x + 6.0

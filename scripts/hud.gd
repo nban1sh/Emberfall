@@ -984,7 +984,7 @@ func _build_game() -> void:
 	var mbtn := _button("Menu", func(): toggle_panel("menu"))
 	menu.add_child(mbtn)
 	for mb in menu.get_children():
-		keyed(mb, "tooltip_text", {"Map": "Map ({map})", "Bags": "Bags ({bags})", "Character": "Character ({character})", "Journal": "Journal: quests and lore ({journal})", "Group": "Group Finder ({group})", "Help": "Help ({help})", "Menu": "Game menu (Esc)"}.get((mb as Button).text, (mb as Button).tooltip_text))
+		keyed(mb, "tooltip_text", {"Map": "Map ({map})", "Bags": "Bags ({bags})", "Character": "Character ({character})", "Journal": "Journal: quests, lore and armor sets ({journal})", "Group": "Group Finder ({group})", "Help": "Help ({help})", "Menu": "Game menu (Esc)"}.get((mb as Button).text, (mb as Button).tooltip_text))
 
 	banner_label = _label("", 44, GOLD, true)
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1523,6 +1523,7 @@ func _show_target(p, t, cb) -> void:
 	if t != null and cb.friendly(t):
 		look = {"name_col": Color("#7fff7f"), "sub": "Dead" if t.dead else (cb.class_name_text() if t == p else t.title)}
 	elif t != null and t.kind == "mob":
+		main.items.set_log.meet(str(t.mob_type))
 		var rank: String = main.elites.rank_text(t)
 		look = {"name_col": main.elites.name_color(t), "bar": UnitFrame.NEUTRAL if t.neutral else UnitFrame.FOE,
 			"level_col": UnitFrame.danger_color(cb, t, p),
@@ -1665,7 +1666,7 @@ func _build_help() -> void:
 		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]{interact}[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. In a fight the list shrinks to one line, and it hides while you fight a boss (Settings can keep it open). [b]{journal}[/b] opens your journal, with your quests and the lore you have found. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. In a fight the list shrinks to one line, and it hides while you fight a boss (Settings can keep it open). [b]{journal}[/b] opens your journal, with your quests, the lore you have found and every armor set. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
 		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. Drag a Healing Draught or a Homeward Candle from your bags to the action bar to use it with a key.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Marta in the fort sells Homeward Candles, which take you to the fort from anywhere and back once. They all buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Group:[/b] other adventurers hunt around the woods. Press [b]{group}[/b] for the Group Finder to invite up to two. They follow you and attack your target, and Clerics heal. Click a party frame, or an adventurer, to target them; a Cleric's heals land on a friendly target, or on you.\n" + \
