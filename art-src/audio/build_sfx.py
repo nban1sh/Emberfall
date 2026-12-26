@@ -24,11 +24,12 @@ PEAK = 0.89       # never higher than about -1 dBFS
 OUT = Path(__file__).resolve().parents[2] / "assets/audio/foley"
 
 
-def L(src, gain=0.0, at=0.0, pitch=1.0, start=0.0, length=None, fade=0.05, low=None, high=None, rise=0.003):
+def L(src, gain=0.0, at=0.0, pitch=1.0, start=0.0, length=None, fade=0.05, low=None, high=None, rise=0.003, hall=None):
     """One layer. src: "o:", "f:" or "k:" and the clip's name. gain in dB against the layer's own loudest
     moment, at = when it starts, pitch 0.5 = an octave down and twice as long, start/length = the part used,
-    low/high = keep only what is below/above that many Hz, rise = seconds to fade in."""
-    return dict(src=src, gain=gain, at=at, pitch=pitch, start=start, length=length, fade=fade, low=low, high=high, rise=rise)
+    low/high = keep only what is below/above that many Hz, rise = seconds to fade in,
+    hall = how loud a stone hall answers it, in dB against the layer (-6 is a lot)."""
+    return dict(src=src, gain=gain, at=at, pitch=pitch, start=start, length=length, fade=fade, low=low, high=high, rise=rise, hall=hall)
 
 
 R = {}
@@ -157,6 +158,77 @@ many("dragon_hurt", L("f:enemies/minotaur_hit", pitch=0.7), L("f:enemies/minotau
 many("dragon_death", [L("o:CREAMnstr_CreatureCreepy_OS_03", pitch=0.55, length=4.5, fade=1.8), L("f:thunder", -6, at=0.4, pitch=0.7)])
 
 
+# ---------------- the deep crypt's own voices ----------------
+# Ysmere: tired and courteous, in an empty hall, with her court whispering under her.
+many("queen_aggro",
+     [L("o:VOXLaff_Female02Laugh_OS_02", pitch=0.74, hall=-7), L("o:VOXWhsp_WhispersCreepy_OS_01", -11, pitch=0.85, length=2.6, fade=1.2, rise=0.5)],
+     [L("o:VOXFem_Female02Death_OS_02", pitch=0.74, hall=-7), L("o:VOXWhsp_WhispersCreepy_OS_01", -10, pitch=0.8, start=2.4, length=2.6, fade=1.2, rise=0.5)])
+many("queen_hurt", *[L("o:VOXFem_Female01Hurt_OS_%02d" % i, pitch=0.78, hall=-8) for i in (1, 2, 3)])
+many("queen_death", [L("o:VOXFem_Female01DeathScream_OS_01", pitch=0.72, hall=-5, fade=0.8),
+                     L("o:VOXWhsp_WhispersCreepy_OS_01", -8, at=1.0, pitch=0.8, length=3.6, fade=2.4, rise=1.0),
+                     L("o:UIMisc_BelltreeUp_OS_01", -14, at=1.4, pitch=0.6, length=3.0, fade=2.4, rise=0.4)])
+# Her courtiers never raise their voices.
+many("courtier_aggro",
+     [L("o:VOXWhsp_WhispersCreepy_OS_01", pitch=1.05, length=1.3, fade=0.5, hall=-10), L("o:VOXLaff_Female01Laugh_OS_01", -9, pitch=0.86, high=500, hall=-8)],
+     [L("o:VOXWhsp_WhispersCreepy_OS_01", pitch=0.95, start=2.0, length=1.3, fade=0.5, hall=-10), L("o:VOXLaff_Male02Laugh_OS_01", -9, pitch=0.9, high=500, hall=-8)])
+many("courtier_hurt",
+     L("o:VOXFem_Female02Hurt_OS_01", pitch=0.92, high=600, hall=-8),
+     L("o:VOXMale_Male02Hurt_OS_02", pitch=0.95, high=600, hall=-8))
+many("courtier_death",
+     [L("o:VOXFem_Female02Death_OS_01", pitch=0.86, high=450, hall=-7), L("o:VOXWhsp_WhispersCreepy_OS_01", -7, at=0.3, start=1.0, length=1.4, fade=1.0)],
+     [L("o:VOXMale_Male02Death_OS_02", pitch=0.88, high=450, hall=-7), L("o:VOXWhsp_WhispersCreepy_OS_01", -7, at=0.3, start=3.0, length=1.4, fade=1.0)])
+# The palace guards speak from inside a closed helmet; the marble ones are stone all through.
+many("guard_aggro",
+     [L("o:VOXEfrt_Male01Effort_OS_01", pitch=0.72, low=1300, high=180, hall=-9), L("o:CLOTHMvmt_MovementWithGear_OS_03", -5)],
+     [L("o:VOXEfrt_Male02Effort_OS_01", pitch=0.72, low=1300, high=180, hall=-9), L("o:CLOTHMvmt_MovementWithGear_OS_04", -5)])
+many("guard_hurt",
+     [L("o:VOXMale_Male02Hurt_OS_01", pitch=0.76, low=1300, high=180), L("o:METLImpt_MetalHitSurface_OS_01", -10, length=0.5, fade=0.3)],
+     [L("o:VOXMale_Male02Hurt_OS_03", pitch=0.76, low=1300, high=180), L("o:METLImpt_MetalHitSurface_OS_05", -10, length=0.5, fade=0.3)])
+many("guard_death",
+     [L("o:VOXMale_Male02Death_OS_01", pitch=0.76, low=1500, high=180, hall=-9), L("o:METLImpt_MetalObjDrop_OS_04", -5, at=0.7)],
+     [L("o:VOXMale_Male02Death_OS_03", pitch=0.76, low=1500, high=180, hall=-9), L("o:METLImpt_MetalObjDrop_OS_03", -5, at=0.7)])
+many("marble_aggro", [L("f:environment/stone_open", pitch=0.8, length=1.5, fade=0.7), L("o:CREAHmn_OgreEffort_OS_01", -4, pitch=0.62, low=700)])
+many("marble_hurt", *[[L("o:GOREBone_SkullCracking_OS_0%d" % i, pitch=0.62, length=0.7, fade=0.4), L("o:CREAHmn_OgreHurt_OS_0%d" % i, -5, pitch=0.62, low=700)] for i in (1, 2)])
+many("marble_death", [L("f:quake", length=1.3, fade=0.8), L("o:GOREBone_SkullCracking_OS_02", -2, pitch=0.55), L("o:CREAHmn_OgreDeath_OS_02", -4, pitch=0.62, low=700)])
+# Halvard, forty years on watch, and the Huntsman, who is enjoying himself.
+many("captain_aggro", [L("o:VOXMale_GroanCreepy_OS_01", pitch=0.86, length=2.4, fade=0.9, hall=-9), L("o:CLOTHMvmt_MovementWithGear_OS_04", -5, at=0.2)])
+many("captain_hurt", *[L("o:VOXMale_Male01Hurt_OS_%02d" % i, pitch=0.76, hall=-10) for i in (1, 2, 3)])
+many("captain_death", [L("o:VOXMale_Male01Death_OS_03", pitch=0.78, hall=-7), L("o:METLImpt_MetalObjDrop_OS_04", -5, at=1.6, pitch=0.85)])
+many("huntsman_aggro", *[L("o:VOXLaff_EvilLaugh_OS_%02d" % i, pitch=0.94, hall=-8) for i in (1, 3)])
+many("huntsman_hurt", *[L("o:VOXMale_Male02Hurt_OS_%02d" % i, pitch=0.88, hall=-9) for i in (1, 2, 3)])
+many("huntsman_death", L("o:VOXMale_Male02DeathScream_OS_01", pitch=0.86, hall=-6))
+# The Brood Queen: a hiss and clicking jaws over something much too big for a spider.
+many("brood_aggro",
+     [L("o:CREAMnstr_CreatureCreepy_OS_02", pitch=0.8), L("f:enemies/wyvern_ment", -3, pitch=0.85, high=400), L("f:enemies/antlion_ment", -4, at=0.9, pitch=0.7)],
+     [L("o:CREAMnstr_CreatureCreepy_OS_03", pitch=0.9, length=2.4, fade=0.8), L("f:enemies/antlion_phys", -3, at=0.1, pitch=0.7), L("f:enemies/wyvern_phys", -4, at=0.7, pitch=0.75, high=400)])
+many("brood_hurt",
+     [L("f:enemies/antlion_hit", pitch=0.72), L("o:GORESqsh_BloodSquishSlimy_OS_01", -5, pitch=0.8, length=0.7, fade=0.3)],
+     [L("f:enemies/wyvern_hit", pitch=0.75), L("o:GORESqsh_BloodSquishSlimy_OS_02", -5, pitch=0.8, length=0.7, fade=0.3)])
+many("brood_death", [L("o:CREAMnstr_CreatureCreepy_OS_02", pitch=0.66, fade=0.8), L("f:enemies/antlion_critdie", -2, pitch=0.6),
+                     L("o:GORESqsh_BloodSquishSlimy_OS_03", -3, at=1.5, pitch=0.7, fade=0.5), L("f:enemies/antlion_ment", -9, at=2.3, pitch=0.55)])
+# Skrag: a goblin king, deeper than his diggers, with the fire he eats in his throat.
+many("skrag_aggro",
+     [L("o:CREAHmn_TrollLaugh_OS_03", pitch=0.92, hall=-11), L("f:burn", -7, pitch=0.7)],
+     [L("o:CREAHmn_TrollLaugh_OS_02", pitch=0.88, hall=-11), L("f:fireball", -7, pitch=0.7)])
+many("skrag_hurt", *[[L("o:CREAHmn_TrollHurt_OS_%02d" % i, pitch=0.9), L("f:burn", -12, pitch=1.2, length=0.6, fade=0.4)] for i in (1, 2, 3)])
+many("skrag_death", [L("o:CREAHmn_TrollDeathScream_OS_01", pitch=0.88, hall=-9), L("f:burn", -5, at=1.5, pitch=0.6, fade=0.8)])
+
+
+def hall(x, gain):
+    """The clip and the answer of a stone hall: noise that dies away over about a second. Always the same."""
+    n = int(RATE * 1.3)
+    t = np.arange(n) / RATE
+    ir = np.random.default_rng(12).standard_normal(n) * np.exp(-t * 5.0) * np.minimum(t / 0.02, 1.0)
+    size = len(x) + n
+    hz = np.fft.rfftfreq(size, 1 / RATE)
+    f = np.fft.rfft(x, size) * np.fft.rfft(ir, size) * 1j * hz / np.hypot(hz, 200.0) / np.hypot(1.0, hz / 2500.0)
+    wet = np.fft.irfft(f, size)
+    out = wet * 10 ** (gain / 20) / max(loudest(wet), 1e-6) * loudest(x)
+    out[:len(x)] += x
+    out[-n // 4:] *= np.linspace(1, 0, len(out[-n // 4:]))
+    return out
+
+
 def loudest(x):
     """RMS of the loudest 50 ms, with the deep bass counted for less, as the ear (and a laptop) does."""
     f = np.fft.rfft(x, 2 * len(x))
@@ -191,6 +263,8 @@ def read(path, ly):
     x[len(x) - n:] *= np.linspace(1, 0, n) ** 1.5
     m = min(int(ly["rise"] * RATE), len(x))
     x[:m] *= np.linspace(0, 1, m)
+    if ly["hall"] is not None:
+        x = hall(x, ly["hall"])
     return x / max(loudest(x), 1e-6) * 10 ** (ly["gain"] / 20)
 
 
