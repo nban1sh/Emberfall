@@ -117,7 +117,7 @@ func refresh() -> void:
 func _intro() -> void:
 	_line("Play the same characters on more than one computer.", 18)
 	_line("Pick a folder that both computers share, for example in iCloud Drive, Google Drive or OneDrive, or on a USB stick. Do this once on each computer, with the same folder.", 16)
-	_line("The game puts your characters there each time you quit, and looks for newer ones when it starts. It always asks before it replaces a character on this computer.", 16)
+	_line("The game puts your characters there each time you quit, and looks for newer ones when it starts. After that it works by itself. It only asks when both computers have played the same character.", 16)
 	if told != "":
 		_line(told, 16, Color("#ffb04a"))
 	_buttons([["Choose folder", pick]])

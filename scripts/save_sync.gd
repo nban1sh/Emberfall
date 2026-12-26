@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## Every copy lists the copies it grew out of ("history"). That, and not the clock, tells which one is
 ## newer: a copy that has the other in its history. If neither has, both were played, and only the player
-## can choose. A save on this computer is never replaced without asking, and is put in BACKUPS first.
+## can choose. A newer copy is taken by itself on the title screen, since nothing played here is lost by it.
+## Whatever is replaced on this computer is put in BACKUPS first.
 
 const FOLDER := "Chained Embers Saves"   # made inside the folder the player picks
 const STATE := "emberfall_sync.json"
@@ -94,6 +95,10 @@ func run() -> void:
 	_link_same()
 	for n in range(1, slots + 1):
 		_slot(n)
+	for q in questions.filter(func(q): return q["kind"] == "newer" and not too_new(q["there"])):
+		if _take(q["slot"], q["here"], q["there"]):
+			questions.erase(q)
+			said.append("%s was brought up to date from the other computer." % q["there"]["name"])
 	_bring_new()
 	_save_state()
 
@@ -104,6 +109,7 @@ func send(n: int) -> void:
 	if not _look():
 		return
 	var asked := questions
+	questions = []
 	_link_same()
 	_slot(n)
 	questions = asked
@@ -134,10 +140,8 @@ func answer(q: Dictionary, what: String) -> String:
 	var past: Array = links[n]["history"] if links.has(n) else []
 	match what:
 		"take":
-			if not _backup(n, here) or not _put(n, there):
+			if not _take(n, here, there):
 				return "The save couldn't be replaced, so nothing was changed."
-			_link(n, there, _join([past, there["history"], [here["hash"], there["hash"]]]))
-			_push(n)
 		"keep":
 			if not _backup(n, there):
 				return "The other copy couldn't be backed up, so nothing was changed."
@@ -160,6 +164,16 @@ func answer(q: Dictionary, what: String) -> String:
 	run()
 	changed = changed or done
 	return trouble
+
+
+## The copy from the folder replaces the character in slot n.
+func _take(n: int, here: Dictionary, there: Dictionary) -> bool:
+	if not _backup(n, here) or not _put(n, there):
+		return false
+	_link(n, there, _join([links[n]["history"] if links.has(n) else [], there["history"], [here["hash"], there["hash"]]]))
+	if _shared[there["uid"]][0]["hash"] != there["hash"] or not there["history"].has(here["hash"]):
+		_push(n)
+	return true
 
 
 ## Brings a character from "waiting" to this computer.
@@ -279,8 +293,7 @@ func _slot(n: int) -> void:
 		_say_unread(here["name"], uid)
 		return
 	var copies: Array = _shared.get(uid, [])
-	var unknown := copies.filter(func(c): return c["hash"] != here["hash"] and not link["history"].has(c["hash"])
-		and not copies.any(func(o): return o["hash"] != c["hash"] and o["history"].has(c["hash"]) and not c["history"].has(o["hash"])))
+	var unknown := copies.filter(func(c): return c["hash"] != here["hash"] and not link["history"].has(c["hash"]) and not _outgrown(c, copies))
 	if not unknown.is_empty():
 		var c: Dictionary = unknown[0]
 		questions.append({"kind": "newer" if c["history"].has(here["hash"]) else "split", "slot": n, "here": here, "there": c})
@@ -289,6 +302,11 @@ func _slot(n: int) -> void:
 	_link(n, here, _join([link["history"], [here["hash"]]]))
 	if copies.is_empty() or copies[0]["hash"] != here["hash"]:
 		_push(n)
+
+
+## Whether another copy grew out of c.
+func _outgrown(c: Dictionary, copies: Array) -> bool:
+	return copies.any(func(o): return o["hash"] != c["hash"] and o["history"].has(c["hash"]) and not c["history"].has(o["hash"]))
 
 
 func _say_unread(who: String, uid: String) -> void:
