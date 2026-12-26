@@ -5,6 +5,7 @@ shader_type spatial;
 
 // The shared character lighting (scripts/char_style.gd sets its values from data/art.json).
 #define DULL_CLOTH
+#define PEOPLE
 #include "res://assets/shaders/char_look.gdshaderinc"
 
 uniform sampler2D base_tex : source_color, filter_linear_mipmap;
@@ -81,6 +82,14 @@ float quilt(vec2 p) {
 	return mix(0.90, mix(0.52, 1.04, pad) + 0.10 * (fract(p.x + p.y) - fract(p.x - p.y)) * pad, seen);
 }
 
+float grain(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 n = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(i + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(i + vec2(1.0), vec2(12.99, 78.23)))) * 43758.5);
+	return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
+}
+
 float pick(float ch) {
 	return 1.0 - step(0.1, ch);
 }
@@ -91,6 +100,7 @@ void fragment() {
 	float rough = 1.0;
 	float met = 0.0;
 	vec4 m;
+	skin_here = 0.0;
 	m = texture(gems_mask, UV);
 	c = mix(c, b * gems3, pick(m.b)); rough = mix(rough, 1.0, pick(m.b));
 	c = mix(c, b * gems2, pick(m.g)); rough = mix(rough, 1.0, pick(m.g));
@@ -125,6 +135,9 @@ void fragment() {
 	c = mix(c, b * custom3, pick(m.r));
 	if (UV2.x > 1.9 && UV2.x < 4.5) {
 		vec3 tone = skin * 0.73;   // the colour picked for the person, without the lift for the grey sheet
+		tone *= mix(vec3(1.0), vec3(0.80, 0.63, 0.50), smoothstep(0.22, 0.75, tone.g));   // fair skin is warm, not chalk
+		vec3 flush = tone * vec3(1.06, 0.62, 0.52);
+		skin_here = 1.0;
 		met = 0.0;
 		rough = 0.8;
 		if (UV2.x < 3.0) {
@@ -134,24 +147,41 @@ void fragment() {
 			vec3 locks = hair * 0.73;
 			float brow = step(abs(at.x - 0.5), 0.24) * step(0.21, at.y);
 			k.r *= mix(scalp, 1.0, brow);
-			c = mix(tone, tone * vec3(1.08, 0.70, 0.62), p.g);
-			c = mix(c, tone * vec3(0.80, 0.42, 0.40), k.a * 0.75);
+			// broad brushwork: golden brow, ruddy middle of the face, cooler jaw
+			float brush = grain(at * vec2(46.0, 26.0)) * 0.6 + grain(at * vec2(110.0, 60.0)) * 0.4;
+			float mid = smoothstep(0.34, 0.46, at.y) * (1.0 - smoothstep(0.56, 0.70, at.y));
+			float low = smoothstep(0.22, 0.30, at.y) * (1.0 - smoothstep(0.30, 0.44, at.y));
+			brush = mix(0.55, brush, smoothstep(0.16, 0.28, at.y));
+			c = tone * mix(vec3(0.93), vec3(1.05), brush);
+			c *= mix(vec3(1.0), vec3(0.93, 0.95, 0.97), low);
+			c = mix(c, flush, clamp(p.g * 1.15 + 0.08 * mid * brush, 0.0, 0.85));
+			c = mix(c, tone * vec3(0.86, 0.36, 0.33), k.a * 0.85);
 			c = mix(c, locks * 0.8 + tone * 0.1, p.b * stubble);
 			c = mix(c, tone * vec3(1.12, 0.80, 0.74), 0.8 * dot(texture(face_scars, at), face_scar_pick));
 			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(face_ink, at), face_ink_pick));
-			c = mix(c, locks, k.r);
+			// the hairline fades in, with a soft shadow under the hair, and pale brows are drawn darker so they still read
+			float near_hair = textureLod(face_mask, at, 5.0).r * step(0.62, at.y) * (1.0 - k.r);
+			c = mix(c, locks * 0.6 + tone * 0.25, clamp(near_hair * 1.3, 0.0, 0.55) * scalp);
+			c = mix(c, mix(locks, min(locks, tone * vec3(0.42, 0.30, 0.20)), brow * 0.8), k.r);
 			c = mix(c, vec3(0.56, 0.52, 0.48), k.b);
 			c = mix(c, eyes * 0.73, k.g);
-			c = mix(c * p.r * 1.25, vec3(1.0), p.a);
+			// the painted shadows are warm too, and a little deeper, so the features read from further off
+			float dark = clamp(p.r * 1.25, 0.0, 1.25);
+			vec3 deep = pow(vec3(dark), mix(vec3(1.15, 1.75, 1.9), vec3(1.0), max(k.g + k.b, k.r)));
+			c = mix(c * deep, vec3(1.0), p.a);
+			skin_here = 1.0 - max(k.g + k.b, k.r);
 			rough = mix(rough, 0.55, max(k.g + k.b, k.a * 0.6));
 		} else {
 			vec2 at = vec2(UV2.x - 3.0, UV2.y);
 			vec4 p = texture(body_paint, at);
-			c = mix(tone, tone * vec3(1.08, 0.70, 0.62), p.g);
+			float brush = grain(at * 60.0) * 0.6 + grain(at * 150.0) * 0.4;
+			c = tone * mix(vec3(0.93), vec3(1.05), brush);
+			c = mix(c, flush, clamp(p.g * 0.8, 0.0, 0.6));
 			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(body_ink, at), body_ink_pick));
 			c = mix(c, vec3(0.30, 0.24, 0.17), p.b);
-			c *= p.r * 1.25;
-			rough = 0.95;
+			c *= pow(vec3(clamp(p.r * 1.25, 0.0, 1.25)), vec3(1.15, 1.7, 1.85));
+			skin_here = 1.0 - p.b;
+			rough = 0.8;
 		}
 	} else if (UV2.x > 5.0) {
 		if (UV2.x > 11.9) {

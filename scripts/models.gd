@@ -11,6 +11,8 @@ var _meshes := {}
 var art = null   # art_assets.gd, set by main; gives real rigged characters when present
 
 
+const READY_S := 5.0     # after a blow or a spell, how long someone keeps their guard up
+
 func mat(col: String, rough: float = 0.8) -> StandardMaterial3D:
 	var k := col + str(rough)
 	if _mats.has(k):
@@ -490,6 +492,15 @@ func _set_gait(mdl: Dictionary, moving: bool, dt: float) -> bool:
 	var other: bool = float(mdl["act_t"]) > 0.0 and act in ["attack", "cast", "hit"]
 	g.over = other
 	g.tick(dt, root.rotation.y, not other and act in ["", "fidget"] and not bool(mdl.get("air", false)), near)
+	var w = mdl.get("weight")
+	if w != null and is_instance_valid(w):
+		w.tick(dt, root.rotation.y, v if moving else Vector2.ZERO, not moving and act in ["", "fidget"], near and act != "dead")
+		# on the run the legs go by their own clock, and a polearm's strokes have theirs (polearm_modifier.gd)
+		if act == "attack" and float(mdl["act_t"]) > 0.0 and not moving and mdl.get("polearm") == null and ap.current_animation != "":
+			# the swing's own timing: act_t follows where the clip has got to
+			var at := ap.current_animation_position
+			ap.speed_scale = w.swing_rate(ap.current_animation, at)
+			mdl["act_t"] = maxf(0.0, ap.current_animation_length - at - 0.12) / 1.3
 	return g.going
 
 
@@ -526,6 +537,7 @@ func sheathe(mdl: Dictionary, want: bool, now: bool) -> void:
 func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) -> void:
 	var ap: AnimationPlayer = mdl["anim"]
 	var on_foot := _set_gait(mdl, moving, dt)
+	mdl["wary_t"] = READY_S if str(mdl["act"]) in ["attack", "cast", "hit"] else maxf(0.0, float(mdl.get("wary_t", 0.0)) - dt)
 	if mdl.get("polearm") != null:
 		mdl["polearm"].fighting = bool(mdl.get("fighting", false))
 	# In the air (jumping or falling): the jump clip on the way up, then the falling loop.
@@ -596,7 +608,7 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 	else:
 		# Standing still a while: now and then one of the set's other idles (idle_2, idle_3 ...)
 		# plays once, then back to the plain idle.
-		if bool(mdl.get("fighting", false)) and art.anim_name("idle_ready", mdl) != "":
+		if (bool(mdl.get("fighting", false)) or float(mdl["wary_t"]) > 0.0) and art.anim_name("idle_ready", mdl) != "":
 			mdl["still_t"] = 0.0
 			_play(mdl, "idle_ready")
 			ap.speed_scale = 1.0
@@ -679,6 +691,9 @@ func hit_react(mdl: Dictionary) -> void:
 		mdl["boss"].hit()
 		return
 	if mdl.get("kind", "") == "rigged":
+		var w = mdl.get("weight")
+		if w != null and is_instance_valid(w):
+			w.strike(1.0, randf_range(-1.0, 1.0))
 		if mdl["act"] != "" or art.anim_name("hit", mdl) == "":
 			return
 		mdl["act"] = "hit"
