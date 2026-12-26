@@ -14,6 +14,7 @@
   "staggered": {"name": "Staggered", "icon": ["status", "stun"], "good": false, "text": "Off its feet and open. It takes half again as much damage."},
   "battered": {"name": "Battered", "icon": ["status", "bleed"], "good": false},
   "links": {"name": "Links of the Chain", "icon": ["status", "slow"], "good": false},
+  "hooked": {"name": "Hooked", "icon": ["status", "slow"], "good": false, "text": "Caught on Brannoc's chain. You can fight, but you can't walk."},
   "brood_venom": {"name": "Brood Under the Skin", "icon": ["status", "poison"], "good": false},
   "strength": {"name": "Strengthened", "icon": ["status", "strength"], "good": true},
   "enraged": {"name": "Enraged", "icon": ["status", "strength"], "good": true},

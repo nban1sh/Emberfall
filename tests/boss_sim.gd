@@ -173,6 +173,7 @@ func _play(sp: String, b: String) -> Array:
 		var h0: float = P.hp
 		var b0: float = m.hp / m.max_hp
 		cb.tick(DT)
+		main._fall(DT)      # main isn't running, and nobody casts in mid-air
 		if int(arg["party"]) > 0:
 			main.party.tick(DT)
 		if arg["log"] == "1":
