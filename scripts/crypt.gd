@@ -475,6 +475,8 @@ func _traps(dt: float) -> void:
 			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
 			if P.hp <= 0.0:
+				main.talents.casters.rescue(P)
+			if P.hp <= 0.0:
 				main.combat.kill(P)
 
 

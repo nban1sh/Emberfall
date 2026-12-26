@@ -354,18 +354,23 @@ func _open_shrine(s: Dictionary) -> void:
 	var vb: VBoxContainer = crypt._clear_panel()
 	crypt.panel.set_meta("kind", "shrine")
 	main.hud.window_head(vb, "Shrine of the Hungry Dead", func(): crypt.panel.visible = false)
-	var txt := "Give up some of your health, and the shrine gives something back. The bargain holds until you leave this floor or die."
+	var txt := "Give something up, and the shrine gives something back. The bargain holds until you leave this floor or die."
 	if not bargain.is_empty():
 		txt += "\n\nIt takes the place of %s." % str(bargain["name"])
 	vb.add_child(main.hud._wrap(txt, 16))
 	for b in s["offers"]:
 		var bt := Button.new()
-		bt.text = "%s\nLose %d%% of your maximum health. Gain %s." % [b["name"], roundi(float(b["health"]) * 100.0), b["gain"]]
+		bt.text = "%s\nLose %s. Gain %s." % [b["name"], cost(b), b["gain"]]
 		bt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bt.custom_minimum_size = Vector2(390, 64)
 		bt.pressed.connect(strike_bargain.bind(s, b))
 		vb.add_child(bt)
 	crypt.panel.visible = true
+
+
+## What a bargain takes, in words.
+func cost(b: Dictionary) -> String:
+	return str(b["cost"]) if b.has("cost") else "%d%% of your maximum health" % roundi(float(b["health"]) * 100.0)
 
 
 func strike_bargain(s: Dictionary, b: Dictionary) -> void:
@@ -376,13 +381,18 @@ func strike_bargain(s: Dictionary, b: Dictionary) -> void:
 	s["heart"].visible = false
 	bargain = b
 	crypt.panel.visible = false
-	main.combat.buff(main.P, {"id": "bargain", "name": b["name"], "icon": ["", 0, b["icon"]], "dur": 1e9, "lasting": true,
-		"text": "%d%% less health, %s. Holds until you leave this floor." % [roundi(float(b["health"]) * 100.0), b["gain"]]})
+	var mark := {"id": "bargain", "name": b["name"], "icon": ["", 0, b["icon"]], "dur": 1e9, "lasting": true,
+		"text": "You gave up %s for %s. Holds until you leave this floor." % [cost(b), b["gain"]]}
+	mark.merge(b.get("buff", {}))
+	main.combat.buff(main.P, mark)
+	if b.has("rescue"):   # an effect of its own, as it is gone once used
+		main.combat.buff(main.P, {"id": "bargain_rescue", "name": b["name"], "icon": ["", 0, b["icon"]], "dur": 1e9, "lasting": true,
+			"rescue": float(b["rescue"]), "says": b["name"], "text": "The next killing blow leaves you at %d%% health instead." % roundi(float(b["rescue"]) * 100.0)})
 	main.items._refresh_stats()
 	main.sfx("wraith_aggro")
 	main.combat.fx(main.P, RED, 1.8)
 	main.hud.banner(str(b["name"]), "The bargain is struck")
-	main.hud.chat("sys", "The shrine takes its share. You have %d%% less health and %s until you leave this floor." % [roundi(float(b["health"]) * 100.0), b["gain"]])
+	main.hud.chat("sys", "The shrine takes its share: %s. In return, %s until you leave this floor." % [cost(b), b["gain"]])
 
 
 func _end_bargain() -> void:
@@ -390,7 +400,7 @@ func _end_bargain() -> void:
 		return
 	bargain = {}
 	if main.P != null:
-		main.P.buffs = main.P.buffs.filter(func(b): return b["id"] != "bargain")
+		main.P.buffs = main.P.buffs.filter(func(b): return not b["id"] in ["bargain", "bargain_rescue"])
 		main.items._refresh_stats()
 
 
@@ -514,6 +524,8 @@ func _burn(o: Dictionary, dt: float) -> void:
 			main.combat.hurt_log.note(null, a, {"move": "Burning Oil", "pool": true})
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
 			main.sfx_own("hurt")
+			if P.hp <= 0.0:
+				main.talents.casters.rescue(P)
 			if P.hp <= 0.0:
 				main.combat.kill(P)
 	if o["t"] <= 0.0:
