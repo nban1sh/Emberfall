@@ -1,5 +1,5 @@
 extends SceneTree
-## Hidden rooms check: on every floor the player finds both rooms, fights for the cursed chest, loots
+## Hidden rooms check: on every floor the player finds both rooms, wins the sealed chests (a fight, a puzzle, a trapped vault or a bargain), loots
 ## both chests, and finds all of it still so after loading the game. Prints [secrets] lines; exit code 1
 ## if something fails. Name floors after "--" (floors=1,2,3) to check only those: the whole crypt takes
 ## some minutes, so run a few at a time side by side, each with its own XDG_DATA_HOME.
@@ -87,8 +87,15 @@ func _room(s: Dictionary) -> void:
 	_go(chest + out * 1.4)
 	_ok(main.wd.walkable(main.P.x, main.P.z, 0.4), id + ": nowhere to stand by the chest")
 	_run(0.8)
-	if str(s["kind"]) == "cursed":
-		_curse(s)
+	match str(s["kind"]):
+		"cursed":
+			_curse(s)
+		"puzzle":
+			_puzzle(s)
+		"vault":
+			_vault(s)
+		"ghost":
+			_ghost(s)
 	var st: Dictionary = {}
 	var stood: Node3D = null
 	for i in cr.cb.chests.size():
@@ -130,6 +137,136 @@ func _curse(s: Dictionary) -> void:
 		_run(se.BREATH + 0.5)
 	_ok(se.chest_ready(id), id + ": the curse didn't break")
 	_run(0.8)
+
+
+func _puzzle(s: Dictionary) -> void:
+	var se = main.crypt.secrets
+	var id := str(s["id"])
+	_ok(not se.chest_ready(id), id + ": the puzzle's chest opens by itself")
+	_run(1.5)
+	var g: Dictionary = se.rooms.games[id]
+	_ok(g["mode"] == "show", id + ": the candles don't show the order")
+	_ok(se.hud_text().find("Light this") < 0, id + ": a candle can be lit while they show the order")
+	var seen: Array = []      # what a player would see: one flame at a time
+	var fires: Array = range(4).map(func(i): return main.crypt.cb.hidden[id]["room"].get_node("stand_%d/fire" % i))
+	var was := -1
+	while g["mode"] == "show":
+		var on := range(4).filter(func(i): return fires[i].visible)
+		_ok(on.size() <= 1, id + ": more than one flame shows the way")
+		if on.size() == 1 and was != on[0]:
+			seen.append(on[0])
+		was = on[0] if on.size() == 1 else -1
+		_run(0.1)
+	_ok(seen == g["order"], id + ": the flames show %s, the order is %s" % [str(seen), str(g["order"])])
+	# a wrong one hurts, never kills, and changes the order
+	var hp: float = main.P.hp
+	main.P.hp = 5.0
+	var stand := func(i: int) -> void:
+		_go(se.rooms.stand_at(s, se.rooms.STANDS[i]))
+		_ok(main.wd.walkable(main.P.x, main.P.z, 0.4), id + ": candle %d can't be reached" % i)
+		_run(0.1)
+	stand.call((int(g["order"][0]) + 1) % 4)
+	_ok(se.use() and g["mode"] == "out" and g["at"] == 0, id + ": a wrong candle goes unpunished")
+	_ok(main.P.hp == 1.0 and not main.P.dead, id + ": a wrong candle left %s health" % str(main.P.hp))
+	main.P.hp = hp
+	for i in 200:
+		if g["mode"] == "play":
+			break
+		_run(0.1)
+	for k in g["order"].duplicate():
+		stand.call(int(k))
+		_ok(main.keys.fill("[{interact}] Light this candle") in se.hud_text(), id + ": no prompt at a candle")
+		_ok(se.use(), id + ": a candle can't be lit")
+	_ok(se.chest_ready(id), id + ": the right order doesn't open the chest")
+	_run(0.8)
+	_ok(fires.all(func(n): return n.visible), id + ": the candles don't burn once it is solved")
+
+
+func _vault(s: Dictionary) -> void:
+	var cr = main.crypt
+	var se = cr.secrets
+	var id := str(s["id"])
+	var neck: Vector3 = se._mid(s, "neck")
+	_ok(not se.chest_ready(id), id + ": the vault's chest opens by itself")
+	_ok(se.use() and se.rooms.runs.has(id), id + ": the vault doesn't spring")
+	_ok(not main.wd.walkable(neck.x, neck.z, 0.3), id + ": the way out stays open")
+	# standing still is punished
+	var here := Vector3(main.P.x, 0, main.P.z)
+	var hp: float = main.P.hp
+	for i in 60:
+		_run(0.1)
+	_ok(main.P.hp < hp, id + ": the spikes never hit someone who stands still")
+	# leaving, however it is done, sets it back
+	_go(here + Vector3(60, 0, 0))
+	se.rooms._sweep(s, 0.1)
+	_ok(not se.rooms.runs.has(id) and main.wd.walkable(neck.x, neck.z, 0.3) and not se.chest_ready(id), id + ": the trap goes on without the player")
+	_go(here)
+	_ok(se.use(), id + ": the vault can't be tried again")
+	# someone who steps to the nearest floor that isn't marked, at a run, is never hit
+	hp = main.P.hp
+	var far := 0.0
+	var secs := 0.0
+	while se.rooms.runs.has(id) and secs < 60.0:
+		var r: Dictionary = se.rooms.runs[id]
+		if not r["up"] and r["now"].has(se.rooms._tile()):
+			var best := Vector3.INF
+			for t in r["tiles"]:
+				var p: Vector3 = main.wd.ct(t.x, t.y)
+				if not r["now"].has(t) and se._away(p) < se._away(best):
+					best = p
+			far = maxf(far, se._away(best))
+			_go(best)
+		_run(0.1)
+		secs += 0.1
+	_ok(far <= 3.0, id + ": safe floor is %.1f m away" % far)
+	_ok(main.P.hp == hp, id + ": the spikes hit someone on safe floor")
+	_ok(se.chest_ready(id), id + ": the lock never gives way")
+	_ok(main.wd.walkable(neck.x, neck.z, 0.3), id + ": the gate stays down")
+	print("[secrets] %s: %.0f seconds of spikes, at most %.1f m to safe floor" % [id, secs, far])
+	_go(here)
+	_run(0.8)
+
+
+func _ghost(s: Dictionary) -> void:
+	var se = main.crypt.secrets
+	var it = main.items
+	var id := str(s["id"])
+	var ro = se.rooms
+	_ok(not se.chest_ready(id) and ro.ghosts.has(id), id + ": no ghost, or its chest is open")
+	# too poor, and nothing to give
+	it._empty_bags()
+	it.money = ro.price(s) - 1
+	_ok(se.use() and main.crypt.panel.visible, id + ": the ghost doesn't speak")
+	var bts: Array = main.crypt.panel.find_children("*", "Button", true, false).filter(func(b): return b.text.begins_with("Pay") or b.text.begins_with("Give"))
+	_ok(bts.size() == 2 and bts.all(func(b): return b.disabled), id + ": a bargain is offered to someone with nothing")
+	ro.strike(s, "money", [])
+	ro.strike(s, "gear", [])
+	_ok(not se.chest_ready(id) and it.money == ro.price(s) - 1, id + ": the ghost gave its chest away")
+	if int(s["level"]) % 2 == 1:
+		# gear: a locked piece and a set piece are never asked for
+		var at := [1, 1]
+		var mine: Array = range(4).map(func(_i): return it.finds.roll(at, {"min_rarity": "rare", "relic": 0.0}))
+		mine = mine.filter(func(q): return str(it.item(q)["rarity"]) == "rare")
+		while mine.size() < 3:
+			var q: String = it.finds.roll(at, {"min_rarity": "rare", "relic": 0.0})
+			if str(it.item(q)["rarity"]) == "rare":
+				mine.append(q)
+		mine = mine.slice(0, 3)
+		for q in mine:
+			it.add(q, 1)
+		it.toggle_lock(mine[0])
+		var sp: Array = ro.spares()
+		_ok(sp.size() == 2 and not sp.has(mine[0]), id + ": it asks for %s" % str(sp))
+		ro.strike(s, "gear", sp)
+		_ok(it.count(mine[0]) == 1 and it.count(mine[1]) == 0 and it.count(mine[2]) == 0, id + ": it took the wrong gear")
+		it.toggle_lock(mine[0])
+	else:
+		it.money = ro.price(s) + 7
+		ro.strike(s, "money", [])
+		_ok(it.money == 7, id + ": it left %d silver, not 7" % it.money)
+	_ok(se.chest_ready(id) and not main.crypt.panel.visible, id + ": the bargain doesn't open the chest")
+	_run(3.5)
+	_ok(not ro.ghosts.has(id), id + ": the ghost never goes")
 
 
 func _after_load() -> void:
