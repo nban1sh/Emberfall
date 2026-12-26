@@ -157,8 +157,8 @@ static func furnish(builder, s: Dictionary, node: Node3D) -> void:
 		fire.visible = false
 		holder.add_child(fire)
 		for core in [false, true]:
-			var k := 0.8 if core else 1.5
-			builder.wb.part(fire, builder._flame_shape(core), builder._flame_shape_material(core), Vector3.ZERO, Vector3.ZERO, Vector3(k, 0.75 if core else 1.0, k), false)
+			var k := 0.4 if core else 0.8
+			builder.wb.part(fire, builder._flame_shape(core), builder._flame_shape_material(core), Vector3.ZERO, Vector3.ZERO, Vector3(k, 0.32 if core else 0.48, k), false)
 		var l := OmniLight3D.new()
 		l.light_color = FLAME
 		l.light_energy = 1.8
@@ -343,12 +343,14 @@ static func covers(k: int, t: Vector2i) -> bool:
 	return posmod(t.x + t.y, 2) == k % 2
 
 
-## Shows where the spikes come up next.
+## Shows where the spikes come up next. Nobody can stand still for two beats: floor the last spikes missed
+## under the player is marked now.
 func _mark(s: Dictionary) -> void:
 	var r: Dictionary = runs[str(s["id"])]
-	var k := randi() % 6
-	while k == int(r["last"]):
-		k = randi() % 6
+	var here := _tile()
+	var spared: bool = int(r["last"]) >= 0 and not r["now"].has(here)
+	var ways: Array = range(6).filter(func(q): return q != int(r["last"]) and (not spared or covers(q, here)))
+	var k: int = ways[randi() % ways.size()]
 	r["last"] = k
 	r["now"] = r["tiles"].filter(func(t): return covers(k, t))
 	r["t"] = 0.0

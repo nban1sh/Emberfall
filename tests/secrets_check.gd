@@ -143,8 +143,12 @@ func _puzzle(s: Dictionary) -> void:
 	var se = main.crypt.secrets
 	var id := str(s["id"])
 	_ok(not se.chest_ready(id), id + ": the puzzle's chest opens by itself")
-	_run(1.5)
+	se.rooms.reset()          # they may have begun while the player walked in
+	_run(0.1)
 	var g: Dictionary = se.rooms.games[id]
+	for i in 12:
+		if g["mode"] == "wait":
+			_run(0.1)
 	_ok(g["mode"] == "show", id + ": the candles don't show the order")
 	_ok(se.hud_text().find("Light this") < 0, id + ": a candle can be lit while they show the order")
 	var seen: Array = []      # what a player would see: one flame at a time
