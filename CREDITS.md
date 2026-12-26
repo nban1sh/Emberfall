@@ -61,6 +61,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Longbow and arrow (assets/weapons/longbow): made for Chained Embers, CC0.
 - Crypt set weapons and shields (assets/weapons/sets, source in its authoring folder): made for Chained Embers, CC0.
 - Uniforms of the fort's guards and the rangers (assets/characters/uniforms, source assets/characters/authoring/build_uniforms.py) and the guards' halberd and shields (assets/weapons/sets): made for Chained Embers after Nick's concept sheets.
+- The outfits new characters start in (assets/characters/starters, source assets/characters/authoring/build_starters.py): made for Chained Embers.
 - Barrow bones, the skeleton the crypt undead wear (assets/undead, source in art-src/bones): made for Chained Embers, CC0.
 - Mendroot, the woods' boulders and the hay bales (scripts/mendroot.gd, boulders.gd, hay.gd; straw painted by art-src/keep/paint_keep.py): made for Chained Embers, CC0.
 - The crypt's withered dead and their grave clothes (assets/undead/barrow_dead.glb, source in art-src/dead): made for Chained Embers, CC0.

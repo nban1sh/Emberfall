@@ -173,7 +173,21 @@
       ],
       "look": {
         "parts": {
-          "body": "cloth_00_body"
+          "body": ""
+        },
+        "models": {
+          "body": "characters/starters/recruit_%s_body.glb"
+        },
+        "colors": {
+          "cloth1": "#b3a383",
+          "cloth2": "#8a6f4c",
+          "cloth3": "#54493b",
+          "leather1": "#6b452b",
+          "leather2": "#3f2a1d",
+          "leather3": "#7d6a4c",
+          "metal1": "#8f7440",
+          "metal2": "#7a8086",
+          "metal3": "#7a8086"
         }
       },
       "tier": 1,
@@ -193,7 +207,10 @@
       ],
       "look": {
         "parts": {
-          "legs": "cloth_00_legs"
+          "legs": ""
+        },
+        "models": {
+          "legs": "characters/starters/common_%s_legs.glb"
         }
       },
       "tier": 1,
@@ -213,7 +230,10 @@
       ],
       "look": {
         "parts": {
-          "feet": "cloth_00_boots"
+          "feet": ""
+        },
+        "models": {
+          "feet": "characters/starters/common_%s_boots.glb"
         }
       },
       "tier": 1,
@@ -846,11 +866,21 @@
       "look": {
         "robe": true,
         "parts": {
-          "body": "cloth_00_body"
+          "body": ""
+        },
+        "models": {
+          "body": "characters/starters/novice_%s_body.glb"
         },
         "colors": {
-          "cloth3": "#56627e",
-          "cloth1": "#d8d0bc"
+          "cloth1": "#48506c",
+          "cloth2": "#7c7f8c",
+          "cloth3": "#46434e",
+          "leather1": "#6b4a30",
+          "leather2": "#3c2a20",
+          "leather3": "#8f7c56",
+          "metal1": "#8f8a78",
+          "metal2": "#9aa0a6",
+          "metal3": "#3d6f8f"
         }
       },
       "tier": 1,
@@ -874,11 +904,21 @@
         "robe": true,
         "trim": "#b08a3a",
         "parts": {
-          "body": "cloth_00_body"
+          "body": ""
+        },
+        "models": {
+          "body": "characters/starters/acolyte_%s_body.glb"
         },
         "colors": {
-          "cloth3": "#d9d3c2",
-          "cloth1": "#b08a3a"
+          "cloth1": "#b3a687",
+          "cloth2": "#7c6a4e",
+          "cloth3": "#63382d",
+          "leather1": "#6b4526",
+          "leather2": "#46301f",
+          "leather3": "#a08a5c",
+          "metal1": "#b08a3a",
+          "metal2": "#8a9096",
+          "metal3": "#8a9096"
         }
       },
       "tier": 1,
@@ -926,13 +966,23 @@
       "look": {
         "hood": true,
         "parts": {
-          "body": "05_C_body",
-          "helmet": "05_C_helmet"
+          "body": "",
+          "helmet": ""
+        },
+        "models": {
+          "body": "characters/starters/shadow_%s_body.glb",
+          "helmet": "characters/uniforms/ranger_%s_hat.glb"
         },
         "colors": {
-          "cloth2": "#2c2c34",
-          "leather1": "#3a3030",
-          "leather2": "#2e2626"
+          "cloth1": "#3a3f38",
+          "cloth2": "#5e2c28",
+          "cloth3": "#34323a",
+          "leather1": "#5a3c2a",
+          "leather2": "#2e221c",
+          "leather3": "#5a5044",
+          "metal1": "#7a7468",
+          "metal2": "#80858a",
+          "metal3": "#80858a"
         }
       },
       "tier": 1,

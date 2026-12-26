@@ -46,6 +46,7 @@ var lore: Array = []       # {"id", "title", "text", "kind", "level", "pos", "no
 var _theme_mats := {}
 var hidden := {}           # hidden room id -> {"wall", "crack", "room"}: its nodes (crypt_secrets.gd)
 var beacons: Array = []     # {"id", "level", "pos", "flame", "light", "ember", "lit"}: braziers the player lights (crypt.gd)
+var cores := {}             # n -> the heart of level n's rock (crypt_cave.gd _core): what stands behind it isn't drawn
 var lamps: Array = []       # {"level", "pos", "flame", "light"}: fire bowls hung in boss rooms, always lit
 
 
@@ -132,6 +133,12 @@ func build_level(n: int) -> Node3D:
 ## Is crypt-grid column x on the level being built?
 func _in(x: float) -> bool:
 	return x >= float(lx0) - 0.6 and x < float(lx1) + 0.6
+
+
+## Whether the rock of level n may hide things from a camera at p. Not while the camera is in the rock itself,
+## as it can be for a moment when it swings round behind the player: then all would be hidden.
+func hides(n: int, p: Vector3) -> bool:
+	return cores.has(n) and not CryptCave.in_core(cores[n], p)
 
 
 ## Level n's node shown, every other level hidden (n = 0 hides them all).
@@ -471,6 +478,15 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 	for pc in pieces:
 		if str(pc["kind"]) == "cave":
 			cave = pc["cave"]
+			continue
+		if str(pc["kind"]) == "core":
+			cores[lv] = pc
+			var hide := OccluderInstance3D.new()
+			hide.name = "Core"
+			var sheets := ArrayOccluder3D.new()
+			sheets.set_arrays(pc["verts"], pc["index"])
+			hide.occluder = sheets
+			root.add_child(hide)
 			continue
 		var mi := MeshInstance3D.new()
 		mi.set_meta("shell", true)

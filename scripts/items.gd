@@ -1158,8 +1158,10 @@ func on_kill(t) -> void:
 
 ## The pop-ups for what the player gets (loot_feed.gd).
 func _pop(id: String, n: int) -> void:
+	main.omens.summary.found(id)
 	if hud.loot_feed != null:
 		hud.loot_feed.item(id, n)
+	main.party.talk.found(id)
 
 
 func _pop_coins(m: int) -> void:

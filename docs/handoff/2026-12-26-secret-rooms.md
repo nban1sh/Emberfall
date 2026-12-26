@@ -11,3 +11,5 @@ Watch out:
 - The puzzle chests' loot tables (puzzle_1 to puzzle_5) are made from secret_1 to secret_5 when the game starts
   (crypt_rooms.gd setup), so they aren't in items.json.
 - Run place_secrets.py with `--keep`. Without it the rooms move, because the floors have changed since it was last run.
+- Merging main after PR 180 met one conflict, in data/lessons.json: the hidden rooms tip is from this branch and the
+  shrine tip under it from PR 180.

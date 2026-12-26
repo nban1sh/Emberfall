@@ -97,6 +97,7 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	for s in wd.secrets:
 		if float(s["neck"][0]) >= x_from and float(s["neck"][0]) < x_to:
 			out += _hidden_wall(s)
+	out.append(_core())
 	# the worked-out shape itself, so crypt_decor.gd can stand things against the rock
 	out.append({"kind": "cave", "cave": self})
 	return out
@@ -456,6 +457,80 @@ func ceil_h(p: Vector2) -> float:
 	for q in homes:       # and its roof is low
 		rise *= lerpf(0.25, 1.0, smoothstep(-3.0, 3.0, p.distance_to(q[0]) - float(q[1])))
 	return float(look["wall_h"]) + 0.35 + rise + n * 0.55 * smoothstep(0.5, 3.0, d) + hang * smoothstep(1.0, 4.0, d)
+
+
+# ---------------- what the rock hides ----------------
+const CORE_TOP := 16.0      # metres over the floor, above every ceiling
+# How many fine cells of rock lie between a wall's face and the core. The caves' walls have deep hollows.
+const CORE_IN := {"deep": 3}
+
+## The heart of the rock, as upright sheets that are never drawn: the engine leaves out whatever stands wholly
+## behind them (crypt.gd turns that on). It keeps well inside the walls that are drawn, so that it never hides
+## anything the walls don't. Columns, hidden rooms and doorways are left out of it.
+## "map" has a 1 for each fine cell of it.
+func _core() -> Dictionary:
+	var rim := int(CORE_IN.get(th, 1))
+	var side := PackedByteArray()     # rock for rim cells to the left and right as well
+	side.resize(nx * ny)
+	for j in ny:
+		var run := rim                # beyond the map's edge all is rock
+		for i in nx + rim:
+			run = run + 1 if i >= nx or f[_idx(i, j)] < 0.0 else 0
+			if i >= rim and run > 2 * rim:
+				side[_idx(i - rim, j)] = 1
+	var map := PackedByteArray()
+	map.resize(nx * ny)
+	for i in nx:
+		var run := rim
+		for j in ny + rim:
+			run = run + 1 if j >= ny or side[_idx(i, j)] == 1 else 0
+			if j >= rim and run > 2 * rim:
+				map[_idx(i, j - rim)] = 1
+	for d in doors:      # the stair behind a doorway is in the rock
+		var c := Vector2i((((d[0] as Vector2) + (d[1] as Vector2) * 3.0 - Vector2(ox, oz)) / R).floor())
+		for j in range(maxi(c.y - 11, 0), mini(c.y + 12, ny)):
+			for i in range(maxi(c.x - 11, 0), mini(c.x + 12, nx)):
+				map[_idx(i, j)] = 0
+	var v := PackedVector3Array()
+	var ix := PackedInt32Array()
+	# one sheet for each straight run of its outline
+	for j in range(1, ny):
+		var from := -1
+		for i in nx + 1:
+			var edge := i < nx and map[_idx(i, j)] != map[_idx(i, j - 1)]
+			if edge and from < 0:
+				from = i
+			elif not edge and from >= 0:
+				_sheet(v, ix, Vector2(ox + from * R, oz + j * R), Vector2(ox + i * R, oz + j * R))
+				from = -1
+	for i in range(1, nx):
+		var from := -1
+		for j in ny + 1:
+			var edge := j < ny and map[_idx(i, j)] != map[_idx(i - 1, j)]
+			if edge and from < 0:
+				from = j
+			elif not edge and from >= 0:
+				_sheet(v, ix, Vector2(ox + i * R, oz + from * R), Vector2(ox + i * R, oz + j * R))
+				from = -1
+	return {"kind": "core", "verts": v, "index": ix, "map": map, "at": Vector2(ox, oz), "wide": nx}
+
+
+func _sheet(v: PackedVector3Array, ix: PackedInt32Array, a: Vector2, b: Vector2) -> void:
+	var k := v.size()
+	v.append_array([Vector3(a.x, y0 - 1.0, a.y), Vector3(b.x, y0 - 1.0, b.y), Vector3(b.x, y0 + CORE_TOP, b.y), Vector3(a.x, y0 + CORE_TOP, a.y)])
+	ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+
+
+## Whether p lies in the core or within a cell of it.
+static func in_core(core: Dictionary, p: Vector3) -> bool:
+	var map: PackedByteArray = core["map"]
+	var wide: int = core["wide"]
+	var at: Vector2 = (Vector2(p.x, p.z) - core["at"]) / R
+	for j in range(int(at.y) - 1, int(at.y) + 2):
+		for i in range(int(at.x) - 1, int(at.x) + 2):
+			if i < 0 or j < 0 or i >= wide or j * wide + i >= map.size() or map[j * wide + i] == 1:
+				return true
+	return false
 
 
 # ---------------- walls ----------------
