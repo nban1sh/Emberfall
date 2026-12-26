@@ -506,7 +506,7 @@
     {
      "kind": "light",
      "target": 1,
-     "count": 3,
+     "count": 2,
      "label": "Braziers lit in the Barrow Halls"
     }
    ],
@@ -630,7 +630,7 @@
     {
      "kind": "light",
      "target": 1,
-     "count": 5,
+     "count": 3,
      "label": "Braziers lit in the Barrow Halls"
     }
    ],
@@ -853,7 +853,7 @@
     {
      "kind": "light",
      "target": 5,
-     "count": 6,
+     "count": 3,
      "label": "Braziers lit in the Weeping Cells"
     }
    ],
@@ -886,7 +886,7 @@
     {
      "kind": "light",
      "target": 6,
-     "count": 6,
+     "count": 3,
      "label": "Braziers lit in the Chain Pit"
     }
    ],
@@ -1091,7 +1091,7 @@
     {
      "kind": "light",
      "target": 8,
-     "count": 6,
+     "count": 3,
      "label": "Braziers lit in the Goblin Warrens"
     },
     {
@@ -1175,7 +1175,7 @@
     {
      "kind": "light",
      "target": 9,
-     "count": 5,
+     "count": 3,
      "label": "Braziers lit in the Ember Shrine (floor 9)"
     },
     {
@@ -1378,7 +1378,7 @@
     {
      "kind": "light",
      "target": 10,
-     "count": 6,
+     "count": 3,
      "label": "Braziers lit on floor 10"
     },
     {
@@ -1409,7 +1409,7 @@
     {
      "kind": "light",
      "target": 11,
-     "count": 7,
+     "count": 4,
      "label": "Braziers lit in the Candle Court"
     },
     {
@@ -1673,7 +1673,7 @@
     {
      "kind": "light",
      "target": 13,
-     "count": 5,
+     "count": 3,
      "label": "Braziers lit at the Black Gate"
     },
     {
@@ -1704,7 +1704,7 @@
     {
      "kind": "light",
      "target": 14,
-     "count": 6,
+     "count": 3,
      "label": "Braziers lit in the Burning Halls"
     },
     {
@@ -1777,7 +1777,7 @@
     {
      "kind": "light",
      "target": 4,
-     "count": 4,
+     "count": 2,
      "label": "Braziers lit at the Gaol Gate"
     }
    ],
@@ -1845,7 +1845,7 @@
     {
      "kind": "light",
      "target": 7,
-     "count": 5,
+     "count": 3,
      "label": "Braziers lit on the Broken Stair"
     }
    ],
@@ -1883,7 +1883,7 @@
     {
      "kind": "light",
      "target": 10,
-     "count": 3,
+     "count": 2,
      "label": "Braziers lit on floor 10"
     }
    ],
@@ -1951,7 +1951,7 @@
     {
      "kind": "light",
      "target": 14,
-     "count": 3,
+     "count": 2,
      "label": "Braziers lit in the Burning Halls"
     }
    ],

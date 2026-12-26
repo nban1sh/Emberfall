@@ -18,7 +18,7 @@
  "crit_chance": 0.1,
  "crit_mult": 1.6,
  "regen_out_of_combat": 0.04,
- "crypt_rest": {"health": 0.0, "brazier_health": 0.2, "brazier_mana": 0.2, "mana_floor": 0.4, "kill_mana": 0.03, "heal_cost": 0.3, "free_heals_need_fight": true, "classes": {"cleric": {"mana_floor": 0.2}, "warrior": {"kill_health": 0.02}, "stalker": {"kill_health": 0.04}}},
+ "crypt_rest": {"health": 0.0, "brazier_health": 0.4, "brazier_mana": 0.4, "mana_floor": 0.4, "kill_mana": 0.03, "heal_cost": 0.3, "free_heals_need_fight": true, "classes": {"cleric": {"mana_floor": 0.2}, "warrior": {"kill_health": 0.02}, "stalker": {"kill_health": 0.04}}},
  "combat_timeout": 5,
  "classes": {
   "warrior": {

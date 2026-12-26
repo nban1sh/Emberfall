@@ -1,0 +1,11 @@
+{
+	"date": "2026-12-25",
+	"new": [],
+	"changed": [
+		"Every crypt floor now has five braziers instead of ten, spread along the way to the boss, with the first a good walk from the stairs. Floors you had partly lit keep their share of light.",
+		"Each brazier you leave unlit makes that floor's boss 30% stronger, up from 15%, so a floor with none lit is as hard as before.",
+		"A lit brazier gives back 40% of your health and Mana, up from 20%, once a trip, when you are missing at least that much of either.",
+		"Quests that ask you to light braziers ask for about half as many."
+	],
+	"fixed": []
+}

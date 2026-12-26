@@ -169,7 +169,7 @@ func _round(b: String) -> void:
 
 
 ## Nick, Dec 24: braziers still cold when a floor's boss is fought make it stronger in health, damage
-## and armour, 15% for each. With all lit it is as strong as it always is, and a lost
+## and armour, 30% for each. With all lit it is as strong as it always is, and a lost
 ## fight leaves it as it was before.
 func _cold() -> void:
 	var fi = main.fights
@@ -180,7 +180,7 @@ func _cold() -> void:
 	cr.level = n
 	cr._park(n)
 	var ids: Array = cr.brazier_ids(n)
-	_ok(ids.size() == 10, "floor %d should have ten braziers, not %d" % [n, ids.size()])
+	_ok(ids.size() == 5, "floor %d should have five braziers, not %d" % [n, ids.size()])
 	var keep: Array = cr.deep["lit"].duplicate()
 	cr.deep["lifted"].erase(n)
 	var m = _boss(b)
@@ -188,7 +188,7 @@ func _cold() -> void:
 		for id in fi.locks.locks.get(b, []):
 			main.quests[str(id)] = {"s": "a", "p": [0, 0, 0]}
 	var seen := {}
-	for k in [10, 4, 0]:
+	for k in [5, 2, 0]:
 		for id in ids:
 			cr.deep["lit"].erase(id)
 		cr.deep["lit"].append_array(ids.slice(0, k))
@@ -200,13 +200,13 @@ func _cold() -> void:
 		_run(0.3)
 		_ok(fi.active.has(m), "%s: the fight should start with %d braziers lit" % [b, k])
 		seen[k] = [m.max_hp, float(m.ex["base_dmg"]), m.armor]
-		_ok(cr.boss_text(n) == ("" if k == 10 else "%s: +%d%% health, damage and armour (15%% for each brazier you haven't lit)" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
+		_ok(cr.boss_text(n) == ("" if k == 5 else "%s: +%d%% health, damage and armour (30%% for each brazier you haven't lit)" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
 		fi.reset(m)
 		_ok(is_equal_approx(m.armor, float(m.ex["plain_armor"])) and is_equal_approx(float(m.ex["base_dmg"]), float(m.ex["plain_dmg"])), "%s should be its plain self after a lost fight" % b)
-	# boss_per_cold 0.15: six of ten cold is 1.9, all ten cold is 2.5
+	# boss_per_cold 0.3: three of five cold is 1.9, all five cold is 2.5
 	for i in 3:
-		_ok(absf(seen[0][i] / seen[10][i] - 2.5) < 0.03 and absf(seen[4][i] / seen[10][i] - 1.9) < 0.03,
-			"%s with 10, 4 and 0 braziers lit: %s should go 1, 1.9, 2.5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[10][i], seen[4][i], seen[0][i]])
+		_ok(absf(seen[0][i] / seen[5][i] - 2.5) < 0.03 and absf(seen[2][i] / seen[5][i] - 1.9) < 0.03,
+			"%s with 5, 2 and 0 braziers lit: %s should go 1, 1.9, 2.5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[5][i], seen[2][i], seen[0][i]])
 	cr.deep["lifted"].append(n)
 	_ok(cr.boss_mult(n) == 1.0, "a floor whose dark has lifted has no cold braziers")
 	cr.deep["lifted"].erase(n)

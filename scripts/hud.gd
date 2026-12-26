@@ -2069,7 +2069,7 @@ func _obj_lines(q: Dictionary) -> Array:
 	var objs: Array = q["objectives"]
 	for i in objs.size():
 		var o: Dictionary = objs[i]
-		var v: int = qref.prog_of(str(q["id"]), i)
+		var v: int = mini(qref.prog_of(str(q["id"]), i), int(o["count"]))   # a goal may have been lowered since
 		out.append("%s: %d/%d" % [str(o["label"]), v, int(o["count"])])
 	return out
 

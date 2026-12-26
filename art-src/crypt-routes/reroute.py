@@ -2,7 +2,7 @@
 """Turns the crypt's straight floors into winding ones, in data/barrow.json.
 
     python3 art-src/crypt-routes/reroute.py
-    python3 art-src/crypt-braziers/place_braziers.py     (always after it: ten braziers a floor)
+    python3 art-src/crypt-braziers/place_braziers.py     (always after it: five braziers a floor)
     python3 art-src/crypt-secrets/place_secrets.py       (then the hidden rooms)
 
 Nick, Dec 24: the floors felt like "a single hallway with offshooting branches". On 9 of the 15 the way
