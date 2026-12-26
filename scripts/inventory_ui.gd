@@ -437,14 +437,14 @@ func _fill_bags() -> void:
 		var b := _slot_button(id, it.use_bag.bind(i), n, "bag")
 		b.set_drag_forwarding(
 			func(_at): return _start_bag_drag(b, i, id),
-			func(_at, d): return d is Dictionary and (d.has("bag") or d.has("box")),
+			func(_at, d): return d is Dictionary and (d.has("bag") or d.has("box") or d.has("figure")),
 			func(_at, d): _drop_on_bag(d, i))
 		bag_grid.add_child(b)
 	money_label.text = it.money_text(it.money) + "   (%d free)" % it.free_slots()
 	junk_btn.visible = vendor_visible()
 
 
-## Something from the bags or from an open strongroom is dropped on bag slot i.
+## Something from the bags, an open strongroom or a figure in the house is dropped on bag slot i.
 func _drop_on_bag(d: Dictionary, i: int) -> void:
 	if d.has("bag"):
 		if _still_there(d):

@@ -84,9 +84,22 @@ func _put(i: int, from: String, b: int, place: String) -> String:
 	return ""
 
 
-## The piece in one place comes back to the bags. False when there is no room.
+## The piece in one place comes back to the bags. False when there is no room. With j it goes to that bag
+## slot: gear there that belongs in the same place goes onto the figure, and for anything else the piece
+## takes a free slot, so that nothing ends up where it can't be worn.
 func take(i: int, place: String, j: int = -1) -> bool:
+	if j >= 0 and it.bags[j] != null:
+		if _fits(i, place, str(it.bags[j]["id"])) and _put(i, "bags", j, place) == "":
+			return true
+		j = -1
 	return st.move(box(i), places.find(place), "bags", j) > 0
+
+
+## Whether a piece can go in that place on figure i.
+func _fits(i: int, place: String, id: String) -> bool:
+	if str(it.item(id).get("slot", "")) == it.slot_kind(place):
+		return true
+	return place == "offhand" and it.can_off_hand(id) and it.can_off_hand(str(worn(i).get("mainhand", "")))
 
 
 ## Everything comes back to the bags. False when some of it had no room.
@@ -152,7 +165,8 @@ func _hands_fit(theirs: Dictionary) -> bool:
 	return true
 
 
-## The sets of which the player carries or stores pieces a figure could wear: name -> how many places.
+## The sets of which the player carries or stores pieces a figure could wear: name -> how many places they
+## fill. Rings, and the blades of a class that fights with two, fill up to two.
 func sets_at_hand() -> Dictionary:
 	var out := {}
 	for q in _loose():
@@ -160,9 +174,11 @@ func sets_at_hand() -> Dictionary:
 		if nm != "":
 			if not out.has(nm):
 				out[nm] = {}
-			out[nm][str(it.item(q["id"])["slot"])] = true
+			var sl := str(it.item(q["id"])["slot"])
+			var most := 2 if sl == "ring" or it.can_off_hand(q["id"]) else 1
+			out[nm][sl] = mini(most, int(out[nm].get(sl, 0)) + 1)
 	for nm in out.keys():
-		out[nm] = out[nm].size()
+		out[nm] = out[nm].values().reduce(func(a, b): return a + b, 0)
 	return out
 
 
@@ -178,26 +194,39 @@ func _loose() -> Array:
 
 
 ## Puts every piece of a set the player carries or stores onto figure i, the best of each. What it wore
-## there goes where the new piece came from. Returns how many pieces it got.
+## there goes where the new piece came from. The second of two like rings only goes on when there is no
+## other, for a set counts them once. Returns how many pieces it got.
 func dress(i: int, set_name: String) -> int:
 	var n := 0
 	for place in places:
-		var kind: String = it.slot_kind(place)
 		var best := {}
 		for q in _loose():
 			var item: Dictionary = it.item(q["id"])
-			if str(item.get("set", "")) != set_name or str(item["slot"]) != kind:
+			if str(item.get("set", "")) != set_name or not _fits(i, place, q["id"]):
 				continue
-			if best.is_empty() or it._worth(item) > it._worth(it.item(best["id"])):
+			if best.is_empty() or _better(i, place, q["id"], best["id"]):
 				best = q
 		if best.is_empty():
 			continue
 		var on := worn(i)
 		var now := str(on.get(place, ""))
-		if now != "" and str(it.item(now).get("set", "")) == set_name and it._worth(it.item(now)) >= it._worth(it.item(best["id"])):
+		if now != "" and str(it.item(now).get("set", "")) == set_name and not _better(i, place, best["id"], now):
 			continue
 		if place == "offhand" and _two_hand(str(on.get("mainhand", ""))):
 			continue
 		if _put(i, best["from"], best["k"], place) == "":
 			n += 1
 	return n
+
+
+## Whether piece a is the better one for that place than b: not a copy of the ring on the other hand, then
+## the one worth more.
+func _better(i: int, place: String, a: String, b: String) -> bool:
+	var other := str(worn(i).get({"ring1": "ring2", "ring2": "ring1"}.get(place, ""), ""))
+	if other != "":
+		var twin: String = it.set_log.base_of(other)
+		var a_like: bool = it.set_log.base_of(a) == twin
+		var b_like: bool = it.set_log.base_of(b) == twin
+		if a_like != b_like:
+			return b_like
+	return it._worth(it.item(a)) > it._worth(it.item(b))
