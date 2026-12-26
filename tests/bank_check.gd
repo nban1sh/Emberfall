@@ -86,16 +86,20 @@ func _place() -> void:
 	_ok(keeper != null and Vector2(keeper.x, keeper.z).distance_to(ui.at) < 4.0, "the keeper stands by the chest")
 	_ok(wd.walkable(keeper.x, keeper.z, 0.3), "and not inside anything")
 	_ok(not wd.walkable(ui.at.x, ui.at.y, 0.3), "the chest can't be walked through")
-	var spot: Vector2 = ui.at + Vector2(-0.6, 1.3)
+	var spot: Vector2 = ui.at + Vector2(0.0, 1.4)
 	_ok(wd.walkable(spot.x, spot.y, 0.4), "there is room in front of it")
 	main.P.x = spot.x
 	main.P.z = spot.y
 	await _frames(40)
+	main.yaw = 0.0
+	main.pitch = 0.45
+	await _frames(40)
+	_ok(main.wd.interior_at(main.cam.position.x, main.cam.position.z).get("kind", "") == "bank", "the camera stays in the room with the player, in line with the door")
 	_ok(ui.tag.visible, "the chest says how to open it")
 	main.interact()
 	_ok(ui.is_open() and main.hud.panels["bags"].visible, "the key opens it, with the bags")
-	main.P.x = ui.at.x + 1.0
-	main.P.z = ui.at.y + 12.0
+	main.P.x = ui.at.x
+	main.P.z = ui.at.y + 9.0
 	for i in 60:
 		await _frames(2)
 		if not ui.is_open():
@@ -242,8 +246,8 @@ func _pictures() -> void:
 	it.locked[st.slots("bank_gear")[2]["id"]] = true
 	main.hud.close_panels()
 	main.time_of_day = 0.4
-	main.P.x = ui.at.x - 1.0
-	main.P.z = ui.at.y + 3.4
+	main.P.x = ui.at.x
+	main.P.z = ui.at.y + 1.6
 	ui.shelf = "gear"
 	ui.open()
 	await _frames(30)
@@ -258,10 +262,12 @@ func _pictures() -> void:
 	cam.far = main.cam.far
 	root.add_child(cam)
 	var y: float = main.wd.ground_y(ui.at.x, ui.at.y)
-	cam.look_at_from_position(Vector3(ui.at.x - 2.6, y + 2.3, ui.at.y + 6.8), Vector3(ui.at.x + 0.2, y + 1.4, ui.at.y))
 	cam.make_current()
-	main.P.x = ui.at.x - 5.0
-	await _frames(30)
-	await _shot("strongroom")
-	cam.look_at_from_position(Vector3(ui.at.x - 9.0, y + 9.0, ui.at.y + 13.0), Vector3(ui.at.x, y, ui.at.y + 1.0))
-	await _shot("from_above")
+	# from the square, the front, and inside the door
+	for v in [["bank_square", Vector3(-9.0, 7.0, 15.0), Vector3(-1.0, 2.0, 2.0)], ["bank_front", Vector3(2.6, 2.2, 13.5), Vector3(-0.8, 3.0, 4.0)],
+			["bank_inside", Vector3(1.6, 2.5, 3.9), Vector3(-0.9, 1.0, -0.6)]]:
+		cam.look_at_from_position(Vector3(ui.at.x, y, ui.at.y) + v[1], Vector3(ui.at.x, y, ui.at.y) + v[2])
+		main.P.x = ui.at.x - (0.0 if v[0] == "bank_inside" else 5.0)
+		main.P.z = ui.at.y + (1.6 if v[0] == "bank_inside" else 9.0)
+		await _frames(20)
+		await _shot(v[0])

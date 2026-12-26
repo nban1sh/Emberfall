@@ -27,7 +27,7 @@ func setup(hud_ref, items_ref) -> void:
 	var sr: Array = wd.d["courtyard"]["strongroom"]
 	var p: Vector3 = wd.tw(float(sr[0]), float(sr[1]))
 	at = Vector2(p.x, p.z)
-	var box: VBoxContainer = hud._panel(KEY, "The Strongroom", 620, 540)
+	var box: VBoxContainer = hud._panel(KEY, "Fort Aldmere Bank", 620, 540)
 	hud._place(hud.panels[KEY], 0.5, 0.5, 0.5, 0.5, -650, -290, -30, 250)
 	tabs = HBoxContainer.new()
 	box.add_child(tabs)
@@ -43,7 +43,7 @@ func setup(hud_ref, items_ref) -> void:
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(room)
 	var mats: Button = hud._button("Store materials", store_materials)
-	mats.tooltip_text = "Puts every ember and other crafting material in your bags into the strongroom."
+	mats.tooltip_text = "Puts every ember and other crafting material in your bags into the bank."
 	row.add_child(mats)
 	var sort: Button = hud._button("Sort", func():
 		st.sort_box(st.shelf_box(shelf))
@@ -61,7 +61,7 @@ func setup(hud_ref, items_ref) -> void:
 	tag.no_depth_test = true
 	tag.visible = false
 	it.main.add_child(tag)
-	tag.position = Vector3(p.x, wd.ground_y(p.x, p.z) + 1.75, p.z)
+	tag.position = Vector3(p.x, wd.floor_y(p.x, p.z) + 1.75, p.z)
 
 
 func is_open() -> bool:
@@ -98,7 +98,7 @@ func check_range() -> void:
 	var far := _far()
 	tag.visible = far < REACH + 1.0 and not is_open()
 	if tag.visible:
-		tag.text = "Strongroom\n" + it.main.keys.fill("[{interact}] Open your chest")
+		tag.text = "Your chest\n" + it.main.keys.fill("[{interact}] Open it")
 	if is_open() and (far > LEAVE or it.main.P.dead):
 		hud.close_panel(KEY)
 
