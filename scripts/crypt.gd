@@ -133,6 +133,9 @@ func _outdoor_waystones() -> void:
 		fort_way = outdoor[0]
 
 
+var leave_out := true    # whether what stands behind walls is left out of the picture; the speed test turns it off to compare
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
@@ -176,8 +179,9 @@ func _process(delta: float) -> void:
 	if not parked_once:
 		parked_once = true
 		_park(level)
-	# Creatures, lamps and rooms wholly behind rock are not drawn.
-	main.get_viewport().use_occlusion_culling = level > 0 and cb.hides(level, main.cam.global_position)
+	# What stands wholly behind the crypt's rock, or the fort's walls and houses, is not drawn.
+	var eye: Vector3 = main.cam.global_position
+	main.get_viewport().use_occlusion_culling = leave_out and (cb.hides(level, eye) if level > 0 else main.wb.fort.hides(eye))
 	main.omens.tick(dt)
 	if going != "":
 		_set_out_tick(dt)

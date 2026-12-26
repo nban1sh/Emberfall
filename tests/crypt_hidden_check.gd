@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks that the rock which hides things in the crypt (crypt_cave.gd _core) stays inside the walls that are
-## drawn, on every floor, so nothing in view is ever left out.
+## drawn, on every floor, so nothing in view is ever left out. Also when the fort's walls may hide things.
 ##   godot --headless --path . --script res://tests/crypt_hidden_check.gd
 const CryptCave = preload("res://scripts/crypt_cave.gd")
 const REACH := 0.15        # metres a wall's face must keep from it
@@ -35,8 +35,20 @@ func _run() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(task)
 	for k in infos.size():
 		_floor(game, k + 1, found[k])
+	_fort(game)
 	print("[hidden] %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	quit(int(bad > 0))
+
+
+func _fort(game) -> void:
+	var fort = game.wb.fort
+	var sp: Array = game.wd.d["spawn"]
+	var square: Vector3 = game.wd.tw(float(sp[0]), float(sp[1])) + Vector3(0, 3, 0)
+	_ok(fort._core_v.size() > 40 and fort.hides(square), "the fort's walls hide what is behind them")
+	_ok(not fort.hides(square + Vector3(300, 0, 0)), "but not far away")
+	for h in game.wd.d["fort"]["houses"]:
+		var at: Vector3 = game.wd.tw(float(h["x"]), float(h["y"]))
+		_ok(not fort.hides(Vector3(at.x, game.wd.FORT_LEVEL + 2.0, at.z)), "nor from inside the house at %s, %s" % [h["x"], h["y"]])
 
 
 func _floor(game, n: int, pieces: Array) -> void:

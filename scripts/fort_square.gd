@@ -90,6 +90,12 @@ func build_square() -> void:
 		_drum(timber, Transform3D(Basis(), Vector3(p.x, _gy(p) - 0.2, p.y)), 0.09, 0.07, 1.6, 6, DARK_WOOD, LOG, false)
 		wd.add_shape(0, p.x, p.y, 0.12, 0.0)
 	_flush()
+	var hide := OccluderInstance3D.new()
+	hide.name = "FortCore"
+	var sheets := ArrayOccluder3D.new()
+	sheets.set_arrays(_core_v, _core_ix)
+	hide.occluder = sheets
+	wb.root.add_child(hide)
 
 
 # ---------------- gathering triangles ----------------
@@ -265,6 +271,29 @@ func _soften_line(a: Vector2, b: Vector2) -> void:
 		wd.soften(int(round(q.x)), int(round(q.y)))
 
 
+# ---------------- what the walls hide ----------------
+const HIDE_NEAR := 110.0       # metres from the square; further off the walls hide too little to look
+var _core_v := PackedVector3Array()
+var _core_ix := PackedInt32Array()
+var _solid: Array = []         # [world to house, half its size] of each closed house
+
+
+## An upright sheet inside a wall, from a to b. It is never drawn: the engine leaves out what stands wholly behind
+## it. It must stay well inside what is drawn, and have no window or door in it.
+func _core(a: Vector2, b: Vector2, low: float, top: float) -> void:
+	var k := _core_v.size()
+	_core_v.append_array([Vector3(a.x, low, a.y), Vector3(b.x, low, b.y), Vector3(b.x, top, b.y), Vector3(a.x, top, a.y)])
+	_core_ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+
+
+## Whether the walls and houses may hide things from a camera at p: near the fort, and not from inside a house's wall.
+func hides(p: Vector3) -> bool:
+	var sp := _w(wd.d["spawn"])
+	return Vector2(p.x, p.z).distance_to(sp) < HIDE_NEAR and not _solid.any(func(s):
+		var q: Vector3 = s[0] * p
+		return absf(q.x) < s[1].x + 0.4 and absf(q.z) < s[1].y + 0.4 and q.y < 7.0)
+
+
 # ---------------- stone walls ----------------
 ## A stone wall along its corners. Old ones have an uneven top with bites out of it, bulges, moss at
 ## the foot and on the crest, and only some of their crenels; "ruin" 0..1 says how far it has come
@@ -299,6 +328,7 @@ func _stone_wall(w: Dictionary) -> void:
 			for sg in [-1.0, 1.0]:
 				_wall_face(prof[i], prof[i + 1], side * sg, old, d * sg)
 			_wall_top(prof[i], prof[i + 1], side, old)
+			_core(prof[i][0], prof[i + 1][0], wd.FORT_LEVEL - 1.0, minf(prof[i][1], prof[i + 1][1]) - 0.3)
 		for e in [[prof[0], -1.0], [prof[n], 1.0]]:
 			_wall_end(e[0], side, d * e[1], old)
 		_crenels(a, b, d, prof, old, ruin)
@@ -896,6 +926,12 @@ func _house(h: Dictionary) -> void:
 	_box(stone, xf * Transform3D(Basis(), Vector3(0, -0.3, 0)), Vector3(lw + 0.45, 0.9, ld + 0.45), OLD_DARK, true, 0.8)
 	# Closed and dark behind the windows.
 	_box(paint_vc, xf * Transform3D(Basis(), Vector3(0, rows * wall_h / 2.0, 0)), Vector3(lw - 0.6, rows * wall_h, ld - 0.6), Color("#1d1610"), false)
+	var hw := lw / 2.0 - 0.45
+	var hd := ld / 2.0 - 0.45
+	_solid.append([xf.affine_inverse(), Vector2(hw, hd)])
+	var at4: Array = [Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), Vector3(hw, 0, hd), Vector3(-hw, 0, hd)].map(func(q): return Vector2((xf * q).x, (xf * q).z))
+	for i in 4:
+		_core(at4[i], at4[(i + 1) % 4], xf.origin.y - 0.5, xf.origin.y + rows * wall_h - 0.2)
 	var door_i := nw / 2
 	for row in rows:
 		for side in 4:
