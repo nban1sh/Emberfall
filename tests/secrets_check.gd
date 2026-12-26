@@ -194,6 +194,7 @@ func _vault(s: Dictionary) -> void:
 	_ok(not se.chest_ready(id), id + ": the vault's chest opens by itself")
 	_ok(se.use() and se.rooms.runs.has(id), id + ": the vault doesn't spring")
 	_ok(not main.wd.walkable(neck.x, neck.z, 0.3), id + ": the way out stays open")
+	main.P.hp = main.P.max_hp     # five vaults in a row would be the end of anyone who stands still
 	# standing still is punished
 	var here := Vector3(main.P.x, 0, main.P.z)
 	var hp: float = main.P.hp
