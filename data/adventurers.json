@@ -260,25 +260,5 @@
     "shield_color": "#24427e"
    }
   }
- ],
- "chatter": [
-  "Anyone else after the Thornwatch Alpha? Watch yourself in the northwest.",
-  "These wolves never run out, do they.",
-  "Hilde's blades are worth every coin.",
-  "Mendroot by the stream again. Smells like wet socks.",
-  "Fort's quiet today. Good.",
-  "If you need a hand, the Group Finder knows where to find me.",
-  "Careful near the old watchtower, the boars there are mean."
- ],
- "join": [
-  "Glad to help. Lead the way.",
-  "Right behind you.",
-  "Let's go. I'll keep up.",
-  "Count me in."
- ],
- "leave": [
-  "Good hunting!",
-  "Call me if you need me.",
-  "Safe travels."
  ]
 }
