@@ -1180,6 +1180,16 @@
    "ceil": 6.24
   },
   {
+   "kind": "bank",
+   "x": 124,
+   "y": 117,
+   "w": 4,
+   "h": 3,
+   "interior": true,
+   "wall_h": 6.4,
+   "ceil": 6.24
+  },
+  {
    "kind": "chapel",
    "x": 106,
    "y": 129,
@@ -1421,7 +1431,7 @@
    [
     "props/farm/mdvl_props_feed_trough_01.glb",
     128.0,
-    118.4,
+    119.3,
     90,
     0.7,
     1
@@ -1429,7 +1439,7 @@
    [
     "props/stylized-armory/Bucket.001.fbx",
     128.1,
-    119.8,
+    120.4,
     0,
     0.45,
     0
@@ -1579,7 +1589,7 @@
     0
    ]
   ],
-  "notice_board": [
+  "strongroom": [126.0, 117.325], "notice_board": [
    122.4,
    118.4,
    -12

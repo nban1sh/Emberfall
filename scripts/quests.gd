@@ -457,6 +457,7 @@ func tick(dt: float) -> void:
 		_check_visit()
 		hud.check_dialog_range()
 		main.temper_ui.check_range()
+		main.bank_ui.check_range()
 
 
 ## Map circles for every open objective (WoW-style quest areas): where its monsters roam, where

@@ -129,7 +129,7 @@ func take_off(id: String) -> void:
 
 ## An item has left the player's hands for good: its enchantment is free to place again.
 func item_gone(item_id: String) -> void:
-	if main.items.owns(item_id):
+	if main.items.keeps(item_id):
 		return
 	var e := on_item(item_id)
 	if not e.is_empty():
@@ -166,7 +166,7 @@ func from_save(sv) -> void:
 		return
 	for e in of_class():
 		var item_id := str(sv.get(e["id"], ""))
-		if is_known(e) and main.items.owns(item_id) and str(main.items.item(item_id).get("slot", "")) == str(e["slot"]) \
+		if is_known(e) and main.items.keeps(item_id) and str(main.items.item(item_id).get("slot", "")) == str(e["slot"]) \
 				and on_item(item_id).is_empty():
 			placed[str(e["id"])] = item_id
 

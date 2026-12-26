@@ -58,7 +58,7 @@ func setup(hud_ref, items_ref) -> void:
 		func(_at, d): return d is Dictionary and d.has("bag"),
 		func(_at, d): if _still_there(d): ask_destroy(int(d["bag"])))
 	row.add_child(destroy_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it, or a draught or candle to the action bar. At a merchant, click to sell (Buy back undoes it). Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it, or a draught or candle to the action bar. At a merchant, click to sell (Buy back undoes it), and at the bank, click to store. Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
@@ -125,6 +125,8 @@ func refresh() -> void:
 		it.main.enchant_ui.refresh()
 	if it.main.temper_ui != null:
 		it.main.temper_ui.refresh()
+	if it.main.bank_ui != null:
+		it.main.bank_ui.refresh()
 
 
 func toggle_bags() -> void:
@@ -143,7 +145,7 @@ func _slot_button(id: String, cb: Callable, n: int = 1, mode: String = "") -> Bu
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
 	b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
-	var own := mode in ["bag", "worn"] and id != ""
+	var own := mode in ["bag", "worn", "bank"] and id != ""
 	b.pressed.connect(func():
 		if own and Input.is_key_pressed(KEY_CTRL):
 			it.toggle_lock(id)
@@ -433,17 +435,36 @@ func _fill_bags() -> void:
 		var b := _slot_button(id, it.use_bag.bind(i), n, "bag")
 		b.set_drag_forwarding(
 			func(_at): return _start_bag_drag(b, i, id),
-			func(_at, d): return d is Dictionary and d.has("bag"),
-			func(_at, d): if _still_there(d): it.move_bag(int(d["bag"]), i))
+			func(_at, d): return d is Dictionary and (d.has("bag") or d.has("box")),
+			func(_at, d): _drop_on_bag(d, i))
 		bag_grid.add_child(b)
 	money_label.text = it.money_text(it.money) + "   (%d free)" % it.free_slots()
 	junk_btn.visible = vendor_visible()
+
+
+## Something from the bags or from an open strongroom is dropped on bag slot i.
+func _drop_on_bag(d: Dictionary, i: int) -> void:
+	if d.has("bag"):
+		if _still_there(d):
+			it.move_bag(int(d["bag"]), i)
+	elif it.main.bank_ui.still_there(d):
+		it.main.bank_ui.take(str(d["box"]), int(d["slot"]), 0, i)
 
 
 ## Picks up what is in a bag slot. What can be used can also be dropped on the action bar.
 func _start_bag_drag(b: Button, i: int, id: String):
 	if id == "":
 		return null
+	var d := pick_up(b, {"bag": i, "id": id})
+	bag_drag = d
+	if it.item(id).has("use"):
+		d["bar_id"] = it.main.bar.POTION if id == it.potion_id() else id
+	return d
+
+
+## Starts dragging the item d["id"] from slot button b: its picture goes along with the mouse.
+func pick_up(b: Button, d: Dictionary) -> Dictionary:
+	var id := str(d["id"])
 	hide_tip()
 	var holder := Control.new()
 	var pic := Control.new()
@@ -454,10 +475,6 @@ func _start_bag_drag(b: Button, i: int, id: String):
 	pic.draw.connect(func(): draw_icon(pic, Rect2(Vector2.ZERO, pic.size), id))
 	holder.add_child(pic)
 	b.set_drag_preview(holder)
-	var d := {"bag": i, "id": id}
-	bag_drag = d
-	if it.item(id).has("use"):
-		d["bar_id"] = it.main.bar.POTION if id == it.potion_id() else id
 	return d
 
 
@@ -536,6 +553,7 @@ func _fill_character() -> void:
 
 func show_vendor(npc) -> void:
 	hud.close_dialog()
+	hud.close_panel("bank")   # a click in the bags must mean one thing
 	hud.panels["vendor"].visible = true
 	hud.panels["bags"].visible = true
 	vend_page = "buy"

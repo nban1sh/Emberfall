@@ -125,6 +125,8 @@ func _due(when: String) -> bool:
 			return it.bags.any(func(s): return s != null and it.item(str(s["id"])).has("slot") and it.can_equip(str(s["id"])) == "")
 		"shop":
 			return it.vendor_open()
+		"bank":
+			return main.bank_ui.is_open() or (main.P.lv >= 2 and it.free_slots() < it.bags.size() / 2 and main.wd.poly_dist(Vector2(main.P.x, main.P.z) / main.wd.C - Vector2(0.5, 0.5), main.wd.fort_yard) < 0.0)
 		"talent":
 			return tal.waiting() > 0 and tal.spec == "" and P.kills > 0
 		"spec":

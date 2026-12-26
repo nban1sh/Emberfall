@@ -192,6 +192,11 @@ func _run() -> void:
 	_ok(main.inv_ui.tip_panel.visible, "a relic's tooltip shows")
 	await _shot("relic")
 	hud.close_panels()
+	main.P.x = main.bank_ui.at.x   # it closes when the player is not there
+	main.P.z = main.bank_ui.at.y + 2.0
+	main.bank_ui.open()
+	await _window("bank", hud.panels["bank"])
+	hud.close_panels()
 	await _temper()
 	hud.show_death(true)
 	await _window("death", hud.death_box)

@@ -1004,9 +1004,11 @@ func _buildings() -> void:
 			lodge.setup(self)
 			if lodge.build(b):
 				continue
-		if kind in ["farmhouse", "barracks", "chapel", "smithy"] and _kit_building(b, kind):
+		if kind in ["farmhouse", "barracks", "chapel", "smithy", "bank"] and _kit_building(b, kind):
 			if kind == "smithy":
 				_smithy_yard(b)
+			elif kind == "bank":
+				fort.bank(b, _bmin(b) + 0.02)
 			continue
 		var w := float(b["w"]) * C
 		var dd := float(b["h"]) * C
@@ -1505,7 +1507,8 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	# Stone footing so the walls never float on a slope, and a dark inside behind the windows.
 	part(g, box(lw + 0.5, 1.0, ld + 0.5), stone_d, Vector3(0, -0.45, 0))
 	var barn := kind == "barn"
-	var brick := barn or kind in ["chapel", "smithy"]
+	var brick := barn or kind in ["chapel", "smithy", "bank"]
+	var all_brick := kind in ["chapel", "bank"]
 	var rows := 1 if (kind == "smithy" and not inside) else 2
 	var wall_h := 3.12
 	if not inside:
@@ -1514,9 +1517,9 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	for row in rows:
 		var y := row * wall_h
 		var lower := row == 0
-		var plain := "Wall_UnevenBrick_Straight" if (brick and (lower or kind == "chapel")) else ("Wall_Plaster_Straight" if lower else "Wall_Plaster_WoodGrid")
+		var plain := "Wall_UnevenBrick_Straight" if (brick and (lower or all_brick)) else ("Wall_Plaster_Straight" if lower else "Wall_Plaster_WoodGrid")
 		var win := "Wall_Plaster_Window_Wide_Round"
-		if kind == "chapel":
+		if all_brick:
 			win = "Wall_UnevenBrick_Window_Thin_Round"
 		elif brick and lower:
 			win = "Wall_UnevenBrick_Window_Wide_Round"
@@ -1544,7 +1547,8 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 				var nm := plain
 				if side == 0 and lower and i == door_i:
 					nm = door
-				elif (i % 2 == 1) != (n % 2 == 0) and not (barn and lower and side == 0) and not (kind == "smithy" and side == 0):
+				elif (i % 2 == 1) != (n % 2 == 0) and not (barn and lower and side == 0) and not (kind == "smithy" and side == 0) \
+						and not (kind == "bank" and lower and side != 0):   # (nobody climbs in at the back)
 					nm = win
 				_kit_put(g, nm, pos, ry)
 				if nm == door:
@@ -1554,7 +1558,7 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 					_kit_put(g, "Window_Thin_Round1" if win.contains("Thin") else "Window_Wide_Round1", pos, ry)
 					if win.contains("Wide") and kind != "smithy":
 						_kit_put(g, "WindowShutters_Wide_Round_Open", pos, ry)
-		var corner := "Corner_Exterior_Brick" if (brick and (lower or kind == "chapel")) else "Corner_Exterior_Wood"
+		var corner := "Corner_Exterior_Brick" if (brick and (lower or all_brick)) else "Corner_Exterior_Wood"
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
 				if corner == "Corner_Exterior_Brick":
