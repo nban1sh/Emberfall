@@ -78,7 +78,9 @@ func _run() -> void:
 	main.delete_slot(2)
 	main._move_old_save()
 	_ok(main.slot_list()[1].is_empty(), "a deleted character doesn't come back from the old save")
-	_ok(hud.select_box.visible and not hud.title_box.visible, "the title screen opens on the character list")
+	_ok(hud.title_screen.visible and not hud.select_box.visible, "the game opens on the title screen")
+	hud.title_screen.play()
+	_ok(hud.select_box.visible and not hud.title_screen.visible and not hud.title_box.visible, "Play opens the character list")
 	_ok(main.crypt.DEEP_SAVE == main.deep_path(1), "the crypt saves into slot 1")
 
 	# a new test character goes in the next free slot

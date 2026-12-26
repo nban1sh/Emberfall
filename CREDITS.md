@@ -69,3 +69,4 @@ Each pack's own licence file is kept next to its files under assets/.
 - Polytope Studio modular armour and weapons, Mixamo characters and animations, Dire Wolf (Literock),
   Forge farm animals and the other packs: used under their own licences, kept in each folder.
   These packs may not be redistributed on their own.
+- Cinzel, the lettering of the game's name (assets/ui/title): The Cinzel Project Authors, SIL Open Font License 1.1.
