@@ -958,6 +958,46 @@
    ]
   },
   {
+   "id": "gerda",
+   "name": "Gerda Crane",
+   "title": "Keeper of the Strongroom",
+   "x": 125.85,
+   "y": 118.4,
+   "face": 0,
+   "look": {
+    "uniform": "garrison",
+    "uniform_colors": {
+     "cloth1": "#5a2f3c"
+    },
+    "skin": "#e0b48c",
+    "hair": "#8d8a86",
+    "cloth": "#5a2f3c",
+    "trim": "#c9a34a",
+    "role": "villager",
+    "female": true,
+    "parts": {
+     "hair": "hair_01"
+    },
+    "_set": "arms_folded"
+   },
+   "lines": [
+    "Do you want your chest? Everything's where you left it. I checked this morning.",
+    "If your bags are getting heavy, leave some of it with me. It doesn't cost anything, the Captain pays for the guard.",
+    "Somebody left a cheese in here over the winter once, so now I look through whatever people bring me."
+   ],
+   "services": [
+    {
+     "kind": "bank",
+     "label": "Open my chest."
+    },
+    {
+     "kind": "ask",
+     "label": "Is it safe here?",
+     "reply": "The back wall is the old ward wall, and that's six feet of stone. I've got the only key, and I sleep over there at the inn, so I'd hear it. In eleven years the only thing I've lost is one glove."
+    }
+   ]
+  },
+  {
    "id": "tilda",
    "name": "Tilda Marsh",
    "title": "Innkeeper",

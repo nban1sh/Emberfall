@@ -85,6 +85,7 @@ func build_square() -> void:
 		_house(h)
 	_mason_scaffold()
 	_notice_board(cy["notice_board"])
+	_strongroom(cy["strongroom"])
 	for t in cy["torches"]:
 		var p := _w(t)
 		_drum(timber, Transform3D(Basis(), Vector3(p.x, _gy(p) - 0.2, p.y)), 0.09, 0.07, 1.6, 6, DARK_WOOD, LOG, false)
@@ -713,6 +714,77 @@ func _stall(s: Dictionary) -> void:
 	wd.add_shape(1, q.x, q.z, 1.55, 0.5, yaw, g.origin.y + 0.97)
 	q = g * Vector3(0, 0, -0.75)
 	wd.add_shape(1, q.x, q.z, 1.5, 0.35, yaw, g.origin.y + 0.65)
+
+
+## The strongroom: a small open vault built on to the old ward's wall, with the big chest anyone in the
+## fort may use, smaller ones on a shelf behind bars, and a gold coin for a sign. t is [tile x, tile y,
+## yaw deg] of the big chest; the front is local +z.
+func _strongroom(t: Array) -> void:
+	var p := _w(t)
+	var yaw := deg_to_rad(float(t[2]))
+	var g := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, _gy(p), p.y))
+	var put := func(m: Material, at: Vector3, size: Vector3, col: Color, shadow := true) -> void:
+		_box(m, g * Transform3D(Basis(), at), size, col, shadow)
+	var iron := Color("#544e48")
+	var gold := Color("#d9a83a")
+	# floor, back and side walls in courses of cut stone
+	put.call(stone, Vector3(0, -0.12, -0.1), Vector3(4.9, 0.4, 2.7), MID_TRIM, false)
+	for row in 6:
+		var y := 0.27 + row * 0.42
+		for k in 5:
+			var w := 0.94
+			put.call(stone, Vector3(-1.9 + k * 0.95, y, -1.3 + 0.03 * _h(k, row)), Vector3(w, 0.4, 0.4), _shade(MID, 0.8 + 0.2 * _h(k, row, 3)))
+		for sx in [-1.0, 1.0]:
+			for k in 2:
+				var long := 0.94 if (k + row) % 2 == 0 else 0.7
+				put.call(stone, Vector3(sx * (2.2 + 0.03 * _h(k, row, 5)), y, -0.75 + k * 0.92), Vector3(0.42, 0.4, long), _shade(MID, 0.8 + 0.2 * _h(k + sx * 3, row, 4)))
+	# the front beam on two posts, and a slate roof leaning on the wall behind
+	for sx in [-1.0, 1.0]:
+		put.call(timber, Vector3(sx * 2.2, 1.2, 1.0), Vector3(0.24, 2.4, 0.24), DARK_WOOD)
+	put.call(timber, Vector3(0, 2.46, 1.0), Vector3(5.0, 0.24, 0.24), DARK_WOOD)
+	for k in 5:
+		_box(roof, g * Transform3D(Basis(Vector3.RIGHT, 0.24), Vector3(0, 3.24 - k * 0.145, -1.35 + k * 0.62)), Vector3(5.3, 0.1, 0.72), _shade(Color("#5f6a78"), 0.9 + 0.05 * (k % 3)))
+	# the sign: a gold coin on an iron hanger
+	put.call(paint_vc, Vector3(-1.35, 2.3, 1.16), Vector3(0.05, 0.3, 0.05), iron, false)
+	_drum(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(-1.35, 1.93, 1.13)), 0.3, 0.3, 0.07, 20, _shade(gold, 0.8), gold)
+	_drum(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(-1.35, 1.93, 1.19)), 0.2, 0.2, 0.03, 16, _shade(gold, 0.6), _shade(gold, 0.7), false)
+	# a shelf of small lockboxes along the back, behind bars
+	for y in [1.35, 1.95]:
+		put.call(timber, Vector3(0, y, -0.9), Vector3(4.0, 0.07, 0.42), LOG)
+		for k in 6:
+			if _h(k, y, 8) > 0.86:
+				continue
+			var x := -1.62 + k * 0.65
+			var h := 0.24 + 0.12 * _h(k, y, 9)
+			put.call(timber, Vector3(x, y + 0.035 + h / 2.0, -0.9), Vector3(0.46, h, 0.32), LOG.lerp(DARK_WOOD, _h(k, y, 7)), false)
+			for sx in [-0.14, 0.14]:
+				put.call(paint_vc, Vector3(x + sx, y + 0.04 + h / 2.0, -0.9), Vector3(0.05, h + 0.02, 0.345), iron, false)
+			put.call(paint_vc, Vector3(x, y + 0.035 + h * 0.6, -0.73), Vector3(0.07, 0.09, 0.03), gold, false)
+	for k in 14:
+		put.call(paint_vc, Vector3(-1.95 + k * 0.3, 1.85, -0.62), Vector3(0.035, 1.25, 0.035), iron, false)
+	for y in [1.22, 2.44]:
+		put.call(paint_vc, Vector3(0, y, -0.62), Vector3(4.0, 0.06, 0.05), iron, false)
+	# the big chest, on a step of its own
+	put.call(stone, Vector3(0, 0.13, 0), Vector3(1.9, 0.14, 1.1), _shade(MID_TRIM, 0.85))
+	put.call(timber, Vector3(0, 0.49, 0), Vector3(1.5, 0.58, 0.8), LOG)
+	for i in 5:   # the lid, five planks round
+		var a := deg_to_rad(-64.0 + i * 32.0)
+		_box(timber, g * Transform3D(Basis(Vector3.RIGHT, a), Vector3(0, 0.79 + cos(a) * 0.24, sin(a) * 0.35)), Vector3(1.5, 0.07, 0.235), LOG_NEW if i % 2 == 0 else LOG)
+	for sx in [-1.0, 1.0]:   # under the lid, closed at both ends
+		put.call(timber, Vector3(sx * 0.71, 0.86, 0), Vector3(0.07, 0.2, 0.62), DARK_WOOD, false)
+	for x in [-0.72, -0.27, 0.27, 0.72]:
+		put.call(paint_vc, Vector3(x, 0.49, 0), Vector3(0.09, 0.6, 0.84), iron, false)
+		for i in 5:
+			var a := deg_to_rad(-64.0 + i * 32.0)
+			_box(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, a), Vector3(x, 0.79 + cos(a) * 0.26, sin(a) * 0.37)), Vector3(0.09, 0.07, 0.25), iron, false)
+	put.call(paint_vc, Vector3(0, 0.77, 0), Vector3(1.54, 0.06, 0.85), iron, false)
+	put.call(paint_vc, Vector3(0, 0.72, 0.43), Vector3(0.24, 0.28, 0.05), gold, false)
+	put.call(paint_vc, Vector3(0, 0.7, 0.46), Vector3(0.05, 0.1, 0.02), Color("#1a1410"), false)
+	# what can't be walked through: three walls (the bars stand close to the back one) and the chest
+	for s in [[0.0, -1.05, 2.4, 0.48], [-2.2, -0.05, 0.22, 1.17], [2.2, -0.05, 0.22, 1.17]]:
+		var q := g * Vector3(s[0], 0, s[1])
+		wd.add_shape(1, q.x, q.z, s[2], s[3], yaw)
+	wd.add_shape(1, p.x, p.y, 0.95, 0.55, yaw, g.origin.y + 1.1)
 
 
 ## The notice board: two posts, a little roof and pinned-up papers. t is [tile x, tile y, yaw deg].

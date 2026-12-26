@@ -24,6 +24,7 @@ const EnchantUI = preload("res://scripts/enchant_ui.gd")
 const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
+const BankUI = preload("res://scripts/bank_ui.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const Shrine = preload("res://scripts/shrine.gd")
 const Portal = preload("res://scripts/portal.gd")
@@ -180,6 +181,7 @@ var enchant_ui
 var tempering     # tempering.gd: gear heated at the Ember Forge
 var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
+var bank_ui
 var forge         # ember_forge.gd
 var shrine        # shrine.gd
 var portal        # portal.gd: the Homeward Candle and the door it opens
@@ -382,6 +384,8 @@ func _ready() -> void:
 	enchant_ui.setup(hud, enchants)
 	temper_ui = TemperUI.new()
 	temper_ui.setup(hud, tempering)
+	bank_ui = BankUI.new()
+	bank_ui.setup(hud, items)
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
@@ -2033,7 +2037,7 @@ const GLANCE_S := 2.4
 ## True while the player has this person's attention: a talk, shop or forge window, or something they just said.
 func _in_talk(e: Ent) -> bool:
 	return e.say_t > 0.0 or (hud.dialog_open() and hud.dlg_npc == e) or (items.vendor_ent == e and hud.panels["vendor"].visible) \
-		or (temper_ui.smith == e and hud.panels["temper"].visible)
+		or (temper_ui.smith == e and hud.panels["temper"].visible) or (e.npc_id == BankUI.NPC and bank_ui.is_open())
 
 
 ## Which way a townsperson faces. People at a job, on guard or on an errand carry on when the player comes
@@ -2468,6 +2472,8 @@ func use_service(e, sv: Dictionary) -> void:
 		"temper":
 			hud.close_dialog()
 			temper_ui.open(e)
+		"bank":
+			bank_ui.open()
 		_:
 			hud.dialog_say(e.name, reply)
 
@@ -2828,7 +2834,7 @@ func interact() -> void:
 		_looted_at = Time.get_ticks_msec()
 		items.open_loot(c)
 		return
-	if inside and crypt.use_beside() or portal.use():
+	if inside and crypt.use_beside() or portal.use() or bank_ui.use():
 		return
 	if _talk_nearest():
 		return

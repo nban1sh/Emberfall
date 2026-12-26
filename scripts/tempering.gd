@@ -113,7 +113,7 @@ func cost(id: String) -> int:
 ## are still waiting for a pick counts with offers.
 func has_tempered(group: String, offers := false) -> bool:
 	for id in main.items.finds.made:
-		if (not list_of(id).is_empty() or offers and not offer_of(id).is_empty()) and main.items.owns(id) and group_of(main.items.item(id)) == group:
+		if (not list_of(id).is_empty() or offers and not offer_of(id).is_empty()) and main.items.keeps(id) and group_of(main.items.item(id)) == group:
 			return true
 	return false
 

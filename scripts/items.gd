@@ -30,6 +30,7 @@ var dirty := false
 var rng := RandomNumberGenerator.new()
 var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with their own stats
 var odds = preload("res://scripts/loot_odds.gd").new()   # how often bosses drop set pieces, and luck
+var storage = preload("res://scripts/storage.gd").new()  # the strongroom and other places to leave things
 
 
 func load_data() -> void:
@@ -44,6 +45,7 @@ func load_data() -> void:
 	rng.randomize()
 	finds.load_data(self)
 	odds.load_data(self)
+	storage.setup(self)
 	_empty_bags()
 
 
@@ -67,6 +69,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	equip = {}
 	finds.reset()
 	odds.reset()
+	storage.reset()
 	locked = {}
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
@@ -90,11 +93,12 @@ func to_save() -> Dictionary:
 		if s != null:
 			held.append(s["id"])
 	held.append_array(stored_ids())
+	held.append_array(storage.kept_ids())
 	var locks: Array = locked.keys().filter(func(id): return id in held)
 	for s in buyback:
 		held.append(s["id"])
 	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"odds": odds.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
+		"storage": storage.to_save(), "odds": odds.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -104,6 +108,7 @@ func from_save(sv) -> void:
 	_empty_bags()
 	finds.from_save(sv.get("finds", null), int(sv.get("finds_next", 1)))
 	odds.from_save(sv.get("odds", null))
+	storage.from_save(sv.get("storage", null))
 	var b = sv.get("bags", [])
 	if b is Array:
 		for i in mini(b.size(), bag_size()):
@@ -255,6 +260,11 @@ func stored_ids() -> Array:
 	for nm in stores:
 		out.append_array(stores[nm]["ids"].call())
 	return out
+
+
+## Whether an item is the player's at all: worn, in the bags or left in a store.
+func keeps(id: String) -> bool:
+	return owns(id) or stored_ids().has(id)
 
 
 ## How many of a set piece the player has, worn, in the bags or in a store, counting any made their own
@@ -648,8 +658,16 @@ func move_bag(from: int, to: int) -> void:
 ## Puts the bags in order: what can be used, then gear by the place it is worn and the finest first,
 ## then everything else, and junk last. Stacks of the same thing are joined.
 func sort_bags() -> void:
+	bags = in_order(bags)
+	bags.resize(maxi(bag_size(), bags.size()))
+	main.sfx("ui_bag")
+	_changed()
+
+
+## The full slots of a list like the bags, in that order.
+func in_order(list: Array) -> Array:
 	var n := {}
-	for s in bags:
+	for s in list:
 		if s != null:
 			n[s["id"]] = int(n.get(s["id"], 0)) + int(s["n"])
 	var ids: Array = n.keys()
@@ -662,14 +680,17 @@ func sort_bags() -> void:
 		rank[id] = [group, places.find(str(d.get("slot", ""))), -rarities.find(str(d.get("rarity", "common"))),
 			-int(d.get("level", 1)), str(d["name"]), str(id)]
 	ids.sort_custom(func(a, b): return rank[a] < rank[b])
-	_empty_bags()
+	var out: Array = []
 	for id in ids:
-		add(id, n[id])
-	main.sfx("ui_bag")
-	_changed()
+		var left := int(n[id])
+		while left > 0:
+			var k := mini(left, maxi(1, stack_max(id)))
+			out.append({"id": id, "n": k})
+			left -= k
+	return out
 
 
-## Clicking a bag slot: sell at a vendor, otherwise equip gear or drink a potion.
+## Clicking a bag slot: sell at a vendor, store in the open strongroom, otherwise equip gear or drink a potion.
 func use_bag(i: int) -> void:
 	var s = bags[i]
 	if s == null:
@@ -677,6 +698,9 @@ func use_bag(i: int) -> void:
 	var id: String = s["id"]
 	if vendor_open():
 		ui.ask_sell(i)
+		return
+	if main.bank_ui.is_open():
+		main.bank_ui.store(i)
 		return
 	var d := item(id)
 	if d.has("use"):
