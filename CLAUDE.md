@@ -54,7 +54,9 @@ Left open: what is unfinished, or a question for the other account or the owner
 ```
 
 - **Never push to main directly and never force-push.** Merge a pull request only when the owner says so. Before
-  merging, merge main into the branch and run every check again: the other account may have merged since.
+  merging, merge main into the branch, since the other account may have merged since. Then run the checks related to
+  the change, plus a few that start the game and load a save (`character_slots_check`, `deep_saves_check`,
+  `quit_to_title_check`). Run every check only for big changes, such as fights, the map or the save format.
 - Merge through the pull request, never by putting files together by hand. A hand merge once left the game
   unable to start.
 - If you have to resolve a conflict, keep both sides' work and say so in the note.
