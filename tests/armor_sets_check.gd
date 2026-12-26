@@ -313,7 +313,7 @@ func _tooltip() -> void:
 	_wear(1, "Thanesworn", 4)
 	it.add("thanesworn_greaves", 1)
 	var bb: String = it.ui.tip_bb("thanesworn_helm", "worn")
-	for p in ["The Thanesworn Set", "4 of 7 worn", "Breastplate", "Greaves (in bags)", "3 pieces: Cairn-Hardened", "5 pieces: Thane's Charge", "1 more to wake it", "7 pieces: Last of the Line"]:
+	for p in ["The Thanesworn Set", "4 of 7 worn", "Breastplate", "Greaves (in your bags)", "3 pieces: Cairn-Hardened", "5 pieces: Thane's Charge", "1 more to wake it", "7 pieces: Last of the Line"]:
 		_ok(bb.contains(p), "the tooltip says " + p)
 	_ok(not bb.contains("Signet") and not bb.contains("Longsword"), "the armour set is armour only")
 	bb = it.ui.tip_bb("thanesworn_helm", "worn", true)

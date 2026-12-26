@@ -119,6 +119,8 @@ func refresh() -> void:
 	if hud.panels["loot"].visible and it.open_corpse != null:
 		_fill_loot(it.open_corpse)
 	hud.refresh_items()
+	if hud.journal != null and hud.journal.tab == "sets":
+		hud.journal.refresh()
 	if it.main.enchant_ui != null:
 		it.main.enchant_ui.refresh()
 	if it.main.temper_ui != null:
@@ -301,7 +303,7 @@ func _set_bb(id: String, brief: bool) -> String:
 			var col := T_GOLD if p["worn"] else (T_WHITE if p["owned"] > 0 else T_FAR)
 			var txt: String = sets.short_name(p["id"])
 			if p["owned"] > 0 and not p["worn"]:
-				txt += " (in bags)"
+				txt += " (%s)" % str(it.set_log.copy_of(p["id"]).get("where", ""))
 			elif p["owned"] == 0:
 				var at: Array = it.floors_of(p["id"])
 				if not at.is_empty():
@@ -545,6 +547,7 @@ func _fill_character() -> void:
 	if idle > 0:
 		ench.add_theme_color_override("font_color", hud.GOLD)
 	chr_box.add_child(ench)
+	chr_box.add_child(hud._button("Armor sets", hud.journal.open_sets))
 	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
 
 

@@ -31,6 +31,7 @@ var rng := RandomNumberGenerator.new()
 var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with their own stats
 var odds = preload("res://scripts/loot_odds.gd").new()   # how often bosses drop set pieces, and luck
 var storage = preload("res://scripts/storage.gd").new()  # the strongroom and other places to leave things
+var set_log = preload("res://scripts/set_log.gd").new()      # the set pieces ever found, and who drops them
 
 
 func load_data() -> void:
@@ -46,6 +47,7 @@ func load_data() -> void:
 	finds.load_data(self)
 	odds.load_data(self)
 	storage.setup(self)
+	set_log.setup(self)
 	_empty_bags()
 
 
@@ -70,6 +72,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	finds.reset()
 	odds.reset()
 	storage.reset()
+	set_log.reset()
 	locked = {}
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
@@ -98,7 +101,7 @@ func to_save() -> Dictionary:
 	for s in buyback:
 		held.append(s["id"])
 	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"storage": storage.to_save(), "odds": odds.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
+		"storage": storage.to_save(), "odds": odds.to_save(), "collection": set_log.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -136,6 +139,7 @@ func from_save(sv) -> void:
 	for s in sv.get("buyback", []):
 		if s is Array and s.size() == 3 and known(str(s[0])):
 			buyback.append({"id": str(s[0]), "n": maxi(1, int(s[1])), "paid": maxi(0, int(s[2]))})
+	set_log.from_save(sv.get("collection", null))
 
 
 func _clear_world() -> void:
@@ -281,31 +285,32 @@ func owned_base(id: String) -> int:
 ## The same, counting its twins too: a Stalker's two branches have their own necklace, rings and the like
 ## for one shared small set, alike in all but the name, and nobody needs both.
 func owned_piece(id: String) -> int:
-	var d: Dictionary = defs[id]
 	var n := owned_base(id)
+	for o in twins(id):
+		n += owned_base(o)
+	return n
+
+
+## The same piece as made for a Stalker's other branch.
+func twins(id: String) -> Array:
+	var out: Array = []
+	var d: Dictionary = defs[id]
 	if not d.has("specs") or d.has("dmg"):
-		return n
+		return out
 	for o in defs:
 		var t: Dictionary = defs[o]
 		if o != id and t.has("specs") and t.get("bonus_set", "") == d.get("bonus_set", "") and t.get("piece", "") == d["piece"] \
 				and t.get("section", 0) == d["section"]:
-			n += owned_base(str(o))
-	return n
+			out.append(str(o))
+	return out
 
 
 ## The floors of the bosses that can drop a set piece, in order.
 func floors_of(id: String) -> Array:
-	var d: Dictionary = item(id)
 	var out: Array = []
-	for t in data["loot"]:
-		var sd: Dictionary = data["loot"][t].get("set_drop", {})
-		if sd.is_empty() or int(sd["section"]) != int(d.get("section", 0)) or not str(d.get("piece", "")) in sd["pieces"]:
-			continue
-		for sp in main.wd.cr["spawns"].get(t, []):
-			var n: int = main.wd.crypt_level(float(sp[0]))
-			if n > 0 and not n in out:
-				out.append(n)
-	out.sort()
+	for s in set_log.sources(id):
+		if not s["floor"] in out:
+			out.append(s["floor"])
 	return out
 
 
@@ -1361,6 +1366,7 @@ func tick(dt: float) -> void:
 	clock += dt
 	if dirty:
 		dirty = false
+		set_log.note()
 		if ui != null:
 			ui.refresh()
 		main._save()
