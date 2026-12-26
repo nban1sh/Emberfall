@@ -1,0 +1,472 @@
+{
+ "about": "What the adventurers of adventurers.json say, each in their own voice (scripts/party_talk.gd). people: one entry per roster id. manner is a note for whoever writes more lines and is never shown. join, leave, back (up again after falling), woods and crypt (when nothing is happening), places (coming to a part of the crypt, by its theme), boss, win, you_low and me_low (badly hurt), loot (a fine find), bosses (said instead of a boss line to that boss, by its type). Lines about a place or a boss are only heard there, so they give nothing away early.",
+ "rules": {
+  "_note": "Seconds, except low and well (shares of health) and hear (metres). gap: quiet after any line. urgent_gap: the same before a line about a boss or someone badly hurt. again: how long before the same kind of line is heard again. idle: from and to, between lines when nothing is happening. late: a line held up for longer than this is dropped. boss_wait and win_wait let the boss's own words and the banner go first.",
+  "gap": 12,
+  "urgent_gap": 5,
+  "idle": [
+   100,
+   200
+  ],
+  "roam": [
+   90,
+   200
+  ],
+  "hear": 18,
+  "late": 9,
+  "boss_wait": 4.5,
+  "win_wait": 3.5,
+  "place_wait": 4,
+  "loot_wait": 1.5,
+  "low": 0.3,
+  "well": 0.6,
+  "again": {
+   "you_low": 60,
+   "me_low": 60,
+   "loot": 120,
+   "back": 30
+  }
+ },
+ "people": {
+  "brannoc": {
+   "manner": "Big, warm and always hungry. Brags, then admits the truth a moment later. Hates that the Gaoler has the same name.",
+   "join": [
+    "Brannoc's here! You can stop worrying. Have you got anything to eat?",
+    "Good, I was getting bored. And lonely. Mostly bored."
+   ],
+   "leave": [
+    "Off to find supper, then. Shout if you need me.",
+    "You'll miss me. Everyone does. My mother does, anyway."
+   ],
+   "back": [
+    "I wasn't down. I was resting on the floor."
+   ],
+   "woods": [
+    "I fought a bear once. All right, it was a boar. It was a big boar.",
+    "Bess does a stew at the keep. I think about it more than I should.",
+    "If we see a wolf, I'll go first. If we see two, we'll go first together."
+   ],
+   "crypt": [
+    "Do you think the dead get hungry? I'd be furious.",
+    "I'm not scared. I'm walking close to you because it's narrow.",
+    "I brought a pie down here. I've been too worried to eat it, and that's never happened before."
+   ],
+   "places": {
+    "barrow": "It smells like my uncle's cellar. He never let us in there either.",
+    "gaol": "I don't like the cells. The doors are too small. I keep thinking about the doors.",
+    "deep": "Something's cooking. I'm not going to ask what.",
+    "court": "I can smell supper! Nobody let me near it. I mean it, hold my arm.",
+    "vault": "I've sweated through everything I own. If we get out, I'm sitting in the Mossbrook for a week."
+   },
+   "boss": [
+    "It's looking at me. Good! Look at me! Oh, that's a lot bigger up close.",
+    "Stay behind the shield. There's room, I'm wide."
+   ],
+   "win": [
+    "Did you see that? Tell people you saw that!",
+    "We did it! My legs are shaking, but we did it!"
+   ],
+   "you_low": [
+    "You're bleeding! Get behind me, I mean it!",
+    "Don't you dare fall over. I can't carry you and the shield."
+   ],
+   "me_low": [
+    "I'm fine! I'm not fine! Somebody help!",
+    "That one hurt. That one really hurt."
+   ],
+   "loot": [
+    "Oh, that's lovely. Can I hold it? Just for a minute.",
+    "If you ever get tired of that, you know where I am."
+   ],
+   "bosses": {
+    "gaoler": "His name's Brannoc? No. No, I'm not having that.",
+    "gutmaw": "I'll never complain about being hungry again."
+   }
+  },
+  "sela": {
+   "manner": "Brisk and bossy, like the best nurse you ever had. Scolds people because she is fond of them.",
+   "join": [
+    "All right. Show me your hands. Any cuts? Good, let's go.",
+    "I'll come. But you do what I say when you're hurt."
+   ],
+   "leave": [
+    "Eat something, and sleep. In that order.",
+    "Try to stay in one piece until I see you again."
+   ],
+   "back": [
+    "Nobody say a word. Everybody trips."
+   ],
+   "woods": [
+    "Is that how you've been wrapping that wrist? Come here. Later, then.",
+    "Mendroot's good for almost anything. It won't fix being careless, I've tried.",
+    "Drink some water. No, not from the pond."
+   ],
+   "crypt": [
+    "Don't touch the walls. I don't know what that is, and I don't want to find out on you.",
+    "If you feel dizzy, tell me. Don't be brave about it.",
+    "I've packed bandages for three days. I'd like to bring some home for once."
+   ],
+   "places": {
+    "barrow": "They've been dead a long time. They can't be helped. You can, so stay close.",
+    "gaol": "They kept sick people in these. I can tell. Let's not stop here.",
+    "deep": "Spider bites, burns and bad air. I'm going to be busy.",
+    "court": "Nobody eats anything, nobody drinks anything. I'm looking at you.",
+    "vault": "Keep drinking, and tell me the moment you stop sweating."
+   },
+   "boss": [
+    "Watch the floor, watch each other, and don't make me run.",
+    "I can mend a lot. Please don't make me prove it."
+   ],
+   "win": [
+    "Good. Now stand still and let me look at you.",
+    "Is everyone breathing? Then well done, all of you."
+   ],
+   "you_low": [
+    "You're badly hurt. Back off, now!",
+    "That's too much blood. Get out of there!"
+   ],
+   "me_low": [
+    "I need a moment! Keep it off me!",
+    "I can't look after you if I'm on the floor!"
+   ],
+   "loot": [
+    "Very nice. Does it keep you from getting hurt? Then I like it.",
+    "Wipe it down before you wear it. You don't know where it's been."
+   ],
+   "bosses": {
+    "mother_wrack": "She picked who died, and then she cried about it. I've no patience for that at all.",
+    "queen_ysmere": "Sit down, she says. Don't tempt me, I've been on my feet all day."
+   }
+  },
+  "wynn": {
+   "manner": "Says as little as possible, and means it. Notices everything. Kinder than the short answers sound.",
+   "join": [
+    "Fine. Walk quietly.",
+    "All right."
+   ],
+   "leave": [
+    "Be careful.",
+    "I'll be around."
+   ],
+   "back": [
+    "Still here."
+   ],
+   "woods": [
+    "Wolf tracks. This morning.",
+    "Too quiet. I like it.",
+    "You step on every twig. Every one."
+   ],
+   "crypt": [
+    "Wait. No. It's nothing.",
+    "Two ways out. I always count.",
+    "You're getting quieter. Good."
+   ],
+   "places": {
+    "barrow": "Old dust. New footprints.",
+    "gaol": "One way in. I hate that.",
+    "deep": "Look up. Not just ahead.",
+    "court": "Someone swept this floor.",
+    "vault": "No shadows down here. Nowhere to hide."
+   },
+   "boss": [
+    "Big. Stay moving.",
+    "I'll go round the back."
+   ],
+   "win": [
+    "Done.",
+    "Good fight. Don't tell anyone I said so."
+   ],
+   "you_low": [
+    "Get out of there.",
+    "You're hurt. Move."
+   ],
+   "me_low": [
+    "Could use some help.",
+    "Bad. It's bad."
+   ],
+   "loot": [
+    "That suits you.",
+    "Good find. Keep it wrapped, it shines."
+   ],
+   "bosses": {
+    "pale_huntsman": "He hunts people. My turn.",
+    "brood_queen": "Told you to look up."
+   }
+  },
+  "corvin": {
+   "manner": "A bookish mage who is delighted by everything, usually at the wrong moment. Always taking notes.",
+   "join": [
+    "Really? Yes! Let me get my notes. I've got my notes. Ready!",
+    "I'd love to. I have some questions, but I can ask them as we walk."
+   ],
+   "leave": [
+    "I've got eleven pages to write up. Thank you!",
+    "Come and find me if you see anything odd. Especially if it's very odd."
+   ],
+   "back": [
+    "Fascinating. I don't recommend it."
+   ],
+   "woods": [
+    "Nobody has ever mended the bridge on the Mossbrook. Ever! Doesn't that bother anyone else?",
+    "I counted the rings on a stump back there. Then I lost count, so I started again.",
+    "I set fire to my sleeve this morning. It's all right, it's the old sleeve."
+   ],
+   "crypt": [
+    "Could you hold the light still? There's writing here. Oh. No, it's a crack.",
+    "I'm trying to draw a map. I've drawn us going through a wall.",
+    "If anyone finds a loose page, please don't step on it."
+   ],
+   "places": {
+    "barrow": "Look at the stonework! It's older than the fort, it must be. Sorry, yes, the skeletons.",
+    "gaol": "There's nothing about a prison in any book I've read. Somebody left it out on purpose.",
+    "deep": "Nobody built this. It's just rock. So who made the marks?",
+    "court": "These candles aren't getting any shorter. I've been watching this one the whole time.",
+    "vault": "My ink's boiling. I didn't know ink did that."
+   },
+   "boss": [
+    "Oh, that's remarkable. Oh, it's coming this way.",
+    "I'll take notes afterwards. If there's an afterwards."
+   ],
+   "win": [
+    "We won! Does anybody remember what we did? I need to write it down.",
+    "I had my eyes shut for some of that. It went well, though?"
+   ],
+   "you_low": [
+    "You've gone a very bad color! Please step back!",
+    "I don't want to write your name in here with a date after it! Move!"
+   ],
+   "me_low": [
+    "Mages aren't built for this! Help!",
+    "I've dropped my notes, and I think some of my blood!"
+   ],
+   "loot": [
+    "May I sketch that? It won't take long. An hour, at most.",
+    "I've only ever seen one of those in a drawing, and the drawing was wrong."
+   ],
+   "bosses": {
+    "hollow_king": "That's Morcant! From the song! Sorry. Yes. Fighting.",
+    "ashen_abbot": "He's older than the kings! I've got so many questions, and he wants to burn me."
+   }
+  },
+  "tamsin": {
+   "manner": "A cheeky treasure hunter who puts a price on everything. Loyal, and annoyed at being caught at it.",
+   "join": [
+    "Equal shares? No? Fine, I'll come anyway.",
+    "You had me at the thing you haven't said about treasure."
+   ],
+   "leave": [
+    "Check your pockets. I'm joking. Check them, though.",
+    "If you find anything shiny, I was never gone."
+   ],
+   "back": [
+    "Did anyone go through my pockets? I would have."
+   ],
+   "woods": [
+    "Goblins have terrible taste, but they do hang on to coin.",
+    "Marta offered me four coppers for a perfectly good boot. One boot, but still.",
+    "I don't steal. I find things before people have lost them."
+   ],
+   "crypt": [
+    "Nobody hides an empty room. Tap the walls.",
+    "The dead can't spend it. I've thought about this a lot.",
+    "If a chest looks too easy, you open it."
+   ],
+   "places": {
+    "barrow": "They buried a thane down here. Thanes get buried with things. I'm just saying.",
+    "gaol": "I've been in a cell before. It was a nicer cell.",
+    "deep": "Goblins digging. They're after something, and I want to know what it's worth.",
+    "court": "Everything in here is worth a fortune, and I don't want to touch any of it. What's wrong with me?",
+    "vault": "I'd like it written down that I came this far and it wasn't for the money."
+   },
+   "boss": [
+    "You keep it busy, I'll see what it's got on it.",
+    "That's too big to rob. We'll have to do it the hard way."
+   ],
+   "win": [
+    "Right. Who's checking the body? I'll check the body.",
+    "Ha! Knew we could. Didn't think we would, but I knew we could."
+   ],
+   "you_low": [
+    "Oi! You're no good to me dead! Get back!",
+    "Drink something, run, anything! Don't just stand there!"
+   ],
+   "me_low": [
+    "I'm leaking! Is anyone going to do something about that?",
+    "This is not worth the money!"
+   ],
+   "loot": [
+    "Ooh. I can get you a good price for that. No? Worth asking.",
+    "I saw it first. I'm letting you have it. Remember that."
+   ],
+   "bosses": {
+    "skrag": "He's eating the treasure. Somebody stop him, he's eating the treasure!",
+    "keeper_hollis": "All those keys, and there's not one door here I want open."
+   }
+  },
+  "hale": {
+   "manner": "Calm and gentle, with time for everyone, the dead included. A quiet sense of humor.",
+   "join": [
+    "Of course. It's a good day for a walk, wherever we end up.",
+    "I'd be glad to. Shall we?"
+   ],
+   "leave": [
+    "Go gently, friend.",
+    "I'll light a candle for you. Don't worry, I do it for everyone."
+   ],
+   "back": [
+    "Not yet, it seems. Well, good."
+   ],
+   "woods": [
+    "I like the woods in the morning. Nobody's asked me for anything yet.",
+    "I said good morning to a deer and it stayed. That's my whole day made.",
+    "Take your time. The trees aren't going anywhere."
+   ],
+   "crypt": [
+    "I say good night to each of them. Somebody ought to.",
+    "It isn't a bad thing to be a bit afraid. It means you're paying attention.",
+    "Put your hand on the stone. Someone carved that, and took care over it."
+   ],
+   "places": {
+    "barrow": "They were promised some rest. Let's see that they get it.",
+    "gaol": "Give me a moment. I'd like to say something for the people who were kept here.",
+    "deep": "Even down here, somebody's cut pictures into the rock. People can't help it, can they?",
+    "court": "All this light, and I've never been anywhere so sad.",
+    "vault": "Stay near me. If you hear it say your name, tell me, and we'll talk about something else."
+   },
+   "boss": [
+    "Steady now. We'll do this together.",
+    "Breathe out. There. Now we can start."
+   ],
+   "win": [
+    "It's over. You can rest now. I meant them, but you as well.",
+    "Well done. Let's have a moment before we go on."
+   ],
+   "you_low": [
+    "Come back to me, friend. You're hurt.",
+    "That's enough. Step away, let me see to you."
+   ],
+   "me_low": [
+    "I could use a hand, when you have one free.",
+    "Ah. That was deeper than I'd like."
+   ],
+   "loot": [
+    "Somebody made that with a lot of love. Look after it.",
+    "That's found its way to the right person, I think."
+   ],
+   "bosses": {
+    "bonecaller": "Leave them be, Vurn. They've done enough for you.",
+    "cinderhulk": "There are people in there. Dozens of them. Let's get them out."
+   }
+  },
+  "isolde": {
+   "manner": "Liora. A show-off who treats every fight as a performance and keeps score. Cares more than she lets on.",
+   "join": [
+    "Excellent choice. You have very good taste.",
+    "I was hoping you'd ask. I wasn't going to say so."
+   ],
+   "leave": [
+    "Do try to manage without me.",
+    "Same again tomorrow? I'll wear something better."
+   ],
+   "back": [
+    "If anyone asks, that was on purpose."
+   ],
+   "woods": [
+    "I singed a boar from forty paces yesterday, and nobody was there to see it. It's a tragedy.",
+    "The trees make a dreadful audience. They only clap when it's windy.",
+    "Corvin says I hold my staff wrong. Corvin set fire to his own sleeve."
+   ],
+   "crypt": [
+    "The echo down here is marvelous. Listen. Hello! All right, sorry.",
+    "I'm on nineteen. I'm not telling you what I'm counting, but you're losing.",
+    "Whoever lit this place had no sense of drama. No, I take it back."
+   ],
+   "places": {
+    "barrow": "Cobwebs, coffins, one gloomy light. It's a bit obvious, but I'll allow it.",
+    "gaol": "I don't have a joke for this one. Let's keep moving.",
+    "deep": "Mud. Of course there's mud. These were good boots.",
+    "court": "Now this is a room! I'd have loved it here. That's what worries me.",
+    "vault": "All this fire, and none of it's mine. I feel quite small. Don't repeat that."
+   },
+   "boss": [
+    "At last, a proper audience!",
+    "Everybody watching? Good. Stand back."
+   ],
+   "win": [
+    "Thank you, thank you. You helped as well.",
+    "And that's how it's done. Did you see the last bit? Tell me you saw it."
+   ],
+   "you_low": [
+    "Don't you dare die, you're my favorite! Move!",
+    "Stop bleeding and get back here!"
+   ],
+   "me_low": [
+    "Not the robe! Also, I'm quite badly hurt!",
+    "This isn't how it ends! I had a whole speech!"
+   ],
+   "loot": [
+    "Oh, that's gorgeous. I hate that it's yours.",
+    "It'll do. No, I'm lying, it's wonderful. Put it on."
+   ],
+   "bosses": {
+    "vhalgrath": "Finally. Somebody else who knows how to make an entrance.",
+    "gorrak": "He cooks with that thing? No wonder he's angry."
+   }
+  },
+  "garrick": {
+   "manner": "An old soldier, dry and tired and very hard to frighten. Gets mixed up with Old Garrick the miller.",
+   "join": [
+    "The miller's the other one. I'm the one with the axe. Lead on.",
+    "Aye, I'll come. Not too fast on the stairs."
+   ],
+   "leave": [
+    "You did all right. Get some sleep.",
+    "Good. I can sit down."
+   ],
+   "back": [
+    "I've had worse. I can't think when."
+   ],
+   "woods": [
+    "A woman came up to me yesterday and asked for three sacks of flour. Wrong Garrick.",
+    "Sergeant Kell's right about the bootlaces. I've seen it happen.",
+    "I was going to retire. Then I tried it for a week."
+   ],
+   "crypt": [
+    "Slow is fine. Everyone I knew who rushed is still down some hole or other.",
+    "Listen for the ones that aren't moving. They're the ones that get you.",
+    "My father told me never to go down a hole I couldn't see the bottom of. Sorry, Da."
+   ],
+   "places": {
+    "barrow": "Dead men with swords. At least you know where you stand with them.",
+    "gaol": "I've guarded prisoners. We gave them blankets. This was something else.",
+    "deep": "Caves. No straight lines and nowhere to put your back. Stay close.",
+    "court": "Guards still at their posts, and nobody left to guard. That's the worst thing I've seen down here.",
+    "vault": "I've run out of things to compare this to. Shields up."
+   },
+   "boss": [
+    "Right. Same as always. Hit it until it stops.",
+    "I'll hold it. You do the clever part."
+   ],
+   "win": [
+    "That's that. Anyone got a chair?",
+    "Good work. I've served with captains who'd have run."
+   ],
+   "you_low": [
+    "Fall back! That's not a suggestion!",
+    "You're hurt. Get behind me, I'm used to it."
+   ],
+   "me_low": [
+    "I'm too old for this one. Bit of help!",
+    "Shield arm's going. Hurry it up."
+   ],
+   "loot": [
+    "That's a proper bit of kit. Oil it.",
+    "I carried worse than that for twenty years. Enjoy it."
+   ],
+   "bosses": {
+    "court_captain": "Look at him. He's just tired. Come on, let's relieve the man.",
+    "hollow_king": "A lord who won't give up his hill. I've worked for a few of those."
+   }
+  }
+ }
+}
