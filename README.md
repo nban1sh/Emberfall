@@ -4,17 +4,30 @@ The game was called Emberfall while it had no name. The repository, the game fol
 files (user://emberfall_*.json) and `config/name` in project.godot keep that old name on purpose,
 so existing saves still load.
 
-An offline, single-player 3D fantasy RPG. This build is **slice 7**: the Thornwatch Woods,
-Fort Aldmere, day and night, graphics presets, five classes, ten quests, loot, gear and
-vendors, other adventurers who hunt the woods and can join your party, and the Barrow of the
-Stones crypt. The level cap is 50. Sound effects and the real art come included in `assets/`.
+An offline, single-player 3D fantasy RPG for the desktop. What is in the game now:
+- **The Thornwatch Woods and Fort Aldmere**, with day and night, eleven landmarks to find, villagers with work, shops, a bank
+  and a house of your own.
+- **The Barrow of the Stones**, a crypt of fifteen floors for levels 4 to 20, each floor with its own scripted boss.
+- **Four classes** (Warrior, Arcanist, Stalker, Cleric), each with a talent tree and two specializations.
+- **73 quests**: a main story from the fort to the bottom of the crypt, and side quests beside it.
+- **Gear to collect**: armour sets with bonuses, enchantments, and tempering at the Ember Forge.
+- **Other adventurers** who hunt the woods; up to two can join your party.
+
+The level cap is 50; what is built so far takes a character to about 20. Sound effects and the real art come included in
+`assets/`. `CREDITS.md` says who made what and under which licence.
 
 ## Open it
-1. Install **Godot 4.3 or newer, Standard version** (not .NET) from godotengine.org/download.
+1. Install **Godot 4.8, Standard version** (not .NET) from godotengine.org/download.
 2. Start Godot, choose **Import**, and pick `project.godot` in this folder.
 3. Press **F5** (or the Play button, top right) to run.
 
-The first open takes a minute while Godot imports the project.
+The first open takes several minutes while Godot imports the art. After pulling new art, let Godot finish importing before you
+press F5, or the game only half loads.
+
+## Working on it
+`CLAUDE.md` has the rules for changing the game, and `docs/handoff/` the design decisions and a note for each pull request.
+`GODOT=/path/to/godot tests/run_all.sh` runs every check (`tests/*_check.gd`; import the project first). The `*_sim.gd`
+files there play fights to set numbers, and the `*_look.gd` files take pictures.
 
 ## Title screen and What's New
 The game opens on a title screen that lists what changed since the player last played. Each change is a small file in
@@ -24,28 +37,32 @@ The game opens on a title screen that lists what changed since the player last p
 ## Controls
 - **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
 - **Mouse drag** (left or right button): look around. Right drag also turns your character.
-- **Both mouse buttons**: run forward. **Left click** the ground: walk there.
+- **Both mouse buttons**: run forward. **Left click** selects. **Right click** the ground to walk there, or someone far away to walk over to them.
+- **R** or **Num Lock**: keep running forward.
 - **F** uses whatever is beside you: talk, loot, gather, open a cracked wall, light a brazier, read, break an urn. Clicking works too.
 - **Space**: jump. **Shift** (hold): walk instead of run. **Mouse wheel**: zoom.
-- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **J**: journal. **P**: spellbook. **H**: help. **Esc**: close panels, then the game menu. **F11**: full screen.
+- **M**: map. **G**: Group Finder. **B**: bags. **C**: character. **J**: journal. **P**: spellbook. **N**: talents. **H**: help. **Esc**: close panels, then the game menu. **F11**: full screen.
+- **Ctrl+M**: music on or off. **F10**: a half-minute speed test, which copies its result.
 - Every key can be changed in **Settings** (in the game menu), next to mouse speed and the volume of music and effects. The keys
   live in `scripts/keys.gd`: ask it for an action, never for a key, and write `{bags}` in a text where a key's name belongs.
 - The game stands still while the game menu, Settings or the help page is open.
-- **Graphics** button (bottom right): cycle Low / Medium / High.
+- **Graphics** and **Interface Size** are in the game menu. Graphics goes through Low, Medium and High.
 
 ### Classes
-Pick a class on the title screen. Hover an action-bar button to read what it does.
-- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Pommel Strike, Sweeping Blow, Second Wind. Has a talent tree (below).
+Pick a class when you make a character. Hover an action-bar button to read what it does.
+- **Warrior** (Rage, built by fighting): Sundering Strike, Charge, Pommel Strike, Sweeping Blow, Second Wind.
 - **Arcanist** (Mana): Ember Bolt, Frost Lance (slows), Frost Nova (freezes nearby enemies), Blink, Arcane Ward (shield).
 - **Stalker** (Energy, refills fast): a one-handed weapon in each hand, the off hand swinging for half damage.
-  Sly Cut, Choke Wire (bleed), Low Blow (stun), Ring of Knives, Sidestep. Has a talent tree (below).
+  Sly Cut, Choke Wire (bleed), Low Blow (stun), Ring of Knives, Sidestep.
 - **Cleric** (Mana): Smite, Searing Word (burn), Mending Light, Renewal, Bulwark of Light. Heals land on a
   friendly target (click a party frame or an adventurer), otherwise on you.
+- Every class learns a sixth ability at level 4 and a seventh at level 5.
 - Spells with a cast time show a cast bar and stop if you move or jump.
 
 ### Spellbook and action bar
 - **P** (or the Spellbook button) lists every ability of your class and specialization, and the healing draught.
-- The bar has twelve places, on **1** to **0**, **-** and **=**. Drag an ability from the spellbook onto one, or point at it
+- There are two bars of twelve places: one on **1** to **0**, **-** and **=**, and one above it on **Shift** with the same keys.
+  Healing Draughts and Homeward Candles can be dragged there from the bags too. Drag an ability from the spellbook onto one, or point at it
   in the spellbook and press the key you want. Dropped on a place in use, it takes that place over.
 - Drag things along the bar to move them or trade places; drop one away from the bar to take it off.
   In a fight the bar only moves while the spellbook is open.
@@ -89,10 +106,12 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   spell effects are in `scripts/caster_talents.gd`.
 
 ### Combat
-- **Click a creature** or press **Tab** to target it. **Click it again** or **right-click** it to attack.
+- **Click a creature** or press **Tab** to target it. **Right-click** it to attack.
 - The keys on your action bar use your abilities. **Esc** clears your target.
 - Wolves attack on sight; boars only fight back. The Alpha dens in the far northwest corner.
-- If you die, **Release Spirit** returns you to the chapel with half health.
+- An **elite** is a tougher creature with one to three random powers, a silver name and better loot (`data/elites.json`).
+- If you die outdoors, **Release Spirit** returns you to the chapel with half health. In the crypt you wake by the barrow door,
+  or at the start of the floor if its boss killed you.
 
 ### Other adventurers and your party
 - Eight adventurers (two of each role) hunt around the woods. They take their own kills; a creature
@@ -105,12 +124,26 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - A yellow **!** over a villager means they have work for you; a yellow **?** means a quest is ready to hand in.
   Start with Captain Vane by the keep. The minimap shows the same marks.
 - Talk to the villager to open the quest window, then **Accept** or **Complete**.
-- Your active quests show under the minimap. **J** or **L** opens the journal, where you can abandon a quest.
+- Your active quests show under the minimap, main and side quests apart. A **Next** line and a gold arrow on the maps show the way
+  through the main story (`scripts/guide.gd`). The list shrinks in a fight; a setting keeps it open.
+- **J** or **L** opens the journal: your quests (you can abandon one there), the lore you have found, every armour set and the
+  tips you have seen. Tips are cards that explain a system the first time it matters (`data/lessons.json`).
 - **Mendroot** (blue bellflowers with pale twisted roots in the woods; they glow brighter while you need them): press **F** near one or click it to gather. Moving cancels.
 - Quest gear suits your class: `item_for` in `data/quests.json` names another piece for a class or an armour weight.
 - The quests above ground: Find Your Feet, Kit Inspection, Meat for the Pot, The Steward's Letter, Teeth in the Woods, Mendroot for the Chapel, Tusks for the Forge, Flour Overdue,
-  Three Sacks for Pell, The View from the Watchtower, Word from the Lodge and The Thornwatch Alpha. The crypt has its own, below.
+  Three Sacks for Pell, The View from the Watchtower, Word from the Lodge, The Thornwatch Alpha, What the Wolves Ran From and
+  Before You Go Down. The crypt, the Ember Forge and your house have their own, below.
 - Leaves fade out when the camera gets close, so the view stays clear in thick forest.
+
+### Fort Aldmere: bank, house and ways home
+- **Bank:** Gerda, in the brick house behind Marta's stall, stores up to 100 things for free. Stored gear keeps its stats, embers,
+  enchantment and lock (`scripts/storage.gd`, `scripts/bank_ui.gd`).
+- **Your house:** after the first part of the crypt, Captain Vane has the key. Clear it out and it is yours. Osric repairs more of
+  it after each later part, and trophies from the bosses go on the walls. Ten wooden figures wear your spare gear and can
+  trade outfits with you in one click, and the cellar has a chest that opens the bank. `data/house.json`, `scripts/house.gd`, `scripts/mannequins.gd`.
+- **Homeward Candle:** lights a door to the fort from anywhere, and back to the same spot once. Marta and Rikket (crypt floor 7)
+  sell them, and crypt monsters sometimes drop one (`scripts/portal.gd`).
+- Weapons are put away on your hip or back while you are in the fort (`scripts/sheathe.gd`).
 
 ### The Barrow of the Stones (crypt, levels 4 to 20)
 - The barrow entrance lies beneath the ruined sanctuary. Walk into its stone doorway to go down;
@@ -123,6 +156,13 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   as the old straight halls, with dead ends and side loops off it. `art-src/crypt-routes/reroute.py` closed the straight
   halls and cut the new ones; the lists in it say where. After it, run `place_braziers.py` and `place_secrets.py`, and raise
   `MAP_VERSION` in `scripts/main.gd` so that characters saved in the crypt wake at the start of their floor.
+- **Nothing heals by itself down here.** Use draughts, or stand by a lit brazier: once a trip each, it gives back 40% of your health
+  and Mana when you miss that much. The numbers are `crypt_rest` in `data/classes.json`.
+- Monsters you kill stay dead until the trip ends.
+- Each floor's boss waits behind a sealed door until you have taken a quest that leads to it (`locks` in `data/bosses.json`,
+  `scripts/boss_locks.gd`).
+- Every floor hides two rooms behind cracked walls that glow: gold for treasure, red for a cursed chest that has to be fought for
+  (`data/secrets.json`, `scripts/crypt_secrets.gd`).
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
 - **Levels and power:** a crypt level is worth about two of the old ones. `power_curve` in `data/classes.json` says how
@@ -164,7 +204,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   the stairs to the boss, the first at least 28 tiles' walk from the stairs and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
   embers, and the maps show every one you have been near. Braziers still cold when you fight the floor's boss make it stronger in health, damage and armour: each
   one adds 30% (barrow.json `boss_per_cold`), so with none lit it has two and a half times as much of all three. The
-  brazier count at the top and the boss bar show it. Every boss is also 10% harder than before (bosses.json `harder`). The spots are chosen by
+  brazier count at the top and the boss bar show it. Every boss has 60% more health and hits 30% harder than its own numbers say (`harder` in `data/bosses.json`). The spots are chosen by
   `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that
   burst or stones that fall from the roof. A lit brazier stays lit. The harder the omen, the better the loot luck on
@@ -181,7 +221,7 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   section. Its models come from `art-src/crypt-decor/build_decor.py`, their painted wood, iron and bone from
   `paint_decor.py` beside it (pictures: `tests/crypt_props_look.gd`). Each section's ground is set in `FLOORS` in
   `scripts/crypt_builder.gd`.
-- The quests down here come in chains, two for each section: one runs down to the section's last boss and one goes on the side.
+- The quests down here come in chains, at least two for each section: one runs down to the section's last boss and one goes on the side.
   Brother Aldous, Captain Vane and Sister Wren start the first two. The first runs by the Ember Forge: Vane sends you to
   Old Ansgar, you light the forge for him, and he tempers your weapon before you can go after Morcant. Below that, four people wait by the stair where
   each section begins: Edda (floor 4), Tobin Marl (floor 7), Sigga (floor 10) and Wenna (floor 13). Each section's last boss quest also gives
@@ -199,13 +239,17 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   The camp is `camps` in `data/barrow.json` (its tents and fire are in `props`), the goblins are in `data/npcs.json`
   (`look.monster` gives an NPC a monster's model). `tests/goblin_camp_check.gd` checks it; `tests/goblin_camp_look.gd` takes pictures.
 
+### Tempering
+- Old Ansgar's quests light the Ember Forge beside the keep. There a piece of gear can be heated up to three times, for silver and
+  embers from the crypt, and each time you pick one of two changes. A risky fourth heat comes with his last quest.
+- It is all in `data/tempering.json`; `scripts/tempering.gd` runs it and `tests/tempering_check.gd` checks it.
+
 ### Enchantments
 - The last quest of each crypt chain teaches your class an enchantment for good: ten in all, for weapon, chest,
   gloves and boots, so you choose which four to wear. Open them from the character sheet (**C**, then Enchantments).
 - Place one on the piece you wear in that slot. Moving it is free outside a fight, and selling the piece gives it back.
   Enchanted gear shows a gem in its corner, and an enchanted weapon glows.
 - Everything they do is in `data/enchants.json`, with the format explained at its top; `scripts/enchants.gd` runs it.
-- If you die down there, you come back to life by the barrow door.
 - The map (**M**) shows the crypt floor you are on. The waystone in the fort's square goes to every waystone you have touched, and
   they all lead back to it (`fort_waystone` in `data/barrow.json`). So does the stone on the closed road south (`waystone` in
   `data/thornwatch_woods.json`), once touched.
@@ -237,11 +281,11 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `refine_parts.py` in the same folder.
 - **Set bonuses**: wearing enough pieces of one set wakes its bonuses, one after another. A crypt section has an armour set for
   each class and a small set shared by all of them:
-  - Sections 1, 2 and 4: seven pieces of armour (helm to boots, cloak and bracers), bonuses at 3, 5 and 7. The first is a plain
+  - Sections 1, 2, 4 and 5: seven pieces of armour (helm to boots, cloak and bracers), bonuses at 3, 5 and 7. The first is a plain
     strength, the second changes one of your abilities, the third is a power that goes off in a fight.
   - Section 3: five pieces of armour, bonuses at 2, 3 and 5.
   - The Grave-King's Hoard (1): necklace and both rings. The Twin Manacles (2): both rings. The Lurker's Shroud (3): cloak, bracers,
-    necklace and rings. The Demon's Due (4): weapon and necklace.
+    necklace and rings. The Queen's Jewels (4): necklace and both rings. The Demon's Due (5): weapon and necklace.
 
   The other weapons and jewellery belong to no set. A tempered piece still counts; a second copy of the same ring doesn't.
   The tooltip of any set piece shows the whole set (worn, in your bags, or not found yet) and its bonuses, and the comparison
@@ -250,22 +294,22 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Capes swing with your movement (`scripts/cape_sim.gd`; looseness, breeze and ripple are the numbers at the top).
 - What you wear shows on your character: chest and leg colours, helmet or hood, shield colour, sword or axe.
 - **6** (or the red flask on the action bar) drinks a Healing Draught: 35% health, 30 second cooldown.
-- Hilde the blacksmith is the main gear vendor. She sells common gear from the start, then brings out uncommon
-  pieces at level 3, rare at 5 and epic at 7, marked up 1.5, 2 and 2.5 times (`items.json` vendors, `tiers`).
-  Marta the quartermaster keeps plain common gear and draughts; Pell the merchant sells draughts.
+- Hilde the blacksmith is the main gear vendor. She sells common gear from the start, then brings out uncommon pieces at level 3,
+  rare at 5 (weapons at 8) and epic at 12, marked up 2, 3 and 4 times (`items.json` vendors, `tiers`), and plain crypt armour for
+  each section. Marta the quartermaster keeps common gear and Homeward Candles; Pell Ashby at the farmstead sells draughts.
 - The shop window has three pages. **Buy** lists the goods in tabs, shows only gear for your class (press
   **For my class** to see all of it), sorts cheapest first, upgrades first or best first, and says under each
   piece how it compares with what you wear. **Sell** lists your bags, junk first, with **Sell all junk**.
-  **Buy back** holds the last 12 things you sold, for what you got. Clicking items in your bags still sells them.
+  **Buy back** holds the last 30 things you sold, for what you got. Clicking items in your bags still sells them.
 - Levelling: the woods' quests and kills take a new character to about level 4 or 5 before the crypt (its first floor is
   levels 4 to 5). Levels 1 to 8 need more experience than the old curve (`classes.json` xp_to_level `early`), and
   kills outside the crypt give 80% of the usual (`enemies.json` rules `world_xp_mult`).
-- Quests now also pay coin, and some give gear or draughts. The woods pay about 4 gold before the crypt.
+- Quests also pay coin, and some give gear or draughts. A quest stays open until its reward fits in your bags.
 - The Thornwatch Alpha always drops a rare (blue) item.
 
 ## Graphics presets
-`data/graphics_presets.json` holds Low, Medium and High. Low is for the older machine
-(no shadows, no grass, 75% render scale). Medium is the default for the main PC.
+`data/graphics_presets.json` holds Low, Medium and High. Low is for an older machine
+(short shadows, no grass, a nearer view distance). Medium is the default. All three draw at full resolution.
 Edit the numbers there to tune them; no code changes needed.
 
 ## Grass and ground
@@ -297,12 +341,15 @@ the "Blender" download gives EXR maps that Godot can't open.
 
 ## Folder layout
 - `data/` game content as plain JSON: the zone layout, villagers, game settings, graphics presets,
-  `enemies.json` (creatures, spawn points, creature rules) and `classes.json` (all five classes' stats,
+  `enemies.json` (creatures, spawn points, creature rules) and `classes.json` (the classes' stats,
   abilities, experience curve), `adventurers.json` (the other adventurers and companion rules), `quests.json` (all quest text, objectives, rewards and
-  gathering nodes) and `items.json` (every item, loot tables, vendors and prices), and `barrow.json` (the crypt).
+  gathering nodes) and `items.json` (every item, loot tables, vendors and prices), `barrow.json` (the crypt), and a file
+  for each smaller system, named where it is described above. Most explain their format at the top, under `about`.
 - `scripts/` engine code (GDScript). It reads the data files and builds everything.
 - `assets/` the real art and sound (see `assets/README.md`). `scripts/art_assets.gd` loads them and `data/art.json` tunes them.
-- `scenes/main.tscn` the single scene the game starts from.
+- `scenes/boot.tscn` the scene the game starts from. It checks that new art has been imported, then opens `scenes/main.tscn`, the game itself.
+- `art-src/` the scripts and files that made our own art and placed things in the crypt. `library/` art packs the game doesn't use now.
+- `tests/` the checks, simulations and picture tools. `docs/handoff/` notes between the people and accounts working on the game.
 
 Keeping content in JSON and art in glTF means a later move to another engine (such as
 Unreal) reuses all of it; only the scripts would need rewriting.
@@ -310,7 +357,7 @@ Unreal) reuses all of it; only the scripts would need rewriting.
 ## Saves
 Your character saves every 10 seconds and on quit, to Godot's user folder
 (Project > Open User Data Folder). Delete a character from the Help panel.
-- **Character slots:** the title screen lists up to six characters. Click one and press Enter World,
+- **Character slots:** Play on the title screen lists up to six characters. Click one and press Enter World,
   or New Character (or an empty slot) to make another. Delete asks for a second click first.
   Each slot has its own files: `emberfall_slot_N.json` and its crypt progress `emberfall_deep_N.json`.
   Characters from before slots join the list on the next start: `emberfall_save.json` and, when it

@@ -21,7 +21,7 @@ Each pack's own licence file is kept next to its files under assets/.
   (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0.
 
 ## Sound effects (CC BY-SA 3.0, credit required, changed versions stay under the same licence)
-- Fire, frost and healing spells and the undead (part of assets/audio/foley/): Flare: Empyrean Campaign,
+- Fire, frost and healing spells, the undead, the Brood Queen, Skrag and the marble guards (part of assets/audio/foley/): Flare: Empyrean Campaign,
   (c) 2010-2013 Clint Bellanger and contributors (https://github.com/flareteam/flare-game), CC BY-SA 3.0
   (https://creativecommons.org/licenses/by-sa/3.0/). The files that contain them are listed in assets/audio/foley/CREDITS.txt.
 
