@@ -232,6 +232,7 @@ func _steps(vp: Viewport) -> Array:
 		if not n in small and not n in big and not n in people and not n in lights and n is Node3D and n.name != "Terrain":
 			world.append(n)
 	return [
+		["skipping what walls hide (minus: it helps)", _swap.bind(main.crypt, "leave_out", false)],
 		["soft shadow edges", _swap.bind(sun, "light_angular_distance", 0.0)],
 		["sun shadows", _swap.bind(sun, "shadow_enabled", false)],
 		["torches and lamps", _hide.bind(lights)],
@@ -245,6 +246,7 @@ func _steps(vp: Viewport) -> Array:
 		["glow", _swap.bind(env, "glow_enabled", false)],
 		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
 		["fog", _swap.bind(env, "fog_enabled", false)],
+		["mist, rain or leaves in the air", _hide.bind([main.sky.weather])],
 		["edge smoothing (FXAA)", _swap.bind(vp, "screen_space_aa", Viewport.SCREEN_SPACE_AA_DISABLED)],
 		["edge smoothing (MSAA)", _swap.bind(vp, "msaa_3d", Viewport.MSAA_DISABLED)],
 		["all lighting", _swap.bind(vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED)],
@@ -263,6 +265,7 @@ func _crypt_steps(vp: Viewport, env: Environment, people: Array, moving: Array, 
 	var stone := StandardMaterial3D.new()   # lit like the rest, but with nothing painted on it
 	stone.albedo_color = Color(0.3, 0.28, 0.26)
 	return [
+		["skipping what walls hide (minus: it helps)", _swap.bind(main.crypt, "leave_out", false)],
 		["lamps and braziers", _hide.bind(lights)],
 		["shadows of lamps and braziers", _set_all.bind(lights, "shadow_enabled", false)],
 		["people and creatures", _hide.bind(people)],

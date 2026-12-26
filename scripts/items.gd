@@ -32,6 +32,7 @@ var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with
 var odds = preload("res://scripts/loot_odds.gd").new()   # how often bosses drop set pieces, and luck
 var storage = preload("res://scripts/storage.gd").new()  # the strongroom and other places to leave things
 var set_log = preload("res://scripts/set_log.gd").new()      # the set pieces ever found, and who drops them
+var beasts = preload("res://scripts/monster_book.gd").new()   # how many of each creature have been beaten
 
 
 func load_data() -> void:
@@ -48,6 +49,7 @@ func load_data() -> void:
 	odds.load_data(self)
 	storage.setup(self)
 	set_log.setup(self)
+	beasts.setup(self)
 	_empty_bags()
 
 
@@ -73,6 +75,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	odds.reset()
 	storage.reset()
 	set_log.reset()
+	beasts.reset()
 	locked = {}
 	var sg = data.get("starting_gear", [])
 	if sg is Dictionary:
@@ -101,7 +104,7 @@ func to_save() -> Dictionary:
 	for s in buyback:
 		held.append(s["id"])
 	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"storage": storage.to_save(), "odds": odds.to_save(), "collection": set_log.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
+		"storage": storage.to_save(), "odds": odds.to_save(), "collection": set_log.to_save(), "beasts": beasts.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -140,6 +143,7 @@ func from_save(sv) -> void:
 		if s is Array and s.size() == 3 and known(str(s[0])):
 			buyback.append({"id": str(s[0]), "n": maxi(1, int(s[1])), "paid": maxi(0, int(s[2]))})
 	set_log.from_save(sv.get("collection", null))
+	beasts.from_save(sv.get("beasts", null))
 
 
 func _clear_world() -> void:
@@ -1116,6 +1120,7 @@ func for_class(ids: Array) -> Array:
 
 
 func on_kill(t) -> void:
+	beasts.note(t)
 	var tb: Dictionary = data.get("loot", {}).get(str(t.mob_type), {})
 	if tb.is_empty():
 		return
@@ -1153,8 +1158,10 @@ func on_kill(t) -> void:
 
 ## The pop-ups for what the player gets (loot_feed.gd).
 func _pop(id: String, n: int) -> void:
+	main.omens.summary.found(id)
 	if hud.loot_feed != null:
 		hud.loot_feed.item(id, n)
+	main.party.talk.found(id)
 
 
 func _pop_coins(m: int) -> void:

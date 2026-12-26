@@ -1,9 +1,11 @@
 ## The crypt's hidden rooms (data/secrets.json): walls that sink into the floor when the player finds
-## the crack in them, treasure chests behind some, and cursed chests behind the others, which only
-## open once the guards they call up are dead. crypt.gd runs it; crypt_builder.gd calls furnish() while
+## the crack in them, plain treasure chests behind some, and cursed chests behind others, which only
+## open once the guards they call up are dead. The candle puzzles, trapped vaults and ghosts are in
+## crypt_rooms.gd. crypt.gd runs it; crypt_builder.gd calls furnish() while
 ## it builds a floor, and crypt_cave.gd makes the hidden walls and their cracks.
 extends RefCounted
 
+const Rooms := preload("res://scripts/crypt_rooms.gd")
 const SEE := 20.0         # metres from which the crack in a hidden wall glows, faintly at first
 const HINT := 9.0         # metres from which the player is told of it, once it is in plain view
 const REACH := 3.4        # how near the player must be to open a wall or break a curse
@@ -13,6 +15,14 @@ const BREATH := 4.0       # seconds between the waves of a cursed chest
 const GOLD := Color("#ffbf5a")
 const RED := Color("#ff3a24")
 const CURSED := Color("#ff6a5a")
+# What is felt through the wall of each kind of room, once, and the sound that comes with it.
+const WHISPER := {
+	"treasure": ["A draught slips through a crack in the wall.", "crypt_draught"],
+	"puzzle": ["Light flickers in a crack in the wall.", "crypt_draught"],
+	"vault": ["Something clicks behind the wall.", "crypt_draught"],
+	"cursed": ["Something whispers behind the wall.", "crypt_whisper"],
+	"ghost": ["Somebody is talking quietly behind the wall.", "crypt_whisper"],
+}
 
 # What stands round the chest in each part of the crypt: [decor model, right, toward the door (m), scale].
 const DRESS := {
@@ -31,7 +41,9 @@ var wd
 var cb
 var live := {}            # cursed room id -> {"wave": int, "mobs": Array, "on": bool, "wait": float}
 var hinted := {}          # rooms whose draught has been felt this session
+var rooms                 # crypt_rooms.gd: the puzzles, vaults and ghosts
 var pending = null        # the hidden room the player is walking over to
+var goal := Vector3.ZERO  # and the place in it
 
 
 func setup(crypt_ref) -> void:
@@ -39,6 +51,13 @@ func setup(crypt_ref) -> void:
 	main = crypt.main
 	wd = crypt.wd
 	cb = crypt.cb
+	rooms = Rooms.new()
+	rooms.setup(self)
+
+
+## The colour of a room's light, which its crack lets out.
+static func hue(s: Dictionary) -> Color:
+	return {"cursed": RED, "ghost": Rooms.PALE}.get(str(s["kind"]), GOLD)
 
 
 # ---------------- building ----------------
@@ -78,7 +97,7 @@ static func furnish(builder, s: Dictionary) -> void:
 	var cursed := str(s["kind"]) == "cursed"
 	node.position = at
 	node.rotation.y = turn
-	if cursed:
+	if cursed or str(s["kind"]) == "ghost":
 		for k in 6:
 			var a := TAU * (k + 0.5) / 6.0
 			builder.decor.place("candles_a" if k % 2 == 0 else "candles_b", at + Vector3(cos(a), 0, sin(a)) * 2.3, a, 1.1)
@@ -86,7 +105,7 @@ static func furnish(builder, s: Dictionary) -> void:
 		var seal := Node3D.new()
 		seal.name = "seal"
 		node.add_child(seal)
-		var ring_m := _glow_mat(RED, 0.9)
+		var ring_m := _glow_mat(hue(s), 0.9 if cursed else 0.6)
 		for q in [[1.75, 0.05], [1.45, 0.03]]:
 			var hoop := TorusMesh.new()
 			hoop.outer_radius = q[0]
@@ -99,11 +118,13 @@ static func furnish(builder, s: Dictionary) -> void:
 			var a := TAU * k / 14.0
 			builder.wb.part(seal, builder.wb.box(0.04, 0.015, 0.2), ring_m, Vector3(cos(a), 0, sin(a)) * 1.58 + Vector3(0, 0.03, 0),
 				Vector3(0, -a + PI / 2.0 + (0.5 if k % 3 == 0 else -0.35), 0), Vector3.ONE, false)
-		seal.add_child(_chains(builder))
+		if cursed:
+			seal.add_child(_chains(builder))
 	else:
 		for d in DRESS.get(builder.theme, DRESS["barrow"]):
 			builder.decor.place(str(d[0]), at + side * float(d[1]) + out * float(d[2]), turn + 0.25 * signf(float(d[1])), float(d[3]))
 		node.add_child(_coins(hash(str(s["id"]))))
+	Rooms.furnish(builder, s, node)
 	builder.wb.root = keep
 	var parts: Array = [node, things]
 	for c in builder.chests:
@@ -112,7 +133,7 @@ static func furnish(builder, s: Dictionary) -> void:
 			parts.append(c["node"])
 	var l := OmniLight3D.new()
 	l.name = "light"
-	l.light_color = RED if cursed else GOLD
+	l.light_color = hue(s)
 	l.light_energy = 1.7
 	l.omni_range = 8.5
 	l.position = Vector3(0, 2.1, 0.5)
@@ -121,7 +142,7 @@ static func furnish(builder, s: Dictionary) -> void:
 		builder.hidden[str(s["id"])] = {}
 	# what the crack lets out on the floor and the stone before it, so it catches the eye in passing
 	var spill := OmniLight3D.new()
-	spill.light_color = RED if cursed else GOLD
+	spill.light_color = hue(s)
 	spill.omni_range = 4.5
 	spill.visible = false
 	builder.root.add_child(spill)
@@ -227,7 +248,7 @@ func is_open(id: String) -> bool:
 
 ## May this hidden chest be looted now?
 func chest_ready(id: String) -> bool:
-	return is_open(id) and not crypt.deep["looted"].has(id) and (str(by_id(id)["kind"]) != "cursed" or crypt.deep["uncursed"].has(id))
+	return is_open(id) and not crypt.deep["looted"].has(id) and (str(by_id(id)["kind"]) == "treasure" or crypt.deep["uncursed"].has(id))
 
 
 ## Something was taken from a hidden chest: it is spent for good, even if the game is restarted.
@@ -239,6 +260,7 @@ func looted(id: String) -> void:
 
 ## After the save is read: every room this character has found stands open.
 func restore() -> void:
+	rooms.reset()
 	for s in wd.secrets:
 		var on := is_open(str(s["id"]))
 		wd.open_secret(s, on)
@@ -275,20 +297,27 @@ func _here() -> Array:
 	return wd.secrets.filter(func(s): return int(s["level"]) == crypt.level)
 
 
-## The room whose wall or cursed chest the player can use from where they stand, or an empty Dictionary.
+## The room whose wall or sealed chest the player can use from where they stand, or an empty Dictionary.
 func _in_reach() -> Dictionary:
 	for s in _here():
 		var id := str(s["id"])
 		if not is_open(id):
 			if _away(_mouth(s)) < REACH:
 				return s
-		elif _sealed(s) and not live.get(id, {}).get("on", false) and _away(_chest(s)) < REACH:
+		elif _sealed(s) and _prompt(s) != "":
 			return s
 	return {}
 
 
+## What the player can do about a sealed chest from where they stand, or "".
+func _prompt(s: Dictionary) -> String:
+	if str(s["kind"]) != "cursed":
+		return rooms.prompt(s)
+	return "Break the curse" if not live.get(str(s["id"]), {}).get("on", false) and _away(_chest(s)) < REACH else ""
+
+
 func _sealed(s: Dictionary) -> bool:
-	return str(s["kind"]) == "cursed" and is_open(str(s["id"])) and not crypt.deep["uncursed"].has(str(s["id"]))
+	return str(s["kind"]) != "treasure" and is_open(str(s["id"])) and not crypt.deep["uncursed"].has(str(s["id"]))
 
 
 func hud_text() -> String:
@@ -297,19 +326,22 @@ func hud_text() -> String:
 	var t := "\nHidden rooms found %d / %d" % [got, all.size()] if not all.is_empty() else ""
 	var s := _in_reach()
 	if not s.is_empty():
-		t += main.keys.fill("    [{interact}] ") + ("Break the curse" if is_open(str(s["id"])) else "Push the cracked wall")
+		t += main.keys.fill("    [{interact}] ") + (_prompt(s) if is_open(str(s["id"])) else "Push the cracked wall")
 	return t
 
 
 # ---------------- using them ----------------
-## The "interact" key: open the wall or break the curse in reach. True if there was one.
+## The "interact" key: open the wall or see to the sealed chest in reach. True if there was one.
 func use() -> bool:
 	var s := _in_reach()
 	if s.is_empty() or main.P.dead:
 		return false
 	pending = null
 	if is_open(str(s["id"])):
-		_begin(s)
+		if str(s["kind"]) == "cursed":
+			_begin(s)
+		else:
+			rooms.begin(s)
 	else:
 		open(s)
 	return true
@@ -320,28 +352,38 @@ func click(mp: Vector2, cam: Camera3D) -> bool:
 	pending = null
 	for s in _here():
 		var id := str(s["id"])
-		var p: Vector3
+		var at: Array
 		var px := 60.0
 		if not is_open(id):
-			p = _mouth(s)
-			if _away(p) > SEE:
+			if _away(_mouth(s)) > SEE:
 				continue
-			p.y += 1.5
+			at = [_mouth(s) + Vector3(0, 1.5, 0)]
 			px = 80.0
+		elif _sealed(s) and str(s["kind"]) != "cursed":
+			at = rooms.marks(s)
 		elif _sealed(s) and not live.get(id, {}).get("on", false):
-			p = _chest(s) + Vector3(0, 0.4, 0)
+			at = [_chest(s) + Vector3(0, 0.4, 0)]
 		else:
 			continue
-		if cam.is_position_behind(p) or p.distance_to(cam.position) > 40.0 or cam.unproject_position(p).distance_to(mp) > px:
+		at = at.filter(func(q): return not cam.is_position_behind(q) and q.distance_to(cam.position) <= 40.0 and cam.unproject_position(q).distance_to(mp) <= px)
+		if at.is_empty():
 			continue
-		if _away(p) >= REACH or not use():
+		at.sort_custom(func(a, b): return cam.unproject_position(a).distance_to(mp) < cam.unproject_position(b).distance_to(mp))
+		var p: Vector3 = at[0]
+		if _away(p) >= _close(s) or not use():
 			pending = s
+			goal = p
 			main.approach = null
 			main.ctx = p.x
 			main.ctz = p.z
 			main.click_target = true
 		return true
 	return false
+
+
+## How near the player goes to what they clicked before they use it: right up to one candle among four.
+func _close(s: Dictionary) -> float:
+	return Rooms.TOUCH * 0.5 if str(s["kind"]) == "puzzle" and is_open(str(s["id"])) else REACH - 0.2
 
 
 ## The hidden wall grinds down into the floor.
@@ -481,11 +523,16 @@ func _fight(s: Dictionary, dt: float) -> void:
 		_wave(s)
 		return
 	st["on"] = false
-	crypt.deep["uncursed"].append(id)
+	unseal(s, "The curse is broken", "The chest is yours", "The chains fall away from the chest.")
+
+
+## A sealed chest has been won, for good.
+func unseal(s: Dictionary, title: String, sub: String, said: String) -> void:
+	crypt.deep["uncursed"].append(str(s["id"]))
 	crypt._save_deep()
 	main.sfx("wonder")
-	main.hud.banner("The curse is broken", "The chest is yours")
-	main.hud.chat("sys", "The chains fall away from the chest.")
+	main.hud.banner(title, sub)
+	main.hud.chat("sys", said)
 
 
 ## The guards crumble. The curse picks up from the same wave next time.
@@ -509,7 +556,7 @@ func tick(dt: float) -> void:
 		var h: Dictionary = cb.hidden.get(id, {})
 		if not h.has("wall"):
 			continue
-		var cursed := str(s["kind"]) == "cursed"
+		var kind := str(s["kind"])
 		if not is_open(id):
 			var d := _away(_mouth(s))
 			var crack: MeshInstance3D = h["crack"]
@@ -517,7 +564,7 @@ func tick(dt: float) -> void:
 			if d < SEE:
 				# brighter the nearer you come, and never quite steady
 				var near := lerpf(0.4, 1.35, smoothstep(SEE * 0.6, REACH, d)) * smoothstep(SEE, SEE - 3.0, d)
-				crack.set_instance_shader_parameter("glow", RED if cursed else GOLD)
+				crack.set_instance_shader_parameter("glow", hue(s))
 				var power := near * (0.9 + 0.2 * sin(crypt.clock * 2.1) * sin(crypt.clock * 5.3))
 				crack.set_instance_shader_parameter("power", power)
 				h["spill"].light_energy = power * 0.9
@@ -525,26 +572,26 @@ func tick(dt: float) -> void:
 			# told once it is in plain view, or anyway once the player is right beside it
 			if not hinted.has(id) and (d < REACH + 1.5 or (d < HINT and crypt.surprises._open_line(Vector3(main.P.x, 0, main.P.z), _doorstep(wd, s)))):
 				hinted[id] = true
-				main.hud.event("Something whispers behind the wall." if cursed else "A draught slips through a crack in the wall.")
+				main.hud.event(WHISPER[kind][0])
 				if crypt.deep["found"].is_empty():
-					main.hud.event(main.keys.fill("A glowing crack marks a hidden room. Gold means treasure, red a cursed chest that must be fought for. Press {interact} beside it, or click it, to open the wall."))
-				if cursed:
-					main.sfx("crypt_whisper", 0.7)
-				else:
-					main.sfx("crypt_draught", 0.7)
+					main.hud.event(main.keys.fill("A glowing crack marks a hidden room. Gold means treasure, though not always an easy one. Red is a cursed chest that must be fought for, and pale blue is somebody who never left. Press {interact} beside it, or click it, to open the wall."))
+				main.sfx(WHISPER[kind][1], 0.7)
 		else:
 			reveal(h)
 			h["spill"].visible = false
 			if not h.get("sinking", false):
 				h["wall"].visible = false
 				h["crack"].visible = false
-			if cursed:
+			if kind in ["cursed", "ghost"]:
 				var broken: bool = crypt.deep["uncursed"].has(id)
 				var seal: Node3D = h["room"].get_node("seal")
 				if seal.visible == broken:
 					seal.visible = not broken
-					h["room"].get_node("light").light_color = GOLD if broken else RED
+					h["room"].get_node("light").light_color = GOLD if broken else hue(s)
+			if kind == "cursed":
 				if live.has(id):
 					_fight(s, dt)
-		if pending == s and _away(_mouth(s) if not is_open(id) else _chest(s)) < REACH - 0.2:
+			elif kind != "treasure":
+				rooms.tick(s, h, _sealed(s), dt)
+		if pending == s and _away(goal) < _close(s):
 			use()
