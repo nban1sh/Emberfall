@@ -355,10 +355,10 @@ func _assassin() -> void:
 	_icon(m, "Poisoned", false, 3)
 	# numbing and contagion
 	_buy("numbing_brew")
-	P.hp = 1.0e7
+	P.hp = 1.0e8
 	var hurt := [0.0, 0.0]
 	for k in 2:
-		for i in 300:
+		for i in 3000:   # enough blows that lucky critical hits even out
 			var h1: float = P.hp
 			cb.deal(m, P, 1000.0)
 			hurt[k] += h1 - P.hp
