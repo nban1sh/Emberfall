@@ -1,0 +1,14 @@
+{
+	"date": "2026-12-25",
+	"new": [
+		"In the crypt, five flames under the small map show how many braziers you have lit on this floor, how much stronger its boss is right now, and whether you have beaten it.",
+		"Abilities and Healing Draughts light up on the action bar when their cooldown ends."
+	],
+	"changed": [
+		"The quest list shrinks to one line while you fight and hides during boss fights. You can keep it open in Settings and Keys, in the game menu.",
+		"An ability's key on the action bar turns red when your target is too far away, or too close for a charge."
+	],
+	"fixed": [
+		"Healing spells no longer look out of range when an enemy you have targeted is far away."
+	]
+}

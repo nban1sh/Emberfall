@@ -1514,8 +1514,23 @@ func boss_text(n: int) -> String:
 		roundi(float(wd.cr["light_loop"]["boss_per_cold"]) * 100.0)]
 
 
-## Braziers lit on this floor, at the top of the screen, with the key when one is in reach, and how
-## much stronger the floor's boss is for those still cold.
+## The type of floor n's boss, or "".
+func boss_of(n: int) -> String:
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == n:
+			return str(a["boss"])
+	return ""
+
+
+## Whether the boss of floor n, the one the player is on, lies dead or hasn't come back yet.
+func boss_beaten(n: int) -> bool:
+	var b := boss_of(n)
+	return b != "" and n == level and not main.combat.any_to_come() \
+		and not main.combat.mobs.any(func(m): return m.mob_type == b and not m.dead)
+
+
+## At the top of the screen: the key when a cold brazier is in reach, and what the hidden rooms and
+## surprises have to say. How many braziers burn and the boss's strength are under the small map (floor_status.gd).
 func _light_hud(show: bool) -> void:
 	if wd.cr.get("light_loop", {}).is_empty():
 		return
@@ -1541,17 +1556,7 @@ func _light_hud(show: bool) -> void:
 	lit_label.visible = show
 	if not show:
 		return
-	var total := 0
-	var lit := 0
-	for b in cb.beacons:
-		if int(b["level"]) == level:
-			total += 1
-			if b["lit"]:
-				lit += 1
-	lit_label.text = "Braziers lit %d / %d" % [lit, total]
+	lit_label.text = ""
 	if _cold_brazier() != null:
-		lit_label.text += main.keys.fill("    [{interact}] Light the brazier")
-	lit_label.text += secrets.hud_text() + surprises.hud_text()
-	var bt := boss_text(level)
-	if bt != "":
-		lit_label.text += "\n" + bt
+		lit_label.text += main.keys.fill("[{interact}] Light the brazier")
+	lit_label.text = (lit_label.text + secrets.hud_text() + surprises.hud_text()).strip_edges()
