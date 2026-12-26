@@ -133,6 +133,9 @@ func _outdoor_waystones() -> void:
 		fort_way = outdoor[0]
 
 
+var leave_out := true    # whether what stands behind walls is left out of the picture; the speed test turns it off to compare
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.started or main.P == null or cb == null:
 		return
@@ -176,6 +179,9 @@ func _process(delta: float) -> void:
 	if not parked_once:
 		parked_once = true
 		_park(level)
+	# What stands wholly behind the crypt's rock, or the fort's walls and houses, is not drawn.
+	var eye: Vector3 = main.cam.global_position
+	main.get_viewport().use_occlusion_culling = leave_out and (cb.hides(level, eye) if level > 0 else main.wb.fort.hides(eye, main.cam.far))
 	main.omens.tick(dt)
 	if going != "":
 		_set_out_tick(dt)
@@ -356,18 +362,23 @@ func is_sealed(s: Dictionary) -> bool:
 
 
 func _seals() -> void:
-	for s in cb.stairs:
-		var by := str(s.get("sealed_by", ""))
-		if by == "" or deep["seals"].has(by):
+	var shut: Array = cb.stairs.filter(func(s): return str(s.get("sealed_by", "")) != "" and not deep["seals"].has(str(s["sealed_by"])))
+	if shut.is_empty():
+		return
+	# Everyone in the world is gone through once, not once for each stair: that was a stutter twice a second.
+	var fallen_types := {}
+	for m in all_mobs():
+		if m.dead:
+			fallen_types[str(m.mob_type)] = true
+	for s in shut:
+		var by := str(s["sealed_by"])
+		if not fallen_types.has(by) or deep["seals"].has(by):
 			continue
-		for m in all_mobs():
-			if str(m.mob_type) == by and m.dead:
-				deep["seals"].append(by)
-				_save_deep()
-				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
-				main.hud.banner("A way opens below", "")
-				main.hud.event(txt)
-				break
+		deep["seals"].append(by)
+		_save_deep()
+		var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
+		main.hud.banner("A way opens below", "")
+		main.hud.event(txt)
 
 
 # ---------------- ambushes ----------------
@@ -463,6 +474,8 @@ func _traps(dt: float) -> void:
 			main.combat.float_text(P, str(a), Color("#ff5a4a"))
 			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
+			if P.hp <= 0.0:
+				main.talents.casters.rescue(P)
 			if P.hp <= 0.0:
 				main.combat.kill(P)
 

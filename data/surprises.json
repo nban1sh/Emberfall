@@ -1,5 +1,5 @@
 {
- "about": "Surprises on the crypt's floors (scripts/crypt_surprises.gd): shrines that trade health for power, lamp oil to burn monsters in, a hunter that stalks the player and a prisoner to lead out. They are rolled for each floor once a trip. chance: how often a floor holds a hunter or a prisoner; never both. Health shares are of the creature's or player's full health.",
+ "about": "Surprises on the crypt's floors (scripts/crypt_surprises.gd): shrines that trade health for power, lamp oil to burn monsters in, a hunter that stalks the player and a prisoner to lead out. They are rolled for each floor once a trip. chance: how often a floor holds a hunter or a prisoner; never both. A bargain takes health (a share of full health) or, where that is 0, what cost says; mods are bonuses as in talents.json, buff goes on the player as an effect (dr: less damage taken, heal_cut: less healing), rescue is the health a killing blow leaves once. Health shares are of the creature's or player's full health.",
  "chance": {"hunter": 0.3, "prisoner": 0.3},
  "hunter_from_floor": 2,
  "traps": {"_note": "What spikes and fire vents do to a monster that is fighting: mult times what they do to the player. elite: an elite takes this share. Bosses take nothing.", "mult": 1.3, "elite": 0.5},
@@ -10,7 +10,11 @@
    {"id": "blood_price", "name": "The Blood Price", "icon": "red_haze", "health": 0.2, "mods": {"all_dmg": 0.2}, "gain": "20% more damage"},
    {"id": "open_vein", "name": "The Open Vein", "icon": "reave", "health": 0.2, "mods": {"leech": 0.05}, "gain": "5% of the damage you do heals you"},
    {"id": "killing_eye", "name": "The Killing Eye", "icon": "gouge", "health": 0.15, "mods": {"crit": 0.1}, "gain": "10% more chance to land a critical hit"},
-   {"id": "dead_mans_haste", "name": "Dead Man's Haste", "icon": "swift_step", "health": 0.15, "mods": {"speed": 0.12, "all_dmg": 0.08}, "gain": "12% more running speed and 8% more damage"}
+   {"id": "dead_mans_haste", "name": "Dead Man's Haste", "icon": "swift_step", "health": 0.15, "mods": {"speed": 0.12, "all_dmg": 0.08}, "gain": "12% more running speed and 8% more damage"},
+   {"id": "stone_vow", "name": "The Stone Vow", "icon": "thick_skin", "health": 0.0, "mods": {"speed": -0.12}, "buff": {"dr": 0.1}, "cost": "12% of your running speed", "gain": "10% protection from all damage"},
+   {"id": "dry_cup", "name": "The Dry Cup", "icon": "chalice", "health": 0.0, "mods": {"all_dmg": 0.15}, "buff": {"heal_cut": 0.5}, "cost": "half of all healing you receive", "gain": "15% more damage"},
+   {"id": "robbers_share", "name": "The Robber's Share", "icon": "candle", "health": 0.2, "mods": {"loot_luck": 0.25}, "gain": "25% more loot luck"},
+   {"id": "borrowed_breath", "name": "The Borrowed Breath", "icon": "spirit", "health": 0.2, "mods": {}, "rescue": 0.4, "gain": "one more chance: the first killing blow leaves you at 40% health instead"}
   ]
  },
  "hunter": {

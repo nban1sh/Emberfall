@@ -3,12 +3,15 @@ extends RefCounted
 ## the Group Finder (G) that invites up to two of them into your party, and the party frames.
 ## Companions follow you, fight what you fight, and clerics heal. Data in data/adventurers.json.
 
+const PartyTalk = preload("res://scripts/party_talk.gd")
+
 var main
 var cb
 var hud
 var data: Dictionary = {}
 var advs: Array = []
 var rng := RandomNumberGenerator.new()
+var talk = PartyTalk.new()   # party_talk.gd: what they say
 # interface
 var gf_box: VBoxContainer
 var gf_list: VBoxContainer
@@ -32,6 +35,7 @@ func setup(main_ref) -> void:
 	hud = main.hud
 	for r in data.get("roster", []):
 		_spawn(r)
+	talk.setup(main)
 	_build_ui()
 
 
@@ -137,8 +141,7 @@ func invite(e) -> void:
 		m.threat.erase(e)
 	if cb.dist(e, main.P) > 60.0:
 		_bring(e)
-	var lines: Array = data.get("join", ["Lead the way."])
-	hud.chat("say", e.name + " joins your party: \"" + str(lines[rng.randi() % lines.size()]) + "\"")
+	hud.chat("say", e.name + " joins your party: \"" + talk.line(e.adv_id, "join") + "\"")
 	refresh_ui()
 	main._save()
 
@@ -149,8 +152,7 @@ func remove(e) -> void:
 	e.in_party = false
 	e.foe = null
 	_restat(e)
-	var lines: Array = data.get("leave", ["Good hunting!"])
-	hud.chat("say", e.name + " leaves your party: \"" + str(lines[rng.randi() % lines.size()]) + "\"")
+	hud.chat("say", e.name + " leaves your party: \"" + talk.line(e.adv_id, "leave") + "\"")
 	if main.P.target == e:
 		main.P.target = null
 	refresh_ui()
@@ -187,6 +189,7 @@ func from_save(ids) -> void:
 					_restat(e)
 					e.hp = e.max_hp
 					_bring(e)
+	talk.reset()
 	refresh_ui()
 
 
@@ -218,8 +221,10 @@ func tick(dt: float) -> void:
 				_ai_member(e, dt)
 			else:
 				_ai_roam(e, dt)
-			_chatter(e, dt)
+			if not e.in_party:
+				talk.passing(e, dt)
 		_place(e, dt)
+	talk.tick(dt)
 	_update_frames()
 	t_ui += dt
 	if t_ui > 0.25:
@@ -236,6 +241,7 @@ func _revive(e) -> void:
 	root.rotation.x = 0.0
 	if e.in_party:
 		_bring(e)
+		talk.about("back", 1.5, "", e)
 	else:
 		var rp: Array = cb.cd.get("release_point", [70.5, 82.5])
 		var p: Vector3 = main.wd.tw(float(rp[0]), float(rp[1]))
@@ -456,17 +462,6 @@ func _ai_roam(e, dt: float) -> void:
 		e.has_target = main.wd.walkable(e.tx, e.tz, 0.4)
 	if e.has_target and main._move_toward(e, e.tx, e.tz, 2.2, dt):
 		e.has_target = false
-
-
-func _chatter(e, dt: float) -> void:
-	e.say_cd -= dt
-	if e.say_cd > 0.0:
-		return
-	e.say_cd = rng.randf_range(90.0, 200.0)
-	if cb.dist(e, main.P) < 18.0 and e.foe == null:
-		var lines: Array = data.get("chatter", [])
-		if not lines.is_empty():
-			hud.chat("say", e.name + " says: " + str(lines[rng.randi() % lines.size()]))
 
 
 # ---------------- interface ----------------

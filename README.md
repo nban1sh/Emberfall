@@ -161,7 +161,7 @@ Pick a class when you make a character. Hover an action-bar button to read what 
 - Monsters you kill stay dead until the trip ends.
 - Each floor's boss waits behind a sealed door until you have taken a quest that leads to it (`locks` in `data/bosses.json`,
   `scripts/boss_locks.gd`).
-- Every floor hides two rooms behind cracked walls that glow: gold for treasure, red for a cursed chest that has to be fought for
+- Every floor hides two rooms behind cracked walls that glow: gold for treasure, red for a cursed chest that has to be fought for, pale blue for a ghost with a bargain. Some of the gold ones hide a candle puzzle or a trap
   (`data/secrets.json`, `scripts/crypt_secrets.gd`).
 - A section only teaches so much. Experience there drops to a half, then a fifth, then almost nothing around level
   8, 11, 15, 18 and 20 (`xp_sections` in `data/barrow.json`), so the crypt ends at level 20 and later zones have 20 to 50.
@@ -212,8 +212,8 @@ Pick a class when you make a character. Hover an action-bar button to read what 
   for 20 seconds. Point at the plate at the top of the screen to read both. The omens and their numbers are in
   `data/omens.json`, run by `scripts/omens.gd`; check them with `tests/omens_check.gd`, and see how much harder one makes
   a floor's fights with `tests/pull_sim.gd -- omen=risen floors=8`.
-- Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes part of
-  your health for power until you leave the floor, two pools of lamp oil to light with **F** under a pack, and floor traps
+- Every floor has surprises (`scripts/crypt_surprises.gd`, numbers in `data/surprises.json`): a shrine that takes something
+  from you, often health, for power until you leave the floor, two pools of lamp oil to light with **F** under a pack, and floor traps
   that hurt monsters as well. Some floors also hold a hunter that stalks you, slips away twice and shuns lit braziers, or a
   prisoner to walk back to the stairs. None of it adds loot. `tests/surprises_check.gd` checks it,
   `tests/surprises_sim.gd` plays it with every specialization and `tests/surprises_look.gd` takes pictures.

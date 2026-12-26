@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Finds places in solid rock for the crypt's hidden rooms and writes data/secrets.json.
 
-    python3 art-src/crypt-secrets/place_secrets.py
+    python3 art-src/crypt-secrets/place_secrets.py --keep    names, kinds, tables and guards only
+    python3 art-src/crypt-secrets/place_secrets.py           looks for new places as well
 
-Run it again whenever the floors in data/barrow.json change; it only reads that file. Each floor gets
+--keep leaves every room where it is. Without it the rooms move, because the floors have changed since
+they were placed: only do that when a floor's new shape leaves a room no place, and check the saves.
+It reads data/barrow.json, and keeps what secrets.json says of the puzzles, vaults and ghosts. Each floor gets
 a treasure room and a cursed room. A room is reached by a neck two tiles wide and two deep, behind a
 stretch of wall that scripts/crypt_secrets.gd sinks into the floor when the player finds it. Rooms
 keep two tiles of rock between them and everything else, so nothing already there changes shape.
@@ -12,6 +15,7 @@ import json
 import math
 import os
 import random
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 NECK = 2
@@ -40,6 +44,44 @@ FLOORS = {
     14: ("The Founders' Reserve", "The Scorched Reliquary", [["ember_dead", "cinder_ghoul"], ["ember_brute"]]),
     15: ("Aldmere's Last Coffer", "The Dragon's Leavings", [["cinder_ghoul", "ember_dead"], ["ember_brute"]]),
 }
+
+# What each floor's treasure room and cursed room are now: a plain "treasure" or "cursed" one, or one of
+# those in scripts/crypt_rooms.gd. Every section has one of each new kind, and no floor has two of them.
+KINDS = {
+    1: ("puzzle", "cursed"), 2: ("vault", "cursed"), 3: ("treasure", "ghost"),
+    4: ("treasure", "ghost"), 5: ("puzzle", "cursed"), 6: ("vault", "cursed"),
+    7: ("treasure", "ghost"), 8: ("puzzle", "cursed"), 9: ("vault", "cursed"),
+    10: ("puzzle", "cursed"), 11: ("treasure", "ghost"), 12: ("vault", "cursed"),
+    13: ("vault", "cursed"), 14: ("puzzle", "cursed"), 15: ("treasure", "ghost"),
+}
+TABLES = {"treasure": "secret", "puzzle": "puzzle", "vault": "cursed", "cursed": "cursed", "ghost": "cursed"}
+SECRETS = os.path.join(ROOT, "data", "secrets.json")
+
+
+def entry(slot, n, section, places):
+    """One room of secrets.json. Its id names the slot it was made for, because saves hold it."""
+    second = slot == "cursed"
+    kind = KINDS[n][second]
+    e = {"id": "%s_%d" % (slot, n), "kind": kind, "name": FLOORS[n][second], "level": n}
+    e.update(places)
+    e["table"] = "%s_%d" % (TABLES[kind], section)
+    if kind == "cursed":
+        e["waves"] = FLOORS[n][2]
+    return e
+
+
+def write(rooms):
+    old = json.load(open(SECRETS))
+    head = ["\t%s: %s" % (json.dumps(k), json.dumps(v)) for k, v in old.items() if k != "secrets"]
+    rows = ",\n".join("\t\t" + json.dumps(e) for e in rooms)
+    with open(SECRETS, "w") as f:
+        f.write("{\n%s,\n\t\"secrets\": [\n%s\n\t]\n}\n" % (",\n".join(head), rows))
+
+
+def keep():
+    section = {li["n"]: li["section"] for li in json.load(open(os.path.join(ROOT, "data", "barrow.json")))["level_info"]}
+    write([entry(e["id"].split("_")[0], e["level"], section[e["level"]], {k: e[k] for k in ["neck", "room", "dir", "chest"]})
+           for e in json.load(open(SECRETS))["secrets"]])
 
 
 def carve(b):
@@ -163,18 +205,10 @@ def main():
             # the treasure stands against the far wall, the cursed chest in the middle of its room
             back = 0.5 if kind == "treasure" else 0.0
             chest = [cx + dx * (rw / 2 - 1.3) * 2 * back, cy + dy * (rh / 2 - 1.3) * 2 * back]
-            e = {"id": "%s_%d" % (kind, n), "kind": kind, "name": FLOORS[n][0 if kind == "treasure" else 1], "level": n,
-                 "neck": [nx, ny, nw, nh], "room": [rx, ry, rw, rh], "dir": [dx, dy],
-                 "chest": [round(v, 2) for v in chest], "table": "%s_%d" % ("secret" if kind == "treasure" else "cursed", li["section"])}
-            if kind == "cursed":
-                e["waves"] = FLOORS[n][2]
-            out.append(e)
+            out.append(entry(kind, n, li["section"], {"neck": [nx, ny, nw, nh], "room": [rx, ry, rw, rh], "dir": [dx, dy],
+                                                      "chest": [round(v, 2) for v in chest]}))
         print("floor %2d: %4d places (clear %.1f, flat %s), chose %s and %s" % (n, len(all_spots), clear, flat, pair[1][:2], pair[2][:2]))
-    lines = ",\n".join("\t\t" + json.dumps(e) for e in out)
-    about = ("The crypt's hidden rooms. Written by art-src/crypt-secrets/place_secrets.py from the floors in barrow.json: "
-             "run it again when they change. Names and guards are set in that script. Read by world_data.gd and crypt_secrets.gd.")
-    with open(os.path.join(ROOT, "data", "secrets.json"), "w") as f:
-        f.write('{\n\t"about": %s,\n\t"secrets": [\n%s\n\t]\n}\n' % (json.dumps(about), lines))
+    write(out)
 
 
-main()
+keep() if "--keep" in sys.argv else main()
