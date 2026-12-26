@@ -176,14 +176,14 @@ func _saving() -> void:
 	_ok(it.count(id) == 1 and it.is_locked(id) and JSON.stringify(it.item(id)) == was, "and it comes out as it went in")
 	# a place nobody has set up yet, and an old save from before there was a bank
 	var later: Dictionary = it.to_save()
-	later["storage"]["mannequin_1"] = [["chain_coif", 1], null, [id, 1]]
+	later["storage"]["wardrobe_1"] = [["chain_coif", 1], null, [id, 1]]
 	it.from_save(later)
 	var again: Dictionary = it.to_save()
-	_ok(again["storage"]["mannequin_1"] == later["storage"]["mannequin_1"] and again["finds"].has(id), "a box the game doesn't know yet is kept in the save")
-	st.add_box("mannequin_1", 10, "in your house")
-	_ok(st._ids("mannequin_1") == ["chain_coif", id] and st.slots("mannequin_1").size() == 10, "and filled once it does")
-	st.boxes.erase("mannequin_1")
-	it.stores.erase("mannequin_1")
+	_ok(again["storage"]["wardrobe_1"] == later["storage"]["wardrobe_1"] and again["finds"].has(id), "a box the game doesn't know yet is kept in the save")
+	st.add_box("wardrobe_1", 10, "in your house")
+	_ok(st._ids("wardrobe_1") == ["chain_coif", id] and st.slots("wardrobe_1").size() == 10, "and filled once it does")
+	st.boxes.erase("wardrobe_1")
+	it.stores.erase("wardrobe_1")
 	later.erase("storage")
 	it.from_save(later)
 	_ok(st.free_slots("bank_gear") == 60 and it.bags.size() == it.bag_size(), "a save from before the strongroom loads with it empty")

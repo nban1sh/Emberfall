@@ -1,0 +1,36 @@
+{
+ "about": "The player's house in Fort Aldmere (scripts/house.gd). house: which of thornwatch_woods.json fort.houses it is, by its place. key, clean, given: the quests (quests.json) that hand over the key, clear the house out and give it away; repairs: Osric's jobs, one after each part of the crypt, each of which raises the stage by one and adds two figures. trophies: the words under what each boss leaves. notebook: its pages, the first Wystan's own, then one for each part of the crypt whose last boss has fallen.",
+ "house": [140.0, 124.6],
+ "key": "house_key",
+ "clean": "house_dust",
+ "given": "house_figures",
+ "repairs": ["house_hall", "house_armory", "house_upper", "house_garden"],
+ "trophies": {
+  "bonecaller": "Vurn's staff\nFloor 1",
+  "gutmaw": "Gutmaw's cleaver\nFloor 2",
+  "hollow_king": "Morcant's sword\nFloor 3",
+  "keeper_hollis": "Keeper Hollis's sword\nFloor 4",
+  "mother_wrack": "Mother Wrack's shackles\nFloor 5",
+  "gaoler": "Brannoc's hook\nFloor 6",
+  "gorrak": "Gorrak's cleaver\nFloor 7",
+  "brood_queen": "The Brood Queen's fang\nFloor 8",
+  "skrag": "Skrag's crown\nFloor 9",
+  "court_captain": "Halvard's axe\nFloor 10",
+  "pale_huntsman": "The Pale Huntsman's spear\nFloor 11",
+  "queen_ysmere": "Ysmere's crown\nFloor 12",
+  "ashen_abbot": "The Ashen Abbot's crozier\nFloor 13",
+  "cinderhulk": "Cinderhulk's cold heart\nFloor 14",
+  "vhalgrath": "Vhalgrath's horn\nFloor 15"
+ },
+ "notebook": {
+  "title": "Wystan's Notebook",
+  "first": "On the front it says: The Thanes' Armour, by W. Reeve.\n\nOnly one page is drawn on. It shows a tall helm with a crest, and he has rubbed it out and started again more than once. Underneath he has written: \"The song says it was dark as the hill. I don't know what sort of iron does that.\"\n\nThe other pages are blank.",
+  "pages": [
+   "From the barrow. He had the crest right, and it really is that dark. I held it up to the window and it didn't shine at all. Hilde",
+   "From the gaol. It's chain under all of the plates, and somebody closed every ring by hand. I started counting one sleeve and gave up. Hilde",
+   "From the caves. There's stone set right into the steel. I'd have told you that couldn't be done. I'd love to know who did it. Hilde",
+   "From the Queen's hall. It looks as if it was made last week. I took so long over this one that Jory had to fetch me home for supper. Hilde",
+   "From the very bottom. It's warm, and it doesn't cool down, even overnight. That's the last page full. I've put my name under his on the front. I hope he wouldn't mind. Hilde"
+  ]
+ }
+}

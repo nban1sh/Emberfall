@@ -548,6 +548,20 @@
    ],
    "_note": "Deep crypt (deep-crypt thread, Dec 19)."
   },
+  "cellar_spider": {
+   "name": "Cellar Spider",
+   "level": [
+    6,
+    7
+   ],
+   "model": "spider",
+   "color": "#4a4038",
+   "label_y": 1.0,
+   "scale": 0.7,
+   "speed": 1.0,
+   "hp_mult": 0.7,
+   "swing_time": 1.8
+  },
   "cave_lurker": {
    "name": "Cave Lurker",
    "level": [

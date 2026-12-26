@@ -707,6 +707,9 @@ func use_bag(i: int) -> void:
 	if main.bank_ui.is_open():
 		main.bank_ui.store(i)
 		return
+	if main.house.ui.is_open():
+		main.house.ui.put(i)
+		return
 	var d := item(id)
 	if d.has("use"):
 		use_item(id)

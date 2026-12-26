@@ -37,6 +37,7 @@ var sun: DirectionalLight3D
 var sky_mat: ShaderMaterial
 var night := 0.0
 var under := 0.0          # 1 inside the barrow: no sun, cold torch-lit dark
+var indoors := {}         # in the player's house: {"color", "energy", "sun"} for its air (house.gd)
 var _acc := 10.0
 
 var day_top := Color(0.33, 0.57, 0.85)
@@ -159,6 +160,12 @@ func update(t: float, dt: float, force: bool) -> void:
 		env.ambient_light_color = env.ambient_light_color.lerp(Color(0.5, 0.5, 0.58), under)
 		env.ambient_light_energy = lerpf(env.ambient_light_energy, 0.95, under)
 		env.fog_light_color = hor.lerp(Color(0.04, 0.04, 0.05), under)
+	if not indoors.is_empty():
+		sun.light_energy = energy * float(indoors["sun"])
+		env.ambient_light_color = indoors["color"]
+		env.ambient_light_energy = float(indoors["energy"]) * lerpf(0.8, 1.0, dayf)
+		env.tonemap_exposure = 1.0
+		env.fog_density = 0.0
 	_acc += dt
 	if force or _acc > 0.5:
 		_acc = 0.0

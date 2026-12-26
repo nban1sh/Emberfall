@@ -1,0 +1,418 @@
+extends SceneTree
+## House check: the quests that lead to the player's house, its rooms at every stage of the repairs (each
+## thing in them can be walked to), the wooden figures (nothing lost or doubled, a whole outfit swapped at
+## once, by clicks and through a save), the trophies, the nest in the cellar, the balcony, and quitting.
+##   godot --headless --path . --script res://tests/house_check.gd
+## Prints [house] lines; exit code 1 if something fails. With "-- shots=<folder>" (needs a display) it also
+## saves pictures of the rooms, the window and the house from the street.
+const Rooms = preload("res://scripts/house_rooms.gd")
+var main
+var it
+var ho
+var qs
+var fails := 0
+var shots := ""
+var only: Array = []
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("shots="):
+			shots = a.trim_prefix("shots=")
+			only = Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("only=")).map(func(x): return x.trim_prefix("only="))
+			only = [] if only.is_empty() else Array(only[0].split(","))
+			root.size = Vector2i(1600, 900)
+			root.disable_3d = true   # drawn only for the pictures
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	current_scene = main
+	_run.call_deferred()
+
+
+func _ok(cond: bool, msg: String) -> void:
+	if not cond:
+		fails += 1
+	print("[house] ", "ok   " if cond else "FAIL ", msg)
+
+
+func _frames(n: int = 3) -> void:
+	for i in n:
+		await process_frame
+
+
+## Pictures: "only=main-5,cellar-5" takes just those.
+func _shot(nm: String, at := Vector2.INF, yaw := 0.0, pitch := 0.12) -> void:
+	if shots == "" or not only.is_empty() and not nm in only:
+		return
+	if at != Vector2.INF:
+		main.P.x = ho.AT.x + at.x
+		main.P.z = ho.AT.z + at.y
+		main.yaw = yaw
+		main.P.face = yaw + PI
+		main.pitch = pitch
+	if nm != "window":
+		main.hud.close_panels()
+	main.hud.game_box.modulate.a = 1.0 if nm == "window" else 0.25
+	root.disable_3d = false
+	await _frames(12)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg(shots.path_join(nm + ".jpg"), 0.9)
+	root.disable_3d = true
+
+
+## Everything the player has, as {id: how many}, wherever it is.
+func _all() -> Dictionary:
+	var out := {}
+	for nm in ["bags"] + it.storage.boxes.keys():
+		for s in it.storage.slots(nm):
+			if s != null:
+				out[s["id"]] = int(out.get(s["id"], 0)) + int(s["n"])
+	for id in it.equip.values():
+		out[id] = int(out.get(id, 0)) + 1
+	return out
+
+
+func _finish(id: String) -> void:
+	main.quests[id] = {"s": "d", "p": qs.by_id[id]["objectives"].map(func(o): return int(o["count"]))}
+
+
+## Stands the player at a spot of the room and gives the house time to see it.
+func _go(id: String) -> bool:
+	for s in ho.made["spots"]:
+		if s["id"] == id:
+			var best := Vector2.INF
+			for q in _reached:
+				if best == Vector2.INF or q.distance_to(s["p"]) < best.distance_to(s["p"]):
+					best = q
+			main.P.x = ho.AT.x + best.x
+			main.P.z = ho.AT.z + best.y
+			ho.here = ho._find()
+			return ho.here.get("id", "") == id
+	return false
+
+
+var _reached: Array = []
+
+
+## Walks everywhere the player can get to from where they stand.
+func _flood() -> void:
+	var step := 0.25
+	var a := Vector2(main.P.x - ho.AT.x, main.P.z - ho.AT.z)
+	var seen := {Vector2i.ZERO: true}
+	var todo := [Vector2i.ZERO]
+	_reached = [a]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var k: Vector2i = c + n
+			var p := a + Vector2(k) * step
+			if not seen.has(k) and main.wd.walkable(ho.AT.x + p.x, ho.AT.z + p.y, main.PLAYER_R):
+				seen[k] = true
+				todo.append(k)
+				_reached.append(p)
+
+
+func _room_ok(what: String) -> void:
+	_ok(main.wd.walkable(main.P.x, main.P.z, main.PLAYER_R), what + ": the player stands on open floor")
+	_flood()
+	var out: Array = []
+	for s in ho.made["spots"]:
+		if ho._words(s["id"]) != "" and not _go(s["id"]):
+			out.append(s["id"])
+	_ok(out.is_empty(), "%s: everything in it can be reached %s" % [what, out])
+
+
+func _run() -> void:
+	await _frames(5)
+	it = main.items
+	ho = main.house
+	qs = main.qs
+	main.start_new("House Tester", "#d5a074", "#2a1d14")
+	await _frames(10)
+	main.god_mode = true
+	main.combat.max_level()
+	main.P.lv = 20
+	main.time_of_day = 0.42
+	await _first_quests()
+	await _figures()
+	await _repairs()
+	await _saving()
+	print("[house] ", "PASS" if fails == 0 else "%d FAILED" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+func _use(id: String) -> void:
+	_ok(_go(id) and ho.use(), "use: " + id)
+
+
+# ---------------- the way to the house ----------------
+func _first_quests() -> void:
+	_ok(not qs.available(qs.by_id["house_key"]), "no house before Morcant falls")
+	_finish("hollow_king")
+	_ok(qs.available(qs.by_id["house_key"]), "Vane offers it once he has")
+	_ok(main.wd.walkable(ho.door.x, ho.door.z, 0.4), "there is room before the door")
+	main.teleport(ho.door, deg_to_rad(float(ho.h["yaw"])) + PI)
+	await _frames(20)
+	_ok(ho.here.is_empty() and not ho.use(), "the door is shut without the key")
+	await _shot("street-0")
+	qs.accept("house_key")
+	qs.on_talk("orrin")
+	qs.complete("house_key")
+	_ok(ho.has_key(), "Hilde hands over the key")
+	qs.accept("house_dust")
+	_ok(qs.quest_areas(qs.by_id["house_dust"])[0]["p"].distance_to(Vector2(ho.door.x, ho.door.z)) < 0.1, "the map shows the house")
+	await _frames(20)
+	_ok(ho.tag.visible, "the door says how to open it")
+	main.interact()
+	_ok(ho.inside == "main", "the use key goes in")
+	var t := Time.get_ticks_msec()
+	ho.enter("main")
+	print("[house] the front room took %d ms" % (Time.get_ticks_msec() - t))
+	await _frames(5)
+	_ok(absf(main.P.y - 0.07) < 0.05, "the player stands on the floor")
+	_ok(main._music_place() == "fort" and main.wd.zone_at(main.P.x / 2.0, 0) == "Wystan's House", "it is part of the fort")
+	_room_ok("the ruined front room")
+	await _shot("main-0", Vector2(3.4, 3.4), 0.65)
+	for i in 4:
+		_use("boards%d" % i)
+	_use("beam")
+	_flood()
+	_ok(ho._count("boards") == 4 and ho._count("beam") == 1, "the quest counts it")
+	_use("hearth")
+	_use("cellar_door")
+	_ok(ho.inside == "cellar" and ho.nest.size() == 4, "spiders wait in the cellar")
+	_room_ok("the old cellar")
+	await _frames(10)
+	await _shot("cellar-0", Vector2(0.4, 2.9), 0.1)
+	for m in ho.nest.slice(0, 2):
+		main.combat.deal(main.P, m, 99999.0)
+	await _frames(5)
+	_ok(ho._count("nest") == 2, "two of them slain (%d)" % ho._count("nest"))
+	main.combat._fought = -99.0
+	ho.enter("main")
+	_ok(main.combat.mobs.all(func(m): return m.mob_type != ho.SPIDER), "leaving puts the rest away")
+	main.combat._fought = -99.0
+	ho.enter("cellar")
+	_ok(ho.nest.size() == 2, "and they are there again next time")
+	for m in ho.nest:
+		main.combat.deal(main.P, m, 99999.0)
+	await _frames(5)
+	main.combat._fought = -99.0
+	_ok(qs.is_ready(qs.by_id["house_dust"]), "the house is cleared")
+	qs.complete("house_dust")
+	ho.enter("main")
+	qs.accept("house_figures")
+	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figures still on the floor")
+	_room_ok("the bare front room")
+	_use("figure1")
+	_use("figure2")
+	_use("notebook")
+	_ok(ho.stands(2) and main.crypt.panel.visible, "both stand, and the notebook can be read")
+	main.crypt.panel.visible = false
+
+
+# ---------------- the figures ----------------
+func _figures() -> void:
+	var before := _all()
+	_use("figure1")
+	_ok(ho.ui.is_open() and main.hud.panels["bags"].visible, "a figure opens its window, with the bags")
+	var worn: Dictionary = it.equip.duplicate()
+	ho.ui.swap()
+	_ok(it.equip.is_empty() and ho.men.worn(1) == worn, "an empty figure takes the whole outfit in one click")
+	_ok(_all() == before, "and nothing is lost or doubled")
+	await _frames(20)
+	_ok(qs.is_ready(qs.by_id["house_figures"]), "the quest sees a dressed figure")
+	ho.ui.swap()
+	_ok(it.equip == worn and ho.men.worn(1).is_empty(), "one more click gives it all back")
+	# a whole set from the bags
+	var set_ids: Array = it.items_of_set("Militia") if it.has_method("items_of_set") else []
+	for id in it.data["items"]:
+		var x: Dictionary = it.item(id)
+		if str(x.get("set", "")) == _set_name() and str(x.get("piece", "")) != "great" and (x.get("classes", ["warrior"]) as Array).has("warrior"):
+			set_ids.append(id)
+			it.add(id, 1)
+	before = _all()
+	_ok(int(ho.men.sets_at_hand().get(_set_name(), 0)) >= 6, "the window offers the set in the bags")
+	ho.ui.dress(_set_name())
+	var on: Dictionary = ho.men.worn(1)
+	_ok(on.size() >= 8 and _all() == before, "one click dresses it in the set (%d pieces)" % on.size())
+	_ok(on.keys().all(func(p): return str(it.item(on[p])["slot"]) == it.slot_kind(p)), "each piece in its own place")
+	_ok(set_ids.all(func(id): return it.keeps(id)), "and they still count as the player's")
+	await _frames(20)
+	await _shot("window")
+	worn = it.equip.duplicate()
+	ho.ui.swap()
+	_ok(on.keys().all(func(p): return it.equip.get(p, "") == on[p]) and _all() == before, "the outfits change places in one click")
+	_ok(main.sets.on.size() > 0, "and the set's bonuses are on")
+	ho.ui.swap()
+	# what can't be worn stays put
+	main.P.lv = 1
+	var was: Dictionary = it.equip.duplicate()
+	ho.ui.swap()
+	_ok(it.equip.keys().all(func(p): return it.equip[p] == was.get(p, "") or it.can_equip(it.equip[p]) == ""), "too low a level never wears it")
+	_ok(_all() == before, "and nothing is lost")
+	main.P.lv = 20
+	_random(before)
+	# full bags
+	for i in it.bags.size():
+		if it.bags[i] == null:
+			it.bags[i] = {"id": "healing_draught", "n": 1}
+	before = _all()
+	ho.ui.strip()
+	_ok(_all() == before, "taking everything off with full bags loses nothing")
+	ho.ui.swap()
+	_ok(_all() == before, "nor does a swap")
+	for i in it.bags.size():
+		if it.bags[i] != null and it.bags[i]["id"] == "healing_draught":
+			it.bags[i] = null
+	ho.ui.close()
+	qs.complete("house_figures")
+	_ok(ho.has_key() and ho._done("house_figures"), "the house is given away")
+
+
+func _set_name() -> String:
+	return "Oathchain"
+
+
+func _random(before: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for n in 400:
+		match rng.randi() % 5:
+			0, 1:
+				ho.men.put(1 + rng.randi() % 2, rng.randi() % it.bags.size())
+			2:
+				ho.men.take(1 + rng.randi() % 2, ho.men.places[rng.randi() % 12])
+			3:
+				ho.men.swap(1 + rng.randi() % 2)
+			4:
+				ho.men.dress(1 + rng.randi() % 2, _set_name())
+		var bad := false
+		for w in [it.equip, ho.men.worn(1), ho.men.worn(2)]:
+			if w.has("offhand") and bool(it.item(str(w.get("mainhand", ""))).get("two_hand", false)):
+				bad = true
+			for p in w:
+				bad = bad or it.slot_kind(p) != str(it.item(w[p])["slot"]) and p != "offhand"
+		if bad or _all() != before:
+			_ok(false, "400 random moves: went wrong at %d" % n)
+			return
+	_ok(true, "400 random moves lose nothing and leave every piece in its place")
+
+
+# ---------------- Osric ----------------
+func _repairs() -> void:
+	var bosses := ["gaol_wenna", "deep_shard", "court_queen", "vault_emberfall"]
+	for t in Rooms.TROPHIES:
+		main.talents.slain[t[0]] = true
+	ho.enter("main")
+	await _shot("main-1", Vector2(3.4, 3.4), 0.65)
+	for i in 4:
+		var id := str(ho.cfg["repairs"][i])
+		var q: Dictionary = qs.by_id[id]
+		_ok(not qs.available(q), id + " waits for the boss before it")
+		_finish(bosses[i])
+		_ok(qs.available(q), id + " is offered after it")
+		qs.accept(id)
+		qs.on_talk(str(q["objectives"][0]["target"]))
+		it.money = int(q["cost"]) - 1
+		qs.complete(id)
+		_ok(ho.stage() == i + 1 and it.money == int(q["cost"]) - 1, id + " isn't done on credit")
+		it.money = int(q["cost"])
+		qs.complete(id)
+		_ok(ho.stage() == i + 2 and it.money == 0, id + " is done and paid for")
+		for room in ["main"] + (["cellar"] if ho.stage() >= 3 else []) + (["upstairs"] if ho.stage() >= 4 else []):
+			var t := Time.get_ticks_msec()
+			ho.enter(room)
+			print("[house] %s, stage %d: %d ms" % [room, ho.stage(), Time.get_ticks_msec() - t])
+			_room_ok("%s, stage %d" % [room, ho.stage()])
+	var n := 0
+	for r in Rooms.STANDS:
+		n += Rooms.STANDS[r].size()
+	_ok(n == ho.men.COUNT, "ten figures in all")
+	ho.enter("main")
+	var tr: Array = ho.made["spots"].filter(func(s): return str(s["id"]).begins_with("trophy_"))
+	var words: String = "".join(tr.map(func(s): return ho._words(s["id"])))
+	_ok(words.count("Floor ") == 15, "a trophy from each of the 15 bosses")
+	# a look at it full, with a different set on each
+	if shots != "":
+		var sets := ["Thanesworn", "Oathchain", "Deepstone", "Emberforged", "Gravewind", "Gaolbreaker", "Chitinhide", "Ashstalker", "Cairnlight", "Cinderweave"]
+		for i in 10:
+			for id in it.data["items"]:
+				var x: Dictionary = it.item(id)
+				if str(x.get("set", "")) == sets[i] and str(x.get("piece", "")) != "great":
+					var k: int = ho.men.places.find(ho.men.place_for(i + 1, id))
+					it.storage.slots(ho.men.box(i + 1))[k] = {"id": id, "n": 1}
+		ho.enter("main")
+		await _shot("main-5", Vector2(3.4, 3.4), 0.65)
+		await _shot("main-5-hearth", Vector2(1.6, 0.4), PI / 2.0)
+		await _shot("main-5-trophies", Vector2(-3.4, 1.9), PI + 0.35)
+		await _shot("main-5-trophies2", Vector2(3.6, 1.9), PI - 0.1)
+		print("[house] draws %d, triangles %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		ho.enter("cellar")
+		await _shot("cellar-5", Vector2(0.4, 2.7), 0.1)
+		ho.enter("upstairs")
+		await _shot("upstairs-5", Vector2(2.6, 2.4), 0.5)
+	ho.enter("cellar")
+	_flood()
+	_use("chest")
+	_ok(main.bank_ui.is_open(), "the chest opens the strongroom")
+	await _frames(40)
+	_ok(main.bank_ui.is_open(), "and it stays open")
+	main.hud.close_panel("bank")
+	ho.enter("main")
+	ho.enter("upstairs")
+	_flood()
+	_use("balcony")
+	await _frames(20)
+	_ok(ho.inside == "" and absf(main.P.y - main.wd.deck["y"]) < 0.05, "the balcony holds the player up")
+	var off := false
+	for a in 16:
+		var p := Vector2(main.P.x + sin(a * TAU / 16.0) * 5.0, main.P.z + cos(a * TAU / 16.0) * 5.0)
+		var s: Vector3 = Vector3(main.P.x, main.P.z, 1.0)
+		for k in 60:
+			var dv := (p - Vector2(s.x, s.y)).normalized() * 0.1
+			s = main.wd.slide(s.x, s.y, dv.x, dv.y, main.PLAYER_R, s.z, false, main.P.y)
+		off = off or not main.wd.on_deck(s.x, s.y, main.P.y)
+	_ok(not off, "and nobody walks off the edge")
+	await _shot("balcony")
+	ho.use()
+	_ok(ho.inside == "upstairs" and main.wd.deck.is_empty(), "back in through the same door")
+	ho.leave()
+	await _frames(20)
+	_ok(ho.inside == "" and Vector2(main.P.x - ho.door.x, main.P.z - ho.door.z).length() < 1.0, "out to the street")
+	main.yaw = deg_to_rad(float(ho.h["yaw"])) + 0.35
+	main.P.x += (ho.door.x - ho.xf.origin.x) * 0.5
+	await _shot("street-5")
+
+
+# ---------------- saving and quitting ----------------
+func _saving() -> void:
+	ho.enter("main")
+	_flood()
+	var all := _all()
+	var on: Dictionary = ho.men.worn(1)
+	main._save()
+	var slot: int = main.slot
+	var nodes: int = main.wb.flames.size()
+	var old = main
+	main.leave_to_title()
+	while current_scene == null or current_scene == old:
+		await process_frame
+	main = current_scene
+	await _frames(3)
+	it = main.items
+	ho = main.house
+	qs = main.qs
+	_ok(ho.inside == "" and main.wd.house.is_empty() and main.wb.flames.size() < nodes, "quitting takes the room down")
+	main.use_slot(slot)
+	main.continue_game()
+	await _frames(10)
+	_ok(Vector2(main.P.x - ho.door.x, main.P.z - ho.door.z).length() < 1.5, "someone who saved at home wakes at the door")
+	_ok(_all() == all and ho.men.worn(1) == on, "with everything still on its figure")
+	_ok(ho.stage() == 5, "and the repairs done")
+	# a fall in the house
+	ho.enter("cellar")
+	main.P.dead = true
+	main.combat.release()
+	await _frames(5)
+	_ok(ho.inside == "" and not main.wd.in_house(main.P.x), "waking at the chapel takes the room down")

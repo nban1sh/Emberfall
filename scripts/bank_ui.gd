@@ -12,7 +12,8 @@ var hud
 var it
 var st                      # items.storage
 var shelf := "gear"
-var at := Vector2.ZERO      # where the chest stands, in metres
+var chest := Vector2.ZERO   # where the big chest stands, in metres
+var at := Vector2.ZERO      # the chest the window was opened at
 var tabs: HBoxContainer
 var grid: GridContainer
 var room: Label
@@ -26,7 +27,8 @@ func setup(hud_ref, items_ref) -> void:
 	var wd = it.main.wd
 	var sr: Array = wd.d["courtyard"]["strongroom"]
 	var p: Vector3 = wd.tw(float(sr[0]), float(sr[1]))
-	at = Vector2(p.x, p.z)
+	chest = Vector2(p.x, p.z)
+	at = chest
 	var box: VBoxContainer = hud._panel(KEY, "Fort Aldmere Bank", 620, 540)
 	hud._place(hud.panels[KEY], 0.5, 0.5, 0.5, 0.5, -650, -290, -30, 250)
 	tabs = HBoxContainer.new()
@@ -69,7 +71,19 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	at = chest
+	_show()
+
+
+## Opens it at another chest that leads to the same shelves: the one in the player's cellar.
+func open_from(where: Vector2) -> void:
+	at = where
+	_show()
+
+
+func _show() -> void:
 	hud.close_dialog()
+	it.main.house.ui.close()
 	if it.ui.vendor_visible():
 		it.ui.close_vendor()   # a click in the bags must mean one thing
 	if not is_open():
@@ -84,6 +98,7 @@ func _far() -> float:
 
 ## Opens the chest when the player stands at it (main.gd interact). Nearer the keeper, it's a talk.
 func use() -> bool:
+	at = chest if not is_open() else at
 	if _far() > REACH or is_open():
 		return false
 	for e in it.main.ents:
@@ -95,6 +110,8 @@ func use() -> bool:
 
 ## A few times a second (quests.gd): the words over the chest, and closing the window behind the player.
 func check_range() -> void:
+	if not is_open():
+		at = chest
 	var far := _far()
 	tag.visible = far < REACH + 1.0 and not is_open()
 	if tag.visible:

@@ -19,6 +19,10 @@ const CY := 10    # courtyard
 const BLOCK := [false, false, false, true, true, false, false, false, false, true, false]
 const WATER_Y := -0.35
 const BRIDGE_Y := 1.15
+const HOUSE_X := -300.0   # metres: past this, off the map, stands the room of the house the player is in
+
+var house := {}           # that room: {"rect", "y", "ceil", "solids" [rect, height, top], "name"} (house.gd)
+var deck := {}            # the balcony while the player is out on it: {"xf", "x", "z0", "z1", "y"}
 const BARROW_SURFACE_SHIFT_Y := 8 # Move the generated entrance off the forest map edge.
 const SANCTUARY_SITE_CENTER_Y_FROM_DOOR := 4.0
 
@@ -750,6 +754,8 @@ func _tower_ground() -> void:
 func ground_y(x: float, z: float) -> float:
 	if x >= CT0 * C:
 		return CRY_Y - sink(x, z)
+	if x < HOUSE_X:
+		return float(house.get("y", 0.0))
 	var fx := clampf(x / C, 0.0, W - 0.001)
 	var fz := clampf(z / C, 0.0, H - 0.001)
 	var i := int(fx)
@@ -764,6 +770,8 @@ func ground_y(x: float, z: float) -> float:
 
 
 func tile_at(x: float, z: float) -> int:
+	if x < HOUSE_X:
+		return CY
 	return gt(int(floor(x / C)), int(floor(z / C)))
 
 
@@ -862,6 +870,10 @@ func free_spot(x: float, z: float, r: float = 0.4) -> Vector2:
 ## the feet are up at their top, so the player can jump onto and over them. Leave it out for
 ## anyone who can't jump: then every piece blocks, as before.
 func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
+	if x < HOUSE_X:
+		return _house_free(x, z, r, feet)
+	if on_deck(x, z, feet):
+		return _over_deck(x, z, 0.0)
 	if not tile_solids.is_empty() and hits_solid(x, z, r, feet):
 		return false
 	var outdoor := x < CT0 * C
@@ -1034,6 +1046,14 @@ func _overlaps(o: Array, x: float, z: float, r: float) -> bool:
 ## stand on it until they step off its edge). Uses the same overlap test as hit_obstacle, so a
 ## piece the player is allowed into is always one they stand on, never one they end up inside.
 func stand_y(x: float, z: float, r: float, feet: float) -> float:
+	if on_deck(x, z, feet):
+		return float(deck["y"])
+	if x < HOUSE_X:
+		var y := ground_y(x, z)
+		for s in house.get("solids", []):
+			if float(s[2]) > y and float(s[2]) <= feet + TOP_STEP and (s[0] as Rect2).grow(r).has_point(Vector2(x, z)):
+				y = float(s[2])
+		return y
 	var g := floor_y(x, z)
 	if x >= CT0 * C:
 		for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
@@ -1060,6 +1080,8 @@ func stand_y(x: float, z: float, r: float, feet: float) -> float:
 
 
 func zone_at(x: float, y: float) -> String:
+	if x * C < HOUSE_X:
+		return str(house.get("name", ""))
 	if x >= CT0:
 		var camp := camp_at(x * C, y * C)
 		if not camp.is_empty():
@@ -1279,6 +1301,42 @@ func wet_y(x: float, z: float) -> float:
 	return y if y >= CRY_Y - BASIN_BRIM or not in_crypt(x, z) else CRY_Y - BASIN_BRIM
 
 
+## Whether x is off the map to the west, where the rooms of the player's house stand (house.gd).
+func in_house(x: float) -> bool:
+	return x < HOUSE_X
+
+
+## Whether a body can stand there in the room of the house that the player is in.
+func _house_free(x: float, z: float, r: float, feet: float) -> bool:
+	if house.is_empty() or not (house["rect"] as Rect2).grow(-r).has_point(Vector2(x, z)):
+		return false
+	return not house["solids"].any(func(s): return feet < float(s[2]) - TOP_CLEAR and (s[0] as Rect2).grow(r).has_point(Vector2(x, z)))
+
+
+## Whether someone with their feet this high is out on the balcony of the house.
+func on_deck(x: float, z: float, feet: float) -> bool:
+	return not deck.is_empty() and feet > float(deck["y"]) - 0.6 and _over_deck(x, z, 0.6)
+
+
+## Keeps the camera inside the room of the house the player is in, or off the wall behind the balcony.
+func cam_indoors(p: Vector3, feet: Vector3) -> Vector3:
+	if p.x < HOUSE_X and not house.is_empty():
+		var r: Rect2 = (house["rect"] as Rect2).grow(-0.12)
+		p.x = clampf(p.x, r.position.x, r.end.x)
+		p.z = clampf(p.z, r.position.y, r.end.y)
+	elif on_deck(feet.x, feet.z, feet.y):
+		var xf: Transform3D = deck["xf"]
+		var q := xf.affine_inverse() * p
+		q.z = maxf(q.z, float(deck["z0"]) + 0.1)
+		p = xf * q
+	return p
+
+
+func _over_deck(x: float, z: float, grow: float) -> bool:
+	var p: Vector3 = (deck["xf"] as Transform3D).affine_inverse() * Vector3(x, 0, z)
+	return absf(p.x) <= float(deck["x"]) + grow and p.z >= float(deck["z0"]) - grow and p.z <= float(deck["z1"]) + grow
+
+
 func in_crypt(x: float, z: float) -> bool:
 	return x >= CT0 * C
 
@@ -1494,6 +1552,12 @@ func _solids_at(x: float, z: float, r: float) -> Array:
 
 ## Height of the wall or furniture at (x, z) for the camera, or 0 when there is none.
 func solid_h(x: float, z: float) -> float:
+	if x < HOUSE_X:
+		var hgt := 0.0
+		for s in house.get("solids", []):
+			if (s[0] as Rect2).has_point(Vector2(x, z)):
+				hgt = maxf(hgt, float(s[1]))
+		return hgt
 	var k := int(floor(z / C)) * W + int(floor(x / C))
 	if not tile_solids.has(k):
 		return 0.0
@@ -1507,6 +1571,8 @@ func solid_h(x: float, z: float) -> float:
 
 ## The walk-in building that (x, z) is inside, or an empty Dictionary.
 func interior_at(x: float, z: float) -> Dictionary:
+	if x < HOUSE_X:
+		return house
 	for it in interiors:
 		if (it["rect"] as Rect2).has_point(Vector2(x, z)):
 			return it
