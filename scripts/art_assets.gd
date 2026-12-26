@@ -2009,6 +2009,11 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			skel.add_child(gait)
 			skel.move_child(gait, 0)
 			gait.set_meta("size", gsc)
+			var weight = load("res://scripts/weight_modifier.gd").new()
+			weight.gait = gait
+			skel.add_child(weight)
+			skel.move_child(weight, 1)
+			root.set_meta("weight", weight)
 			if root.has_meta("polearm"):
 				root.get_meta("polearm").gait = gait
 		else:
@@ -2022,7 +2027,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		else:
 			sheathe.free()
 			sheathe = null
-	return {"sheathe": sheathe, "root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
+	return {"sheathe": sheathe, "root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "weight": root.get_meta("weight") if root.has_meta("weight") else null, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
 
 
 ## The hold and strokes of a polearm (scripts/polearm_modifier.gd), when the look's moves are a polearm's:

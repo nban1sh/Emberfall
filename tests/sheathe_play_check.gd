@@ -63,7 +63,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_ok(not _away(), "a swing in the fort has the sword in hand at once")
-	_ok(str(main.P.m["roles"].get("idle", "")) != "bow_unarmed_idle_01", "and the class's own moves are back")
+	_ok(str(main.P.m["roles"].get("walk", "")) != "Walk_Loop", "and the class's own moves are back")
 	await _shot("swing")
 	main.P.combat_t = -99.0
 	await _wait(2.5)
