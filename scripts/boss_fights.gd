@@ -42,6 +42,7 @@ var warning: Control      # attack_warning.gd
 var chains := {}          # boss type -> the weights hung over its room (chain_fall.gd)
 var lashes := {}          # boss type -> the hook and chains it throws and swings (chain_lash.gd)
 var gates := {}           # boss type -> the gate's Node3D while it is shut
+const Comfort = preload("res://scripts/comfort.gd")
 var _mark_sh: Shader
 var _wipe_t := 0.0
 var locks                 # boss_locks.gd: the sealed doors that wait for each boss's quest
@@ -1230,7 +1231,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 			_drop(st["pools"].pop_front())
 		var pl := {"mv": w.get("mv", {}), "mk": {"shape": "circle", "radius": lv["radius"]}, "x": w["x"], "z": w["z"], "face": 0.0, "pts": [], "t": 0.0, "dur": float(lv["dur"]), "acc": 0.5, "lv": lv, "node": null}
 		st["pools"].append(pl)
-		_draw(m, pl, Color(str(lv["color"])), true)
+		_draw(m, pl, Comfort.ground(Color(str(lv["color"]))), true)
 
 
 ## One marked blow. On the player each one leaves a wound (bosses.json rules "wound", or the boss's own):
@@ -1838,7 +1839,7 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 			cb.attacks.pool_flames(root, float(mk["radius"]))
 	else:
 		mat.shader = _mark_sh
-	var c: Color = col if col != null else (Color("#ffd070") if shape == "safe" else Color(1.0, 0.27, 0.12).lerp(Color(str(mk.get("color", "#ff4020"))), 0.45))
+	var c: Color = col if col != null else (Comfort.color("safe") if shape == "safe" else Comfort.ground(Color(1.0, 0.27, 0.12).lerp(Color(str(mk.get("color", "#ff4020"))), 0.45)))
 	if mk.get("faint", false):
 		c.a = 0.45
 	mat.set_shader_parameter("col", c)
