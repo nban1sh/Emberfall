@@ -1,15 +1,13 @@
 extends Control
 ## The warning in the upper middle of the screen: which attack is coming, how long until it lands, and
-## what to do. It turns red, and so do the edges of the screen, while the player stands where the blow
+## what to do. It turns red (or the danger color picked in Settings), and so do the edges of the screen, while the player stands where the blow
 ## will land. A boss's marked attacks always show; elites', beasts' and falling stones' only while the player is in one.
 ## Also tints the edges for a moment when the player is hit hard.
 
 const TOP := 150.0          # below the boss bar, above the middle of the screen
 const WIDE := 340.0
 const EDGE := 110.0
-const CALM := Color("#ffc862")
-const RED := Color("#ff4a30")
-const CLEAR := Color("#9fe08f")
+const Comfort = preload("res://scripts/comfort.gd")
 
 var fights
 var main
@@ -122,7 +120,7 @@ func _other_blow(P) -> Dictionary:
 func _draw() -> void:
 	var red := maxf(_edge, hurt * 0.6)
 	if red > 0.0 and bool(main.feel.get("danger_edges", true)):
-		_edges(Color(0.85, 0.08, 0.03, red * 0.4))
+		_edges(Color(Comfort.color("edge"), red * 0.4))
 	if now.is_empty():
 		return
 	var mid := size.x * 0.5
@@ -135,20 +133,20 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([Vector2(mid, TOP - 6), Vector2(mid + side * 300, TOP - 6), Vector2(mid + side * 300, TOP + 84), Vector2(mid, TOP + 84)]),
 			PackedColorArray([dark, Color(dark, 0), Color(dark, 0), dark]))
 	if now["name"] != "":
-		_text(f, mid, y, now["name"], 30 if bad else 26, RED.lightened(0.15) if bad else CALM)
+		_text(f, mid, y, now["name"], 30 if bad else 26, Comfort.color("danger").lightened(0.15) if bad else Comfort.color("calm"))
 	if now.has("left"):
 		var k := clampf(float(now["left"]) / float(now["all"]), 0.0, 1.0)
 		var r := Rect2(mid - WIDE * 0.5, y + 11, WIDE, 9)
 		draw_rect(r.grow(2), Color(0.08, 0.05, 0.03, 0.85))
 		# closes in from both ends and is gone when the blow lands
-		draw_rect(Rect2(mid - WIDE * 0.5 * k, r.position.y, WIDE * k, r.size.y), RED if bad else CALM)
+		draw_rect(Rect2(mid - WIDE * 0.5 * k, r.position.y, WIDE * k, r.size.y), Comfort.color("danger" if bad else "calm"))
 		y += 18.0
 	if now["text"] != "":
 		var col := Color("#ffe36b")
 		if bad:
 			col = Color.WHITE
 		elif now.get("clear", false):
-			col = CLEAR
+			col = Comfort.color("clear")
 		_text(ThemeDB.fallback_font, mid, y + 28, now["text"], 21 if bad else 17, col)
 
 
@@ -157,7 +155,7 @@ func _text(f: Font, mid: float, y: float, t: String, px: int, col: Color) -> voi
 	draw_string(f, Vector2(mid - 400, y), t, HORIZONTAL_ALIGNMENT_CENTER, 800, px, col)
 
 
-## Red along the four edges, fading inward. The middle of the screen is left alone.
+## The danger color along the four edges, fading inward. The middle of the screen is left alone.
 func _edges(col: Color) -> void:
 	var none := Color(col, 0.0)
 	var a := [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]

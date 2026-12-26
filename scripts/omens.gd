@@ -14,6 +14,7 @@ extends RefCounted
 ## m.ex["no_omen"] = true keeps one creature out of it. Creatures' own numbers are never changed; combat.gd
 ## asks here for the difference as it goes, so there is nothing to undo when the omen goes.
 
+const Comfort = preload("res://scripts/comfort.gd")
 const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false,
 	"dead": [], "sprung": [], "warmed": [],   # who stays dead until the trip is over: crypt_fallen.gd; warmed: crypt.gd _warm
 	"tally": {}}   # what the player has done on it: trip_summary.gd
@@ -297,7 +298,7 @@ func _rise(t) -> void:
 ## strike, and creatures already in the fight for a share of their health. Companions keep clear.
 func _mark(x: float, z: float, strike: Callable, rock := false) -> void:
 	var col := Color(str(now["color"]))
-	var d: Dictionary = main.elites.disc(x, z, float(now["radius"]), col)
+	var d: Dictionary = main.elites.disc(x, z, float(now["radius"]), Comfort.ground(col))
 	var k := {"x": x, "z": z, "t": float(now["fuse"]), "all": float(now["fuse"]), "r": float(now["radius"]), "col": col,
 		"node": d["node"], "mat": d["mat"], "strike": strike, "to_mobs": float(now["to_mobs"]), "rock": null}
 	if rock:
@@ -318,7 +319,7 @@ const STONE := 1.1   # metres across
 
 func _fall(k: Dictionary, dt: float) -> void:
 	k["t"] -= dt
-	(k["mat"] as StandardMaterial3D).albedo_color = Color(k["col"], lerpf(0.5, 0.12, clampf(k["t"] / k["all"], 0.0, 1.0)))
+	(k["mat"] as StandardMaterial3D).albedo_color = Color(k["mat"].albedo_color, lerpf(0.5, 0.12, clampf(k["t"] / k["all"], 0.0, 1.0)))
 	if k["rock"] != null and k["t"] < DROP:
 		k["rock"].visible = true
 		var part: float = clampf(k["t"] / DROP, 0.0, 1.0)
