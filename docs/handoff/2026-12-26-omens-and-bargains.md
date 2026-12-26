@@ -6,4 +6,4 @@ Files: scripts/omens.gd, scripts/crypt_surprises.gd, one line each in scripts/ta
 None of the reserved files.
 Watch out: a bargain may now have "cost" (words), "buff" (goes on the player's effect) and "rescue". Traps and burning oil
 now let a rescue (Guardian Light or the Borrowed Breath) save the player, as other blows did already.
-Left open: the numbers wait for the owner's yes.
+Left open: nothing. The owner approved the numbers on 2026-12-26 (tested with pull_sim and boss_sim).
