@@ -13,6 +13,7 @@ const SettingsUI = preload("res://scripts/settings_ui.gd")
 const TitleScreen = preload("res://scripts/title_screen.gd")
 const DeathRecap = preload("res://scripts/death_recap.gd")
 const UnitFrame = preload("res://scripts/unit_frame.gd")
+const FloorStatus = preload("res://scripts/floor_status.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -74,6 +75,8 @@ var zone_label: Label
 var mini: Control
 var clock_label: Label
 var found_label: Label
+var map_foot: HBoxContainer    # the clock and the landmarks found, under the small map outdoors
+var floor_status: FloorStatus   # what stands there in the crypt: braziers lit and the boss's strength
 var chat_log: RichTextLabel
 var gfx_btn: Button
 var walk_btn: Button
@@ -117,6 +120,11 @@ var dlg_box: VBoxContainer
 var dlg_npc = null
 var dlg_say := ""
 var tracker: VBoxContainer
+var tracker_line: Label    # what the quest list shrinks to in a fight
+var tracker_state := 0     # QUESTS_ALL, QUESTS_LINE or QUESTS_NONE
+var tracker_tween: Tween
+enum { QUESTS_ALL, QUESTS_LINE, QUESTS_NONE }
+const TRACKER_FADE := 0.25
 const TRACKER_W := 290.0   # quest text wraps at this width
 var journal                 # the J window: quests and lore (journal_ui.gd)
 var cast_bar: Control
@@ -932,6 +940,12 @@ func _build_game() -> void:
 	mi.add_child(clock_label)
 	found_label = _label("", 13, DIM)
 	mi.add_child(found_label)
+	map_foot = mi
+	floor_status = FloorStatus.new(self)
+	mv.add_child(floor_status)
+	mm.resized.connect(func():
+		if tracker != null:   # the crypt's lines are taller than the clock
+			_under_map(mm))
 
 	var cp := PanelContainer.new()
 	cp.add_theme_stylebox_override("panel", _sb(Color(0.04, 0.03, 0.02, 0.5), Color(0, 0, 0, 0), 6, 0, 6.0))
@@ -1142,6 +1156,8 @@ func refresh_bar() -> void:
 		b.set_meta("cd", 0.0)
 		b.set_meta("cdt", "")
 		b.set_meta("state", 0)
+		b.set_meta("far", false)
+		b.set_meta("waits", false)
 		b.self_modulate = Color.WHITE
 		b.tooltip_text = ""
 		if main.bar.is_item(id):
@@ -1357,6 +1373,7 @@ func _draw_slot(b: Button) -> void:
 	if id == "" or main.bar.is_item(id):
 		if id != "":
 			main.inv_ui.draw_bar_item(b, main.bar.item_of(id))
+		_draw_ready(b)
 		_draw_slot_key(b, DIM if id == "" else GOLD)
 		return
 	var a: Dictionary = combat_ref.abil[id]
@@ -1374,7 +1391,7 @@ func _draw_slot(b: Button) -> void:
 	if state == 1:
 		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.1, 0.15, 0.6, 0.38))
 	elif state == 2:
-		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.7, 0.05, 0.05, 0.45))
+		b.draw_rect(Rect2(3, 3, sz.x - 6, sz.y - 6), Color(0.36, 0.0, 0.0, 0.66))   # dark, or it is lost on a red picture
 	var cdv: float = b.get_meta("cd")
 	if cdv > 0.0:
 		b.draw_rect(Rect2(3, 3, sz.x - 6, (sz.y - 6) * cdv), Color(0, 0, 0, 0.65))
@@ -1384,7 +1401,8 @@ func _draw_slot(b: Button) -> void:
 		var w := f.get_string_size(cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		b.draw_string_outline(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color.BLACK)
 		b.draw_string(f, Vector2((sz.x - w) / 2.0, sz.y / 2.0 + 8), cdt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-	_draw_slot_key(b, GOLD)
+	_draw_ready(b)
+	_draw_slot_key(b, Color("#ff7a66") if bool(b.get_meta("far", false)) else GOLD)
 
 
 func _draw_slot_key(b: Button, col: Color) -> void:
@@ -1401,9 +1419,39 @@ func flash_slot(id: String) -> void:
 		tw.tween_property(b, "modulate", Color.WHITE, 0.2)
 
 
+const READY_MIN := 4.0   # shorter cooldowns end too often to be worth a flash
+
+
+## A slot lights up for a moment: what is on it can be used again.
+func ready_slot(b: Button) -> void:
+	var tw := create_tween()
+	tw.tween_method(func(k: float):
+		b.set_meta("ready", k)
+		b.queue_redraw(), 1.0, 0.0, 0.55)
+
+
+func _draw_ready(b: Button) -> void:
+	var k: float = b.get_meta("ready", 0.0)
+	if k > 0.0:
+		var r := Rect2(Vector2.ZERO, b.size).grow(-3.0)
+		b.draw_rect(r, Color(1.0, 0.92, 0.6, 0.55 * k * k))
+		b.draw_rect(r.grow(2.0 + 5.0 * (1.0 - k)), Color(1.0, 0.86, 0.4, k), false, 3.0)
+
+
+## Whether the player stands too far from the target for an ability, or too near for a charge.
+func out_of_reach(a: Dictionary, p, t, cb) -> bool:
+	if t == null or t == p or t.dead or str(a.get("range", "melee")) == "self":
+		return false
+	if str(a.get("target", "")) == "ally":   # goes to the player unless a friend is the target
+		return cb.friendly(t) and cb.dist(p, t) > cb.range_of(a, t)
+	var d: float = cb.dist(p, t)
+	return t.kind == "mob" and (d > cb.range_of(a, t) or d < float(a.get("min_range", 0.0)))
+
+
 func update_combat(p, t, cb) -> void:
 	_show_target(p, t, cb)   # before the player: only one portrait can be taken a frame
 	_show_player(p, cb)
+	calm_tracker()
 	if main.talent_ui != null:
 		main.talent_ui.update_meter()
 	if p.lv >= cb.max_level():
@@ -1413,6 +1461,10 @@ func update_combat(p, t, cb) -> void:
 		_set_bar(xp_bar, float(p.xp), float(need), "XP %d / %d" % [p.xp, need])
 	var pcd := ceili(main.items.potion_cd)
 	if pcd != potion_cd_seen:
+		if pcd == 0:
+			for i in bar_btns.size():
+				if main.bar.is_item(main.bar.at(i)) and main.bar.item_of(main.bar.at(i)) == main.items.potion_id():
+					ready_slot(bar_btns[i])
 		potion_cd_seen = pcd
 		refresh_items()
 	for id in slots:
@@ -1422,11 +1474,12 @@ func update_combat(p, t, cb) -> void:
 		if lock_now != bool(b.get_meta("locked", false)):
 			_set_slot_lock(b, a, lock_now)
 			b.queue_redraw()
-		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute") or a.has("detonate"):
+		if a.has("needs") or a.get("resolve_cost", false) or a.has("execute") or a.has("detonate") or a.has("heal_pct"):
 			# greyed out until it can be used: the right weapon, something stored, a weak or burning target
 			var ok: bool = main.talents.has_gear(str(a.get("needs", ""))) and (not a.get("resolve_cost", false) or main.talents.resolve > 0) \
 				and (not a.has("execute") or (t != null and t.kind == "mob" and not t.dead and t.hp <= t.max_hp * float(a["execute"]))) \
-				and (not a.has("detonate") or main.talents.casters.count(t, "kindling") > 0)
+				and (not a.has("detonate") or main.talents.casters.count(t, "kindling") > 0) \
+				and (cb.in_fight() or not cb.needs_fight(a))
 			b.self_modulate = Color.WHITE if ok else Color(0.45, 0.45, 0.45)
 		var cdl := float(p.cds.get(id, 0.0))
 		var g: float = p.gcd if bool(a.get("gcd", true)) else 0.0
@@ -1435,10 +1488,20 @@ func update_combat(p, t, cb) -> void:
 		var cdv := clampf(rem / tot, 0.0, 1.0) if rem > 0.0 else 0.0
 		var cdt := str(int(ceil(cdl))) if cdl > 1.5 else ""
 		var state := 0
-		if float(a.get("cost", 0)) > p.rage:
+		var far := out_of_reach(a, p, t, cb)
+		if cb.cost_of(a) > p.rage:
 			state = 1
-		elif str(a.get("range", "melee")) != "self" and t != null and t.kind == "mob" and not t.dead and cb.dist(p, t) > cb.range_of(a, t):
+		elif far:
 			state = 2
+		if cdl > 0.0 and float(a.get("cooldown", 0.0)) >= READY_MIN:
+			b.set_meta("waits", true)
+		elif cdl <= 0.0 and bool(b.get_meta("waits", false)):
+			b.set_meta("waits", false)
+			if not lock_now and not p.dead:
+				ready_slot(b)
+		if far != bool(b.get_meta("far", false)):   # the key turns red as well, also under the blue of an ability you can't pay for
+			b.set_meta("far", far)
+			b.queue_redraw()
 		if absf(cdv - float(b.get_meta("cd"))) > 0.01 or cdt != str(b.get_meta("cdt")) or state != int(b.get_meta("state")):
 			b.set_meta("cd", cdv)
 			b.set_meta("cdt", cdt)
@@ -1603,7 +1666,7 @@ func _build_help() -> void:
 		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]{interact}[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. [b]{journal}[/b] opens your journal, with your quests, the lore you have found and every armor set. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
+		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. In a fight the list shrinks to one line, and it hides while you fight a boss (Settings can keep it open). [b]{journal}[/b] opens your journal, with your quests, the lore you have found and every armor set. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
 		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. Drag a Healing Draught or a Homeward Candle from your bags to the action bar to use it with a key.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Marta in the fort sells Homeward Candles, which take you to the fort from anywhere and back once. They all buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Bank:[/b] Gerda, in the brick house behind Marta's stall in the fort, stores gear and embers for you for free. Click things to move them between your bags and the chest.\n" + \
@@ -1763,6 +1826,8 @@ func map_tiles(tiles: Array) -> void:
 
 
 func refresh_minimap() -> void:
+	map_foot.visible = _floor() == 0
+	floor_status.refresh()
 	mini.queue_redraw()
 	if panels["map"].visible and _map_floor != _floor():
 		refresh_map()
@@ -2039,12 +2104,65 @@ func setup_quests(q) -> void:
 	th.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.85))
 	tracker.theme = th
 	game_box.add_child(tracker)
+	tracker_line = _label("", 15, GOLD)
+	tracker_line.theme = th
+	tracker_line.clip_text = true
+	tracker_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tracker_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker_line.visible = false
+	_place(tracker_line, 1, 0, 1, 0, -TRACKER_W - 12.0, 262, -12, 286)
+	game_box.add_child(tracker_line)
+	_under_map(mini.get_parent().get_parent())
 	journal = JournalUI.new()
 	journal.setup(self, q)
 	cast_bar = _bar(Color("#d9b048"), Vector2(260, 18))
 	_place(cast_bar, 0.5, 1, 0.5, 1, -130, -214, 130, -194)
 	cast_bar.visible = false
 	game_box.add_child(cast_bar)
+
+
+## The quest list starts just below the small map's panel.
+func _under_map(mm: Control) -> void:
+	var y := maxf(262.0, mm.position.y + mm.size.y + 8.0)
+	var down := y - tracker.offset_top
+	for c in [tracker, tracker_line]:
+		c.offset_top += down
+		c.offset_bottom += down
+
+
+## How much of the quest list shows: all of it, one line while the player fights, nothing while a boss
+## fight is on. main.calm_quests false (Settings) keeps it open.
+func calm_tracker() -> void:
+	if tracker == null or main.fights == null:
+		return
+	var want := QUESTS_ALL
+	if main.calm_quests:
+		want = QUESTS_NONE if main.fights.busy() else (QUESTS_LINE if main.combat.in_fight() else QUESTS_ALL)
+	if want == QUESTS_LINE:
+		tracker_line.text = _tracker_short()
+	if want == tracker_state:
+		return
+	tracker_state = want
+	if tracker_tween:
+		tracker_tween.kill()
+	tracker_tween = create_tween().set_parallel()
+	for it in [[tracker, want == QUESTS_ALL], [tracker_line, want == QUESTS_LINE]]:
+		var c: Control = it[0]
+		if it[1]:
+			if not c.visible:
+				c.modulate.a = 0.0
+			c.visible = true
+		tracker_tween.tween_property(c, "modulate:a", 1.0 if it[1] else 0.0, TRACKER_FADE)
+		if not it[1]:
+			tracker_tween.tween_callback(c.hide).set_delay(TRACKER_FADE)
+
+
+## The quest list in one line: the next step, or the first quest when there is none.
+func _tracker_short() -> String:
+	if not main.guide.step.is_empty():
+		return "Next: " + str(main.guide.step["text"])
+	var act: Array = qref.main_first(qref.active())
+	return "" if act.is_empty() else qref.mark_of(act[0]) + str(act[0]["title"])
 
 
 func set_cast(k: float, txt: String) -> void:

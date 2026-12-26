@@ -11,6 +11,7 @@ var waiting := ""            # the action whose new key is being picked
 var key_btns := {}           # action -> its button
 var sliders := {}            # "all", "music", "effects" and "mouse" -> HSlider
 var music_btn: Button
+var quests_btn: Button        # whether the quest list makes room in a fight
 var note: Label
 
 
@@ -37,6 +38,12 @@ func setup(hud_ref) -> void:
 
 	v.add_child(hud._label("Mouse", 18, hud.GOLD, true))
 	_slider(v, "mouse", "Looking around", 0.25, 3.0, main.mouse_speed, func(x): main.mouse_speed = x)
+
+	v.add_child(hud._label("Screen", 18, hud.GOLD, true))
+	quests_btn = hud._button("", _toggle_quests)
+	quests_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	quests_btn.tooltip_text = "Shrinks: one line while you fight, hidden while you fight a boss"
+	v.add_child(quests_btn)
 
 	var top := HBoxContainer.new()
 	v.add_child(top)
@@ -101,12 +108,19 @@ func _slider(into: Control, id: String, nm: String, lo: float, hi: float, now: f
 
 func refresh() -> void:
 	music_btn.text = "Music: " + ("On" if main.audio.music_on else "Off")
+	quests_btn.text = "Quest list in fights: " + ("Shrinks" if main.calm_quests else "Stays open")
 	for a in key_btns:
 		var b: Button = key_btns[a]
 		b.text = "Press a key" if a == waiting else main.keys.name_of(a)
 		b.add_theme_color_override("font_color", hud.GOLD if a == waiting else hud.INK)
 	if waiting != "":
 		note.text = "Press the new key for \"%s\". Esc keeps the old one." % _full_title(waiting)
+
+
+func _toggle_quests() -> void:
+	main.calm_quests = not main.calm_quests
+	main._save_settings()
+	refresh()
 
 
 func _pick(act: String) -> void:

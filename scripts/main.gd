@@ -2530,6 +2530,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Read from the drawn trees themselves, so any forest layout or tree size is covered.
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
+var calm_quests := true   # Settings: the quest list shrinks in a fight and hides during a boss (hud.gd calm_tracker)
 var tips_on := true     # game menu setting, as saved; lessons.gd holds it in play
 var auto_loot := true   # game menu setting: loot everything with one click
 var autorun := false    # the "autorun" key or Num Lock: keep running forward until you press back or forward
@@ -3167,6 +3168,7 @@ func _load_settings() -> void:
 	if parsed is Dictionary:
 		if parsed.has("tips"):
 			tips_on = bool(parsed["tips"])
+		calm_quests = bool(parsed.get("calm_quests", true))
 		if audio != null:
 			for k in audio.levels:
 				audio.set_level(k, float(parsed.get("sound", {}).get(k, 1.0)))
@@ -3179,7 +3181,7 @@ func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
-			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on}))
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
