@@ -1,0 +1,275 @@
+{
+ "about": "The monster book in the journal (scripts/monster_book.gd, scripts/monsters_page.gd). types: a page for every creature type in enemies.json that can be beaten. text: what it is. moves: one line for each of its moves, by the move's id in bosses.json or its kind in enemies.json (two moves with the same name share a line). fight: what else happens in a boss's fight. names: what the moves of ordinary creatures are called. places: where to find a type that has no spawn points of its own.",
+ "names": {
+  "rend": "Bite",
+  "gore": "Charge",
+  "howl": "Howl"
+ },
+ "places": {
+  "cellar_spider": "The cellar of your own house"
+ },
+ "types": {
+  "wolf": {
+   "text": "It attacks on sight, and often hunts with a second one close by.",
+   "moves": {
+    "rend": "Its bite leaves you bleeding for a few seconds."
+   }
+  },
+  "boar": {
+   "text": "It leaves you alone until you hit it.",
+   "moves": {
+    "gore": "It lowers its head, then runs at you. Step to the side."
+   }
+  },
+  "alpha": {
+   "text": "The leader of the Thornwatch packs, far bigger than any other wolf in the woods.",
+   "moves": {
+    "slam": "It rears up, and a red circle fills in around it. Step out before it lands.",
+    "rend": "This bite bleeds harder than a common wolf's.",
+    "howl": "At half health it howls once. It hits harder from then on, and so do the wolves that come running."
+   }
+  },
+  "goblin": {
+   "text": "Small and quick with a dagger. It camps with others, so look for the rest before you start."
+  },
+  "cellar_spider": {
+   "text": "Smaller and weaker than its cousins in the deep. It likes dark, quiet corners."
+  },
+  "skeleton": {
+   "text": "The commonest of the barrow's dead. It has no tricks, but it is seldom alone."
+  },
+  "zombie": {
+   "text": "Slow to walk and slow to swing, but it takes more killing than a skeleton. Keep your distance if you can."
+  },
+  "ghoul": {
+   "text": "Fast and frail. It strikes often, so put it down first."
+  },
+  "warden": {
+   "text": "One of the thane's guard, with a helm, a shield and an axe."
+  },
+  "gaol_skeleton": {
+   "text": "A gaoler who swore to keep the cells, and still does. It wears armor and carries a sword."
+  },
+  "gaol_warden": {
+   "text": "A heavy guard with an axe and shield. It is tougher than the gaolers around it."
+  },
+  "chained_thrall": {
+   "text": "Slow, in shackles, and hard to bring down."
+  },
+  "starved_prisoner": {
+   "text": "Thin and very quick. One falls easily, but they come in numbers."
+  },
+  "deep_goblin": {
+   "text": "These goblins dig in the caves under the gaol. They are stronger than the ones in the woods."
+  },
+  "goblin_cutthroat": {
+   "text": "The fastest of the goblins. It doesn't last long once you catch it.",
+   "moves": {
+    "rend": "A quick cut that leaves you bleeding."
+   }
+  },
+  "goblin_brute": {
+   "text": "It drives the goblin diggers. It is slow, but it has a lot of health.",
+   "moves": {
+    "gore": "It charges from a distance. Step to the side, or stay close so it can't."
+   }
+  },
+  "cave_lurker": {
+   "text": "A big spider that is on you before you see it.",
+   "moves": {
+    "rend": "Its fangs leave a wound that bleeds."
+   }
+  },
+  "palace_guard": {
+   "text": "It wears armor and still stands its post in the Buried Court."
+  },
+  "waxen_ghoul": {
+   "text": "A ghoul under a coat of old candle wax. It is quick, and it hits often.",
+   "moves": {
+    "rend": "Its bite leaves you bleeding for a few seconds."
+   }
+  },
+  "bone_weaver": {
+   "text": "A pale spider, white with wax and bone dust. It is fast but frail.",
+   "moves": {
+    "rend": "Its fangs leave a wound that bleeds."
+   }
+  },
+  "marble_guard": {
+   "text": "Big, slow and very tough.",
+   "moves": {
+    "slam": "It raises a fist, and a red circle fills in around it. Step out before it lands."
+   }
+  },
+  "pale_courtier": {
+   "text": "One of the queen's court, still dressed for supper and carrying a sword."
+  },
+  "court_hound": {
+   "text": "The Huntsman's hounds. They are the fastest thing in the court, and they don't take many hits.",
+   "moves": {
+    "rend": "Its bite leaves you bleeding for a few seconds."
+   }
+  },
+  "ember_dead": {
+   "text": "The dead of the vault, scorched black. It wears armor and carries a sword."
+  },
+  "cinder_ghoul": {
+   "text": "A burnt ghoul. It is fast, and it strikes more often than anything else down here."
+  },
+  "ash_priest": {
+   "text": "A hooded priest of the first flame. There are only a few of them in the whole vault."
+  },
+  "ember_brute": {
+   "text": "A huge scorched skeleton with an axe. It swings slowly and takes a long time to kill."
+  },
+  "gravewife": {
+   "text": "She is quick, she strikes fast, and she keeps ghouls near her. Deal with them before you turn to her."
+  },
+  "bonecaller": {
+   "text": "He sings the dead back up out of the barrow's bones.",
+   "moves": {
+    "spikes": "Three circles, one after another, where you stand. Keep moving until the third.",
+    "scatter": "Three lines fan out from him. Stand in the gap between two of them.",
+    "knell": "A big circle around him. Get away from him."
+   },
+   "fight": "He calls up skeletons from bone heaps. Break the heaps and the skeletons fall apart."
+  },
+  "gutmaw": {
+   "text": "A huge thrall who never stops eating.",
+   "moves": {
+    "cleave": "A wide swing in front of him. Step behind him.",
+    "charge": "He runs straight at you. Put a pillar between you and him and he staggers.",
+    "feast": "He stops to eat and heals. Hit him hard to make him stop.",
+    "flop": "When he has been fed he jumps down on you. Leave the circle.",
+    "tumble": "If he gets nothing to eat he falls off the ledge and lies there. Hit him."
+   },
+   "fight": "Twice he climbs onto a ledge and waits for the dead to come to him. Kill them before he eats them."
+  },
+  "hollow_king": {
+   "text": "Morcant, thane of the barrow, buried with his sworn guard.",
+   "moves": {
+    "cleave": "A very wide swing in front of him. Step behind him.",
+    "overhead": "A long line straight ahead. Step to the side.",
+    "wave": "Two rings spread outward. Stand close to him."
+   },
+   "fight": "At a little over half health he sits down and his guard shields him. Kill the guard to bring him back."
+  },
+  "keeper_hollis": {
+   "text": "He keeps the keys at the gaol's gate, and he takes away names.",
+   "moves": {
+    "cleave": "A swing in front of him. Step behind him.",
+    "shackle": "A circle under everyone. If it catches you, you can't walk for a few seconds.",
+    "slam": "Chains fall in rows over the whole room, then on the gaps. Stand clear of the first, then step to where they fell."
+   },
+   "fight": "He calls his turnkeys at about half health."
+  },
+  "mother_wrack": {
+   "text": "She floats over black water and counts the people who went down the stair.",
+   "moves": {
+    "slash": "A cut in front of her that leaves you bleeding.",
+    "drown": "A circle under everyone that leaves slowing water behind.",
+    "wail": "It hits everything except the space around her. Run to her.",
+    "swoop": "She flies along a line at you, later up to three times in a row. Step to the side each time.",
+    "dive": "She sinks into the floor and comes up under you three times. Keep moving."
+   },
+   "fight": "Twice she hides among copies of herself. Only the real one casts a light."
+  },
+  "gaoler": {
+   "text": "Brannoc runs the Chain Pit, and has fed the stair for forty years.",
+   "moves": {
+    "pull": "His hook always finds you. Be ready to move when it lets go.",
+    "boot": "If you are close he kicks you away first, then throws the hook.",
+    "slam": "A big circle around him. Get out of it.",
+    "spin": "Chains whirl outward in two rings. Stay close to him.",
+    "sentence": "At four links he hauls you in, whatever you do.",
+    "drop": "It follows the sentence and can kill in one blow. Run the moment the chain lets go."
+   },
+   "fight": "His marked blows add links to your chain. Dodge them and he never gets to four."
+  },
+  "gorrak": {
+   "text": "The goblins' butcher. He cooks for their king.",
+   "moves": {
+    "cleave": "Three swings, and he turns between them: in front, to the side, then behind.",
+    "throw": "A long line. Step to the side.",
+    "kick": "A circle under everyone that leaves burning stew on the floor.",
+    "charge": "He runs straight at you. Put a pillar between you and him and he staggers."
+   },
+   "fight": "He calls for help at a little over half health."
+  },
+  "brood_queen": {
+   "text": "Mother of every spider in the warrens.",
+   "moves": {
+    "spray": "Venom in a cone in front of her that poisons you.",
+    "web": "A circle under everyone. If it holds you, she jumps on you.",
+    "leap": "She jumps to where you are. Leave the circle."
+   },
+   "fight": "Break her eggs before they hatch. Her marked blows add venom, and at four her young hatch out of you."
+  },
+  "skrag": {
+   "text": "The goblin king. He has been eating pieces of the Ember.",
+   "moves": {
+    "spit": "Three lines of fire fan out from him. Stand in the gap between two of them.",
+    "rain": "Two circles on you and more around the room. Some of them leave fire on the floor."
+   },
+   "fight": "Twice he stops to eat burning shards. Smash them before he can."
+  },
+  "court_captain": {
+   "text": "Halvard has held the palace gate for forty years, and no one ever came to relieve him.",
+   "moves": {
+    "cleave": "A wide swing in front of him. Step behind him.",
+    "charge": "He runs straight at you. Put a pillar between you and him and he staggers.",
+    "stamp": "A big circle around him, then pools of hot wax that slow you."
+   },
+   "fight": "At a little over half health his watch stands with him. Break the watch first."
+  },
+  "pale_huntsman": {
+   "text": "He hunts through the court with a spear, a horn and his hounds.",
+   "moves": {
+    "thrust": "A short line in front of him that leaves you bleeding.",
+    "cast": "Three spears fan out. Stand in the gap between two of them.",
+    "snare": "Two circles under everyone. If one catches you, you can't walk for a few seconds.",
+    "drive": "The hunt sweeps the room lane by lane, three times. Step into the lane that has just been swept."
+   },
+   "fight": "He lets his hounds loose twice. Kill them before you go back to him."
+  },
+  "queen_ysmere": {
+   "text": "The last queen, still at her table after four hundred years.",
+   "moves": {
+    "lances": "Four lines fan out, then three more in the gaps. Stand between the first ones, then step over.",
+    "bloom": "Circles follow you and more bloom around the room. Some leave wax that slows you.",
+    "ring": "A circle around her that throws you back, then a ring outside it. Leave the circle, then step back in.",
+    "dark": "The lights go out and everything is hit. Stand by a fire."
+   },
+   "fight": "At half health she sits down to supper with her kings. Break their hearts to get her up."
+  },
+  "ashen_abbot": {
+   "text": "He and his brothers kept the first flame before there were kings.",
+   "moves": {
+    "lances": "Four lines of fire in a cross, then four more in the gaps. Step from one to the other.",
+    "cinders": "Three circles, one after another, where you stand. Keep moving.",
+    "litany": "Everything burns except a few spots of light. Stand in one."
+   },
+   "fight": "Near the end he calls up two of the ember-touched dead."
+  },
+  "cinderhulk": {
+   "text": "Forty men burned into one body.",
+   "moves": {
+    "slam": "Fire spreads from it in rings. Wait outside the circle, then follow the fire inward.",
+    "cleave": "A burning swing in front of it. Step behind it.",
+    "shed": "Slag drops around the room and stays hot for a while. Don't stand in it."
+   },
+   "fight": "Its shell cracks open twice. That is the time to hit it with everything you have."
+  },
+  "vhalgrath": {
+   "text": "The Emberfall. It slept around the Heart of Embers at the bottom of the mountain.",
+   "moves": {
+    "breath": "Fire in a long cone in front of it. Run around to its side.",
+    "tail": "It sweeps the floor behind it. Don't stand right at its back.",
+    "buffet": "A big circle around it that throws you across the room.",
+    "roar": "Three circles follow you while others fall around the room. The ones that follow you leave fire.",
+    "rain": "While it flies, fire falls all over the room. Keep moving."
+   },
+   "fight": "It takes off twice, and it calls the bones of its keepers when it does. It has to land in the end."
+  }
+ }
+}
