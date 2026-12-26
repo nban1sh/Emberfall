@@ -73,6 +73,8 @@ var parked := {}              # level -> Array of mobs
 var parked_once := false
 # The light loop: braziers the player lights, and how lit the floor is.
 var lit_frac := 0.0           # share of this floor's braziers that burn
+var gloom := 0.0              # 1 out in the halls, 0 in a boss's room or a safe camp, which keep their own light
+var gloom_at := 0             # the floor that was worked out for
 var pending_beacon = null
 var lit_label: Label
 
@@ -138,7 +140,7 @@ func _process(delta: float) -> void:
 	clock += dt
 	var P = main.P
 	var inside: bool = wd.in_crypt(P.x, P.z)
-	_dark(inside)
+	_dark(inside, dt)
 	light.visible = inside
 	if inside:
 		light.position = Vector3(P.x, P.y + 3.5, P.z)
@@ -230,12 +232,13 @@ func _process(delta: float) -> void:
 
 
 # ---------------- light and dark ----------------
+const GLOOM_TIME := 1.5   # seconds the gloom takes to draw back at a boss's door or a camp, and to close in again
 const FARTHEST := 170.0   # metres; the longest line of sight on any floor is 150 (tests/crypt_sight_check.gd)
 
 
 ## Inside, the world is almost black: thick black fog, a dim cold ambient, and only the player's
 ## light and the lit rooms to see by. Runs after day_night.gd has set the sky each frame.
-func _dark(inside: bool) -> void:
+func _dark(inside: bool, dt: float) -> void:
 	var env: Environment = main.sky.env
 	var u: float = main.sky.under
 	# The sun gives no light down here, but as long as it is there the graphics card draws its shadows and works
@@ -256,11 +259,17 @@ func _dark(inside: bool) -> void:
 	var amb_c := Color(str(cfg.get("ambient", "#50566e")))
 	var amb_e := float(cfg.get("ambient_energy", 0.4))
 	var fm := 1.0
+	# How much darker still the halls are while their braziers are cold. It is gone once all of them burn.
+	var here := level if inside else 0
+	var to := 0.0 if _keeps_light() else 1.0
+	gloom = move_toward(gloom, to, dt / GLOOM_TIME) if gloom_at == here else to
+	gloom_at = here
+	var dim := float(cfg.get("gloom", 0.0)) * gloom
 	if not ll.is_empty():
 		var lc := Color(str(cfg.get("lit_ambient", ll.get("lit_ambient", "#a89880"))))
 		amb_c = amb_c.lerp(amb_c.lerp(lc, 0.85), lit_frac)
-		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)), float(cfg.get("lit_ambient_energy", ll.get("lit_ambient_energy", 2.0))), lit_frac)
-		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
+		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)) * (1.0 - dim), float(cfg.get("lit_ambient_energy", ll.get("lit_ambient_energy", 2.0))), lit_frac)
+		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)) * (1.0 + dim), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
 	# In a safe camp the dark is a warm one (lighting.json is the crypt's; these are the camp's own).
 	var home: float = wd.camp_deep(main.P.x, main.P.z)
 	amb_c = amb_c.lerp(CAMP_AMBIENT, home)
@@ -275,7 +284,19 @@ func _dark(inside: bool) -> void:
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
 	env.tonemap_exposure = lerpf(env.tonemap_exposure, 1.15, u)
-	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))).lerp(CAMP_FILL, home), lerpf(float(cfg.get("fill_energy", 0.5)) * lerpf(0.75, 1.15, lit_frac), CAMP_FILL_ENERGY, home), u)
+	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))).lerp(CAMP_FILL, home), lerpf(float(cfg.get("fill_energy", 0.5)) * lerpf(0.75 * (1.0 - dim), 1.15, lit_frac), CAMP_FILL_ENERGY, home), u)
+
+
+## True where the unlit gloom doesn't reach: a boss's room and a safe camp are lit by their own fires.
+func _keeps_light() -> bool:
+	if in_camp != "":
+		return true
+	var x: float = main.P.x / wd.C - wd.CT0
+	var y: float = main.P.z / wd.C - wd.CZ0
+	for a in wd.cr.get("arenas", []):
+		if int(a["level"]) == level and Rect2(a["x"], a["y"], a["w"], a["h"]).has_point(Vector2(x, y)):
+			return true
+	return false
 
 
 const CAMP_AMBIENT := Color("#bd9a7a")
@@ -849,7 +870,7 @@ func _theme(lv: int) -> void:
 	# The build thread's lighting.json "crypt_moods" (main.crypt_mood) wins where it has a value.
 	if main.has_method("crypt_mood"):
 		var mood: Dictionary = main.crypt_mood(lv)
-		for k in ["ambient", "ambient_energy", "fog_density", "fog_color", "lit_ambient", "lit_ambient_energy", "fill", "fill_energy", "light_energy"]:
+		for k in ["ambient", "ambient_energy", "fog_density", "fog_color", "lit_ambient", "lit_ambient_energy", "fill", "fill_energy", "light_energy", "gloom"]:
 			if mood.has(k):
 				cfg[k] = mood[k]
 		if mood.has("lamp_color"):
