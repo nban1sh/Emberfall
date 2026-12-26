@@ -423,6 +423,18 @@
      "at": 0.34,
      "to": 0.75
     },
+    "haul": {
+     "clip": "OverhandThrow",
+     "from": 0.75,
+     "at": 0.2,
+     "to": 0.2,
+     "stoop": -0.3
+    },
+    "boot": {
+     "clip": "gs_kick",
+     "at": 0.7,
+     "force": 0.2
+    },
     "slam": {
      "clip": "ss_slash_4",
      "at": 1.55,
