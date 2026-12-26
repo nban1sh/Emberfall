@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-26",
+	"new": [],
+	"changed": ["Each class now starts in an outfit of its own: a padded jerkin for Warriors, a satchel and faded robe for Arcanists, a hooded coat for Stalkers, and wool robes for Clerics. Characters already wearing this gear get the new look too."],
+	"fixed": []
+}

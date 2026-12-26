@@ -9,6 +9,7 @@ extends RefCounted
 ## combat.gd calls roll() where creatures spawn, tick() while one fights, and on_deal() and on_kill().
 ## Everything an elite puts on the player is an ordinary combat.buff(), so its icon shows by itself.
 
+const Comfort = preload("res://scripts/comfort.gd")
 const SILVER := Color("#e3ecff")
 const GOLD := Color("#ffb52e")
 
@@ -220,7 +221,7 @@ func on_kill(t) -> void:
 func _circle(m, id: String) -> void:
 	var p: Dictionary = powers[id]
 	var col := Color(str(p["color"]))
-	var d := disc(m.x, m.z, float(p["radius"]), col)
+	var d := disc(m.x, m.z, float(p["radius"]), Comfort.ground(col))
 	circles.append({"src": m, "x": m.x, "z": m.z, "t": float(p["fuse"]), "all": float(p["fuse"]), "id": id, "node": d["node"], "mat": d["mat"], "col": col})
 
 
@@ -251,7 +252,7 @@ func tick_circles(dt: float) -> void:
 	var cb = main.combat
 	for c in circles.duplicate():
 		c["t"] -= dt
-		(c["mat"] as StandardMaterial3D).albedo_color = Color(c["col"], lerpf(0.5, 0.12, clampf(c["t"] / c["all"], 0.0, 1.0)))
+		(c["mat"] as StandardMaterial3D).albedo_color = Color(c["mat"].albedo_color, lerpf(0.5, 0.12, clampf(c["t"] / c["all"], 0.0, 1.0)))
 		if c["t"] > 0.0:
 			continue
 		circles.erase(c)
