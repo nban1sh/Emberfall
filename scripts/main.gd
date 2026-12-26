@@ -55,6 +55,8 @@ const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
 const Comfort = preload("res://scripts/comfort.gd")
+const SaveSync = preload("res://scripts/save_sync.gd")
+var sync := SaveSync.new()        # the same characters on several computers
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const HAIL_RANGE := 9.0   # how near the player comes before someone with something to say calls out
@@ -407,6 +409,8 @@ func _ready() -> void:
 	sky.update(time_of_day, 0.0, true)
 
 	_move_old_save()
+	sync.setup("user://", SLOTS, MAP_VERSION, DirAccess.get_files_at("res://data/whats_new").size())
+	sync.run()
 	# Back from "Quit to Title" the last character played is picked; otherwise the first one saved.
 	if slot < 1 or slot > SLOTS or _read_slot(slot).is_empty():
 		slot = 0
@@ -580,6 +584,7 @@ func select_slot(n: int) -> void:
 
 ## Removes a slot's character for good: its save, the save before it and its crypt save.
 func delete_slot(n: int) -> void:
+	sync.forget(n)
 	for path in [slot_path(n), slot_path(n) + ".bak", slot_path(n) + ".tmp", deep_path(n)]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -3200,6 +3205,7 @@ func _save_settings() -> void:
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
 func save_now() -> void:
 	_save()
+	sync.send(slot)
 	hud.chat("sys", "Game saved.")
 
 
@@ -3224,6 +3230,8 @@ func quit_to_title() -> void:
 
 func quit_game() -> void:
 	_save()
+	if P != null:
+		sync.send(slot)
 	get_tree().quit()
 
 
@@ -3235,8 +3243,7 @@ func toggle_music_setting() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_save()
-		get_tree().quit()
+		quit_game()
 
 
 ## Mob nameplates that would overlap on screen are stacked upward, nearest one lowest,

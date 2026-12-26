@@ -1,9 +1,10 @@
 extends Control
-## The first screen of the game: Play, Settings, What's New and Exit over the title picture, with the
+## The first screen of the game: Play, Settings, Sync Saves, What's New and Exit over the title picture, with the
 ## changes since the player last played beside them (updates.gd).
 
 const TitleArt = preload("res://scripts/title_art.gd")
 const Updates = preload("res://scripts/updates.gd")
+const SyncUi = preload("res://scripts/sync_ui.gd")
 
 var hud
 var list: Array = []
@@ -12,6 +13,7 @@ var news_box: PanelContainer
 var notes: RichTextLabel
 var news_btn: Button
 var play_btn: Button
+var sync_ui: SyncUi
 
 
 func setup(hud_ref) -> void:
@@ -30,6 +32,7 @@ func setup(hud_ref) -> void:
 	play_btn = _choice(menu, "Play", play)
 	hud.mark(play_btn)
 	_choice(menu, "Settings", open_settings)
+	_choice(menu, "Sync Saves", func(): sync_ui.toggle())
 	news_btn = _choice(menu, "What's New", func(): news_box.visible = not news_box.visible)
 	_choice(menu, "Exit Game", func(): hud.main.quit_game())
 	var hint: Label = hud._label("F11 toggles fullscreen.", 14, Color("#cdbf9f"))
@@ -51,6 +54,10 @@ func setup(hud_ref) -> void:
 	notes.add_theme_constant_override("paragraph_separation", 5)
 	v.add_child(notes)
 
+	sync_ui = SyncUi.new()
+	add_child(sync_ui)
+	sync_ui.setup(hud)
+
 
 func _choice(into: Container, text: String, cb: Callable) -> Button:
 	var b: Button = hud._button(text, cb)
@@ -70,9 +77,12 @@ func open() -> void:
 	notes.text = hud.main.keys.fill(Updates.text(list, news))
 	news_box.visible = n > 0
 	visible = true
+	sync_ui.open_if_asking()
 
 
 func play() -> void:
+	if sync_ui.stops_play():
+		return
 	Updates.mark_seen(list)
 	hud.show_select()
 
@@ -97,4 +107,5 @@ func _settings_shut() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		hud.close_panel("settings")
+		sync_ui.visible = false
 		get_viewport().set_input_as_handled()
