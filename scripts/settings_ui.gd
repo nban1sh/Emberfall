@@ -1,8 +1,9 @@
 extends Node
-## The Settings window (Esc, then Settings): loudness, mouse speed and keys. It also keeps an ear on the
+## The Settings window (Esc, then Settings): loudness, mouse speed, comfort and keys. It also keeps an ear on the
 ## keyboard while the game is paused, when main.gd hears nothing, and while a new key is being picked.
 
 const PANEL := "settings"
+const Comfort = preload("res://scripts/comfort.gd")
 const SLIDER_W := 260.0
 
 var hud
@@ -12,6 +13,9 @@ var key_btns := {}           # action -> its button
 var sliders := {}            # "all", "music", "effects" and "mouse" -> HSlider
 var music_btn: Button
 var quests_btn: Button        # whether the quest list makes room in a fight
+var shake_btn: Button
+var colors_btn: Button        # the colors of danger, with a patch of each beside it
+var patches := {}            # "danger" and "safe" -> ColorRect
 var note: Label
 
 
@@ -44,6 +48,23 @@ func setup(hud_ref) -> void:
 	quests_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	quests_btn.tooltip_text = "Shrinks: one line while you fight, hidden while you fight a boss"
 	v.add_child(quests_btn)
+	shake_btn = hud._button("", _toggle_shake)
+	shake_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	shake_btn.tooltip_text = "Whether hard blows shake the camera"
+	v.add_child(shake_btn)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	colors_btn = hud._button("", _next_colors)
+	colors_btn.tooltip_text = "The colors of marked ground, warnings and the ring under your target"
+	row.add_child(colors_btn)
+	for p in [["danger", "Danger"], ["safe", "Safe"]]:
+		var c := ColorRect.new()
+		c.custom_minimum_size = Vector2(22, 22)
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(c)
+		patches[p[0]] = c
+		row.add_child(hud._label(p[1], 14, hud.DIM))
 
 	var top := HBoxContainer.new()
 	v.add_child(top)
@@ -109,6 +130,10 @@ func _slider(into: Control, id: String, nm: String, lo: float, hi: float, now: f
 func refresh() -> void:
 	music_btn.text = "Music: " + ("On" if main.audio.music_on else "Off")
 	quests_btn.text = "Quest list in fights: " + ("Shrinks" if main.calm_quests else "Stays open")
+	shake_btn.text = "Camera shake: " + ("On" if Comfort.shake else "Off")
+	colors_btn.text = "Danger colors: " + str(Comfort.SETS[Comfort.colors]["name"])
+	for p in patches:
+		patches[p].color = Comfort.color(p)
 	for a in key_btns:
 		var b: Button = key_btns[a]
 		b.text = "Press a key" if a == waiting else main.keys.name_of(a)
@@ -119,6 +144,20 @@ func refresh() -> void:
 
 func _toggle_quests() -> void:
 	main.calm_quests = not main.calm_quests
+	main._save_settings()
+	refresh()
+
+
+func _toggle_shake() -> void:
+	Comfort.shake = not Comfort.shake
+	if not Comfort.shake:
+		main.shake_amt = 0.0
+	main._save_settings()
+	refresh()
+
+
+func _next_colors() -> void:
+	Comfort.next_colors()
 	main._save_settings()
 	refresh()
 
