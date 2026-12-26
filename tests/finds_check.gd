@@ -8,6 +8,8 @@ const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 const SLOTS := ["head", "back", "chest", "wrists", "hands", "legs", "feet", "neck", "ring1", "ring2", "mainhand"]
 const DUELS := 4
 const KITS := 8   # different sets of finds, so one lucky draw does not decide it
+const MOST_KITS := 64   # when 8 leave it too close to call, more are fought, up to this many
+const NAME_ROUNDS := 6   # the names among 400 finds are counted this often, and averaged
 var main
 var it
 var fi
@@ -118,7 +120,14 @@ func _rolls() -> void:
 					var top: Dictionary = fi._set_piece(sec, fi.made[id]["stat"], piece)
 					_ok(fi._main_of(d) <= fi._main_of(top) and int(d["stats"]["sta"]) <= int(top["stats"]["sta"]), "%s is above its section's set" % id)
 			_ok(suited > 330, "%s in section %d: only %d of 400 suit" % [cls, sec, suited])
-			_ok(names.size() > 200, "%s in section %d: only %d names" % [cls, sec, names.size()])
+			var many := float(names.size())
+			for n in NAME_ROUNDS - 1:
+				var more := {}
+				for i in 400:
+					more[it.item(fi.roll([sec, i % 3], {"lv": 5} if i % 2 == 0 else {"min_rarity": "rare", "relic": 0.1, "lv": 5}))["name"]] = true
+				many += more.size()
+			many /= NAME_ROUNDS
+			_ok(many > 200.0, "%s in section %d: only %.0f names" % [cls, sec, many])
 			if sec == 2:
 				print("[finds] %s, section 2: %s" % [cls, ", ".join(names.keys().slice(0, 6))])
 	print("[finds] rarities ", count)
@@ -459,6 +468,15 @@ func _duel(floor_n: int, type: String, kit: Array) -> Array:
 	return [lost / DUELS, secs / DUELS]
 
 
+## Whether the kits fought so far (each [health lost in the set, in finds, in the set before]) settle
+## a question: the average of ask over them lies more than four standard errors from zero, either way.
+func _clear_cut(kits: Array, ask: Callable) -> bool:
+	var got: Array = kits.map(ask)
+	var mean: float = got.reduce(func(a, b): return a + b, 0.0) / got.size()
+	var off: float = got.reduce(func(a, b): return a + (b - mean) * (b - mean), 0.0)
+	return absf(mean) > 4.0 * sqrt(off / (got.size() - 1) / got.size())
+
+
 func _duels() -> void:
 	var kits := {"warrior": ["strike"], "arcanist": ["blast", "bolt"], "stalker": ["evis", "cut"]}
 	for cls in kits:
@@ -467,20 +485,26 @@ func _duels() -> void:
 		for sec in [1, 2, 3]:
 			var fl: int = sec * 3 + 1
 			var type: String = {4: "gaol_skeleton", 7: "deep_goblin", 10: "palace_guard"}[fl]
-			var r := []
-			for kind in ["set", "found", "last"]:
-				var sum := [0.0, 0.0]
-				for n in KITS:
+			var r := [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
+			var lost := []   # each kit's
+			while lost.size() < MOST_KITS:
+				lost.append([])
+				for kind in 3:
 					_be(cls, {4: 12, 7: 20, 10: 28}[fl])
 					match kind:
-						"set": _wear_set(sec)
-						"found": _wear_found(sec)
-						"last": _wear_set(sec - 1)
+						0: _wear_set(sec)
+						1: _wear_found(sec)
+						2: _wear_set(sec - 1)
 					it._refresh_stats()
 					var one := _duel(fl, type, kits[cls])
-					sum = [sum[0] + one[0] / KITS, sum[1] + one[1] / KITS]
-				r.append(sum)
-			print("[finds] %s on floor %d loses %d%% of health a fight in the section %d set, %d%% in the best found epics, %d%% in the set before (%.0f, %.0f, %.0f s)" % [
-				cls, fl, r[0][0] * 100, sec, r[1][0] * 100, r[2][0] * 100, r[0][1], r[1][1], r[2][1]])
+					lost[-1].append(one[0])
+					r[kind] = [r[kind][0] + one[0], r[kind][1] + one[1]]
+				if lost.size() >= KITS and _clear_cut(lost, func(k): return k[1] - k[0] * 1.15) and _clear_cut(lost, func(k): return k[2] - k[1]):
+					break
+			for sum in r:
+				sum[0] /= lost.size()
+				sum[1] /= lost.size()
+			print("[finds] %s on floor %d loses %d%% of health a fight in the section %d set, %d%% in the best found epics, %d%% in the set before (%.0f, %.0f, %.0f s, %d kits)" % [
+				cls, fl, r[0][0] * 100, sec, r[1][0] * 100, r[2][0] * 100, r[0][1], r[1][1], r[2][1], lost.size()])
 			_ok(r[1][0] > r[0][0] * 1.15, "%s floor %d: found gear must stay behind the set" % [cls, fl])
 			_ok(r[1][0] < r[2][0], "%s floor %d: found gear should help" % [cls, fl])
