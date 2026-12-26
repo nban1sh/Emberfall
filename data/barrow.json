@@ -18079,6 +18079,90 @@
    1144,
    87,
    1
+  ],
+  [
+   660,
+   73,
+   661,
+   73,
+   1
+  ],
+  [
+   658,
+   74,
+   662,
+   74,
+   1
+  ],
+  [
+   656,
+   75,
+   665,
+   75,
+   1
+  ],
+  [
+   656,
+   76,
+   665,
+   76,
+   1
+  ],
+  [
+   656,
+   77,
+   665,
+   77,
+   1
+  ],
+  [
+   657,
+   78,
+   665,
+   78,
+   1
+  ],
+  [
+   657,
+   79,
+   665,
+   79,
+   1
+  ],
+  [
+   658,
+   80,
+   665,
+   80,
+   1
+  ],
+  [
+   648,
+   81,
+   664,
+   81,
+   1
+  ],
+  [
+   644,
+   82,
+   664,
+   82,
+   1
+  ],
+  [
+   644,
+   83,
+   659,
+   83,
+   1
+  ],
+  [
+   644,
+   84,
+   649,
+   84,
+   1
   ]
  ],
  "pillars": [
@@ -18344,11 +18428,36 @@
   ]
  ],
  "coffins": [
-  [142, 4, 0, "blocked"],
-  [143, 4, 0, "blocked"],
-  [144, 4, 0, "blocked"],
-  [145, 4, 0, "blocked"],
-  [146, 4, 0, "blocked"],
+  [
+   142,
+   4,
+   0,
+   "blocked"
+  ],
+  [
+   143,
+   4,
+   0,
+   "blocked"
+  ],
+  [
+   144,
+   4,
+   0,
+   "blocked"
+  ],
+  [
+   145,
+   4,
+   0,
+   "blocked"
+  ],
+  [
+   146,
+   4,
+   0,
+   "blocked"
+  ],
   [
    48,
    48,
@@ -31806,6 +31915,102 @@
   [
    1453,
    42,
+   0,
+   "blocked"
+  ],
+  [
+   660,
+   78,
+   0,
+   "blocked"
+  ],
+  [
+   660,
+   76,
+   0,
+   "blocked"
+  ],
+  [
+   659,
+   79,
+   0,
+   "blocked"
+  ],
+  [
+   661,
+   79,
+   0,
+   "blocked"
+  ],
+  [
+   657,
+   76,
+   0,
+   "blocked"
+  ],
+  [
+   661,
+   74,
+   0,
+   "blocked"
+  ],
+  [
+   659,
+   74,
+   0,
+   "blocked"
+  ],
+  [
+   664,
+   75,
+   0,
+   "blocked"
+  ],
+  [
+   665,
+   79,
+   0,
+   "blocked"
+  ],
+  [
+   665,
+   77,
+   0,
+   "blocked"
+  ],
+  [
+   663,
+   82,
+   0,
+   "blocked"
+  ],
+  [
+   661,
+   82,
+   0,
+   "blocked"
+  ],
+  [
+   663,
+   80,
+   0,
+   "blocked"
+  ],
+  [
+   657,
+   79,
+   0,
+   "blocked"
+  ],
+  [
+   653,
+   81,
+   0,
+   "blocked"
+  ],
+  [
+   653,
+   83,
    0,
    "blocked"
   ]
@@ -46043,12 +46248,12 @@
    "name": "Sourroot Camp, the Broken Deep",
    "level": 7,
    "at": [
-    641.39,
-    79.73
+    658.4,
+    82.5
    ],
    "to": [
-    636,
-    81
+    658.3,
+    81.0
    ]
   },
   {
@@ -53767,137 +53972,430 @@
   {
    "kind": "campfire",
    "at": [
-    633.6,
-    78.6
+    660,
+    78
    ],
+   "scale": 0.62,
    "level": 7,
-   "_note": "Sourroot Camp (barrow.json camps)."
-  },
-  {
-   "kind": "tent",
-   "at": [
-    629.6,
-    75.8
-   ],
-   "rot": 55,
-   "level": 7
-  },
-  {
-   "kind": "tent",
-   "at": [
-    629.2,
-    81.9
-   ],
-   "rot": 127,
-   "level": 7
-  },
-  {
-   "kind": "tent",
-   "at": [
-    636.0,
-    75.0
-   ],
-   "rot": -34,
-   "level": 7
-  },
-  {
-   "kind": "crate",
-   "at": [
-    629.8,
-    82.9
-   ],
-   "rot": 12,
-   "level": 7
-  },
-  {
-   "kind": "sack_pile",
-   "at": [
-    630.9,
-    83.5
-   ],
-   "rot": 80,
-   "level": 7
-  },
-  {
-   "kind": "barrel",
-   "at": [
-    632.3,
-    83.3
-   ],
-   "rot": 35,
-   "level": 7
-  },
-  {
-   "kind": "sack_pile",
-   "at": [
-    628.4,
-    75.0
-   ],
-   "rot": 200,
-   "level": 7
+   "camp": "sourroot",
+   "_note": "Sourroot Camp: laid out by art-src/sourroot/dress_camp.py."
   },
   {
    "kind": "model",
-   "model": "cot",
+   "model": "gob_gate",
    "at": [
-    632.0,
-    76.4
+    653,
+    82
    ],
-   "rot": 75,
-   "level": 7
+   "rot": -90,
+   "level": 7,
+   "camp": "sourroot"
   },
   {
    "kind": "model",
-   "model": "bucket",
+   "model": "gob_sign",
    "at": [
-    634.9,
-    76.4
+    644.4,
+    81.3
+   ],
+   "rot": -35,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_pot",
+   "at": [
+    660,
+    78
+   ],
+   "rot": 20,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_rug",
+   "at": [
+    660,
+    76.9
    ],
    "rot": 0,
-   "level": 7
+   "scale": 0.58,
+   "level": 7,
+   "camp": "sourroot"
   },
   {
    "kind": "model",
-   "model": "bones_b",
+   "model": "gob_chair",
    "at": [
-    634.2,
-    74.4
+    660,
+    76
    ],
-   "rot": 140,
-   "level": 7
+   "rot": 0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_log",
+   "at": [
+    659,
+    79
+   ],
+   "rot": 135,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_log",
+   "at": [
+    661,
+    79
+   ],
+   "rot": -135,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_stall",
+   "at": [
+    657,
+    76
+   ],
+   "rot": 8,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_mat",
+   "at": [
+    657.2,
+    77.0
+   ],
+   "rot": 8,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_hut_a",
+   "at": [
+    661,
+    74
+   ],
+   "rot": 0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_mat",
+   "at": [
+    661,
+    75.0
+   ],
+   "rot": 0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_rack",
+   "at": [
+    659,
+    74
+   ],
+   "rot": 0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_hut_b",
+   "at": [
+    664,
+    75
+   ],
+   "rot": -40,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_mat",
+   "at": [
+    663.4,
+    75.75
+   ],
+   "rot": -40,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_nest",
+   "at": [
+    662.5,
+    76.75
+   ],
+   "rot": -50,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_bench",
+   "at": [
+    664.64,
+    79
+   ],
+   "rot": -90,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_pantry",
+   "at": [
+    665,
+    77
+   ],
+   "rot": -80,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_hut_c",
+   "at": [
+    663,
+    82
+   ],
+   "rot": -150,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_mat",
+   "at": [
+    662.45,
+    81.15
+   ],
+   "rot": -150,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_garden",
+   "at": [
+    661,
+    82
+   ],
+   "rot": 180,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_table",
+   "at": [
+    663,
+    80
+   ],
+   "rot": 0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_wood",
+   "at": [
+    657,
+    79
+   ],
+   "rot": 75,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_toy",
+   "at": [
+    658.2,
+    77.6
+   ],
+   "rot": 60,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_string",
+   "at": [
+    659.4,
+    75.0
+   ],
+   "rot": 6,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_string",
+   "at": [
+    662.7,
+    78.0
+   ],
+   "rot": 72,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_string",
+   "at": [
+    660.4,
+    80.7
+   ],
+   "rot": -8,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_lamp",
+   "at": [
+    655.6,
+    80.7
+   ],
+   "rot": 20,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "model",
+   "model": "gob_lamp",
+   "at": [
+    648.4,
+    81.2
+   ],
+   "rot": 20,
+   "level": 7,
+   "camp": "sourroot"
   },
   {
    "kind": "glow",
    "at": [
-    631.5,
-    80.1
-   ],
-   "color": "#ffb070",
-   "range": 6.0,
-   "energy": 1.0,
-   "level": 7
-  },
-  {
-   "kind": "glow",
-   "at": [
-    635.2,
+    660,
     77.9
    ],
-   "color": "#ffb070",
-   "range": 6.0,
-   "energy": 1.0,
-   "level": 7
+   "color": "#ffa860",
+   "range": 16.0,
+   "energy": 3.2,
+   "level": 7,
+   "camp": "sourroot"
   },
   {
    "kind": "glow",
    "at": [
-    630.2,
-    82.2
+    644.8,
+    81.8
    ],
-   "color": "#ff9a50",
-   "range": 8.0,
-   "energy": 0.8,
-   "level": 7
+   "color": "#ffa850",
+   "range": 9.0,
+   "energy": 3.2,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    652.4,
+    82
+   ],
+   "color": "#ffa850",
+   "range": 9.0,
+   "energy": 3.0,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    656.0,
+    81.4
+   ],
+   "color": "#ffb060",
+   "range": 9.0,
+   "energy": 3.4,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    657.2,
+    76.9
+   ],
+   "color": "#ffb868",
+   "range": 7.5,
+   "energy": 2.6,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    661,
+    75.2
+   ],
+   "color": "#ff9a44",
+   "range": 6.5,
+   "energy": 2.4,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    663.3,
+    75.9
+   ],
+   "color": "#ff9a44",
+   "range": 6.5,
+   "energy": 2.2,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    664.3,
+    78.4
+   ],
+   "color": "#ffc070",
+   "range": 7.0,
+   "energy": 2.6,
+   "level": 7,
+   "camp": "sourroot"
+  },
+  {
+   "kind": "glow",
+   "at": [
+    661.8,
+    80.9
+   ],
+   "color": "#ffb45c",
+   "range": 7.5,
+   "energy": 2.4,
+   "level": 7,
+   "camp": "sourroot"
   }
  ],
  "water": [
@@ -59046,11 +59544,27 @@
     "name": "Sourroot Camp",
     "level": 7,
     "at": [
-     632.5,
-     78.5
+     660.8,
+     78.2
     ],
-    "r": 5.5,
-    "text": "Skrag's goblins won't come in here."
+    "r": 7.7,
+    "text": "It's warm in here. Nothing from outside comes past the gate.",
+    "gate": [
+     653,
+     82
+    ],
+    "was": {
+     "at": [
+      632.5,
+      78.5
+     ],
+     "r": 5.5,
+     "to": [
+      658.3,
+      81.0
+     ],
+     "map": 8
+    }
    }
   ]
  },

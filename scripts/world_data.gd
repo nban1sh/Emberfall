@@ -1139,6 +1139,10 @@ const LOW_MODELS := {
 	"sacks": [0.0, 0.0, 0.57, 0.33, 0.6], "barrel_broken": [0.1, -0.1, 0.5, 0.5, 0.78],
 	"minecart": [0.0, 0.0, 0.65, 0.45, 0.9], "barricade": [0.0, 0.0, 0.8, 0.4, 1.0],
 	"boulder_b": [0.05, 0.05, 0.8, 0.75, 0.55], "fallen_pillar": [0.0, 0.0, 1.0, 0.8, 0.8],
+	# Sourroot Camp (sourroot.glb)
+	"gob_chair": [0.0, 0.0, 0.42, 0.36, 0.6], "gob_log": [0.0, 0.0, 0.78, 0.22, 0.34], "gob_pot": [0.0, 0.0, 0.6, 0.6, 0.85],
+	"gob_table": [0.0, 0.0, 0.6, 0.6, 0.45], "gob_garden": [0.0, 0.0, 0.88, 0.4, 0.45], "gob_wood": [0.0, 0.0, 0.55, 0.42, 0.72],
+	"gob_stall": [0.0, 0.0, 1.1, 0.33, 0.74],
 }
 var low_pieces := {}      # crypt tile index -> its shape, as in obs
 
@@ -1282,6 +1286,42 @@ func camp_at(x: float, z: float) -> Dictionary:
 		var p := ct(float(c["at"][0]), float(c["at"][1]))
 		if Vector2(x - p.x, z - p.z).length() <= float(c["r"]) * C:
 			return c
+	return {}
+
+
+## [middle, metres] of each safe camp between two crypt tile columns.
+func camp_grounds(x_from: int, x_to: int) -> Array:
+	var out: Array = []
+	for c in cr.get("camps", {}).get("list", []):
+		if float(c["at"][0]) >= x_from and float(c["at"][0]) < x_to:
+			var p := ct(float(c["at"][0]), float(c["at"][1]))
+			out.append([Vector2(p.x, p.z), float(c["r"]) * C])
+	return out
+
+
+## How far into a safe camp (x, z) is: 0 outside, 1 from a few steps past its edge.
+func camp_deep(x: float, z: float) -> float:
+	var c := camp_at(x, z)
+	if c.is_empty():
+		return 0.0
+	var p := ct(float(c["at"][0]), float(c["at"][1]))
+	return smoothstep(0.0, 6.0, float(c["r"]) * C - Vector2(x - p.x, z - p.z).length())
+
+
+## Whether a step from (x, z) to (nx, nz) goes into a safe camp. No creature takes it; one that is in there may leave.
+func camp_bars(x: float, z: float, nx: float, nz: float) -> bool:
+	return in_crypt(nx, nz) and not camp_at(nx, nz).is_empty() and camp_at(x, z).is_empty()
+
+
+## The "was" of a camp that has moved, when (x, z) is where it used to be, or {}.
+func camp_was(x: float, z: float) -> Dictionary:
+	if in_crypt(x, z):
+		for c in cr.get("camps", {}).get("list", []):
+			var was: Dictionary = c.get("was", {})
+			if not was.is_empty():
+				var p := ct(float(was["at"][0]), float(was["at"][1]))
+				if Vector2(x - p.x, z - p.z).length() <= float(was["r"]) * C:
+					return was
 	return {}
 
 
