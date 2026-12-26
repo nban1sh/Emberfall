@@ -45,8 +45,10 @@ func _process(_d: float) -> bool:
 	if f > 10 and f < 10 + 30 * 40:
 		for m in outdoor:
 			if m.dead: continue
-			var d := Vector2(m.x - m.hx, m.z - m.hz).length()
-			stats["wander_max"] = maxf(stats["wander_max"], d)
+			# one that fights a passing adventurer may chase it as far as its leash: that is no wandering
+			if m.threat.is_empty() and not m.evading:
+				var d := Vector2(m.x - m.hx, m.z - m.hz).length()
+				stats["wander_max"] = maxf(stats["wander_max"], d)
 			if not main.wd.walkable(m.x, m.z, 0.25):
 				stats["blocked_spawns"] += 1
 	if f == 10 + 30 * 40:
@@ -118,15 +120,25 @@ func _process(_d: float) -> bool:
 				_end_trial([])
 	return false
 var linger := 0
+const STACKED := 15   # frames: two that cross paths are close for up to 6, two that stand in one spot stay
+var close := {}   # pair -> how many frames in a row it has been within half a metre
 func _end_trial(eng: Array) -> void:
-	# let the pack settle around the player for 2 s, then look for stacked mobs
+	# let the pack settle around the player for 2 s, then look for mobs that stay stacked
 	if not eng.is_empty():
 		linger += 1
-		if linger < 60: return
 		for i in eng.size():
 			for j in range(i + 1, eng.size()):
+				var pair := [eng[i].get_instance_id(), eng[j].get_instance_id()]
 				if Vector2(eng[i].x - eng[j].x, eng[i].z - eng[j].z).length() < 0.5:
-					res["overlaps"] += 1
+					close[pair] = int(close.get(pair, 0)) + 1
+				else:
+					close.erase(pair)
+		# a pair that is close as the 2 s end gets the time to walk on
+		if linger < 60 or (linger < 60 + STACKED and close.values().any(func(n): return n < STACKED)): return
+		for n in close.values():
+			if n >= STACKED:
+				res["overlaps"] += 1
+	close.clear()
 	linger = 0
 	trial += 1
 	t0 = f + 1
