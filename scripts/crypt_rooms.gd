@@ -8,6 +8,7 @@
 ## What is made during play goes under main.world_root, so that quitting to the title takes it along.
 extends RefCounted
 
+const Comfort = preload("res://scripts/comfort.gd")
 const PALE := Color("#a9c4ff")
 const FLAME := Color("#ffb45a")
 const DANGER := Color("#ff4a30")
@@ -357,7 +358,7 @@ func _mark(s: Dictionary) -> void:
 	r["up"] = false
 	for t: Vector2i in r["now"]:
 		var p: Vector3 = wd.ct(float(t.x), float(t.y))
-		r["discs"].append(main.elites.disc(p.x, p.z, 0.92, DANGER))
+		r["discs"].append(main.elites.disc(p.x, p.z, 0.92, Comfort.ground(DANGER)))
 
 
 ## Seconds of warning before the spikes of beat n: a little less each time.
