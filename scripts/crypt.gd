@@ -176,6 +176,8 @@ func _process(delta: float) -> void:
 	if not parked_once:
 		parked_once = true
 		_park(level)
+	# Creatures, lamps and rooms wholly behind rock are not drawn.
+	main.get_viewport().use_occlusion_culling = level > 0 and cb.hides(level, main.cam.global_position)
 	main.omens.tick(dt)
 	if going != "":
 		_set_out_tick(dt)
@@ -356,18 +358,23 @@ func is_sealed(s: Dictionary) -> bool:
 
 
 func _seals() -> void:
-	for s in cb.stairs:
-		var by := str(s.get("sealed_by", ""))
-		if by == "" or deep["seals"].has(by):
+	var shut: Array = cb.stairs.filter(func(s): return str(s.get("sealed_by", "")) != "" and not deep["seals"].has(str(s["sealed_by"])))
+	if shut.is_empty():
+		return
+	# Everyone in the world is gone through once, not once for each stair: that was a stutter twice a second.
+	var fallen_types := {}
+	for m in all_mobs():
+		if m.dead:
+			fallen_types[str(m.mob_type)] = true
+	for s in shut:
+		var by := str(s["sealed_by"])
+		if not fallen_types.has(by) or deep["seals"].has(by):
 			continue
-		for m in all_mobs():
-			if str(m.mob_type) == by and m.dead:
-				deep["seals"].append(by)
-				_save_deep()
-				var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
-				main.hud.banner("A way opens below", "")
-				main.hud.event(txt)
-				break
+		deep["seals"].append(by)
+		_save_deep()
+		var txt := str(main.fights.data.get(by, {}).get("opens", "A seal breaks somewhere in the dark."))
+		main.hud.banner("A way opens below", "")
+		main.hud.event(txt)
 
 
 # ---------------- ambushes ----------------
