@@ -2247,7 +2247,8 @@ func _mob_ai(m, dt: float) -> void:
 		if float(m.threat[e]) > best:
 			best = float(m.threat[e])
 			tgt = e
-	if Vector2(m.x - m.hx, m.z - m.hz).length() > rf("leash_distance", 45) or near_fort(m.x, m.z) or m.chase_stuck > 3.0:
+	if Vector2(m.x - m.hx, m.z - m.hz).length() > rf("leash_distance", 45) or near_fort(m.x, m.z) or m.chase_stuck > 3.0 \
+			or (tgt == P and wd.in_crypt(P.x, P.z) and near_fort(P.x, P.z)):   # nothing waits at a camp's gate, or shoots in
 		m.evading = true
 		m.threat.clear()
 		m.chase_stuck = 0.0
