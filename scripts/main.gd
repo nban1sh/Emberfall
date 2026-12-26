@@ -54,6 +54,7 @@ const MAP_VERSION := 8            # goes up when the zone's layout moves, so old
 const MAP1_CRYPT_X := 420.0       # where the crypt began on map 1, in metres
 const MAP2_FLOOR_PITCH := 76.0    # tiles from one crypt floor to the next up to map 2
 const MAP3_FLOOR_PITCH := 100.0   # and on map 3
+const Comfort = preload("res://scripts/comfort.gd")
 const SETTINGS_PATH := "user://emberfall_settings.json"
 const TALK_RANGE := 4.5
 const HAIL_RANGE := 9.0   # how near the player comes before someone with something to say calls out
@@ -2549,7 +2550,7 @@ var feel: Dictionary = {}   # data/feel.json: sparks, shake strength (empty = de
 
 ## Shakes the camera a little (stronger calls win; it fades within a quarter second).
 func shake(amount: float) -> void:
-	if bool(feel.get("camera_shake", true)):
+	if Comfort.shake and bool(feel.get("camera_shake", true)):
 		shake_amt = maxf(shake_amt, amount)
 const CANOPY_CELL := 4.0
 
@@ -3185,6 +3186,7 @@ func _load_settings() -> void:
 				audio.set_level(k, float(parsed.get("sound", {}).get(k, 1.0)))
 		mouse_speed = clampf(float(parsed.get("mouse_speed", 1.0)), 0.25, 3.0)
 		keys.from_save(parsed.get("keys", {}))
+		Comfort.from_save(parsed.get("comfort", {}))
 	_apply_ui_scale()
 
 
@@ -3192,7 +3194,7 @@ func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
-			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests}))
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests, "comfort": Comfort.to_save()}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.
