@@ -10,4 +10,4 @@ closed house of the fort gets a window or an opening to see through, leave out i
 wall looks in crypt_cave.gd LOOKS with deep hollows may need a CORE_IN of their own; crypt_hidden_check tells.
 crypt.gd sets the viewport's use_occlusion_culling every frame, so change `leave_out` there, not the viewport.
 Left open: how much it helps on the GTX 1050. The F10 speed test now has a line for it ("skipping what walls hide").
-The woods have no walls to hide behind, so only the stutter fix reaches them.
+Deep in the woods there are no walls to hide behind, so only the stutter fix reaches there.
