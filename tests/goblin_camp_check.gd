@@ -38,6 +38,7 @@ func _process(_d: float) -> bool:
 		_spawns()
 		_safe()
 		_shop()
+		_old_saves()
 		_quests()
 		print("[camp] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 		quit(1 if fails > 0 else 0)
@@ -81,12 +82,13 @@ func _place() -> void:
 	_ok(wd.zone_at(st.x / wd.C, st.z / wd.C) != str(camp["name"]), "and not at the stair")
 	var fires: Array = wd.cr["props"].filter(func(p): return str(p["kind"]) == "campfire" and int(p["level"]) == 7)
 	_ok(fires.any(func(p): var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1])); return _in_camp(q.x, q.z)), "a fire burns in the camp")
-	var tents: Array = wd.cr["props"].filter(func(p): var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1])); return str(p["kind"]) == "tent" and int(p["level"]) == 7 and _in_camp(q.x, q.z))
-	_ok(tents.size() >= 3, "the camp has its tents, %d" % tents.size())
-	for p in wd.cr["props"]:
-		if int(p["level"]) == 7 and str(p.get("_note", "")).contains("Sourroot"):
-			var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1]))
-			_ok(wd.walkable(q.x, q.z, 0.3), "the camp's %s stands on open floor" % p["kind"])
+	var huts: Array = wd.cr["props"].filter(func(p): return str(p.get("camp", "")) == "sourroot" and str(p.get("model", "")).begins_with("gob_hut"))
+	_ok(huts.size() >= 3 and huts.all(func(p): var q: Vector3 = wd.ct(float(p["at"][0]), float(p["at"][1])); return _in_camp(q.x, q.z)), "the camp has its huts, %d" % huts.size())
+	var gate := Vector2i(int(camp["gate"][0]), int(camp["gate"][1]))
+	var stair := Vector2i(int(li["start"][0]), int(li["start"][1]))
+	var inside := Vector2i(roundi(float(way["to"][0])), roundi(float(way["to"][1])))
+	_ok(_reaches(stair, inside, Vector2i(-1, -1)), "the camp can be walked to from the stair")
+	_ok(not _reaches(stair, inside, gate), "and the gate is the only way in")
 	print("[camp] %s at %.0f, %.0f, %.0f m across; waystone %.1f m from the middle" % [camp["name"], mid.x, mid.z, _r() * 2.0, Vector2(wp.x - mid.x, wp.z - mid.z).length()])
 
 
@@ -103,7 +105,7 @@ func _goblins() -> void:
 		_ok(not mobs.has(e) and not main.combat.mobs.has(e), id + " is not a creature to fight")
 		_ok(wd.crypt_level(e.x / wd.C - wd.CT0) == 7, id + " is on floor 7")
 		_ok(_in_camp(e.x, e.z), id + " stands in the camp")
-		_ok(wd.walkable(e.x, e.z, 0.3), id + " stands on open floor")
+		_ok(wd.walkable(e.x, e.z, 0.3) or str(e.m.get("set", "")) in main.SEATS, id + " stands on open floor, or sits")
 		_ok(e.m.get("anim") != null, id + " has a goblin's moves")
 		var near := INF
 		for m in mobs:
@@ -113,6 +115,12 @@ func _goblins() -> void:
 			var e2 = main.qs._npc_ent(o)
 			if o != id and e2 != null:
 				_ok(Vector2(e2.x - e.x, e2.z - e.z).length() > 5.0, "%s and %s stand apart, so talking picks the right one" % [id, o])
+	for id in ["mabb", "cogg", "old_grub", "midge", "tuck"]:
+		var c = main.qs._npc_ent(id)
+		_ok(c != null and _in_camp(c.x, c.z) and wd.walkable(c.x, c.z, 0.3), id + " is at home in the camp")
+		if c != null and c.patrol:
+			for q in c.route:
+				_ok(_in_camp(q.x, q.z) and wd.walkable(q.x, q.z, 0.3), "%s plays on open floor, at %s" % [id, q])
 	var snib = main.qs._npc_ent("snib")
 	if snib != null:
 		_ok(main.npc_services(snib).any(func(s): return str(s["kind"]) == "rest"), "Snib lets you rest by the fire")
@@ -121,6 +129,35 @@ func _goblins() -> void:
 		_ok(main.P.hp == main.P.max_hp, "resting by the fire heals")
 	var tobin = main.qs._npc_ent("tobin")
 	_ok(tobin != null and main.npc_services(tobin).any(func(s): return str(s.get("reply", "")).contains("Sourroot")), "Tobin can tell you about the camp")
+
+
+## Whether floor 7 can be walked from one tile to another with one tile shut.
+func _reaches(from: Vector2i, to: Vector2i, shut: Vector2i) -> bool:
+	var seen := {from: true}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var t: Vector2i = queue.pop_back()
+		if t == to:
+			return true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = t + d
+			var p: Vector3 = main.wd.ct(q.x, q.y)
+			if q != shut and not seen.has(q) and main.wd.walkable(p.x, p.z, 0.3):
+				seen[q] = true
+				queue.append(q)
+	return false
+
+
+## A save from before the camp moved (map 7) wakes in the new one, and one from beside it stays where it was.
+func _old_saves() -> void:
+	var wd = main.wd
+	var was: Dictionary = camp["was"]
+	var there: Vector3 = wd.ct(float(was["at"][0]) + 1.0, float(was["at"][1]))
+	_ok(not wd.camp_was(there.x, there.z).is_empty(), "a save from the old camp is known")
+	var beside: Vector3 = wd.ct(639.0, 83.0)
+	_ok(wd.camp_was(beside.x, beside.z).is_empty(), "a save from the stair is left alone")
+	var to: Vector3 = wd.ct(float(was["to"][0]), float(was["to"][1]))
+	_ok(_in_camp(to.x, to.z) and wd.walkable(to.x, to.z, 0.35), "whoever slept in the old camp wakes in the new one")
 
 
 ## No monster lives in the camp or close enough to wander into it.
@@ -175,6 +212,20 @@ func _safe() -> void:
 	cb.add_threat(m, P, 1.0)
 	cb._mob_ai(m, 0.05)
 	_ok(m.evading and m.threat.is_empty(), "a digger that chases the player into the camp gives up")
+	# one that is still outside gives up as soon as the player is in, so none stands and shoots
+	m.evading = false
+	m.x = out.x
+	m.z = out.z
+	cb.add_threat(m, P, 1.0)
+	cb._mob_ai(m, 0.05)
+	_ok(m.evading and m.threat.is_empty(), "a digger outside the gate gives up when the player is in the camp")
+	# and none can walk in, however it is sent
+	var gate: Vector3 = main.wd.ct(float(camp["gate"][0]), float(camp["gate"][1]))
+	m.x = gate.x - 1.6
+	m.z = gate.z
+	for i in 200:
+		main._move_toward(m, mid.x, mid.z, 5.0, 0.05)
+	_ok(not _in_camp(m.x, m.z), "a digger sent into the camp stops at the gate")
 	# outside the camp, the same digger notices
 	m.evading = false
 	m.threat.clear()
