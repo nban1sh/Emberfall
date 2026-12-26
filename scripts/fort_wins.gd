@@ -120,6 +120,7 @@ func _poles(fort, ends: Array) -> void:
 ## All the cloths in one mesh. Each keeps its own place on the rope, the first part's on the left.
 func _cloths(fort, ends: Array, parts: Array) -> void:
 	var b: Array = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+	var uv := PackedVector2Array()   # x: which banner, so that each swings in its own time
 	var all: Array = cfg["parts"]
 	var yaw: float = -(ends[1] - ends[0]).angle()
 	for p in parts:
@@ -131,11 +132,14 @@ func _cloths(fort, ends: Array, parts: Array) -> void:
 		_piece(fort, b, xf, 0.022, _swallowtail(HALF - 0.07, 0.07, DROP - 0.15), cloth)
 		for shape in _sign(str(p["sign"])):
 			_piece(fort, b, xf * Transform3D(Basis(), Vector3(0, -0.78, 0)), 0.034, [shape], trim, 0.78)
+		while uv.size() < b[0].size():
+			uv.append(Vector2(all.find(p), 0))
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = b[0]
 	arr[Mesh.ARRAY_NORMAL] = b[1]
 	arr[Mesh.ARRAY_COLOR] = b[2]
+	arr[Mesh.ARRAY_TEX_UV] = uv
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var m := ShaderMaterial.new()
@@ -148,17 +152,9 @@ func _cloths(fort, ends: Array, parts: Array) -> void:
 	root.add_child(mi)
 
 
-## A cloth with a notch cut from its foot, in strips so that it can bend.
+## A cloth with a notch cut from its foot, in two halves.
 func _swallowtail(w: float, top: float, foot: float) -> Array:
-	var out: Array = []
-	var notch := foot - 0.38
-	for i in 4:
-		var y0 := -lerpf(top, notch, i / 4.0)
-		var y1 := -lerpf(top, notch, (i + 1) / 4.0)
-		out.append([Vector2(-w, y0), Vector2(w, y0), Vector2(w, y1), Vector2(-w, y1)])
-	out.append([Vector2(-w, -notch), Vector2(0, -notch), Vector2(-w, -foot)])
-	out.append([Vector2(w, -notch), Vector2(0, -notch), Vector2(w, -foot)])
-	return out
+	return [-w, w].map(func(x): return [Vector2(x, -top), Vector2(0, -top), Vector2(0, 0.38 - foot), Vector2(x, -foot)])
 
 
 ## Flat shapes on both faces of a cloth, `out` metres from its middle. below: how far under the rope

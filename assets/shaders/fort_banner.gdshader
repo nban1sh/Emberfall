@@ -1,11 +1,11 @@
 shader_type spatial;
 // The banners over the fort's square (scripts/fort_wins.gd): painted by vertex colour, all in one mesh.
-// Alpha is how far down the cloth a point hangs: 0 at the rope, 1 at the tips, which the wind moves most.
+// Alpha is how far down the cloth a point hangs: 0 at the rope, 1 at the tips. UV.x is which banner it is. The swing
+// must stay straight from top to foot: cloth, border and sign lie millimetres apart and would cut through each other.
 render_mode diffuse_lambert_wrap;
 
 void vertex() {
-	float down = COLOR.a * COLOR.a;
-	VERTEX.z += (sin(TIME * 1.3 + VERTEX.x * 0.8) * 0.16 + sin(TIME * 2.9 + VERTEX.x * 2.1) * 0.04) * down;
+	VERTEX.z += (sin(TIME * 1.3 + UV.x * 1.9) * 0.14 + sin(TIME * 2.9 + UV.x * 5.0) * 0.03) * COLOR.a;
 }
 
 void fragment() {
