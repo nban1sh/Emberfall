@@ -5,7 +5,10 @@ extends Label
 const FADE_IN := 0.25
 const FADE_OUT := 0.6
 const MAX_WAITING := 4
+const BANNER_GAP := 6.0
 
+var banner: Label          # the gold banner these stand under; a tall one pushes them down (hud.gd)
+var home := Vector2.ZERO   # offset_top and offset_bottom with a banner of two lines or none
 var waiting: Array[String] = []
 var age := 0.0
 var secs := 0.0
@@ -36,6 +39,9 @@ func _process(dt: float) -> void:
 		text = waiting.pop_front()
 		age = 0.0
 		secs = clampf(2.0 + text.length() * 0.05, 3.5, 9.0)
+		_stand(home.x)
+	if banner != null and banner.modulate.a > 0.0:
+		_stand(maxf(offset_top, banner.offset_top + banner.get_minimum_size().y + BANNER_GAP))
 	age += dt
 	# hurry along when others are waiting, but never below the time to read a short line
 	var end := secs if waiting.is_empty() else maxf(secs * 0.7, 3.0)
@@ -44,3 +50,9 @@ func _process(dt: float) -> void:
 		modulate.a = 0.0
 		return
 	modulate.a = minf(age / FADE_IN, 1.0) if age < end else 1.0 - (age - end) / FADE_OUT
+
+
+## Its top edge, measured like the banner's. Within one line it only ever moves down, so it doesn't jump about.
+func _stand(top: float) -> void:
+	offset_top = top
+	offset_bottom = top + home.y - home.x

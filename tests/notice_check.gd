@@ -73,10 +73,26 @@ func _run() -> void:
 	var r: Rect2 = n.get_global_rect()
 	_ok(not r.intersects(hud.banner_label.get_global_rect()), "clear of the banner " + str(r))
 	_ok(not r.intersects(hud.tf_box.get_global_rect()) and r.end.y < root.get_visible_rect().size.y * 0.45, "clear of the frames and the middle")
+
+	# coming to a floor: the banner has a third line, for the omen
+	n.waiting.clear()
+	n.secs = 0.0
+	hud.banner("The Broken Stair", "The Broken Deep, level 7 of 15\nOmen: The Listening Dark")
+	hud.event("The masonry ends in broken rock. These caves were never dug by men, and something has been digging in them since.")
+	n._process(0.5)
+	await _frames(3)
+	r = n.get_global_rect()
+	_ok(not r.intersects(hud.banner_label.get_global_rect()), "clear of a banner of three lines " + str(r))
+	_ok(r.end.y < root.get_visible_rect().size.y * 0.45, "and still above the middle")
 	if shots != "":
 		root.disable_3d = false
 		await _frames(4)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(shots.path_join("notice.png"))
+	hud.banner_label.modulate.a = 0.0
+	n.secs = 0.0
+	hud.event("Something whispers behind the wall.")
+	n._process(0.5)
+	_ok(n.offset_top == n.home.x, "with the banner gone the next line is back in its place")
 	print("[notice] ", "PASS" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)
