@@ -15,6 +15,11 @@ var vendor_id := ""
 var vendor_ent = null
 var buyback: Array = []   # what was sold lately, newest first: {"id", "n", "paid"}; saved with the character
 const BUYBACK_MAX := 30
+## Places besides the body and the bags where the player keeps gear: name -> {"where": "in the bank",
+## "ids": Callable that gives an Array of the item ids kept there, one entry for each copy}. What lies there
+## counts as owned for set pieces and keeps its rolled record in the save. Whoever adds a place saves its
+## contents itself, and calls _changed() when they change.
+var stores: Dictionary = {}
 var locked: Dictionary = {}   # ids of the items the player has locked: they can't be sold or broken down
 const LOOT_REACH := 8.0       # metres round the player that one press or click loots
 const LootSparkle := preload("res://scripts/loot_sparkle.gd")
@@ -84,6 +89,7 @@ func to_save() -> Dictionary:
 	for s in bags:
 		if s != null:
 			held.append(s["id"])
+	held.append_array(stored_ids())
 	var locks: Array = locked.keys().filter(func(id): return id in held)
 	for s in buyback:
 		held.append(s["id"])
@@ -243,12 +249,22 @@ func owns(id: String) -> bool:
 	return owned(id) > 0
 
 
-## How many of a set piece the player has, counting any made their own (make_own).
+## Every item id kept in the stores, one entry for each copy.
+func stored_ids() -> Array:
+	var out: Array = []
+	for nm in stores:
+		out.append_array(stores[nm]["ids"].call())
+	return out
+
+
+## How many of a set piece the player has, worn, in the bags or in a store, counting any made their own
+## (make_own).
 func owned_base(id: String) -> int:
-	var n := owned(id)
+	var kept := stored_ids()
+	var n: int = owned(id) + kept.count(id)
 	for m in finds.made:
 		if str(finds.made[m]["base"]) == id:
-			n += owned(m)
+			n += owned(m) + kept.count(m)
 	return n
 
 
