@@ -1,0 +1,13 @@
+{
+	"_note": "Weather in the woods (scripts/weather.gd). Times are seconds; a day is 1200. first_clear: before the first spell after starting to play. clear: between spells. spell: how long one lasts. fade: how long it takes to come in or go. fort_fade: tiles from the fort's edge where weather begins and where it is at full strength. chance: [at noon, at dawn, dusk and night], against the other kinds. overcast greys the sky and dims the sun, fog multiplies the usual fog, low_fog lies on the ground, sway multiplies how far trees bend. The look was picked by the owner on 2026-12-26 (colorful storybook).",
+	"first_clear": [90, 240],
+	"clear": [240, 480],
+	"spell": [90, 180],
+	"fade": 15,
+	"fort_fade": [4, 20],
+	"kinds": {
+		"mist": {"chance": [0.4, 3.0], "overcast": 0.2, "fog": 2.6, "low_fog": 0.1, "tint": "#cfc9ea", "sway": 1.0, "color": "#e3dcf6", "alpha": 0.42},
+		"rain": {"chance": [2.0, 1.5], "overcast": 0.55, "fog": 2.6, "low_fog": 0.02, "tint": "#9fb4cf", "sway": 2.0, "color": "#e6f1ff", "alpha": 0.62, "size": [0.022, 0.6], "velocity": [1.8, -13.0, 0.8]},
+		"wind": {"chance": [2.0, 1.5], "overcast": 0.0, "fog": 1.2, "low_fog": 0.0, "tint": "#f1ddb4", "sway": 3.6, "leaf": 0.27, "leaf_a": "#b8762a", "leaf_b": "#d8b04a", "velocity": [6.5, -0.85, 3.2]}
+	}
+}

@@ -2,6 +2,8 @@ extends RefCounted
 ## Sky, sun, moon, fog and ambient light through a full day.
 ## Time of day t runs 0..1: 0 is midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset.
 
+const Weather = preload("res://scripts/weather.gd")
+
 const SKY_SHADER := """
 shader_type sky;
 uniform vec3 top_color : source_color = vec3(0.36, 0.6, 0.86);
@@ -32,6 +34,7 @@ void sky() {
 }
 """
 
+var weather               # mist, rain and wind in the woods (weather.gd)
 var env: Environment
 var sun: DirectionalLight3D
 var sky_mat: ShaderMaterial
@@ -117,6 +120,9 @@ func setup(parent: Node3D) -> void:
 	# Soft shadow edges that widen with distance from the caster (Forward+ only; ignored elsewhere).
 	sun.light_angular_distance = _c("sun_shadow", "angular_distance", 0.0)
 	parent.add_child(sun)
+	weather = Weather.new()
+	weather.main = parent
+	parent.add_child(weather)
 
 
 func update(t: float, dt: float, force: bool) -> void:
@@ -166,6 +172,9 @@ func update(t: float, dt: float, force: bool) -> void:
 		env.ambient_light_energy = float(indoors["energy"]) * lerpf(0.8, 1.0, dayf)
 		env.tonemap_exposure = 1.0
 		env.fog_density = 0.0
+	var air: Array = weather.air(self, dt, top, hor, dayf, under <= 0.0 and indoors.is_empty())
+	top = air[0]
+	hor = air[1]
 	_acc += dt
 	if force or _acc > 0.5:
 		_acc = 0.0
@@ -173,4 +182,4 @@ func update(t: float, dt: float, force: bool) -> void:
 		sky_mat.set_shader_parameter("horizon_color", hor)
 		sky_mat.set_shader_parameter("ground_color", hor.darkened(0.55))
 		sky_mat.set_shader_parameter("star_strength", clampf(night * 1.4 - 0.3, 0.0, 1.0))
-		sky_mat.set_shader_parameter("disc_color", Color(1.0, 0.9, 0.7) if e > -0.04 else Color(0.85, 0.9, 1.0))
+		sky_mat.set_shader_parameter("disc_color", (Color(1.0, 0.9, 0.7) if e > -0.04 else Color(0.85, 0.9, 1.0)) * weather.sun_disc())

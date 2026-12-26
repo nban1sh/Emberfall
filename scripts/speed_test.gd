@@ -245,6 +245,7 @@ func _steps(vp: Viewport) -> Array:
 		["glow", _swap.bind(env, "glow_enabled", false)],
 		["corner shading (SSAO)", _swap.bind(env, "ssao_enabled", false)],
 		["fog", _swap.bind(env, "fog_enabled", false)],
+		["mist, rain or leaves in the air", _hide.bind([main.sky.weather])],
 		["edge smoothing (FXAA)", _swap.bind(vp, "screen_space_aa", Viewport.SCREEN_SPACE_AA_DISABLED)],
 		["edge smoothing (MSAA)", _swap.bind(vp, "msaa_3d", Viewport.MSAA_DISABLED)],
 		["all lighting", _swap.bind(vp, "debug_draw", Viewport.DEBUG_DRAW_UNSHADED)],
