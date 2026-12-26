@@ -379,15 +379,42 @@ def hollis():
 
 
 # ------------------------------------------------------------------ floor 5: Mother Wrack
+def drowned_face(P):
+    """A mouth fallen open far too wide, light running from her eyes like tears, and long black nails."""
+    # lips of drawn skin round a black pit, longer than any jaw should allow
+    ring = [(math.sin(a) * (0.026 + 0.004 * math.cos(a)), -0.062 - 0.05 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 26)]
+    tube(P, [hd(x, -0.101 + abs(x) * 0.55 + max(0, -z - 0.07) * 0.22, z) for x, z in ring], 0.0075, (0.2, 0.25, 0.23), "Skin", "Head", 7, bump=0.3, cap=False)
+    orb(P, hd(0, -0.083, -0.064), (0.027 * HK, 0.02 * HK, 0.05 * HK), (0.004, 0.006, 0.006), "Skin", "Head", 14, 10)
+    for i in range(7):
+        x = (i - 3) * 0.0066
+        top = hd(x, -0.1 + abs(x) * 0.6, -0.02 - abs(x) * 0.5)
+        horn(P, [top, top - V(0, 0, 0.012), top - V(0, -0.002, 0.021 + 0.008 * (i % 2))], 0.0036, (0.4, 0.38, 0.27), "Head", n=5, seg=5, ridges=0)
+        low = hd(x * 0.8, -0.092 + abs(x) * 0.6, -0.108 + abs(x) * 0.5)
+        horn(P, [low, low + V(0, 0, 0.009), low + V(0, 0.002, 0.016 + 0.007 * ((i + 1) % 2))], 0.0034, (0.36, 0.34, 0.24), "Head", n=5, seg=5, ridges=0)
+    for sd, x in SIDES:
+        # black hollows round the eyes and the tears that have worn their way down from them
+        for j, (dx, L) in enumerate(((0.0, 0.085), (0.011, 0.055), (-0.009, 0.045))):
+            q = [hd((0.031 + dx + 0.004 * math.sin(t * 7 + j)) * x, -0.099 + 0.012 * abs(dx) / 0.01 + 0.014 * t, -0.006 - L * t) for t in np.linspace(0, 1, 9)]
+            tube(P, q, 0.003 * np.linspace(1.0, 0.35, 9), (0.3, 0.5, 0.42), "Skin", "Head", 6, 0.5, glow=0.42 - 0.1 * j)
+        for fi in ("Index", "Middle", "Ring", "Thumb"):
+            a, b = J["LeftHand%s3" % fi], J["LeftHand%s4" % fi]
+            d = (b - a) / np.linalg.norm(b - a)
+            m = V(x, 1, 1)
+            ln = 0.06 if fi == "Thumb" else 0.115
+            horn(P, [lerp(a, b, 0.5) * m, (b + d * ln * 0.45 + V(0, 0, 0.008)) * m, (b + d * ln - V(0, 0, 0.03)) * m], 0.0095, (0.02, 0.022, 0.02), sd + "Hand" + fi + "3", tip=(0.09, 0.11, 0.09), n=8, seg=6, ridges=0)
+
+
 def wrack():
     P = "wrack"
-    pale = cloth((0.33, 0.37, 0.34), 1.6, 0.05, 0.9, 8, (0.035, 0.06, 0.045))
+    # Nick, Dec 25: the pale gown read as one soft lump. Grave-dark now, so face, hands and glow stand out.
+    pale = cloth((0.06, 0.082, 0.08), 1.6, 0.2, 0.95, 8, (0.012, 0.022, 0.02))
     g = [[torso(z, a, 0.012 + 0.004 * math.sin(a * 19 + z * 50), 0.93) for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)] for z in np.linspace(1.5, 1.0, 14)]
     grid(P, g, pale, "Cloth", 0.045, True, out=(0, 0, 1.3))
     g = [[V(math.sin(a) * lerp(0.1, 0.3, t), 0.02 - math.cos(a) * lerp(0.095, 0.17, t), lerp(1.63, 1.45, t ** 1.6) + 0.06 * math.sin(a) ** 2 * math.sin(math.pi * min(1, t * 1.05))) for a in np.linspace(0, 2 * math.pi, 60, endpoint=False)] for t in np.linspace(0, 1, 7)]
     grid(P, g, pale, "Cloth", 0.05, True, out=(0, 0, 1.4))
-    skirt(P, "WrS", 1.08, 0.02, 0.17, pale, rag=0.16, folds=13, nch=10, off=0.015, back=0.34, seed=1.6, depth=0.026, n=110, rows=20)
-    skirt(P, "WrO", 1.07, 0.34, 0.1, cloth((0.24, 0.28, 0.25), 1.07, 0.3, 0.9, 5, (0.03, 0.05, 0.04)), rag=0.5, folds=9, nch=6, off=0.032, open_=0.9, seed=4.0)
+    # she floats: the gown runs on past her feet and thins out to rags
+    skirt(P, "WrS", 1.08, -0.28, 0.1, pale, rag=0.62, folds=13, nch=10, off=0.015, back=0.3, seed=1.6, depth=0.026, n=110, rows=20)
+    skirt(P, "WrO", 1.07, 0.34, 0.1, cloth((0.036, 0.05, 0.048), 1.07, 0.3, 0.9, 5, (0.01, 0.018, 0.016)), rag=0.5, folds=9, nch=6, off=0.032, open_=0.9, seed=4.0)
     # long torn sleeves that trail below the hands
     for sd, x in SIDES:
         g, ww = [], []
@@ -417,7 +444,8 @@ def wrack():
             for j in range(2):
                 q = [p + V(0.012 * j, 0.01 * j, 0) - V(0, 0, 0.36 * t) + V(0.02 * math.sin(t * 9 + k + j), 0.01 * math.cos(t * 7), 0) for t in np.linspace(0, 1, 11)]
                 tube(P, q, 0.014 * np.sin(np.linspace(0.5, 3.1, 11)), lambda v: V(0.05, 0.1, 0.045) * (1 + 0.5 * noise(v, 30))[:, None], "Cloth", ("chain", wn), 6, 0.25)
-    strands(P, "WrH", 74, 0.85, 0.016, (0.09, 0.1, 0.09), arc=2.55, nch=6, seed=5, drop=0.05)
+    strands(P, "WrH", 84, 1.15, 0.017, (0.035, 0.042, 0.04), arc=2.4, nch=6, seed=5, drop=0.05)
+    drowned_face(P)
     # the veil: thin, torn, held by a ring of drift-bone, falling past her face and down her back
     cen = hd(0, 0.01, 0.0)
     n, rows = 56, 16
@@ -429,14 +457,14 @@ def wrack():
     g, S, U = [], [], []
     for t in np.linspace(0, 1, rows):
         row = []
-        for i, a in enumerate(np.linspace(-2.62, 2.62, n)):
+        for i, a in enumerate(np.linspace(-2.1, 2.1, n)):
             d = V(math.sin(a), math.cos(a), 0)
             if t < 0.3:
                 s = t / 0.3
                 p = hd(d[0] * 0.118 * math.sin(s * 1.57), 0.0 + d[1] * 0.138 * math.sin(s * 1.57), 0.03 + 0.12 * math.cos(s * 1.57))
             else:
                 s = (t - 0.3) / 0.7
-                L = 0.8 - bd.tatter(i, n, 0.28, 2.0)
+                L = 0.62 - bd.tatter(i, n, 0.42, 2.0)
                 p = hd(d[0] * 0.118, d[1] * 0.138, 0.03) + d * (0.1 * s + 0.016 * math.sin(a * 9 + s * 3) * s) - V(0, 0, L * s)
             row.append(p); U.append((a + 2.4) / 4.8 * 6 - 0.5); S.append(np.clip((cen[2] + 0.05 - p[2]) / 0.24, 0, 3))
         g.append(row)
@@ -445,7 +473,7 @@ def wrack():
     we = W(len(S)).put("Head", hold)
     for k in range(6):
         we.chain(chs[k], S, np.clip(1 - np.abs(U - k), 0, 1) * (1 - hold))
-    grid(P, g, cloth((0.3, 0.34, 0.32), 1.95, 1.05, 0.75, 9, (0.04, 0.065, 0.05)), "Cloth", we.done(), out=cen - V(0, 0, 0.2))
+    grid(P, g, cloth((0.085, 0.11, 0.104), 1.95, 1.05, 0.85, 9, (0.02, 0.035, 0.03)), "Cloth", we.done(), out=cen - V(0, 0, 0.2))
     tube(P, [hd(math.sin(a) * 0.121, -math.cos(a) * 0.141, 0.045 + 0.014 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 34)], 0.011, BONE, "Bone", "Head", 7, bump=0.25, cap=False)
     for i, a in enumerate(np.linspace(-1.1, 1.1, 9)):
         b = hd(math.sin(a) * 0.124, -math.cos(a) * 0.144, 0.05)
@@ -456,7 +484,7 @@ def wrack():
         p = torso(1.06, a, 0.06)
         nm = chain("WrR%s" % "AB"[i], "Hips", [p - V(0, 0, 0.11 * k) for k in range(4)], "heavy")
         tube(P, [p - V(0, 0, 0.27 * t) for t in np.linspace(0, 1, 9)], 0.006, (0.2, 0.16, 0.1), "Cloth", ("chain", nm), 6)
-        orb(P, p - V(0, 0, 0.31), (0.055, 0.05, 0.065), (0.16, 0.18, 0.16), "Bone", nm + "3", 12, 9, bump=0.25, bs=14, seed=i)
+        orb(P, p - V(0, 0, 0.31), (0.055, 0.05, 0.065), (0.07, 0.08, 0.075), "Bone", nm + "3", 12, 9, bump=0.25, bs=14, seed=i)
 
 
 # ------------------------------------------------------------------ floor 6: Brannoc the Gaoler

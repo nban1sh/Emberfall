@@ -2122,7 +2122,7 @@ func _place_mob(e: Ent, dt: float, pd: float) -> void:
 			models.attack_pose(e.m, maxf(e.atk_t, 0.0) / combat.SWING_ANIM)
 		# Name only, with the level when targeted, and only close by, so packs don't stack labels.
 		var tgt: bool = P != null and P.target == e
-		e.label.visible = tgt or pd < 22.0
+		e.label.visible = (tgt or pd < 22.0) and not e.ex.get("under", false)
 		var want: String = str(e.label.get_meta("full", e.label.text)) if tgt else e.name
 		if e.label.text != want:
 			e.label.text = want
