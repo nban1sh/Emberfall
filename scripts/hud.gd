@@ -988,6 +988,8 @@ func _build_game() -> void:
 	notices.add_theme_color_override("font_color", Color("#fff0cc"))
 	notices.add_theme_font_override("font", serif)
 	_place(notices, 0.24, 0.17, 0.76, 0.17, 0, 135, 0, 205)
+	notices.home = Vector2(135, 205)
+	notices.banner = banner_label
 	game_box.add_child(notices)
 
 	# target frame
