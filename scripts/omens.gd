@@ -16,9 +16,11 @@ extends RefCounted
 
 const Comfort = preload("res://scripts/comfort.gd")
 const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false,
-	"dead": [], "sprung": [], "warmed": []}   # who stays dead until the trip is over: crypt_fallen.gd; warmed: crypt.gd _warm
+	"dead": [], "sprung": [], "warmed": [],   # who stays dead until the trip is over: crypt_fallen.gd; warmed: crypt.gd _warm
+	"tally": {}}   # what the player has done on it: trip_summary.gd
 
 var main
+var summary                      # trip_summary.gd: the card shown on coming out
 var data: Dictionary = {}
 var defs: Dictionary = {}
 var trip: Dictionary = NONE.duplicate(true)
@@ -44,6 +46,7 @@ func load_data() -> void:
 	else:
 		push_error("omens.json missing or broken")
 	rng.randomize()
+	summary = preload("res://scripts/trip_summary.gd").new(main)
 
 
 # ---------------- the trip ----------------
@@ -86,6 +89,7 @@ func from_save(sv) -> void:
 	_clear()
 	floor_n = 0
 	away = 0.0
+	summary.clear()
 
 
 func _save() -> void:
@@ -98,12 +102,14 @@ func enter(fl: int) -> void:
 	_clear()
 	floor_n = fl
 	if fl == 0:
+		summary.left()
 		if trip["on"] and trip_luck() > 0.0 and not main.portal.holds():
 			main.hud.event("You have left the crypt. Go back within %d seconds, or your loot luck is gone." % int(data["trip"]["grace"]))
 		return
 	away = 0.0
 	if not trip["on"]:
 		_begin()
+	summary.entered(fl)
 	if id() == "":
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
@@ -165,6 +171,7 @@ func on_death() -> void:
 
 ## Called once a creature is dead and its loot is on it, so a boss's luck counts from the next kill on.
 func beaten(t) -> void:
+	summary.killed(t)
 	var a: Dictionary = main.fights.arenas.get(t.mob_type, {}) if main.fights != null else {}
 	if a.is_empty() or not trip["on"] or t.ex.get("echo", false) or int(a["level"]) != floor_n or str(floor_n) in trip["won"]:
 		return
@@ -189,6 +196,7 @@ func tick(dt: float) -> void:
 		if away >= float(data["trip"]["grace"]):
 			_end()
 	_hud()
+	summary.tick(dt)
 
 
 # ---------------- what an omen does ----------------
