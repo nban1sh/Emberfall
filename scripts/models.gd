@@ -608,7 +608,7 @@ func _animate_rigged(mdl: Dictionary, moving: bool, amount: float, dt: float) ->
 	else:
 		# Standing still a while: now and then one of the set's other idles (idle_2, idle_3 ...)
 		# plays once, then back to the plain idle.
-		if (bool(mdl.get("fighting", false)) or float(mdl["wary_t"]) > 0.0) and art.anim_name("idle_ready", mdl) != "":
+		if (bool(mdl.get("fighting", false)) or (float(mdl["wary_t"]) > 0.0 and mdl.get("polearm") == null)) and art.anim_name("idle_ready", mdl) != "":
 			mdl["still_t"] = 0.0
 			_play(mdl, "idle_ready")
 			ap.speed_scale = 1.0

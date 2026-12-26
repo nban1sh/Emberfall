@@ -13,4 +13,5 @@ tests/sheathe_play_check.gd now tells the class's own moves by the walk, since t
 Watch out: a new set of moves with a wide fighting stance needs `idle_ready` as well. A COLOR in a shader can go just below
 zero at an edge: clamp it before pow(), or it leaves black specks.
 tests/faces_look.gd and tests/moves_film.gd (new) take the pictures.
+Polearms go by `fighting` alone, never by `READY_S`: their hold has to change at the same moment.
 Left open: polearm strokes, and swings on the run, keep their old even pace.
