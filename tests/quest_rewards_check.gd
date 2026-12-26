@@ -110,7 +110,7 @@ func _quest(q: Dictionary, cls: String) -> void:
 		if _bags()[got] > int(had.get(got, 0)):
 			_ok(done.contains(str(it.item(got)["name"])), "%s pays %s, which the window did not show" % [nm, got])
 	_ok(not q.has("item") or _bags() != had, nm + " pays its item")
-	var pay: int = it.money - purse - int(q["money"])
+	var pay: int = it.money - purse - int(q.get("money", 0))
 	_ok(pay == 0 or done.contains(it.money_text(pay)), nm + " shows the coin paid for a full set")
 	var en: Dictionary = main.enchants.from_quest(id)
 	_ok(en.is_empty() or done.contains(str(en["name"])), nm + " shows its enchantment")
