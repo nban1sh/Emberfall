@@ -46,6 +46,7 @@ func killed(t) -> void:
 		return
 	var y := _tally()
 	y["slain"] = int(y["slain"]) + 1
+	main.crypt.fallen.dirty = true   # the kill may have been saved before it got here
 	if d.get("boss", false) and not d.get("echo", false) and not t.ex.get("echo", false):
 		y["bosses"].append(str(d.get("name", t.name)))
 
@@ -61,6 +62,7 @@ func found(id: String) -> void:
 	var new := {"id": id, "name": str(d["name"]), "rarity": rarity, "worth": main.items._worth(d)}
 	if y["best"].is_empty() or _beats(new, y["best"]):
 		y["best"] = new
+		main.crypt.fallen.dirty = true
 
 
 func _beats(a: Dictionary, b: Dictionary) -> bool:
@@ -130,6 +132,8 @@ func tick(dt: float) -> void:
 	box.visible = not _wait()
 	if not box.visible:
 		return
+	box.offset_top = 0.0      # as tall as its lines need, which is only known once they are laid out
+	box.offset_bottom = 0.0
 	left_s -= dt
 	box.modulate.a = clampf(minf(left_s, STAY - left_s) / FADE, 0.0, 1.0)
 	if left_s <= 0.0:
@@ -163,11 +167,10 @@ func _fill(rows: Array, best: Dictionary) -> void:
 		var col := Color(str(main.items.data["rarity"].get(str(best["rarity"]), {}).get("color", "#ffffff")))
 		var nm: Label = hud._label(str(best["name"]), 17, col, true)
 		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.custom_minimum_size = Vector2(WIDE - 90.0, 0)   # or it first wraps at every letter
 		nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(nm)
 	_unclickable(_rows)
-	box.size = Vector2.ZERO   # as small as its lines allow; it grows from the middle
 
 
 func _row(into: Container) -> HBoxContainer:

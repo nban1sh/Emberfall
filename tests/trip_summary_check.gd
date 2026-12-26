@@ -81,7 +81,7 @@ func _run() -> void:
 	_go(0)
 	_wait(1.0)
 	_ok(not _shown(), "nothing done, no card")
-	main.items._pop("ring_of_the_wild" if main.items.defs.has("ring_of_the_wild") else main.items.defs.keys()[0], 1)
+	main.items._pop(main.items.defs.keys().filter(func(id): return main.items.defs[id].has("slot"))[0], 1)
 	_ok(su._tally()["best"].is_empty(), "what is found outside doesn't count")
 
 	# floor 1 emptied, a few killed on floor 2, and two finds
@@ -120,8 +120,19 @@ func _run() -> void:
 	main.hud.close_panels()
 	_wait(0.1)
 	_ok(_shown() and not paused, "back again, and the game never stops")
+	for i in 2:
+		await process_frame
+		_wait(0.1)
+	_ok(su.box.size.y < 330.0, "it is no taller than its lines (%d)" % su.box.size.y)
 	if shots != "":
-		main.hud.notices.visible = false
+		for c in [main.hud.notices, main.hud.banner_label, main.hud.loot_feed]:
+			c.visible = false
+		if not root.disable_3d:
+			main.yaw = PI
+			for i in 5:
+				main._process(0.05)
+			su.left_s = su.STAY / 2.0
+			_peace()
 		for i in 4:
 			await process_frame
 		await RenderingServer.frame_post_draw
@@ -130,7 +141,6 @@ func _run() -> void:
 	_ok(not _shown(), "it goes away by itself")
 
 	# back within the trip's grace is the same trip
-	var trip: Dictionary = main.omens.trip
 	main.omens.away = 0.0
 	_go(2)
 	_go(0)
@@ -144,7 +154,7 @@ func _run() -> void:
 	# quitting and loading keeps the count
 	var before: Array = su.lines()
 	main.crypt._load_deep()
-	_ok(trip != null and su.lines() == before, "loading keeps the count")
+	_ok(su.lines() == before, "loading keeps the count")
 	_go(1)
 	_ok(su.lines() == before, "and a floor seen before the save isn't counted twice")
 	_go(0)
