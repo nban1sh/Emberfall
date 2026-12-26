@@ -26,3 +26,28 @@ The title screen shows players what is new since they last played. It reads `dat
 
 ## Checks
 `GODOT=/path/to/godot tests/run_all.sh` runs every check (import the project first).
+
+## Two Claude accounts work on this game
+The **main** account and a **second** account both push to this repository. Neither can see the other's
+chats or memory. What one needs the other to know has to be in the repository.
+
+- **Before starting work:** fetch main, read the notes in `docs/handoff/` added since you last looked, and
+  look at the open pull requests (`gh api repos/nban1sh/emberfall/pulls`). Don't work on something an open
+  pull request is already changing.
+- **Claim work early:** open a draft pull request as soon as you have a first commit, saying what you are
+  changing and which files. Start the title with `[Main]` or `[Second]`.
+- **Every pull request adds one new note**, `docs/handoff/<year-month-day>-<short-topic>.md`. Never edit
+  another pull request's note. Keep it short:
+
+```
+# <what this was>
+Account: main | second
+Changed: what is different now
+Files: the shared files or systems touched
+Watch out: anything that could catch the other account out
+Left open: what is unfinished, or a question for the other account or Nick
+```
+
+- **Never push to main directly and never force-push.** Merge a pull request only when Nick says so. Before
+  merging, merge main into the branch and run every check again: the other account may have merged since.
+- If you have to resolve a conflict, keep both sides' work and say so in the note.
