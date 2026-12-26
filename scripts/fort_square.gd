@@ -780,8 +780,9 @@ func _strongroom(t: Array) -> void:
 	put.call(paint_vc, Vector3(0, 0.77, 0), Vector3(1.54, 0.06, 0.85), iron, false)
 	put.call(paint_vc, Vector3(0, 0.72, 0.43), Vector3(0.24, 0.28, 0.05), gold, false)
 	put.call(paint_vc, Vector3(0, 0.7, 0.46), Vector3(0.05, 0.1, 0.02), Color("#1a1410"), false)
-	# what can't be walked through: three walls (the bars stand close to the back one) and the chest
-	for s in [[0.0, -1.05, 2.4, 0.48], [-2.2, -0.05, 0.22, 1.17], [2.2, -0.05, 0.22, 1.17]]:
+	# what can't be walked through: three walls and the chest. The back one takes in the bars
+	# before it and the narrow gap to the ward's wall behind, where nobody could get out again.
+	for s in [[0.0, -1.45, 2.4, 0.88], [-2.2, -0.05, 0.22, 1.17], [2.2, -0.05, 0.22, 1.17]]:
 		var q := g * Vector3(s[0], 0, s[1])
 		wd.add_shape(1, q.x, q.z, s[2], s[3], yaw)
 	wd.add_shape(1, p.x, p.y, 0.95, 0.55, yaw, g.origin.y + 1.1)
