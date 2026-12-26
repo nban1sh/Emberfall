@@ -50,16 +50,17 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 	_ok(absf(P.y - wd.CRY_Y) < 0.01, "the player starts on the level floor")
+	# before the player walks in: from then on she floats
+	var boss = null
+	for m in main.combat.mobs:
+		if m.mob_type == "mother_wrack":
+			boss = m
+	_ok(boss != null and absf(boss.y - wd.floor_y(boss.x, boss.z)) < 0.02, "Mother Wrack stands on its floor")
 	var fell := false
 	while P.z > mid.y:
 		P.z -= 0.1
 		await process_frame
 		fell = fell or P.air
 	_ok(not fell and absf(P.y - (wd.CRY_Y - float(b[2]))) < 0.01, "walks down to the bottom without a drop")
-	var boss = null
-	for m in main.combat.mobs:
-		if m.mob_type == "mother_wrack":
-			boss = m
-	_ok(boss != null and absf(boss.y - wd.floor_y(boss.x, boss.z)) < 0.02, "Mother Wrack stands on its floor")
 	print("basin_check: %d failed" % bad)
 	quit(1 if bad > 0 else 0)
