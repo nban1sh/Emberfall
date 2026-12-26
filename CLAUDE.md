@@ -36,6 +36,11 @@ chats or memory. What one needs the other to know has to be in the repository.
   pull request is already changing.
 - **Claim work early:** open a draft pull request as soon as you have a first commit, saying what you are
   changing and which files. Start the title with `[Main]` or `[Second]`.
+- **One account at a time on the big shared files:** `scripts/main.gd`, `scripts/hud.gd`, the save format,
+  the map layout, `data/items.json` and `data/quests.json`. They belong to the main account. The second
+  account changes them only when the owner asks for work that needs it, says so in its draft pull request
+  first, and keeps the change small.
+- **Design decisions** are in `docs/handoff/design-decisions.md`. Read them before designing anything.
 - **Every pull request adds one new note**, `docs/handoff/<year-month-day>-<short-topic>.md`. Never edit
   another pull request's note. Keep it short:
 
@@ -48,6 +53,8 @@ Watch out: anything that could catch the other account out
 Left open: what is unfinished, or a question for the other account or Nick
 ```
 
-- **Never push to main directly and never force-push.** Merge a pull request only when Nick says so. Before
+- **Never push to main directly and never force-push.** Merge a pull request only when the owner says so. Before
   merging, merge main into the branch and run every check again: the other account may have merged since.
+- Merge through the pull request, never by putting files together by hand. A hand merge once left the game
+  unable to start.
 - If you have to resolve a conflict, keep both sides' work and say so in the note.
