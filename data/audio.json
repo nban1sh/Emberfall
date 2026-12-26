@@ -663,6 +663,209 @@
    "volume": 0.8,
    "min_gap": 0.1
   },
+  "queen_aggro": {
+   "files": [
+    "foley/queen_aggro_01.ogg",
+    "foley/queen_aggro_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5,
+   "pitch_vary": 0.03
+  },
+  "queen_hurt": {
+   "files": [
+    "foley/queen_hurt_01.ogg",
+    "foley/queen_hurt_02.ogg",
+    "foley/queen_hurt_03.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5,
+   "pitch_vary": 0.03
+  },
+  "queen_death": {
+   "files": [
+    "foley/queen_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1,
+   "pitch_vary": 0.03
+  },
+  "courtier_aggro": {
+   "files": [
+    "foley/courtier_aggro_01.ogg",
+    "foley/courtier_aggro_02.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "courtier_hurt": {
+   "files": [
+    "foley/courtier_hurt_01.ogg",
+    "foley/courtier_hurt_02.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "courtier_death": {
+   "files": [
+    "foley/courtier_death_01.ogg",
+    "foley/courtier_death_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "guard_aggro": {
+   "files": [
+    "foley/guard_aggro_01.ogg",
+    "foley/guard_aggro_02.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "guard_hurt": {
+   "files": [
+    "foley/guard_hurt_01.ogg",
+    "foley/guard_hurt_02.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "guard_death": {
+   "files": [
+    "foley/guard_death_01.ogg",
+    "foley/guard_death_02.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "marble_aggro": {
+   "files": [
+    "foley/marble_aggro_01.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 1.5
+  },
+  "marble_hurt": {
+   "files": [
+    "foley/marble_hurt_01.ogg",
+    "foley/marble_hurt_02.ogg"
+   ],
+   "volume": 0.3,
+   "min_gap": 2.5
+  },
+  "marble_death": {
+   "files": [
+    "foley/marble_death_01.ogg"
+   ],
+   "volume": 0.5,
+   "min_gap": 0.1
+  },
+  "captain_aggro": {
+   "files": [
+    "foley/captain_aggro_01.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5,
+   "pitch_vary": 0.03
+  },
+  "captain_hurt": {
+   "files": [
+    "foley/captain_hurt_01.ogg",
+    "foley/captain_hurt_02.ogg",
+    "foley/captain_hurt_03.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5,
+   "pitch_vary": 0.03
+  },
+  "captain_death": {
+   "files": [
+    "foley/captain_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1,
+   "pitch_vary": 0.03
+  },
+  "huntsman_aggro": {
+   "files": [
+    "foley/huntsman_aggro_01.ogg",
+    "foley/huntsman_aggro_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5,
+   "pitch_vary": 0.03
+  },
+  "huntsman_hurt": {
+   "files": [
+    "foley/huntsman_hurt_01.ogg",
+    "foley/huntsman_hurt_02.ogg",
+    "foley/huntsman_hurt_03.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5,
+   "pitch_vary": 0.03
+  },
+  "huntsman_death": {
+   "files": [
+    "foley/huntsman_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1,
+   "pitch_vary": 0.03
+  },
+  "brood_aggro": {
+   "files": [
+    "foley/brood_aggro_01.ogg",
+    "foley/brood_aggro_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5,
+   "pitch_vary": 0.03
+  },
+  "brood_hurt": {
+   "files": [
+    "foley/brood_hurt_01.ogg",
+    "foley/brood_hurt_02.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5,
+   "pitch_vary": 0.03
+  },
+  "brood_death": {
+   "files": [
+    "foley/brood_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1,
+   "pitch_vary": 0.03
+  },
+  "skrag_aggro": {
+   "files": [
+    "foley/skrag_aggro_01.ogg",
+    "foley/skrag_aggro_02.ogg"
+   ],
+   "volume": 0.6,
+   "min_gap": 1.5,
+   "pitch_vary": 0.03
+  },
+  "skrag_hurt": {
+   "files": [
+    "foley/skrag_hurt_01.ogg",
+    "foley/skrag_hurt_02.ogg",
+    "foley/skrag_hurt_03.ogg"
+   ],
+   "volume": 0.4,
+   "min_gap": 2.5,
+   "pitch_vary": 0.03
+  },
+  "skrag_death": {
+   "files": [
+    "foley/skrag_death_01.ogg"
+   ],
+   "volume": 0.7,
+   "min_gap": 0.1,
+   "pitch_vary": 0.03
+  },
   "stomp": {
    "files": [
     "foley/stomp_01.ogg"
@@ -817,7 +1020,16 @@
   "cinderhulk": "boss",
   "gravewife": "wraith",
   "mother_wrack": "wraith",
-  "wrack_echo": "wraith"
+  "wrack_echo": "wraith",
+  "queen_ysmere": "queen",
+  "pale_courtier": "courtier",
+  "palace_guard": "guard",
+  "marble_guard": "marble",
+  "court_captain": "captain",
+  "pale_huntsman": "huntsman",
+  "waxen_ghoul": "dead",
+  "brood_queen": "brood",
+  "skrag": "skrag"
  },
  "music": {
   "about": "Background music per place. Files are under assets/audio/music/ (credits in CREDITS.txt there). Each track loops and fades into the next. Ctrl+M turns music on and off. meadow plays in open clearings away from the trees, farm on Aldmere Farmstead; places_about below says how a place is chosen.",
