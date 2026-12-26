@@ -7,6 +7,7 @@ extends RefCounted
 const Rooms = preload("res://scripts/house_rooms.gd")
 const Mannequins = preload("res://scripts/mannequins.gd")
 const MannequinUI = preload("res://scripts/mannequin_ui.gd")
+const FortWins = preload("res://scripts/fort_wins.gd")
 const AT := Vector3(-600, 0, -600)      # where the rooms stand
 const SPIDER := "cellar_spider"
 const DOOR_REACH := 2.2
@@ -20,6 +21,7 @@ var cfg: Dictionary = {}
 var rooms := Rooms.new()
 var men := Mannequins.new()
 var ui := MannequinUI.new()
+var wins := FortWins.new()      # what the fort outside makes of the bosses beaten
 var h: Dictionary = {}          # the house in thornwatch_woods.json
 var xf := Transform3D.IDENTITY  # its place in town: the door is in the middle of its +z side
 var half := Vector2(3, 3)       # half its width and depth
@@ -48,6 +50,7 @@ func setup(main_ref) -> void:
 	rooms.setup(main)
 	men.setup(main)
 	ui.setup(main.hud, men)
+	wins.setup(main)
 	wd.house = {}
 	wd.deck = {}
 	tag = Label3D.new()
@@ -436,6 +439,7 @@ func tick(dt: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 0.12
+	wins.tick()
 	_dress_front()
 	if inside != "":
 		ui.check_range()
