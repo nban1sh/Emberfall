@@ -166,7 +166,7 @@ func sets_at_hand() -> Dictionary:
 	return out
 
 
-## Gear in the bags and in the strongroom.
+## Gear in the bags and in the bank.
 func _loose() -> Array:
 	var out: Array = []
 	for nm in ["bags", st.shelf_box("gear")]:

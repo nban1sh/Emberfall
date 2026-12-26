@@ -489,6 +489,11 @@ func _fort_ground() -> void:
 				var slope := 1.0 - clampf(along, 0.0, 1.0)
 				up = lerpf(slope, up, smoothstep(rw, rw + 1.0, side))
 			vh[k] = h + rise * up
+	for b in d["buildings"]:      # the bank's floor is cut level into the mound's foot
+		if b["kind"] == "bank":
+			for j in range(int(b["y"]), int(b["y"]) + int(b["h"]) + 1):
+				for i in range(int(b["x"]), int(b["x"]) + int(b["w"]) + 1):
+					vh[j * VW + i] = FORT_LEVEL
 	for y in range(G0 - 9, G1 + 10):
 		for x in range(F0 - 9, F1 + 10):
 			cell_h[y * W + x] = (vh[y * VW + x] + vh[y * VW + x + 1] + vh[(y + 1) * VW + x] + vh[(y + 1) * VW + x + 1]) / 4.0

@@ -2114,7 +2114,7 @@
    "level": 14,
    "title": "A Dry Cellar",
    "cost": 600,
-   "text": "I've been down to look at your cellar. It's dry, which is more than I can say for mine. I could put racks in there, and Gerda says she'll let you have one of her chests, so you can get at your things without walking over to the strongroom. Jory's got the brackets I need. Go and ask him, and I'll start clearing it out.",
+   "text": "I've been down to look at your cellar. It's dry, which is more than I can say for mine. I could put racks in there, and Gerda says she'll let you have one of her chests, so you can get at your things without walking over to the bank. Jory's got the brackets I need. Go and ask him, and I'll start clearing it out.",
    "objectives": [
     {
      "kind": "talk",

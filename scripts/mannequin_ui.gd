@@ -159,6 +159,6 @@ func refresh() -> void:
 	var names: Array = sets.keys().filter(func(nm): return sets[nm] >= 2)
 	names.sort_custom(func(a, b): return sets[a] > sets[b])
 	if not names.is_empty():
-		sets_box.add_child(hud._label("Dress it from your bags and strongroom", 14, hud.GOLD))
+		sets_box.add_child(hud._label("Dress it from your bags and the bank", 14, hud.GOLD))
 	for nm in names.slice(0, 3):
 		sets_box.add_child(hud._button("%s (%d pieces)" % [nm, sets[nm]], dress.bind(nm)))

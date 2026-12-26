@@ -102,7 +102,7 @@ func _quest(q: Dictionary, cls: String) -> void:
 		await _shot(id + "_tooltip")
 		main.inv_ui.hide_tip()
 	for text in [offer, done]:
-		_ok(text.contains("%d experience" % main.qs.xp_of(q)) and text.contains(it.money_text(int(q["money"]))), nm + " shows coin and experience")
+		_ok(text.contains("%d experience" % main.qs.xp_of(q)) and (not q.has("money") or text.contains(it.money_text(int(q["money"])))), nm + " shows coin and experience")
 	var had := _bags()
 	var purse: int = it.money
 	it.grant_reward(q)

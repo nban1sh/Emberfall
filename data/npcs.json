@@ -960,9 +960,9 @@
   {
    "id": "gerda",
    "name": "Gerda Crane",
-   "title": "Keeper of the Strongroom",
-   "x": 125.85,
-   "y": 117.87,
+   "title": "Banker",
+   "x": 124.55,
+   "y": 118.08,
    "face": 0,
    "look": {
     "uniform": "garrison",
@@ -993,7 +993,7 @@
     {
      "kind": "ask",
      "label": "Is it safe here?",
-     "reply": "The back wall is the old ward wall, and that's six feet of stone. I've got the only key, and I sleep over there at the inn, so I'd hear it. In eleven years the only thing I've lost is one glove."
+     "reply": "There's brick all round and the old ward wall right behind. The windows are barred, I've got the only key, and I sleep upstairs, so I'd hear it. In eleven years the only thing I've lost is one glove."
     }
    ]
   },

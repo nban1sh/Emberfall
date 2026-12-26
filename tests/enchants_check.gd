@@ -160,6 +160,7 @@ func _chains() -> void:
 			_ok(qs.is_ready(q), "%s can be finished (%s)" % [id, str(main.quests[id]["p"])])
 			var e: Dictionary = en.from_quest(id)
 			_ok(e.is_empty() or not en.is_known(e), id + ": not learned early")
+			main.items.money += int(q.get("cost", 0))
 			qs.complete(id)
 			_ok(e.is_empty() or en.is_known(e), id + ": teaches its enchantment")
 			# the bags only hold 30 slots of draughts and set pieces
@@ -219,6 +220,9 @@ func _play(q: Dictionary) -> void:
 					main.tempering.pick(id, str(main.tempering.offer_of(id)["of"][0]))
 			"talk":
 				qs.on_talk(str(o["target"]))
+			"house":
+				for k in int(o["count"]):
+					main.house._did(str(o["target"]))
 			"visit":
 				for l in main.wd.landmarks:
 					if str(l["id"]) == str(o["target"]):

@@ -2539,6 +2539,7 @@ func _discover(l: Dictionary, silent: bool) -> void:
 ## Read from the drawn trees themselves, so any forest layout or tree size is covered.
 ## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
 var canopy_grid := {}
+var calm_quests := true   # Settings: the quest list shrinks in a fight and hides during a boss (hud.gd calm_tracker)
 var tips_on := true     # game menu setting, as saved; lessons.gd holds it in play
 var auto_loot := true   # game menu setting: loot everything with one click
 var autorun := false    # the "autorun" key or Num Lock: keep running forward until you press back or forward
@@ -2615,6 +2616,9 @@ func _canopy_at(q: Vector3, skip: Array) -> bool:
 var roof_k := 0.0   # how far the camera has come down for the watchtower's roof, 0 to 1
 
 
+const DOOR_TOP := 2.3   # metres: the top of a doorway, for the camera
+
+
 func _update_camera() -> void:
 	var target := Vector3(P.x, P.y + 1.6, P.z)
 	var dirv := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
@@ -2659,6 +2663,11 @@ func _update_camera() -> void:
 		if t < 1.2:
 			t += 0.2
 			continue
+		# Out through a doorway is fine, but not through the wall over it.
+		if not room.is_empty() and not room["b"].has("open") and q.y > wd.ground_y(P.x, P.z) + DOOR_TOP \
+				and not (room["rect"] as Rect2).grow(-0.35).has_point(Vector2(q.x, q.z)):
+			allowed = maxf(CAM_NEAR, t - 0.4)
+			break
 		if _canopy_at(q, under):
 			allowed = maxf(1.5, t - 0.6)
 			break
@@ -3170,6 +3179,7 @@ func _load_settings() -> void:
 	if parsed is Dictionary:
 		if parsed.has("tips"):
 			tips_on = bool(parsed["tips"])
+		calm_quests = bool(parsed.get("calm_quests", true))
 		if audio != null:
 			for k in audio.levels:
 				audio.set_level(k, float(parsed.get("sound", {}).get(k, 1.0)))
@@ -3182,7 +3192,7 @@ func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
-			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on}))
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.

@@ -517,7 +517,7 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 ## g is the building's own frame (door at +z), lw x ld its size, top the height of the walls.
 func furnish(b: Dictionary, kind: String, g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
 	top_y[kind] = top
-	floor_tiles(g, lw, ld, "Floor_UnevenBrick" if kind == "chapel" else "Floor_WoodDark")
+	floor_tiles(g, lw, ld, "Floor_UnevenBrick" if kind in ["chapel", "bank"] else "Floor_WoodDark")
 	ceiling(g, lw, ld, top - 0.15)
 	if b.get("interior", false):
 		g = wb.fort.inside(g, b, 15.0)
@@ -529,6 +529,8 @@ func furnish(b: Dictionary, kind: String, g: Node3D, lw: float, ld: float, top: 
 			_chapel(g, lw, ld, top, door_x)
 		"smithy":
 			_smithy(g, lw, ld, top, door_x)
+		"bank":
+			_bank(g, lw, ld, top, door_x)
 
 
 func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
@@ -617,6 +619,28 @@ func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	prop(g, "props/stylized-armory/Plant.002.fbx", Vector3(hx - 0.6, 0.75, -hz + 0.7), 0.0, 0.6)
 	lamp(g, Vector3(ax, 2.4, az + 1.6), "#ffc883", 9.0)
 	lamp(g, Vector3(0, top - 1.0, 2.2), "#ffc27a", 8.0)
+
+
+## The bank's front room. The counter, the bars and the vault behind them are drawn by fort_square.gd bank().
+func _bank(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var ct := Vector3(-1.95, 1.04, 0.95)     # on the counter: the ledger, ink, a candle and some money
+	prop(g, "props/stylized-armory/Book.001.fbx", ct + Vector3(0.1, 0, -0.05), 0.0, 0.07)
+	prop(g, "props/stylized-armory/Inkwell.001.fbx", ct + Vector3(0.55, 0, -0.1), 0.0, 0.1)
+	prop(g, "props/stylized-armory/MoneyBag.fbx", ct + Vector3(-0.75, 0, 0.0), 0.6, 0.24)
+	prop(g, "props/stylized-armory/Coin.fbx", ct + Vector3(-0.45, 0, 0.12), 0.0, 0.03)
+	candle(g, ct + Vector3(0.95, 0, -0.05), 0.2)
+	# somewhere to wait, and a rug from the door to the vault
+	pew(g, Vector3(hx - 0.8, 0, 0.3), 0.9)
+	_part(g, wb.box(1.5, 0.02, 2.6), _m("#6e2f3a", "", 0.95), Vector3(door_x, 0.075, 1.2), Vector3.ZERO, false)
+	for sz in [-1.0, 1.0]:
+		_part(g, wb.box(1.5, 0.022, 0.09), _m("#c8a040", "", 0.6), Vector3(door_x, 0.076, 1.2 + sz * 1.15), Vector3.ZERO, false)
+	sconce(g, Vector3(-hx + 0.33, 2.3, 1.4), PI / 2.0)
+	sconce(g, Vector3(hx - 0.33, 2.3, -1.4), -PI / 2.0)
+	wall_banner(g, Vector3(0.0, 5.0, -hz + 0.36), 0.0, 0.9)
+	chandelier(g, Vector3(-0.6, top - 2.2, 0.9), top - 0.15)
+	lamp(g, Vector3(door_x, 2.6, -0.7), "#ffc883", 6.0)
 
 
 func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:

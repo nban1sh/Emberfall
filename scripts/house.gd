@@ -174,7 +174,7 @@ func _make(room: String) -> void:
 	inside = room
 	made = rooms.make(room, AT, stage())
 	wd.house = {"rect": Rect2(AT.x - made["w"] / 2.0 + 0.4, AT.z - made["d"] / 2.0 + 0.4, made["w"] - 0.8, made["d"] - 0.8), "y": Rooms.FLOOR,
-		"ceil": made["top"], "solids": made["solids"], "name": "Wystan's House" if not _done(cfg["given"]) else "Your House"}
+		"ceil": made["top"], "solids": made["solids"], "b": {"open": true}, "name": "Wystan's House" if not _done(cfg["given"]) else "Your House"}
 	var air: Array = AIR["ruin" if stage() == 0 else room]
 	main.sky.indoors = {"color": Color(air[0]), "energy": air[1], "sun": air[2]}
 	for n in made["stands"]:
@@ -307,7 +307,7 @@ func _words(id: String) -> String:
 		"hearth":
 			return use + "Light the fire" if _count("hearth") == 0 else ""
 		"chest":
-			return use + "Open your strongroom chest"
+			return use + "Open your bank chest"
 		"notebook":
 			return use + "Read the notebook"
 	return ""

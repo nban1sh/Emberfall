@@ -35,7 +35,7 @@ func _process(_d: float) -> bool:
 
 func _run() -> void:
 	var qs = main.qs
-	var todo: Array = qs.list.filter(func(q): return int(q.get("section", 0)) > 0 or str(q["id"]) in ["barrow_dead", "hollow_king"])
+	var todo: Array = qs.list.filter(func(q): return int(q.get("section", 0)) > 0 or str(q["id"]) in ["barrow_dead", "hollow_king", "house_key", "house_dust", "house_figures"])
 	var n := todo.size()
 	for l in main.wd.cr["level_info"]:
 		main.crypt.cb.build_level(int(l["n"]))   # a floor's braziers are counted once it is built
@@ -101,6 +101,9 @@ func _play(q: Dictionary) -> void:
 				cr.deep["blessed"].append(str(o["target"]))
 			"temper":
 				_temper(what)
+			"house":
+				for k in need:
+					main.house._did(str(o["target"]))
 			"talk":
 				_ok(qs._npc_ent(str(o["target"])) != null, what)
 				qs.on_talk(str(o["target"]))
@@ -110,6 +113,7 @@ func _play(q: Dictionary) -> void:
 	qs._check_visit()
 	for i in objs.size():
 		_ok(qs.prog_of(id, i) >= int(objs[i]["count"]), "%s: %s gets done" % [id, objs[i]["label"]])
+	main.items.money = maxi(main.items.money, int(q.get("cost", 0)))
 	qs.complete(id)
 	main.forge.refresh()
 	_ok(str(qs.st(id).get("s", "")) == "d", id + " is finished")
