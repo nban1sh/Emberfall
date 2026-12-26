@@ -22,8 +22,8 @@
    "text": "Each monster that falls makes those fighting beside it hit harder, up to three times.", "grudge": 0.12, "grudges": 3, "near": 14.0},
   "heavy_tread": {"name": "Heavy Tread", "icon": ["abilities", "mace"], "color": "#d9a066", "luck": 0.15, "min_floor": 2,
    "text": "Monsters are slower on their feet and with their blows, but each blow lands much harder.", "pace": 0.8, "blow": 1.35},
-  "grave_goods": {"name": "Grave Goods", "icon": ["gear", "coins"], "color": "#ffd24a", "luck": 0.05, "min_floor": 1,
-   "text": "Monsters are harder to kill, but carry twice as much gold.", "tough": 1.25, "gold": 1.0},
+  "grave_goods": {"name": "Grave Goods", "icon": ["gear", "coins"], "color": "#ffd24a", "luck": 0.1, "min_floor": 1,
+   "text": "Monsters are harder to kill, but carry twice as much gold.", "tough": 1.15, "gold": 1.0},
   "pale_light": {"name": "Pale Light", "icon": ["abilities", "wings"], "color": "#fff3c4", "luck": 0.05, "min_floor": 1,
    "text": "In a fight, a pale light falls on the floor for a while. Stand in it and you hit harder.", "light_every": [7.0, 11.0], "light_for": 9.0, "light_r": 3.2, "light_dmg": 0.3}
  }

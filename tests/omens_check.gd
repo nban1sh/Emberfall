@@ -1,7 +1,7 @@
 extends SceneTree
 ## Omens check: the random twist each crypt floor gets on a trip, what each one does, and how the loot
 ## luck of a trip grows, is saved and is lost. Prints [omens] lines; exit code 1 if something fails.
-## "-- shots=<folder>" (needs a display) also saves pictures of the omen on screen and of falling stones.
+## "-- shots=<folder>" (needs a display) also saves pictures of the omen on screen, of falling stones and of the pale light.
 var main
 var cb
 var om
@@ -286,7 +286,7 @@ func _new_ones() -> void:
 	_gone(m)
 	_under(2, "grave_goods")
 	m = _foe()
-	_ok(is_equal_approx(om.harm(main.P, m), 0.8) and om.harm(m, main.P) == 1.0, "Grave Goods makes creatures sturdier")
+	_ok(is_equal_approx(om.harm(main.P, m), 1.0 / 1.15) and om.harm(m, main.P) == 1.0, "Grave Goods makes creatures sturdier")
 	var gold: float = main.talents.mod("gold_find")
 	main.fights.active.append(m)
 	om.tick_fight(0.0)
@@ -387,3 +387,16 @@ func _pictures() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(shots.path_join("omen.png"))
 	print("[omens] saved ", shots.path_join("omen.png"))
+	root.disable_3d = true
+	_under(2, "pale_light")
+	main.P.combat_t = cb.now
+	om._light_t = 0.0
+	om.tick_fight(0.01)
+	om.tick_fight(0.01)
+	main.set_process(true)
+	await _frames(3)
+	root.disable_3d = false
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(shots.path_join("pale_light.png"))
+	print("[omens] saved ", shots.path_join("pale_light.png"))

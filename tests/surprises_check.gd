@@ -137,11 +137,11 @@ func _new_bargains(n: int) -> void:
 		_ok(absf(P.max_hp / full - (1.0 - float(b["health"]))) < 0.01, "%s takes the wrong health" % b["name"])
 		match str(b["id"]):
 			"stone_vow":
-				_ok(P.buffs[0].get("dr", 0.0) == 0.15 and is_equal_approx(su.mod("speed"), -0.12), "the Stone Vow doesn't hold")
+				_ok(P.buffs[0].get("dr", 0.0) == 0.1 and is_equal_approx(su.mod("speed"), -0.12), "the Stone Vow doesn't hold")
 			"dry_cup":
 				P.hp = 1.0
 				cb.heal(P, 100.0)
-				_ok(absf(P.hp - 1.0 - 60.0 * (1.0 + main.talents.mod("healed"))) <= 1.0, "the Dry Cup lets %d of 100 health through" % (P.hp - 1.0))
+				_ok(absf(P.hp - 1.0 - 50.0 * (1.0 + main.talents.mod("healed"))) <= 1.0, "the Dry Cup lets %d of 100 health through" % (P.hp - 1.0))
 			"robbers_share":
 				var om = main.omens
 				var here: bool = om.floor_n > 0 and om.trip["on"]
