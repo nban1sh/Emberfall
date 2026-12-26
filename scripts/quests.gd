@@ -355,6 +355,11 @@ func complete(id: String) -> void:
 	if not main.items.reward_fits(q):   # the quest waits, so that no reward is lost
 		hud.error("Your bags are full.")
 		return
+	var cost := int(q.get("cost", 0))
+	if main.items.money < cost:
+		hud.error("You need %s for this." % main.items.money_text(cost))
+		return
+	main.items.money -= cost
 	s["s"] = "d"
 	var P = main.P
 	main.sfx("quest_done")
@@ -515,6 +520,8 @@ func quest_areas(q: Dictionary) -> Array:
 				for b in main.crypt.cb.beacons:
 					if int(b["level"]) == int(o["target"]) and not main.crypt.ever_lit(b):
 						pts.append(Vector2(b["pos"].x, b["pos"].z))
+			"house":
+				out.append({"p": Vector2(main.house.door.x, main.house.door.z), "r": 0.0, "ready": false})
 			"talk", "temper":
 				var e = _npc_ent(str(o["target"]) if str(o["kind"]) == "talk" else str(q["giver"]))
 				if e != null:

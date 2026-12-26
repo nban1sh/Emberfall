@@ -94,7 +94,7 @@ func _for(q: Dictionary) -> Dictionary:
 	if qs.is_ready(q):
 		return _person(qs.turn_in_of(q), "Return to %s" if qs.turn_in_of(q) == str(q["giver"]) else "Report to %s")
 	var best := {}
-	var P := Vector2(main.P.x, main.P.z)
+	var P := _here()
 	for a in qs.quest_areas(q):
 		if best.is_empty() or P.distance_to(a["p"]) - float(a["r"]) < P.distance_to(best["p"]) - float(best["r"]):
 			best = a
@@ -140,8 +140,8 @@ func _other_work() -> Dictionary:
 			if str(q["id"]) in story or active != taken or int(q["level"]) > main.P.lv or not active and not qs.available(q):
 				continue
 			var s := _for(q)
-			if s.has("p") and s["p"].distance_to(Vector2(main.P.x, main.P.z)) < near:
-				near = s["p"].distance_to(Vector2(main.P.x, main.P.z))
+			if s.has("p") and s["p"].distance_to(_here()) < near:
+				near = s["p"].distance_to(_here())
 				best = s
 		if not best.is_empty():
 			return best
@@ -171,7 +171,7 @@ func _reach(s: Dictionary) -> Dictionary:
 func _way(s: Dictionary) -> String:
 	if not s.has("p"):
 		return ""
-	var d: Vector2 = s["p"] - Vector2(main.P.x, main.P.z)
+	var d: Vector2 = s["p"] - _here()
 	var m := d.length() - float(s["r"])
 	if m < 8.0:
 		return ""
@@ -183,7 +183,7 @@ func _way(s: Dictionary) -> String:
 func draw_small(c: Control, ctr: Vector2, px_per_m: float) -> void:
 	if not step.has("p"):
 		return
-	var d: Vector2 = (step["p"] - Vector2(main.P.x, main.P.z)) * px_per_m
+	var d: Vector2 = (step["p"] - _here()) * px_per_m
 	var edge := ctr - Vector2(11, 11)
 	if absf(d.x) <= edge.x and absf(d.y) <= edge.y:
 		c.draw_arc(ctr + d, 7.0, 0.0, TAU, 24, GOLD, 2.0)
@@ -201,3 +201,9 @@ func draw_small(c: Control, ctr: Vector2, px_per_m: float) -> void:
 func draw_big(c: Control, to_px: Callable) -> void:
 	if step.has("p") and not main.wd.in_crypt(step["p"].x, step["p"].y):
 		c.draw_arc(to_px.call(step["p"]), 13.0, 0.0, TAU, 32, GOLD, 3.0)
+
+
+## Where the player is, or their front door while they are at home (house.gd).
+func _here() -> Vector2:
+	var p: Vector3 = main.house.map_pos()
+	return Vector2(p.x, p.z)

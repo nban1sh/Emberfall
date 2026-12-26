@@ -25,6 +25,7 @@ const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const BankUI = preload("res://scripts/bank_ui.gd")
+const House = preload("res://scripts/house.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const Shrine = preload("res://scripts/shrine.gd")
 const Portal = preload("res://scripts/portal.gd")
@@ -184,6 +185,7 @@ var temper_ui
 var bank_ui
 var forge         # ember_forge.gd
 var shrine        # shrine.gd
+var house         # house.gd: the player's house in the fort
 var portal        # portal.gd: the Homeward Candle and the door it opens
 var keys = Keys.new()   # keys.gd: which key does what
 var mouse_speed := 1.0
@@ -396,6 +398,8 @@ func _ready() -> void:
 	crypt.name = "Crypt"
 	add_child(crypt)
 	crypt.setup(self)
+	house = House.new()
+	house.setup(self)
 	fights = BossFights.new()
 	fights.setup(self)
 	apply_gfx()
@@ -1351,6 +1355,7 @@ func _process(delta: float) -> void:
 	qs.tick(dt)
 	guide.tick(dt)
 	portal.tick(dt)
+	house.tick(dt)
 	lessons.tick(dt)
 	items.tick(dt)
 	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
@@ -1412,6 +1417,8 @@ func _torch_shadows(dt: float) -> void:
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
 	if fights != null and fights.busy():   # a boss room has four fire bowls and a crowd in it: one light throws shapes
+		want = mini(want, 1)
+	elif wd.in_house(P.x):
 		want = mini(want, 1)
 	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them
 		want = 0
@@ -2182,7 +2189,7 @@ func _crypt_doors(dt: float) -> void:
 
 
 ## Moves the player (and companions) to a spot, facing a way, with the camera behind.
-func teleport(q: Vector3, face: float) -> void:
+func teleport(q: Vector3, face: float, sound: String = "travel") -> void:
 	P.x = q.x
 	P.z = q.z
 	P.up = false
@@ -2198,7 +2205,7 @@ func teleport(q: Vector3, face: float) -> void:
 	P.auto = null
 	marker.visible = false
 	door_cd = 2.0
-	sfx("travel")
+	sfx(sound)
 	var i := 0
 	for m in party.members():
 		i += 1
@@ -2215,6 +2222,8 @@ func _music_place() -> String:
 		return "menu"
 	if wd.in_crypt(P.x, P.z):
 		return "crypt"
+	if wd.in_house(P.x):
+		return "fort"
 	var tx: float = P.x / wd.C
 	var ty: float = P.z / wd.C
 	if tx >= wd.F0 - 2 and tx <= wd.F1 + 2 and ty >= wd.G0 - 2 and ty <= wd.G1 + 2:
@@ -2677,6 +2686,7 @@ func _update_camera() -> void:
 	# Never under the ground or above a ceiling, even while cam_d is still easing in.
 	pos.y = maxf(pos.y, _cam_floor(pos.x, pos.z) + 0.25)
 	pos.y = minf(pos.y, ceil_y)
+	pos = wd.cam_indoors(pos, Vector3(P.x, P.y, P.z))
 	cam.position = pos
 	# Looking up, aim a little over the head so the player drops lower in the view and the sky opens up.
 	cam.look_at(target + Vector3.UP * maxf(0.0, -sin(pitch)) * 0.8, Vector3.UP)
@@ -2690,7 +2700,7 @@ func _update_camera() -> void:
 func _cam_floor(x: float, z: float) -> float:
 	if P.up and wd.tower != null:
 		return wd.tower.top_y(x, z)
-	return wd.floor_y(x, z)
+	return float(wd.deck["y"]) if wd.on_deck(x, z, P.y) else wd.floor_y(x, z)
 
 
 func _update_marker(dt: float) -> void:
@@ -2840,7 +2850,7 @@ func interact() -> void:
 		_looted_at = Time.get_ticks_msec()
 		items.open_loot(c)
 		return
-	if inside and crypt.use_beside() or portal.use() or bank_ui.use():
+	if inside and crypt.use_beside() or portal.use() or house.use() or bank_ui.use():
 		return
 	if _talk_nearest():
 		return
@@ -3113,12 +3123,13 @@ func _save() -> void:
 	if P == null:
 		return
 	crypt.fallen.flush()
+	var spot: Vector3 = house.map_pos()   # someone at home wakes up at their front door
 	var data := {
 		"name": P.name, "skin": p_skin, "hair": p_hair,
 		"eye_color": p_eye_color, "female": p_female, "face_variant": p_face,
 		"hair_style": p_hair_style, "beard": p_beard,
 		"tattoo": p_marks["tattoo"], "body_tattoo": p_marks["body_tattoo"], "ink": p_marks["ink"], "scar": p_marks["scar"],
-		"x": P.x, "z": P.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
+		"x": spot.x, "z": spot.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
 		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "party": party.to_save(),
 		"quests": quests,

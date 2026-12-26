@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing), temper (own a piece of that group, weapon, armor or jewel, changed at the Ember Forge; until then its giver heats the first one for no money). turn_in defaults to the giver. requires names the quest before it, or lists several that must all be done; until lists quests that make this one pointless: once one of them has been taken this one is no longer offered, and counts as done for whatever requires it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing), temper (own a piece of that group, weapon, armor or jewel, changed at the Ember Forge; until then its giver heats the first one for no money). house (something done in the player's house: boards, beam, nest, hearth, figures, dress or notebook, counted by scripts/house.gd). cost: silver the giver takes when the quest is handed in. turn_in defaults to the giver. requires names the quest before it, or lists several that must all be done; until lists quests that make this one pointless: once one of them has been taken this one is no longer offered, and counts as done for whatever requires it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
  "story": [
   "welcome",
   "wolves",
@@ -1987,6 +1987,195 @@
     "vault_ember",
     2
    ]
+  },
+  {
+   "id": "house_key",
+   "chain": "Wystan's House",
+   "giver": "vane",
+   "turn_in": "hilde",
+   "requires": "hollow_king",
+   "level": 6,
+   "title": "The House Nobody Took",
+   "text": "I'd like to do something for you, after what you did down there. There's an empty house in the timber quarter, the tall one with the balcony. It belonged to Wystan Reeve, our armourer before Hilde. He died seven winters ago with no family, and nobody's wanted the work of putting it right. Ask Orrin about it, he's in the keep. If it's still on his books, it's yours.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "orrin",
+     "count": 1,
+     "label": "Ask Steward Orrin about the house",
+     "say": "Reeve's house? Yes, here it is. Seven years empty, and I've had to count it every single one of them. If the Captain wants you to have it, I'm glad to cross it off. Hilde's got the key. He taught her, you know."
+    }
+   ],
+   "xp": 150,
+   "end": "So it's you. I'm glad it's somebody who'll use it. Here's the key. There's just one thing. Wystan had some wooden figures in there that he built to fit armour on, and I'd like you to keep them. He always meant to do something special with them."
+  },
+  {
+   "id": "house_dust",
+   "chain": "Wystan's House",
+   "giver": "hilde",
+   "requires": "house_key",
+   "level": 6,
+   "title": "Seven Winters of Dust",
+   "text": "I looked in at the window last winter, and it isn't good. Part of the ceiling's come down and it's all boarded up. Let some light in, clear the floor and get a fire going. And be careful in the cellar. I could hear something moving about down there, so I didn't stay.",
+   "objectives": [
+    {
+     "kind": "house",
+     "target": "boards",
+     "count": 4,
+     "label": "Boards pulled off the windows"
+    },
+    {
+     "kind": "house",
+     "target": "beam",
+     "count": 1,
+     "label": "Clear away the fallen beam"
+    },
+    {
+     "kind": "house",
+     "target": "nest",
+     "count": 4,
+     "label": "Cellar Spiders slain"
+    },
+    {
+     "kind": "house",
+     "target": "hearth",
+     "count": 1,
+     "label": "Light a fire in the hearth"
+    }
+   ],
+   "xp": 450,
+   "end": "You've got the fire going? I could see the smoke from here. That chimney hasn't smoked since he died, and for a moment I forgot. I sent Osric over to patch the roof, so you'll be dry at least."
+  },
+  {
+   "id": "house_figures",
+   "chain": "Wystan's House",
+   "giver": "hilde",
+   "requires": "house_dust",
+   "level": 6,
+   "title": "Something Worth Drawing",
+   "text": "There should be two of his figures in that front room. They'll be on the floor by now, I expect. Stand them up for me, would you? And put something on one of them. A helmet or an old coat, it doesn't matter what. He left a notebook too, and I've never known what to do with it. Have a look at it, and then come and see me.",
+   "objectives": [
+    {
+     "kind": "house",
+     "target": "figures",
+     "count": 2,
+     "label": "Wooden figures stood up"
+    },
+    {
+     "kind": "house",
+     "target": "dress",
+     "count": 1,
+     "label": "Put a piece of gear on a figure"
+    },
+    {
+     "kind": "house",
+     "target": "notebook",
+     "count": 1,
+     "label": "Read Wystan's notebook"
+    }
+   ],
+   "xp": 250,
+   "end": "He spent his last years drawing the armour the old thanes wore. He only had the songs to go by, and he never got to see a real piece. And here you are, carrying it in under your arm! Leave the notebook out for me. When you bring back something new, I'll come by and draw it in for him. The house is yours. Osric can do more with it when you've got the money."
+  },
+  {
+   "id": "house_hall",
+   "chain": "Wystan's House",
+   "section": 2,
+   "giver": "osric",
+   "requires": [
+    "house_figures",
+    "gaol_wenna"
+   ],
+   "level": 10,
+   "title": "A Proper Front Room",
+   "cost": 300,
+   "text": "That's Reeve's place you've got, isn't it? I did the roof, but that front room needs a proper job. Panelling, rugs, and something better than one fire to see by. I'd have to charge you for it. Wat's got the timber on his wagon, if the thing's still standing. Tell him it's for me and I'll get started.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "wat",
+     "count": 1,
+     "label": "Ask Wat Fenner for the timber",
+     "say": "For Osric? Take it, please. It's his timber that keeps breaking the axle."
+    }
+   ],
+   "xp": 300,
+   "end": "That's the front room done. I've hung a light in the middle and put the panelling up. There were two more of those figures under a sheet behind the stairs, so I've stood them up with the others. Hilde's been round with her pencils as well. Have a look at that notebook."
+  },
+  {
+   "id": "house_armory",
+   "chain": "Wystan's House",
+   "section": 3,
+   "giver": "osric",
+   "requires": [
+    "house_hall",
+    "deep_shard"
+   ],
+   "level": 14,
+   "title": "A Dry Cellar",
+   "cost": 600,
+   "text": "I've been down to look at your cellar. It's dry, which is more than I can say for mine. I could put racks in there, and Gerda says she'll let you have one of her chests, so you can get at your things without walking over to the strongroom. Jory's got the brackets I need. Go and ask him, and I'll start clearing it out.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "jory",
+     "count": 1,
+     "label": "Ask Jory for the brackets",
+     "say": "The brackets? I made those! Well, Hilde made two of them. Can you tell which ones?"
+    }
+   ],
+   "xp": 450,
+   "end": "Mind your head on the way down. The racks are up and Gerda's chest is in the corner. There's two more figures down there too, they were behind the barrels. He made ten of them, Hilde says. I don't know where he slept."
+  },
+  {
+   "id": "house_upper",
+   "chain": "Wystan's House",
+   "section": 4,
+   "giver": "osric",
+   "requires": [
+    "house_armory",
+    "court_queen"
+   ],
+   "level": 17,
+   "title": "The Room Upstairs",
+   "cost": 1000,
+   "text": "I've been up your stairs, and I wouldn't do it twice. But there's a good big room at the top. I'll mend the stairs and put in a new floor, and you can have a bed up there, and a long wall for more of those figures. Ask Tilda about a mattress. She's been buying new ones for the inn.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "tilda",
+     "count": 1,
+     "label": "Ask Tilda Marsh for a mattress",
+     "say": "A mattress? Take the good one, it's only been slept on twice. One of those was Piers, though, so give it a shake."
+    }
+   ],
+   "xp": 600,
+   "end": "You've got a bedroom. It's warm, the chimney goes right up through the wall. I left the balcony door nailed shut, because those boards are rotten and I don't want to be the one who finds you. We'll do that next, if you're still speaking to me after the bill."
+  },
+  {
+   "id": "house_garden",
+   "chain": "Wystan's House",
+   "section": 5,
+   "giver": "osric",
+   "requires": [
+    "house_upper",
+    "vault_emberfall"
+   ],
+   "level": 20,
+   "title": "The Balcony",
+   "cost": 1500,
+   "text": "There's only the balcony left. I'll lay new boards, and you'll be able to see right across the fort from up there. There's room for a bit of garden by the front door as well. Sister Wren's got some cuttings, and she said you could have a few. After that I'm finished with you.",
+   "objectives": [
+    {
+     "kind": "talk",
+     "target": "wren",
+     "count": 1,
+     "label": "Ask Sister Wren for some cuttings",
+     "say": "They're only little, but they'll grow. I've put in an extra one for Wystan. He used to mend our candlesticks, and he never let us pay him."
+    }
+   ],
+   "xp": 700,
+   "end": "That's the last of it. I've put the last two figures by the fire, where people will see them when they come in. Go up on the balcony some evening when they're lighting the lamps. I stood up there for a good while. I was checking the boards."
   }
  ],
  "nodes": {

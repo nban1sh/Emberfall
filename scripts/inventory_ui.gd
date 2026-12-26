@@ -127,6 +127,8 @@ func refresh() -> void:
 		it.main.temper_ui.refresh()
 	if it.main.bank_ui != null:
 		it.main.bank_ui.refresh()
+	if it.main.house != null:
+		it.main.house.ui.refresh()
 
 
 func toggle_bags() -> void:
@@ -447,6 +449,9 @@ func _drop_on_bag(d: Dictionary, i: int) -> void:
 	if d.has("bag"):
 		if _still_there(d):
 			it.move_bag(int(d["bag"]), i)
+	elif d.has("figure"):
+		if it.main.house.ui.still_there(d):
+			it.main.house.ui.take(str(d["figure"]), i)
 	elif it.main.bank_ui.still_there(d):
 		it.main.bank_ui.take(str(d["box"]), int(d["slot"]), 0, i)
 

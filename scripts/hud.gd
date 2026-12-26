@@ -1839,8 +1839,9 @@ func _draw_minimap() -> void:
 	var sz := mini.size
 	var span := 60.0
 	var C: float = wd.C
-	var px: float = main.P.x / C
-	var pz: float = main.P.z / C
+	var at: Vector3 = main.house.map_pos()
+	var px: float = at.x / C
+	var pz: float = at.z / C
 	if crypt_tex != null and wd.in_crypt(main.P.x, main.P.z):
 		mini.draw_rect(Rect2(Vector2.ZERO, sz), Color("#141210"))
 		mini.draw_texture_rect_region(crypt_tex, Rect2(Vector2.ZERO, sz), Rect2(px - wd.CT0 - span / 2.0, pz - wd.CZ0 - span / 2.0, span, span))
@@ -2019,7 +2020,8 @@ func _draw_big_map() -> void:
 	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), sx / C, false)
 	_draw_ways(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), 5.0, false)
 	main.guide.draw_big(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy))
-	_arrow(big_map, Vector2(main.P.x / C * sx, main.P.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
+	var at: Vector3 = main.house.map_pos()
+	_arrow(big_map, Vector2(at.x / C * sx, at.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
 
 
 # ---------------- quests ----------------
@@ -2247,6 +2249,9 @@ func _dialog_quest(qid: String) -> void:
 	dlg_box.add_child(RewardView.build(self, q, ready))
 	if ready and not main.items.reward_fits(q):
 		dlg_box.add_child(_wrap("Your bags are too full for this. Make some room, then press Complete.", 14, Color("#ff6a55")))
+	if q.has("cost"):
+		var short: bool = main.items.money < int(q["cost"])
+		dlg_box.add_child(_wrap("The work costs %s, paid when it is done.%s" % [main.items.money_text(int(q["cost"])), " You have %s." % main.items.money_text(main.items.money) if short else ""], 14, Color("#ff6a55") if short else GOLD))
 	dlg_opts = []
 	if not active:
 		_dialog_opt("Accept", _on_accept.bind(qid), Color("#ffd24a"))
@@ -2264,7 +2269,7 @@ func _on_accept(qid: String) -> void:
 func _on_complete(qid: String) -> void:
 	qref.complete(qid)
 	if str(qref.st(qid).get("s", "")) != "d":
-		_dialog_quest(qid)   # no room for the reward: it says so
+		_dialog_quest(qid)   # no room for the reward, or no money for the work: it says so
 		return
 	_after_choice()
 
