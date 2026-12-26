@@ -137,7 +137,7 @@ func _pictures() -> void:
 	for id in Comfort.SETS:
 		Comfort.colors = id
 		hud.settings.refresh()
-		hud.open_panel("settings") if hud.has_method("open_panel") else hud.toggle_panel("settings")
+		hud.toggle_panel("settings")
 		await _shot("settings_" + id, false)
 		hud.close_panels()
 	paused = false
@@ -164,13 +164,12 @@ func _pictures() -> void:
 		for mk in [[{"shape": "circle", "radius": 3.0, "mult": 1.0, "color": "#6f9dff"}, P.x, P.z], [{"shape": "safe", "radius": 2.2}, P.x + 4.5, P.z - 2.0]]:
 			var w := {"mk": mk[0], "x": mk[1], "z": mk[2], "face": 0.0, "pts": [Vector2(mk[1], mk[2])], "arena": {}}
 			fi._draw(m, w)
-			w["mat"].set_shader_parameter("prog", 0.6)
+			w["mat"].set_shader_parameter("k", 0.6)
 			made.append(w)
-		cb.update_ring() if cb.has_method("update_ring") else cb.tick(0.0)
+		cb.tick(0.0)
 		fi.warning.now = {"name": "Grave Bolt", "text": "Step out of the circle!", "in": true, "left": 0.8, "all": 1.6}
 		fi.warning._edge = 0.6
 		fi.warning.queue_redraw()
 		await _shot("fight_" + id)
 		for w in made:
 			w["node"].queue_free()
-	hud.toggle_panel("settings")
