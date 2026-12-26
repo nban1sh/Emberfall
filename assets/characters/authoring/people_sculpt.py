@@ -112,9 +112,33 @@ def smooth_lips(bm,P,K):
     lip=.30*fu*np.exp(-((dz-.42)/.42)**2)+.34*fu*np.exp(-((dz+.52)/np.where(dz<-.52,.55,.45))**2)-.16*(1-q**6)*np.exp(-((dz+.02)/.17)**2)
     P[:,1]=P[:,1]*(1-w)+(flat[:,1]-lip)*w
     return P
+# what every face gets before its own numbers: fuller lips and nose, softer cheeks, a little more width
+EVERY={'male':dict(hollow=-.13,lips=.22,nosew=.12,wing=.05,eyes=.07,cheek=-.03,wide=.045,brow=-.04,long=-1.15,nose=-.22,jaw=-.22,chin=-.12,round=1.),
+ 'female':dict(hollow=-.17,lips=.16,nosew=.12,eyes=.03,wide=.045,cheek=-.07,jaw=.10,long=-1.0,nose=-.18,tip=.06,round=1.)}
+CALM=dict(long=.55,nose=.6,wide=.6,jaw=.6)   # how much of a face's own number counts where faces grew too long and sharp
+def person(sex,f): return {k:EVERY[sex].get(k,0)+f.get(k,0)*CALM.get(k,1) for k in {**EVERY[sex],**f}}
+_seam={}
+def seam(sex):
+    """the line where the neck meets the bare body, from the pack part: points in cm and the way the skin faces there"""
+    if sex not in _seam:
+        bm=bmesh.new(); o0=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=A+f'pt_{sex}_armor_head_01.glb'); new=[x for x in bpy.data.objects if x not in o0]; o=next(x for x in new if x.type=='MESH' and x.vertex_groups); me=o.data; M=o.matrix_world
+        n=np.zeros((len(me.vertices),3))
+        for l in me.loops: n[l.vertex_index]+=me.corner_normals[l.index].vector
+        p=np.array([M@v.co for v in me.vertices])*100; n=n@np.array(M.to_3x3()).T; bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=2e-5); e=np.array([M@v.co for v in bm.verts if v.is_boundary])*100; bm.free()
+        e=e[e[:,2]<158]; d=np.linalg.norm(p[:,None]-e[None],axis=2).min(1); k=d<.01; p,n=p[k],n[k]; q=np.concatenate([p,p*[-1,1,1]]); m=np.concatenate([n,n*[-1,1,1]]); _seam[sex]=(q,m/np.maximum(np.linalg.norm(m,axis=1),1e-9)[:,None])
+        for x in new: bpy.data.objects.remove(x)
+    return _seam[sex]
+def seam_far(sex,p):
+    s=seam(sex)[0]; f=p.reshape(-1,3); out=np.full(len(f),99.); c=np.where((f[:,2]>138)&(f[:,2]<160))[0]
+    for i in range(0,len(c),20000): j=c[i:i+20000]; out[j]=np.sqrt(((f[j,None]-s[None])**2).sum(2).min(1))
+    return out.reshape(p.shape[:-1])
+def seam_shade(me,sex,scale=1.):
+    """neck and body face the same way along their join, so no line shows"""
+    s,m=seam(sex); P=np.array([v.co for v in me.vertices])*scale; N=np.array([v.normal for v in me.vertices]); d=np.sqrt(((P[:,None]-s[None])**2).sum(2)); w=1/(d+.05)**4; q=(w[:,:,None]*m[None]).sum(1); q/=np.linalg.norm(q,axis=1)[:,None]; t=ss(3.,.3,d.min(1))[:,None]; N=N*(1-t)+q*t; N/=np.linalg.norm(N,axis=1)[:,None]
+    me.normals_split_custom_set_from_vertices([tuple(x) for x in N])
 def sculpt(bm,sex,f=None,k=1.):
     """f: face shape numbers added to the neutral face; k: strength of the anatomy"""
-    f=f or {}; K=L[sex]; M=sex=='male'; P=co(bm); (xi,zi),(xo,zo)=K['ei'],K['eo']; ecx,ecz=(xi+xo)/2,(zi+zo)/2
+    f=person(sex,f or {}); K=L[sex]; M=sex=='male'; P=co(bm); raw=P.copy(); (xi,zi),(xo,zo)=K['ei'],K['eo']; ecx,ecz=(xi+xo)/2,(zi+zo)/2
     P=calm(bm,relax(bm,P,2,.35),4)
     x=np.abs(P[:,0]); front=ss(2.5,-1.5,P[:,1])
     # flatten the pack's eyes into the face before shaping new ones
@@ -157,6 +181,10 @@ def sculpt(bm,sex,f=None,k=1.):
     P=unfold(bm,P,front*ss(1.7,1.2,np.hypot((X-ecx)/2.1,(Z-ecz)/1.2)),(0,-1,0),.38,10)
     if not M: P=relax(bm,P,14,.5,front*np.exp(-(X/2.0)**4-((Z-K['ei'][1]-1.3)/1.7)**4)); X=np.abs(P[:,0]); Z=P[:,2]
     if M: P=smooth_lips(bm,P,K); X=np.abs(P[:,0]); Z=P[:,2]
+    P=relax(bm,P,10,.5,front*np.exp(-((X-5.4)/2.3)**4-((Z-(ecz+K['mz'])/2)/3.6)**4)*ss(2.6,3.8,X)); X=np.abs(P[:,0]); Z=P[:,2]   # cheeks without creases
+    jl=K['chin']+1.4+.40*np.clip(P[:,1]+7,0,9); P=relax(bm,P,26 if M else 16,.65,.8*np.exp(-((Z-jl)/1.9)**2)*ss(1.2,3.2,X)*ss(5.,2.5,P[:,1])); X=np.abs(P[:,0]); Z=P[:,2]   # the edge of the jaw rounded off
+    if not M: P=relax(bm,P,24,.65,front*np.exp(-((X-4.5)/1.1)**4-((Z-K['mz']+.2)/1.5)**4)); X=np.abs(P[:,0]); Z=P[:,2]   # no crease beside the mouth
+    w=ss(.0,3.,seam_far(sex,raw))[:,None]; P=raw*(1-w)+P*w; X=np.abs(P[:,0]); Z=P[:,2]   # the neck still meets the body
     # eyes: lids standing off a real ball
     put(bm,P); X=np.abs(P[:,0]); Z=P[:,2]; F=P[:,1]<1.; t,up,lo=almond(K,X,Z); near=(t>-.25)&(t<1.25)&(np.abs(Z-ecz)<2.)&F
     for nm,c in(('u',up),('l',lo)):   # rows of points come to lie exactly on the lid lines
@@ -169,7 +197,10 @@ def sculpt(bm,sex,f=None,k=1.):
     put(bm,P); bm.normal_update(); return P
 def shape(P,sex,f):
     """the bigger differences between faces, over the finished sculpt: lower face width and length, eyes, nose, mouth"""
-    K=L[sex]; P=P.copy(); X=np.abs(P[:,0]); Z=P[:,2]; fr=ss(3.,-2.,P[:,1]); ez=(K['ei'][1]+K['eo'][1])/2; ex=(K['ei'][0]+K['eo'][0])/2; free=ss(150.5,153.5,Z)
+    f=person(sex,f); K=L[sex]; P=P.copy(); X=np.abs(P[:,0]); Z=P[:,2]; fr=ss(3.,-2.,P[:,1]); ez=(K['ei'][1]+K['eo'][1])/2; ex=(K['ei'][0]+K['eo'][0])/2; free=ss(150.5,153.5,Z)
+    r=f.get('round',0)   # a fuller, rounder chin and jaw: the point of the chin goes back and up, its sides come out
+    if r:
+        c=np.exp(-((Z-(K['chin']+1.2))/2.3)**2)*fr*free; side=np.exp(-((X-3.6)/1.9)**2); P[:,0]+=np.sign(P[:,0])*.62*r*c*side; tip=np.exp(-(X/1.9)**2)*ss(K['chin']+2.2,K['chin'],Z)*fr*free; P[:,2]+=.45*r*tip; P[:,1]+=.22*r*tip
     low=ss(ez-1,K['mz'],Z); P[:,0]*=1+f.get('wide',0)*low*fr*free
     P[:,2]-=f.get('long',0)*ss(ez-1.5,K['chin']+1,Z)*fr*free
     w=np.exp(-((X-ex)/2.6)**4-((Z-ez)/1.7)**4)*fr; e=f.get('eyes',0); c=np.array([ex,ez+.05]); P[:,0]+=np.sign(P[:,0])*(X-ex)*e*w; P[:,2]+=(Z-ez)*e*1.3*w; P[:,2]+=f.get('tilt',0)*(X-ex)/1.5*w
@@ -230,6 +261,7 @@ def paint(bm,sex,bold=0.,fast=False,extras=False):
     d,T=near(curve([(1.95,K['nz']+.5),(2.95,K['nz']-1.2),(3.65,K['mz']-.2)])); s=.55+.45*bold
     light-=s*.20*G(d/(.20+.25*(1-bold)))*fr*(1 if M else .35)
     light-=.20*g(ecx-.4,ecz+1.0,2.0,.5)+.12*g(ecx-.6,ecz-1.1,1.4,.35)+.03*g(5.2,ecz-6.1,1.5,2.0); light-=.16*g(0,K['mz']-1.55,1.5,.28); light+=.07*g(0,ecz-2,.35,2.5)+.06*g(5.5,ecz-2.6,1.3,.6)+.05*g(0,ecz+4.5,3,1.5)
+    j=ss(.2,3.5,seam_far(sex,p)); light=light*j+.98*(1-j); fl=fl*j
     # nostrils and the wing crease
     light-=.75*np.exp(-((X-.85)/.42)**2-((Z-(K['nz']-.75))/.30)**2)*ss(-.2,-.55,n[...,2])*fr; d,_=near(curve([(1.55,K['nz']+.75),(2.1,K['nz']+.1),(1.9,K['nz']-.55)])); light-=.22*G(d/.13)*fr
     # lips
@@ -240,7 +272,7 @@ def paint(bm,sex,bold=0.,fast=False,extras=False):
     brow=soft(d-w*(.88+.30*(streak-.5)*(1-bold)),.05+.05*(1-bold))*fr*(Y<1)
     # hairline and stubble
     y0=K['ear'][0]; az=np.degrees(np.arctan2(X,-(Y-2.))); tp=K['top']
-    hz=np.interp(az,[0,18,36,50,62,74,84,92,122,132,145,180],[tp-3.9,tp-3.7,tp-3.3,tp-5.0,tp-8.0,tp-10.2,tp-12.2,tp-12.6,tp-12.4,tp-16.,tp-19.,tp-20.2])+noise(9,8)*.13+noise(24,4)*.16
+    hz=np.interp(az,[0,18,36,50,62,74,84,92,122,132,145,180],[tp-4.7,tp-4.5,tp-4.1,tp-5.5,tp-8.0,tp-10.2,tp-12.2,tp-12.6,tp-12.4,tp-16.,tp-19.,tp-20.2])+noise(9,8)*.13+noise(24,4)*.16
     hair=ss(-.35,.35,Z-hz)
     burn=soft(np.abs(Y-(y0-2.9))-.75,.2)*ss(162.4,166.2,Z)*soft(Z-167.5,.4)*ss(5.5,6.5,X) if M else 0*X; hair=np.maximum(hair,burn*.9)
     jaw=ss(159.8+np.clip((Y+4)*.35,-1,2.6),158.2+np.clip((Y+4)*.3,-1,2.4),Z)*ss(149.6,151.5,Z)*ss(y0-1.2,y0-2.4,Y); must=np.exp(-((X-1.3)/1.9)**2-((Z-(K['mz']+1.45))/.6)**2)*fr; stub=np.clip(np.maximum(jaw,must)*(1-lip)*(1-.45*g(3.2,K['mz'],1.0,1.6)),0,1)*(.80+.20*noise(3,12)) if M else 0*X
@@ -351,6 +383,7 @@ def body_paint(bm,sex,J,k=None):
     fl+=.22*np.exp(-((X-13)/5)**2-((Z-J['LeftArm'][2]*100-1)/4)**2)*(X<22)
     if sex=='male':
         z0=J['LeftArm'][2]*100-137.9; d=np.hypot(X-8.6,Z-125.8-z0); nip=ss(1.15,.75,d)*ss(0,-.4,n[...,1])*(X<20); li-=.20*nip; fl+=.65*nip; d=np.hypot(X/.55,(Z-109.8-z0)/.75); li-=.5*ss(1.2,.5,d)*ss(0,-.4,n[...,1])
+    j=ss(.2,3.5,seam_far(sex,p)); li=li*j+.98*(1-j); fl*=j
     d=linen(p,sex); on=ss(-.15,.15,d); fl*=1-on; li=li*(1-on)+on*(.86+.5*(li-.95)+.05*np.sin(x*2.1+Z*.35)*ss(0,3,d)-.20*around(d-.9,.16)); li-=.22*around(d+.25,.35)*(1-on)   # a stitched hem, and its shadow
     A=np.stack([np.clip(li,0,1.25)/1.25,np.clip(fl,0,1),on,np.ones_like(li)],-1).astype(np.float32); return A,dict(p=p,n=n,cov=cov)
 def body_marks(E,J):
