@@ -7,4 +7,5 @@ Files: data/party_talk.json (all lines and timings), scripts/party_talk.gd (new)
 (one line in `_pop`), tests/party_talk_check.gd. scripts/main.gd and scripts/hud.gd are untouched.
 Watch out: a new boss or crypt theme needs nothing, but a companion only has a remark about a theme listed under
 "places". Anything else that uses hud.speech goes first: companions wait while someone else's words are showing.
-Left open: nothing.
+Left open: talents_check can fail by chance: "only pressing Sundering Strike" for a Bulwark needs 1.2 times the kit's time and
+usually lands near 1.3, but once gave 1.19. It passed 4 times out of 4 when run again. Nothing here touches it.
