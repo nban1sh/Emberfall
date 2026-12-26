@@ -5,6 +5,9 @@ extends SceneTree
 var main
 var f := 0
 var fails := 0
+## Elisabeth, Dec 26: on these floors no more than four ordinary creatures live close enough to join one
+## fight (enemies.json "link_range"). Packs of five to eight there killed most of those who died.
+const SMALL_PACKS := [2, 7, 8, 9, 13]
 
 
 func _initialize() -> void:
@@ -98,6 +101,11 @@ func _floor(li: Dictionary) -> void:
 				mobs += 1
 				var q: Vector3 = wd.ct(float(p[0]), float(p[1]))
 				_ok(near.call(p) and wd.walkable(q.x, q.z, 0.3), "floor %d: a %s at %s is stuck" % [n, t, str(p)])
+	if n in SMALL_PACKS:
+		var homes: Array = main.crypt._homes(n)
+		for h: Vector2 in homes:
+			var pack: int = homes.filter(func(o): return h.distance_to(o) < main.combat.rf("link_range", 6)).size()
+			_ok(pack <= 4, "floor %d: %d creatures live together at %s" % [n, pack, str(h)])
 	var cb = main.crypt.cb
 	var node: Node3D = cb.build_level(n)
 	var lit := 0
