@@ -3,6 +3,7 @@ extends RefCounted
 ## experience and death. All the numbers live in data/enemies.json and data/classes.json.
 
 const CryptFallen = preload("res://scripts/crypt_fallen.gd")
+const Detour = preload("res://scripts/detour.gd")
 const SWING_ANIM := 0.35
 
 var main
@@ -2255,7 +2256,10 @@ func _mob_ai(m, dt: float) -> void:
 		if not rooted(m):
 			var ox: float = m.x
 			var oz: float = m.z
-			main._move_toward(m, tgt.x, tgt.z, m.speed * speed_mult(m), dt, tgt.up)
+			var to := Vector2(tgt.x, tgt.z)
+			if not tgt.up and not m.up:   # the watchtower's stairs have waypoints of their own
+				to = Detour.toward(wd, m, to, dt)
+			main._move_toward(m, to.x, to.y, m.speed * speed_mult(m), dt, tgt.up)
 			if Vector2(m.x - ox, m.z - oz).length() < m.speed * speed_mult(m) * dt * 0.3:
 				m.chase_stuck += dt
 			else:

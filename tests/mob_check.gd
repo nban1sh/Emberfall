@@ -9,10 +9,13 @@ var f := 0
 var fails := 0
 var outdoor: Array = []
 var stats := {"wander_max": 0.0, "blocked_spawns": 0}
+## Broad boulders that creatures used to get stuck behind: who chases, from which tile, and the player's.
+const ROCKS := [["Goblin Skirmisher", Vector2(253.5, 194.5), Vector2(253.53, 198.23)], ["Bristleback Boar", Vector2(232.96, 17.64), Vector2(233.15, 19.39)]]
 var phase := 0
 var trial := 0
 var trials: Array = []
 var t0 := 0
+var at_rock := {}   # the trials at a boulder
 var res := {"reached": 0, "evaded": 0, "tried": 0, "overlaps": 0, "max_stuck": 0.0}
 func _initialize() -> void:
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -62,6 +65,14 @@ func _process(_d: float) -> bool:
 			if seen.has(key) or m.dead: continue
 			seen[key] = true
 			trials.append(m)
+		for rock in ROCKS:
+			var by: Array = outdoor.filter(func(o): return o.name == rock[0] and not o.dead)
+			# the one that lives nearest: far from home it would turn back
+			by.sort_custom(func(a, b): return Vector2(a.hx, a.hz).distance_to(rock[1] * main.wd.C) < Vector2(b.hx, b.hz).distance_to(rock[1] * main.wd.C))
+			_ok(not by.is_empty(), "no %s left to send round a boulder" % rock[0])
+			if not by.is_empty():
+				trials.append(by[0])
+				at_rock[trials.size() - 1] = rock
 		phase = 1
 		trial = 0
 		t0 = f
@@ -81,7 +92,12 @@ func _process(_d: float) -> bool:
 				o.threat.clear(); o.evading = false
 				o.max_hp = 1.0e9; o.hp = 1.0e9
 			var best := Vector2.INF
+			if at_rock.has(trial):
+				var from: Vector2 = at_rock[trial][1] * main.wd.C
+				m.x = from.x; m.z = from.y
+				best = at_rock[trial][2] * main.wd.C
 			for k in 16:
+				if best != Vector2.INF: break
 				var a := k * TAU / 16.0
 				var px: float = m.x + sin(a) * 9.0
 				var pz: float = m.z + cos(a) * 9.0
@@ -116,6 +132,7 @@ func _process(_d: float) -> bool:
 				_end_trial(eng)
 			elif m.evading or f - t0 > 30 * 12:
 				res["evaded"] += 1
+				_ok(not at_rock.has(trial), "%s can't get round the boulder" % m.name)
 				print("[mob] could not reach (evading=", m.evading, " threat=", m.threat.size(), " dead=", m.dead, " home_d=", Vector2(m.x - m.hx, m.z - m.hz).length(), " near_fort=", main.combat.near_fort(m.x, m.z), "): ", m.name, " from tile ", Vector2(m.x, m.z) / main.wd.C, " to ", Vector2(main.P.x, main.P.z) / main.wd.C)
 				_end_trial([])
 	return false
