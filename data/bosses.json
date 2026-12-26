@@ -140,7 +140,7 @@
   "mother_wrack": {
    "color": "#a0ffd0",
    "hp": 3.02,
-   "dmg": 1.25,
+   "dmg": 1.06,
    "marks": 1.1,
    "intro": "Somewhere under the water, a woman is counting.",
    "pose": "weep",
@@ -367,7 +367,7 @@
   "cinderhulk": {
    "color": "#ff5a10",
    "hp": 2.77,
-   "dmg": 1.72,
+   "dmg": 1.46,
    "marks": 1.2,
    "intro": "Forty men breathe in with one chest.",
    "opens": "The slab of slag across the stair cracks down the middle and goes dark.",
