@@ -23,7 +23,7 @@ func _floor(fl: int) -> void:
 	if arg.get("rest", "") == "old":
 		cb.cd["crypt_rest"] = {}
 	var pulls := _route(fl)
-	var fires := 10   # what every floor has
+	var fires := int(arg.get("fires", 5))   # what every floor has
 	var line := "[run] floor %2d, %2d fights, %2d braziers" % [fl, pulls.size(), fires]
 	if arg.has("cost"):
 		rest["heal_cost"] = float(arg["cost"])
@@ -138,7 +138,7 @@ func _between(sp: String) -> float:
 				_try("mend")
 			P.target = null
 		var r: Dictionary = cb.crypt_rest()
-		if fire > 0 and not r.is_empty() and not cb.in_fight() and (frac < 0.7 or cb.res_kind() == "mana" and P.rage < 0.5 * cb.rage_max()):
+		if fire > 0 and not r.is_empty() and not cb.in_fight() and (frac < minf(0.7, 1.0 - float(r["brazier_health"])) or cb.res_kind() == "mana" and P.rage < 0.5 * cb.rage_max()):
 			fire -= 1
 			t += 6.0   # a walk back to it
 			var h0: float = P.hp

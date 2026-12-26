@@ -16,6 +16,11 @@ Stones crypt. The level cap is 50. Sound effects and the real art come included 
 
 The first open takes a minute while Godot imports the project.
 
+## Title screen and What's New
+The game opens on a title screen that lists what changed since the player last played. Each change is a small file in
+`data/whats_new/`; `CLAUDE.md` says how to write one. The game keeps the files already shown in
+`user://emberfall_updates_seen.json`. The picture is made by `art-src/title/`.
+
 ## Controls
 - **W A S D** or arrows: move (relative to the camera). **Q / E**: turn the camera.
 - **Mouse drag** (left or right button): look around. Right drag also turns your character.
@@ -143,6 +148,9 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
   `tests/boss_sim.gd` plays them with every specialization to set the numbers.
 - Every marked attack that catches you leaves a wound for 20 seconds: the next one hits harder and healing does less.
   At four wounds the Gaoler drags you in for his Life Sentence, or the Brood Queen's young hatch out of you.
+- Brannoc the Gaoler throws a hook that always finds you, hauls you in and holds you for a moment; someone standing at
+  his feet gets his boot first. What follows is a Bonebreaker (run) or, later on, a Chain Storm (stay close). The hook
+  and the whirling chains are `scripts/chain_lash.gd`.
 - A warning in the upper middle of the screen names each marked attack, counts down to it and says what to do
   (`scripts/attack_warning.gd`). It and the edges of the screen turn red while you stand where the blow will land. A
   boss's attacks always show, everything else's only while you are in one. The advice is a move's `hint` in
@@ -152,10 +160,10 @@ Pick a class on the title screen. Hover an action-bar button to read what it doe
 - Your hits show when the blade or the bolt arrives, and strong ones hold, light up and push their target for a moment
   (`scripts/impact.gd`). The switches are in `data/feel.json`. `tests/feedback_check.gd` checks all of this.
 - Braziers start cold. Click one, or press **F** beside it, to light it for good; the more of a floor's braziers burn,
-  the further its dark draws back, and lighting them all is worth experience. Every floor has ten, all on the way from
-  the stairs to the boss and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
+  the further its dark draws back, and lighting them all is worth experience. Every floor has five, spread along the way from
+  the stairs to the boss, the first at least 28 tiles' walk from the stairs and none in the boss room (that is lit by fire bowls hung on chains). A cold one glows with
   embers, and the maps show every one you have been near. Braziers still cold when you fight the floor's boss make it stronger in health, damage and armour: each
-  one adds 15% (barrow.json `boss_per_cold`), so with none lit it has two and a half times as much of all three. The
+  one adds 30% (barrow.json `boss_per_cold`), so with none lit it has two and a half times as much of all three. The
   brazier count at the top and the boss bar show it. Every boss is also 10% harder than before (bosses.json `harder`). The spots are chosen by
   `art-src/crypt-braziers/place_braziers.py`.
 - No two trips are the same: each floor draws a random **omen** the first time a trip gets there, such as corpses that

@@ -10,6 +10,7 @@ const StatusRow = preload("res://scripts/status_row.gd")
 const TargetPortrait = preload("res://scripts/target_portrait.gd")
 const LootFeed = preload("res://scripts/loot_feed.gd")
 const SettingsUI = preload("res://scripts/settings_ui.gd")
+const TitleScreen = preload("res://scripts/title_screen.gd")
 const DeathRecap = preload("res://scripts/death_recap.gd")
 const UnitFrame = preload("res://scripts/unit_frame.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
@@ -31,6 +32,7 @@ var wd
 var game: Dictionary
 var serif: SystemFont
 var ui_root: Control
+var title_screen: TitleScreen   # the first screen: Play, Settings, What's New, Exit
 var title_box: PanelContainer
 var name_edit: LineEdit
 var skin_row: GridContainer
@@ -224,6 +226,9 @@ func setup(main_ref, world, game_data: Dictionary) -> void:
 	_build_title()
 	_build_select()
 	_build_game()
+	title_screen = TitleScreen.new()
+	ui_root.add_child(title_screen)
+	title_screen.setup(self)
 
 
 # ---------------- helpers ----------------
@@ -497,7 +502,7 @@ func _build_title() -> void:
 	start.add_theme_font_size_override("font_size", 18)
 	mark(start)
 	go.add_child(start)
-	cont_btn = _button("Back to Characters", show_select)
+	cont_btn = _button("Back to Characters", _leave_create)
 	cont_btn.add_theme_font_override("font", serif)
 	cont_btn.add_theme_font_size_override("font_size", 18)
 	go.add_child(cont_btn)
@@ -559,6 +564,9 @@ func _build_select() -> void:
 	var f11 := _label("F11 toggles fullscreen.", 13, DIM)
 	f11.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(f11)
+	var back := _button("Title Screen", show_front)
+	back.add_theme_font_size_override("font_size", 17)
+	foot.add_child(back)
 	foot.add_child(_exit_button())
 
 
@@ -583,6 +591,14 @@ func show_leaving() -> Control:
 	return cover
 
 
+## The first screen of the game (title_screen.gd).
+func show_front() -> void:
+	title_box.visible = false
+	select_box.visible = false
+	game_box.visible = false
+	title_screen.open()
+
+
 ## The character list: one row for each slot, the picked one lit, test characters marked TEST.
 func show_select() -> void:
 	main.hide_gear = false
@@ -596,6 +612,7 @@ func show_select() -> void:
 			if not list[i].is_empty():
 				main.select_slot(i + 1)
 				break
+	title_screen.visible = false
 	title_box.visible = false
 	game_box.visible = false
 	select_box.visible = true
@@ -836,14 +853,23 @@ func _on_start() -> void:
 	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
 
 
-## Character creation. "back" shows the button back to the character list.
+## Back from character creation: to the character list, or to the title screen if there is none.
+func _leave_create() -> void:
+	if main.slot_list().all(func(c): return c.is_empty()):
+		show_front()
+	else:
+		show_select()
+
+
+## Character creation. "back": there is a character list to go back to.
 func show_create(back: bool) -> void:
 	main.look_turn = 0.0
 	main.look_zoom = 1.0
+	title_screen.visible = false
 	select_box.visible = false
 	title_box.visible = true
 	game_box.visible = false
-	cont_btn.visible = back
+	cont_btn.text = "Back to Characters" if back else "Back to Title Screen"
 	create_exit_btn.visible = not back
 
 
@@ -856,6 +882,7 @@ func show_title(has_save: bool, _save_name: String = "") -> void:
 
 
 func hide_title() -> void:
+	title_screen.visible = false
 	title_box.visible = false
 	select_box.visible = false
 	get_viewport().gui_release_focus()
@@ -2042,7 +2069,7 @@ func _obj_lines(q: Dictionary) -> Array:
 	var objs: Array = q["objectives"]
 	for i in objs.size():
 		var o: Dictionary = objs[i]
-		var v: int = qref.prog_of(str(q["id"]), i)
+		var v: int = mini(qref.prog_of(str(q["id"]), i), int(o["count"]))   # a goal may have been lowered since
 		out.append("%s: %d/%d" % [str(o["label"]), v, int(o["count"])])
 	return out
 

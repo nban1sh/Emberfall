@@ -21,6 +21,8 @@ func _process(_d: float) -> bool:
 		_marks()
 		_vurn_ward()
 		_ledge()
+		_hooked()
+		_wrack()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -81,7 +83,8 @@ func _data() -> void:
 				_ok(moves.has(id), "%s has no move %s" % [b, id])
 		var wound: Dictionary = fi.data[b].get("wound", {})
 		for id in moves.keys() + ([str(wound["then"])] if wound.has("then") else []):
-			for nx in [str(moves.get(id, {}).get("then", "")), str(wound.get("then", ""))]:
+			var after = moves.get(id, {}).get("then", "")
+			for nx in (after if after is Array else [str(after)]) + [str(wound.get("then", "")), str(moves.get(id, {}).get("near", {}).get("move", ""))]:
 				if nx != "":
 					used[nx] = true
 					_ok(moves.has(nx), "%s has no move %s" % [b, nx])
@@ -166,7 +169,7 @@ func _round(b: String) -> void:
 
 
 ## Nick, Dec 24: braziers still cold when a floor's boss is fought make it stronger in health, damage
-## and armour, 15% for each. With all lit it is as strong as it always is, and a lost
+## and armour, 30% for each. With all lit it is as strong as it always is, and a lost
 ## fight leaves it as it was before.
 func _cold() -> void:
 	var fi = main.fights
@@ -177,7 +180,7 @@ func _cold() -> void:
 	cr.level = n
 	cr._park(n)
 	var ids: Array = cr.brazier_ids(n)
-	_ok(ids.size() == 10, "floor %d should have ten braziers, not %d" % [n, ids.size()])
+	_ok(ids.size() == 5, "floor %d should have five braziers, not %d" % [n, ids.size()])
 	var keep: Array = cr.deep["lit"].duplicate()
 	cr.deep["lifted"].erase(n)
 	var m = _boss(b)
@@ -185,7 +188,7 @@ func _cold() -> void:
 		for id in fi.locks.locks.get(b, []):
 			main.quests[str(id)] = {"s": "a", "p": [0, 0, 0]}
 	var seen := {}
-	for k in [10, 4, 0]:
+	for k in [5, 2, 0]:
 		for id in ids:
 			cr.deep["lit"].erase(id)
 		cr.deep["lit"].append_array(ids.slice(0, k))
@@ -197,13 +200,13 @@ func _cold() -> void:
 		_run(0.3)
 		_ok(fi.active.has(m), "%s: the fight should start with %d braziers lit" % [b, k])
 		seen[k] = [m.max_hp, float(m.ex["base_dmg"]), m.armor]
-		_ok(cr.boss_text(n) == ("" if k == 10 else "%s: +%d%% health, damage and armour (15%% for each brazier you haven't lit)" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
+		_ok(cr.boss_text(n) == ("" if k == 5 else "%s: +%d%% health, damage and armour (30%% for each brazier you haven't lit)" % [m.name, roundi((cr.boss_mult(n) - 1.0) * 100.0)]), "the brazier line should tell how much stronger it is (%s)" % cr.boss_text(n))
 		fi.reset(m)
 		_ok(is_equal_approx(m.armor, float(m.ex["plain_armor"])) and is_equal_approx(float(m.ex["base_dmg"]), float(m.ex["plain_dmg"])), "%s should be its plain self after a lost fight" % b)
-	# boss_per_cold 0.15: six of ten cold is 1.9, all ten cold is 2.5
+	# boss_per_cold 0.3: three of five cold is 1.9, all five cold is 2.5
 	for i in 3:
-		_ok(absf(seen[0][i] / seen[10][i] - 2.5) < 0.03 and absf(seen[4][i] / seen[10][i] - 1.9) < 0.03,
-			"%s with 10, 4 and 0 braziers lit: %s should go 1, 1.9, 2.5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[10][i], seen[4][i], seen[0][i]])
+		_ok(absf(seen[0][i] / seen[5][i] - 2.5) < 0.03 and absf(seen[2][i] / seen[5][i] - 1.9) < 0.03,
+			"%s with 5, 2 and 0 braziers lit: %s should go 1, 1.9, 2.5 (%.0f %.0f %.0f)" % [b, ["health", "damage", "armour"][i], seen[5][i], seen[2][i], seen[0][i]])
 	cr.deep["lifted"].append(n)
 	_ok(cr.boss_mult(n) == 1.0, "a floor whose dark has lifted has no cold braziers")
 	cr.deep["lifted"].erase(n)
@@ -408,6 +411,57 @@ func _vurn_ward() -> void:
 	main.crypt.deep["seals"] = seals
 
 
+## Nick, Dec 25: Brannoc's hook always brings the player in, from anywhere in the room and over whatever
+## stands in it, holds them a moment, and leaves enough time after that to run from the Bonebreaker.
+func _hooked() -> void:
+	var fi = main.fights
+	var P = main.P
+	var pit: Vector3 = main.wd.ct(538.55, 15.83)
+	for uv in [[0.05, 0.9], [0.5, 0.95], [0.95, 0.9], [0.5, 0.52]]:
+		var m = _face("gaoler")
+		var st: Dictionary = m.ex["st"]
+		st["cds"] = {}
+		for w in st["marks"]:
+			fi._drop(w)
+		st["marks"].clear()
+		st.erase("cur")
+		var p: Vector2 = fi._spot(m, uv)
+		if uv[1] == 0.52:      # the pit in the middle of the room right between them
+			p = Vector2(pit.x, pit.z + 6.0)
+			m.x = pit.x
+			m.z = pit.z - 6.0
+		P.x = p.x
+		P.z = p.y
+		fi._begin(m, st, P, "pull")
+		_ok(_until(4.0, func(): return st.get("cur", {}).has("down")), "the hook should bring the player in from %s" % str(uv))
+		_ok(main.combat.dist(m, P) < 4.0 and main.wd.walkable(P.x, P.z, 0.3) and main.combat.rooted(P), "from %s they should lie at his feet, held (%.1f m)" % [str(uv), main.combat.dist(m, P)])
+		_ok(_until(1.0, func(): return str(st.get("cur", {}).get("mv", {}).get("name", "")) == "Bonebreaker"), "the Bonebreaker should follow")
+		_ok(_until(1.5, func(): return not main.combat.rooted(P)), "the chain should let go")
+		var left: float = 0.0
+		for w in st["marks"]:
+			left = float(w["secs"]) - float(w["t"])
+		var run: float = (6.0 - main.combat.dist(m, P)) / 7.5
+		_ok(left > run + 0.3 and left < 1.4, "%.2f s to run %.2f s from the Bonebreaker" % [left, run])
+		fi.reset(m)
+		_ok(not main.combat.rooted(P), "the hook should go with the fight")
+	# someone who stands right by him is kicked away first
+	var b = _face("gaoler")
+	var bt: Dictionary = b.ex["st"]
+	for w in bt["marks"]:
+		fi._drop(w)
+	bt["marks"].clear()
+	bt.erase("cur")
+	P.x = b.x
+	P.z = b.z + 3.0
+	fi._choose(b, bt, P, ["pull"] if float(bt["cds"].get("pull", 0.0)) <= 0.0 else [])
+	bt["cds"]["pull"] = 0.0
+	if not bt.has("cur"):
+		fi._choose(b, bt, P, ["pull"])
+	_ok(str(bt["cur"]["mv"]["name"]) == "Gaoler's Boot", "he should kick away someone close first")
+	_ok(_until(3.0, func(): return str(bt.get("cur", {}).get("mv", {}).get("name", "")) == "Haul In") and main.combat.dist(b, P) > 7.0, "and then throw the hook (%.1f m)" % main.combat.dist(b, P))
+	fi.reset(b)
+
+
 ## Nick, Dec 24: Gutmaw jumps on his ledge, out of reach, while the dead come in. Those left alive
 ## feed him; with all of them killed he falls off and lies open.
 func _ledge() -> void:
@@ -441,6 +495,44 @@ func _ledge() -> void:
 			_run(3.0)
 		_ok(float(m.ex.get("lift", 0.0)) == 0.0 and main.wd.walkable(m.x, m.z, 0.3), "he should be back on the floor")
 		fi.reset(m)
+
+
+## Nick, Dec 25: Mother Wrack weeps on the ground until someone comes, then floats; she flies at people and
+## comes up under them, and never goes back to her weeping pose while she fights.
+func _wrack() -> void:
+	var fi = main.fights
+	var P = main.P
+	var m = _face("mother_wrack")
+	var up := float(fi.data["mother_wrack"]["float"]["up"])
+	_run(4.0)
+	_ok(str(m.ex["pose"]) != "weep" and absf(float(m.ex["lift"]) - up) < 0.7, "Mother Wrack should be in the air once the fight is on")
+	var st: Dictionary = m.ex["st"]
+	for mv in ["swoop_3", "dive"]:
+		st.erase("cur")
+		st["gap"] = 99.0
+		m.x = m.hx
+		m.z = m.hz
+		var from := Vector2(m.x, m.z)
+		var far := 0.0
+		var low := 0.0
+		var safe := true
+		fi._begin(m, st, P, mv)
+		for i in 400:
+			if not st.has("cur"):
+				break
+			_run(0.05)
+			far = maxf(far, from.distance_to(Vector2(m.x, m.z)))
+			low = minf(low, float(m.ex["lift"]))
+			safe = safe and (float(m.ex["lift"]) > -1.4 or m.evading)
+		_ok(not st.has("cur") and far > 3.0, "%s should carry her across the room and end" % mv)
+		_ok(fi.in_arena(m, m.x, m.z) and main.wd.walkable(m.x, m.z, 0.2), "%s should leave her on open floor" % mv)
+		_ok((low < -3.0) == (mv == "dive") and safe, "only the dive takes her under, and nothing reaches her there")
+		_run(1.5)
+		_ok(not m.evading and not m.ex.has("under") and float(m.ex["lift"]) > 0.5, "after %s she should float in reach again" % mv)
+	fi._begin(m, st, P, "dive")
+	_run(1.6)
+	fi.reset(m)
+	_ok(float(m.ex["lift"]) == 0.0 and str(m.ex["pose"]) == "weep" and not m.ex.has("under"), "after a lost fight she weeps on the ground again")
 
 
 ## A character from before the boss rooms, whose deepest sign is on floor 6, may still go down to it.

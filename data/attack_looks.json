@@ -1,0 +1,41 @@
+{
+ "about": "What enemy area attacks look like when they land (scripts/attack_fx.gd). Looks only: the red marks, the areas and the damage are in bosses.json, elites.json and enemies.json. A mark or a move there may name its own \"look\"; else \"moves\" below is asked, then the shape and what it does to its victim (attack_fx.look_of).",
+ "parts": "wave: the crest that runs through the area (dust, fire, spirit, liquid), tall in metres. ground: what is left on the floor (cracks, burnt, veins, splash, web, grooves). solid: what is thrust up (slab, spike, thorn, hook), high in metres, most how many. flames: how many to a square metre. dust, sparks, chips, breath: particles. arc: the sweep of a blade. flies: what is thrown along a line. drop: what falls from above just before it lands. col: the colour; without it, the mark's own.",
+ "looks": {
+  "stone": {"wave": "dust", "tall": 1.5, "ground": "cracks", "solid": "slab", "high": 0.85, "most": 34, "dust": true, "chips": "#6a5c4c", "col": "#7a6248", "sound": "stone_lands"},
+  "cleft": {"wave": "spirit", "tall": 1.7, "ground": "cracks", "solid": "slab", "high": 0.9, "most": 26, "dust": true, "sound": "stone_lands"},
+  "bone": {"wave": "dust", "tall": 0.8, "ground": "cracks", "solid": "spike", "high": 1.7, "most": 30, "dust": true, "sound": "spikes"},
+  "spirit": {"wave": "spirit", "tall": 2.0, "ground": "veins", "sparks": true, "light": true, "sound": "magic"},
+  "fire": {"wave": "fire", "tall": 1.7, "ground": "burnt", "flames": 0.6, "sparks": true, "light": true, "col": "#ff6a1c", "sound": "fire_burst"},
+  "ember": {"wave": "fire", "tall": 1.3, "ground": "burnt", "flames": 0.5, "sparks": true, "light": true, "drop": "fire", "col": "#ff6a1c", "sound": "fire_burst"},
+  "slag": {"wave": "fire", "tall": 1.9, "ground": "burnt", "solid": "slab", "high": 0.9, "most": 30, "dark": true, "sparks": true, "light": true, "col": "#ff5a10", "sound": "fire_burst"},
+  "breath": {"wave": "fire", "tall": 2.6, "ground": "burnt", "flames": 0.32, "breath": "fire", "light": true, "col": "#ff6a1c", "sound": "fire_burst"},
+  "venom": {"wave": "liquid", "tall": 1.0, "ground": "splash", "breath": "mist", "chips": "#8ed04a", "col": "#7fc23c", "sound": "spikes"},
+  "water": {"wave": "liquid", "tall": 1.5, "ground": "splash", "chips": "#a8dcd8", "col": "#4a9a98", "sound": "spikes"},
+  "wax": {"wave": "liquid", "tall": 0.9, "ground": "splash", "chips": "#f0dcb0", "drop": "wax", "col": "#e0c088", "sound": "spikes"},
+  "web": {"ground": "web", "dust": true, "col": "#dcdccc", "sound": "spikes"},
+  "snare": {"ground": "cracks", "solid": "hook", "high": 1.15, "most": 12, "dust": true, "chips": "#8a8478", "col": "#7a6a58", "sound": "spikes"},
+  "roses": {"wave": "spirit", "tall": 1.0, "ground": "veins", "solid": "thorn", "high": 1.3, "most": 26, "sound": "spikes"},
+  "sweep": {"arc": true, "ground": "grooves", "wave": "dust", "tall": 1.1, "chips": "#6a5c4c", "sound": "spikes"},
+  "fire_sweep": {"arc": true, "ground": "burnt", "wave": "fire", "tall": 1.2, "flames": 0.4, "sparks": true, "col": "#ff6a1c", "sound": "fire_burst"},
+  "wind": {"wave": "dust", "tall": 2.4, "breath": "dust", "dust": true, "sound": "gust"},
+  "spear": {"flies": "spear", "wave": "dust", "tall": 0.9, "ground": "grooves", "dust": true, "chips": "#6a5c4c", "sound": "spikes"},
+  "cleaver": {"flies": "cleaver", "wave": "dust", "tall": 0.9, "ground": "grooves", "dust": true, "chips": "#6a5c4c", "sound": "spikes"},
+  "hunt": {"wave": "spirit", "tall": 2.2, "ground": "grooves", "dust": true, "sound": "gust"}
+ },
+ "moves": {
+  "bonecaller": {"spikes": "bone", "scatter": "bone", "knell": "spirit"},
+  "gutmaw": {"cleave": "sweep", "flop": "stone"},
+  "hollow_king": {"cleave": "sweep", "overhead": "cleft", "wave": "spirit"},
+  "keeper_hollis": {"cleave": "sweep", "shackle": "snare"},
+  "gorrak": {"cleave": "sweep", "throw": "cleaver", "kick": "fire"},
+  "brood_queen": {"spray": "venom", "web": "web", "leap": "stone"},
+  "skrag": {"spit": "breath", "rain": "ember"},
+  "ashen_abbot": {"lances": "fire", "cinders": "ember", "litany": "fire"},
+  "cinderhulk": {"slam": "slag", "cleave": "fire_sweep", "shed": "slag"},
+  "vhalgrath": {"breath": "breath", "tail": "sweep", "buffet": "wind", "roar": "ember", "rain": "ember"},
+  "court_captain": {"cleave": "sweep", "stamp": "wax"},
+  "pale_huntsman": {"thrust": "spear", "cast": "spear", "snare": "snare", "drive": "hunt"},
+  "queen_ysmere": {"lances": "spirit", "bloom": "roses", "ring": "roses", "dark": "spirit"}
+ }
+}

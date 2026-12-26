@@ -270,7 +270,11 @@ func _dark(inside: bool, dt: float) -> void:
 		amb_c = amb_c.lerp(amb_c.lerp(lc, 0.85), lit_frac)
 		amb_e = lerpf(amb_e * float(ll.get("dark_ambient_mult", 1.0)) * (1.0 - dim), float(cfg.get("lit_ambient_energy", ll.get("lit_ambient_energy", 2.0))), lit_frac)
 		fm = lerpf(float(ll.get("dark_fog_mult", 1.0)) * (1.0 + dim), float(ll.get("lit_fog_mult", 0.5)), lit_frac)
-	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm, u)
+	# In a safe camp the dark is a warm one (lighting.json is the crypt's; these are the camp's own).
+	var home: float = wd.camp_deep(main.P.x, main.P.z)
+	amb_c = amb_c.lerp(CAMP_AMBIENT, home)
+	amb_e = lerpf(amb_e, CAMP_AMBIENT_ENERGY, home)
+	env.fog_density = lerpf(base_fog, float(cfg.get("fog_density", 0.05)) * fm * (1.0 - 0.6 * home), u)
 	# No sky down here for wet stone and iron to mirror.
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if u > 0.5 else Environment.REFLECTION_SOURCE_BG
 	# And where a floor's far walls are left out (crypt_builder.gd), the dark shows, not the sky.
@@ -280,7 +284,7 @@ func _dark(inside: bool, dt: float) -> void:
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_c, u)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, u)
 	env.tonemap_exposure = lerpf(env.tonemap_exposure, 1.15, u)
-	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))), float(cfg.get("fill_energy", 0.5)) * lerpf(0.75 * (1.0 - dim), 1.15, lit_frac), u)
+	_half_light(Color(str(cfg.get("fill", "#6a5cb0"))).lerp(CAMP_FILL, home), lerpf(float(cfg.get("fill_energy", 0.5)) * lerpf(0.75 * (1.0 - dim), 1.15, lit_frac), CAMP_FILL_ENERGY, home), u)
 
 
 ## True where the unlit gloom doesn't reach: a boss's room and a safe camp are lit by their own fires.
@@ -294,6 +298,11 @@ func _keeps_light() -> bool:
 			return true
 	return false
 
+
+const CAMP_AMBIENT := Color("#bd9a7a")
+const CAMP_AMBIENT_ENERGY := 0.95
+const CAMP_FILL := Color("#b48a68")
+const CAMP_FILL_ENERGY := 0.55
 
 var _half := Vector4(-1, 0, 0, 0)
 
@@ -734,6 +743,7 @@ func _load_deep() -> void:
 				if int(d.get("map", 1)) < 5:
 					_vault_moved()
 					_open_passed(_deepest_known())
+				_fewer_braziers(int(d.get("fires", 10)))
 				_moved_braziers()
 	# whoever wakes on a floor has been let down to it
 	_open_passed(wd.crypt_level(main.P.x / wd.C - wd.CT0) if wd.in_crypt(main.P.x, main.P.z) else 0)
@@ -742,6 +752,7 @@ func _load_deep() -> void:
 			mark(k, false)
 	deep["name"] = str(main.P.name)
 	deep["map"] = main.MAP_VERSION
+	deep["fires"] = PER_FLOOR
 	surprises.settle()
 	if not deep["attuned"].has("barrow"):
 		deep["attuned"].append("barrow")
@@ -1270,7 +1281,7 @@ func _homes(fl: int) -> Array:
 ## Deep-crypt thread, Dec 20 (Nick: "bringing light to the darkness"). Braziers start cold: light
 ## one (click it, or press the "interact" key beside it) and it burns for good. The more of a floor's braziers burn, the further its dark draws back;
 ## lighting them all lifts it for good and is worth some experience. Kept in the deep save.
-## Nick, Dec 24: every floor has exactly ten, none in its boss room (boss rooms are lit by hung fire
+## Nick, Dec 25: every floor has exactly five (ten before), none in its boss room (boss rooms are lit by hung fire
 ## bowls, crypt_builder.gd _hanging_lamp), and each one still cold when the boss is fought makes the
 ## boss stronger (boss_mult, used by boss_fights.gd).
 
@@ -1296,9 +1307,32 @@ func cold_braziers(n: int) -> int:
 
 
 ## How much stronger floor n's boss is in health, damage and armour for its cold braziers: 1.0 when
-## all are lit, and light_loop "boss_per_cold" more for each one that isn't (Nick, Dec 24: 15%).
+## all are lit, and light_loop "boss_per_cold" more for each one that isn't (30%: five cold ones weigh what ten at 15% did).
 func boss_mult(n: int) -> float:
 	return 1.0 + float(wd.cr.get("light_loop", {}).get("boss_per_cold", 0.0)) * cold_braziers(n)
+
+
+const PER_FLOOR := 5   # braziers on every floor
+
+
+## A deep save from when floors had "had" braziers: the same share of each floor stays lit, rounded up,
+## and those are the braziers nearest to the ones that were lit. A floor lit all through is in "lifted".
+func _fewer_braziers(had: int) -> void:
+	if had <= PER_FLOOR:
+		return
+	var by := {}
+	for id in deep["lit"]:
+		var n: int = wd.crypt_level(float(str(id).trim_prefix("b").get_slice("_", 0)) * 0.5)
+		if not by.has(n):
+			by[n] = []
+		if not by[n].has(id):
+			by[n].append(id)
+	var out: Array = []
+	for n in by:
+		deep["lit"] = by[n]
+		_moved_braziers()
+		out.append_array(deep["lit"].slice(0, ceili(float(by[n].size()) * PER_FLOOR / had)))
+	deep["lit"] = out
 
 
 ## A deep save made before the braziers moved (Dec 24) lit braziers that are gone now. Each such one

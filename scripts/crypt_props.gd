@@ -56,6 +56,8 @@ func build_level(n: int) -> void:
 	for l in cb.lore:
 		if int(l["level"]) == n:
 			l["node"] = _wall_lore(l) if l["wall_art"] != null and cb.cave != null else _lore_mark(l["pos"], str(l["kind"]))
+			if str(l["kind"]) == "journal":
+				l["pos"] = l["node"].position
 
 
 # ---------------- materials ----------------
@@ -256,7 +258,7 @@ func _prop(kind: String, pos: Vector3, ry: float, sc: float, d: Dictionary) -> v
 		"tent":
 			_tent(pos, ry)
 		"campfire":
-			_campfire(pos)
+			_campfire(pos, sc)
 		"crate", "barrel":
 			if cb.decor.place(kind, pos, ry) != null:
 				pass
@@ -721,10 +723,11 @@ func _tent(pos: Vector3, ry: float) -> void:
 	_part(h, sk, "bone", Vector3(1.7, 1.35, 1.4))
 
 
-func _campfire(pos: Vector3) -> void:
+## flame: how tall the fire burns; a low one goes under a pot.
+func _campfire(pos: Vector3, flame := 1.0) -> void:
 	if cb.decor.place("campfire", pos, rng.randf() * TAU) != null:
 		var fire := _holder(pos, 0.0)
-		_flame(fire, Vector3(0, 0.15, 0), 1.3)
+		_flame(fire, Vector3(0, 0.15, 0), 1.3 * flame)
 		_light(fire, Vector3(0, 1.3, 0), "#ff8a3a", 11.0, 2.2)
 		return
 	var wb = _wb()
@@ -1235,7 +1238,7 @@ func waystone_at(parent: Node3D, pos: Vector3, footing := 0.0) -> Node3D:
 ## gold glow so it can be found in the dark.
 func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 	var wb = _wb()
-	var h := _holder(pos, facing(pos))
+	var h := _lectern_spot(pos) if kind == "journal" and cb.cave != null else _holder(pos, facing(pos))
 	match kind:
 		"journal":
 			if not _set_in(h, "lectern", 1.1):
@@ -1278,10 +1281,8 @@ func _lore_mark(pos: Vector3, kind: String) -> Node3D:
 	return h
 
 
-## A writing scratched into the nearest rock. The entry's place moves to just in front of it,
-## so reading, the name tag and walking over work as they do for a standing piece.
-func _wall_lore(l: Dictionary) -> Node3D:
-	var from := Vector2(l["pos"].x, l["pos"].z)
+## The nearest rock to a spot, as [a point on its edge, the way out into the open].
+func _nearest_rock(from: Vector2) -> Array:
 	var toward := Vector2.ZERO
 	var near := INF
 	for k in 32:
@@ -1295,8 +1296,35 @@ func _wall_lore(l: Dictionary) -> Node3D:
 	# face the marks the way the rock itself faces there, not along the ray that found it
 	var hit := from + toward * near
 	var grad: Vector2 = cb.cave._field(hit)[1]
-	var out := grad.normalized() if grad.length() > 1e-5 else -toward
-	var face: Vector2 = cb.cave.wall_at(hit + out * 0.3, out, 1.35)
+	return [hit, grad.normalized() if grad.length() > 1e-5 else -toward]
+
+
+## A lectern's place: its back to the nearest rock and the reader's side into the open, wherever
+## in the room barrow.json put it. "behind" and "ahead" are kept for tests/lectern_check.gd.
+func _lectern_spot(pos: Vector3) -> Node3D:
+	var rock := _nearest_rock(Vector2(pos.x, pos.z))
+	var hit: Vector2 = rock[0]
+	var out: Vector2 = rock[1]
+	# the rock leans and bulges: stand clear of it both at the foot and at the desk
+	var back := -INF
+	for y in [0.15, 0.6, 1.1]:
+		back = maxf(back, (cb.cave.wall_at(hit + out * 0.3, out, y) - hit).dot(out))
+	var at := hit + out * (back + 0.34)
+	var h := _holder(Vector3(at.x, pos.y, at.y), atan2(out.x, out.y))
+	var ahead := 0.0
+	while ahead < 4.0 and cb.cave._field(at + out * (ahead + 0.25))[0] > 0.0:
+		ahead += 0.25
+	h.set_meta("behind", (at - hit).dot(out))
+	h.set_meta("ahead", ahead)
+	return h
+
+
+## A writing scratched into the nearest rock. The entry's place moves to just in front of it,
+## so reading, the name tag and walking over work as they do for a standing piece.
+func _wall_lore(l: Dictionary) -> Node3D:
+	var rock := _nearest_rock(Vector2(l["pos"].x, l["pos"].z))
+	var out: Vector2 = rock[1]
+	var face: Vector2 = cb.cave.wall_at(rock[0] + out * 0.3, out, 1.35)
 	var h := _holder(Vector3(face.x, l["pos"].y, face.y), atan2(out.x, out.y))
 	var dec := WallWriting.decal(l["wall_art"])
 	dec.basis = Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)

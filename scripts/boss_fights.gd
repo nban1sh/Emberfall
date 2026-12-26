@@ -21,20 +21,10 @@ void fragment() {
 	ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * max(rim, lead));
 	ALPHA = clamp(0.13 + 0.17 * fill + 0.55 * rim + 0.3 * lead, 0.0, 0.85) * col.a;
 }"
-const POOL_CODE := "shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0, 0.4, 0.1, 1.0);
-uniform float life = 1.0;
-void fragment() {
-	float a = atan(UV2.y, UV2.x);
-	float d = UV.x + 0.05 * sin(a * 5.0 + TIME * 0.7) + 0.04 * sin(a * 9.0 - TIME);
-	float body = smoothstep(0.98, 0.72, d);
-	float swirl = 0.5 + 0.5 * sin(d * 13.0 - TIME * 2.2 + 1.5 * sin(a * 3.0));
-	ALBEDO = col.rgb * (0.55 + 0.6 * swirl);
-	ALPHA = body * (0.34 + 0.2 * swirl) * life;
-}"
-
 const ChainFall = preload("res://scripts/chain_fall.gd")
+const ChainLash = preload("res://scripts/chain_lash.gd")
+const REEL := 24.0     # metres a second someone on the hook is dragged
+const LAND := 2.6      # metres in front of the boss they are dropped
 const SOON := 1.35   # how long before a marked blow lands someone standing in it moves
 const PLAN := 2.2    # how far ahead they look for where to go
 
@@ -50,9 +40,9 @@ var pushes: Array = []    # {"e", "dx", "dz", "t"}: whoever is being thrown or h
 var bar: Control          # boss_bar.gd
 var warning: Control      # attack_warning.gd
 var chains := {}          # boss type -> the weights hung over its room (chain_fall.gd)
+var lashes := {}          # boss type -> the hook and chains it throws and swings (chain_lash.gd)
 var gates := {}           # boss type -> the gate's Node3D while it is shut
 var _mark_sh: Shader
-var _pool_sh: Shader
 var _wipe_t := 0.0
 var locks                 # boss_locks.gd: the sealed doors that wait for each boss's quest
 
@@ -71,8 +61,6 @@ func setup(main_ref) -> void:
 	locks.setup(main, self, d)
 	_mark_sh = Shader.new()
 	_mark_sh.code = MARK_CODE
-	_pool_sh = Shader.new()
-	_pool_sh.code = POOL_CODE
 	if main.hud != null and main.hud.game_box != null:
 		bar = preload("res://scripts/boss_bar.gd").new()
 		bar.fights = self
@@ -135,6 +123,7 @@ func tick(dt: float) -> void:
 			elif active.has(m):
 				_hang(m)
 				_fight(m, dt)
+				_float(m, dt)
 			else:
 				_hang(m)
 				_wait(m, dt)
@@ -229,7 +218,8 @@ func _start(m) -> void:
 		if b.has("seat"):
 			m.ex["st"]["rise"] = 0.0
 		else:
-			m.ex["act"] = {"anim": "raise", "t": 0.0, "hit": 1.2, "len": 2.4}
+			# one that floats weeps on for a moment before it rises
+			m.ex["act"] = {"anim": "raise", "t": -float(b.get("float", {}).get("wake", 0.0)), "hit": 1.2, "len": 2.4}
 		main.sfx("aggro")
 		main.shake(0.12)
 	if d.has("aggro_yell"):
@@ -261,11 +251,15 @@ func _close(m) -> void:
 	m.ex.erase("act")
 	if float(m.ex.get("walk", 0.0)) > 0.0:
 		_seat(m, 0.0, 0.0)      # what is left of it lies where it can be reached
-	m.ex["lift"] = 0.0
+	if m.dead and data[m.mob_type].has("float"):
+		_come_down(m)
+	else:
+		m.ex["lift"] = 0.0
+	m.ex.erase("under")
 	m.ex["pose"] = str(data[m.mob_type].get("pose", "")) if not m.dead else ""
 	_glow(m, false)
 	pushes.clear()
-	main.P.buffs = main.P.buffs.filter(func(b): return b["id"] != "wound")
+	main.P.buffs = main.P.buffs.filter(func(b): return not b["id"] in ["wound", "boss_hook"])
 	_gate(m, false)
 	if m.bubble != null:
 		m.bubble.visible = false
@@ -360,6 +354,125 @@ func _fight(m, dt: float) -> void:
 	_melee(m, st, tgt, dt)
 
 
+# ---------------- a boss that floats (bosses.json "float") ----------------
+## Nick, Dec 25: Mother Wrack weeps on the ground until someone comes, then hangs in the air. Keeps her
+## (and her echoes, so nothing tells them apart) "up" metres off the floor, higher for a move with "rise",
+## and lets her drop when she is staggered. "pose" is how she hangs between attacks.
+func _float(m, dt: float) -> void:
+	var f: Dictionary = data[m.mob_type].get("float", {})
+	if f.is_empty() or not active.has(m) or not m.ex.has("st"):
+		return
+	var st: Dictionary = m.ex["st"]
+	var cur: Dictionary = st.get("cur", {})
+	if str(cur.get("kind", "")) == "dive":
+		return            # _dive has her
+	var act: Dictionary = m.ex.get("act", {})
+	var asleep: bool = float(st["intro"]) > 0.0 and float(act.get("t", 1.0)) < 0.0
+	var down: bool = str(m.ex.get("pose", "")) == "stagger"
+	var want := 0.0 if asleep or down else float(cur.get("mv", {}).get("rise", f["up"]))
+	if str(cur.get("kind", "")) == "charge" and float(cur["t"]) >= float(cur["wind"]):
+		want = minf(want, 0.4)      # down at them, along the floor
+	st["up"] = move_toward(float(st.get("up", 0.0)), want, dt * (5.0 if down else 1.1 + absf(want - float(st.get("up", 0.0))) * 2.0))
+	if str(m.ex.get("pose", "")) == "" and not asleep or str(m.ex.get("pose", "")) == str(data[m.mob_type].get("pose", "")) and not asleep:
+		m.ex["pose"] = str(f["pose"])
+	m.ex["lift"] = _bob(float(st["up"]), float(st["t"]))
+	for o in st["objects"]:
+		if o.ex.get("echo", false) and not o.dead:
+			o.ex["lift"] = _bob(float(st["up"]), float(st["t"]) + o.x * 1.7)
+
+
+func _bob(up: float, t: float) -> float:
+	return up + 0.09 * sin(t * 1.7) * minf(up, 1.0)
+
+
+## A floating boss that dies sinks to the floor as it falls.
+func _come_down(m) -> void:
+	var from := maxf(0.0, float(m.ex.get("lift", 0.0)))
+	m.ex["lift"] = from
+	if m.m.get("boss") != null:
+		m.m["boss"].pull = {}
+	var tw: Tween = main.create_tween()
+	tw.tween_method(func(v: float): m.ex["lift"] = v, from, 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## Down through the water, then up out of it under someone's feet, once for every mark the move laid.
+func _dive(m, st: Dictionary, cur: Dictionary) -> void:
+	const DEEP := -3.8
+	var t: float = cur["t"]
+	var own: Array = cur["own"]
+	var sink := float(cur["mv"].get("sink", 0.8))
+	if t < sink:
+		m.ex["lift"] = lerpf(float(cur["up"]), DEEP, smoothstep(0.15, 1.0, t / sink))
+		if not cur.get("in", false) and float(m.ex["lift"]) < 0.0:
+			cur["in"] = true
+			_splash(m.x, m.z, 1.0)
+	else:
+		m.ex["lift"] = DEEP
+		for i in own.size():
+			var w: Dictionary = own[i]
+			var a: float = t - float(w["secs"])
+			if a < -0.2 or not w["shown"] or (i < own.size() - 1 and a > 0.65):
+				continue
+			if not w.get("up", false):
+				w["up"] = true
+				m.x = float(w["x"])
+				m.z = float(w["z"])
+				m.face = atan2(main.P.x - m.x, main.P.z - m.z)
+				m.ex["act"] = {"anim": "erupt", "t": 0.0, "hit": 0.25, "len": 0.85}
+				_splash(m.x, m.z, 2.2)
+			var top := 1.5
+			m.ex["lift"] = lerpf(DEEP, top, smoothstep(-0.2, 0.1, a))
+			if i < own.size() - 1:
+				m.ex["lift"] = lerpf(float(m.ex["lift"]), DEEP, smoothstep(0.3, 0.65, a))
+			st["up"] = float(m.ex["lift"])
+	m.evading = float(m.ex["lift"]) < -1.5
+	m.ex["under"] = m.evading
+
+
+## Black water thrown up from the floor.
+func _splash(x: float, z: float, size: float) -> void:
+	main.sfx("gust", 0.6)
+	if Vector2(x - main.P.x, z - main.P.z).length() > 45.0:
+		return
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.16, 0.34)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = cb._flash_tex()
+	q.material = mt
+	p.mesh = q
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.amount = roundi(26 * size)
+	p.lifetime = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.5 * size
+	p.emission_ring_inner_radius = 0.1
+	p.emission_ring_height = 0.1
+	p.direction = Vector3.UP
+	p.spread = 24.0
+	p.gravity = Vector3(0, -11.0, 0)
+	p.initial_velocity_min = 1.6 * size
+	p.initial_velocity_max = 3.4 * size
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.7
+	var g := Gradient.new()
+	g.set_color(0, Color(0.36, 0.62, 0.55, 0.8))
+	g.set_color(1, Color(0.05, 0.12, 0.11, 0.0))
+	p.color_ramp = g
+	p.position = Vector3(x, wd.wet_y(x, z) + 0.05, z)
+	main.world_root.add_child(p)
+	p.emitting = true
+	var tw: Tween = main.create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_callback(p.queue_free)
+
+
 func _target(m):
 	var tgt = main.P
 	var best := -1.0
@@ -435,6 +548,12 @@ func _held(m, st: Dictionary, _dt: float) -> bool:
 
 
 func _melee(m, st: Dictionary, tgt, dt: float) -> void:
+	if st.has("swipe"):       # one that hangs in a pose needs its plain blow shown as a move
+		st["swipe"] = float(st["swipe"]) + dt
+		if float(st["swipe"]) < 0.6:
+			m.ex["act"] = {"anim": "swipe", "t": st["swipe"], "hit": 0.14, "len": 0.6}
+		else:
+			st.erase("swipe")
 	var reach: float = 1.9 + m.r
 	var d: float = cb.dist(m, tgt)
 	if d > reach:
@@ -446,6 +565,8 @@ func _melee(m, st: Dictionary, tgt, dt: float) -> void:
 	if d <= reach + 0.4 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = cb.SWING_ANIM
+		if data[m.mob_type].has("float"):
+			st["swipe"] = 0.0
 		cb.deal(m, tgt, m.dmg * float(rules["swing"]) * rng.randf_range(0.85, 1.1))
 
 
@@ -912,14 +1033,18 @@ func make_object(d: Dictionary) -> Dictionary:
 func _choose(m, st: Dictionary, tgt, ids: Array) -> bool:
 	var d: float = cb.dist(m, tgt)
 	var ready: Array = []
-	for id in ids:
+	for id: String in ids:
 		var mv: Dictionary = data[m.mob_type]["moves"][id]
 		var r: Array = mv.get("range", [0, 30])
-		if float(st["cds"].get(id, 0.0)) <= 0.0 and d >= float(r[0]) and d <= float(r[1]) + m.r and not (cb.rooted(m) and str(mv.get("kind", "")) in ["charge", "leap", "eat"]):
+		if float(st["cds"].get(id, 0.0)) <= 0.0 and d >= float(r[0]) and d <= float(r[1]) + m.r and not (cb.rooted(m) and str(mv.get("kind", "")) in ["charge", "leap", "eat", "dive"]):
 			ready.append(id)
 	if ready.is_empty():
 		return false
-	return _begin(m, st, tgt, str(ready[rng.randi() % ready.size()]))
+	var id: String = str(ready[rng.randi() % ready.size()])
+	var first: Dictionary = data[m.mob_type]["moves"][id].get("near", {})
+	if not first.is_empty() and cb.dist(m, main.P) < float(first["within"]):
+		id = str(first["move"])      # the hook is for someone out of reach, so put them there
+	return _begin(m, st, tgt, id)
 
 
 func _begin(m, st: Dictionary, tgt, id: String) -> bool:
@@ -927,6 +1052,7 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 	var g: Array = rules.get("gap", [2.2, 3.4])
 	st["gap"] = rng.randf_range(float(g[0]), float(g[1]))
 	st["cds"][id] = float(mv["cooldown"])
+	st.erase("swipe")
 	var wind := float(mv["windup"])
 	m.face = atan2(tgt.x - m.x, tgt.z - m.z)
 	var cur := {"kind": str(mv.get("kind", "")), "mv": mv, "t": 0.0, "wind": wind, "len": wind + float(mv.get("recover", 0.6)), "face": m.face, "hp": m.hp}
@@ -937,6 +1063,10 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 		_hint(st, str(mv["hint"]))
 	_lay(m, st, tgt, mv)
 	match str(cur["kind"]):
+		"hook":
+			cur["len"] = INF      # it is over when whoever it catches has landed
+			m.ex["act"]["len"] = wind + 3.0
+			main.sfx("chain_rattle")
 		"charge":
 			var far := 0.0
 			while far < float(mv["length"]) and wd.walkable(m.x + sin(m.face) * (far + 0.5), m.z + cos(m.face) * (far + 0.5), 0.5):
@@ -946,6 +1076,10 @@ func _begin(m, st: Dictionary, tgt, id: String) -> bool:
 			_mark(m, st, {"shape": "line", "length": maxf(far, 2.0), "width": mv["width"], "mult": 0.0}, Vector2(m.x, m.z), m.face, wind + 0.2)
 			st["marks"][-1]["mv"] = mv
 			cur["hits"] = []
+		"dive":
+			cur["own"] = st["marks"].filter(func(w): return is_same(w.get("mv"), mv))
+			cur["up"] = float(m.ex.get("lift", 0.0))
+			cur["len"] = float(cur["own"][-1]["secs"]) + 0.9
 		"leap":
 			cur["from"] = Vector2(m.x, m.z)
 			cur["to"] = _open_near(Vector2(tgt.x, tgt.z), 0.8) if not mv.has("spot") else _spot(m, mv["spot"])
@@ -1036,6 +1170,14 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 			w["x"] = w["follow"].x
 			w["z"] = w["follow"].z
 			_draw(m, w)
+		if w["mk"].get("aim", false):
+			w["x"] = m.x
+			w["z"] = m.z
+			w["face"] = atan2(main.P.x - m.x, main.P.z - m.z)
+			if w["node"] != null:
+				w["node"].position = Vector3(m.x, w["node"].position.y, m.z)
+				w["node"].rotation.y = float(w["face"])
+				w["node"].scale.z = maxf(0.05, cb.dist(m, main.P) / float(w["mk"]["length"]))
 		if w["node"] != null:
 			var span: float = float(w["lead"]) if w["follow"] != null else float(w["secs"])
 			(w["mat"] as ShaderMaterial).set_shader_parameter("k", clampf(1.0 - left / maxf(span, 0.01), 0.0, 1.0))
@@ -1045,6 +1187,8 @@ func _marks(m, st: Dictionary, dt: float) -> void:
 				main.sfx("chain_rattle")
 			c.warn(int(w["mk"]["phase"]), left)
 		if left > 0.0:
+			if w["shown"]:
+				cb.attacks.coming(_look(m, w), _at(m, w), float(w["mk"].get("radius", 3.0)), left, dt)
 			continue
 		st["marks"].erase(w)
 		_drop(w)
@@ -1057,8 +1201,7 @@ func _land(m, st: Dictionary, w: Dictionary) -> void:
 	var mk: Dictionary = w["mk"]
 	var col := Color(str(mk.get("color", data[m.mob_type].get("color", "#ff6a3a"))))
 	var at := {"x": w["x"], "z": w["z"], "y": wd.wet_y(w["x"], w["z"]) if wd.in_crypt(w["x"], w["z"]) else m.y}
-	if str(mk["shape"]) in ["circle", "ring"]:
-		_burst(at, float(mk["radius"]), col)
+	_show_blow(m, w, col)
 	if mk.has("fall") and chains.has(m.mob_type):
 		var c = chains[m.mob_type]
 		c.strike(int(mk["phase"]))
@@ -1195,6 +1338,8 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 	cur["t"] = float(cur["t"]) + dt
 	var t: float = cur["t"]
 	_act_time(m, dt)
+	if mv.has("whirl"):
+		_whirl(m, mv, t)
 	match str(cur["kind"]):
 		"stagger":
 			if t >= float(cur["len"]):
@@ -1206,23 +1351,39 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 				return
 			if float(cur["far"]) <= 0.0:
 				m.ex["pose"] = ""
-				if cur["hit_wall"]:
+				if cur["hit_wall"] and mv.has("stagger"):
 					main.shake(0.25)
-					cb._dust_burst(m, 3.0, 30)
+					cb.attacks.land("stone", {"radius": 2.6}, Vector3(m.x, m.y, m.z))
 					_stagger(m, float(mv["stagger"]))
 				else:
 					st.erase("cur")
+					if mv.has("then"):
+						_begin(m, st, tgt, str(mv["then"]))
 				return
-			m.ex["pose"] = "run"
+			var fast := float(mv.get("speed", 17.0))
+			var wide := float(mv["width"]) * 0.5 + 0.7
+			if mv.has("pose"):
+				wide = float(mv["width"]) * 0.5 - 0.1      # no wider than the lane on the floor
+				if not cur.get("off", false):      # the lane stays marked until it has been flown through
+					cur["off"] = true
+					_mark(m, st, {"shape": "line", "length": maxf(float(cur["far"]), 2.0), "width": mv["width"], "mult": 0.0}, Vector2(m.x, m.z), m.face, float(cur["far"]) / fast)
+					st["marks"][-1]["mv"] = mv
+			m.ex["pose"] = str(mv.get("pose", "run"))
 			m.moving = true
-			m.cur_speed = 17.0
-			var step := minf(17.0 * dt, float(cur["far"]))
+			m.cur_speed = fast
+			var step := minf(fast * dt, float(cur["far"]))
 			cur["far"] = float(cur["far"]) - step
 			m.x += sin(m.face) * step
 			m.z += cos(m.face) * step
-			cb._dust_burst(m, 1.0, 2)
+			if mv.has("pose"):
+				cur["wet"] = float(cur.get("wet", 0.0)) + step
+				if float(cur["wet"]) > 2.5:
+					cur["wet"] = 0.0
+					_splash(m.x, m.z, 0.6)
+			else:
+				cb.attacks.wake(m)
 			for e in [main.P] + main.party.members():
-				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < float(mv["width"]) * 0.5 + 0.7:
+				if not e.dead and not cur["hits"].has(e) and cb.dist(m, e) < wide:
 					cur["hits"].append(e)
 					if e == main.P:
 						cb.cause = {"move": str(mv["name"]), "marked": float(cur["wind"]), "tip": tip(mv, {"shape": "line"})}
@@ -1232,6 +1393,8 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 					if main.P.dead or not active.has(m):
 						return
 			return
+		"dive":
+			_dive(m, st, cur)
 		"leap":
 			var from: Vector2 = cur["from"]
 			var to: Vector2 = cur["to"]
@@ -1239,23 +1402,139 @@ func _step(m, st: Dictionary, tgt, dt: float) -> void:
 			m.x = lerpf(from.x, to.x, k)
 			m.z = lerpf(from.y, to.y, k)
 			m.ex["lift"] = float(cur["lift"]) * (1.0 - k) + 3.2 * sin(k * PI)
-		"pull":
-			if t >= float(cur["wind"]) and not cur.get("done", false):
-				cur["done"] = true
-				for e in [main.P] + main.party.members():
-					if not e.dead and cb.dist(m, e) < float(mv["marks"][0]["radius"]):
-						_throw(e, Vector2(m.x - e.x, m.z - e.z), maxf(0.0, cb.dist(m, e) - 2.6))
+		"hook":
+			_hook(m, st, cur, mv, dt)
+			if m.dead or main.P.dead or not active.has(m):
+				return
 		"eat":
 			_eat(m, st, cur, mv, dt)
 			return
 	if t >= float(cur["len"]):
 		m.ex["lift"] = 0.0
+		if str(cur["kind"]) == "dive":
+			m.evading = false
+			m.ex.erase("under")
 		st.erase("cur")
 		if str(cur["kind"]) == "leap" and mv.has("stagger"):
 			main.shake(0.2)
 			_stagger(m, float(mv["stagger"]))
 		elif mv.has("then"):
-			_begin(m, st, tgt, str(mv["then"]))
+			_begin(m, st, tgt, _next(m, st, mv["then"]))
+
+
+## The move that follows: the one named, or of several any that belongs to the phase it is in.
+func _next(m, st: Dictionary, then) -> String:
+	if not then is Array:
+		return str(then)
+	var known: Array = data[m.mob_type]["phases"][maxi(0, int(st["phase"]))].get("moves", [])
+	var can: Array = then.filter(func(id): return known.has(id))
+	return str(then[0] if can.is_empty() else can[rng.randi() % can.size()])
+
+
+## The hook: swung round overhead, thrown at the player, whom it always finds, and hauled back in with them
+## on it. They fly straight over whatever stands in the way, so nothing in the room can stop the pull, and
+## come down in front of the boss, held for "snare" seconds more. Whatever it does next ("then") has to
+## leave them time to run after that.
+func _hook(m, st: Dictionary, cur: Dictionary, mv: Dictionary, dt: float) -> void:
+	var P = main.P
+	var t: float = float(cur["t"]) - float(cur["wind"])
+	var lash = lashes.get(m.mob_type)
+	var weapon = _weapon(m)
+	var hand: Vector3 = weapon.global_position if weapon != null else Vector3(m.x, m.y + 2.4, m.z)
+	var chest := Vector3(P.x, P.y + 1.1, P.z)
+	if not cur.has("down"):
+		m.face = lerp_angle(m.face, atan2(P.x - m.x, P.z - m.z), minf(1.0, dt * 10.0))
+	var body = m.m.get("boss")
+	if t < 0.0:
+		if body != null:
+			body.reach_for(Vector3(m.x, m.y + 9.0, m.z), 0.0)
+		if lash != null:
+			lash.circle(hand, Vector3(m.x, m.y + 3.7, m.z), 1.0 + t / float(cur["wind"]), weapon)
+		return
+	if body != null:      # the arm follows the hook out, then hauls it back
+		body.reach_for(chest, 0.0 if not cur.has("caught") else smoothstep(0.0, 0.25, t - float(cur["caught"])))
+	if not cur.has("fly"):
+		cur["fly"] = clampf(cb.dist(m, P) / 45.0, 0.12, 0.6)
+		main.sfx("chain_drop")
+	if t < float(cur["fly"]):
+		if lash != null:
+			lash.shot(hand, hand.lerp(chest, t / float(cur["fly"])), 1.0, weapon)
+		return
+	if not cur.has("caught"):
+		cur["caught"] = t
+		P.charging = null
+		P.cast = null
+		main.hud.set_cast(-1.0, "")
+		main.approach = null
+		for p in pushes.duplicate():
+			if p["e"] == P:
+				pushes.erase(p)
+		_snared(P, 9.0)
+		var far: float = maxf(0.0, cb.dist(m, P) - LAND)
+		if far > 1.0:      # off their feet for as long as it takes, but never much above head height
+			P.air = true
+			P.vy = clampf(float(main.game.get("gravity", 18.0)) * far / REEL * 0.5, 2.5, 6.0)
+		m.ex["act"] = {"anim": "haul", "t": 0.0, "hit": maxf(0.3, far / REEL), "len": far / REEL + 0.7}
+		main.shake(0.2)
+		main.sfx("chain_rattle")
+		cb._dust_burst(P, 1.0, 8)
+		if float(mv.get("mult", 0.0)) > 0.0:
+			cb.cause = {"move": str(mv["name"]), "tip": tip(mv, {"shape": "circle"})}
+			_strike(m, st, P, float(mv["mult"]), false)
+			if P.dead or not active.has(m):
+				return
+	if not cur.has("down"):
+		var d: float = cb.dist(m, P)
+		var go := minf(REEL * dt, d - LAND)
+		if go > 0.0:
+			P.x += (m.x - P.x) / d * go
+			P.z += (m.z - P.z) / d * go
+		if d - go <= LAND + 0.05:
+			var at := _open_near(Vector2(P.x, P.z), main.PLAYER_R)
+			P.x = at.x
+			P.z = at.y
+			cur["down"] = t
+			_snared(P, float(mv["snare"]))
+			cb._dust_burst(P, 1.4, 10)
+			cur["len"] = float(cur["t"]) + float(mv.get("recover", 0.25))
+	if lash != null:
+		lash.shot(hand, Vector3(P.x, P.y + 1.1, P.z), 0.0 if not cur.has("down") else 0.6, weapon)
+
+
+## Held on the chain: free to fight, but not to walk.
+func _snared(e, secs: float) -> void:
+	cb.buff(e, {"id": "boss_hook", "status": "hooked", "dur": secs, "root": true})
+
+
+## The hook in the boss's hand, or null.
+func _weapon(m):
+	var root = m.m.get("root")
+	if root == null or not root.has_meta("weapon_node"):
+		return null
+	var w = root.get_meta("weapon_node")
+	return w if is_instance_valid(w) and w.is_inside_tree() else null
+
+
+## A move with "whirl": the chains go round faster and faster and reach the outer edge of each of its
+## rings just as that ring lands.
+func _whirl(m, mv: Dictionary, t: float) -> void:
+	var lash = lashes.get(m.mob_type)
+	if lash == null:
+		return
+	var wind := float(mv["windup"])
+	var reach := lerpf(0.8, ChainLash.CLOSE - 0.5, smoothstep(0.0, wind * 0.7, t))
+	var last := wind
+	for mk in mv["marks"]:
+		last = wind + float(mk.get("delay", 0.0))
+		reach = lerpf(reach, float(mk["radius"]), smoothstep(last - 0.3, last, t))
+	reach = lerpf(reach, 0.8, smoothstep(last + 0.12, last + 0.45, t))
+	if t > last + 0.45:
+		return
+	var body = m.m.get("boss")
+	if body != null:
+		body.reach_for(Vector3(m.x, m.y + 9.0, m.z), 0.0)
+	var turn := t * 3.0 + 2.2 * minf(t, wind) * minf(t, wind) + 7.0 * maxf(0.0, t - wind)
+	lash.storm(Vector3(m.x, m.y, m.z), turn, reach, smoothstep(wind * 0.5, wind, t), _weapon(m))
 
 
 func _eat(m, st: Dictionary, cur: Dictionary, mv: Dictionary, dt: float) -> void:
@@ -1316,6 +1595,11 @@ func _shove(dt: float) -> void:
 
 
 # ---------------- who stands where ----------------
+## A faint mark that hurts nobody only announces what is coming; there is no stepping out of it.
+func _only_news(w: Dictionary) -> bool:
+	return w["mk"].get("faint", false) and float(w["mk"].get("mult", 0.0)) <= 0.0
+
+
 ## Whether a point is inside a mark or a pool. For "safe" marks: outside every circle of light.
 func inside(w: Dictionary, x: float, z: float) -> bool:
 	var mk: Dictionary = w["mk"]
@@ -1359,7 +1643,7 @@ func danger(x: float, z: float, secs := 9.0, seen := 0.0) -> bool:
 				return true
 		for w in st["marks"]:
 			var ahead := maxf(secs, 3.6) if secs >= SOON and str(w["mk"]["shape"]) == "safe" else secs
-			if w["shown"] and float(w["secs"]) - float(w["t"]) <= ahead and float(w["t"]) >= seen and inside(w, x, z):
+			if w["shown"] and not _only_news(w) and float(w["secs"]) - float(w["t"]) <= ahead and float(w["t"]) >= seen and inside(w, x, z):
 				return true
 	return false
 
@@ -1387,7 +1671,7 @@ func dodge(e, dt: float, seen := 0.4, spd := 7.5) -> bool:
 func _due(seen: float) -> Array:
 	return _all("marks").filter(func(w):
 		var left: float = float(w["secs"]) - float(w["t"])
-		return w["shown"] and float(w["t"]) >= seen and left <= (3.6 if str(w["mk"]["shape"]) == "safe" else PLAN))
+		return w["shown"] and not _only_news(w) and float(w["t"]) >= seen and left <= (3.6 if str(w["mk"]["shape"]) == "safe" else PLAN))
 
 
 func _all(what: String) -> Array:
@@ -1471,6 +1755,12 @@ func _gate(m, shut: bool) -> void:
 ## Hangs the chains of a "fall" mark over the boss's room. Done as
 ## its floor is entered, not when the attack comes. "hangs": true in bosses.json asks for it.
 func _hang(m) -> void:
+	if data[m.mob_type].get("lash", false) and not lashes.has(m.mob_type) and m.ex.has("arena") and main.crypt.level == int(m.ex["arena"]["level"]):
+		var l := ChainLash.new()
+		l.level = int(m.ex["arena"]["level"])
+		main.world_root.add_child(l)
+		l.setup(Color(str(data[m.mob_type]["color"])))
+		lashes[m.mob_type] = l
 	if chains.has(m.mob_type) or not data[m.mob_type].get("hangs", false) or not m.ex.has("arena") or main.crypt.level != int(m.ex["arena"]["level"]):
 		return
 	var b: Dictionary = data[m.mob_type]
@@ -1502,14 +1792,15 @@ func _hang(m) -> void:
 
 
 func _hung(dt: float) -> void:
-	for t in chains.keys():
-		var c = chains[t]
-		if not is_instance_valid(c) or main.crypt.level != c.level:
-			chains.erase(t)
-			if is_instance_valid(c):
-				c.queue_free()
-			continue
-		c.step(dt)
+	for all: Dictionary in [chains, lashes]:
+		for t in all.keys():
+			var c = all[t]
+			if not is_instance_valid(c) or main.crypt.level != c.level:
+				all.erase(t)
+				if is_instance_valid(c):
+					c.queue_free()
+				continue
+			c.step(dt)
 
 
 ## What closes the door: a grid of iron, or in the caves a row of sharpened stakes.
@@ -1541,7 +1832,12 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 	var shape := str(mk["shape"])
 	var root := Node3D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = _pool_sh if pool else _mark_sh
+	if pool:
+		mat = cb.attacks.pool(w["lv"])
+		if str(w["lv"].get("status", "")) == "burn":
+			cb.attacks.pool_flames(root, float(mk["radius"]))
+	else:
+		mat.shader = _mark_sh
 	var c: Color = col if col != null else (Color("#ffd070") if shape == "safe" else Color(1.0, 0.27, 0.12).lerp(Color(str(mk.get("color", "#ff4020"))), 0.45))
 	if mk.get("faint", false):
 		c.a = 0.45
@@ -1633,14 +1929,45 @@ func _strip(wide: float, ln: float) -> ArrayMesh:
 	return s.commit()
 
 
-## Dust and a flash where a blow lands.
-func _burst(at: Dictionary, r: float, col: Color) -> void:
-	var P = main.P
-	if Vector2(at["x"] - P.x, at["z"] - P.z).length() > 45.0 or r > 20.0:
+## How a blow looks as it lands (attack_fx.gd), over the very ground its mark covered.
+func _show_blow(m, w: Dictionary, col: Color) -> void:
+	var mk: Dictionary = w["mk"]
+	# a charge's lane, a haul on the chains, and chains that fall by themselves have their own looks
+	if float(mk.get("mult", 0.0)) <= 0.0 or mk.get("faint", false) or mk.has("fall"):
 		return
-	cb.fx(at, col, r)
-	cb._dust_burst(at, r * 0.7, 10)
-	main.sfx("spikes", 0.35)
+	var look := _look(m, w)
+	var at := _at(m, w)
+	match str(mk["shape"]):
+		"safe":
+			var spots: Array = []
+			for i in 110:
+				var p := _spot(m, [fposmod(i * 0.618034, 1.0), (i + 0.5) / 110.0])
+				if inside(w, p.x, p.y) and wd.walkable(p.x, p.y, 0.3):
+					spots.append(p)
+			cb.attacks.flood(spots, w["pts"], Color(str(data[m.mob_type]["color"])), Vector3(m.x, at.y, m.z))
+		"rows":
+			var a: Dictionary = w["arena"]
+			if a.is_empty():
+				return
+			var i := int(mk["phase"])
+			while (i + 0.5) * float(mk["width"]) < float(a["h"]) * wd.C:
+				cb.attacks.land(look, {"shape": "line", "length": float(a["w"]) * wd.C, "width": mk["width"]},
+					Vector3((wd.CT0 + float(a["x"])) * wd.C, at.y, _row0(w) + (i + 0.5) * float(mk["width"])), PI * 0.5, col)
+				i += 2
+		_:
+			cb.attacks.land(look, mk, at, float(w["face"]), col)
+
+
+func _look(m, w: Dictionary) -> String:
+	if not w.has("look"):
+		var mv: Dictionary = w.get("mv", {})
+		var id = data[m.mob_type]["moves"].find_key(mv)
+		w["look"] = cb.attacks.look_of(m.mob_type, "" if id == null else str(id), mv, w["mk"])
+	return w["look"]
+
+
+func _at(m, w: Dictionary) -> Vector3:
+	return Vector3(w["x"], wd.wet_y(w["x"], w["z"]) if wd.in_crypt(w["x"], w["z"]) else m.y, w["z"])
 
 
 ## How hard this boss's marked attacks land: the rule for all of them, times its own share.

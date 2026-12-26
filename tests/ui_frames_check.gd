@@ -93,6 +93,11 @@ func _tracker() -> void:
 func _run() -> void:
 	await _frames(5)
 	hud = main.hud
+	hud.title_screen.news_box.visible = true
+	await _window("whats_new", hud.title_screen.news_box)
+	hud.title_screen.open_settings()
+	await _window("title_settings", hud.panels["settings"])
+	hud.close_panel("settings")
 	hud.show_create(true)
 	await _window("title", hud.title_box)
 	main.hud.sel_class = "warrior"
