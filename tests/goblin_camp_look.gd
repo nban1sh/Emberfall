@@ -3,13 +3,22 @@ extends SceneTree
 ## Run it with a window:
 ##   xvfb-run -a godot --path . --resolution 1280x720 --script res://tests/goblin_camp_look.gd
 ## Options after "--": a preset (Low Medium High).
-## Saves user://goblin_camp_<preset>_<0 to 2>.png: the camp from the waystone, Rikket's stall, Vosk by the fire.
+## Saves user://goblin_camp_<preset>_<n>.png: the way in from the stair, the gate, the camp from the gate, the fire,
+## Rikket's stall, the huts, Cogg's bench, then Vosk, Snib, Cogg and Old Grub close to, without their names. A number after "--" takes only that picture.
 
 # [where the player stands (tile), what the camera looks toward (tile), how far back, how high]
 const VIEWS := [
-	[[638.0, 80.4], [632.5, 78.5], 7.0, 0.3],
-	[[631.8, 80.0], [630.6, 81.0], 3.0, 0.14],
-	[[634.6, 78.6], [636.0, 77.0], 3.2, 0.14],
+	[[640.4, 84.4], [646.0, 82.0], 5.0, 0.2],
+	[[648.6, 82.6], [653.0, 82.0], 3.5, 0.16],
+	[[657.6, 80.6], [660.6, 77.4], 5.5, 0.32],
+	[[660.0, 80.0], [660.0, 77.0], 4.0, 0.3],
+	[[658.0, 77.6], [657.1, 75.8], 3.4, 0.2],
+	[[661.5, 77.6], [663.2, 75.6], 3.6, 0.24],
+	[[662.6, 78.4], [665.0, 79.0], 3.0, 0.24],
+	[[660.2, 77.0], [659.95, 76.0], 1.6, 0.12],
+	[[659.4, 78.9], [658.9, 79.0], 1.5, 0.14],
+	[[664.3, 78.4], [664.3, 79.2], 1.4, 0.14],
+	[[661.9, 77.0], [662.5, 76.7], 1.5, 0.16],
 ]
 
 
@@ -35,6 +44,8 @@ func _run() -> void:
 	game.crypt.travel("deep")
 	await _frames(30)   # the floor is built and filled first
 	for k in VIEWS.size():
+		if args.any(func(a): return str(a).is_valid_int()) and not args.has(str(k)):
+			continue
 		var v: Array = VIEWS[k]
 		var at: Vector3 = game.wd.ct(float(v[0][0]), float(v[0][1]))
 		var to: Vector3 = game.wd.ct(float(v[1][0]), float(v[1][1]))
@@ -45,7 +56,10 @@ func _run() -> void:
 		await _frames(12)
 		for c in root.find_children("*", "CanvasLayer", true, false):
 			c.visible = false
-		(game.P.m["root"] as Node3D).visible = k == 0   # close up, the player would stand in the way
+		if k > 6:
+			for l in root.find_children("*", "Label3D", true, false):
+				l.text = ""
+		(game.P.m["root"] as Node3D).visible = k in [0, 2]   # close up, the player would stand in the way
 		await _frames(1)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://goblin_camp_%s_%d.png" % [game.gfx.current, k])
