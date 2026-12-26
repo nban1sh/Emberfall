@@ -26,6 +26,7 @@ var spell_swing := false   # the last swing let a spell go: no blade ribbon behi
 var spells = preload("res://scripts/spell_fx.gd").new()
 var status_looks = preload("res://scripts/status_looks.gd").new()   # flames, blood and ice on those who burn, bleed or freeze
 var strikes = preload("res://scripts/strike_fx.gd").new()
+var attacks = preload("res://scripts/attack_fx.gd").new()   # what enemies' area attacks look like
 var impact = preload("res://scripts/impact.gd").new()       # how the player's blows feel
 var hurt_log = preload("res://scripts/hurt_log.gd").new()   # what hurt the player, for the death window
 var cause := {}            # what the next blow dealt is, when it isn't a plain swing (fields: hurt_log.gd)
@@ -73,6 +74,7 @@ func setup(main_ref) -> void:
 	spells.setup(self)
 	status_looks.setup(self)
 	strikes.setup(self)
+	attacks.setup(self)
 	impact.setup(self)
 	hurt_log.setup(self)
 
@@ -581,29 +583,10 @@ func float_text(e, txt: String, col: Color, big: bool = false, size: int = 0) ->
 	tw.chain().tween_callback(l.queue_free)
 
 
+## A ring of light that runs outward round e.
 func fx(e, col: Color, radius: float) -> void:
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.3
-	tm.outer_radius = 0.42
-	tm.rings = 24
-	tm.ring_segments = 4
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = col
-	tm.material = m
-	var mi := MeshInstance3D.new()
-	mi.mesh = tm
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(e.x, e.y + 0.15, e.z)
-	mi.scale = Vector3(0.3, 0.1, 0.3)
-	main.world_root.add_child(mi)
-	var s := radius / 0.36
-	var tw: Tween = main.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(mi, "scale", Vector3(s, 0.1, s), 0.4)
-	tw.tween_property(m, "albedo_color:a", 0.0, 0.5)
-	tw.chain().tween_callback(mi.queue_free)
+	if _near_player(e):
+		attacks.pulse(Vector3(e.x, e.y, e.z), col, radius)
 
 
 ## A glowing bolt or arrow flying from one creature to another. Purely visual.
@@ -1602,6 +1585,7 @@ func tick(dt: float) -> void:
 	main.enchants.tick(dt)
 	spells.tick(dt)
 	strikes.tick(dt)
+	attacks.tick(dt)
 	for m in mobs:
 		if m.rest == 2:
 			continue
@@ -2387,7 +2371,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 				return false
 			m.moving = true
 			main._move_toward(m, tgt.x, tgt.z, m.speed * float(mv.get("speed", 3.2)), dt, tgt.up)
-			_dust_burst(m, 1.0, 2)
+			attacks.wake(m)
 			return true
 		"rend":
 			if t < float(mv.get("windup", 0.3)):
@@ -2409,8 +2393,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 				return true
 			m.atk_t = SWING_ANIM
 			var r := float(mv.get("radius", 4.0))
-			fx(m, Color("#ff6a3a"), r)
-			_dust_burst(m, r, 24)
+			attacks.land(str(mv.get("look", "stone")), {"shape": "circle", "radius": r}, Vector3(m.x, m.y, m.z))
 			for e in [main.P] + main.party.members() if main.party != null and main.party.has_method("members") else [main.P]:
 				if alive(e) and dist(e, m) <= r:
 					cause = {"move": slam_name(m), "marked": wind2, "tip": "Step out of the circle."}
