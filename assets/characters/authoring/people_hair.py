@@ -63,7 +63,7 @@ def shell(H,bm,mask,across,flow,thick,groove=.13,waves=26,seed=2):
 def scalp(bm,sex,low=-20.2,ears=True):
     """where hair grows, 0..1, on the vertices of the head"""
     K=L[sex]; P=co(bm); X=np.abs(P[:,0]); Y=P[:,1]; Z=P[:,2]; tp=K['top']; az=np.degrees(np.arctan2(X,-(Y-2.)))
-    hz=np.interp(az,[0,18,36,50,62,74,84,92,122,132,145,180],[tp-3.9,tp-3.7,tp-3.3,tp-5.0,tp-8.0,tp-10.2,tp-12.2,tp-12.0,tp-11.6,tp-16.,tp-19.,tp+low]); ey,ez=K['ear'][:2]
+    hz=np.interp(az,[0,18,36,50,62,74,84,92,122,132,145,180],[tp-4.7,tp-4.5,tp-4.1,tp-5.5,tp-8.0,tp-10.2,tp-12.2,tp-12.0,tp-11.6,tp-16.,tp-19.,tp+low]); ey,ez=K['ear'][:2]
     return ss(-.3,.9,Z-hz)*(1-(X>6.9)*np.exp(-((Y-ey)/2.4)**4-((Z-ez)/3.7)**4))
 # ---- hairstyles: each fills H, on the head bm of the given sex ----
 def fields(bm,sex):

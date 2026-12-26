@@ -580,7 +580,8 @@
     "anim_sets": {
       "sheathed": {"_note": "Weapons put away (scripts/sheathe.gd): only the moves that differ from the class's own.", "idle": "bow_unarmed_idle_01", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop", "walk_back": "mag_standing_walk_back", "run_back": "mag_standing_run_back", "strafe_left": "mag_standing_walk_left", "strafe_right": "mag_standing_walk_right", "run_left": "mag_standing_run_left", "run_right": "mag_standing_run_right"},
       "holy": {
-        "idle": "ss_idle",
+        "idle": "bow_unarmed_idle_01",
+        "idle_ready": "ss_idle",
         "walk": "ss_walk",
         "run": "ss_run",
         "walk_back": "ss_walk_2",
@@ -590,7 +591,7 @@
         "run_left": "ss_strafe_3",
         "run_right": "ss_strafe_4",
         "attack": "ss_slash_3",
-        "cast": "mag_standing_2h_cast_spell_01",
+        "cast": "mag_standing_1h_cast_spell_01",
         "hit": "ss_impact",
         "death": "ss_death",
         "jump": "aa_jump_up",
@@ -598,7 +599,8 @@
         "land": "aa_hard_landing"
       },
       "sword": {
-        "idle": "ss_idle",
+        "idle": "bow_unarmed_idle_01",
+        "idle_ready": "ss_idle",
         "walk": "ss_walk",
         "run": "ss_run",
         "walk_back": "ss_walk_2",
@@ -616,7 +618,8 @@
         "land": "aa_hard_landing"
       },
       "dual": {
-        "idle": "ss_idle",
+        "idle": "bow_unarmed_idle_01",
+        "idle_ready": "ss_idle",
         "walk": "ss_walk",
         "run": "ss_run",
         "walk_back": "ss_walk_2",
@@ -666,7 +669,7 @@
         "run_left": "mag_standing_run_left",
         "run_right": "mag_standing_run_right",
         "attack": "mag_standing_1h_magic_attack_01",
-        "cast": "mag_standing_2h_cast_spell_01",
+        "cast": "mag_standing_1h_cast_spell_01",
         "hit": "mag_standing_react_small_from_front",
         "death": "mag_standing_react_death_backward",
         "jump": "aa_jump_up",
