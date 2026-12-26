@@ -16,6 +16,7 @@ var gifts := 0.0      # health from braziers, in full bars
 
 func _floor(fl: int) -> void:
 	var cb = main.combat
+	_stay_dead()
 	var rest: Dictionary = cb.cd["crypt_rest"]
 	for k in {"heal": "brazier_health", "light": "brazier_mana", "mana": "mana_floor", "kill": "kill_mana"}:
 		if arg.has(k):
@@ -49,6 +50,16 @@ func _floor(fl: int) -> void:
 			hp += r[2]
 		line += "\n   %-10s draughts %4.1f  deaths %3.1f  %4.1f min  starts fights at %3d%% health %3d%% mana  braziers gave %.1f bars" % [sp, float(drunk) / n, float(deaths) / n, secs / n / 60.0, hp / n * 100, mana / n * 100, gifts / n]
 	print(line)
+
+
+## The dead stay dead, as they do on a floor the player is working through (crypt_fallen.gd). That goes by
+## the crypt's own places, which these made-up creatures don't have: they would get up again on top of the player.
+func _stay_dead() -> void:
+	var ed: Dictionary = main.combat.ed
+	for k in ["respawn_min", "respawn_max", "rare_respawn"]:
+		ed["rules"][k] = 1.0e9
+	for t in ed["types"]:
+		ed["types"][t]["respawn"] = 1.0e9
 
 
 ## The floor's groups in the order someone walking to the nearest living creature meets them.
