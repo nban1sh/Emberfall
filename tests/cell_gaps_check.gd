@@ -31,7 +31,13 @@ func _process(_d: float) -> bool:
 
 
 ## Bars and grates are thin enough to see past, so the cut that hides stonework near the player leaves them whole.
+## The stone round them is cut, or it hides a player standing in the cell.
 func _never_cut() -> void:
+	var stone := main.crypt.cb.props._mat("brick") as ShaderMaterial
+	var hides: bool = stone == null or not stone.shader.code.contains("in_the_way(VERTEX")
+	print("[cells] the stone round the bars ", "FAIL hides the player" if hides else "gives way to the player")
+	if hides:
+		fails += 1
 	for name in ["cell_bars", "cell_bars_broken", "cell_side", "door_gate_up", "door_gate_down"]:
 		var m: Mesh = main.crypt.cb.decor.mesh(name, "gaol")
 		var cut := 0
