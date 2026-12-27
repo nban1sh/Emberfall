@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/stores.gdshader" id="1"]
+[ext_resource type="Texture2DArray" path="res://assets/crypt/decor/crypt_decor_paint.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/paint = ExtResource("2")
+shader_parameter/paint_mean = 0.214

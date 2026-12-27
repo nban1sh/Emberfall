@@ -601,8 +601,8 @@ func _yard() -> void:
 	_fire_pit(-1.6, 9.2)
 	_smokehouse(8.9, -2.6, -0.25)
 	# Barrels, crates and sacks east of the porch, a target further out for practice.
-	var stores: Array = [["props/nick/barrel.glb", 5.5, 2.6, 0.2, 1.05], ["props/farm/mdvl_props_barrel_01.glb", 6.25, 3.1, 1.1, 1.0],
-		["props/farm/mdvl_props_crate_01.glb", 5.7, 3.85, 0.3, 0.6], ["props/farm/mdvl_props_sack_01.glb", 6.5, 2.15, 0.9, 0.55],
+	var stores: Array = [["props/stores/barrel_ale.glb", 5.5, 2.6, 0.2, 1.05], ["props/stores/barrel.glb", 6.25, 3.1, 1.1, 1.0],
+		["props/stores/crate.glb", 5.7, 3.85, 0.3, 0.6], ["props/farm/mdvl_props_sack_01.glb", 6.5, 2.15, 0.9, 0.55],
 		["props/farm/mdvl_props_rope_coil_01.glb", 5.95, 1.6, 0.0, 0.18], ["props/farm/mdvl_props_basket_01.glb", 7.3, -0.4, 0.4, 0.4],
 		["props/stylized-armory/SFFS_Crab_Trap.fbx", 7.4, -4.4, 0.6, 0.55], ["props/farm/mdvl_props_water_trough_01.glb", -5.6, -4.6, 1.57, 0.55]]
 	for s in stores:

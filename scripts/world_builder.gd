@@ -1733,7 +1733,7 @@ func _smithy_yard(b: Dictionary) -> void:
 	if anvil == null:
 		anvil = part(root, box(0.8, 0.8, 0.4), mat("#333333"), Vector3(x, gy + 0.4, z - 0.8))
 	_solid(anvil)
-	_solid(_sprop("props/stylized-armory/Barrel.001.fbx", Vector3(x - 0.4, gy, z - 1.9), 0.0, 1.0), 0)
+	_solid(_sprop("props/stores/barrel.glb", Vector3(x - 0.4, gy, z - 1.9), 0.0, 1.0), 0)
 
 
 # ---------------- collision that matches what is drawn ----------------
@@ -2015,7 +2015,7 @@ func _courtyard() -> void:
 		_training_dummy(tw(cy["dummies"][i][0], cy["dummies"][i][1]), PI / 2.0 + [0.0, 0.25, -0.2][i % 3], i)
 	var cr := RandomNumberGenerator.new()
 	cr.seed = 5
-	var crate_files := ["props/stylized-armory/Box.001.fbx", "props/stylized-armory/Barrel.001.fbx", "props/farm/mdvl_props_crate_01.glb", "props/farm/mdvl_props_barrel_01.glb"]
+	var crate_files := ["props/stores/crate.glb", "props/stores/barrel.glb", "props/stores/crate_open.glb", "props/stores/barrel_ale.glb"]
 	var ci := 0
 	for cpos in cy["crates"]:
 		var q3 := tw(cpos[0], cpos[1])
