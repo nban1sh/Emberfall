@@ -6,7 +6,7 @@ extends RefCounted
 ## bosses.json "keys" names what each quest giver hands over with the quest (a blessing or a key); the
 ## door and the messages use that name. Nothing is kept in the save: it all follows the quest log.
 ##
-## The door is a shimmering veil in the boss's colour over the gate tiles, which are rock while it is
+## The door is a veil of mist in the boss's colour, filling the arch over the gate tiles, which are rock while it is
 ## shut. The door is the whole lock: a boss only wakes for someone in its room (boss_fights.gd), so
 ## someone already inside a sealed room (an old save, a test that puts the player there) can still
 ## fight, and is never shut in: the veil waits until they have walked out. Another door on the same
@@ -16,15 +16,30 @@ extends RefCounted
 const WD = preload("res://scripts/world_data.gd")
 const NEAR := 6.0        # metres from the door at which it tells the player what opens it
 const AWAY := 12.0       # walk this far off and it tells them again next time
+const VEIL := Vector2(11.2, 6.4)   # metres: past the opening of every boss arch; the shader ends it inside the stone
 const VEIL_CODE := "shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+#include \"res://assets/shaders/spell_noise.gdshaderinc\"
 uniform vec4 col : source_color = vec4(0.6, 0.9, 1.0, 1.0);
+varying vec2 at;    // metres from the middle of the foot
+void vertex() {
+	at = VERTEX.xy + vec2(0.0, 3.2);
+}
 void fragment() {
-	float wave = 0.5 + 0.5 * sin(UV.x * 38.0 + TIME * 1.6 + 2.0 * sin(UV.y * 8.0 - TIME * 0.9));
-	float rise = 0.5 + 0.5 * sin(UV.y * 26.0 - TIME * 2.4 + UV.x * 5.0);
-	float edge = smoothstep(0.0, 0.06, UV.y) * smoothstep(1.0, 0.7, UV.y) * smoothstep(0.0, 0.04, UV.x) * smoothstep(1.0, 0.96, UV.x);
+	// how far inside the arch (art-src/throne-room/build_throne_room.py, door): 9.2 m wide, 5.7 m high
+	float x = min(abs(at.x) / 4.6, 1.0);
+	float in_from = min(4.6 - abs(at.x), 3.3 + 2.4 * pow(1.0 - x * x, 0.6) - at.y);
+	float stone = exp(-max(in_from, 0.0) * 1.5);
+	float foot = exp(-max(at.y, 0.0) * 1.3);
+	// slow folds of mist, rising; the fine ones go with distance, before they can flicker
+	float lean = noise3(vec3(at * vec2(0.5, 0.35), TIME * 0.12)) * 2.4;
+	float folds = noise3(vec3(at.x * 0.9 + lean, at.y * 0.35 - TIME * 0.22, TIME * 0.1));
+	float fine = noise3(vec3(at.x * 3.2 + lean * 2.0, at.y * 1.1 - TIME * 0.6, 7.0));
+	fine = mix(fine, 0.5, smoothstep(0.1, 0.5, fwidth(at.x)));
+	float mist = smoothstep(0.3, 0.85, folds * 0.7 + fine * 0.3);
 	ALBEDO = col.rgb;
-	ALPHA = edge * (0.16 + 0.2 * wave + 0.18 * rise * wave);
+	ALPHA = clamp(0.05 + 0.26 * mist + (0.34 * stone + 0.3 * foot) * (0.55 + 0.6 * mist), 0.0, 0.7);
+	ALPHA *= smoothstep(-0.6, -0.2, in_from);      // ends inside the stone of the arch
 }"
 
 var main
@@ -51,7 +66,7 @@ func setup(main_ref, fights_ref, d: Dictionary) -> void:
 func _warm() -> void:
 	if not is_instance_valid(main) or not is_instance_valid(main.world_root):
 		return
-	var mi := _veil(4.0, Color.WHITE)
+	var mi := _veil(Color.WHITE)
 	mi.name = "VeilWarmup"
 	mi.visible = false
 	main.world_root.add_child(mi)
@@ -227,7 +242,7 @@ func _build(boss: String, a: Dictionary) -> Node3D:
 	var n := Node3D.new()
 	n.name = "BossSeal_" + boss
 	n.position = _middle(a)
-	n.add_child(_veil(a["gate"].size() * main.wd.C + 1.2, col))
+	n.add_child(_veil(col))
 	var names: Array = []
 	for id in locks.get(boss, []):
 		var q: Dictionary = main.qs.by_id.get(str(id), {})
@@ -239,15 +254,15 @@ func _build(boss: String, a: Dictionary) -> Node3D:
 	return n
 
 
-func _veil(wide: float, col: Color) -> MeshInstance3D:
+func _veil(col: Color) -> MeshInstance3D:
 	if _sh == null:
 		_sh = Shader.new()
 		_sh.code = VEIL_CODE
 	var mi := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(wide, 3.8)
+	qm.size = VEIL
 	mi.mesh = qm
-	mi.position.y = 1.9
+	mi.position = Vector3(0, VEIL.y * 0.5, main.wd.C * 0.5 - 0.3)   # within the arch, which stands on the wall's outer face
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = _sh
