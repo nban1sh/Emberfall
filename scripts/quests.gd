@@ -148,6 +148,11 @@ func is_main(q: Dictionary) -> bool:
 	return str(q.get("chain", "")) in m.get("chains", []) or id in m.get("quests", []) or id in qd.get("story", [])
 
 
+## What the giver says, with a word for the player's class where the text has {class}.
+func text_of(q: Dictionary) -> String:
+	return str(q["text"]).replace("{class}", str(q.get("class_line", {}).get(main.p_class, "")))
+
+
 ## The diamond in front of a quest's title: filled for the main story, hollow for a side quest.
 func mark_of(q: Dictionary) -> String:
 	return "◆ " if is_main(q) else "◇ "
@@ -331,6 +336,21 @@ func _check_visit() -> void:
 			for l in wd.landmarks:
 				if str(l["id"]) == str(o["target"]) and Vector2(tx - float(l["x"]) - 0.5, ty - float(l["y"]) - 0.5).length() <= float(l["r"]) and (not o.get("top", false) or _on_tower()):
 					prog(str(q["id"]), i, 1)
+					if o.has("rise"):
+						_rise(o["rise"])
+
+
+## The dead that climb out of the ground where a visit leads ("rise" in quests.json). They come once and are not replaced.
+func _rise(r: Dictionary) -> void:
+	var lv: Array = r["level"]
+	for pt in r["at"]:
+		var m = main.combat.spawn_mob(str(r["type"]), [pt[0], pt[1], lv[0], lv[1]], r.get("over", {}))
+		m.ex["add"] = true
+		m.neutral = false
+		main.combat.grow_in(m)
+		main.combat.add_threat(m, main.P, 5.0)
+	hud.banner(str(r["text"]), "")
+	main.sfx("aggro")
 
 
 func accept(id: String) -> void:

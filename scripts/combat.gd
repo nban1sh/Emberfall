@@ -367,12 +367,17 @@ func _respawn(m) -> void:
 	main.elites.roll(nm)
 	# A monster that appears where the player can see it grows in out of a puff of dust.
 	if nm != null and _near_player(nm):
-		var nr: Node3D = nm.m["root"]
-		var full := nr.scale
-		nr.scale = full * 0.2
-		var tw2: Tween = main.create_tween()
-		tw2.tween_property(nr, "scale", full, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_dust_burst(nm, 1.5, 14)
+		grow_in(nm)
+
+
+## Grows a creature in out of a puff of dust.
+func grow_in(m) -> void:
+	var root: Node3D = m.m["root"]
+	var full := root.scale
+	root.scale = full * 0.2
+	var tw: Tween = main.create_tween()
+	tw.tween_property(root, "scale", full, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_dust_burst(m, 1.5, 14)
 
 
 ## Takes a creature off every list. What is left of its body is the caller's.

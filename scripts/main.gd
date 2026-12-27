@@ -1163,7 +1163,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	yaw = 0.0
 	_begin()
 	hud.banner(str(game.get("title", "Chained Embers")), "Fort Aldmere, Thornwatch Woods")
-	hud.chat("sys", "Welcome, " + clean + ". Captain Elsbeth Vane, at the keep door, has work for you. Look for the yellow ! over her head.")
+	hud.chat("sys", "The capital has sent you to Fort Aldmere, " + clean + ". Report to Captain Elsbeth Vane at the keep door. Look for the yellow ! over her head.")
 	hud.chat("sys", keys.fill("Press {help} for controls."))
 	if test_mode:
 		_test_help()

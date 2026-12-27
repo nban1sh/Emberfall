@@ -1,5 +1,5 @@
 {
- "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing), temper (own a piece of that group, weapon, armor or jewel, changed at the Ember Forge; until then its giver heats the first one for no money). house (something done in the player's house: boards, beam, nest, hearth, figures, dress or notebook, counted by scripts/house.gd). cost: silver the giver takes when the quest is handed in. turn_in defaults to the giver. requires names the quest before it, or lists several that must all be done; until lists quests that make this one pointless: once one of them has been taken this one is no longer offered, and counts as done for whatever requires it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
+ "about": "Quests and gathering nodes. Objective kinds: kill (creature type), gather (node type), loot (item dropped by a creature type), talk (villager id), visit (landmark id), read (a crypt writing's id in barrow.json lore), light (count braziers burning on a crypt floor), floor (stand on a crypt floor), bless (a mark the player has earned, kept with the crypt save and read by crypt.has_mark; the mark shrine is the Forgotten Shrine's blessing), temper (own a piece of that group, weapon, armor or jewel, changed at the Ember Forge; until then its giver heats the first one for no money). house (something done in the player's house: boards, beam, nest, hearth, figures, dress or notebook, counted by scripts/house.gd). cost: silver the giver takes when the quest is handed in. turn_in defaults to the giver. requires names the quest before it, or lists several that must all be done; until lists quests that make this one pointless: once one of them has been taken this one is no longer offered, and counts as done for whatever requires it; chain is the name shown for quests that belong together, in this order. Rewards: xp, money (silver), an optional item [id, count] from items.json, and set_piece, a piece of that crypt section's armour set the player lacks. section makes the experience fall off past that crypt section's level. Finishing a quest can also teach an enchantment (enchants.json) or open an ember at the Ember Forge (tempering.json). item_for names another item for a class or for the armour weight a class wears (light, medium, heavy), so everyone gets something they can use. rise on a visit objective: creatures that climb out of the ground there, once, when the player arrives (type, level, at: tiles, over: what differs from the type in enemies.json). class_line: what replaces {class} in the text, by class. say on a talk objective is what that person says when the player comes about it, in place of a greeting. story lists the quests that lead a new character to the bottom of the barrow, in order: the tracker shows them first and scripts/guide.gd points to the next one.",
  "story": [
   "welcome",
   "wolves",
@@ -22,14 +22,20 @@
    "turn_in": "orrin",
    "level": 1,
    "title": "Find Your Feet",
-   "text": "You're the new one? Good, we can use you. I've got a job for you with some wolves, but have a look round the fort first. Say hello to Marta at the stalls, Hilde at the smithy, Brother Aldous in the chapel and Tess at the stables. Then go and find Steward Orrin inside the keep, and he'll sort you out with a bed and something to eat.",
+   "text": "You're who the capital sent? I asked for a whole platoon. {class} I know what Brother Aldous wrote to them, too. The dead are stirring, he says. I've told him to get some sleep. What I've got is wolves, on my road, every night. But have a look round the fort first. Say hello to Marta at the stalls, Hilde at the smithy, Aldous in the chapel and Tess at the stables. Then go and find Steward Orrin inside the keep, and he'll sort you out with a bed and something to eat.",
+   "class_line": {
+    "warrior": "Well, at least they picked somebody who can hold a line.",
+    "arcanist": "And they've sent me a mage. Please don't set fire to my roof.",
+    "stalker": "I didn't even hear you come in, mind. That could be useful.",
+    "cleric": "Still, the chapel will be glad of you."
+   },
    "objectives": [
     {
      "kind": "talk",
      "target": "marta",
      "count": 1,
      "label": "Meet Marta the quartermaster",
-     "say": "Morning. You're new, right? I'm Marta, I run the stall. If you pick up things out there you don't want, bring them here. I buy junk too."
+     "say": "Morning. You're the one from the capital, right? I'm Marta, I run the stall. If you pick up things out there you don't want, bring them here. I buy junk too."
     },
     {
      "kind": "talk",
@@ -43,18 +49,18 @@
      "target": "aldous",
      "count": 1,
      "label": "Meet Brother Aldous in the chapel",
-     "say": "Hello, welcome. If it goes badly out there we'll bring you back here and patch you up, so don't worry too much. And Sister Wren can heal you any time you're passing. It's free."
+     "say": "You came! I did wonder if anybody had read my letter. The bells have rung by themselves since I wrote it, three nights ago, and I was wide awake, whatever the captain says. If it goes badly out there we'll bring you back here and patch you up. And Sister Wren can heal you any time you're passing. It's free."
     },
     {
      "kind": "talk",
      "target": "tess",
      "count": 1,
      "label": "Meet Tess at the stables",
-     "say": "Oh, hi! Careful on the road today, the wolves have been coming right up to it. The horses hate it. Have you got a map? Use it, the paths all look the same."
+     "say": "Oh, hi! Your horse is all settled in, and I've found some oats. Careful on the road today, the wolves have been coming right up to it. The horses hate it. Have you got a map? Use it, the paths all look the same."
     }
    ],
    "xp": 60,
-   "end": "Vane sent you round everyone, did she? Good, you'll know your way about. Here's a bit of coin to start with. Go back and see her when you're ready. She's got a job for you out in the woods.",
+   "end": "So you're the platoon. I'd made up thirty beds. Well, Vane's sent you round everyone, so you'll know your way about. Here's a bit of coin to start with. Go back and see her when you're ready. She's got a job for you out in the woods.",
    "money": 10,
    "item": [
     "healing_draught",
@@ -141,7 +147,7 @@
    "giver": "vane",
    "level": 1,
    "title": "Teeth in the Woods",
-   "text": "The wolves have started coming right up to the gate road. People are scared to use it. Go out into the woods around the fort and kill six of them. That ought to make the rest keep their distance.",
+   "text": "The wolves have started coming right up to the gate road. People are scared to use it. They all come down from the north, and if you ask me they look frightened, though I don't know what frightens a wolf. Go out into the woods around the fort and kill six of them. That ought to make the rest keep their distance.",
    "objectives": [
     {
      "kind": "kill",
@@ -291,7 +297,7 @@
    "turn_in": "maeve",
    "level": 2,
    "title": "Word from the Lodge",
-   "text": "I haven't heard from Ranger Maeve's scouts in days, and that's not like them. She's at the Hunter's Lodge, up in the northwest woods. Go and find her, and ask her what's going on with these wolves.",
+   "text": "I haven't heard from Ranger Maeve's scouts in days, and that's not like them. The last I heard, they were going to look at the north hill. She's at the Hunter's Lodge, up in the northwest woods. Go and find her, and ask her what's going on with these wolves.",
    "objectives": [
     {
      "kind": "talk",
@@ -301,7 +307,7 @@
     }
    ],
    "xp": 70,
-   "end": "Vane sent you? Oh, good. I could really use some help.",
+   "end": "Vane sent you? Oh, good. My scouts got back last night, and they won't go near the north hill again. They won't tell me why, either. I could really use some help.",
    "money": 18,
    "chain": "The Road to the Barrow"
   },
@@ -347,12 +353,13 @@
     {
      "kind": "visit",
      "target": "stones",
+     "rise": {"type": "skeleton", "level": [3, 3], "over": {"name": "Risen Skeleton"}, "at": [[152, 27], [156, 27]], "text": "The dead climb out of the ground"},
      "count": 1,
      "label": "Look over the Forgotten Sanctuary"
     }
    ],
    "xp": 120,
-   "end": "There's a way down, and a light inside? Aldous has been telling me about his bells for three days, and I told him to get some sleep. I should probably apologise.",
+   "end": "There's a way down, and a light inside? And skeletons got up out of the ground and came at you? Aldous has been telling me about his bells for three days, and I told him to get some sleep. I should probably apologise.",
    "money": 20,
    "item": [
     "healing_draught",
@@ -367,7 +374,7 @@
    "turn_in": "aldous",
    "level": 4,
    "title": "Before You Go Down",
-   "text": "Someone has to go down there, and you've already found the way in. Get ready first, though. See Hilde about better gear, and talk to Sergeant Kell, he knows about fighting indoors. Then find Brother Aldous. He knows more about that hill than any of us.",
+   "text": "Aldous was right and I was wrong. I've asked the capital for that platoon again, but the road's closed, and I don't think anyone's coming. So it's you, if you'll do it. Get ready first, though. See Hilde about better gear, and talk to Sergeant Kell, he knows about fighting indoors. Then find Brother Aldous. He knows more about that hill than any of us.",
    "objectives": [
     {
      "kind": "talk",
@@ -393,7 +400,7 @@
    "giver": "aldous",
    "level": 4,
    "title": "The Restless Dead",
-   "text": "You've heard about the bells, I expect. They rang three nights ago with nobody near them, and there was a light up at the ruined temple on the same night. The dead have got up, in the barrow under the Forgotten Sanctuary. Somebody has to go down and put them back to rest. There are skeletons, ghouls and those poor rotting thralls. Eight of them would be a start, and then the warden who stands guard over them.",
+   "text": "You know about the bells. There was a light up at the ruined temple the same night they rang. The dead have got up, in the barrow under the Forgotten Sanctuary. Somebody has to go down and put them back to rest. There are skeletons, ghouls and those poor rotting thralls. Eight of them would be a start, and then the warden who stands guard over them.",
    "objectives": [
     {
      "kind": "kill",
