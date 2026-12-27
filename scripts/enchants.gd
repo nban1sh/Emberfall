@@ -268,19 +268,22 @@ func dress_weapon(model: Dictionary) -> void:
 	for held in ["weapon_node", "off_weapon_node", "shield_node"]:
 		if not root.has_meta(held):
 			continue
-		var id := str(main.items.equip.get("mainhand" if held == "weapon_node" else "offhand", ""))
-		var e := on_item(id)
-		var heat: Array = main.tempering.glow_of(id)
-		if e.is_empty() and heat.is_empty():
-			continue
-		var w: Node = root.get_meta(held)
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://assets/shaders/enchant_glow.gdshader")
-		m.set_shader_parameter("glow", Color.BLACK if e.is_empty() else Color(str(e["color"])))
-		if not heat.is_empty():
-			m.set_shader_parameter("ember", heat[0])
-			m.set_shader_parameter("heat", heat[1])
-		m.render_priority = 1   # after the weapon itself: some packs' metal is drawn with the see-through things
-		for mi in [w] + w.find_children("*", "MeshInstance3D", true, false):
-			if mi is MeshInstance3D:
-				mi.material_overlay = m
+		glow(root.get_meta(held), str(main.items.equip.get("mainhand" if held == "weapon_node" else "offhand", "")))
+
+
+## The same light on one weapon or shield, wherever it is (house_rooms.gd hang).
+func glow(w: Node, id: String) -> void:
+	var e := on_item(id)
+	var heat: Array = main.tempering.glow_of(id)
+	if e.is_empty() and heat.is_empty():
+		return
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/enchant_glow.gdshader")
+	m.set_shader_parameter("glow", Color.BLACK if e.is_empty() else Color(str(e["color"])))
+	if not heat.is_empty():
+		m.set_shader_parameter("ember", heat[0])
+		m.set_shader_parameter("heat", heat[1])
+	m.render_priority = 1   # after the weapon itself: some packs' metal is drawn with the see-through things
+	for mi in [w] + w.find_children("*", "MeshInstance3D", true, false):
+		if mi is MeshInstance3D:
+			mi.material_overlay = m

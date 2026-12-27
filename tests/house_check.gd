@@ -509,6 +509,7 @@ func _repairs() -> void:
 		await _shot("upstairs-5", Vector2(3.8, 3.2), 0.5)
 	ho.enter("cellar")
 	_flood()
+	await _racks()
 	_use("chest")
 	_ok(main.bank_ui.is_open(), "the chest opens the strongroom")
 	await _frames(40)
@@ -540,12 +541,89 @@ func _repairs() -> void:
 	await _shot("street-5")
 
 
+## The weapon racks: what hangs on them is seen there, and nothing is lost or doubled.
+func _racks() -> void:
+	var rk = ho.racks
+	it._empty_bags()
+	for id in ["throneguard_greatsword", "crescent_halberd", "worn_sword", "gravewind_knives", "lampkeeper_mace", "great_double_axe", "throneguard_shield", "thanesworn_helm"]:
+		it.add(id, 1)
+	var before := _all()
+	_use("rack1")
+	_ok(ho.ui == ho.rack_ui and ho.ui.is_open() and main.hud.panels["bags"].visible, "a rack opens its window, with the bags")
+	_ok(ho.ui.wants("worn_sword") and ho.ui.wants("throneguard_shield") and not ho.ui.wants("thanesworn_helm"), "weapons and shields glow, a helmet doesn't")
+	for id in ["throneguard_greatsword", "crescent_halberd", "worn_sword", "gravewind_knives", "lampkeeper_mace", "throneguard_shield"]:
+		it.use_bag(_bag_of(id))
+	_ok(rk.on(1) == ["throneguard_greatsword", "crescent_halberd", "worn_sword", "gravewind_knives", "lampkeeper_mace", "throneguard_shield", ""], "a click hangs each in a place of its own: %s" % [rk.on(1)])
+	it.use_bag(_bag_of("great_double_axe"))
+	it.use_bag(_bag_of("thanesworn_helm"))
+	_ok(_bag_of("great_double_axe") >= 0 and _bag_of("thanesworn_helm") >= 0 and not ho.ui.wants("great_double_axe") and _all() == before, "a sixth weapon and a helmet stay in the bags")
+	await _frames(20)
+	_ok(ho.made["racks"][1].get_child_count() == 6 and ho.made["racks"][2].get_child_count() == 0, "they are seen on the rack")
+	await _shot("window-rack")
+	await _drag(it.ui.bag_grid.get_child(_bag_of("great_double_axe")), ho.ui.grid.get_child(2))
+	_ok(rk.on(1)[2] == "great_double_axe" and _bag_of("worn_sword") >= 0, "a weapon dragged on to another changes places with it")
+	await _drag(ho.ui.shields.get_child(0), it.ui.bag_grid.get_child(_bag_of("worn_sword")))
+	_ok(rk.on(1)[5] == "" and _bag_of("throneguard_shield") >= 0 and _bag_of("worn_sword") >= 0, "a shield let go over a sword takes a free bag slot")
+	_ok(_all() == before, "and nothing is lost or doubled")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var bad := false
+	for n in 400:
+		var i := 1 + rng.randi() % 2
+		if rng.randi() % 2 == 0:
+			rk.put(i, rng.randi() % it.bags.size(), rng.randi_range(-1, 6))
+		else:
+			rk.take(i, rng.randi() % 7, rng.randi_range(-1, it.bags.size() - 1))
+		for r in [1, 2]:
+			for k in 7:
+				bad = bad or rk.on(r)[k] != "" and rk.kind(rk.on(r)[k]) != rk.kind_of(k)
+		bad = bad or _all() != before
+	_ok(not bad, "400 random moves lose nothing and leave every piece in its place")
+	rk.strip(2)
+	rk.strip(1)
+	for id in ["worn_sword", "throneguard_shield"]:
+		rk.put(1, _bag_of(id))
+	for k in it.bags.size():
+		if it.bags[k] == null:
+			it.bags[k] = {"id": "healing_draught", "n": 1}
+	before = _all()
+	ho.ui.strip()
+	_ok(_all() == before and not rk.is_bare(1), "with full bags what hangs there stays")
+	for k in it.bags.size():
+		if it.bags[k] != null and it.bags[k]["id"] == "healing_draught":
+			it.bags[k] = null
+	ho.ui.close()
+	if shots != "":
+		rk.strip(1)
+		it._empty_bags()
+		var show := [["throneguard_greatsword", "crescent_halberd", "worn_sword", "gravewind_knives", "lampkeeper_mace", "throneguard_shield", ""],
+			["great_double_axe", "starlit_greatblade", "needle_lance", "", "", "", ""]]
+		var others := {}
+		for id in it.data["items"]:
+			var d: Dictionary = it.item(id)
+			if d.has("dmg") or str(d.get("slot", "")) == "offhand":
+				others[str(d["icon"][0])] = id
+		show[0][6] = others["shield"]
+		show[1][3] = others["bow"]
+		show[1][4] = others["staff"]
+		show[1][5] = "worn_shield" if it.known("worn_shield") else others["shield"]
+		for r in 2:
+			for k in 7:
+				it.storage.slots(rk.box(r + 1))[k] = {"id": show[r][k], "n": 1} if show[r][k] != "" else null
+		await _frames(20)
+		await _shot("rack-1", Vector2(-3.4, 0.6), PI / 2.0, 0.05)
+		await _shot("rack-2", Vector2(3.4, 0.2), -PI / 2.0, 0.05)
+		await _shot("rack-room", Vector2(1.5, 3.4), 0.75)
+
+
 # ---------------- saving and quitting ----------------
 func _saving() -> void:
 	ho.enter("main")
 	_flood()
 	var all := _all()
 	var on: Dictionary = ho.men.worn(1)
+	var hung: Array = ho.racks.on(1)
+	_ok("worn_sword" in hung, "something hangs on a rack")
 	main._save()
 	var slot: int = main.slot
 	var nodes: int = main.wb.flames.size()
@@ -564,6 +642,7 @@ func _saving() -> void:
 	await _frames(10)
 	_ok(Vector2(main.P.x - ho.door.x, main.P.z - ho.door.z).length() < 1.5, "someone who saved at home wakes at the door")
 	_ok(_all() == all and ho.men.worn(1) == on, "with everything still on its figure")
+	_ok(ho.racks.on(1) == hung, "and on its rack")
 	_ok(ho.stage() == 5, "and the repairs done")
 	# a fall in the house
 	ho.enter("cellar")
