@@ -374,9 +374,9 @@ func _cellar(stage: int) -> void:
 	_walls("UnevenBrick", [[0, 3]], [])
 	_spot("out", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
 	for x in [-3.6, 3.6]:   # posts that carry the floor above
-		for z in [-0.4]:
-			_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
-			kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
+		var z := -0.4 if stage < 3 else -2.1   # out of the way of the racks
+		_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
+		kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
 	if stage < 3:
 		for q in [["stores/barrel.glb", -6.1, -4.0, 0.4, 1.0], ["stores/barrel_broken.glb", -5.2, -4.2, 1.0, 0.9], ["stores/crate_broken.glb", 5.8, 3.4, 0.4, 0.8], ["stores/crate.glb", 6.0, -4.0, 0.2, 0.8]]:
 			kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
@@ -387,9 +387,9 @@ func _cellar(stage: int) -> void:
 		return
 	_rug(0.0, -3.45, 3.8, 2.0, "#3a3f4c")
 	for x in [-6.35, 6.35]:
-		_rack(1 if x < 0 else 2, signf(x) * (w / 2.0 - FORK), 0.35, PI / 2.0 * -signf(x))
-		kb.sconce(g, Vector3(x * 1.036, 1.7, -1.9), PI / 2.0 * -signf(x))
-		_glow(x * 0.62, 2.6, -1.7, 1.9, 6.5, "#ffb878")
+		_rack(1 if x < 0 else 2, signf(x) * (w / 2.0 - FORK), 0.3, PI / 2.0 * -signf(x))
+		kb.sconce(g, Vector3(x * 1.036, 1.7, -2.6), PI / 2.0 * -signf(x))
+		_glow(x * 0.62, 2.6, -0.7, 2.2, 6.5, "#ffb878")
 	kb.prop(g, "props/stylized-armory/Armory.fbx", Vector3(-6.0, 0, -4.0), 0.4, 1.9)
 	kb.solid(g, Vector3(-6.0, 0, -4.0), 1.1, 1.0, 1.9)
 	_chest("chest_fine", 5.7, -3.8, -0.5, 1.0)
@@ -397,7 +397,7 @@ func _cellar(stage: int) -> void:
 	_spot("chest", 5.6, -3.5, 1.45, 1.9)
 	kb.prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-5.2, 0, 3.4), 0.6, 0.8)
 	kb.solid(g, Vector3(-5.2, 0, 3.4), 0.9, 0.7, 0.8, 0.8)
-	for q in [["stores/barrel.glb", 6.0, 3.9, 0.4, 1.0], ["stores/barrel.glb", 5.0, 4.2, 1.9, 1.0], ["stores/crate.glb", 6.1, 2.8, 0.2, 0.7]]:
+	for q in [["stores/barrel.glb", 6.0, 3.9, 0.4, 1.0], ["stores/barrel.glb", 5.0, 4.2, 1.9, 1.0], ["stores/crate.glb", 6.1, 3.05, 0.2, 0.7]]:
 		kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
 	kb.lamp(g, Vector3(0, 2.7, 0.8), "#ffb878", 12.0)
@@ -566,7 +566,7 @@ func dressed(n: Node3D, equip: Dictionary) -> Node3D:
 
 
 # ---------------- the weapon racks ----------------
-const RACK_X := [-0.96, -0.48, 0.0, 0.48, 0.96, -1.62, 1.62]   # its places along the wall (weapon_racks.gd): weapons, then shields
+const RACK_X := [-1.16, -0.58, 0.0, 0.58, 1.16, -1.84, 1.84]   # its places along the wall (weapon_racks.gd): weapons, then shields
 const RACK_FOOT := 0.2      # what stands on it stands this high
 const RACK_BAR := 1.45      # and the bar with the pegs is this high
 const RACK_LEAN := 0.1
@@ -579,16 +579,16 @@ func _rack(n: int, x: float, z: float, ry: float) -> void:
 	f.transform = at
 	g.add_child(f)
 	var gold: Material = kb._m("#c09a4a", "", 0.4)
-	_b(2.5, 0.14, 0.5, wb.darkw, 0, 0.07, 0.27, Vector3.ZERO, true, f)       # the foot, with a lip that keeps things in
-	_b(2.4, 0.06, 0.4, wb.planks, 0, 0.17, 0.27, Vector3.ZERO, false, f)
-	_b(2.5, 0.12, 0.05, wb.darkw, 0, 0.2, 0.5, Vector3.ZERO, true, f)
+	_b(3.0, 0.14, 0.5, wb.darkw, 0, 0.07, 0.27, Vector3.ZERO, true, f)       # the foot, with a lip that keeps things in
+	_b(2.9, 0.06, 0.4, wb.planks, 0, 0.17, 0.27, Vector3.ZERO, false, f)
+	_b(3.0, 0.12, 0.05, wb.darkw, 0, 0.2, 0.5, Vector3.ZERO, true, f)
 	for k in 5:
-		_b(0.44, 1.5, 0.03, wb.planks, -0.96 + k * 0.48, 0.95, 0.03, Vector3.ZERO, false, f)
-	for s in [-1.24, 1.24]:
+		_b(0.54, 1.5, 0.03, wb.planks, RACK_X[k], 0.95, 0.03, Vector3.ZERO, false, f)
+	for s in [-1.48, 1.48]:
 		_b(0.12, 1.86, 0.14, wb.darkw, s, 0.93, 0.08, Vector3.ZERO, true, f)
 		kb._part(f, wb.sph(0.07, 12, 8), gold, Vector3(s, 1.92, 0.08), Vector3.ZERO, false)
 	for y in [0.72, RACK_BAR, 1.74]:
-		_b(2.4, 0.1, 0.07, wb.darkw, 0, y, 0.07, Vector3.ZERO, true, f)
+		_b(2.9, 0.1, 0.07, wb.darkw, 0, y, 0.07, Vector3.ZERO, true, f)
 	for k in 5:
 		for s in [-0.055, 0.055]:
 			kb._part(f, wb.cyl(0.013, 0.016, 0.2, 8), gold, Vector3(RACK_X[k] + s, RACK_BAR, 0.19), Vector3(PI / 2.0 - 0.15, 0, 0), false)
@@ -603,7 +603,7 @@ func _rack(n: int, x: float, z: float, ry: float) -> void:
 	g.add_child(things)
 	racks[n] = things
 	var mid := at * Vector3(0, 0, 0.27)
-	kb.solid(g, Vector3(mid.x, 0, mid.z), 0.54, 3.9, 1.9)
+	kb.solid(g, Vector3(mid.x, 0, mid.z), 0.54, 4.4, 1.9)
 	var front := at * Vector3(0, 0, 1.0)
 	_spot("rack%d" % n, front.x, front.z, 2.35, 1.6)
 
@@ -633,9 +633,11 @@ func hang(n: Node3D, things: Array) -> void:
 			a.basis = Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT) * float(wb.assets.cfg.get("characters", {}).get("shield_scale", 0.85))
 			var sb := _bounds(a)
 			a.position = Vector3(x - sb.get_center().x, 1.32 - sb.get_center().y, 0.09 - sb.position.z)
+		elif str(d["icon"][0]) == "bow" and _bounds(a).size.y < 1.0:   # a crossbow, too short to stand
+			a.position = Vector3(x, 1.3 - _bounds(a).get_center().y, 0.2)
 		elif bool(d.get("two_hand", false)) or str(d["icon"][0]) in ["staff", "bow", "spear"]:
 			var wide := _bounds(a).size.x
-			a.basis = Basis(Vector3.RIGHT, -RACK_LEAN) * Basis(Vector3.UP, acos(clampf(0.46 / wide, 0.6, 1.0)))   # a broad head turns a little aside
+			a.basis = Basis(Vector3.RIGHT, -RACK_LEAN) * Basis(Vector3.UP, acos(clampf(0.56 / wide, 0.6, 1.0)))   # a broad head turns a little aside
 			a.position = Vector3(x, RACK_FOOT - _bounds(a).position.y, 0.37)
 		elif str(d["icon"][0]) in ["sword", "dagger"]:
 			a.basis = Basis(Vector3.BACK, PI)

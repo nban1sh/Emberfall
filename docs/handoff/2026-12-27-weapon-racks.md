@@ -8,3 +8,4 @@ Watch out: the save has two more boxes in items.storage, weapon_rack_1 and weapo
 box takes weapons and shields in any slot, so go through weapon_racks.gd put and take, never storage.move() to a chosen
 slot. house.ui is now whichever of the two windows, figure or rack, was opened last.
 Left open: the racks in the front room and the keep are still scenery.
+In the finished cellar the two posts, the wall torches and one crate moved a little, to leave the racks in view.
