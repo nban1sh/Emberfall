@@ -12,6 +12,7 @@ extends SkeletonModifier3D
 ## what hangs on the back.
 ## Everything is in metres in the body's rest pose: it faces +Z with its left side toward +X.
 
+const LazySkin = preload("res://scripts/lazy_skin.gd")
 const ShieldFit = preload("res://scripts/shield_fit.gd")
 const REACH_S := 0.28       # the hands on their way to the weapon
 const BACK_S := 0.3         # and back down
@@ -330,7 +331,7 @@ func _measure(sk: Skeleton3D) -> Dictionary:
 	var key := "%.4f" % units
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
-		if mi.skin != null and mi.mesh != null and mi.visible and mi.get_node_or_null(mi.skeleton) == sk:
+		if mi.skin != null and mi.mesh != null and mi.visible and LazySkin.skeleton_of(mi) == sk:
 			worn.append(mi)
 			key += "|%d" % mi.mesh.get_instance_id()
 	if _bodies.has(key):
