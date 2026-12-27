@@ -283,6 +283,7 @@ func _main(stage: int) -> void:
 			_b(0.1, 0.95, 0.36, wb.darkw, x + k, 0.475, 5.42)
 		kb.solid(g, Vector3(x, 0, 5.38), 5.6, 0.55, 1.0, 1.02)
 	_trophies()
+	_rack(3, -5.3, -d / 2.0 + FORK + 0.04, 0.0)
 	_glow(-3.0, 3.1, -2.4, 1.7, 6.0)
 	_glow(0.0, 3.1, 3.2, 1.7, 8.5)
 	if stage == 1:
@@ -295,11 +296,9 @@ func _main(stage: int) -> void:
 		return
 	_panelling([[0, 4], [2, 1], [2, 5]])
 	_rug(0.0, -4.35, 6.4, 1.9, "#6e2626")
-	for x in [-5.4, 5.4]:
-		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, -5.15), 0.0, 1.5)
-		kb.solid(g, Vector3(x, 0, -5.15), 2.0, 0.7, 1.4)
+	_rack(4, 5.3, -d / 2.0 + FORK + 0.04, 0.0)
 	_rug(-2.8, 1.0, 4.6, 3.1, "#2f4668")
-	for x in [-5.4, -1.8, 1.8, 5.4]:
+	for x in [-1.8, 1.8]:
 		kb.wall_banner(g, Vector3(x, 2.1, -d / 2.0 + 0.4), 0.0, 0.74)
 	for x in [-3.6, 3.6]:
 		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.48), 0.0)
@@ -566,10 +565,17 @@ func dressed(n: Node3D, equip: Dictionary) -> Node3D:
 
 
 # ---------------- the weapon racks ----------------
-const RACK_X := [-1.16, -0.58, 0.0, 0.58, 1.16, -1.84, 1.84]   # its places along the wall (weapon_racks.gd): weapons, then shields
+const RACK_GAP := 0.58      # between two weapons
 const RACK_FOOT := 0.2      # what stands on it stands this high
 const RACK_BAR := 1.45      # and the bar with the pegs is this high
 const RACK_LEAN := 0.1
+
+
+## Where the places of rack n are along the wall: its weapons, then a shield on either side (weapon_racks.gd).
+func _rack_places(n: int) -> Array:
+	var many: int = main.house.racks.WEAPONS[n]
+	var side := RACK_GAP * many / 2.0 + 0.39
+	return range(many).map(func(k): return (k - (many - 1) / 2.0) * RACK_GAP) + [-side, side]
 
 
 ## Weapon rack n, its back to the wall at x, z and its face along local +z of ry. What hangs on it goes in racks[n].
@@ -579,20 +585,23 @@ func _rack(n: int, x: float, z: float, ry: float) -> void:
 	f.transform = at
 	g.add_child(f)
 	var gold: Material = kb._m("#c09a4a", "", 0.4)
-	_b(3.0, 0.14, 0.5, wb.darkw, 0, 0.07, 0.27, Vector3.ZERO, true, f)       # the foot, with a lip that keeps things in
-	_b(2.9, 0.06, 0.4, wb.planks, 0, 0.17, 0.27, Vector3.ZERO, false, f)
-	_b(3.0, 0.12, 0.05, wb.darkw, 0, 0.2, 0.5, Vector3.ZERO, true, f)
-	for k in 5:
-		_b(0.54, 1.5, 0.03, wb.planks, RACK_X[k], 0.95, 0.03, Vector3.ZERO, false, f)
-	for s in [-1.48, 1.48]:
+	var xs := _rack_places(n)
+	var many := xs.size() - 2
+	var wide := RACK_GAP * many
+	_b(wide + 0.1, 0.14, 0.5, wb.darkw, 0, 0.07, 0.27, Vector3.ZERO, true, f)       # the foot, with a lip that keeps things in
+	_b(wide, 0.06, 0.4, wb.planks, 0, 0.17, 0.27, Vector3.ZERO, false, f)
+	_b(wide + 0.1, 0.12, 0.05, wb.darkw, 0, 0.2, 0.5, Vector3.ZERO, true, f)
+	for k in many:
+		_b(RACK_GAP, 1.5, 0.03, wb.planks, xs[k], 0.95, 0.03, Vector3.ZERO, false, f)
+	for s in [-wide / 2.0 - 0.03, wide / 2.0 + 0.03]:
 		_b(0.12, 1.86, 0.14, wb.darkw, s, 0.93, 0.08, Vector3.ZERO, true, f)
 		kb._part(f, wb.sph(0.07, 12, 8), gold, Vector3(s, 1.92, 0.08), Vector3.ZERO, false)
 	for y in [0.72, RACK_BAR, 1.74]:
-		_b(2.9, 0.1, 0.07, wb.darkw, 0, y, 0.07, Vector3.ZERO, true, f)
-	for k in 5:
+		_b(wide, 0.1, 0.07, wb.darkw, 0, y, 0.07, Vector3.ZERO, true, f)
+	for k in many:
 		for s in [-0.055, 0.055]:
-			kb._part(f, wb.cyl(0.013, 0.016, 0.2, 8), gold, Vector3(RACK_X[k] + s, RACK_BAR, 0.19), Vector3(PI / 2.0 - 0.15, 0, 0), false)
-	for s in RACK_X.slice(5):   # a board on the wall for each shield
+			kb._part(f, wb.cyl(0.013, 0.016, 0.2, 8), gold, Vector3(xs[k] + s, RACK_BAR, 0.19), Vector3(PI / 2.0 - 0.15, 0, 0), false)
+	for s in xs.slice(many):   # a board on the wall for each shield
 		_b(0.34, 1.0, 0.05, wb.planks, s, 1.3, 0.03, Vector3.ZERO, true, f)
 		for y in [0.84, 1.76]:
 			_b(0.4, 0.07, 0.07, wb.darkw, s, y, 0.04, Vector3.ZERO, true, f)
@@ -600,10 +609,13 @@ func _rack(n: int, x: float, z: float, ry: float) -> void:
 	var things := Node3D.new()
 	things.name = "Rack%d" % n
 	things.transform = at
+	things.set_meta("places", xs)
 	g.add_child(things)
 	racks[n] = things
 	var mid := at * Vector3(0, 0, 0.27)
-	kb.solid(g, Vector3(mid.x, 0, mid.z), 0.54, 4.4, 1.9)
+	var long := wide + 1.4
+	var side := absf(sin(ry)) > 0.5
+	kb.solid(g, Vector3(mid.x, 0, mid.z), 0.54 if side else long, long if side else 0.54, 1.9)
 	var front := at * Vector3(0, 0, 1.0)
 	_spot("rack%d" % n, front.x, front.z, 2.35, 1.6)
 
@@ -628,7 +640,7 @@ func hang(n: Node3D, things: Array) -> void:
 			for mi in a.find_children("*", "MeshInstance3D", true, false):
 				wb.assets._tint(mi, str(look["weapon_tint"]))
 		n.add_child(a)
-		var x: float = RACK_X[k]
+		var x: float = n.get_meta("places")[k]
 		if not d.has("dmg"):   # its face is +Y and its top -X
 			a.basis = Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT) * float(wb.assets.cfg.get("characters", {}).get("shield_scale", 0.85))
 			var sb := _bounds(a)

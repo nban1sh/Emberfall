@@ -140,8 +140,8 @@ Pick a class when you make a character. Hover an action-bar button to read what 
   enchantment and lock (`scripts/storage.gd`, `scripts/bank_ui.gd`).
 - **Your house:** after the first part of the crypt, Captain Vane has the key. Clear it out and it is yours. Osric repairs more of
   it after each later part, and trophies from the bosses go on the walls. Ten wooden figures wear your spare gear and can
-  trade outfits with you in one click, and the cellar has a chest that opens the bank and two racks that show off your
-  weapons and shields. `data/house.json`, `scripts/house.gd`, `scripts/mannequins.gd`, `scripts/weapon_racks.gd`.
+  trade outfits with you in one click, and the cellar has a chest that opens the bank and racks in the front room and cellar show off
+  your weapons and shields. `data/house.json`, `scripts/house.gd`, `scripts/mannequins.gd`, `scripts/weapon_racks.gd`.
 - **Homeward Candle:** lights a door to the fort from anywhere, and back to the same spot once. Marta and Rikket (crypt floor 7)
   sell them, and crypt monsters sometimes drop one (`scripts/portal.gd`).
 - Weapons are put away on your hip or back while you are in the fort (`scripts/sheathe.gd`).
