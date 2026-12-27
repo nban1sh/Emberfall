@@ -1232,23 +1232,14 @@ func _mark_drop(t, got: Array, shaft := "") -> Node3D:
 
 ## A shaft of light over a body or chest that holds an epic piece or a relic, in its colour.
 func _light_beam(fx: Node3D, col: Color) -> void:
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.02
-	cyl.bottom_radius = 0.09
-	cyl.height = 3.2
-	cyl.radial_segments = 10
-	cyl.rings = 1
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(col, 0.55)
-	var beam := MeshInstance3D.new()
-	beam.mesh = cyl
-	beam.material_override = mat
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position.y = 1.7
+	var sp = main.combat.spells
+	var beam: MeshInstance3D = sp._mi(sp._tube(), sp._mat("spell_beam", {"col": col, "solid": 0.3}))
+	beam.scale = Vector3(0.2, 3.6, 0.2)
+	beam.position.y = 1.8
 	fx.add_child(beam)
+	var pool: MeshInstance3D = main.combat.marks.ring(0.75, Color(col, 0.7), 0, {"turn": 0.25})
+	pool.position.y = 0.07
+	fx.add_child(pool)
 
 
 func corpse_near(maxd: float):

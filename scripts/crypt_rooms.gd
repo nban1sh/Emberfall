@@ -379,7 +379,7 @@ func _sweep(s: Dictionary, dt: float) -> void:
 	var warn := warning(int(r["beat"]))
 	if not r["up"]:
 		for d in r["discs"]:
-			(d["mat"] as StandardMaterial3D).albedo_color = Color(d["mat"].albedo_color, lerpf(0.12, 0.5, clampf(r["t"] / warn, 0.0, 1.0)))
+			d["mat"].set_shader_parameter("k", clampf(r["t"] / warn, 0.0, 1.0))
 		if r["t"] < warn:
 			return
 		r["up"] = true

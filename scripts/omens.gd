@@ -325,7 +325,7 @@ func _shine(dt: float) -> void:
 		if light["t"] <= 0.0 or not now.has("light_every"):
 			_douse()
 			return
-		(light["mat"] as StandardMaterial3D).albedo_color = Color(str(now["color"]), (0.34 if in_light() else 0.16) * clampf(light["t"], 0.0, 1.0))
+		light["mat"].set_shader_parameter("col", Color(Color(str(now["color"])), (1.0 if in_light() else 0.6) * clampf(light["t"], 0.0, 1.0)))
 	elif now.has("light_every") and not main.P.dead and main.combat.in_combat():
 		_light_t -= dt
 		if _light_t <= 0.0:
@@ -344,7 +344,7 @@ func _kindle() -> void:
 		var z: float = P.z + cos(a) * far
 		if not main.wd.walkable(x, z, 0.8) or not main.crypt.surprises._open_line(Vector3(P.x, 0, P.z), Vector3(x, 0, z)):
 			continue
-		var d: Dictionary = main.elites.disc(x, z, float(now["light_r"]), col)
+		var d: Dictionary = main.elites.disc(x, z, float(now["light_r"]), col, true)
 		var l := OmniLight3D.new()
 		l.light_color = col
 		l.light_energy = 1.8
@@ -414,7 +414,7 @@ const STONE := 1.1   # metres across
 
 func _fall(k: Dictionary, dt: float) -> void:
 	k["t"] -= dt
-	(k["mat"] as StandardMaterial3D).albedo_color = Color(k["mat"].albedo_color, lerpf(0.5, 0.12, clampf(k["t"] / k["all"], 0.0, 1.0)))
+	k["mat"].set_shader_parameter("k", 1.0 - clampf(k["t"] / k["all"], 0.0, 1.0))
 	if k["rock"] != null and k["t"] < DROP:
 		k["rock"].visible = true
 		var part: float = clampf(k["t"] / DROP, 0.0, 1.0)

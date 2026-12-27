@@ -253,9 +253,9 @@ func ice_burst(t, r: float) -> void:
 
 
 ## Solid splinters that fall to the ground: ice, or whatever col makes of them.
-func _chips(at: Vector3, n: int, speed: float, col := Color("#b9e6fb"), size := 1.0) -> void:
+func _chips(at: Vector3, n: int, speed: float, col := Color("#b9e6fb"), size := 1.0, what: Mesh = null) -> void:
 	var p := CPUParticles3D.new()
-	p.mesh = _chip()
+	p.mesh = what if what != null else _chip()
 	p.color = col
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.one_shot = true
@@ -800,17 +800,44 @@ func _mote() -> Mesh:
 	return _meshes["mote"]
 
 
+## A splinter with flat sides.
 func _chip() -> Mesh:
-	if not _meshes.has("chip"):
+	return _gem("chip", 4, 0.05, [0.12, 0.13])
+
+
+## A broken bit of stone.
+func _stone() -> Mesh:
+	return _gem("stone", 6, 0.07, [0.045, 0.055])
+
+
+## A drop of something wet, longer than it is wide.
+func _drop() -> Mesh:
+	return _gem("drop", 8, 0.026, [0.085, 0.035])
+
+
+## A small solid pointed above and below, sides round and r wide at its waist, in one unlit draw: how light each
+## side is lies in its vertex colours. high: from the waist up to the point, and down.
+func _gem(key: String, sides: int, r: float, high: Array) -> Mesh:
+	if not _meshes.has(key):
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.vertex_color_use_as_albedo = true
 		m.vertex_color_is_srgb = true
-		var p := PrismMesh.new()
-		p.size = Vector3(0.09, 0.2, 0.06)
-		p.material = m
-		_meshes["chip"] = p
-	return _meshes["chip"]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rim: Array = range(sides).map(func(i): return Vector3(cos(TAU * i / sides), 0.0, sin(TAU * i / sides)) * r * (1.0 + 0.3 * sin(i * 2.3)) + Vector3.UP * r * 0.35 * cos(i * 3.7))
+		for i in sides:
+			var a: Vector3 = rim[i]
+			var b: Vector3 = rim[(i + 1) % sides]
+			for tri in [[a, Vector3(r * 0.2, high[0], 0), b], [b, Vector3(-r * 0.15, -high[1], 0), a]]:
+				var out: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
+				var lit := clampf(0.78 + 0.5 * out.dot(Vector3(0.45, 0.75, 0.48)), 0.35, 1.3)
+				st.set_color(Color(lit, lit, lit))
+				for v in tri:
+					st.add_vertex(v)
+		st.set_material(m)
+		_meshes[key] = st.commit()
+	return _meshes[key]
 
 
 ## One crystal a metre tall: six flat sides that narrow to an off-centre point.

@@ -292,11 +292,11 @@ func _blood(t, n: int) -> void:
 
 
 func _drops(at: Vector3, n: int, speed: float, col: Color) -> void:
-	fx._chips(at, n, speed, col, 0.5)
+	fx._chips(at, n, speed, col, 0.9, fx._drop())
 
 
 func _rubble(at: Vector3, n: int, speed: float) -> void:
-	fx._chips(at + Vector3.UP * 0.1, n, speed, Color(0.36, 0.31, 0.26), 0.9)
+	fx._chips(at + Vector3.UP * 0.1, n, speed, Color(0.42, 0.36, 0.3), 1.0, fx._stone())
 
 
 ## Cracks that spring open in the ground, lit from below.
@@ -647,15 +647,27 @@ func _quad() -> Mesh:
 		return q)
 
 
+## A throwing knife with its point along +z: a ridged leaf of steel on a wrapped grip.
 func _knife() -> Mesh:
 	return _made("knife", func():
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color("#dfe6f2")
-		var p := PrismMesh.new()
-		p.size = Vector3(0.09, 0.42, 0.02)
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var st := SurfaceTool.new()
-		st.append_from(p, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO))
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# [along, half width, half thickness, light side, dark side]
+		var line := [[-0.26, 0.018, 0.016, "#7a4a2a", "#4a2a18"], [-0.09, 0.015, 0.014, "#7a4a2a", "#4a2a18"], [-0.09, 0.055, 0.018, "#e0b060", "#8a6428"],
+			[-0.065, 0.055, 0.018, "#f4f8ff", "#8d9bb4"], [0.06, 0.048, 0.014, "#f4f8ff", "#8d9bb4"], [0.28, 0.0, 0.0, "#ffffff", "#aab6cc"]]
+		for i in line.size() - 1:
+			var a: Array = line[i]
+			var b: Array = line[i + 1]
+			for s in [-1.0, 1.0]:
+				for up in [-1.0, 1.0]:
+					st.set_color(Color(a[3] if s * up > 0.0 else a[4]))
+					for v in [Vector3(0, up * a[2], a[0]), Vector3(s * a[1], 0, a[0]), Vector3(0, up * b[2], b[0]), Vector3(0, up * b[2], b[0]), Vector3(s * a[1], 0, a[0]), Vector3(s * b[1], 0, b[0])]:
+						st.add_vertex(v)
 		st.set_material(m)
 		return st.commit())
 

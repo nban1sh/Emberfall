@@ -7,20 +7,6 @@ extends RefCounted
 ## m.ex["act"] = {"anim", "t", "hit", "len"} and m.ex["pose"] tell models.act_pose what to show.
 ## Attacks are drawn on the ground as marks before they land; dodge() walks companions out of them.
 
-const MARK_CODE := "shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0, 0.3, 0.15, 1.0);
-uniform float k = 0.0;
-uniform float good = 0.0;
-uniform float at_once = 0.0;     // 1: the whole strip brightens evenly, for what falls on all of it together
-void fragment() {
-	// UV.x: 0 where the blow starts to 1 where it ends. UV.y: 0 at the middle to 1 at the rim.
-	float rim = smoothstep(0.90, 0.97, max(UV.x, UV.y));
-	float fill = mix(step(UV.x, k), k * k * 1.3, at_once);
-	float lead = smoothstep(0.08, 0.0, abs(UV.x - k)) * (1.0 - good) * (1.0 - at_once);
-	ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * max(rim, lead));
-	ALPHA = clamp(0.13 + 0.17 * fill + 0.55 * rim + 0.3 * lead, 0.0, 0.85) * col.a;
-}"
 const ChainFall = preload("res://scripts/chain_fall.gd")
 const ChainLash = preload("res://scripts/chain_lash.gd")
 const REEL := 24.0     # metres a second someone on the hook is dragged
@@ -60,8 +46,7 @@ func setup(main_ref) -> void:
 		arenas[str(a["boss"])] = a
 	locks = preload("res://scripts/boss_locks.gd").new()
 	locks.setup(main, self, d)
-	_mark_sh = Shader.new()
-	_mark_sh.code = MARK_CODE
+	_mark_sh = load("res://assets/shaders/danger_mark.gdshader")
 	if main.hud != null and main.hud.game_box != null:
 		bar = preload("res://scripts/boss_bar.gd").new()
 		bar.fights = self
