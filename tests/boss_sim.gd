@@ -4,7 +4,7 @@ extends "res://tests/caster_talents_check.gd"
 ## to be broken, heals and drinks potions. Prints one line a boss
 ## (hit: marked blows taken a fight / how often they filled the wound, see boss_fights.gd _strike); this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  lit=5 (braziers lit on the boss's floor; cold ones make the boss stronger)  per_cold=0.2 (instead of barrow.json's)  again=1 (Vurn beaten before, so nothing wards him)  harder=1.3,1.2 (health and blow of every boss, instead of bosses.json's)  log=hits|1|party|dps|gear
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  lit=5 (braziers lit on the boss's floor; cold ones make the boss stronger)  per_cold=0.2 (instead of barrow.json's)  again=1 (Vurn beaten before, so nothing wards him)  fixate=off|12,18,6 (first turn, seconds between turns, seconds each lasts, for the bosses that have one)  harder=1.3,1.2 (health and blow of every boss, instead of bosses.json's)  log=hits|1|party|dps|gear
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
@@ -18,7 +18,7 @@ const PRESS := {
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
 const SPEC_LV := 7   # where the specializations begin (spec_level in data/talents.json)
-var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "5", "per_cold": "", "again": "0", "harder": ""}
+var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "5", "per_cold": "", "again": "0", "harder": "", "fixate": ""}
 var potions := 0
 
 
@@ -34,6 +34,12 @@ func _process(_d: float) -> bool:
 			main.wd.cr["light_loop"]["boss_per_cold"] = float(arg["per_cold"])
 		if arg["harder"] != "":
 			main.fights.rules["harder"] = {"hp": float(arg["harder"].get_slice(",", 0)), "dmg": float(arg["harder"].get_slice(",", 1))}
+		for k in main.fights.data:
+			if arg["fixate"] == "off":
+				main.fights.data[k].erase("fixate")
+			elif arg["fixate"] != "" and main.fights.data[k].has("fixate"):
+				var v: PackedStringArray = arg["fixate"].split(",")
+				main.fights.data[k]["fixate"] = {"first": float(v[0]), "every": float(v[1]), "secs": float(v[2])}
 		main.crypt.deep["seals"] = LV.keys() if arg["again"] == "1" else []
 		if arg["sets"] == "off":
 			main.sets.data["sets"] = {}
@@ -56,6 +62,7 @@ func _boss(b: String) -> void:
 		var left := 0.0
 		var hits := 0
 		var full := 0
+		var fell := 0
 		for i in int(arg["runs"]):
 			var r := _play(sp, b)
 			won += int(r[0])
@@ -64,8 +71,9 @@ func _boss(b: String) -> void:
 			left += r[3]
 			hits += r[4][0]
 			full += r[4][1]
+			fell += r[5]
 		var n := float(arg["runs"])
-		line += " %s %d/%d %3.0fs low%3d%% hit %.1f/%.1f%s |" % [sp.left(5), won, int(n), secs / n, low / n * 100, hits / n, full / n, "" if won == int(n) else " left%2d%%" % (left / maxf(1.0, n - won) * 100)]
+		line += " %s %d/%d %3.0fs low%3d%% hit %.1f/%.1f fell %.1f%s |" % [sp.left(5), won, int(n), secs / n, low / n * 100, hits / n, full / n, fell / n, "" if won == int(n) else " left%2d%%" % (left / maxf(1.0, n - won) * 100)]
 	print(line)
 
 
@@ -166,6 +174,7 @@ func _play(sp: String, b: String) -> Array:
 	var said := ""
 	var who_t := {}
 	var caught := [0, 0]
+	var fell := {}   # companions who died at some point
 	var trail := []   # distance to the boss, > walking, c casting, r rooted, ! in a mark, ? in one it has missed
 	while t < 420.0 and not P.dead and not m.dead:
 		main.items.potion_cd = maxf(0.0, main.items.potion_cd - DT)
@@ -176,6 +185,9 @@ func _play(sp: String, b: String) -> Array:
 		main._fall(DT)      # main isn't running, and nobody casts in mid-air
 		if int(arg["party"]) > 0:
 			main.party.tick(DT)
+			for e in main.party.members():
+				if e.dead:
+					fell[e.adv_id] = true
 		if arg["log"] == "1":
 			var st: Dictionary = m.ex.get("st", {})
 			var now := "phase %s, %s %s" % [st.get("phase", "-"), str(st.get("cur", {}).get("mv", {}).get("name", "")), st.get("name", "")]
@@ -210,7 +222,7 @@ func _play(sp: String, b: String) -> Array:
 		print("[dps] %s %s lv%d g%d me hp%d ar%d dps%d | boss hp%d hit%d | %s" % [sp, b, _lv(b), main.items.gear_levels(), P.max_hp, P.armor, (m.max_hp - m.hp) / t, m.max_hp, m.dmg, str(w)])
 	if arg["log"] == "party":
 		print("[who] %s %s: %s" % [sp, b, str(who_t)])
-	var out := [m.dead, t, maxf(low, 0.0), left, caught]
+	var out := [m.dead, t, maxf(low, 0.0), left, caught, fell.size()]
 	if not m.dead and fights.active.has(m):
 		fights.reset(m)
 	P.dead = false
