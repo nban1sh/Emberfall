@@ -1740,6 +1740,12 @@
     "grip_at_origin": [
       "longbow/longbow.glb"
     ],
+    "two_hand_size": {
+      "_note": "Two-handed weapons are drawn bigger than their models past the hands (scripts/art_assets.gd _two_hand_size). Looks only: reach and damage are in items.json. narrow and broad: [width of the head or blade in metres, how many times wider it gets], with those between in proportion. longer, thicker: times. guard_m: how far above the fist a sword's guard is (set_guard_m for assets/weapons/sets). from and full: where along a pole the widening starts and is complete, as shares of what is above the fist. as_is: models that are big enough already.",
+      "sword": {"narrow": [0.08, 2.3], "broad": [0.24, 1.6], "longer": 1.2, "thicker": 1.5, "guard_m": 0.18, "set_guard_m": 0.29},
+      "pole": {"narrow": [0.1, 2.4], "broad": [0.8, 1.08], "longer": 1.12, "thicker": 1.5, "from": 0.62, "full": 0.76},
+      "as_is": ["SFML_Hammer.fbx", "throneguard_greatsword.glb", "runed_greatsword.glb", "starlit_greatblade.glb", "great_double_axe.glb", "kingsguard_double_axe.glb", "twin_moon_halberd.glb", "royal_moon_halberd.glb", "needle_lance.glb", "glass_spear.glb", "tidecaller_trident.glb"]
+    },
     "align_long_axis": [
       "wizards_staff_low.glb",
       "hunting_spear_low.glb",
@@ -1791,6 +1797,11 @@
       "weapons/warhammer_low.glb": [1, 0, 0]
     },
     "edge_either": [
+      "weapons/stylized-armory/HammerLong.002.fbx",
+      "weapons/stylized-armory/HammerLong.003.fbx",
+      "weapons/stylized-armory/HammerLong.004.fbx",
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#hammer_4",
+      "weapons/medieval/lowPoly_medievalWeapons.fbx#longsword_3",
       "weapons/halfpucked/sword_01_red.fbx",
       "weapons/halfpucked/sword_03_grey.fbx",
       "weapons/halfpucked/sword_03_orange.fbx",
