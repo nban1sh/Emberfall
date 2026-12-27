@@ -230,7 +230,7 @@ func _clearing(w: Vector3) -> Vector2:
 func _leftovers() -> int:
 	var n := 0
 	for c in game.world_root.get_children():
-		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.get_file().get_slice("_", 0) in ["spell", "strike"]:
+		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.get_file().get_slice("_", 0) in ["spell", "strike", "war"]:
 			n += 1
 	return n
 
