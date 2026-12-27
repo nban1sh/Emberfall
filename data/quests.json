@@ -2053,13 +2053,13 @@
    "requires": "house_dust",
    "level": 6,
    "title": "Something Worth Drawing",
-   "text": "There should be two of his figures in that front room. They'll be on the floor by now, I expect. Stand them up for me, would you? And put something on one of them. A helmet or an old coat, it doesn't matter what. He left a notebook too, and I've never known what to do with it. Have a look at it, and then come and see me.",
+   "text": "There should be one of his figures in that front room. It'll be on the floor by now, I expect. Stand it up for me, would you? And put something on it. A helmet or an old coat, it doesn't matter what. He left a notebook too, and I've never known what to do with it. Have a look at it, and then come and see me.",
    "objectives": [
     {
      "kind": "house",
      "target": "figures",
-     "count": 2,
-     "label": "Wooden figures stood up"
+     "count": 1,
+     "label": "Wooden figure stood up"
     },
     {
      "kind": "house",
@@ -2100,7 +2100,7 @@
     }
    ],
    "xp": 300,
-   "end": "That's the front room done. I've hung a light in the middle and put the panelling up. There were two more of those figures under a sheet behind the stairs, so I've stood them up with the others. Hilde's been round with her pencils as well. Have a look at that notebook."
+   "end": "That's the front room done. I've hung a light in the middle and put the panelling up. There was another of those figures under a sheet behind the stairs, so I've stood it up with the first. Hilde's been round with her pencils as well. Have a look at that notebook."
   },
   {
    "id": "house_armory",
@@ -2125,7 +2125,7 @@
     }
    ],
    "xp": 450,
-   "end": "Mind your head on the way down. The racks are up and Gerda's chest is in the corner. There's two more figures down there too, they were behind the barrels. He made ten of them, Hilde says. I don't know where he slept."
+   "end": "Mind your head on the way down. The racks are up and Gerda's chest is in the corner. There's another figure down there too, it was behind the barrels. He made five of them, Hilde says. I don't know where he slept."
   },
   {
    "id": "house_upper",
@@ -2175,7 +2175,7 @@
     }
    ],
    "xp": 700,
-   "end": "That's the last of it. I've put the last two figures by the fire, where people will see them when they come in. Go up on the balcony some evening when they're lighting the lamps. I stood up there for a good while. I was checking the boards."
+   "end": "That's the last of it. I've put the last figure by the fire, where people will see it when they come in. Go up on the balcony some evening when they're lighting the lamps. I stood up there for a good while. I was checking the boards."
   }
  ],
  "nodes": {

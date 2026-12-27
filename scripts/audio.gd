@@ -29,6 +29,8 @@ var _amb_want: Dictionary = {}    # file -> loudness it is fading toward (0..1)
 var _amb_place := ""              # where the player is ("menu", "fort", "woods", "meadow", "farm", "crypt")
 var _beds: Dictionary = {}        # file -> loudness (0..1) of beds heard from spots nearby, see set_beds
 var _birds_t := 6.0
+var _ahead: Array = []            # music and beds still to be read, so a change of place doesn't wait for the disk
+var _reading := ""                # the one being read on another thread
 
 
 func load_all() -> void:
@@ -59,11 +61,15 @@ func load_all() -> void:
 		mp.volume_db = -80.0
 		add_child(mp)
 		_music.append(mp)
+	var beds: Dictionary = cfg.get("ambience", {})
+	_ahead = cfg.get("music", {}).get("tracks", {}).values() + beds.get("day", {}).values() + [str(beds.get("night", ""))]
 
 
 func _process(dt: float) -> void:
 	_t += dt
 	_amb_tick(dt)
+	if _reading != "" or not _ahead.is_empty():
+		_read_ahead()
 
 
 ## Sets the ambience beds for a place ("fort", "woods", ...) and how dark it is (0 day .. 1 night).
@@ -199,6 +205,20 @@ func _music_db() -> float:
 	return linear_to_db(maxf(v, 0.0001))
 
 
+## Reads every place's music and beds, one file at a time on another thread.
+func _read_ahead() -> void:
+	if _reading != "":
+		if ResourceLoader.load_threaded_get_status(ROOT + _reading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		_music_stream(_reading)
+	while not _ahead.is_empty():
+		var name: String = _ahead.pop_front()
+		if name != "" and not _music_cache.has(name) and ResourceLoader.exists(ROOT + name) \
+				and ResourceLoader.load_threaded_request(ROOT + name) == OK:
+			_reading = name
+			return
+
+
 func _music_stream(name: String) -> AudioStream:
 	if name == "":
 		return null
@@ -207,7 +227,12 @@ func _music_stream(name: String) -> AudioStream:
 	var path := ROOT + name
 	var s: AudioStream = null
 	if ResourceLoader.exists(path):
-		var r = load(path)
+		var r = null
+		if name == _reading:
+			r = ResourceLoader.load_threaded_get(path)
+			_reading = ""
+		else:
+			r = load(path)
 		if r is AudioStream:
 			s = r
 	if s == null and FileAccess.file_exists(path):

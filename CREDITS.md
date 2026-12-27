@@ -53,7 +53,6 @@ Each pack's own licence file is kept next to its files under assets/.
 ## CC0 packs (no credit required, credited with thanks)
 - Quaternius: Stylized Nature MegaKit, Medieval Village MegaKit, animals, Universal Animation Library 2.
 - Avramania: props, tools and fencing.
-- Miacat Studios: Mossback Ruins paving textures (assets/ruins/mossback), CC0.
 - Kay Lousberg (KayKit), www.kaylousberg.com: the Ranger's arrow (assets/weapons/kaykit).
 - War Boar by Almighty (almighty.you), CC0.
 - Painted ability, gear and menu icons (assets/icons/abilities, gear and menu): made by Nick with Gemini.

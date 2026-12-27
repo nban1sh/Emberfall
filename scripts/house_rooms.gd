@@ -10,35 +10,34 @@ extends RefCounted
 const KB = preload("res://scripts/keep_builder.gd")
 const StaticMerge = preload("res://scripts/static_merge.gd")
 const FLOOR := 0.07
-const SIZE := {"main": Vector2(14, 10), "cellar": Vector2(10, 8), "upstairs": Vector2(10, 8)}
-const TOP := {"main": 4.1, "cellar": 3.3, "upstairs": 3.7}
+const SIZE := {"main": Vector2(18, 12), "cellar": Vector2(14, 10), "upstairs": Vector2(14, 10)}   # an odd number of 2 m wall pieces across, for a door in the middle
+const TOP := {"main": 4.3, "cellar": 3.4, "upstairs": 3.8}
 const WOOD_SKIN := "#a87848"
 const FORK := 0.36          # how far the kit's walls reach into the room
 
 ## Which stands are in which room, with the stage of the repairs they come with: [x, z, facing].
 const STANDS := {
-	"main": [[1, 1, -4.2, -3.7, 0.0], [2, 1, -1.4, -3.7, 0.0], [3, 2, 1.4, -3.7, 0.0], [4, 2, 4.2, -3.7, 0.0],
-		[9, 5, -5.7, -2.75, 1.2], [10, 5, -5.7, 2.75, 1.9]],
-	"cellar": [[5, 3, -1.5, -2.8, 0.0], [6, 3, 1.5, -2.8, 0.0]],
-	"upstairs": [[7, 4, -0.4, -2.8, 0.0], [8, 4, 2.4, -2.8, 0.0]]}
+	"main": [[1, 1, -1.8, -4.7, 0.0], [2, 2, 1.8, -4.7, 0.0], [5, 5, -7.7, -3.1, 1.2]],
+	"cellar": [[3, 3, 0.0, -3.8, 0.0]],
+	"upstairs": [[4, 4, 1.3, -3.8, 0.0]]}
 
 ## Trophies: where they hang or stand in the main room. [boss, model or shape, position, rotation, length]
 const TROPHIES := [
-	["hollow_king", "morcant_sword", Vector3(-5.72, 3.2, 0.0), Vector3(1.45, 0, 0), 2.6],
-	["bonecaller", "vurn_staff", Vector3(-6.5, 1.5, 2.05), Vector3(0.12, 0, 0), 2.1],
-	["gutmaw", "gutmaw_cleaver", Vector3(-6.5, 2.4, -2.1), Vector3(0.5, 0, 0), 1.0],
-	["keeper_hollis", "hollis_sword", Vector3(-5.8, 2.25, 4.5), Vector3(0, 0, 0.95), 1.4],
-	["gaoler", "brannoc_hook", Vector3(-4.2, 2.25, 4.5), Vector3(0, 0, 0.8), 1.3],
-	["gorrak", "gorrak_cleaver", Vector3(-2.6, 2.25, 4.5), Vector3(0, 0, 0.8), 1.3],
-	["court_captain", "halvard_axe", Vector3(2.6, 2.25, 4.5), Vector3(0, 0, 0.8), 1.4],
-	["pale_huntsman", "huntsman_spear", Vector3(4.2, 2.25, 4.5), Vector3(0, 0, 0.9), 1.75],
-	["ashen_abbot", "abbot_crozier", Vector3(5.8, 2.25, 4.5), Vector3(0, 0, -0.9), 1.6],
-	["mother_wrack", "shackles", Vector3(-5.8, 1.02, 4.38), Vector3(0, 0.3, 0), 1.0],
-	["brood_queen", "fang", Vector3(-4.2, 1.02, 4.38), Vector3(0, 0.3, 0), 1.0],
-	["skrag", "ember_crown", Vector3(-2.6, 1.02, 4.38), Vector3(0, 0.2, 0), 1.0],
-	["queen_ysmere", "pale_crown", Vector3(2.6, 1.02, 4.38), Vector3(0, 0.2, 0), 1.0],
-	["cinderhulk", "cold_heart", Vector3(4.2, 1.02, 4.38), Vector3(0, 0.3, 0), 1.0],
-	["vhalgrath", "horn", Vector3(5.8, 1.02, 4.38), Vector3(0, 0.2, 0), 1.0]]
+	["hollow_king", "morcant_sword", Vector3(-7.72, 3.2, 0.0), Vector3(1.45, 0, 0), 2.6],
+	["bonecaller", "vurn_staff", Vector3(-8.5, 1.5, 2.05), Vector3(0.12, 0, 0), 2.1],
+	["gutmaw", "gutmaw_cleaver", Vector3(-8.5, 2.4, -2.1), Vector3(0.5, 0, 0), 1.0],
+	["keeper_hollis", "hollis_sword", Vector3(-7.2, 2.25, 5.5), Vector3(0, 0, 0.95), 1.4],
+	["gaoler", "brannoc_hook", Vector3(-5.2, 2.25, 5.5), Vector3(0, 0, 0.8), 1.3],
+	["gorrak", "gorrak_cleaver", Vector3(-3.2, 2.25, 5.5), Vector3(0, 0, 0.8), 1.3],
+	["court_captain", "halvard_axe", Vector3(3.2, 2.25, 5.5), Vector3(0, 0, 0.8), 1.4],
+	["pale_huntsman", "huntsman_spear", Vector3(5.2, 2.25, 5.5), Vector3(0, 0, 0.9), 1.75],
+	["ashen_abbot", "abbot_crozier", Vector3(7.2, 2.25, 5.5), Vector3(0, 0, -0.9), 1.6],
+	["mother_wrack", "shackles", Vector3(-7.2, 1.02, 5.38), Vector3(0, 0.3, 0), 1.0],
+	["brood_queen", "fang", Vector3(-5.2, 1.02, 5.38), Vector3(0, 0.3, 0), 1.0],
+	["skrag", "ember_crown", Vector3(-3.2, 1.02, 5.38), Vector3(0, 0.2, 0), 1.0],
+	["queen_ysmere", "pale_crown", Vector3(3.2, 1.02, 5.38), Vector3(0, 0.2, 0), 1.0],
+	["cinderhulk", "cold_heart", Vector3(5.2, 1.02, 5.38), Vector3(0, 0.3, 0), 1.0],
+	["vhalgrath", "horn", Vector3(7.2, 1.02, 5.38), Vector3(0, 0.2, 0), 1.0]]
 
 
 ## Stands in for world_data.gd while furniture is put down, and keeps what blocks the way.
@@ -56,7 +55,6 @@ var walls := Walls.new()
 var _rng := RandomNumberGenerator.new()
 var _plaster: StandardMaterial3D
 var _brick: StandardMaterial3D
-var _sheet_mat: StandardMaterial3D
 var _web_mat: StandardMaterial3D
 var _shapes := {}      # trophy shapes, made once
 var whole: Node3D      # everything of the room, to be taken away with it
@@ -108,16 +106,6 @@ func _flame(at: Vector3, s: float) -> void:
 	wb.crypt_build._add_flame(g, at, s)
 
 
-## The keep's plain flames become the crypt's painted ones.
-func _better_flames(from: int) -> void:
-	for f in wb.flames.slice(from):
-		if f is MeshInstance3D:
-			var tall: float = (f.mesh as CylinderMesh).height / 0.35
-			wb.crypt_build._add_flame(f.get_parent(), f.position - Vector3(0, 0.12 * tall, 0), 0.75 * tall if tall < 1.0 else 0.5 * tall)
-			wb.flames.erase(f)
-			f.free()
-
-
 # ---------------- a room ----------------
 ## stage 0 is the house as it was found; see house.gd stage().
 func make(nm: String, at: Vector3, stage: int) -> Dictionary:
@@ -152,7 +140,6 @@ func make(nm: String, at: Vector3, stage: int) -> Dictionary:
 		"upstairs":
 			_upstairs()
 	wb.root = world
-	_better_flames(flames)
 	for l in wb.crypt_lights.slice(lamps):
 		l.set_meta("base_energy", l.light_energy)
 	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(stage), "top": top, "w": w, "d": d}
@@ -173,8 +160,10 @@ func _walls(kind: String, doors: Array, wins: Array) -> void:
 			var pos := bas * Vector3(-n + 2.0 * (i + 0.5), 0, (d if side < 2 else w) / 2.0)
 			if [side, i] in doors:
 				kb.kit(g, "Wall_%s_Door_Round" % kind, pos, ry)
-				kb.kit(g, "Door_1_Round", pos + bas * Vector3(-0.56, 0, -0.12), ry)
+				kb.kit(g, "Door_1_Round", pos + bas * Vector3(-0.597, 0, -0.12), ry, Vector3(1.17, 1.05, 1.0))   # fills the arch
 				kb._part(g, wb.box(1.6, 2.6, 0.05), kb._m("#0c0a08"), pos + bas * Vector3(0, 1.3, 0.12), Vector3(0, ry, 0), false)
+				if kind == "UnevenBrick":
+					_door_lining(pos, ry)
 			elif [side, i] in wins:
 				kb.kit(g, "Wall_%s_Window_Wide_Round" % kind, pos, ry)
 				kb.kit(g, "Window_Wide_Round1", pos, ry)
@@ -189,6 +178,35 @@ func _walls(kind: String, doors: Array, wins: Array) -> void:
 		_b(w, 0.2, 0.1, wb.darkw, 0, 3.05, s * (d / 2.0 - FORK), Vector3.ZERO, false)
 		_b(0.3, top - 3.0, d, m, s * (w / 2.0 - 0.17), (top + 3.0) / 2.0, 0, Vector3.ZERO, false)
 		_b(0.1, 0.2, d, wb.darkw, s * (w / 2.0 - FORK), 3.05, 0, Vector3.ZERO, false)
+
+
+## Stone round an arched door, over the plaster on the inside of the kit's brick, and a timber frame on it.
+func _door_lining(pos: Vector3, ry: float) -> void:
+	var bas := Basis(Vector3.UP, ry)
+	const FACE := -0.355
+	const KIT := -0.2      # how far in the kit's own wall is
+	var arch: Array = [Vector2(-0.655, 0), Vector2(-0.655, 2.16), Vector2(-0.51, 2.3), Vector2(-0.34, 2.4), Vector2(-0.17, 2.46), Vector2(0, 2.47),
+		Vector2(0.17, 2.46), Vector2(0.34, 2.4), Vector2(0.51, 2.3), Vector2(0.655, 2.16), Vector2(0.655, 0)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, e: Vector3, face: Vector3) -> void:
+		st.set_normal(face)
+		var turn: bool = (b - a).cross(c - a).dot(face) > 0.0   # seen from the front, corners go clockwise
+		for v in [a, c, b, a, e, c] if turn else [a, b, c, a, c, e]:
+			st.add_vertex(v)
+	for s in [-1.0, 1.0]:
+		quad.call(Vector3(s, 0, FACE), Vector3(s, top, FACE), Vector3(s * 0.655, top, FACE), Vector3(s * 0.655, 0, FACE), Vector3.FORWARD)
+	for k in arch.size() - 1:
+		var a: Vector2 = arch[k]
+		var b: Vector2 = arch[k + 1]
+		if k > 0 and k < arch.size() - 2:
+			quad.call(Vector3(a.x, a.y, FACE), Vector3(a.x, top, FACE), Vector3(b.x, top, FACE), Vector3(b.x, b.y, FACE), Vector3.FORWARD)
+		var inward := Vector3(b.y - a.y, a.x - b.x, 0).normalized()
+		quad.call(Vector3(a.x, a.y, FACE), Vector3(a.x, a.y, KIT), Vector3(b.x, b.y, KIT), Vector3(b.x, b.y, FACE), inward)
+		var mid := (a + b) / 2.0
+		var out := Vector2(a.y - b.y, b.x - a.x).normalized() * 0.05
+		kb._part(g, wb.box(0.12, a.distance_to(b) + 0.05, 0.08), wb.darkw, pos + bas * Vector3(mid.x + out.x, mid.y + out.y, FACE - 0.02), Vector3(0, ry, (b - a).angle() - PI / 2.0))
+	kb._part(g, st.commit(), kb.lining, pos, Vector3(0, ry, 0), false)
 
 
 ## Curtains beside a window and the rod they hang from.
@@ -218,6 +236,21 @@ func _glow(x: float, y: float, z: float, energy: float = 1.6, rng: float = 5.0, 
 	g.add_child(l)
 
 
+## A chest, its lock facing local +z of ry, k times the size of the pack's own. The pack has the box and the
+## lid as two models, the lid's own middle at its hinges.
+func _chest(x: float, z: float, ry: float, k: float) -> void:
+	var n := Node3D.new()
+	n.transform = Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * k), Vector3(x, FLOOR - 0.02, z))
+	g.add_child(n)
+	for q in [["ChestL.001", Vector3.ZERO], ["ChestL.002", Vector3(0, 0.42, -0.273)]]:
+		var r: Dictionary = wb.assets.static_mesh("res://assets/props/stylized-armory/%s.fbx" % q[0])
+		if r.get("mesh") != null:
+			var mi := MeshInstance3D.new()
+			mi.mesh = r["mesh"]
+			mi.position = q[1]
+			n.add_child(mi)
+
+
 func _table(x: float, z: float, stage: int) -> void:
 	kb.long_table(g, Vector3(x, 0, z), 2.0, PI / 2.0, false)
 	kb.chair(g, Vector3(x - 0.3, 0, z - 0.85), 0.0)
@@ -228,58 +261,72 @@ func _table(x: float, z: float, stage: int) -> void:
 # ---------------- the front room ----------------
 func _main(stage: int) -> void:
 	kb.floor_tiles(g, w, d, "Floor_WoodDark")
-	var wins := [[3, 0], [3, 4], [1, 0], [1, 6]]
-	_walls("Plaster", [[0, 3], [2, 1], [2, 4]], wins)
-	for x in [-2.8, 0.0, 2.8]:   # posts between the figures
+	var wins := [[3, 0], [3, 5], [1, 0], [1, 8]]
+	_walls("Plaster", [[0, 4], [2, 1], [2, 5]], wins)
+	for x in [-3.6, 0.0, 3.6]:   # posts between the figures
 		_b(0.2, top, 0.16, wb.darkw, x, top / 2.0, -d / 2.0 + 0.4)
 	_spot("out", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
-	_spot("cellar_door", w / 2.0 - 0.7, -3.8, 1.9, 1.5)
-	_spot("up_door", w / 2.0 - 0.7, 2.0, 1.9, 1.5)
+	_spot("cellar_door", w / 2.0 - 0.7, -4.9, 1.9, 1.5)
+	_spot("up_door", w / 2.0 - 0.7, 3.0, 1.9, 1.5)
 	kb.hearth(g, Vector3(-w / 2.0 + 0.75, 0, 0.0), PI / 2.0, top)
-	# the notebook, on a slanted stand between the figures and the middle of the room
-	_b(0.09, 1.0, 0.09, wb.darkw, 5.9, 0.5, -1.9)
-	_b(0.5, 0.06, 0.5, wb.darkw, 5.9, 0.09, -1.9)
-	_b(0.5, 0.05, 0.62, wb.wood, 5.9, 1.05, -1.9, Vector3(0, 0, -0.4))
-	_b(0.34, 0.03, 0.5, kb._m("#5c3520"), 5.89, 1.09, -1.9, Vector3(0, 0, -0.4), false)
-	_b(0.31, 0.03, 0.47, kb._m("#e6dcc0"), 5.885, 1.105, -1.9, Vector3(0, 0, -0.4), false)
-	kb.solid(g, Vector3(5.9, 0, -1.9), 0.5, 0.5, 1.1)
-	_spot("notebook", 5.9, -1.9, 1.55)
+	# the notebook, on a slanted stand by the east wall: its low edge, with a lip for the book, is to the room
+	_b(0.09, 1.0, 0.09, wb.darkw, 7.6, 0.5, -1.7)
+	_b(0.5, 0.06, 0.5, wb.darkw, 7.6, 0.09, -1.7)
+	_b(0.5, 0.05, 0.62, wb.wood, 7.6, 1.05, -1.7, Vector3(0, 0, 0.4))
+	_b(0.04, 0.09, 0.62, wb.darkw, 7.365, 0.985, -1.7, Vector3(0, 0, 0.4))
+	_b(0.34, 0.03, 0.5, kb._m("#5c3520"), 7.59, 1.087, -1.7, Vector3(0, 0, 0.4), false)
+	_b(0.31, 0.03, 0.47, kb._m("#e6dcc0"), 7.585, 1.102, -1.7, Vector3(0, 0, 0.4), false)
+	kb.solid(g, Vector3(7.6, 0, -1.7), 0.5, 0.5, 1.1)
+	_spot("notebook", 7.6, -1.7, 1.55)
 	if stage == 0:
 		_main_ruin(wins)
 		return
-	_table(-2.2, 0.9, stage)
-	kb.chair(g, Vector3(-4.2, 0, 1.6), -PI * 0.65, 1.25)
+	_table(-2.8, 1.0, stage)
+	kb.chair(g, Vector3(-5.5, 0, 1.7), -PI * 0.65, 1.25)
 	# the board the trophies stand on, either side of the door
-	for x in [-4.2, 4.2]:
-		_b(4.6, 0.07, 0.5, wb.planks, x, 0.98, 4.38)
-		_b(4.6, 0.12, 0.05, wb.darkw, x, 0.9, 4.15)
-		for k in [-2.0, 0.0, 2.0]:
-			_b(0.1, 0.95, 0.36, wb.darkw, x + k, 0.475, 4.42)
-		kb.solid(g, Vector3(x, 0, 4.38), 4.6, 0.55, 1.0, 1.02)
+	for x in [-5.2, 5.2]:
+		_b(5.6, 0.07, 0.5, wb.planks, x, 0.98, 5.38)
+		_b(5.6, 0.12, 0.05, wb.darkw, x, 0.9, 5.15)
+		for k in [-2.5, 0.0, 2.5]:
+			_b(0.1, 0.95, 0.36, wb.darkw, x + k, 0.475, 5.42)
+		kb.solid(g, Vector3(x, 0, 5.38), 5.6, 0.55, 1.0, 1.02)
 	_trophies()
-	_glow(-1.6, 3.0, -1.6)
-	_glow(0.0, 3.0, 2.6, 1.6, 7.0)
+	_glow(-3.0, 3.1, -2.4, 1.7, 6.0)
+	_glow(0.0, 3.1, 3.2, 1.7, 8.5)
 	if stage == 1:
 		# still bare: a few holes in the plaster, a crate for a cupboard, and one lamp
 		for c in [[0.7, 1.9, 0.6], [3.4, 1.2, 0.5], [5.0, 2.3, 0.45]]:
 			kb._part(g, _patch(c[2]), _brick, Vector3(c[0], c[1], -d / 2.0 + FORK), Vector3.ZERO, false)
-		kb.prop(g, "props/stylized-armory/Box.001.fbx", Vector3(3.4, 0, -3.6), 0.3, 0.6)
-		kb.solid(g, Vector3(3.4, 0, -3.6), 0.8, 0.8, 0.6)
-		kb.prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(2.6, 0, -4.4), 0.0, 1.4)
+		kb.prop(g, "props/stylized-armory/Box.001.fbx", Vector3(4.6, 0, -4.6), 0.3, 0.6)
+		kb.solid(g, Vector3(4.6, 0, -4.6), 0.8, 0.8, 0.6)
+		kb.prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(3.9, 0, -5.4), 0.0, 1.4)
 		return
-	_panelling([[0, 3], [2, 1], [2, 4]])
-	_rug(0.0, -3.4, 10.6, 1.9, "#6e2626")
-	_rug(-2.2, 0.9, 4.2, 2.9, "#2f4668")
-	for x in [-4.2, -1.4, 1.4, 4.2]:
+	_panelling([[0, 4], [2, 1], [2, 5]])
+	_rug(0.0, -4.35, 6.4, 1.9, "#6e2626")
+	for x in [-5.4, 5.4]:
+		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, -5.15), 0.0, 1.5)
+		kb.solid(g, Vector3(x, 0, -5.15), 2.0, 0.7, 1.4)
+	_rug(-2.8, 1.0, 4.6, 3.1, "#2f4668")
+	for x in [-5.4, -1.8, 1.8, 5.4]:
 		kb.wall_banner(g, Vector3(x, 2.1, -d / 2.0 + 0.4), 0.0, 0.74)
-	for x in [-2.8, 2.8]:
+	for x in [-3.6, 3.6]:
 		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.48), 0.0)
-	_glow(3.0, 3.0, -1.6)
+	_glow(3.6, 3.1, -2.4, 1.7, 6.0)
 	for q in wins:
 		_curtains(q[0], q[1])
-	kb.chandelier(g, Vector3(0.6, top - 0.95, 0.8), top)
-	kb.chair(g, Vector3(-4.2, 0, -1.5), -PI * 0.35, 1.25)
-	_bookcase(6.42, 0.0, -PI / 2.0)
+	kb.chandelier(g, Vector3(0.0, top - 1.0, 0.9), top)
+	kb.chair(g, Vector3(-5.5, 0, -1.1), -PI * 0.35, 1.25)
+	_bookcase(8.42, 0.6, -PI / 2.0)
+	# somewhere to sit and read, on the other side of the room
+	_rug(4.6, 1.0, 3.6, 3.1, "#3d5a45")
+	_b(0.9, 0.06, 0.9, wb.planks, 4.6, 0.62, 1.0)
+	_b(0.12, 0.6, 0.12, wb.darkw, 4.6, 0.3, 1.0)
+	_b(0.6, 0.06, 0.6, wb.darkw, 4.6, 0.1, 1.0)
+	_b(0.3, 0.06, 0.22, kb._m("#33476a"), 4.45, 0.68, 1.15, Vector3(0, 0.4, 0), false)
+	kb.candle(g, Vector3(4.8, 0.65, 0.8), 0.2)
+	kb.solid(g, Vector3(4.6, 0, 1.0), 0.9, 0.9, 0.8, 0.65)
+	kb.chair(g, Vector3(3.5, 0, 1.4), PI * 0.55, 1.1)
+	kb.chair(g, Vector3(5.6, 0, 0.4), -PI * 0.4, 1.1)
 
 
 ## Boarded windows, a fallen beam, rubble, webs, and the old figures on the floor.
@@ -315,51 +362,54 @@ func _main_ruin(wins: Array) -> void:
 	walls.solids[-1].append("beam")
 	_spot("beam", 1.0, 0.4, 1.7, 2.1)
 	for i in 18:   # ceiling boards
-		_b(_rng.randf_range(0.5, 1.5), 0.04, 0.18, wb.wood if i % 2 else wb.planks, _rng.randf_range(-2.6, 4.0), FLOOR + 0.04 + 0.03 * (i % 3),
-			_rng.randf_range(-2.2, 2.6), Vector3(_rng.randf_range(-0.05, 0.05), _rng.randf() * PI, 0), true, rub)
+		_b(_rng.randf_range(0.5, 1.5), 0.04, 0.18, wb.wood if i % 2 else wb.planks, _rng.randf_range(-3.4, 5.0), FLOOR + 0.04 + 0.03 * (i % 3),
+			_rng.randf_range(-2.8, 3.2), Vector3(_rng.randf_range(-0.05, 0.05), _rng.randf() * PI, 0), true, rub)
 	for i in 30:   # and plaster
 		var s := _rng.randf_range(0.05, 0.2)
-		_b(s * 1.6, s * 0.5, s, kb._m("#b5aa94"), _rng.randf_range(-4.0, 5.0), FLOOR + 0.03, _rng.randf_range(-3.0, 3.0), Vector3(0.1, _rng.randf() * TAU, 0.1), true, rub)
+		_b(s * 1.6, s * 0.5, s, kb._m("#b5aa94"), _rng.randf_range(-5.4, 6.5), FLOOR + 0.03, _rng.randf_range(-3.6, 3.8), Vector3(0.1, _rng.randf() * TAU, 0.1), true, rub)
 	for c in [[-3.0, 1.9, 0.75], [-2.4, 1.5, 0.5], [0.8, 0.8, 0.62], [3.4, 2.2, 0.7], [2.9, 1.75, 0.5]]:
 		kb._part(g, _patch(c[2]), _brick, Vector3(c[0], c[1], -d / 2.0 + FORK), Vector3.ZERO, false)
-	for q in [["SFNP_Broken_Crate", 3.3, 2.9, 0.4, 0.8], ["SFNP_Broken_Barrel", -4.6, 3.6, 1.0, 0.9], ["Shelve.001", 6.3, 0.0, -1.4, 1.9], ["Bucket.002", -0.8, 3.2, 0.3, 0.4], ["SFNP_Broken_Crate", 4.6, -4.0, 2.2, 0.7]]:
+	for q in [["SFNP_Broken_Crate", 4.6, 3.9, 0.4, 0.8], ["SFNP_Broken_Barrel", -6.4, 4.6, 1.0, 0.9], ["Shelve.001", 8.3, 0.4, -1.4, 1.9], ["Bucket.002", -1.2, 4.0, 0.3, 0.4], ["SFNP_Broken_Crate", 6.0, -5.0, 2.2, 0.7]]:
 		kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.8, 0.8 if q[4] < 1.0 else 0.0)
-	_webs([[-6.3, 2.45, -4.3, 0.75], [-2.8, 2.5, -4.4, 0.2], [2.8, 2.5, -4.4, -0.2], [6.3, 2.4, -4.3, -0.75], [-6.3, 2.2, 4.2, 2.3]])
-	_glow(0.0, 2.4, 3.6, 1.3, 12.0, "#cfe0f2")    # daylight that comes in round the player
+	_webs([[-8.3, 2.45, -5.3, 0.75], [-3.6, 2.5, -5.4, 0.2], [3.6, 2.5, -5.4, -0.2], [8.3, 2.4, -5.3, -0.75], [-8.3, 2.2, 5.2, 2.3]])
+	_glow(0.0, 2.6, 4.2, 1.5, 15.0, "#cfe0f2")    # daylight that comes in round the player
 
 
 # ---------------- the cellar ----------------
 func _cellar(stage: int) -> void:
 	kb.floor_tiles(g, w, d, "Floor_UnevenBrick")
-	_walls("UnevenBrick", [[0, 2]], [])
+	_walls("UnevenBrick", [[0, 3]], [])
 	_spot("out", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
-	for x in [-2.5, 2.5]:   # posts that carry the floor above
+	for x in [-3.6, 3.6]:   # posts that carry the floor above
 		for z in [-0.4]:
 			_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
 			kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
 	if stage < 3:
-		for q in [["Barrel.001", -4.2, -3.0, 0.4, 1.0], ["SFNP_Broken_Barrel", -3.4, -3.3, 1.0, 0.9], ["SFNP_Broken_Crate", 4.0, 2.4, 0.4, 0.8], ["Box.002", 4.1, -3.0, 0.2, 0.8]]:
+		for q in [["Barrel.001", -6.1, -4.0, 0.4, 1.0], ["SFNP_Broken_Barrel", -5.2, -4.2, 1.0, 0.9], ["SFNP_Broken_Crate", 5.8, 3.4, 0.4, 0.8], ["Box.001", 6.0, -4.0, 0.2, 0.8]]:
 			kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 			kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
 		if stage == 0:
-			_webs([[-4.4, 2.3, -3.3, 0.75], [4.4, 2.3, -3.3, -0.75], [0.0, 2.3, -3.5, 0.1], [-2.5, 2.4, -0.2, 0.4], [2.5, 2.4, -0.2, -0.3], [4.4, 2.2, 3.3, -2.3]])
-		_glow(0.0, 2.6, 2.0, 1.6, 10.0, "#b9c8dc")
+			_webs([[-6.4, 2.3, -4.3, 0.75], [6.4, 2.3, -4.3, -0.75], [0.0, 2.3, -4.5, 0.1], [-3.6, 2.4, -0.2, 0.4], [3.6, 2.4, -0.2, -0.3], [6.4, 2.2, 4.3, -2.3]])
+		_glow(0.0, 2.7, 2.4, 1.8, 13.0, "#b9c8dc")
 		return
-	_rug(0.0, -2.5, 5.4, 1.9, "#3a3f4c")
-	for x in [-4.4, 4.4]:
+	_rug(0.0, -3.45, 3.8, 2.0, "#3a3f4c")
+	for x in [-6.35, 6.35]:
 		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, 0.6), PI / 2.0 * -signf(x), 1.5)
 		kb.solid(g, Vector3(x, 0, 0.6), 0.7, 2.0, 1.4)
-		kb.sconce(g, Vector3(x * 1.04, 1.7, -1.6), PI / 2.0 * -signf(x))
-		_glow(x * 0.75, 2.5, -1.4, 1.6, 5.0, "#ffb878")
-	kb.prop(g, "props/stylized-armory/Armory.fbx", Vector3(-4.2, 0, -3.1), 0.4, 1.9)
-	kb.solid(g, Vector3(-4.2, 0, -3.1), 1.1, 1.0, 1.9)
-	kb.prop(g, "props/stylized-armory/ChestL.001.fbx", Vector3(3.9, 0, -2.9), -0.5, 0.85)
-	kb.solid(g, Vector3(3.9, 0, -2.9), 1.2, 0.9, 0.8, 0.85)
-	_spot("chest", 3.8, -2.6, 1.45, 1.9)
-	kb.prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-3.6, 0, 2.7), 0.6, 0.8)
-	kb.solid(g, Vector3(-3.6, 0, 2.7), 0.9, 0.7, 0.8, 0.8)
-	kb.lamp(g, Vector3(0, 2.7, 0.8), "#ffb878", 9.0)
+		kb.sconce(g, Vector3(x * 1.036, 1.7, -1.9), PI / 2.0 * -signf(x))
+		_glow(x * 0.62, 2.6, -1.7, 1.9, 6.5, "#ffb878")
+	kb.prop(g, "props/stylized-armory/Armory.fbx", Vector3(-6.0, 0, -4.0), 0.4, 1.9)
+	kb.solid(g, Vector3(-6.0, 0, -4.0), 1.1, 1.0, 1.9)
+	_chest(5.7, -3.8, -0.5, 1.6)
+	kb.solid(g, Vector3(5.7, 0, -3.8), 1.2, 0.9, 0.8, 0.85)
+	_spot("chest", 5.6, -3.5, 1.45, 1.9)
+	kb.prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-5.2, 0, 3.4), 0.6, 0.8)
+	kb.solid(g, Vector3(-5.2, 0, 3.4), 0.9, 0.7, 0.8, 0.8)
+	for q in [["Barrel.001", 6.0, 3.9, 0.4, 1.0], ["Barrel.001", 5.0, 4.2, 1.9, 1.0], ["Box.001", 6.1, 2.8, 0.2, 0.7]]:
+		kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
+		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
+	kb.lamp(g, Vector3(0, 2.7, 0.8), "#ffb878", 12.0)
 	kb.prop(g, "props/stylized-armory/Ceiling_Lamp_001.fbx", Vector3(0, 2.6, 0.8), 0.0, 0.6)
 
 
@@ -367,25 +417,30 @@ func _cellar(stage: int) -> void:
 func _upstairs() -> void:
 	kb.floor_tiles(g, w, d, "Floor_WoodDark")
 	var wins := [[3, 1], [2, 2], [1, 0]]
-	_walls("Plaster", [[0, 2], [2, 0]], wins)
+	_walls("Plaster", [[0, 3], [2, 0]], wins)
 	for q in wins:
 		_curtains(q[0], q[1])
-	_panelling([[0, 2], [2, 0]])
-	_spot("down", w / 2.0 - 0.7, 3.0, 1.9, 1.5)
+	_panelling([[0, 3], [2, 0]])
+	_spot("down", w / 2.0 - 0.7, 4.0, 1.9, 1.5)
 	_spot("balcony", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
-	_rug(1.0, -2.6, 5.0, 1.8, "#6e2626")
-	_rug(-2.4, 0.4, 2.6, 2.0, "#3d5a45")
-	for x in [-0.4, 2.4]:
-		kb.wall_banner(g, Vector3(x, 2.0, -d / 2.0 + 0.4), 0.0, 0.7)
-	_bed(-3.6, 1.4)
-	kb.prop(g, "props/stylized-armory/ChestL.002.fbx", Vector3(-4.3, 0, 3.2), PI / 2.0, 0.7)
-	kb.solid(g, Vector3(-4.3, 0, 3.2), 0.8, 1.1, 0.7, 0.7)
-	kb.prop(g, "props/stylized-armory/SFCS_Mirror.fbx", Vector3(-4.3, 0, -3.0), 0.7, 1.9)
-	kb.solid(g, Vector3(-4.3, 0, -3.0), 0.8, 0.8, 1.9)
-	_bookcase(-1.9, 3.42, PI)
-	kb.sconce(g, Vector3(1.0, 1.7, -d / 2.0 + 0.4), 0.0)
+	_rug(1.3, -3.45, 3.6, 1.9, "#6e2626")
+	_rug(-3.6, 1.2, 3.0, 2.6, "#3d5a45")
+	kb.wall_banner(g, Vector3(1.3, 2.0, -d / 2.0 + 0.4), 0.0, 0.7)
+	for x in [-0.4, 3.0]:
+		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.4), 0.0)
+	_bed(-5.5, 1.2)
+	_chest(-6.2, 3.6, PI / 2.0, 1.25)
+	kb.solid(g, Vector3(-6.2, 0, 3.6), 0.8, 1.1, 0.7, 0.7)
+	kb.prop(g, "props/stylized-armory/SFCS_Mirror.fbx", Vector3(-6.2, 0, -3.9), 0.7, 1.9)
+	kb.solid(g, Vector3(-6.2, 0, -3.9), 0.8, 0.8, 1.9)
+	_bookcase(-2.8, 4.42, PI)
 	kb.chandelier(g, Vector3(0.4, top - 0.8, 0.4), top)
-	_glow(1.0, 2.6, -1.2)
+	_glow(1.3, 2.7, -1.8, 1.7, 6.0)
+	# a writing table under the east window
+	kb.long_table(g, Vector3(5.9, 0, 0.0), 1.8, 0.0, false)
+	kb.chair(g, Vector3(5.0, 0, 0.0), PI / 2.0)
+	_b(0.4, 0.02, 0.3, kb._m("#e6dcc0"), 5.8, 0.84, 0.1, Vector3(0, 0.2, 0), false)
+	kb.candle(g, Vector3(6.1, 0.83, -0.5), 0.22)
 
 
 ## Panelling round the lower walls, but for the doors, and a rail along the top of it.
@@ -490,10 +545,12 @@ func figure(n: Node3D) -> Node3D:
 	return f
 
 
-## A figure in gear (slot -> item id), standing still.
+## A figure in gear (slot -> item id): carved wood, standing still, its arms at its sides and its weapons hung
+## at the hip and on the back (sheathe.gd).
 func dressed(n: Node3D, equip: Dictionary) -> Node3D:
 	var look: Dictionary = main.look_in(equip, main.p_class)
-	look.erase("sheathe")
+	look["sheathe"] = true
+	look["wood"] = true
 	look["_set"] = "unarmed"
 	for k in ["skin", "hair"]:
 		look[k] = WOOD_SKIN
@@ -505,6 +562,7 @@ func dressed(n: Node3D, equip: Dictionary) -> Node3D:
 	var r: Node3D = m["root"]
 	r.position.y = 0.23
 	n.add_child(r)
+	main.models.sheathe(m, true, true)
 	for mi in r.find_children("*", "GeometryInstance3D", true, false):   # six in one room would be drawn twice over
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for ap in r.find_children("*", "AnimationPlayer", true, false):
@@ -532,7 +590,7 @@ func _trophies() -> void:
 			g.add_child(n)
 			_shape(n, t[1])
 		# what hangs above and stands below share their words
-		var by := Vector2(clampf(at.x, -5.4, 5.8), clampf(at.z, -2.2, 3.6))
+		var by := Vector2(clampf(at.x, -7.4, 7.6), clampf(at.z, -2.2, 4.6))
 		var same: Array = spots.filter(func(s): return s["p"].is_equal_approx(by))
 		if same.is_empty():
 			_spot("trophy_" + str(t[0]), by.x, by.y, minf(at.y, 2.6) - 0.35, 0.95)
@@ -674,31 +732,3 @@ func _webs(list: Array) -> void:
 	q.size = Vector2(1.5, 1.5)
 	for c in list:
 		kb._part(g, q, _web_mat, Vector3(c[0], c[1], c[2]), Vector3(0, c[3], 0), false)
-
-
-## A dust sheet over a figure that nobody has uncovered yet.
-func sheet(n: Node3D) -> Node3D:
-	if not _shapes.has("sheet"):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.set_smooth_group(0)
-		var rings := [[1.9, 0.02], [1.86, 0.11], [1.68, 0.155], [1.56, 0.17], [1.48, 0.33], [1.2, 0.4], [0.7, 0.45], [0.25, 0.5]]
-		var seg := 48
-		var pt := func(r: int, s: int) -> Vector3:
-			var a := s * TAU / seg
-			var fold := 1.0 + 0.16 * sin(a * 9.0) * clampf((r - 3) / 3.0, 0.0, 1.0) + 0.05 * sin(a * 4.0 + 1.0)
-			var rad: float = rings[r][1] * fold
-			return Vector3(cos(a) * rad, rings[r][0] + (0.07 * sin(a * 5.0) if r == 7 else 0.0), sin(a) * rad * (0.8 if r > 3 else 1.0))
-		for r in rings.size() - 1:
-			for s in seg:
-				for v in [pt.call(r, s), pt.call(r, s + 1), pt.call(r + 1, s), pt.call(r, s + 1), pt.call(r + 1, s + 1), pt.call(r + 1, s)]:
-					st.add_vertex(v)
-		st.index()
-		st.generate_normals()
-		_shapes["sheet"] = st.commit()
-	if _sheet_mat == null:
-		_sheet_mat = StandardMaterial3D.new()
-		_sheet_mat.albedo_color = Color("#b9b2a2")
-		_sheet_mat.roughness = 1.0
-		_sheet_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return kb._part(n, _shapes["sheet"], _sheet_mat, Vector3.ZERO, Vector3(0, 0.4, 0))

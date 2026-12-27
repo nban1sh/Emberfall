@@ -10,6 +10,7 @@ const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const WorldCache = preload("res://scripts/world_cache.gd")
 const FarTrees = preload("res://scripts/far_trees.gd")
 const StoneBlocks = preload("res://scripts/stone_blocks.gd")
+const PaintedFlame = preload("res://scripts/painted_flame.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
 const TERRAIN_CHUNK := 32   # tiles
@@ -100,7 +101,6 @@ var wood: Material
 var darkw: Material
 var gold: StandardMaterial3D
 var banner_mat: StandardMaterial3D
-var flame_mat: StandardMaterial3D
 var veg_meshes := {}
 var assets = null            # art_assets.gd: real textures and models when present
 var veg_real := {}           # kind -> {"scale": float, "lift": float} for real glTF meshes
@@ -304,11 +304,9 @@ func _make_shared() -> void:
 	wood = art.paint("#5a3c26", 3, 2.0, 0.9)
 	darkw = art.paint("#3a271a", 3, 2.0, 0.9)
 	gold = mat("#c9a34a", "", 0.4)
-	flame_mat = StandardMaterial3D.new()
-	flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flame_mat.albedo_color = Color("#ffb24a")
 	banner_mat = StandardMaterial3D.new()
-	banner_mat.albedo_texture = _banner_texture()
+	banner_mat.albedo_texture = load("res://assets/props/fort_banner.png")   # art-src/fort-banner
+	banner_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	banner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	banner_mat.roughness = 0.9
 	banner_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
@@ -328,8 +326,8 @@ func _make_shared() -> void:
 
 func _use_real_art() -> void:
 	if assets.has_tex("keep_wall"):
-		stone = assets.surface_mat("keep_wall", Color("#cfb896"))
-		stone_d = assets.surface_mat("keep_wall", Color("#a18d72"))
+		stone = assets.surface_mat("keep_wall", Color("#e2c49a"))
+		stone_d = assets.surface_mat("keep_wall", Color("#bb9a70"))
 	var sets: Dictionary = assets.nature_sets()
 	var plan := {"oak0": ["oak", 0], "oak1": ["oak", 1], "oak2": ["oak", 2],
 		"pine0": ["pine", 0], "pine1": ["pine", 1], "pine2": ["pine", 2],
@@ -389,25 +387,6 @@ func _use_boulders() -> void:
 		veg_real[big] = {"scale": 1.0, "lift": 0.0}
 		veg_meshes["smallrock%d" % i] = Boulders.build(Boulders.SMALL[i], m)
 		veg_real["smallrock%d" % i] = {"scale": 0.85, "lift": 0.0}
-
-
-func _banner_texture() -> ImageTexture:
-	var img := Image.create(32, 64, false, Image.FORMAT_RGBA8)
-	img.fill(Color("#24427e"))
-	var gc := Color("#c9a34a")
-	img.fill_rect(Rect2i(0, 0, 32, 4), gc)
-	for y in range(54, 64):
-		var cut := int((y - 54) * 1.6)
-		img.fill_rect(Rect2i(0, y, 16 - cut, 1), gc)
-		img.fill_rect(Rect2i(16 + cut, y, 16 - cut, 1), gc)
-	# simple star emblem
-	for y in range(16, 40):
-		var w := 12 - absi(y - 28)
-		if w > 0:
-			img.fill_rect(Rect2i(16 - w / 2, y, w, 1), gc)
-	img.fill_rect(Rect2i(6, 27, 20, 2), gc)
-	img.fill_rect(Rect2i(14, 26, 4, 4), Color("#24427e"))
-	return ImageTexture.create_from_image(img)
 
 
 # ---------------- terrain and water ----------------
@@ -933,8 +912,7 @@ func flag_pole(x: float, z: float, h: float = 7.0) -> void:
 
 func torch(x: float, y: float, z: float, with_light: bool) -> void:
 	part(root, box(0.12, 0.6, 0.12), darkw, Vector3(x, y, z), Vector3.ZERO, Vector3.ONE, false)
-	var f := part(root, cyl(0.0, 0.14, 0.35, 6), flame_mat, Vector3(x, y + 0.45, z), Vector3.ZERO, Vector3.ONE, false)
-	flames.append(f)
+	PaintedFlame.make(self, root, Vector3(x, y + 0.45, z), 1.0)
 	if with_light:
 		var l := OmniLight3D.new()
 		l.light_color = Color("#ffa040")

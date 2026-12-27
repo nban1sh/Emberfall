@@ -6,6 +6,7 @@ extends SceneTree
 ## Prints [house] lines; exit code 1 if something fails. With "-- shots=<folder>" (needs a display) it also
 ## saves pictures of the rooms, the window and the house from the street.
 const Rooms = preload("res://scripts/house_rooms.gd")
+const GearGlow = preload("res://scripts/gear_glow.gd")
 var main
 var it
 var ho
@@ -50,9 +51,9 @@ func _shot(nm: String, at := Vector2.INF, yaw := 0.0, pitch := 0.12) -> void:
 		main.yaw = yaw
 		main.P.face = yaw + PI
 		main.pitch = pitch
-	if nm != "window":
+	if not nm.begins_with("window"):
 		main.hud.close_panels()
-	main.hud.game_box.modulate.a = 1.0 if nm == "window" else 0.25
+	main.hud.game_box.modulate.a = 1.0 if nm.begins_with("window") else 0.25
 	root.disable_3d = false
 	await _frames(12)
 	await RenderingServer.frame_post_draw
@@ -135,6 +136,7 @@ func _run() -> void:
 	main.time_of_day = 0.42
 	await _first_quests()
 	await _figures()
+	await _own_sets()
 	await _repairs()
 	await _saving()
 	print("[house] ", "PASS" if fails == 0 else "%d FAILED" % fails)
@@ -172,7 +174,7 @@ func _first_quests() -> void:
 	_ok(absf(main.P.y - 0.07) < 0.05, "the player stands on the floor")
 	_ok(main._music_place() == "fort" and main.wd.zone_at(main.P.x / 2.0, 0) == "Wystan's House", "it is part of the fort")
 	_room_ok("the ruined front room")
-	await _shot("main-0", Vector2(3.4, 3.4), 0.65)
+	await _shot("main-0", Vector2(4.6, 4.2), 0.65)
 	for i in 4:
 		_use("boards%d" % i)
 	_use("beam")
@@ -183,7 +185,7 @@ func _first_quests() -> void:
 	_ok(ho.inside == "cellar" and ho.nest.size() == 4, "spiders wait in the cellar")
 	_room_ok("the old cellar")
 	await _frames(10)
-	await _shot("cellar-0", Vector2(0.4, 2.9), 0.1)
+	await _shot("cellar-0", Vector2(0.4, 3.9), 0.1)
 	for m in ho.nest.slice(0, 2):
 		main.combat.deal(main.P, m, 99999.0)
 	await _frames(5)
@@ -202,12 +204,11 @@ func _first_quests() -> void:
 	qs.complete("house_dust")
 	ho.enter("main")
 	qs.accept("house_figures")
-	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figures still on the floor")
+	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figure still on the floor")
 	_room_ok("the bare front room")
 	_use("figure1")
-	_use("figure2")
 	_use("notebook")
-	_ok(ho.stands(2) and main.crypt.panel.visible, "both stand, and the notebook can be read")
+	_ok(ho.stands(1) and main.crypt.panel.visible, "it stands, and the notebook can be read")
 	main.crypt.panel.visible = false
 
 
@@ -232,7 +233,7 @@ func _figures() -> void:
 			set_ids.append(id)
 			it.add(id, 1)
 	before = _all()
-	_ok(int(ho.men.sets_at_hand().get(_set_name(), 0)) >= 6, "the window offers the set in the bags")
+	_ok(int(ho.men.sets_at_hand(1).get(_set_name(), 0)) >= 6, "the window offers the set in the bags")
 	ho.ui.dress(_set_name())
 	var on: Dictionary = ho.men.worn(1)
 	_ok(on.size() >= 8 and _all() == before, "one click dresses it in the set (%d pieces)" % on.size())
@@ -323,7 +324,7 @@ func _pairs() -> void:
 	it.storage.reset()
 	for id in ["thanesworn_signet", "thanesworn_signet", "thanesworn_oathring"]:
 		it.add(id, 1)
-	_ok(ho.men.sets_at_hand().get("Thanesworn", 0) == 2, "three rings fill two places")
+	_ok(ho.men.sets_at_hand(1).get("Thanesworn", 0) == 2, "three rings fill two places")
 	ho.men.dress(1, "Thanesworn")
 	var on: Dictionary = ho.men.worn(1)
 	_ok(on.size() == 2 and on["ring1"] != on["ring2"], "a figure gets two different rings of a set: %s" % [on])
@@ -334,10 +335,93 @@ func _pairs() -> void:
 	_ok(ho.men.worn(1).size() == 1, "one dagger for a Warrior's figure")
 	ho.men.strip(1)
 	main.combat.set_class("stalker")
-	_ok(ho.men.sets_at_hand().get("Gravewind", 0) == 2 and ho.men.dress(1, "Gravewind") == 2, "a Stalker's gets both")
+	_ok(ho.men.sets_at_hand(1).get("Gravewind", 0) == 2 and ho.men.dress(1, "Gravewind") == 2, "a Stalker's gets both")
 	_ok(ho.men.worn(1) == {"mainhand": "gravewind_knives", "offhand": "gravewind_knives"}, "one in each hand")
 	main.combat.set_class("warrior")
 	ho.men.strip(1)
+	it._empty_bags()
+
+
+## Once the house is the player's, each figure takes only the set it is for, and the bags show what fits.
+func _own_sets() -> void:
+	var men = ho.men
+	var names := func(): return range(1, 6).map(func(i): return men.set_for(i))
+	_ok(names.call() == ["Thanesworn", "Oathchain", "Deepstone", "Throneguard", "Emberforged"], "a figure for each of a Warrior's sets: %s" % [names.call()])
+	var spec: String = main.talents.spec
+	main.p_class = "stalker"
+	main.talents.spec = "assassin"
+	it._empty_bags()
+	it.add("gravewind_knives", 1)
+	_ok(names.call() == ["Gravewind", "Gaolbreaker", "Chitinhide", "Nighthound", "Ashstalker"] and men.wants(1, "gravewind_knives"), "an Assassin's five: %s" % [names.call()])
+	var ring: String = it.defs.keys().filter(func(id): return it.defs[id].get("set", "") == "Gravewind" and it.defs[id]["piece"] == "ring_a" and it.defs[id].get("bonus_set", "") != "Gravewind")[0]
+	_ok(men.wants(1, ring), "with the jewelry")
+	main.talents.spec = "gladiator"
+	_ok(names.call() == ["Gravelink", "Ironlash", "Riftscale", "Blackscale", "Pyreborn"] and not men.wants(1, "gravewind_knives"), "and a Gladiator's, which turn down the Assassin's: %s" % [names.call()])
+	_ok(men.wants(1, ring), "but for the pieces the two sets share")
+	main.talents.spec = spec
+	main.p_class = "warrior"
+	it._empty_bags()
+	it.storage.reset()
+	for id in ["chain_coif", "thanesworn_helm", "thanesworn_greaves", "oathchain_helm", "healing_draught"]:
+		it.add(id, 1)
+	var before := _all()
+	_ok(men.put(1, _bag_of("chain_coif")) != "" and men.put(1, _bag_of("oathchain_helm")) != "" and men.put(1, _bag_of("healing_draught")) != "" and men.worn(1).is_empty(), "a figure turns down what isn't of its set")
+	ho.enter("main")
+	_flood()
+	_use("figure1")
+	await _frames(5)
+	var lit: Array = []
+	for k in it.bags.size():
+		if it.ui.bag_grid.get_child(k).get_children().any(func(c): return c is GearGlow and c.visible):
+			lit.append(it.bags[k]["id"])
+	lit.sort()
+	_ok(lit == ["thanesworn_greaves", "thanesworn_helm"], "only what fits glows: %s" % [lit])
+	if shots != "":
+		await _shot("window-glow")
+	_ok(men.sets_at_hand(1) == {"Thanesworn": 2} and men.dress(1, "Thanesworn") == 2, "one click dresses it in what there is")
+	# worn: one piece it takes and one it doesn't
+	var worn: Dictionary = it.equip.duplicate()
+	it.equip = {"head": "chain_coif", "mainhand": worn.get("mainhand", "worn_sword")}
+	it.bags[_bag_of("chain_coif")] = null
+	before = _all()
+	_ok(men.swap(1) == 2 and it.equip["head"] == "thanesworn_helm" and it.equip["legs"] == "thanesworn_greaves" and men.worn(1).is_empty() and _bag_of("chain_coif") >= 0, "a swap puts what the figure won't take in the bags")
+	_ok(_all() == before, "and nothing is lost")
+	_ok(men.swap(1) == 2 and men.worn(1).size() == 2 and it.equip.has("mainhand"), "an empty figure takes just its own set back")
+	for k in it.bags.size():
+		if it.bags[k] == null:
+			it.bags[k] = {"id": "healing_draught", "n": 1}
+	it.equip["head"] = "chain_coif"
+	before = _all()
+	_ok(men.swap(1) == -1 and _all() == before, "with full bags nothing changes")
+	# from a save made before the figures had sets of their own
+	it._empty_bags()
+	it.storage.slots(men.box(1))[men.places.find("head")] = {"id": "chain_coif", "n": 1}
+	it.storage.from_save(it.storage.to_save())
+	_ok(men.worn(1).get("head", "") == "chain_coif", "what an old figure wore stays on it")
+	_ok(men.take(1, "head") and _bag_of("chain_coif") >= 0 and men.put(1, _bag_of("chain_coif")) != "", "until it is taken off")
+	ho.ui.close()
+	men.strip(1)
+	# the five figures that are gone give back what they had, to the bank first, then the bags
+	it._empty_bags()
+	it.storage.reset()
+	it.storage.slots(men.box(7))[men.places.find("head")] = {"id": "thanesworn_helm", "n": 1}
+	it.storage.slots(men.box(10))[men.places.find("legs")] = {"id": "thanesworn_greaves", "n": 1}
+	it.storage.from_save(it.storage.to_save())
+	before = _all()
+	var shelf: Array = it.storage.slots(it.storage.shelf_box("gear"))
+	for k in shelf.size() - 1:
+		shelf[k] = {"id": "worn_sword", "n": 1}
+	for k in it.bags.size():
+		it.bags[k] = {"id": "worn_sword", "n": 1}
+	_ok(men.clear_out() == [1, 0, 1], "with one place left, one piece goes to the bank and one waits")
+	it._empty_bags()
+	ho.enter("main")
+	for k in shelf.size() - 1:
+		shelf[k] = null
+	_ok(_all() == before and _bag_of("thanesworn_greaves") >= 0 and men.clear_out() == [0, 0, 0], "and it follows on the next visit, with nothing lost")
+	it.storage.reset()
+	it.equip = worn
+	it._changed()
 	it._empty_bags()
 
 
@@ -376,7 +460,7 @@ func _repairs() -> void:
 	for t in Rooms.TROPHIES:
 		main.talents.slain[t[0]] = true
 	ho.enter("main")
-	await _shot("main-1", Vector2(3.4, 3.4), 0.65)
+	await _shot("main-1", Vector2(4.6, 4.2), 0.65)
 	for i in 4:
 		var id := str(ho.cfg["repairs"][i])
 		var q: Dictionary = qs.by_id[id]
@@ -399,30 +483,30 @@ func _repairs() -> void:
 	var n := 0
 	for r in Rooms.STANDS:
 		n += Rooms.STANDS[r].size()
-	_ok(n == ho.men.COUNT, "ten figures in all")
+	_ok(n == ho.men.COUNT, "five figures in all")
 	ho.enter("main")
 	var tr: Array = ho.made["spots"].filter(func(s): return str(s["id"]).begins_with("trophy_"))
 	var words: String = "".join(tr.map(func(s): return ho._words(s["id"])))
 	_ok(words.count("Floor ") == 15, "a trophy from each of the 15 bosses")
 	# a look at it full, with a different set on each
 	if shots != "":
-		var sets := ["Thanesworn", "Oathchain", "Deepstone", "Emberforged", "Gravewind", "Gaolbreaker", "Chitinhide", "Ashstalker", "Cairnlight", "Cinderweave"]
-		for i in 10:
+		var sets := ["Thanesworn", "Oathchain", "Deepstone", "Throneguard", "Emberforged"]
+		for i in 5:
 			for id in it.data["items"]:
 				var x: Dictionary = it.item(id)
 				if str(x.get("set", "")) == sets[i] and str(x.get("piece", "")) != "great":
 					var k: int = ho.men.places.find(ho.men.place_for(i + 1, id))
 					it.storage.slots(ho.men.box(i + 1))[k] = {"id": id, "n": 1}
 		ho.enter("main")
-		await _shot("main-5", Vector2(3.4, 3.4), 0.65)
+		await _shot("main-5", Vector2(4.6, 4.2), 0.65)
 		await _shot("main-5-hearth", Vector2(1.6, 0.4), PI / 2.0)
-		await _shot("main-5-trophies", Vector2(-3.4, 1.9), PI + 0.35)
-		await _shot("main-5-trophies2", Vector2(3.6, 1.9), PI - 0.1)
+		await _shot("main-5-trophies", Vector2(-4.4, 2.9), PI + 0.35)
+		await _shot("main-5-trophies2", Vector2(4.6, 3.0), PI - 0.1)
 		print("[house] draws %d, triangles %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 		ho.enter("cellar")
-		await _shot("cellar-5", Vector2(0.4, 2.7), 0.1)
+		await _shot("cellar-5", Vector2(0.4, 3.7), 0.1)
 		ho.enter("upstairs")
-		await _shot("upstairs-5", Vector2(2.6, 2.4), 0.5)
+		await _shot("upstairs-5", Vector2(3.8, 3.2), 0.5)
 	ho.enter("cellar")
 	_flood()
 	_use("chest")

@@ -6,6 +6,7 @@ extends RefCounted
 ## Layouts are written in each building's own frame: x across, z depth, the door at +z.
 
 const StoneBlocks = preload("res://scripts/stone_blocks.gd")
+const PaintedFlame = preload("res://scripts/painted_flame.gd")
 const KIT := "res://assets/buildings/village/"
 
 var wb       # world_builder.gd
@@ -86,8 +87,7 @@ func lamp(g: Node3D, pos: Vector3, col: String = "#ffb466", rng: float = 9.0) ->
 
 
 func flame(g: Node3D, pos: Vector3, s: float = 1.0) -> void:
-	var f: MeshInstance3D = wb.part(g, wb.cyl(0.0, 0.14 * s, 0.35 * s, 6), wb.flame_mat, pos, Vector3.ZERO, Vector3.ONE, false)
-	wb.flames.append(f)
+	PaintedFlame.make(wb, g, pos, s)
 
 
 func candle(g: Node3D, pos: Vector3, h: float = 0.25) -> void:
