@@ -72,7 +72,7 @@
     {"at": 0.15, "say": "You will make such fine bones!", "moves": ["spikes", "scatter", "knell"], "haste": 1.3, "power": 1.15}
    ]
   },
-  "gutmaw": {"fixate": {"first": 12, "every": 18, "secs": 6}, 
+  "gutmaw": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
    "color": "#ffb040",
    "hp": 1.64,
    "dmg": 1.18,
@@ -93,7 +93,7 @@
     {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95], [0.08, 0.4]], "time": 16, "heal": 0.08, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
    ]
   },
-  "hollow_king": {"fixate": {"first": 12, "every": 18, "secs": 6}, 
+  "hollow_king": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
    "color": "#ff5a3a",
    "hp": 2.02,
    "dmg": 1.21,
@@ -272,7 +272,7 @@
     {"at": 0.25, "say": "I kept it fed for forty years! I'll feed it you!", "moves": ["pull", "slam", "spin"], "haste": 1.25, "power": 1.2}
    ]
   },
-  "gorrak": {"fixate": {"first": 12, "every": 18, "secs": 6}, 
+  "gorrak": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
    "color": "#ff7a4a",
    "hp": 2.83,
    "dmg": 1.04,
@@ -382,7 +382,7 @@
     {"at": 0.3, "say": "Cinderhulk tries to salute.", "tell": true, "do": [{"hold": "cracked", "name": "Cracked Open", "until": "time", "time": 7, "guard": -0.5, "hint": "Its shell is open. Hit it now!"}], "moves": ["slam", "cleave", "shed"], "haste": 1.25, "power": 1.1}
    ]
   },
-  "vhalgrath": {"fixate": {"first": 12, "every": 18, "secs": 6}, 
+  "vhalgrath": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
    "color": "#ff5a20",
    "hp": 1.09,
    "dmg": 0.92,
@@ -412,7 +412,7 @@
     {"at": 0.2, "say": "I WILL BURN ALDMERE TO THE ROOTS!", "moves": ["breath", "tail", "buffet", "roar"], "haste": 1.25, "power": 1.15}
    ]
   },
-  "court_captain": {"fixate": {"first": 12, "every": 18, "secs": 6}, 
+  "court_captain": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
    "color": "#ffc878",
    "hp": 2.18,
    "dmg": 0.92,
