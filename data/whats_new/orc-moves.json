@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["Orcs move better: they lift both fists before a blow, so you can see it coming, and they fall on their backs when they die."],
+	"fixed": ["Orcs no longer drop to the ground for a moment each time you hit them, and their blows are seen when they hurt you, not a second later."]
+}
