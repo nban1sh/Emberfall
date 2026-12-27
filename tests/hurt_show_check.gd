@@ -44,6 +44,15 @@ func _run() -> void:
 	_ok(show._nums.size() == 1, "the player's own blows add nothing here")
 	cb.took(3, true)
 	_ok(show._nums.size() == 2 and show._nums[1]["px"] == 24, "a bleed or burn shows smaller")
+	var w = main.fights.warning
+	await create_timer(4.0).timeout
+	cb.took(1)
+	_ok(w.hurt == 0.0, "a small hit does not flash the screen")
+	cb.took(roundi(P.max_hp * 0.2))
+	_ok(w.hurt > 0.0, "a hard hit does")
+	await create_timer(1.0).timeout
+	cb.took(roundi(P.max_hp * 0.2))
+	_ok(w.hurt == 0.0, "another straight after does not")
 	P.hp = P.max_hp
 	await create_timer(5.0).timeout
 	_ok(show._nums.is_empty() and not show.bar_shown(), "both fade when the player is well again")

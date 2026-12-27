@@ -2,11 +2,12 @@ extends Control
 ## The warning in the upper middle of the screen: which attack is coming, how long until it lands, and
 ## what to do. It turns red (or the danger color picked in Settings), and so do the edges of the screen, while the player stands where the blow
 ## will land. A boss's marked attacks always show; elites', beasts' and falling stones' only while the player is in one.
-## Also tints the edges for a moment when the player is hit.
+## Also tints the edges for a moment when the player is hit hard.
 
 const TOP := 150.0          # below the boss bar, above the middle of the screen
 const WIDE := 340.0
 const EDGE := 110.0
+const FLASH_GAP := 3.0       # seconds between two flashes for hits taken
 const Comfort = preload("res://scripts/comfort.gd")
 
 var fights
@@ -14,6 +15,7 @@ var main
 var now := {}               # what is being shown, see find()
 var hurt := 0.0             # 0 to 1: how hard the player was just hit
 var _edge := 0.0
+var _quiet := 0.0
 var _drawn := false
 
 
@@ -24,14 +26,17 @@ func _init() -> void:
 
 ## A blow took this share of the player's full health.
 func struck(share: float) -> void:
-	if share >= 0.01:   # even a small hit shows at the edges, faintly
-		hurt = maxf(hurt, clampf(0.4 + share * 2.0, 0.45, 1.0))
+	# hard blows only, and not again straight away: a crowd of attackers must not keep the screen flashing
+	if share >= 0.06 and _quiet <= 0.0:
+		hurt = maxf(hurt, clampf(share * 2.5, 0.25, 1.0))
+		_quiet = FLASH_GAP
 
 
 func update(dt: float) -> void:
 	var was: String = str(now.get("name", ""))
 	now = find()
 	hurt = maxf(0.0, hurt - dt * 2.5)
+	_quiet = maxf(0.0, _quiet - dt)
 	var want := 0.0
 	if now.get("in", false):
 		want = lerpf(0.75, 0.35, clampf(float(now["left"]) / 1.5, 0.0, 1.0))
