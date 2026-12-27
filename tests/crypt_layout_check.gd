@@ -118,6 +118,7 @@ func _floor(li: Dictionary) -> void:
 				mobs += 1
 				var q: Vector3 = wd.ct(float(p[0]), float(p[1]))
 				_ok(near.call(p) and wd.walkable(q.x, q.z, 0.3), "floor %d: a %s at %s is stuck" % [n, t, str(p)])
+	_furniture(n)
 	if n in SMALL_PACKS:
 		var homes: Array = main.crypt._homes(n)
 		for h: Vector2 in homes:
@@ -154,6 +155,29 @@ func _floor(li: Dictionary) -> void:
 			pieces += (m as MultiMeshInstance3D).multimesh.instance_count
 	_ok(pieces > 150, "floor %d has only %d pieces of decor" % [n, pieces])
 	print("[crypt] floor %d: %d tiles, %d creatures, %d braziers, %d pieces of decor" % [n, seen.size(), mobs, lit, pieces])
+
+
+## On the caves' floors tents, barrels, cages and boulders can't be walked through, and no creature lives inside one
+## (art-src/goblin-floors/tidy_floors.py). The boss rooms and the safe camp are laid out by hand.
+const FURNITURE := ["tent", "barrel", "crate", "sack_pile", "cage", "rock", "campfire", "pick_pile", "broken_wall"]
+
+
+func _furniture(n: int) -> void:
+	if not n in [7, 8, 9]:
+		return
+	var wd = main.wd
+	var a: Dictionary = wd.cr["arenas"].filter(func(x): return int(x["level"]) == n)[0]
+	var room := Rect2(float(a["x"]) - 1.0, float(a["y"]) - 1.0, float(a["w"]) + 2.0, float(a["h"]) + 5.0)
+	for p in wd.cr["props"]:
+		if int(p.get("level", 0)) != n or p.has("camp") or not FURNITURE.has(str(p["kind"])):
+			continue
+		var at := Vector2(float(p["at"][0]), float(p["at"][1]))
+		if room.has_point(at):
+			continue
+		_ok(not _open(_tile(p["at"])), "floor %d: the %s at %s can be walked through" % [n, p["kind"], p["at"]])
+		for t in wd.cr["spawns"]:
+			for q in wd.cr["spawns"][t]:
+				_ok(at.distance_to(Vector2(float(q[0]), float(q[1]))) >= 1.0, "floor %d: a %s lives inside the %s at %s" % [n, t, p["kind"], p["at"]])
 
 
 ## Nick, Dec 25: a passage had broken through Morcant's wall, past his gate. With the gate shut, no tile of a boss's

@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["The mine timbers on crypt floors 7 to 9 now hold up the tunnels instead of standing alone in the middle of a cave."],
+	"fixed": ["On crypt floors 7 to 9 you can no longer walk through tents, barrels, cages and boulders, and goblins no longer stand in their own campfire."]
+}
