@@ -29,6 +29,7 @@ func _process(_d: float) -> bool:
 		main.set_process(false)
 		for li in main.wd.cr["level_info"]:
 			_floor(li)
+		_embers()
 		_light()
 		_old_save()
 		_doors_save()
@@ -194,6 +195,16 @@ func _gate_only(li: Dictionary, a: Dictionary) -> void:
 			if not r.has_point(t) and not corner and wd.crypt_floor(x, y) and not gate.has(t):
 				holes.append(t)
 	_ok(holes.is_empty(), "floor %d: the boss room is open beside its gate at %s" % [int(li["n"]), str(holes)])
+
+
+## Elisabeth, Dec 27: sparks and glowing cracks begin on floor 9 and grow on every floor down to the last.
+func _embers() -> void:
+	var cb = main.crypt.cb
+	var had := 0
+	for n in range(1, main.wd.cr["level_info"].size() + 1):
+		var many: int = cb.sparks(n)
+		_ok(many == 0 if n < 9 else many > had, "floor %d has %d sparks in the air, after %d above it" % [n, many, had])
+		had = many
 
 
 ## Nothing hangs in front of a stair or the way out (Nick, Dec 25: a chain in Morcant's stairwell).
