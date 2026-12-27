@@ -10,6 +10,7 @@ extends RefCounted
 ## Collision follows what is drawn: the building's tiles are softened and the walls, posts, rails and
 ## props get fitted shapes (world_builder._solid), so the porch and the yard stay walkable.
 
+const PaintedFlame = preload("res://scripts/painted_flame.gd")
 const LOG_SHADER := """
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
@@ -683,8 +684,7 @@ func _fire_pit(lx: float, lz: float) -> void:
 	part(n, wb.cyl(0.3, 0.34, 0.05, 10), em, Vector3(0, 0.04, 0), Vector3.ZERO, Vector3.ONE, false)
 	for i in 3:
 		var a3 := i * TAU / 3.0
-		var f: MeshInstance3D = wb.part(root, wb.cyl(0.0, 0.13, 0.45, 6), wb.flame_mat, n.position + Vector3(cos(a3) * 0.1, 0.32, sin(a3) * 0.1), Vector3.ZERO, Vector3.ONE, false)
-		wb.flames.append(f)
+		PaintedFlame.make(wb, root, n.position + Vector3(cos(a3) * 0.1, 0.32, sin(a3) * 0.1), 1.0)
 	var l := OmniLight3D.new()
 	l.light_color = Color("#ff9a40")
 	l.omni_range = 9.0
