@@ -48,7 +48,7 @@ uniform bool wood = false;   // a carved figure (scripts/house_rooms.gd dressed)
 // Painted skin (authoring/build_people.py). UV2.x is 2 more than the place on the face's sheets, or 3 more
 // than the place on the body's.
 // face_mask: hair, iris, white of the eye, lips. face_paint: light and shade, blush, stubble, glint in the eye.
-// body_paint: light and shade, blush, underclothes. The ink and scar sheets hold one drawing per channel; a pick chooses it.
+// body_paint: light and shade, blush, how far inside the underclothes (0.5 is the hem, 1.0 a centimetre in). The ink and scar sheets hold one drawing per channel; a pick chooses it.
 uniform sampler2D face_mask : filter_linear_mipmap_anisotropic, hint_default_transparent;
 uniform sampler2D face_paint : filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D face_ink : filter_linear_mipmap_anisotropic, hint_default_transparent;
@@ -189,9 +189,13 @@ void fragment() {
 			c = tone * mix(vec3(0.93), vec3(1.05), brush);
 			c = mix(c, flush, clamp(p.g * 0.8, 0.0, 0.6));
 			c = mix(c, ink + tone * 0.08, 0.88 * dot(texture(body_ink, at), body_ink_pick));
-			c = mix(c, vec3(0.30, 0.24, 0.17), p.b);
+			// the hem is drawn from the distance to it, so it stays a clean line however close the camera is
+			float soft_hem = max(fwidth(p.b), 0.02);
+			float linen = smoothstep(0.5 - soft_hem, 0.5 + soft_hem, p.b);
+			c *= 1.0 - 0.16 * smoothstep(0.22, 0.5, p.b) * (1.0 - linen);
+			c = mix(c, vec3(0.30, 0.24, 0.17), linen);
 			c *= pow(vec3(clamp(p.r * 1.25, 0.0, 1.25)), vec3(1.15, 1.7, 1.85));
-			skin_here = 1.0 - p.b;
+			skin_here = 1.0 - linen;
 			rough = 0.8;
 		}
 	} else if (UV2.x > 5.0) {
