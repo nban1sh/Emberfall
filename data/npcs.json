@@ -134,8 +134,8 @@
    "id": "hilde",
    "name": "Hilde Tanner",
    "title": "Blacksmith",
-   "x": 124.0,
-   "y": 129.15,
+   "x": 130.0,
+   "y": 128.15,
    "look": {
     "uniform": "smith",
     "uniform_colors": {
@@ -161,7 +161,7 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 107,
+   "x": 104,
    "y": 130.1,
    "look": {
     "uniform": "clergy",
@@ -195,8 +195,8 @@
    "id": "tess",
    "name": "Tess",
    "title": "Stablehand",
-   "x": 127.4,
-   "y": 121.4,
+   "x": 136.4,
+   "y": 119.4,
    "look": {
     "uniform": "groom",
     "uniform_colors": {
@@ -375,8 +375,8 @@
    "id": "marta",
    "name": "Marta Vell",
    "title": "Quartermaster",
-   "x": 122.1,
-   "y": 120.9,
+   "x": 125.7,
+   "y": 124.9,
    "look": {
     "uniform": "garrison",
     "skin": "#e0b48c",
@@ -719,7 +719,7 @@
    "id": "kell",
    "name": "Sergeant Kell",
    "title": "Master-at-Arms",
-   "x": 107.65,
+   "x": 103.65,
    "y": 123.8,
    "face": 90,
    "look": {
@@ -760,7 +760,7 @@
    "id": "aldo",
    "name": "Private Aldo",
    "title": "Off Duty",
-   "x": 106.125,
+   "x": 102.125,
    "y": 119.4,
    "face": 90,
    "look": {
@@ -780,7 +780,7 @@
    "id": "rusk",
    "name": "Private Rusk",
    "title": "Off Duty",
-   "x": 106.6,
+   "x": 102.6,
    "y": 118.8,
    "face": 0,
    "look": {
@@ -807,7 +807,7 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 106.9,
+   "x": 103.9,
    "y": 131.05,
    "face": -90,
    "look": {
@@ -842,8 +842,8 @@
    "id": "jory",
    "name": "Jory",
    "title": "Smith's Apprentice",
-   "x": 126.5,
-   "y": 128.5,
+   "x": 132.6,
+   "y": 127.6,
    "face": 180,
    "look": {
     "uniform": "smith",
@@ -876,8 +876,8 @@
    "id": "wat",
    "name": "Wat Fenner",
    "title": "Carter",
-   "x": 114.6,
-   "y": 131.4,
+   "x": 112.2,
+   "y": 132.5,
    "face": 90,
    "look": {
     "uniform": "carter",
@@ -901,8 +901,8 @@
    "id": "piers",
    "name": "Piers",
    "title": "Grain Merchant",
-   "x": 112.0,
-   "y": 122.1,
+   "x": 109.0,
+   "y": 122.6,
    "face": 180,
    "look": {
     "uniform": "steward",
@@ -931,8 +931,8 @@
    "id": "dunn",
    "name": "Dunn",
    "title": "Groom",
-   "x": 131.2,
-   "y": 126.2,
+   "x": 140.2,
+   "y": 124.2,
    "face": 0,
    "look": {
     "uniform": "groom",
@@ -961,8 +961,8 @@
    "id": "gerda",
    "name": "Gerda Crane",
    "title": "Banker",
-   "x": 124.55,
-   "y": 118.08,
+   "x": 128.7,
+   "y": 120.08,
    "face": 0,
    "look": {
     "uniform": "garrison",
@@ -1001,8 +1001,8 @@
    "id": "tilda",
    "name": "Tilda Marsh",
    "title": "Innkeeper",
-   "x": 114.6,
-   "y": 122.4,
+   "x": 111.6,
+   "y": 122.9,
    "face": 10,
    "look": {
     "uniform": "innkeeper",
@@ -1036,8 +1036,8 @@
    "id": "osric",
    "name": "Osric Pike",
    "title": "Mason",
-   "x": 133.0,
-   "y": 130.6,
+   "x": 138.4,
+   "y": 132.6,
    "face": -20,
    "look": {
     "uniform": "mason",
@@ -1702,20 +1702,20 @@
      122.8
     ],
     [
-     122,
-     127.6
+     123.4,
+     125.6
     ],
     [
-     119.8,
+     120.6,
      130.6
     ],
     [
-     116.4,
-     129
+     115.8,
+     129.6
     ],
     [
-     115.4,
-     123.4
+     117,
+     123.6
     ],
     [
      119.4,
@@ -1827,12 +1827,12 @@
    ],
    "route": [
     [
-     124.2,
-     126.8
+     129.4,
+     124.4
     ],
     [
-     134,
-     126.2
+     143.4,
+     125.6
     ]
    ]
   },

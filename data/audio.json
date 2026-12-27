@@ -1088,10 +1088,10 @@
     "name": "market",
     "file": "ambience/market_day.ogg",
     "at": [
-     120,
+     121,
      125.5
     ],
-    "r": 13,
+    "r": 15,
     "when": "day",
     "volume": 0.9
    },
@@ -1099,8 +1099,8 @@
     "name": "smithy",
     "file": "ambience/smithy_hammer.ogg",
     "at": [
-     128.5,
-     130
+     134.5,
+     129.5
     ],
     "r": 11,
     "when": "day",
@@ -1110,8 +1110,8 @@
     "name": "tavern",
     "file": "ambience/tavern_night.ogg",
     "at": [
-     113.4,
-     119.9
+     110.4,
+     120.4
     ],
     "r": 9,
     "when": "night",

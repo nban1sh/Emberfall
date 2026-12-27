@@ -461,12 +461,16 @@ func _restyle(mesh: Mesh, spec: Dictionary, dir: String) -> Mesh:
 
 
 ## The nature kit marks its bark as cut-out like its leaves, though the bark picture has no holes.
-## Cut-outs can't use the fast depth and shadow drawing, so bark becomes plain solid.
+## Cut-outs can't use the fast depth and shadow drawing, so bark becomes plain solid. It is also lightened
+## here (nature > bark_light in art.json): the pictures are so dark that trunks in shade turned black.
 func _solid_bark(mesh: Mesh) -> void:
 	for si in mesh.get_surface_count():
 		var m := mesh.surface_get_material(si)
 		if m is BaseMaterial3D and str(m.resource_name).to_lower().begins_with("bark"):
 			(m as BaseMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			var k = cfg.get("nature", {}).get("bark_light", {}).get(str(m.resource_name))
+			if k is Array:
+				(m as BaseMaterial3D).albedo_color = Color(float(k[0]), float(k[1]), float(k[2]))
 
 
 ## Lighter far versions for leaves: [metres from which it is used, share of the leaf cards kept].

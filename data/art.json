@@ -193,12 +193,18 @@
       }
     },
     "_note": "Nick's Stylized Nature Mega Kit (glTF, Dec 17). Trees are scaled up (size) so canopies sit well above the player's head.",
+    "bark_light": {
+      "Bark_NormalTree": [1.25, 1.25, 1.25],
+      "Bark_TwistedTree": [1.59, 1.47, 1.35],
+      "Bark_DeadTree": [1.59, 1.47, 1.35],
+      "_note": "How much each bark picture is lightened (1 is as painted), so trunks in shade show their bark. The owner picked this and the grass colors from pictures, 2026-12-26."
+    },
     "grass_colors": {
-      "deep_col": "#45732a",
-      "fresh_col": "#739e38",
-      "gold_col": "#a8a84c",
-      "tip_col": "#c7db6b",
-      "tip_mix": 0.5,
+      "deep_col": "#436a2c",
+      "fresh_col": "#6d913c",
+      "gold_col": "#9c9c4f",
+      "tip_col": "#bacb6d",
+      "tip_mix": 0.4,
       "root_shade": 0.8,
       "_note": "Shared by the ground and the grass (sRGB): deep, fresh and gold are the meadow's patches, tip is the sunlit end of a blade, tip_mix how far it goes there, root_shade how dark its foot is."
     }

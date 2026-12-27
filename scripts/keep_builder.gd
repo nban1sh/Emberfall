@@ -5,6 +5,7 @@ extends RefCounted
 ## Furniture also blocks movement: every piece registers a box with world_data.add_solid().
 ## Layouts are written in each building's own frame: x across, z depth, the door at +z.
 
+const StoneBlocks = preload("res://scripts/stone_blocks.gd")
 const KIT := "res://assets/buildings/village/"
 
 var wb       # world_builder.gd
@@ -334,6 +335,8 @@ func keep_hall(b: Dictionary) -> void:
 	var nw := int(round(lw / C))
 	var nh := int(round(ld / C))
 	var door_i := int(nw / 2.0)
+	var blocks := StoneBlocks.new(17)
+	var holes: Array = [[], [], [], []]
 	var have_kit: bool = wb._kit_mesh("Wall_UnevenBrick_Straight") != null
 	if not have_kit:
 		_part(g, wb.box(lw - 0.2, top, 0.4), wb.stone, Vector3(0, top / 2.0, -ld / 2.0))
@@ -366,43 +369,52 @@ func keep_hall(b: Dictionary) -> void:
 				line_piece(g, pos, ry, wall_h if row < rows - 1 else wall_h - 0.2, win)
 				if win:
 					kit(g, "Window_Thin_Round1", pos, ry)
-		for sx in [-1.0, 1.0]:
-			for sz in [-1.0, 1.0]:
-				wb.fort.quoin(g.position + Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0, wall_h, true, Vector2(-sx, -sz))
+					holes[side].append(StoneBlocks.hole("thin", t, y))
+	holes[0].append({"x": 0.0, "foot": -0.1, "spring": 1.95, "hw": 0.85, "ring": 0.36, "door": true})
+	blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, rows, holes, true, 0.62, 1.25)
+	for side in 4:      # the parapet the crenels stand on
+		blocks.ledge(StoneBlocks.side_of(lw, ld, side), (lw if side < 2 else ld) / 2.0 + 0.36, top, top + 0.46, 0.36, [], 1.6)
 	# The entrance: a 2 m gap with stone jambs, a lintel, an arch and two open oak doors.
 	var dz := ld / 2.0
 	for sx in [-1.0, 1.0]:
-		_part(g, wb.box(0.5, wall_h + 0.1, 0.75), wb.stone_d, Vector3(sx * 1.1, wall_h / 2.0, dz - 0.1))
-	_part(g, wb.box(2.8, 0.55, 0.85), wb.stone_d, Vector3(0, wall_h - 0.05, dz - 0.1))
-	kit(g, "Wall_Arch", Vector3(0, 0, dz + 0.22), 0.0, Vector3(0.9, 0.95, 1.0))
+		_part(g, wb.box(0.5, wall_h + 0.1, 0.5), wb.stone_d, Vector3(sx * 1.1, wall_h / 2.0, dz - 0.2))
+	_part(g, wb.box(2.8, 0.55, 0.5), wb.stone_d, Vector3(0, wall_h - 0.05, dz - 0.2))
+	kit(g, "Wall_Arch", Vector3(0, 0, dz), 0.0, Vector3(0.9, 0.95, 1.0))
 	kit(g, "Door_2_Round", Vector3(-0.92, 0, dz - 0.25), 1.35)
 	kit(g, "Door_2_Round", Vector3(0.92, 0, dz - 0.25), PI - 1.35)
 	_part(g, wb.box(2.0, 0.08, 1.2), wb.stone_d, Vector3(0, 0.04, dz + 0.4))
 	# A stone porch over the entrance: two piers, a lintel and a little tiled roof.
 	for sx in [-1.0, 1.0]:
-		_part(g, wb.box(0.7, 0.3, 0.7), wb.stone_d, Vector3(sx * 1.9, 0.15, dz + 2.0))
-		_part(g, wb.box(0.5, 3.4, 0.5), wb.stone, Vector3(sx * 1.9, 1.9, dz + 2.0))
-		_part(g, wb.box(0.65, 0.25, 0.65), wb.stone_d, Vector3(sx * 1.9, 3.7, dz + 2.0))
+		_part(g, wb.box(0.5, 3.7, 0.5), wb.stone_d, Vector3(sx * 1.9, 1.9, dz + 2.0))
+		blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 0.15, dz + 2.0)), Vector3(0.84, 0.42, 0.84))
+		for i in 6:
+			var wide := 0.64 if i % 2 == 0 else 0.58
+			blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 0.62 + i * 0.52, dz + 2.0)), Vector3(wide, 0.5, wide), "wall")
+		blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 3.63, dz + 2.0)), Vector3(0.8, 0.3, 0.8))
 	_part(g, wb.box(4.6, 0.4, 2.6), wb.stone_d, Vector3(0, 4.0, dz + 1.1))
+	var beam := Transform3D(Basis(), Vector3(0, 0, dz + 1.1))
+	blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, 0), 2.45, 3.78, 4.22, 0.16, [], 0.95)
+	for side in [2, 3]:
+		blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, side), 1.3, 3.78, 4.22, 0.16, [], 0.9)
 	kit(g, "Roof_RoundTiles_4x4", Vector3(0, 4.2, dz + 1.1), PI / 2.0, Vector3(0.75, 0.55, 1.2))
 	_part(g, wb.box(4.0, 0.12, 2.6), wb.stone_d, Vector3(0, 0.06, dz + 1.3))
 	for sx in [-1.0, 1.0]:
 		solid(g, Vector3(sx * 1.9, 0, dz + 2.0), 0.6, 0.6, 4.0)
 	# Flat lead roof behind crenels.
 	_part(g, wb.box(lw + 0.5, 0.45, ld + 0.5), wb.stone_d, Vector3(0, top + 0.22, 0))
-	var cr := {}
 	var ncx := int(lw / 1.6)
 	for i in ncx:
 		for sz in [-1.0, 1.0]:
-			wb._add(cr, "crenel", g.position + Vector3(-lw / 2.0 + 0.8 + i * (lw - 1.6) / float(ncx - 1), top + 0.8, sz * (ld / 2.0 - 0.05)), Basis(), Color("#9a958b"))
+			blocks.cube(Transform3D(Basis(), Vector3(-lw / 2.0 + 0.8 + i * (lw - 1.6) / float(ncx - 1), top + 0.8, sz * (ld / 2.0 - 0.02))), Vector3(0.85, 0.8, 0.7), "trim", 0.07, [[1, -1.0]])
 	var ncz := int(ld / 1.6)
 	for i in range(1, ncz - 1):
 		for sx in [-1.0, 1.0]:
-			wb._add(cr, "crenel", g.position + Vector3(sx * (lw / 2.0 - 0.05), top + 0.8, -ld / 2.0 + 0.8 + i * (ld - 1.6) / float(ncz - 1)), Basis(), Color("#9a958b"))
-	wb._flush(cr)
+			blocks.cube(Transform3D(Basis(), Vector3(sx * (lw / 2.0 - 0.02), top + 0.8, -ld / 2.0 + 0.8 + i * (ld - 1.6) / float(ncz - 1))), Vector3(0.7, 0.8, 0.85), "trim", 0.07, [[1, -1.0]])
 	# The stair tower in the north-east corner, rising above the roof.
 	var tp := Vector3(lw / 2.0 - 2.4, 0, -ld / 2.0 + 2.4)
 	_part(g, wb.cyl(2.4, 2.6, 15.0, 28), wb.stone, tp + Vector3(0, 7.5, 0))
+	blocks.round_wall(Transform3D(Basis(), tp), 2.44, top + 0.4, 15.0)
+	blocks.done(g)
 	_part(g, wb.cyl(0.0, 3.0, 4.5, 28), wb.roof_b, tp + Vector3(0, 17.2, 0))
 	_part(g, wb.cyl(0.07, 0.07, 4.0, 5), wb.wood, tp + Vector3(0, 21.0, 0))
 	wb.flags.append(wb.banner(g.position.x + tp.x + 0.9, gy + 21.4, g.position.z + tp.z, 0.0, 0.9))
@@ -412,12 +424,12 @@ func keep_hall(b: Dictionary) -> void:
 	solid(g, tp, 5.0, 5.0, top)
 	for k in 3:
 		var a := -PI * 0.75 + (k - 1) * 0.9
-		_part(g, wb.box(0.25, 0.7, 0.1), _m("#ffd98a", "#5a3a10"), tp + Basis(Vector3.UP, a) * Vector3(0, 0, 2.43) + Vector3(0, 11.0 + k * 0.6, 0), Vector3(0, a, 0), false)
+		_part(g, wb.box(0.25, 0.7, 0.1), _m("#ffd98a", "#5a3a10"), tp + Basis(Vector3.UP, a) * Vector3(0, 0, 2.7) + Vector3(0, 11.0 + k * 0.6, 0), Vector3(0, a, 0), false)
 	# Outside the entrance: banners and torches (as before).
 	for sx in [-1.0, 1.0]:
-		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.12, 0.0, 1.2)
-	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, true)
-	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, false)
+		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.42, 0.0, 1.2)
+	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, true)
+	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, false)
 	_great_hall(wb.fort.inside(g, b, 22.0), lw, ld, top)
 
 
@@ -617,6 +629,8 @@ func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 		sconce(g, Vector3(sx * (hx - 0.33), 2.2, 0.8), -sx * PI / 2.0)
 	prop(g, "props/stylized-armory/Vase.012.fbx", Vector3(hx - 0.6, 0, -hz + 0.7), 0.0, 0.8)
 	prop(g, "props/stylized-armory/Plant.002.fbx", Vector3(hx - 0.6, 0.75, -hz + 0.7), 0.0, 0.6)
+	# (the corner with the vase, behind the candle stand and the lectern, is closed: nobody could walk out of it)
+	solid(g, Vector3(hx - 0.7, 0, -hz + 1.8), 1.4, 3.6, 1.4)
 	lamp(g, Vector3(ax, 2.4, az + 1.6), "#ffc883", 9.0)
 	lamp(g, Vector3(0, top - 1.0, 2.2), "#ffc27a", 8.0)
 
@@ -625,21 +639,22 @@ func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 func _bank(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
 	var hx := lw / 2.0
 	var hz := ld / 2.0
-	var ct := Vector3(-1.95, 1.04, 0.95)     # on the counter: the ledger, ink, a candle and some money
+	var at: Vector2 = wb.fort.bank_counter(hx, hz)
+	var ct := Vector3(at.x, 1.04, at.y)     # on the counter: the ledger, ink, a candle and some money
 	prop(g, "props/stylized-armory/Book.001.fbx", ct + Vector3(0.1, 0, -0.05), 0.0, 0.07)
 	prop(g, "props/stylized-armory/Inkwell.001.fbx", ct + Vector3(0.55, 0, -0.1), 0.0, 0.1)
 	prop(g, "props/stylized-armory/MoneyBag.fbx", ct + Vector3(-0.75, 0, 0.0), 0.6, 0.24)
 	prop(g, "props/stylized-armory/Coin.fbx", ct + Vector3(-0.45, 0, 0.12), 0.0, 0.03)
 	candle(g, ct + Vector3(0.95, 0, -0.05), 0.2)
 	# somewhere to wait, and a rug from the door to the vault
-	pew(g, Vector3(hx - 0.8, 0, 0.3), 0.9)
-	_part(g, wb.box(1.5, 0.02, 2.6), _m("#6e2f3a", "", 0.95), Vector3(door_x, 0.075, 1.2), Vector3.ZERO, false)
+	pew(g, Vector3(hx - 0.8, 0, hz - 2.7), 0.9)
+	_part(g, wb.box(1.5, 0.02, 2.6), _m("#6e2f3a", "", 0.95), Vector3(door_x, 0.075, hz - 1.8), Vector3.ZERO, false)
 	for sz in [-1.0, 1.0]:
-		_part(g, wb.box(1.5, 0.022, 0.09), _m("#c8a040", "", 0.6), Vector3(door_x, 0.076, 1.2 + sz * 1.15), Vector3.ZERO, false)
-	sconce(g, Vector3(-hx + 0.33, 2.3, 1.4), PI / 2.0)
+		_part(g, wb.box(1.5, 0.022, 0.09), _m("#c8a040", "", 0.6), Vector3(door_x, 0.076, hz - 1.8 + sz * 1.15), Vector3.ZERO, false)
+	sconce(g, Vector3(-hx + 0.33, 2.3, hz - 1.6), PI / 2.0)
 	sconce(g, Vector3(hx - 0.33, 2.3, -1.4), -PI / 2.0)
 	wall_banner(g, Vector3(0.0, 5.0, -hz + 0.36), 0.0, 0.9)
-	chandelier(g, Vector3(-0.6, top - 2.2, 0.9), top - 0.15)
+	chandelier(g, Vector3(-0.6, top - 2.2, hz - 2.1), top - 0.15)
 	lamp(g, Vector3(door_x, 2.6, -0.7), "#ffc883", 6.0)
 
 
@@ -659,11 +674,12 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	lamp(g, fp + Vector3(0.6, 1.4, 1.3), "#ff8a3a", 9.0)
 	_part(g, wb.box(0.7, 0.35, 0.9), _m("#5a3a28"), fp + Vector3(1.45, 0.9, 0.2), Vector3(0, 0, 0.25))
 	solid(g, fp, 3.0, 2.0, top)
-	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-0.6, 0, -1.2), 0.4, 0.8)
-	solid(g, Vector3(-0.6, 0, -1.2), 1.0, 0.8, 0.9, 0.8)
-	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, 0.6), 0.0, 1.0)
-	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, 0.6), Vector3.ZERO, false)
-	solid(g, Vector3(-hx + 0.7, 0, 0.6), 0.9, 0.9, 1.0, 1.0)
+	var av := Vector3(-hx + 4.4, 0, -hz + 2.8)
+	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", av, 0.4, 0.8)
+	solid(g, av, 1.0, 0.8, 0.9, 0.8)
+	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, -hz + 4.6), 0.0, 1.0)
+	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, -hz + 4.6), Vector3.ZERO, false)
+	solid(g, Vector3(-hx + 0.7, 0, -hz + 4.6), 0.9, 0.9, 1.0, 1.0)
 	# The workbench, racks of finished blades and a chest of stock.
 	prop(g, "props/stylized-armory/SFWC2_Crafting_Table.fbx", Vector3(hx - 1.6, 0, -hz + 0.9), 0.0, 1.3)
 	solid(g, Vector3(hx - 1.6, 0, -hz + 0.9), 2.6, 1.3, 1.3)
@@ -673,6 +689,14 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	prop(g, "props/stylized-armory/ChestL.002.fbx", Vector3(-hx + 0.8, 0, hz - 1.4), PI / 2.0, 0.7)
 	prop(g, "props/stylized-armory/Box.001.fbx", Vector3(-hx + 0.8, 0, hz - 2.6), 0.2, 0.6)
 	solid(g, Vector3(-hx + 0.8, 0, hz - 2.0), 1.0, 2.0, 0.8, 0.65)
-	prop(g, "props/farm/mdvl_props_hammer_01.glb", Vector3(-0.3, 0.8, -1.2), 1.0, 0.1)
-	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -1.2), PI / 2.0, 1.0)
+	prop(g, "props/farm/mdvl_props_hammer_01.glb", av + Vector3(0.3, 0.8, 0), 1.0, 0.1)
+	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -hz + 2.8), PI / 2.0, 1.0)
+	# A work table in the middle of the floor, with the day's orders on it.
+	var wt := Vector3(1.5, 0, 1.0)
+	long_table(g, wt, 2.2, 0.0, false)
+	solid(g, wt, 1.1, 2.3, 0.85, 0.83)
+	prop(g, "props/stylized-armory/Book.004.fbx", wt + Vector3(0.0, 0.83, 0.1), 0.4, 0.07)
+	prop(g, "props/farm/mdvl_props_hammer_01.glb", wt + Vector3(-0.1, 0.83, 0.7), 1.2, 0.1)
+	stool(g, wt + Vector3(-1.0, 0, 0.2))
+	solid(g, wt + Vector3(-1.0, 0, 0.2), 0.4, 0.4, 1.0, 0.49)
 	lamp(g, Vector3(1.0, top - 1.0, 1.0), "#ffc27a", 7.0)
