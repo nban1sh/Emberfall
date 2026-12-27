@@ -989,6 +989,8 @@ func _house(h: Dictionary) -> void:
 	if brick:
 		var blocks := StoneBlocks.new(int(p.x + p.y))
 		blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, 1, holes)
+		if rows > 1:
+			blocks.coping(lw, ld, wall_h, [0] if bool(h.get("jetty", false)) else [])
 		blocks.done(g)
 	var top := rows * wall_h
 	var across := minf(lw, ld)
@@ -1009,6 +1011,8 @@ func _house(h: Dictionary) -> void:
 			wb._kit_put(g, "Prop_Support", Vector3(-lw / 2.0 + C * i + 0.1, 0.0, ld / 2.0 + 0.02))
 			wb._kit_put(g, "Balcony_Cross_Straight", Vector3(-lw / 2.0 + C * (i + 0.5), wall_h, ld / 2.0 + 0.75))
 		_box(timber, xf * Transform3D(Basis(), Vector3(0, wall_h - 0.06, ld / 2.0 + 0.9)), Vector3(lw, 0.12, 1.8), LOG)
+		for sx in [-1.0, 1.0]:      # and a rail at each end, from the wall to the front one
+			wb._kit_put(g, "Balcony_Cross_Straight", Vector3(sx * (lw / 2.0 - 1.06), wall_h, ld / 2.0 + 0.9), sx * PI / 2.0, Vector3(0.9, 1.0, 1.0))
 	if bool(h.get("sign", false)):
 		var door_x := -lw / 2.0 + C * (door_i + 0.5)
 		_box(timber, xf * Transform3D(Basis(), Vector3(door_x - 1.2, 3.0, ld / 2.0 + 0.7)), Vector3(0.09, 0.09, 1.3), DARK_WOOD)

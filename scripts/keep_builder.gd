@@ -396,7 +396,8 @@ func keep_hall(b: Dictionary) -> void:
 	blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, 0), 2.45, 3.78, 4.22, 0.16, [], 0.95)
 	for side in [2, 3]:
 		blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, side), 1.3, 3.78, 4.22, 0.16, [], 0.9)
-	kit(g, "Roof_RoundTiles_4x4", Vector3(0, 4.2, dz + 1.1), PI / 2.0, Vector3(0.75, 0.55, 1.2))
+	# Its back slope ends inside the wall: any deeper and the tiles come through into the great hall.
+	kit(g, "Roof_RoundTiles_4x4", Vector3(0, 4.2, dz + 1.59), PI / 2.0, Vector3(0.575, 0.55, 1.2))
 	_part(g, wb.box(4.0, 0.12, 2.6), wb.stone_d, Vector3(0, 0.06, dz + 1.3))
 	for sx in [-1.0, 1.0]:
 		solid(g, Vector3(sx * 1.9, 0, dz + 2.0), 0.6, 0.6, 4.0)
