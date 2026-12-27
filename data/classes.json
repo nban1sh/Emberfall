@@ -10,8 +10,8 @@
  "power_curve": [[1, 1], [4, 4], [20, 40], [50, 107.5]],
  "_power_curve_note": "How strong each level is, as [level, power] points joined by straight lines (scripts/combat.gd power). Player stats, creature health, damage and armour, kill experience, coin, level gaps and companions are all worked out from power, not from the level itself. Levels 1 to 4 are the woods and stay as they were; the crypt's levels 4 to 20 carry the strength the old levels 4 to 40 had, so the crypt ends at 20 and later zones have 20 to 50. Past 20 the line keeps its slope until a later zone sets its own points.",
  "release_point": [
-  113.0,
-  129.4
+  110.8,
+  130.2
  ],
  "_release_point_note": "Where the chapel brings you back after you release your spirit: the courtyard just outside the chapel door (the old spot was inside the chapel). If that spot is ever blocked, the nearest open ground is used.",
  "release_health": 0.5,

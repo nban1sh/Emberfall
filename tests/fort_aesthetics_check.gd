@@ -67,7 +67,7 @@ func _check_fort_layout() -> void:
 
 ## Everyone in the fort can be walked up to from where a new game starts, the old ward stands above the
 ## square with level ground under the keep and the Ember Forge's plot, and nobody who saved inside the
-## fort's earlier, square walls wakes up shut in.
+## fort's earlier, smaller walls wakes up shut in.
 func _check_places() -> void:
 	var wd = game.wd
 	var sp: Vector3 = wd.tw(float(wd.d["spawn"][0]), float(wd.d["spawn"][1]))
@@ -87,13 +87,14 @@ func _check_places() -> void:
 	_check(plot[1] - plot[0] < 0.1, "The Ember Forge's plot isn't level (%.2f m)." % (plot[1] - plot[0]))
 	_check(wd.tw(120, 112).y - wd.tw(118, 126).y > 1.2, "The old ward doesn't stand above the square.")
 	var shut := 0
-	for y in range(102, 129):
-		for x in range(107, 134):
+	for y in range(99, 137):
+		for x in range(96, 153):
 			for o in [Vector2(0.3, 0.3), Vector2(0.8, 0.8)]:
 				var fs: Vector2 = wd.free_spot((x + o.x) * wd.C, (y + o.y) * wd.C, 0.35)
 				# (the gap behind the keep's kitchen barrels has always been shut: nobody can have saved there)
-				# (nor the stable's stalls, whose rails are jumped, not walked: fort_walk_check.gd jumps them)
-				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "stable"]:
+				# (nor the stable's stalls, whose rails are jumped, not walked: fort_walk_check.gd jumps them,
+				#  nor the barracks' bunks, behind a row of knee-high chests)
+				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "stable", "barracks"]:
 					shut += 1
 					print("[fort] shut in: tile %.1f,%.1f goes to %.1f,%.1f" % [x + o.x - 0.5, y + o.y - 0.5, fs.x / wd.C - 0.5, fs.y / wd.C - 0.5])
 	_check(shut == 0, "%d places a save could be in are shut in." % shut)
@@ -127,7 +128,7 @@ func _flood(p: Vector3) -> Dictionary:
 			var n: Vector2i = c + o
 			if seen.has(n) or not game.wd.walkable((n.x + 0.5) * RES, (n.y + 0.5) * RES, 0.35):
 				continue
-			if n.x * RES < 194 or n.x * RES > 296 or n.y * RES < 190 or n.y * RES > 284:
+			if n.x * RES < 180 or n.x * RES > 316 or n.y * RES < 190 or n.y * RES > 286:
 				continue
 			seen[n] = true
 			q.append(n)

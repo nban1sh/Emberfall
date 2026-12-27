@@ -629,6 +629,8 @@ func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 		sconce(g, Vector3(sx * (hx - 0.33), 2.2, 0.8), -sx * PI / 2.0)
 	prop(g, "props/stylized-armory/Vase.012.fbx", Vector3(hx - 0.6, 0, -hz + 0.7), 0.0, 0.8)
 	prop(g, "props/stylized-armory/Plant.002.fbx", Vector3(hx - 0.6, 0.75, -hz + 0.7), 0.0, 0.6)
+	# (the corner with the vase, behind the candle stand and the lectern, is closed: nobody could walk out of it)
+	solid(g, Vector3(hx - 0.7, 0, -hz + 1.8), 1.4, 3.6, 1.4)
 	lamp(g, Vector3(ax, 2.4, az + 1.6), "#ffc883", 9.0)
 	lamp(g, Vector3(0, top - 1.0, 2.2), "#ffc27a", 8.0)
 
@@ -637,21 +639,22 @@ func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 func _bank(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
 	var hx := lw / 2.0
 	var hz := ld / 2.0
-	var ct := Vector3(-1.95, 1.04, 0.95)     # on the counter: the ledger, ink, a candle and some money
+	var at: Vector2 = wb.fort.bank_counter(hx, hz)
+	var ct := Vector3(at.x, 1.04, at.y)     # on the counter: the ledger, ink, a candle and some money
 	prop(g, "props/stylized-armory/Book.001.fbx", ct + Vector3(0.1, 0, -0.05), 0.0, 0.07)
 	prop(g, "props/stylized-armory/Inkwell.001.fbx", ct + Vector3(0.55, 0, -0.1), 0.0, 0.1)
 	prop(g, "props/stylized-armory/MoneyBag.fbx", ct + Vector3(-0.75, 0, 0.0), 0.6, 0.24)
 	prop(g, "props/stylized-armory/Coin.fbx", ct + Vector3(-0.45, 0, 0.12), 0.0, 0.03)
 	candle(g, ct + Vector3(0.95, 0, -0.05), 0.2)
 	# somewhere to wait, and a rug from the door to the vault
-	pew(g, Vector3(hx - 0.8, 0, 0.3), 0.9)
-	_part(g, wb.box(1.5, 0.02, 2.6), _m("#6e2f3a", "", 0.95), Vector3(door_x, 0.075, 1.2), Vector3.ZERO, false)
+	pew(g, Vector3(hx - 0.8, 0, hz - 2.7), 0.9)
+	_part(g, wb.box(1.5, 0.02, 2.6), _m("#6e2f3a", "", 0.95), Vector3(door_x, 0.075, hz - 1.8), Vector3.ZERO, false)
 	for sz in [-1.0, 1.0]:
-		_part(g, wb.box(1.5, 0.022, 0.09), _m("#c8a040", "", 0.6), Vector3(door_x, 0.076, 1.2 + sz * 1.15), Vector3.ZERO, false)
-	sconce(g, Vector3(-hx + 0.33, 2.3, 1.4), PI / 2.0)
+		_part(g, wb.box(1.5, 0.022, 0.09), _m("#c8a040", "", 0.6), Vector3(door_x, 0.076, hz - 1.8 + sz * 1.15), Vector3.ZERO, false)
+	sconce(g, Vector3(-hx + 0.33, 2.3, hz - 1.6), PI / 2.0)
 	sconce(g, Vector3(hx - 0.33, 2.3, -1.4), -PI / 2.0)
 	wall_banner(g, Vector3(0.0, 5.0, -hz + 0.36), 0.0, 0.9)
-	chandelier(g, Vector3(-0.6, top - 2.2, 0.9), top - 0.15)
+	chandelier(g, Vector3(-0.6, top - 2.2, hz - 2.1), top - 0.15)
 	lamp(g, Vector3(door_x, 2.6, -0.7), "#ffc883", 6.0)
 
 
@@ -671,11 +674,12 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	lamp(g, fp + Vector3(0.6, 1.4, 1.3), "#ff8a3a", 9.0)
 	_part(g, wb.box(0.7, 0.35, 0.9), _m("#5a3a28"), fp + Vector3(1.45, 0.9, 0.2), Vector3(0, 0, 0.25))
 	solid(g, fp, 3.0, 2.0, top)
-	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-0.6, 0, -1.2), 0.4, 0.8)
-	solid(g, Vector3(-0.6, 0, -1.2), 1.0, 0.8, 0.9, 0.8)
-	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, 0.6), 0.0, 1.0)
-	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, 0.6), Vector3.ZERO, false)
-	solid(g, Vector3(-hx + 0.7, 0, 0.6), 0.9, 0.9, 1.0, 1.0)
+	var av := Vector3(-hx + 4.4, 0, -hz + 2.8)
+	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", av, 0.4, 0.8)
+	solid(g, av, 1.0, 0.8, 0.9, 0.8)
+	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, -hz + 4.6), 0.0, 1.0)
+	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, -hz + 4.6), Vector3.ZERO, false)
+	solid(g, Vector3(-hx + 0.7, 0, -hz + 4.6), 0.9, 0.9, 1.0, 1.0)
 	# The workbench, racks of finished blades and a chest of stock.
 	prop(g, "props/stylized-armory/SFWC2_Crafting_Table.fbx", Vector3(hx - 1.6, 0, -hz + 0.9), 0.0, 1.3)
 	solid(g, Vector3(hx - 1.6, 0, -hz + 0.9), 2.6, 1.3, 1.3)
@@ -685,6 +689,14 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	prop(g, "props/stylized-armory/ChestL.002.fbx", Vector3(-hx + 0.8, 0, hz - 1.4), PI / 2.0, 0.7)
 	prop(g, "props/stylized-armory/Box.001.fbx", Vector3(-hx + 0.8, 0, hz - 2.6), 0.2, 0.6)
 	solid(g, Vector3(-hx + 0.8, 0, hz - 2.0), 1.0, 2.0, 0.8, 0.65)
-	prop(g, "props/farm/mdvl_props_hammer_01.glb", Vector3(-0.3, 0.8, -1.2), 1.0, 0.1)
-	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -1.2), PI / 2.0, 1.0)
+	prop(g, "props/farm/mdvl_props_hammer_01.glb", av + Vector3(0.3, 0.8, 0), 1.0, 0.1)
+	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -hz + 2.8), PI / 2.0, 1.0)
+	# A work table in the middle of the floor, with the day's orders on it.
+	var wt := Vector3(1.5, 0, 1.0)
+	long_table(g, wt, 2.2, 0.0, false)
+	solid(g, wt, 1.1, 2.3, 0.85, 0.83)
+	prop(g, "props/stylized-armory/Book.004.fbx", wt + Vector3(0.0, 0.83, 0.1), 0.4, 0.07)
+	prop(g, "props/farm/mdvl_props_hammer_01.glb", wt + Vector3(-0.1, 0.83, 0.7), 1.2, 0.1)
+	stool(g, wt + Vector3(-1.0, 0, 0.2))
+	solid(g, wt + Vector3(-1.0, 0, 0.2), 0.4, 0.4, 1.0, 0.49)
 	lamp(g, Vector3(1.0, top - 1.0, 1.0), "#ffc27a", 7.0)

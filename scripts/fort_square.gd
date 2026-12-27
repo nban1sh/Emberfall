@@ -790,19 +790,24 @@ func bank(b: Dictionary, y: float) -> void:
 	for f in [[0.42, 0.08, 0.8], [0.3, 0.12, 0.62]]:   # the coin, with a face on both sides
 		_drum(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(door_x, 2.62, hz + 0.95 - f[1] / 2.0)), f[0], f[0], f[1], 20, _shade(gold, f[2]), _shade(gold, f[2] + 0.2))
 		_drum(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(door_x, 2.62, hz + 0.95 + f[1] / 2.0)), f[0], f[0], f[1], 20, _shade(gold, f[2]), _shade(gold, f[2] + 0.2), false)
-	var win_x := -hx + C / 2.0
-	for k in 5:
-		put.call(paint_vc, Vector3(win_x - 0.44 + k * 0.22, 1.7, hz + 0.24), Vector3(0.04, 1.7, 0.04), iron)
-	for h in [1.0, 2.35]:
-		put.call(paint_vc, Vector3(win_x, h, hz + 0.24), Vector3(1.1, 0.06, 0.05), iron)
+	var nw := int(b["w"])
+	for i in nw:      # the same pieces world_builder.gd _kit_building gives a window
+		if (i % 2 == 1) == (nw % 2 == 0) or i == nw / 2:
+			continue
+		var win_x := -hx + C * (i + 0.5)
+		for k in 5:
+			put.call(paint_vc, Vector3(win_x - 0.44 + k * 0.22, 1.7, hz + 0.24), Vector3(0.04, 1.7, 0.04), iron)
+		for h in [1.0, 2.35]:
+			put.call(paint_vc, Vector3(win_x, h, hz + 0.24), Vector3(1.1, 0.06, 0.05), iron)
 	# ---- the counter
-	put.call(timber, Vector3(-1.95, 0.5, 0.95), Vector3(2.5, 0.92, 0.5), LOG)
-	put.call(timber, Vector3(-1.95, 1.0, 0.95), Vector3(2.7, 0.08, 0.7), LOG_NEW)
+	var ct := bank_counter(hx, hz)
+	put.call(timber, Vector3(ct.x, 0.5, ct.y), Vector3(2.5, 0.92, 0.5), LOG)
+	put.call(timber, Vector3(ct.x, 1.0, ct.y), Vector3(2.7, 0.08, 0.7), LOG_NEW)
 	for k in 4:
-		put.call(timber, Vector3(-3.0 + k * 0.7, 0.5, 1.21), Vector3(0.52, 0.66, 0.04), DARK_WOOD)
-	block.call(-3.3, -0.6, 0.6, 1.3, y + 1.04)
+		put.call(timber, Vector3(ct.x - 1.05 + k * 0.7, 0.5, ct.y + 0.26), Vector3(0.52, 0.66, 0.04), DARK_WOOD)
+	block.call(ct.x - 1.35, ct.x + 1.35, ct.y - 0.35, ct.y + 0.35, y + 1.04)
 	# ---- the grille across the room, its gate standing open
-	var gz := -0.3
+	var gz := hz * -0.15
 	for part in [[-hx + 0.2, door_x - 0.95], [door_x + 0.95, hx - 0.2]]:
 		var x0: float = part[0]
 		var x1: float = part[1]
@@ -825,10 +830,11 @@ func bank(b: Dictionary, y: float) -> void:
 	for row in 4:
 		var sy := 0.3 + row * 0.6
 		put.call(timber, Vector3(0, sy, -hz + 0.5), Vector3(lw - 0.8, 0.07, 0.5), LOG)
-		for k in 11:
+		var boxes := int((lw - 1.5) / 0.65) + 1
+		for k in boxes:
 			if _h(k, row, 8) > 0.86:
 				continue
-			var x := -3.25 + k * 0.65
+			var x := (k - (boxes - 1) / 2.0) * 0.65
 			var h := 0.24 + 0.14 * _h(k, row, 9)
 			put.call(timber, Vector3(x, sy + 0.035 + h / 2.0, -hz + 0.5), Vector3(0.46, h, 0.34), LOG.lerp(DARK_WOOD, _h(k, row, 7)))
 			for sx in [-0.14, 0.14]:
@@ -837,24 +843,18 @@ func bank(b: Dictionary, y: float) -> void:
 	for x in [-hx + 0.4, -1.2, 1.2, hx - 0.4]:
 		put.call(timber, Vector3(x, 1.25, -hz + 0.5), Vector3(0.09, 2.5, 0.54), DARK_WOOD)
 	block.call(-hx + 0.2, hx - 0.2, -hz, -hz + 0.78)
-	_big_chest(g * Transform3D(Basis(), Vector3(door_x, 0.06, -1.35)), iron, gold)
-	block.call(door_x - 0.8, door_x + 0.8, -1.78, -0.92, y + 1.15)
+	_big_chest(g * Transform3D(Basis(), Vector3(door_x, 0.06, gz - 1.05)), iron, gold)
+	block.call(door_x - 0.8, door_x + 0.8, gz - 1.48, gz - 0.62, y + 1.15)
 	# The chest fills the gateway, so the vault behind is closed as a whole: a save made on this spot
 	# before there was a bank must not wake up behind the bars.
 	block.call(-hx + 0.2, door_x - 0.95, -hz, gz)
 	block.call(door_x + 0.95, hx - 0.2, -hz, gz)
-	block.call(-hx + 0.2, hx - 0.2, -hz, -1.7)
-	# ---- the gap between the bank and the old ward's wall is walled up, so that nobody gets stuck there
-	var back := -hz - 2.0
-	block.call(-hx - 0.3, hx + 2.0, back, -hz)
-	block.call(hx, hx + 2.0, -hz, hz - 1.3)
-	for k in 5:
-		for i in 3:
-			put.call(stone, Vector3(-hx - 0.05, 0.1 + k * 0.42, -hz - 0.3 - i * 0.62), Vector3(0.45, 0.4, 0.6), _shade(OLD, 0.75 + 0.25 * _h(k, i, 6)), true)
-	for k in 8:      # a board fence beside the stable
-		put.call(timber, Vector3(hx + 0.25 + k * 0.22, 0.85, hz - 1.35), Vector3(0.2, 1.7 + 0.12 * _h(k, 2.0), 0.06), LOG.lerp(LOG_NEW, _h(k, 5.0)), true)
-	for h in [0.5, 1.3]:
-		put.call(timber, Vector3(hx + 1.0, h, hz - 1.41), Vector3(1.8, 0.12, 0.06), DARK_WOOD)
+	block.call(-hx + 0.2, hx - 0.2, -hz, gz - 1.4)
+
+
+## Where the middle of the bank's counter stands, from the middle of its floor: x, z. (Also for keep_builder.gd.)
+static func bank_counter(hx: float, hz: float) -> Vector2:
+	return Vector2(-hx + 2.05, hz - 2.05)
 
 
 ## An iron-bound chest, 1.5 m wide, its lock on local +z.
@@ -1051,8 +1051,9 @@ func _flower_box(at: Transform3D) -> void:
 ## Where the stone wall meets the palisade the masons are still at work: a scaffold, a stack of cut
 ## blocks and a trestle. The fort isn't finished growing.
 func _mason_scaffold() -> void:
-	var a := _w([131.0, 135.2])
-	var b := _w([139.5, 133.0])
+	var fence: Array = wd.d["fort"]["walls"].filter(func(w): return str(w["style"]) == "timber")[0]["pts"]
+	var a := _w(fence[0])
+	var b := _w(fence[1])
 	var d := (b - a).normalized()
 	var inward := Vector2(d.y, -d.x)
 	var c := a + d * 5.4 + inward * 1.5

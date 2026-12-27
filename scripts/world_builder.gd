@@ -1687,9 +1687,8 @@ func _sprop(file: String, pos: Vector3, ry: float = 0.0, h: float = 0.0) -> Node
 ## The smithy's outdoor forge: a stone hearth with glowing coals south of the door, an anvil and a
 ## quench barrel north of it. The way in between them stays clear (tests/fort_walk_check.gd).
 func _smithy_yard(b: Dictionary) -> void:
-	var dd := float(b["h"]) * C
 	var x := float(b["x"]) * C - 1.6
-	var z := float(b["y"]) * C + dd / 2.0
+	var z: float = float(wd.door_of(b)["z"]) - 1.0     # the hearth and the anvil stand either side of the door
 	var gy := _bmin(b) + 0.15
 	var hz := z + 3.3
 	_solid(part(root, box(1.6, 1.0, 1.6), stone_d, Vector3(x, gy + 0.5, hz)))
