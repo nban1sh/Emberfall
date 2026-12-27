@@ -1036,9 +1036,9 @@
    "id": "osric",
    "name": "Osric Pike",
    "title": "Mason",
-   "x": 138.4,
-   "y": 132.6,
-   "face": -20,
+   "x": 145.45,
+   "y": 124.65,
+   "face": -82,
    "look": {
     "uniform": "mason",
     "skin": "#a8724a",
