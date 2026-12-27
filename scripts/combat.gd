@@ -31,6 +31,7 @@ var attacks = preload("res://scripts/attack_fx.gd").new()   # what enemies' area
 var marks = preload("res://scripts/fight_marks.gd").new()     # stars round the stunned, rings, circles, bolts
 var impact = preload("res://scripts/impact.gd").new()       # how the player's blows feel
 var hurt_log = preload("res://scripts/hurt_log.gd").new()   # what hurt the player, for the death window
+var hurt_show = preload("res://scripts/hurt_show.gd").new()   # the player's own losses on screen
 var cause := {}            # what the next blow dealt is, when it isn't a plain swing (fields: hurt_log.gd)
 
 
@@ -62,6 +63,10 @@ func setup(main_ref) -> void:
 	ring.visible = false
 	main.world_root.add_child(ring)
 	impact.setup(self)
+	hurt_show.main = main
+	if hud != null and hud.game_box != null:
+		hud.game_box.add_child(hurt_show)
+		hud.game_box.move_child(hurt_show, 0)   # windows and frames cover it
 	hurt_log.setup(self)
 
 
@@ -710,6 +715,14 @@ func cfg_fx(key: String, def):
 
 
 # ---------------- damage ----------------
+## The player lost a health, to anything at all: the screen shows it. tick: a bleed or burn.
+func took(a: int, tick: bool = false) -> void:
+	if hurt_show.is_inside_tree():
+		hurt_show.took(a, tick)
+	if main.fights != null and main.fights.warning != null and not tick:
+		main.fights.warning.struck(a / main.P.max_hp)
+
+
 var last_crit := false  # whether the last blow dealt was a critical hit
 var _ticking := false   # true while a bleed or burn does its damage: that can't be blocked
 
@@ -784,8 +797,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 	elif a > 0 and t == P:
 		if a >= P.max_hp * 0.08:
 			main.shake(float(cfg_fx("hurt_shake", 0.1)))
-		if main.fights != null and main.fights.warning != null and not _ticking:
-			main.fights.warning.struck(a / P.max_hp)
+		took(a, _ticking)
 	src.combat_t = now
 	if (src == P and t.kind == "mob") or (t == P and src.kind == "mob"):
 		_fought = now
@@ -808,7 +820,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		add_threat(src, t, 1.0)
 	if t == P and res_kind() == "rage":
 		P.rage = minf(rage_max(), P.rage + a * float(cls.get("rage_from_damage_taken", 0.6)))
-	if _near_player(t) and not own_blow:
+	if _near_player(t) and not own_blow and not (t == P and a > 0):   # the player's own: took()
 		var col := Color("#ff5a4a") if friendly(t) else (Color("#fff36b") if crit else Color.WHITE)
 		if a <= 0:
 			float_text(t, "Absorbed", Color("#9fd8ff"))
@@ -2052,6 +2064,8 @@ func _mob_ai(m, dt: float) -> void:
 	for e in m.threat.keys():
 		if e.dead:
 			m.threat.erase(e)
+	if m.m.has("lead"):
+		m.m["fighting"] = not m.threat.is_empty()   # hunched and ready, or at ease (models.gd idle_ready)
 	if m.threat.is_empty():
 		if m.tag != "" and now - m.combat_t > 3.0:
 			m.tag = ""
@@ -2136,6 +2150,8 @@ func _mob_ai(m, dt: float) -> void:
 		m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), minf(1.0, dt * 10.0))
 	_spread(m, dt)
 	m.swing -= dt * main.omens.pace(m)
+	if d <= reach + 0.3 and m.swing > 0.0:
+		main.models.wind_up(m.m, m.swing / maxf(main.omens.pace(m), 0.1))
 	if d <= reach + 0.3 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = SWING_ANIM
@@ -2222,6 +2238,8 @@ func _move_step(m, tgt, dt: float) -> bool:
 			if dist(m, tgt) <= reach + 0.2:
 				cause = {"move": "Charge", "tip": "It lowers its head before it charges. Step to the side."}
 				deal(m, tgt, m.dmg * float(mv.get("mult", 1.6)))
+				if m.m.has("lead"):
+					m.atk_t = SWING_ANIM        # it brings its fists down as it arrives
 				if tgt == main.P:
 					main.shake(0.12)
 				_move_end(m)
@@ -2235,6 +2253,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			return true
 		"rend":
 			if t < float(mv.get("windup", 0.3)):
+				main.models.wind_up(m.m, float(mv.get("windup", 0.3)) - t)
 				return true
 			m.atk_t = SWING_ANIM
 			cause = {"move": "Bite"}

@@ -500,7 +500,8 @@ func _set_gait(mdl: Dictionary, moving: bool, dt: float) -> bool:
 	if w != null and is_instance_valid(w):
 		w.tick(dt, root.rotation.y, v if moving else Vector2.ZERO, not moving and act in ["", "fidget"], near and act != "dead")
 		# on the run the legs go by their own clock, and a polearm's strokes have theirs (polearm_modifier.gd)
-		if act == "attack" and float(mdl["act_t"]) > 0.0 and not moving and mdl.get("polearm") == null and ap.current_animation != "":
+		# and so does a creature's swing that is made to meet its blow (wind_up)
+		if act == "attack" and float(mdl["act_t"]) > 0.0 and not moving and mdl.get("polearm") == null and not mdl.has("lead") and ap.current_animation != "":
 			# the swing's own timing: act_t follows where the clip has got to
 			var at := ap.current_animation_position
 			ap.speed_scale = w.swing_rate(ap.current_animation, at)
@@ -735,6 +736,10 @@ func attack_pose(mdl: Dictionary, k: float) -> void:
 			(mdl["anim"] as AnimationPlayer).speed_scale = 1.3
 			var ln := _play(mdl, _attack_role(mdl), 0.1, true)
 			mdl["act_t"] = ln / 1.3 if ln > 0.0 else 0.0
+			if mdl.has("lead") and ln > 0.0:      # the blow lands now, with no wind-up seen: straight to the strike
+				var skip := maxf(0.0, float(mdl["lead"]) - 0.14)
+				(mdl["anim"] as AnimationPlayer).seek(skip * 1.3, true)
+				mdl["act_t"] -= skip
 		return
 	var a := sin(k * PI)
 	if mdl["kind"] == "human":
@@ -743,6 +748,23 @@ func attack_pose(mdl: Dictionary, k: float) -> void:
 	else:
 		var bd: Node3D = mdl["body"]
 		bd.position.z = 0.3 * a
+
+
+## Starts a creature's swing ahead of its blow, for models that say how long theirs takes to land (art.json
+## "lead"). in_s: seconds until the blow. Only what is seen: the blow itself keeps its own time (combat.gd).
+func wind_up(mdl: Dictionary, in_s: float) -> void:
+	if not mdl.has("lead") or mdl["act"] == "dead" or in_s > float(mdl["lead"]) or in_s < 0.2:
+		return
+	# a quick fighter's last blow may still be easing out: that is cut short, but never the blow itself
+	if mdl["act"] == "attack" and (mdl["anim"] as AnimationPlayer).current_animation_position / 1.3 < float(mdl["lead"]) + 0.25:
+		return
+	mdl["act"] = "attack"
+	var ap: AnimationPlayer = mdl["anim"]
+	ap.speed_scale = 1.3
+	var skip := float(mdl["lead"]) - in_s
+	var ln := _play(mdl, _attack_role(mdl), 0.25, true)
+	ap.seek(skip * 1.3, true)
+	mdl["act_t"] = maxf(0.0, ln / 1.3 - skip)
 
 
 ## A farm animal from art.json "animals" (cow, horse, dog, rooster, goat), or a plain box when the

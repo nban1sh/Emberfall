@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["Goblins move better: their feet keep to the ground, they stay on guard in a fight, and they have a second slash."],
+	"fixed": ["You now see a goblin's slash as it hurts you, not a moment later, and hitting a goblin no longer freezes it in an odd pose."]
+}

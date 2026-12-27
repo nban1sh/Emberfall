@@ -37,6 +37,7 @@ func _process(_d: float) -> bool:
 		_goblins()
 		_spawns()
 		_safe()
+		_apart()
 		_shop()
 		_old_saves()
 		_quests()
@@ -129,6 +130,41 @@ func _goblins() -> void:
 		_ok(main.P.hp == main.P.max_hp, "resting by the fire heals")
 	var tobin = main.qs._npc_ent("tobin")
 	_ok(tobin != null and main.npc_services(tobin).any(func(s): return str(s.get("reply", "")).contains("Sourroot")), "Tobin can tell you about the camp")
+
+
+## Midge and Tuck run the same round. Neither ends up inside the other when one of them has to stop for the player,
+## and everyone else has room.
+func _apart() -> void:
+	var a = main.qs._npc_ent("midge")
+	var b = main.qs._npc_ent("tuck")
+	var others: Array = ["vosk", "rikket", "snib", "mabb", "cogg", "old_grub"].map(func(id): return main.qs._npc_ent(id))
+	for i in others.size():
+		for j in i:
+			var gap := Vector2(others[i].x - others[j].x, others[i].z - others[j].z).length()
+			_ok(gap > 1.9, "%s and %s have room, %.1f m" % [others[i].name, others[j].name, gap])
+	var near := INF
+	var past := INF
+	var gone := 0.0
+	var was := Vector2(a.x, a.z)
+	for i in 2400:                    # two minutes; in the first the player keeps stepping in front of Midge
+		if i < 1200 and i % 400 < 300:
+			main.P.x = a.x + sin(a.face)
+			main.P.z = a.z + cos(a.face)
+		else:
+			main.P.x = mid.x - 14.0
+			main.P.z = mid.z + 7.0
+		for e in [a, b]:
+			main._update_ent(e, 0.05)
+			for o in others:
+				past = minf(past, Vector2(e.x - o.x, e.z - o.z).length())
+		near = minf(near, Vector2(a.x - b.x, a.z - b.z).length())
+		if i >= 1200:
+			gone += was.distance_to(Vector2(a.x, a.z))
+		was = Vector2(a.x, a.z)
+	_ok(near > 0.9, "Midge and Tuck keep apart, %.2f m at the nearest" % near)
+	_ok(past > 0.8, "and don't run through anyone, %.2f m at the nearest" % past)
+	_ok(gone > 60.0, "and go on running once the player is out of the way, %.0f m in a minute" % gone)
+	print("[camp] Midge and Tuck: %.2f m from each other and %.2f m from the rest at the nearest" % [near, past])
 
 
 ## Whether floor 7 can be walked from one tile to another with one tile shut.

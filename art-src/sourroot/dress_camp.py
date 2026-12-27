@@ -18,32 +18,36 @@ from place_braziers import PATH, carve, replace, walk  # noqa: E402
 
 LEVEL, X0 = 7, 600
 MARK = "sourroot"
-AT, R = (60.8, 78.2), 7.7          # the safe ground: the whole cave, as far as the gate
+AT, R = (62.0, 80.0), 8.9          # the safe ground: the whole cave, as far as the gate
 OLD = ((32.5, 78.5), 7.0)          # where the camp stood until map 8
 TUNNEL = [(44, 82, 49, 84), (48, 81, 57, 83)]                                   # x1, y1, x2, y2
+# Elisabeth, Dec 27: the cave was too cramped. It reaches four tiles further east and one north and south, and what
+# was floor before is still floor, for whoever saved there.
 CAVE = [(60.2, 78.2, 3.6, 3.1), (57.3, 75.8, 1.9, 1.7), (60.2, 74.6, 2.4, 1.8), (63.4, 75.8, 2.0, 1.8),     # x, y, half sizes
-        (64.0, 78.6, 2.0, 1.9), (62.4, 81.0, 2.2, 1.9), (58.4, 82.0, 1.7, 1.5)]
-FIRE = (60, 78)
+        (64.0, 78.6, 2.0, 1.9), (62.4, 81.0, 2.2, 1.9), (58.4, 82.0, 1.7, 1.5),
+        (62.2, 78.4, 5.0, 3.8), (57.7, 75.2, 2.2, 2.0), (61.4, 73.6, 2.7, 2.0), (66.4, 75.0, 2.4, 2.0),
+        (67.2, 78.4, 2.4, 2.4), (64.2, 82.4, 3.0, 1.9)]
+FIRE = (62, 78)
 # (model, x, y, which way its front looks: 0 = down the map, 90 = right, 180 = up, blocks its tile, scale)
 THINGS = [
     ("gob_gate", 53, 82, -90, False), ("gob_sign", 44.4, 81.3, -35, False),
-    ("gob_pot", *FIRE, 20, True), ("gob_rug", 60, 76.9, 0, False, 0.58),
-    ("gob_chair", 60, 76, 0, True), ("gob_log", 59, 79, 135, True), ("gob_log", 61, 79, -135, True),
-    ("gob_stall", 57, 76, 8, True), ("gob_mat", 57.2, 77.0, 8, False),
-    ("gob_hut_a", 61, 74, 0, True), ("gob_mat", 61, 75.0, 0, False), ("gob_rack", 59, 74, 0, True),
-    ("gob_hut_b", 64, 75, -40, True), ("gob_mat", 63.4, 75.75, -40, False), ("gob_nest", 62.5, 76.75, -50, False),
-    ("gob_bench", 64.64, 79, -90, True), ("gob_pantry", 65, 77, -80, True),
-    ("gob_hut_c", 63, 82, -150, True), ("gob_mat", 62.45, 81.15, -150, False), ("gob_garden", 61, 82, 180, True),
-    ("gob_table", 63, 80, 0, True), ("gob_wood", 57, 79, 75, True), ("gob_toy", 58.2, 77.6, 60, False),
-    ("gob_string", 59.4, 75.0, 6, False), ("gob_string", 62.7, 78.0, 72, False), ("gob_string", 60.4, 80.7, -8, False),
+    ("gob_pot", *FIRE, 20, True), ("gob_rug", 62, 76.9, 0, False, 0.58),
+    ("gob_chair", 62, 76, 0, True, 0.85), ("gob_log", 61, 79, 135, True), ("gob_log", 63, 79, -135, True),
+    ("gob_stall", 57, 75, 8, True), ("gob_mat", 57.2, 76.0, 8, False),
+    ("gob_hut_a", 62, 73, 0, True), ("gob_mat", 62, 74.0, 0, False), ("gob_rack", 60, 73, 0, True),
+    ("gob_hut_b", 67, 74, -40, True), ("gob_mat", 66.4, 74.75, -40, False), ("gob_nest", 65.0, 75.7, -50, False),
+    ("gob_bench", 68.64, 79, -90, True), ("gob_pantry", 69, 77, -80, True),
+    ("gob_hut_c", 65, 83, -150, True), ("gob_mat", 64.45, 82.15, -150, False), ("gob_garden", 62, 83, 180, True),
+    ("gob_table", 66, 81, 0, True), ("gob_wood", 57, 79, 75, True), ("gob_toy", 58.6, 77.2, 60, False),
+    ("gob_string", 60.6, 74.8, 6, False), ("gob_string", 65.4, 77.6, 72, False), ("gob_string", 62.0, 81.2, -8, False),
     ("gob_lamp", 55.6, 80.7, 20, False), ("gob_lamp", 48.4, 81.2, 20, False),
 ]
 # (x, y, colour, reach in metres, strength). None throws a shadow.
 LIGHTS = [
-    (60, 77.9, "#ffa860", 16.0, 3.2),                    # the fire's glow off the walls
+    (62, 77.9, "#ffa860", 18.0, 3.4),                    # the fire's glow off the walls
     (44.8, 81.8, "#ffa850", 9.0, 3.2), (52.4, 82, "#ffa850", 9.0, 3.0), (56.0, 81.4, "#ffb060", 9.0, 3.4),
-    (57.2, 76.9, "#ffb868", 7.5, 2.6), (61, 75.2, "#ff9a44", 6.5, 2.4), (63.3, 75.9, "#ff9a44", 6.5, 2.2),
-    (64.3, 78.4, "#ffc070", 7.0, 2.6), (61.8, 80.9, "#ffb45c", 7.5, 2.4),
+    (57.2, 75.9, "#ffb868", 7.5, 2.6), (62, 74.2, "#ff9a44", 6.5, 2.4), (66.3, 74.9, "#ff9a44", 6.5, 2.2),
+    (68.3, 78.4, "#ffc070", 7.0, 2.6), (64.0, 81.8, "#ffb45c", 8.0, 2.6),
 ]
 WAYSTONE, SET_DOWN = (58.4, 82.5), (58.3, 81.0)
 

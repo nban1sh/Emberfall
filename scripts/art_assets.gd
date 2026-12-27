@@ -2927,11 +2927,12 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	var ap: AnimationPlayer = players[0] if not players.is_empty() else null
 	var roles := {}
 	for role in (spec.get("clips", {}) if ap != null else {}):
-		var want := str(spec["clips"][role]).to_lower()
+		var cut = spec["clips"][role]      # a name, or part of a clip: {"clip", "from", "to"} in seconds
+		var want := str(cut["clip"] if cut is Dictionary else cut).to_lower()
 		for n in ap.get_animation_list():
 			var low := String(n).to_lower()
 			if low.get_slice("|", low.get_slice_count("|") - 1) == want:
-				roles[role] = String(n)
+				roles[role] = _part_of(ap, String(n), float(cut["from"]), float(cut["to"])) if cut is Dictionary else String(n)
 				break
 	if ap != null and o.has("_boss"):   # a boss's moves and poses from the same clips (scripts/boss_model.gd)
 		var br := BossModel.roles({}, o["_boss"])
@@ -3021,7 +3022,62 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	root.add_child(neck)
 	if ap == null:
 		return {"root": root, "body": holder, "head": neck, "kind": "prop"}
-	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": set_name}
+	var made := {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": set_name}
+	if spec.has("lead") and not o.has("_boss"):
+		made["lead"] = float(spec["lead"])
+	if bool(spec.get("gait", false)) and not o.has("_boss") and moves in ["", "idle"]:
+		_give_gait(made, model, holder, ap, s)
+	return made
+
+
+## A piece of a clip as a clip of its own, made once. Returns its name.
+func _part_of(ap: AnimationPlayer, from_clip: String, from: float, to: float) -> String:
+	var lib_name := String(ap.get_animation_library_list()[0])
+	var lib: AnimationLibrary = ap.get_animation_library(lib_name)
+	var nm := "%s_part_%d" % [from_clip.get_file(), roundi(from * 100.0)]
+	if not lib.has_animation(nm):
+		var a: Animation = ap.get_animation(from_clip).duplicate(true)
+		for t in a.get_track_count():
+			var ends := []
+			match a.track_get_type(t):
+				Animation.TYPE_ROTATION_3D: ends = [a.rotation_track_interpolate(t, from), a.rotation_track_interpolate(t, to)]
+				Animation.TYPE_POSITION_3D: ends = [a.position_track_interpolate(t, from), a.position_track_interpolate(t, to)]
+				Animation.TYPE_SCALE_3D: ends = [a.scale_track_interpolate(t, from), a.scale_track_interpolate(t, to)]
+				_: continue
+			var kept := []
+			for i in a.track_get_key_count(t):
+				var at := a.track_get_key_time(t, i)
+				if at > from + 0.001 and at < to - 0.001:
+					kept.append([at - from, a.track_get_key_value(t, i)])
+			while a.track_get_key_count(t) > 0:
+				a.track_remove_key(t, a.track_get_key_count(t) - 1)
+			for k in [[0.0, ends[0]]] + kept + [[to - from, ends[1]]]:
+				a.track_insert_key(t, k[0], k[1])
+		a.length = to - from
+		lib.add_animation(nm, a)
+	return nm if lib_name == "" else lib_name + "/" + nm
+
+
+## A creature on two legs with a person's bones (the orc, the goblin) gets a person's feet and weight (gait_modifier.gd,
+## weight_modifier.gd).
+func _give_gait(mdl: Dictionary, model: Node, holder: Node3D, ap: AnimationPlayer, size: float) -> void:
+	var skel := _skeleton(model)
+	if skel == null:
+		return
+	var gait = load("res://scripts/gait_modifier.gd").new()
+	if not gait.setup(skel, ap, String(ap.get_node(ap.root_node).get_path_to(skel)), _xf_to(skel, holder).basis):
+		gait.free()
+		return
+	skel.add_child(gait)
+	skel.move_child(gait, 0)
+	gait.set_meta("size", size * _xf_to(skel, holder).basis.get_scale().x)      # the goblin's bones are in centimetres
+	var weight = load("res://scripts/weight_modifier.gd").new()
+	weight.gait = gait
+	skel.add_child(weight)
+	skel.move_child(weight, 1)
+	mdl["gait"] = gait
+	mdl["weight"] = weight
+	(mdl["roles"] as Dictionary).erase("hit")      # the weight jolts it instead, without breaking off its step or its swing
 
 
 var _moved := {}

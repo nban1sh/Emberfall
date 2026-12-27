@@ -479,7 +479,7 @@ func _traps(dt: float) -> void:
 			P.hp -= a
 			var hot: bool = str(t.get("kind", "spikes")) == "fire"
 			main.combat.hurt_log.note(null, a, {"move": "Fire Vent" if hot else "Floor Spikes", "tip": "It rises and falls in a steady beat. Cross while it is down."})
-			main.combat.float_text(P, str(a), Color("#ff5a4a"))
+			main.combat.took(a)
 			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
 			if P.hp <= 0.0:
@@ -956,6 +956,7 @@ func _waystones() -> void:
 		if tag != null:
 			tag.visible = d < 9.0
 			tag.text = "Waystone: " + str(w["name"])
+			main.NameTags.steady(tag)
 		if d < 1.9:
 			at = str(w["id"])
 			if not is_attuned(at):
