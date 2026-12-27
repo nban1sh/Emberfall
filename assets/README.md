@@ -14,7 +14,6 @@ Which file is used for what is set in ../data/art.json (models, textures) and ..
 | textures/keep_wall, painted | Painted for Chained Embers by `art-src/keep/paint_keep.py` | castle stone, cobbles, planks, shingles and plaster on everything built outdoors |
 | buildings/village/T_* | Quaternius textures (CC0) painted over by the same script | the village kit's houses, the keep and their roofs |
 | textures/path, rock, wall | Poly Haven path, rock, castle wall | ploughed field, cliffs, Thornwatch walls and cobbles |
-| textures/ground | Poly Haven leaf litter | not used now (it was the outdoor ground until December 22) |
 | textures/crypt_wall, crypt_floor, crypt/textures | Painted for Chained Embers by `art-src/crypt-paint/paint_crypt.py` | the crypt's masonry, flagstones, rock, earth and ash |
 | weapons/ | 25 low-poly fantasy weapons (polyy.ai, CC0) | the weapon in the hero's and NPCs' hands, picked by name words in art.json |
 | weapons/sets/ | 28 crypt set weapons and shields, and the guards' halberd and two shields, made for Chained Embers by `authoring/build_weapons.py` | held at the origin at real size, colours in the mesh; an item names one in look.weapon_model or look.shield_model |
