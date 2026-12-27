@@ -1,7 +1,7 @@
 shader_type spatial;
 // A wave running out over the ground: UV.x is the distance from the middle (0..1), UV.y the angle.
 // style 0 frost creeping behind a bright edge, 1 embers and scorched cracks, 2 soft light,
-// 3 cracks that run outward with light in them.
+// 3 cracks that run outward with light in them, 4 broken paving with heat dying down in the gaps.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"
 
@@ -15,6 +15,29 @@ varying vec3 at;
 
 void vertex() {
 	at = vec3(sin(UV.y * TAU) * UV.x * size, 0.0, cos(UV.y * TAU) * UV.x * size);
+}
+
+// Broken plates: x is how far p is from the nearest gap, y a random number for the plate it is on.
+vec2 plates(vec2 p) {
+	vec2 cell = floor(p);
+	float near = 9.0;
+	float next = 9.0;
+	float id = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		for (int j = -1; j <= 1; j++) {
+			vec2 c = cell + vec2(float(i), float(j));
+			vec2 q = c + vec2(hash3(vec3(c, 1.0)), hash3(vec3(c, 2.0))) - p;
+			float d = dot(q, q);
+			if (d < near) {
+				next = near;
+				near = d;
+				id = hash3(vec3(c, 5.0));
+			} else {
+				next = min(next, d);
+			}
+		}
+	}
+	return vec2(sqrt(next) - sqrt(near), id);
 }
 
 void fragment() {
@@ -55,6 +78,19 @@ void fragment() {
 		a = max(gap * 0.95, behind * 0.12 * (1.0 - r));
 		c = mix(vec3(0.03, 0.02, 0.015), mix(col.rgb, edge.rgb, core * core * 0.5) * 1.2, core * (1.0 - fade));
 		glow = core;
+	} else if (style == 4) {
+		vec2 g = plates(at.xz * 1.15 + (n - 0.5) * 0.5 + 20.0);
+		float reach = 1.0 - smoothstep(0.45, 0.95, r + (g.y - 0.5) * 0.5);
+		float wide = (0.05 + 0.16 * (1.0 - r)) * reach;
+		float gap = (1.0 - smoothstep(wide * 0.7, wide + 0.03, g.x)) * step(0.01, wide) * behind;
+		float core = (1.0 - smoothstep(0.0, wide * 0.55 + 0.005, g.x)) * step(0.01, wide) * behind;
+		// the heat goes first, from the outside in; the cracks stay a little longer
+		float heat = core * clamp(1.25 - r * 0.7 - fade * 2.4 + (n - 0.5) * 0.6, 0.0, 1.0);
+		band *= 0.35;
+		a = max(gap * 0.95, behind * reach * (0.12 + 0.3 * g.y * g.y));
+		c = mix(vec3(0.02, 0.015, 0.015), col.rgb, smoothstep(0.05, 0.5, heat));
+		c = mix(c, edge.rgb, smoothstep(0.65, 1.1, heat));
+		glow = heat;
 	} else {
 		a = behind * 0.16 * (0.6 + 0.8 * n);
 		glow = 0.7;

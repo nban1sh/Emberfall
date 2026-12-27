@@ -13,7 +13,8 @@ const HOLY := Color("#ffdc82")
 const HEAL := Color("#6dff7c")
 const ARCANE := Color("#b48cff")
 const MAX_LIGHTS := 2
-const AURA_COLORS := {"bulwark": Color(1.0, 0.8, 0.38), "overflow": Color(1.0, 0.8, 0.38), "guardian_light": Color(1.0, 0.86, 0.5)}
+const AURA_COLORS := {"bulwark": Color(1.0, 0.8, 0.38), "overflow": Color(1.0, 0.8, 0.38), "guardian_light": Color(1.0, 0.86, 0.5),
+	"charge": Color(0.8, 0.3, 0.08)}   # charge: a set bonus of the Warrior's
 const WARD_BLUE := Color(0.22, 0.52, 1.0)
 
 var cb

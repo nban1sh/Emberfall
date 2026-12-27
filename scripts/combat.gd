@@ -616,6 +616,10 @@ var _spark_mesh: QuadMesh
 func impact_fx(t, crit: bool, col := Color(1.0, 0.82, 0.45)) -> void:
 	if not _near_player(t) or not bool(cfg_fx("impact_sparks", true)):
 		return
+	if main.p_class == "warrior":
+		var side := Vector3(main.P.x - t.x, 0, main.P.z - t.z).normalized()
+		strikes.war.embers(spells._mid(t) + side * 0.35, (Vector3.UP * 0.8 + side).normalized(), 22 if crit else 11, 5.0 if crit else 3.4)
+		return
 	if _spark_mat == null:
 		_spark_mat = StandardMaterial3D.new()
 		_spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1542,7 +1546,7 @@ func tick(dt: float) -> void:
 					impact_fx(c, true)
 					main.shake(float(cfg_fx("ability_shake", 0.1)))
 					float_text(c, "Stunned", Color("#ffd36b"))
-					strikes.charge_lands(c)
+					strikes.war.charge_lands(c)
 					_shackle(c)
 				else:
 					var step := minf(32.0 * dt, d - 2.0)

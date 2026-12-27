@@ -1,5 +1,5 @@
 extends RefCounted
-## What the Warrior's and the Stalker's moves and the Cleric's mace blows look like. An ability names its look with "strike" (data/classes.json and data/talents.json); play() draws it.
+## What the Stalker's moves and the Cleric's mace blows look like (the Warrior's: warrior_fx.gd). An ability names its look with "strike" (data/classes.json and data/talents.json); play() draws it.
 ## Also the ribbons behind the player's blades and the shields and bands of light round a guarded player.
 ## combat.gd holds this as "strikes". Purely visual, and built from the pieces in spell_fx.gd, with
 ## the same rules: one layer each, no shadows, few and small lights.
@@ -16,15 +16,14 @@ const IRON := Color("#aab4c4")
 const SWING_DELAY := 0.07   # the clips wind up for a moment before the blade comes round
 
 ## Buffs of the player's that show for as long as they last: [what, colour, how much of what is behind it hides].
-const GUARDS := {"wall": ["bands", IRON], "hold_line": ["front", GOLD], "crossguard": ["blades", STEEL],
-	"evasion": ["aura", Color(0.36, 0.3, 0.72), 0.3], "red_haze": ["aura", Color(0.75, 0.02, 0.02)]}
+const GUARDS := {"wall": ["plates", IRON], "hold_line": ["crest", GOLD], "crossguard": ["blades", STEEL],
+	"evasion": ["aura", Color(0.36, 0.3, 0.72), 0.3], "red_haze": ["haze", Color(0.75, 0.02, 0.02)]}
 
 var cb
 var fx                       # spell_fx.gd
+var war = preload("res://scripts/warrior_fx.gd").new()   # the Warrior's own looks
 var _guards: Dictionary = {}   # buff id -> {node, mat, on, hit}
 var _hp := 0.0
-var _rush: Node3D              # dust and bow wave of a charge
-var _wind: Node3D              # the glow of a swing being wound up
 var _tint := STEEL             # colour of the blade ribbon
 var _tint_t := 0.0
 var _clock := 0.0
@@ -34,6 +33,7 @@ var _ribbons: Dictionary = {}  # "weapon_node" or "off_weapon_node" -> {mi, mesh
 func setup(combat) -> void:
 	cb = combat
 	fx = cb.spells
+	war.setup(self)
 	_warm.call_deferred()
 
 
@@ -47,53 +47,11 @@ func play(a: Dictionary, src, t) -> bool:
 		t = src
 	if not cb._near_player(src):
 		return true
+	if war.play(look, a, src, t):
+		return true
 	match look:
-		"sunder":
-			_tinted(GOLD)
-			slash(src, GOLD, 2.6, 45.0)
-			_land(t, GOLD, 1.5)
-			_later(func():
-				_cracks(fx._foot(t), 1.7, GOLD, 0.7)
-				_rubble(fx._foot(t), 8, 3.0))
-		"charge":
-			_tinted(STEEL, 1.2)
-		"bash":
-			_land(t, Color("#cfe0ff"), 1.9, 1.0)
-			_later(func(): _shake(0.7))
-		"sweep":
-			_tinted(STEEL)
-			spin(src, STEEL, float(a.get("radius", 3.6)))
-			_later(func(): _dust(fx._foot(src), float(a.get("radius", 3.6)), 16))
-		"second_wind":
-			fx.heal_glow(src, Color("#ffb35c"), 1.1)
-		"thunder":
-			_later(func(): _thunder(fx._foot(src), float(a.get("radius", 6.0))))
 		"guard":
 			_burst(fx._mid(src), _guard_color(a), 2.6, 0.32, 1.0)
-		"retribution":
-			_tinted(GOLD)
-			slash(src, GOLD, 3.0, 54.0)
-			_land(t, GOLD, 2.3, 1.0)
-			_later(func():
-				_cracks(fx._foot(t), 2.4, GOLD, 0.9)
-				_rubble(fx._foot(t), 14, 4.0)
-				fx._light(fx._mid(t), GOLD, 3.0, 6.0, 0.35)
-				_shake(1.0))
-		"reave":
-			_tinted(RAGE)
-			slash(src, RAGE, 3.6, 24.0, false, 0.36)
-			_land(t, RAGE, 2.4)
-			_blood(t, 16)
-			_later(func():
-				_cracks(fx._foot(t), 2.2, RAGE, 0.9)
-				fx._light(fx._mid(t), RAGE, 3.0, 6.0, 0.35)
-				_shake(1.2))
-		"sever":
-			_tinted(CRIMSON)
-			slash(src, CRIMSON, 3.1, 62.0)
-			_land(t, CRIMSON, 2.2)
-			_blood(t, 26)
-			_later(func(): _shake(1.0))
 		"cut":
 			_tinted(SHADE)
 			slash(src, SHADE, 2.2, 32.0, false, 0.22)
@@ -173,6 +131,9 @@ func spin(e, col: Color, r: float) -> void:
 
 ## Someone else caught by the same blow: a level swing across t.
 func cleave(t, r: float) -> void:
+	if cb.main.p_class == "warrior":
+		war.slash(cb.main.P, _tint, r + 1.0, 8.0, true, 0.24, 0.05)
+		return
 	slash(cb.main.P, _tint, r + 1.0, 8.0, true, 0.24, 0.05)
 
 
@@ -213,9 +174,9 @@ func ribbons(dt: float) -> void:
 		if not _ribbons.has(hand):
 			_ribbons[hand] = _new_ribbon()
 		if _tint_t > 0.0:
-			_draw_ribbon(_ribbons[hand], w, _tint, 1.0, 1.6)
+			_draw_ribbon(_ribbons[hand], w, _tint, 0.7, 1.4)
 		else:
-			_draw_ribbon(_ribbons[hand], w, Color(1.0, 0.95, 0.85), 0.32, 1.0)
+			_draw_ribbon(_ribbons[hand], w, Color(1.0, 0.95, 0.85), 0.22, 1.0)
 
 
 func _new_ribbon() -> Dictionary:
@@ -242,7 +203,10 @@ func _draw_ribbon(rb: Dictionary, wn: Node3D, col: Color, alpha: float, longer: 
 	var gx := wn.global_transform
 	var pts: Array = rb["pts"]
 	var mesh: ImmediateMesh = rb["mesh"]
-	pts.append([_clock, gx * Vector3(0, blade_len * 0.45, 0), gx * Vector3(0, blade_len, 0)])
+	pts.append([_clock, gx * Vector3(0, blade_len * 0.65, 0), gx * Vector3(0, blade_len, 0)])
+	if pts.size() > 1 and (pts[-2][2] as Vector3).distance_to(pts[-1][2]) > 4.0:
+		pts = [pts[-1]]   # carried off by a charge, not swung
+		rb["pts"] = pts
 	var feel: Dictionary = cb.main.feel
 	var life := float(feel.get("trail_life", 0.16)) * longer
 	while not pts.is_empty() and _clock - float(pts[0][0]) > life:
@@ -257,12 +221,19 @@ func _draw_ribbon(rb: Dictionary, wn: Node3D, col: Color, alpha: float, longer: 
 		return
 	rb["on"] = v >= slow * 0.5
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for p in pts:
-		var k := clampf(1.0 - (_clock - float(p[0])) / life, 0.0, 1.0)
-		mesh.surface_set_color(Color(col, 0.0))
-		mesh.surface_add_vertex(p[1])
-		mesh.surface_set_color(Color(col.lerp(Color.WHITE, k * k * 0.5), alpha * k))
-		mesh.surface_add_vertex(p[2])
+	# the blade covers a metre or more between two frames: bend the ribbon through the places it was seen at
+	for i in pts.size() - 1:
+		var a: Array = pts[maxi(i - 1, 0)]
+		var b: Array = pts[i]
+		var c: Array = pts[i + 1]
+		var d: Array = pts[mini(i + 2, pts.size() - 1)]
+		for j in 6 if i == pts.size() - 2 else 5:
+			var w := j / 5.0
+			var k := clampf(1.0 - (_clock - lerpf(b[0], c[0], w)) / life, 0.0, 1.0)
+			mesh.surface_set_color(Color(col, 0.0))
+			mesh.surface_add_vertex((b[1] as Vector3).cubic_interpolate(c[1], a[1], d[1], w))
+			mesh.surface_set_color(Color(col.lerp(Color.WHITE, k * k * 0.3), alpha * k * k))
+			mesh.surface_add_vertex((b[2] as Vector3).cubic_interpolate(c[2], a[2], d[2], w))
 	mesh.surface_end()
 
 
@@ -395,158 +366,10 @@ func _knives(src, r: float) -> void:
 		mi.queue_free())
 
 
-# ---------------- Groundbreaker and Charge ----------------
-func _thunder(at: Vector3, r: float) -> void:
-	_cracks(at, r, Color("#ffd45a"), 1.0)
-	_dust(at, r, 24)
-	_rubble(at, 22, 5.0)
-	_lightning(at, r)
-	fx._light(at + Vector3.UP, Color("#ffe08a"), 4.0, r * 1.5, 0.4)
-	_shake(1.4)
-
-
-## Forks of lightning running out along the ground, jumping to new paths twice before they die.
-func _lightning(at: Vector3, r: float) -> void:
-	var mesh := ImmediateMesh.new()
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.vertex_color_use_as_albedo = true
-	m.disable_fog = true
-	var mi: MeshInstance3D = fx._mi(mesh, m)
-	mi.position = at
-	fx._world(mi)
-	var draw := func() -> void:
-		mesh.clear_surfaces()
-		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in 8:
-			var a: float = TAU * (i + fx.rng.randf() * 0.7) / 8.0
-			var was := Vector3.UP * 0.5
-			for k in range(1, 9):
-				var side: float = fx.rng.randf_range(-0.4, 0.4) * (0.4 + k * 0.12)
-				var d := Vector3(sin(a), 0, cos(a)) * r * k / 8.0 + Vector3(cos(a), 0, -sin(a)) * side
-				var to: Vector3 = fx._drape(at, at + d) - at + Vector3.UP * (0.12 + absf(side) * 0.7)
-				var w := 0.075 * (1.0 - k / 10.0)
-				var across := (to - was).cross(Vector3.UP).normalized() * w
-				for wide in [across, Vector3.UP * w]:
-					for v in [was - wide, was + wide, to + wide, was - wide, to + wide, to - wide]:
-						mesh.surface_set_color(Color(1.0, 0.93, 0.6, 1.0 - k * 0.07))
-						mesh.surface_add_vertex(v)
-				was = to
-		mesh.surface_end()
-	draw.call()
-	var tw := mi.create_tween()
-	for i in 2:
-		tw.tween_interval(0.07)
-		tw.tween_callback(draw)
-	tw.tween_property(m, "albedo_color:a", 0.0, 0.16)
-	tw.tween_callback(mi.queue_free)
-
-
-## Dust, wind and a bow wave of light for as long as the charge runs.
-func _tick_rush() -> void:
-	var P = cb.main.P
-	var going: bool = P.charging != null and not P.dead
-	if going and _rush == null:
-		_rush = Node3D.new()
-		var dust := _dust_cloud(36, 0.65)
-		dust.one_shot = false
-		dust.explosiveness = 0.0
-		dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		dust.emission_box_extents = Vector3(0.35, 0.1, 0.1)
-		dust.position.y = 0.2
-		dust.direction = Vector3.UP
-		dust.spread = 50.0
-		dust.initial_velocity_min = 0.4
-		dust.initial_velocity_max = 1.4
-		_rush.add_child(dust)
-		var wind: CPUParticles3D = fx._particles(22, 0.3, fx._ramp(Color(1.0, 0.9, 0.7, 0.7), Color(1.0, 0.8, 0.5, 0.0)))
-		wind.one_shot = false
-		wind.explosiveness = 0.0
-		wind.mesh = _streak()
-		wind.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		wind.emission_box_extents = Vector3(0.7, 0.8, 0.3)
-		wind.position.y = 1.0
-		wind.gravity = Vector3.ZERO
-		wind.initial_velocity_max = 0.0
-		wind.particle_flag_align_y = false
-		_rush.add_child(wind)
-		var bow: MeshInstance3D = fx._mi(_crescent(), fx._mat("strike_slash", {"col": GOLD, "head": 1.0, "trail": 3.0}))
-		bow.name = "Bow"
-		bow.transform = Transform3D(Basis(Vector3.RIGHT, -0.35).scaled(Vector3.ONE * 1.35), Vector3(0, 1.0, 0))
-		_rush.add_child(bow)
-		_rush.position = fx._foot(P)
-		fx._world(_rush)
-		dust.emitting = true
-		wind.emitting = true
-	if _rush == null:
-		return
-	if not is_instance_valid(_rush):
-		_rush = null
-		return
-	_rush.position = fx._foot(P)
-	_rush.rotation.y = P.face
-	if not going:
-		# what is in the air settles where it is
-		(_rush.get_node("Bow") as Node3D).queue_free()
-		for c in _rush.get_children():
-			if c is CPUParticles3D:
-				c.emitting = false
-		var tw := _rush.create_tween()
-		tw.tween_interval(0.8)
-		tw.tween_callback(_rush.queue_free)
-		_rush = null
-
-
-## The charge hits home.
-func charge_lands(t) -> void:
-	_burst(fx._mid(t), GOLD, 2.6, 0.32, 1.0)
-	fx._sparks(fx._mid(t), GOLD, 20, 5.0)
-	_cracks(fx._foot(t), 2.0, GOLD, 0.7)
-	_dust(fx._foot(t), 2.6, 16)
-	_rubble(fx._foot(t), 10, 3.5)
-
-
 # ---------------- every frame ----------------
 func tick(dt: float) -> void:
-	_tick_rush()
-	_tick_wind()
+	war.tick()
 	_tick_guards(dt)
-
-
-## Red light gathering on the blade while Reave is wound up.
-func _tick_wind() -> void:
-	var P = cb.main.P
-	var on: bool = P.cast != null and not P.dead and str(cb.abil[P.cast["id"]].get("strike", "")) != ""
-	if not on:
-		if _wind != null and is_instance_valid(_wind):
-			_wind.queue_free()
-		_wind = null
-		return
-	if _wind == null or not is_instance_valid(_wind):
-		_wind = Node3D.new()
-		fx._glow(_wind, RAGE, 1.6, 0.9)
-		var p: CPUParticles3D = fx._particles(18, 0.4, fx._ramp(Color(1.0, 0.35, 0.15, 0.0), Color(1.0, 0.3, 0.1, 0.9)))
-		p.one_shot = false
-		p.explosiveness = 0.0
-		p.local_coords = true
-		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
-		p.emission_sphere_radius = 0.9
-		p.radial_accel_min = -10.0
-		p.radial_accel_max = -7.0
-		p.gravity = Vector3.ZERO
-		_wind.add_child(p)
-		fx._world(_wind)
-		p.emitting = true
-	var root: Node3D = P.m["root"]
-	var w = root.get_meta("weapon_node") if root.has_meta("weapon_node") else null
-	if w is Node3D and is_instance_valid(w) and (w as Node3D).is_inside_tree():
-		_wind.position = (w as Node3D).global_transform * Vector3(0, 0.8, 0)
-	else:
-		_wind.position = fx._hand(P)
-	_wind.scale = Vector3.ONE * (0.5 + 0.8 * clampf(float(P.cast["t"]) / float(P.cast["total"]), 0.0, 1.0))
 
 
 ## Shields, bands, blades and hazes round the player while a guard lasts; they flare at each blow.
@@ -572,9 +395,11 @@ func _tick_guards(dt: float) -> void:
 		var m: ShaderMaterial = g["mat"]
 		m.set_shader_parameter("on", g["on"])
 		m.set_shader_parameter("hit", g["hit"])
-		if GUARDS[id][0] == "bands":
-			node.rotation.y += dt * 1.5
-		if GUARDS[id][0] != "aura":
+		if GUARDS[id][0] == "plates":
+			node.rotation.y += dt * 0.9
+		if GUARDS[id][0] == "haze":
+			node.scale = Vector3(0.95, 2.4, 0.95)
+		elif GUARDS[id][0] != "aura":
 			node.scale = Vector3.ONE * lerpf(1.35, 1.0, float(g["on"]))
 		if float(g["on"]) <= 0.0:
 			node.queue_free()
@@ -583,6 +408,11 @@ func _tick_guards(dt: float) -> void:
 
 func _new_guard(id: String) -> Dictionary:
 	var kind: String = GUARDS[id][0]
+	if kind in ["plates", "crest", "haze"]:
+		var own: MeshInstance3D = war.guard(kind)
+		(cb.main.P.m["root"] as Node3D).add_child(own)
+		own.position.y = 1.1 if kind == "haze" else 1.0
+		return {"node": own, "mat": own.material_override, "on": 0.01, "hit": 0.0}
 	var m: ShaderMaterial = fx._mat("spell_aura" if kind == "aura" else "strike_ward", {"col": GUARDS[id][1], "cover": GUARDS[id][2] if GUARDS[id].size() > 2 else 0.75})
 	var mesh: Mesh = fx._shell() if kind == "aura" else _ward_mesh(kind)
 	var mi: MeshInstance3D = fx._mi(mesh, m)
@@ -687,29 +517,11 @@ func _puff() -> Mesh:
 		return q)
 
 
-## A line of wind lying along the way somebody rushes.
-func _streak() -> Mesh:
-	return _made("streak", func():
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.vertex_color_use_as_albedo = true
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		var b := BoxMesh.new()
-		b.size = Vector3(0.018, 0.018, 1.1)
-		b.material = m
-		return b)
-
-
 func _ward_mesh(kind: String) -> Mesh:
 	return _made("ward_" + kind, func():
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		match kind:
-			"bands":
-				for i in 6:
-					var turn := Basis(Vector3.RIGHT, 0.16 * (i / 2 - 1)) * Basis(Vector3.UP, PI * (i % 2) + (i / 2) * 1.1)
-					_add_band(st, Transform3D(turn, Vector3(0, (i / 2 - 1) * 0.5, 0)), 1.25, 0.24, 0.72)
 			"front":
 				_add_shield(st, Transform3D.IDENTITY, 0.72, 1.75, 0.95)
 			"blades":
@@ -737,17 +549,6 @@ func _add_shield(st: SurfaceTool, at: Transform3D, w: float, h: float, r: float)
 				st.add_vertex(p[0])
 
 
-## A plate bent round the middle at distance r: arc radians to each side, h tall and pointed at the ends.
-func _add_band(st: SurfaceTool, at: Transform3D, arc: float, h: float, r: float) -> void:
-	var n := 14
-	for i in n:
-		for q in [[0, -1.0], [1, -1.0], [0, 0.0], [0, 0.0], [1, -1.0], [1, 0.0], [0, 0.0], [1, 0.0], [0, 1.0], [0, 1.0], [1, 0.0], [1, 1.0]]:
-			var x: float = (i + q[0]) * 2.0 / n - 1.0
-			st.set_uv(Vector2(x * 3.0, q[1]))
-			st.set_uv2(Vector2(absf(q[1]), 0))
-			st.add_vertex(at * Vector3(sin(x * arc) * r, q[1] * h * 0.5 * sqrt(1.0 - x * x), cos(x * arc) * r))
-
-
 ## A sword outline a metre and a half long standing on its hilt.
 func _add_blade(st: SurfaceTool, at: Transform3D) -> void:
 	var line := [[-0.8, 0.05], [-0.5, 0.05], [-0.49, 0.26], [-0.4, 0.26], [-0.39, 0.13], [0.8, 0.1], [1.05, 0.0]]
@@ -770,8 +571,7 @@ func _warm() -> void:
 	holder.visible = false
 	holder.add_child(fx._mi(_crescent(), fx._mat("strike_slash", {})))
 	holder.add_child(fx._mi(_quad(), fx._mat("strike_burst", {})))
-	holder.add_child(fx._mi(_ward_mesh("bands"), fx._mat("strike_ward", {})))
+	holder.add_child(fx._mi(_ward_mesh("blades"), fx._mat("strike_ward", {})))
 	holder.add_child(fx._multi_node(fx._multi(_knife(), 1), null, 1.0))
 	holder.add_child(fx._mi(_puff(), null))
-	holder.add_child(fx._mi(_streak(), null))
 	fx._world(holder)
