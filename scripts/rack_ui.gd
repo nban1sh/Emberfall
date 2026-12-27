@@ -74,9 +74,9 @@ func refresh() -> void:
 		var id: String = on[k]
 		var b: Button = it.ui._slot_button(id, take.bind(str(k)), 1, "bank")
 		if id == "":
-			b.set_meta("ghost", "sword" if man.kind_of(k) == "weapon" else "shield")
+			b.set_meta("ghost", "sword" if man.kind_of(i, k) == "weapon" else "shield")
 		b.set_drag_forwarding(
 			func(_at): return null if id == "" else it.ui.pick_up(b, {"figure": str(k), "id": id}),
 			func(_at, q): return q is Dictionary and q.has("bag"),
 			func(_at, q): if it.ui._still_there(q): put(int(q["bag"]), k))
-		(grid if man.kind_of(k) == "weapon" else shields).add_child(b)
+		(grid if man.kind_of(i, k) == "weapon" else shields).add_child(b)
