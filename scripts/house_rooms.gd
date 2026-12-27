@@ -236,19 +236,9 @@ func _glow(x: float, y: float, z: float, energy: float = 1.6, rng: float = 5.0, 
 	g.add_child(l)
 
 
-## A chest, its lock facing local +z of ry, k times the size of the pack's own. The pack has the box and the
-## lid as two models, the lid's own middle at its hinges.
-func _chest(x: float, z: float, ry: float, k: float) -> void:
-	var n := Node3D.new()
-	n.transform = Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * k), Vector3(x, FLOOR - 0.02, z))
-	g.add_child(n)
-	for q in [["ChestL.001", Vector3.ZERO], ["ChestL.002", Vector3(0, 0.42, -0.273)]]:
-		var r: Dictionary = wb.assets.static_mesh("res://assets/props/stylized-armory/%s.fbx" % q[0])
-		if r.get("mesh") != null:
-			var mi := MeshInstance3D.new()
-			mi.mesh = r["mesh"]
-			mi.position = q[1]
-			n.add_child(mi)
+## A chest of assets/props/stores, its lock facing local +z of ry, h high.
+func _chest(kind: String, x: float, z: float, ry: float, h: float) -> void:
+	kb.prop(g, "props/stores/%s.glb" % kind, Vector3(x, FLOOR - 0.02, z), ry, h)
 
 
 func _table(x: float, z: float, stage: int) -> void:
@@ -369,8 +359,8 @@ func _main_ruin(wins: Array) -> void:
 		_b(s * 1.6, s * 0.5, s, kb._m("#b5aa94"), _rng.randf_range(-5.4, 6.5), FLOOR + 0.03, _rng.randf_range(-3.6, 3.8), Vector3(0.1, _rng.randf() * TAU, 0.1), true, rub)
 	for c in [[-3.0, 1.9, 0.75], [-2.4, 1.5, 0.5], [0.8, 0.8, 0.62], [3.4, 2.2, 0.7], [2.9, 1.75, 0.5]]:
 		kb._part(g, _patch(c[2]), _brick, Vector3(c[0], c[1], -d / 2.0 + FORK), Vector3.ZERO, false)
-	for q in [["SFNP_Broken_Crate", 4.6, 3.9, 0.4, 0.8], ["SFNP_Broken_Barrel", -6.4, 4.6, 1.0, 0.9], ["Shelve.001", 8.3, 0.4, -1.4, 1.9], ["Bucket.002", -1.2, 4.0, 0.3, 0.4], ["SFNP_Broken_Crate", 6.0, -5.0, 2.2, 0.7]]:
-		kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
+	for q in [["stores/crate_broken.glb", 4.6, 3.9, 0.4, 0.8], ["stores/barrel_broken.glb", -6.4, 4.6, 1.0, 0.9], ["stylized-armory/Shelve.001.fbx", 8.3, 0.4, -1.4, 1.9], ["stylized-armory/Bucket.002.fbx", -1.2, 4.0, 0.3, 0.4], ["stores/crate_broken.glb", 6.0, -5.0, 2.2, 0.7]]:
+		kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.8, 0.8 if q[4] < 1.0 else 0.0)
 	_webs([[-8.3, 2.45, -5.3, 0.75], [-3.6, 2.5, -5.4, 0.2], [3.6, 2.5, -5.4, -0.2], [8.3, 2.4, -5.3, -0.75], [-8.3, 2.2, 5.2, 2.3]])
 	_glow(0.0, 2.6, 4.2, 1.5, 15.0, "#cfe0f2")    # daylight that comes in round the player
@@ -386,8 +376,8 @@ func _cellar(stage: int) -> void:
 			_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
 			kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
 	if stage < 3:
-		for q in [["Barrel.001", -6.1, -4.0, 0.4, 1.0], ["SFNP_Broken_Barrel", -5.2, -4.2, 1.0, 0.9], ["SFNP_Broken_Crate", 5.8, 3.4, 0.4, 0.8], ["Box.001", 6.0, -4.0, 0.2, 0.8]]:
-			kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
+		for q in [["stores/barrel.glb", -6.1, -4.0, 0.4, 1.0], ["stores/barrel_broken.glb", -5.2, -4.2, 1.0, 0.9], ["stores/crate_broken.glb", 5.8, 3.4, 0.4, 0.8], ["stores/crate.glb", 6.0, -4.0, 0.2, 0.8]]:
+			kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 			kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
 		if stage == 0:
 			_webs([[-6.4, 2.3, -4.3, 0.75], [6.4, 2.3, -4.3, -0.75], [0.0, 2.3, -4.5, 0.1], [-3.6, 2.4, -0.2, 0.4], [3.6, 2.4, -0.2, -0.3], [6.4, 2.2, 4.3, -2.3]])
@@ -401,13 +391,13 @@ func _cellar(stage: int) -> void:
 		_glow(x * 0.62, 2.6, -1.7, 1.9, 6.5, "#ffb878")
 	kb.prop(g, "props/stylized-armory/Armory.fbx", Vector3(-6.0, 0, -4.0), 0.4, 1.9)
 	kb.solid(g, Vector3(-6.0, 0, -4.0), 1.1, 1.0, 1.9)
-	_chest(5.7, -3.8, -0.5, 1.6)
+	_chest("chest_fine", 5.7, -3.8, -0.5, 1.0)
 	kb.solid(g, Vector3(5.7, 0, -3.8), 1.2, 0.9, 0.8, 0.85)
 	_spot("chest", 5.6, -3.5, 1.45, 1.9)
 	kb.prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-5.2, 0, 3.4), 0.6, 0.8)
 	kb.solid(g, Vector3(-5.2, 0, 3.4), 0.9, 0.7, 0.8, 0.8)
-	for q in [["Barrel.001", 6.0, 3.9, 0.4, 1.0], ["Barrel.001", 5.0, 4.2, 1.9, 1.0], ["Box.001", 6.1, 2.8, 0.2, 0.7]]:
-		kb.prop(g, "props/stylized-armory/%s.fbx" % q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
+	for q in [["stores/barrel.glb", 6.0, 3.9, 0.4, 1.0], ["stores/barrel.glb", 5.0, 4.2, 1.9, 1.0], ["stores/crate.glb", 6.1, 2.8, 0.2, 0.7]]:
+		kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
 	kb.lamp(g, Vector3(0, 2.7, 0.8), "#ffb878", 12.0)
 	kb.prop(g, "props/stylized-armory/Ceiling_Lamp_001.fbx", Vector3(0, 2.6, 0.8), 0.0, 0.6)
@@ -429,7 +419,7 @@ func _upstairs() -> void:
 	for x in [-0.4, 3.0]:
 		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.4), 0.0)
 	_bed(-5.5, 1.2)
-	_chest(-6.2, 3.6, PI / 2.0, 1.25)
+	_chest("chest", -6.2, 3.6, PI / 2.0, 0.78)
 	kb.solid(g, Vector3(-6.2, 0, 3.6), 0.8, 1.1, 0.7, 0.7)
 	kb.prop(g, "props/stylized-armory/SFCS_Mirror.fbx", Vector3(-6.2, 0, -3.9), 0.7, 1.9)
 	kb.solid(g, Vector3(-6.2, 0, -3.9), 0.8, 0.8, 1.9)
