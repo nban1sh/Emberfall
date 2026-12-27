@@ -1,6 +1,7 @@
 extends RefCounted
 ## Bags (B), character sheet (C), vendor window, loot window and the potion's picture on the action bar.
 
+const GearGlow = preload("res://scripts/gear_glow.gd")
 const STAT_KEYS := [["damage", "weapon damage"], ["armor", "armor"], ["power", "power"], ["health", "health"]]
 const STATS := [["str", "Strength"], ["agi", "Agility"], ["int", "Intellect"], ["sta", "Stamina"]]
 
@@ -158,6 +159,8 @@ func _slot_button(id: String, cb: Callable, n: int = 1, mode: String = "") -> Bu
 		b.draw.connect(_draw_lock.bind(b))
 	if mode == "bag" and id != "" and is_upgrade(id):
 		b.draw.connect(_draw_better.bind(b))
+	if mode == "bag" and it.main.house != null and it.main.house.ui.wants(id):
+		b.add_child(GearGlow.new(it.main.house.ui.is_open))
 	if id != "":
 		hook_tip(b, id, mode)
 	return b
