@@ -2465,9 +2465,13 @@
           "walk": "walk",
           "run": "run",
           "attack": "attack",
-          "hit": "hurt"
+          "attack_2": "attack_2",
+          "idle_ready": "idle_ready",
+          "death": "death"
         },
-        "_note": "Deep crypt (deep-crypt thread, Dec 19). Orc Cook by Almighty, CC0. Orc slavers in the goblin caves; no death clip, so the body rolls over.",
+        "gait": true,
+        "lead": 0.6,
+        "_note": "Deep crypt (deep-crypt thread, Dec 19). Orc Cook by Almighty, CC0. Orc slavers in the goblin caves. Bones and moves rebuilt by art-src/orc/build_orc.py. gait: feet and weight like a person's. lead: seconds from the start of a swing to the blow (models.gd wind_up). No hit clip on purpose: weight_modifier.gd jolts it.",
         "look": {
           "saturation": 0.55,
           "tint": [

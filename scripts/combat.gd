@@ -2064,6 +2064,8 @@ func _mob_ai(m, dt: float) -> void:
 	for e in m.threat.keys():
 		if e.dead:
 			m.threat.erase(e)
+	if m.m.has("lead"):
+		m.m["fighting"] = not m.threat.is_empty()   # hunched and ready, or at ease (models.gd idle_ready)
 	if m.threat.is_empty():
 		if m.tag != "" and now - m.combat_t > 3.0:
 			m.tag = ""
@@ -2148,6 +2150,8 @@ func _mob_ai(m, dt: float) -> void:
 		m.face = lerp_angle(m.face, atan2(tgt.x - m.x, tgt.z - m.z), minf(1.0, dt * 10.0))
 	_spread(m, dt)
 	m.swing -= dt * main.omens.pace(m)
+	if d <= reach + 0.3 and m.swing > 0.0:
+		main.models.wind_up(m.m, m.swing / maxf(main.omens.pace(m), 0.1))
 	if d <= reach + 0.3 and m.swing <= 0.0:
 		m.swing = m.swing_time
 		m.atk_t = SWING_ANIM
@@ -2234,6 +2238,8 @@ func _move_step(m, tgt, dt: float) -> bool:
 			if dist(m, tgt) <= reach + 0.2:
 				cause = {"move": "Charge", "tip": "It lowers its head before it charges. Step to the side."}
 				deal(m, tgt, m.dmg * float(mv.get("mult", 1.6)))
+				if m.m.has("lead"):
+					m.atk_t = SWING_ANIM        # it brings its fists down as it arrives
 				if tgt == main.P:
 					main.shake(0.12)
 				_move_end(m)

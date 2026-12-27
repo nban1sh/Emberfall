@@ -1089,16 +1089,33 @@ func join_insides(merge, moving: Array) -> Array:
 	return nodes
 
 
+const LAMP_FADE := 0.6      # seconds
+const LAMP_JUMP := 10.0     # metres in one frame: the player was carried there, so nothing fades
+var _tick_at := Vector2.INF
+
 ## Shows the inside of a building while the player is in it or in front of its door, near enough to
-## see through it.
-func tick(x: float, z: float) -> void:
+## see through it. Its lamps reach out into the street, so they come up and die down rather than snap.
+func tick(x: float, z: float, dt: float) -> void:
 	var p := Vector2(x, z)
+	var jumped := not _tick_at.is_finite() or p.distance_to(_tick_at) > LAMP_JUMP
+	_tick_at = p
 	for it in insides:
+		var node: Node3D = it["node"]
+		var share: float = it.get("share", 0.0) if node.visible else 0.0
 		var on: bool = (it["rect"] as Rect2).grow(1.0).has_point(p)
 		if not on:
-			var far: float = float(it["far"]) + (2.0 if it["node"].visible else 0.0)
+			var far: float = float(it["far"]) + (2.0 if it.get("on", false) else 0.0)
 			var d: Vector2 = p - it["door"]
 			var out: float = {"e": d.x, "w": -d.x, "n": -d.y}.get(it["side"], d.y)
 			on = d.length() < far and out > -2.0
-		if on != it["node"].visible:
-			it["node"].visible = on
+		it["on"] = on
+		var next := move_toward(share, 1.0 if on else 0.0, 1.0 if jumped else dt / LAMP_FADE)
+		if next != share or not it.has("share"):
+			it["share"] = next
+			if not it.has("lamps"):
+				it["lamps"] = node.find_children("*", "OmniLight3D", true, false)
+			for l in it["lamps"]:
+				if is_instance_valid(l):
+					l.set_meta("share", next)
+		if (on or next > 0.0) != node.visible:
+			node.visible = on or next > 0.0

@@ -206,6 +206,20 @@ func _first_quests() -> void:
 	qs.accept("house_figures")
 	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figure still on the floor")
 	_room_ok("the bare front room")
+	_ok(ho.made["racks"].keys() == [3], "with one weapon rack in it")
+	var had := _all()
+	it.add("worn_sword", 1)
+	it.add("battered_buckler", 1)
+	_use("rack3")
+	it.use_bag(_bag_of("worn_sword"))
+	it.use_bag(_bag_of("battered_buckler"))
+	_ok(ho.racks.on(3).slice(1) == ["", "", "battered_buckler", ""] and ho.racks.on(3)[0] == "worn_sword", "which holds three weapons and two shields: %s" % [ho.racks.on(3)])
+	ho.ui.strip()
+	ho.ui.close()
+	_ok(ho.racks.is_bare(3), "and gives them back")
+	for id in ["worn_sword", "battered_buckler"]:
+		it.bags[_bag_of(id)] = null
+	_ok(_all() == had, "all of them")
 	_use("figure1")
 	_use("notebook")
 	_ok(ho.stands(1) and main.crypt.panel.visible, "it stands, and the notebook can be read")
@@ -569,18 +583,18 @@ func _racks() -> void:
 	rng.seed = 5
 	var bad := false
 	for n in 400:
-		var i := 1 + rng.randi() % 2
+		var i := 1 + rng.randi() % 4
 		if rng.randi() % 2 == 0:
-			rk.put(i, rng.randi() % it.bags.size(), rng.randi_range(-1, 6))
+			rk.put(i, rng.randi() % it.bags.size(), rng.randi_range(-1, rk.on(i).size() - 1))
 		else:
-			rk.take(i, rng.randi() % 7, rng.randi_range(-1, it.bags.size() - 1))
-		for r in [1, 2]:
-			for k in 7:
-				bad = bad or rk.on(r)[k] != "" and rk.kind(rk.on(r)[k]) != rk.kind_of(k)
+			rk.take(i, rng.randi() % rk.on(i).size(), rng.randi_range(-1, it.bags.size() - 1))
+		for r in [1, 2, 3, 4]:
+			for k in rk.on(r).size():
+				bad = bad or rk.on(r)[k] != "" and rk.kind(rk.on(r)[k]) != rk.kind_of(r, k)
 		bad = bad or _all() != before
 	_ok(not bad, "400 random moves lose nothing and leave every piece in its place")
-	rk.strip(2)
-	rk.strip(1)
+	for r in 4:
+		rk.strip(r + 1)
 	for id in ["worn_sword", "throneguard_shield"]:
 		rk.put(1, _bag_of(id))
 	for k in it.bags.size():
