@@ -1500,7 +1500,7 @@
     0
    ],
    [
-    "props/nick/barrel.glb",
+    "props/stores/barrel_ale.glb",
     130.9,
     126.6,
     25,
@@ -1508,7 +1508,7 @@
     1
    ],
    [
-    "props/farm/mdvl_props_crate_01.glb",
+    "props/stores/crate.glb",
     131.0,
     127.6,
     30,
@@ -1516,7 +1516,7 @@
     1
    ],
    [
-    "props/farm/mdvl_props_barrel_01.glb",
+    "props/stores/barrel.glb",
     113.4,
     119.2,
     10,
@@ -1524,7 +1524,7 @@
     1
    ],
    [
-    "props/nick/barrel.glb",
+    "props/stores/barrel_ale.glb",
     113.5,
     120.3,
     70,
@@ -1580,7 +1580,7 @@
     0
    ],
    [
-    "props/farm/mdvl_props_crate_01.glb",
+    "props/stores/crate.glb",
     138.2,
     126.9,
     15,
@@ -1596,7 +1596,7 @@
     1
    ],
    [
-    "props/farm/mdvl_props_barrel_01.glb",
+    "props/stores/barrel.glb",
     138.2,
     127.9,
     15,
@@ -1620,7 +1620,7 @@
     1
    ],
    [
-    "props/stylized-armory/Box.002.fbx",
+    "props/stores/crate_open.glb",
     125.6,
     103.2,
     10,

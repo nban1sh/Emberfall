@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["Barrels, crates and chests have been remade by hand, in the fort, the woods, your house and the crypt. Each part of the crypt keeps its own kind of treasure chest."],
+	"fixed": ["The chests in the barracks, the smithy and the great hall are whole now, instead of a box without a lid or a lid without a box."]
+}

@@ -722,7 +722,7 @@ func _well(t: Array) -> void:
 
 
 const GOODS := [
-	[["props/farm/mdvl_props_crate_01.glb", 0.4], ["props/polytope/PT_Chest_01.fbx", 0.4], ["props/stylized-armory/Bucket.001.fbx", 0.35], ["props/stylized-armory/Book.002.fbx", 0.12]],
+	[["props/stores/crate.glb", 0.4], ["props/stores/chest_small.glb", 0.3], ["props/stylized-armory/Bucket.001.fbx", 0.35], ["props/stylized-armory/Book.002.fbx", 0.12]],
 	[["props/stylized-armory/Pumpkin_001.fbx", 0.35], ["props/farm/mdvl_props_basket_01.glb", 0.4], ["props/stylized-armory/Vase.003.fbx", 0.38], ["props/stylized-armory/Bottle.002.fbx", 0.3]],
 	[["props/farm/mdvl_props_pot_01.glb", 0.35], ["props/stylized-armory/Vase.008.fbx", 0.4], ["props/stylized-armory/Plant.002.fbx", 0.4], ["props/farm/mdvl_props_basket_01.glb", 0.35]]]
 
@@ -760,7 +760,7 @@ func _stall(s: Dictionary) -> void:
 		var at := g * Vector3(-1.05 + i * 0.7, 0.97, 0.55)
 		wb._sprop(str(gset[i][0]), at, yaw + i * 0.7, float(gset[i][1]))
 	wb._sprop("props/farm/mdvl_props_sack_01.glb", g * Vector3(-1.1, 0, -0.75), yaw + 0.8, 0.7)
-	wb._sprop("props/farm/mdvl_props_crate_01.glb", g * Vector3(1.0, 0, -0.7), yaw + 0.2, 0.6)
+	wb._sprop("props/stores/crate_open.glb", g * Vector3(1.0, 0, -0.7), yaw + 0.2, 0.6)
 	var q := g * Vector3(0, 0, 0.55)
 	wd.add_shape(1, q.x, q.z, 1.55, 0.5, yaw, g.origin.y + 0.97)
 	q = g * Vector3(0, 0, -0.75)
@@ -843,7 +843,7 @@ func bank(b: Dictionary, y: float) -> void:
 	for x in [-hx + 0.4, -1.2, 1.2, hx - 0.4]:
 		put.call(timber, Vector3(x, 1.25, -hz + 0.5), Vector3(0.09, 2.5, 0.54), DARK_WOOD)
 	block.call(-hx + 0.2, hx - 0.2, -hz, -hz + 0.78)
-	_big_chest(g * Transform3D(Basis(), Vector3(door_x, 0.06, gz - 1.05)), iron, gold)
+	_big_chest(g * Transform3D(Basis(), Vector3(door_x, 0.06, gz - 1.05)))
 	block.call(door_x - 0.8, door_x + 0.8, gz - 1.48, gz - 0.62, y + 1.15)
 	# The chest fills the gateway, so the vault behind is closed as a whole: a save made on this spot
 	# before there was a bank must not wake up behind the bars.
@@ -857,24 +857,9 @@ static func bank_counter(hx: float, hz: float) -> Vector2:
 	return Vector2(-hx + 2.05, hz - 2.05)
 
 
-## An iron-bound chest, 1.5 m wide, its lock on local +z.
-func _big_chest(g: Transform3D, iron: Color, gold: Color) -> void:
-	var put := func(m: Material, at: Vector3, size: Vector3, col: Color) -> void:
-		_box(m, g * Transform3D(Basis(), at), size, col, false)
-	put.call(timber, Vector3(0, 0.31, 0), Vector3(1.5, 0.58, 0.8), LOG)
-	for i in 5:   # the lid, five planks round
-		var a := deg_to_rad(-64.0 + i * 32.0)
-		_box(timber, g * Transform3D(Basis(Vector3.RIGHT, a), Vector3(0, 0.61 + cos(a) * 0.24, sin(a) * 0.35)), Vector3(1.5, 0.07, 0.235), LOG_NEW if i % 2 == 0 else LOG, false)
-	for sx in [-1.0, 1.0]:   # under the lid, closed at both ends
-		put.call(timber, Vector3(sx * 0.71, 0.68, 0), Vector3(0.07, 0.2, 0.62), DARK_WOOD)
-	for x in [-0.72, -0.27, 0.27, 0.72]:
-		put.call(paint_vc, Vector3(x, 0.31, 0), Vector3(0.09, 0.6, 0.84), iron)
-		for i in 5:
-			var a := deg_to_rad(-64.0 + i * 32.0)
-			_box(paint_vc, g * Transform3D(Basis(Vector3.RIGHT, a), Vector3(x, 0.61 + cos(a) * 0.26, sin(a) * 0.37)), Vector3(0.09, 0.07, 0.25), iron, false)
-	put.call(paint_vc, Vector3(0, 0.59, 0), Vector3(1.54, 0.06, 0.85), iron)
-	put.call(paint_vc, Vector3(0, 0.54, 0.43), Vector3(0.24, 0.28, 0.05), gold)
-	put.call(paint_vc, Vector3(0, 0.52, 0.46), Vector3(0.05, 0.1, 0.02), Color("#1a1410"))
+## The strongroom's chest, 1.5 m wide, its lock on local +z.
+func _big_chest(g: Transform3D) -> void:
+	wb._sprop("props/stores/chest_fine.glb", g.origin, g.basis.get_euler().y, 0.85)
 
 
 ## The notice board: two posts, a little roof and pinned-up papers. t is [tile x, tile y, yaw deg].
