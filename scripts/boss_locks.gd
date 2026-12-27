@@ -43,6 +43,18 @@ func setup(main_ref, fights_ref, d: Dictionary) -> void:
 	fights = fights_ref
 	locks = d.get("locks", {})
 	keys = d.get("keys", {})
+	_warm.call_deferred()
+
+
+## A hidden veil in the world from the start, so that the graphics card has the shader ready: the first
+## one is put up as the player walks into the crypt, and making it then froze the game for half a second.
+func _warm() -> void:
+	if not is_instance_valid(main) or not is_instance_valid(main.world_root):
+		return
+	var mi := _veil(4.0, Color.WHITE)
+	mi.name = "VeilWarmup"
+	mi.visible = false
+	main.world_root.add_child(mi)
 
 
 ## Whether the boss can be fought: one of its quests is under way or handed in, or it has no lock.
@@ -211,25 +223,11 @@ func _set_veil(boss: String, a: Dictionary, v: bool) -> void:
 
 
 func _build(boss: String, a: Dictionary) -> Node3D:
-	if _sh == null:
-		_sh = Shader.new()
-		_sh.code = VEIL_CODE
 	var col := Color(str(fights.data.get(boss, {}).get("color", "#9fd8ff")))
 	var n := Node3D.new()
 	n.name = "BossSeal_" + boss
 	n.position = _middle(a)
-	var w: float = a["gate"].size() * main.wd.C + 1.2
-	var mi := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(w, 3.8)
-	mi.mesh = qm
-	mi.position.y = 1.9
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := ShaderMaterial.new()
-	mat.shader = _sh
-	mat.set_shader_parameter("col", col)
-	mi.material_override = mat
-	n.add_child(mi)
+	n.add_child(_veil(a["gate"].size() * main.wd.C + 1.2, col))
 	var names: Array = []
 	for id in locks.get(boss, []):
 		var q: Dictionary = main.qs.by_id.get(str(id), {})
@@ -239,3 +237,20 @@ func _build(boss: String, a: Dictionary) -> Node3D:
 	n.add_child(tag)
 	main.world_root.add_child(n)
 	return n
+
+
+func _veil(wide: float, col: Color) -> MeshInstance3D:
+	if _sh == null:
+		_sh = Shader.new()
+		_sh.code = VEIL_CODE
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(wide, 3.8)
+	mi.mesh = qm
+	mi.position.y = 1.9
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = _sh
+	mat.set_shader_parameter("col", col)
+	mi.material_override = mat
+	return mi

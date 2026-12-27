@@ -133,6 +133,8 @@ func _outdoor_waystones() -> void:
 		fort_way = outdoor[0]
 
 
+const DRESS_AT_ONCE := 4     # undead given their looks in one frame: a whole floor's at once is a hitch
+var undressed := false       # some on this floor still wait for theirs
 var leave_out := true    # whether what stands behind walls is left out of the picture; the speed test turns it off to compare
 
 
@@ -176,6 +178,7 @@ func _process(delta: float) -> void:
 			var li: Dictionary = wd.cr["level_info"][lv - 1]
 			main.hud.banner(str(li.get("name", "")), str(li.get("part", wd.cr.get("name", ""))) + ", level " + str(lv) + " of " + str(wd.cr.get("level_info", []).size()) + "\nOmen: " + str(main.omens.current()["name"]))
 		_beacons()
+		undressed = lv > 0
 	if not parked_once:
 		parked_once = true
 		_park(level)
@@ -189,7 +192,7 @@ func _process(delta: float) -> void:
 	if t_slow <= 0.0:
 		t_slow = 0.5
 		fallen.flush()
-		_dress_undead()
+		undressed = true
 		_chests()
 		_cull()
 		_seals()
@@ -204,6 +207,10 @@ func _process(delta: float) -> void:
 				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.ready(n):
 					cb.prebuild(n)
 					break
+	if undressed:
+		undressed = not _dress_undead(DRESS_AT_ONCE)
+	elif Engine.get_process_frames() % 3 == 0:
+		_dress_ahead()
 	surprises.tick(dt)
 	if not inside:
 		fallen.tick()
@@ -661,23 +668,53 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------------- undead ----------------
-func _dress_undead() -> void:
+## With most, it stops after that many and returns false if others still wait.
+func _dress_undead(most := 0) -> bool:
+	var n := 0
 	for m in main.combat.mobs:
 		_floor_toughness(m)
-		if m.m != null and DEEP_LOOK.has(str(m.mob_type)):
-			_dress_deep(m)
-		if not BONY.has(str(m.mob_type)) or m.m == null:
+		if _dressed(m):
 			continue
-		var root: Node3D = m.m["root"]
-		if root.has_meta("bones_dressed") or root.has_meta("bones_failed"):
-			continue
-		var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
-		# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
-		var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
-		# What a plain skeleton still wears goes by where it stands, so it is the same on every visit.
-		var kit := int(absf(m.x) * 7.0) + int(absf(m.z) * 13.0)
-		if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor, kit):
-			root.set_meta("bones_failed", true)
+		if most > 0 and n >= most:
+			return false
+		n += 1
+		_dress(m)
+	return true
+
+
+## One of the undead on the floors the player can walk to from here gets its looks while it is still out of
+## sight, so that a floor doesn't stall the game in the moment the player sets foot on it.
+func _dress_ahead() -> void:
+	for n in [level + 1, level - 1]:
+		for m in parked.get(n, []):
+			if not _dressed(m):
+				_dress(m)
+				return
+
+
+## Whether a creature has the looks it should have here, or can't be given any.
+func _dressed(m) -> bool:
+	if m.m == null or not is_instance_valid(m.m["root"]):
+		return true
+	var root: Node3D = m.m["root"]
+	if DEEP_LOOK.has(str(m.mob_type)) and not root.has_meta("deep_dressed"):
+		return false
+	return not BONY.has(str(m.mob_type)) or root.has_meta("bones_dressed") or root.has_meta("bones_failed")
+
+
+func _dress(m) -> void:
+	if DEEP_LOOK.has(str(m.mob_type)):
+		_dress_deep(m)
+	var root: Node3D = m.m["root"]
+	if not BONY.has(str(m.mob_type)) or root.has_meta("bones_dressed") or root.has_meta("bones_failed"):
+		return
+	var tint: Color = BONE_TINT.get(str(m.mob_type), Color(1, 1, 1))
+	# Later undead wear an iron helm and breastplate (enemies.json "bone_armor").
+	var armor := bool(main.combat.ed.get("types", {}).get(str(m.mob_type), {}).get("bone_armor", false))
+	# What a plain skeleton still wears goes by where it stands, so it is the same on every visit.
+	var kit := int(absf(m.x) * 7.0) + int(absf(m.z) * 13.0)
+	if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor, kit):
+		root.set_meta("bones_failed", true)
 
 
 const SEE_MOBS := 80.0   # metres; the crypt's dark has swallowed a creature well before that

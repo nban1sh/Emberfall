@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-26",
+	"changed": ["Going into the crypt is a little smoother: the dead around you now get ready a few at a time, and each place's music is read before you get there."],
+	"fixed": ["The game now needs about 150 MB less graphics memory for faces."]
+}
