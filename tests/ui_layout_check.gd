@@ -31,13 +31,17 @@ func _frames(n: int) -> void:
 func _shot(n: String) -> void:
 	if shots == "":
 		return
-	await _frames(4)
+	RenderingServer.render_loop_enabled = true
+	await _frames(3)
+	RenderingServer.render_loop_enabled = false
 	root.get_texture().get_image().save_png(shots.path_join(n + ".png"))
 
 
 func _run() -> void:
+	if shots != "":
+		RenderingServer.render_loop_enabled = false
 	await _frames(5)
-	main.start_new()
+	main.start_new("Tester", "#d5a074", "#2a1d14")
 	await _frames(10)
 	var hud = main.hud
 	var lay = hud.layout
