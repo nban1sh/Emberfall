@@ -1594,6 +1594,8 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	var top := rows * wall_h
 	if blocks != null:
 		blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, rows if all_brick else 1, holes)
+		if not all_brick and rows > 1:
+			blocks.coping(lw, ld, wall_h)
 	# Roof: across is the short side, the ridge the long one.
 	var across := minf(lw, ld)
 	var along := maxf(lw, ld)

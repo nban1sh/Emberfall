@@ -339,6 +339,16 @@ func storeys(at: Transform3D, lw: float, ld: float, from: int, to: int, holes: A
 			corner(at * Transform3D(Basis(), Vector3(sx * lw / 2.0, 0, sz * ld / 2.0)), from * WALL_H - (0.1 if from == 0 else 0.0), to * WALL_H, Vector2(-sx, -sz))
 
 
+## The course of dressed stones that closes the top of the masonry where the building goes on in plaster: the
+## upper storey stands on it, and not behind the stones' open top. It reaches back past the wall's line, since the
+## kit's plaster lies 0.2 m inside it. lw by ld as in storeys(); leave out the sides something else covers.
+func coping(lw: float, ld: float, y: float, leave_out: Array = []) -> void:
+	for side in 4:
+		if not leave_out.has(side):
+			var back := Transform3D(Basis(), Vector3(0, 0, -0.24))
+			ledge(side_of(lw, ld, side) * back, (lw if side < 2 else ld) / 2.0 + (0.36 if side < 2 else -0.22), y - 0.2, y + 0.06, 0.6, [], 1.3)
+
+
 ## A row of long dressed stones that stands proud of the wall, broken by the doors.
 func ledge(xf: Transform3D, half: float, y0: float, y1: float, out: float, holes: Array, long: float) -> void:
 	var l := -half
