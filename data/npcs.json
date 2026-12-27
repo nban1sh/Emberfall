@@ -1134,11 +1134,12 @@
    "name": "Grandmother Vosk",
    "title": "Sourroot Elder",
    "floor": 7,
-   "x": 660.0,
+   "x": 662.0,
    "y": 76.0,
    "face": 0,
    "look": {
     "monster": "goblin",
+    "name_m": 16,
     "moves": "sit",
     "seat": 0.42,
     "color": "#6a7c48",
@@ -1163,14 +1164,15 @@
    "title": "Sourroot Peddler",
    "floor": 7,
    "x": 657.1,
-   "y": 75.33,
+   "y": 74.33,
    "face": 8,
    "look": {
     "monster": "goblin",
+    "name_m": 16,
     "moves": "idle",
     "color": "#7f9a4c",
     "scale": 1.1,
-    "label_y": 1.4
+    "label_y": 2.25
    },
    "lines": [
     "You have coin? I take shiny things too.",
@@ -1182,11 +1184,12 @@
    "name": "Snib",
    "title": "Sourroot Firekeeper",
    "floor": 7,
-   "x": 659.0,
+   "x": 661.0,
    "y": 79.0,
    "face": 135,
    "look": {
     "monster": "goblin",
+    "name_m": 16,
     "moves": "warm",
     "seat": 0.35,
     "color": "#768c44",
@@ -1215,7 +1218,7 @@
    "name": "Mabb",
    "title": "Sourroot Cook",
    "floor": 7,
-   "x": 660.72,
+   "x": 662.72,
    "y": 77.8,
    "face": -67,
    "look": {
@@ -1243,7 +1246,7 @@
    "name": "Cogg",
    "title": "Sourroot Tinker",
    "floor": 7,
-   "x": 664.3,
+   "x": 668.3,
    "y": 79.0,
    "face": 90,
    "look": {
@@ -1252,7 +1255,7 @@
     "color": "#6f8646",
     "scale": 1.08,
     "name_m": 9,
-    "label_y": 1.4
+    "label_y": 1.7
    },
    "lines": [
     "Hold on, I've nearly got it. No. No, I haven't.",
@@ -1271,8 +1274,8 @@
    "name": "Old Grub",
    "title": "Sourroot",
    "floor": 7,
-   "x": 662.5,
-   "y": 76.73,
+   "x": 665.0,
+   "y": 75.68,
    "face": -50,
    "look": {
     "monster": "goblin",
@@ -1654,7 +1657,7 @@
    "name": "Midge",
    "title": "Sourroot",
    "floor": 7,
-   "route": [[662.0, 77.7], [662.0, 79.3], [661.3, 80.1], [659.2, 80.1], [657.9, 79.2], [657.9, 77.7], [659.2, 76.95], [660.9, 76.95]],
+   "route": [[664.4, 77.3], [664.6, 79.4], [663.6, 80.4], [660.6, 80.4], [659.4, 79.4], [659.2, 77.6], [660.4, 75.3], [663.4, 75.0]],
    "speed": 2.3,
    "look": {
     "monster": "goblin",
@@ -1674,7 +1677,7 @@
    "name": "Tuck",
    "title": "Sourroot",
    "floor": 7,
-   "route": [[657.9, 79.2], [657.9, 77.7], [659.2, 76.95], [660.9, 76.95], [662.0, 77.7], [662.0, 79.3], [661.3, 80.1], [659.2, 80.1]],
+   "route": [[659.4, 79.4], [659.2, 77.6], [660.4, 75.3], [663.4, 75.0], [664.4, 77.3], [664.6, 79.4], [663.6, 80.4], [660.6, 80.4]],
    "speed": 2.3,
    "look": {
     "monster": "goblin",

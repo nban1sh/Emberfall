@@ -210,6 +210,7 @@ var marker_t := 0.0
 
 var P: Ent = null
 var ents: Array = []
+var walkers: Array[Ent] = []     # the people of ents who walk a round
 var birds: Array = []
 var disc: Dictionary = {}
 var started := false
@@ -888,6 +889,7 @@ func _spawn_life() -> void:
 		if pt.has("services"):
 			e.set_meta("services", pt["services"])
 		e.patrol = true
+		walkers.append(e)
 		e.route = route
 		e.ri = 1
 		e.speed = float(pt.get("speed", 2.6))
@@ -2041,6 +2043,7 @@ func _update_ent(e: Ent, dt: float) -> void:
 ## Clip sets (data/art.json anim_sets) that show someone at a job, done facing the thing they work on.
 const JOB_SETS := ["farm_harvest", "farm_water", "farm_plant", "woodcutter", "kneel_fix", "camp_stir", "camp_tinker"]
 const SEATS := ["sit", "sit_talk", "camp_sit", "camp_warm", "camp_doze"]
+const WALK_GAP := 1.8          # metres kept behind someone walking the same way on their round
 const GLANCE_M := 5.0          # someone with work to do looks up when the player comes this near
 const GLANCE_S := 2.4
 
@@ -2068,7 +2071,7 @@ func _npc_attention(e: Ent, dt: float, pdx: float, pdz: float, pd: float) -> voi
 	elif e.patrol:
 		# Stops for someone standing in the way or walking up to talk.
 		var blocked := pd < 1.4 and absf(angle_difference(e.face, to_player)) < 1.0
-		if not blocked and not (pending_talk == e and pd < 6.0):
+		if not blocked and not (pending_talk == e and pd < 6.0) and not _behind_walker(e):
 			var wp: Vector3 = e.route[e.ri]
 			if _move_toward(e, wp.x, wp.z, e.speed, dt):
 				e.ri = (e.ri + 1) % e.route.size()
@@ -2086,6 +2089,21 @@ func _npc_attention(e: Ent, dt: float, pdx: float, pdz: float, pd: float) -> voi
 	if gl != null:
 		gl.glance_at(Vector3(P.x, P.y + 1.6, P.z), look_up)
 		gl.step(dt)
+
+
+## True while someone else on a round walks close ahead the same way. Without this, whoever stops for the player is
+## walked into from behind, and two people on one round stay inside each other from then on.
+func _behind_walker(e: Ent) -> bool:
+	for o in walkers:
+		if o == e or absf(o.x - e.x) > WALK_GAP or absf(o.z - e.z) > WALK_GAP or absf(angle_difference(e.face, o.face)) > 2.0:
+			continue
+		var to := Vector2(o.x - e.x, o.z - e.z)
+		if to.length() < 0.05:
+			if e.get_instance_id() < o.get_instance_id():
+				return true
+		elif to.length() < WALK_GAP and to.dot(Vector2(sin(e.face), cos(e.face))) > 0.0:
+			return true
+	return false
 
 
 ## One look at the player as they come near, then back to work until they have gone and come again.

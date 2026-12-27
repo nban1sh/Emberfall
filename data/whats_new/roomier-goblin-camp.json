@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["Sourroot Camp on crypt floor 7 is roomier, with more space between the fire, the huts and the stall."],
+	"fixed": ["The two goblin children in Sourroot Camp no longer end up stuck inside each other.", "Names over people standing close together no longer flicker or jump about."]
+}
