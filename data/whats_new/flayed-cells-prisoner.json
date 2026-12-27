@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": [],
+	"fixed": ["The chained prisoner in the Flayed Cells hangs from the wall again, instead of floating in the middle of the room."]
+}

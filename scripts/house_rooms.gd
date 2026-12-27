@@ -4,7 +4,7 @@ extends RefCounted
 ## taken down again when the player leaves it. Everything is in the room's own frame: x across, z depth,
 ## the way out at +z (the balcony's side upstairs).
 ##
-## make() returns {"solids", "spots", "bits", "stands", "top", "w", "d"}. A spot is a place the player can
+## make() returns {"solids", "spots", "bits", "stands", "racks", "top", "w", "d"}. A spot is a place the player can
 ## use or look at: {"id", "p" (Vector2), "y", "r"}. bits are nodes house.gd hides or changes later.
 
 const KB = preload("res://scripts/keep_builder.gd")
@@ -65,6 +65,7 @@ var d := 0.0
 var top := 0.0
 var spots: Array = []
 var bits := {}
+var racks := {}        # number -> where its weapons hang
 
 
 func setup(main_ref) -> void:
@@ -124,6 +125,7 @@ func make(nm: String, at: Vector3, stage: int) -> Dictionary:
 	walls.solids = []
 	spots = []
 	bits = {}
+	racks = {}
 	_rng.seed = 7
 	if _plaster == null:
 		_plaster = _paint("T_Plaster_BaseColor", "#ffffff", 0.5)
@@ -142,9 +144,9 @@ func make(nm: String, at: Vector3, stage: int) -> Dictionary:
 	wb.root = world
 	for l in wb.crypt_lights.slice(lamps):
 		l.set_meta("base_energy", l.light_energy)
-	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(stage), "top": top, "w": w, "d": d}
+	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(stage), "racks": racks, "top": top, "w": w, "d": d}
 	var moving: Array = bits.values() + wb.flames.slice(flames)
-	for s in out["stands"].values():
+	for s in out["stands"].values() + racks.values():
 		moving.append(s)
 	StaticMerge.run(g, INF, moving)
 	return out
@@ -372,9 +374,9 @@ func _cellar(stage: int) -> void:
 	_walls("UnevenBrick", [[0, 3]], [])
 	_spot("out", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
 	for x in [-3.6, 3.6]:   # posts that carry the floor above
-		for z in [-0.4]:
-			_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
-			kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
+		var z := -0.4 if stage < 3 else -2.1   # out of the way of the racks
+		_b(0.28, top, 0.28, wb.darkw, x, top / 2.0, z)
+		kb.solid(g, Vector3(x, 0, z), 0.3, 0.3, top)
 	if stage < 3:
 		for q in [["stores/barrel.glb", -6.1, -4.0, 0.4, 1.0], ["stores/barrel_broken.glb", -5.2, -4.2, 1.0, 0.9], ["stores/crate_broken.glb", 5.8, 3.4, 0.4, 0.8], ["stores/crate.glb", 6.0, -4.0, 0.2, 0.8]]:
 			kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
@@ -385,10 +387,9 @@ func _cellar(stage: int) -> void:
 		return
 	_rug(0.0, -3.45, 3.8, 2.0, "#3a3f4c")
 	for x in [-6.35, 6.35]:
-		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, 0.6), PI / 2.0 * -signf(x), 1.5)
-		kb.solid(g, Vector3(x, 0, 0.6), 0.7, 2.0, 1.4)
-		kb.sconce(g, Vector3(x * 1.036, 1.7, -1.9), PI / 2.0 * -signf(x))
-		_glow(x * 0.62, 2.6, -1.7, 1.9, 6.5, "#ffb878")
+		_rack(1 if x < 0 else 2, signf(x) * (w / 2.0 - FORK), 0.3, PI / 2.0 * -signf(x))
+		kb.sconce(g, Vector3(x * 1.036, 1.7, -2.6), PI / 2.0 * -signf(x))
+		_glow(x * 0.62, 2.6, -0.7, 2.2, 6.5, "#ffb878")
 	kb.prop(g, "props/stylized-armory/Armory.fbx", Vector3(-6.0, 0, -4.0), 0.4, 1.9)
 	kb.solid(g, Vector3(-6.0, 0, -4.0), 1.1, 1.0, 1.9)
 	_chest("chest_fine", 5.7, -3.8, -0.5, 1.0)
@@ -396,7 +397,7 @@ func _cellar(stage: int) -> void:
 	_spot("chest", 5.6, -3.5, 1.45, 1.9)
 	kb.prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", Vector3(-5.2, 0, 3.4), 0.6, 0.8)
 	kb.solid(g, Vector3(-5.2, 0, 3.4), 0.9, 0.7, 0.8, 0.8)
-	for q in [["stores/barrel.glb", 6.0, 3.9, 0.4, 1.0], ["stores/barrel.glb", 5.0, 4.2, 1.9, 1.0], ["stores/crate.glb", 6.1, 2.8, 0.2, 0.7]]:
+	for q in [["stores/barrel.glb", 6.0, 3.9, 0.4, 1.0], ["stores/barrel.glb", 5.0, 4.2, 1.9, 1.0], ["stores/crate.glb", 6.1, 3.05, 0.2, 0.7]]:
 		kb.prop(g, "props/" + q[0], Vector3(q[1], 0.05, q[2]), q[3], q[4])
 		kb.solid(g, Vector3(q[1], 0, q[2]), 0.9, 0.9, 0.9, 0.9)
 	kb.lamp(g, Vector3(0, 2.7, 0.8), "#ffb878", 12.0)
@@ -562,6 +563,97 @@ func dressed(n: Node3D, equip: Dictionary) -> Node3D:
 				ap.seek(0.2, true)
 				ap.speed_scale = 0.0
 	return r
+
+
+# ---------------- the weapon racks ----------------
+const RACK_X := [-1.16, -0.58, 0.0, 0.58, 1.16, -1.84, 1.84]   # its places along the wall (weapon_racks.gd): weapons, then shields
+const RACK_FOOT := 0.2      # what stands on it stands this high
+const RACK_BAR := 1.45      # and the bar with the pegs is this high
+const RACK_LEAN := 0.1
+
+
+## Weapon rack n, its back to the wall at x, z and its face along local +z of ry. What hangs on it goes in racks[n].
+func _rack(n: int, x: float, z: float, ry: float) -> void:
+	var at := Transform3D(Basis(Vector3.UP, ry), Vector3(x, FLOOR, z))
+	var f := Node3D.new()
+	f.transform = at
+	g.add_child(f)
+	var gold: Material = kb._m("#c09a4a", "", 0.4)
+	_b(3.0, 0.14, 0.5, wb.darkw, 0, 0.07, 0.27, Vector3.ZERO, true, f)       # the foot, with a lip that keeps things in
+	_b(2.9, 0.06, 0.4, wb.planks, 0, 0.17, 0.27, Vector3.ZERO, false, f)
+	_b(3.0, 0.12, 0.05, wb.darkw, 0, 0.2, 0.5, Vector3.ZERO, true, f)
+	for k in 5:
+		_b(0.54, 1.5, 0.03, wb.planks, RACK_X[k], 0.95, 0.03, Vector3.ZERO, false, f)
+	for s in [-1.48, 1.48]:
+		_b(0.12, 1.86, 0.14, wb.darkw, s, 0.93, 0.08, Vector3.ZERO, true, f)
+		kb._part(f, wb.sph(0.07, 12, 8), gold, Vector3(s, 1.92, 0.08), Vector3.ZERO, false)
+	for y in [0.72, RACK_BAR, 1.74]:
+		_b(2.9, 0.1, 0.07, wb.darkw, 0, y, 0.07, Vector3.ZERO, true, f)
+	for k in 5:
+		for s in [-0.055, 0.055]:
+			kb._part(f, wb.cyl(0.013, 0.016, 0.2, 8), gold, Vector3(RACK_X[k] + s, RACK_BAR, 0.19), Vector3(PI / 2.0 - 0.15, 0, 0), false)
+	for s in RACK_X.slice(5):   # a board on the wall for each shield
+		_b(0.34, 1.0, 0.05, wb.planks, s, 1.3, 0.03, Vector3.ZERO, true, f)
+		for y in [0.84, 1.76]:
+			_b(0.4, 0.07, 0.07, wb.darkw, s, y, 0.04, Vector3.ZERO, true, f)
+		kb._part(f, wb.cyl(0.02, 0.02, 0.12, 8), gold, Vector3(s, 1.4, 0.1), Vector3(PI / 2.0, 0, 0), false)
+	var things := Node3D.new()
+	things.name = "Rack%d" % n
+	things.transform = at
+	g.add_child(things)
+	racks[n] = things
+	var mid := at * Vector3(0, 0, 0.27)
+	kb.solid(g, Vector3(mid.x, 0, mid.z), 0.54, 4.4, 1.9)
+	var front := at * Vector3(0, 0, 1.0)
+	_spot("rack%d" % n, front.x, front.z, 2.35, 1.6)
+
+
+## Hangs things (an item id or "" for each place) on a rack: long weapons stand on its foot and lean on the bar,
+## swords and daggers hang by the guard with the point down, and axes, maces and hammers by the head.
+func hang(n: Node3D, things: Array) -> void:
+	for k in things.size():
+		if things[k] == "":
+			continue
+		var d: Dictionary = main.items.item(things[k])
+		var look: Dictionary = d.get("look", {})
+		var a: Node3D
+		if d.has("dmg"):
+			a = wb.assets.weapon_node(str(d["icon"][0]), str(look.get("weapon_model", "")), float(look.get("weapon_length", 0.0)), str(look.get("weapon_texture", "")),
+				int(look.get("weapon_axis", -1)), bool(look.get("weapon_flip", false)), bool(d.get("two_hand", false)))
+		else:
+			a = wb.assets.shield_model_node(str(look.get("shield_model", "")), float(look.get("shield_size", 0.0)), bool(look.get("shield_flip", false)), str(look.get("shield_texture", "")), str(look.get("shield_tint", "")))
+		if a == null:
+			continue
+		if d.has("dmg") and str(look.get("weapon_tint", "")) != "":
+			for mi in a.find_children("*", "MeshInstance3D", true, false):
+				wb.assets._tint(mi, str(look["weapon_tint"]))
+		n.add_child(a)
+		var x: float = RACK_X[k]
+		if not d.has("dmg"):   # its face is +Y and its top -X
+			a.basis = Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT) * float(wb.assets.cfg.get("characters", {}).get("shield_scale", 0.85))
+			var sb := _bounds(a)
+			a.position = Vector3(x - sb.get_center().x, 1.32 - sb.get_center().y, 0.09 - sb.position.z)
+		elif str(d["icon"][0]) == "bow" and _bounds(a).size.y < 1.0:   # a crossbow, too short to stand
+			a.position = Vector3(x, 1.3 - _bounds(a).get_center().y, 0.2)
+		elif bool(d.get("two_hand", false)) or str(d["icon"][0]) in ["staff", "bow", "spear"]:
+			var wide := _bounds(a).size.x
+			a.basis = Basis(Vector3.RIGHT, -RACK_LEAN) * Basis(Vector3.UP, acos(clampf(0.56 / wide, 0.6, 1.0)))   # a broad head turns a little aside
+			a.position = Vector3(x, RACK_FOOT - _bounds(a).position.y, 0.37)
+		elif str(d["icon"][0]) in ["sword", "dagger"]:
+			a.basis = Basis(Vector3.BACK, PI)
+			a.position = Vector3(x, RACK_BAR + 0.09, 0.2)
+		else:
+			a.position = Vector3(x, RACK_BAR + 0.24 - _bounds(a).end.y, 0.2)
+		main.enchants.glow(a, things[k])
+
+
+## The box round a weapon in its parent's frame.
+func _bounds(a: Node3D) -> AABB:
+	var out := AABB()
+	for mi in a.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = a.transform * mi.transform * mi.mesh.get_aabb()
+		out = b if out.size == Vector3.ZERO else out.merge(b)
+	return out
 
 
 # ---------------- trophies ----------------
