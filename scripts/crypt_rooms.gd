@@ -71,7 +71,7 @@ func _hurt(share: float, move: String, tip: String, least: float) -> void:
 		return
 	P.hp -= a
 	main.combat.hurt_log.note(null, a, {"move": move, "tip": tip})
-	main.combat.float_text(P, str(a), Color("#ff5a4a"))
+	main.combat.took(a)
 	main.sfx_own("hurt")
 	if P.hp <= 0.0:
 		main.combat.kill(P)

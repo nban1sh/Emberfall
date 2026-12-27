@@ -8,11 +8,11 @@ extends RefCounted
 
 const SETS := {
 	"standard": {"name": "Standard", "danger": Color("#ff4a30"), "calm": Color("#ffc862"), "clear": Color("#9fe08f"),
-		"safe": Color("#ffd070"), "edge": Color(0.85, 0.08, 0.03), "foe": Color(1.0, 0.23, 0.18), "friend": Color(0.3, 1.0, 0.35)},
+		"safe": Color("#ffd070"), "edge": Color(0.85, 0.08, 0.03), "hurt": Color("#ff5a4a"), "foe": Color(1.0, 0.23, 0.18), "friend": Color(0.3, 1.0, 0.35)},
 	"red_green": {"name": "Red-green color blind", "danger": Color("#2f8cff"), "calm": Color("#ffc862"), "clear": Color("#ffe9a0"),
-		"safe": Color("#ffd84a"), "edge": Color("#2f8cff"), "foe": Color("#2f8cff"), "friend": Color("#ffd84a")},
+		"safe": Color("#ffd84a"), "edge": Color("#2f8cff"), "hurt": Color("#5aa6ff"), "foe": Color("#2f8cff"), "friend": Color("#ffd84a")},
 	"blue_yellow": {"name": "Blue-yellow color blind", "danger": Color("#ff3b4a"), "calm": Color("#fff0d8"), "clear": Color("#8ff2ff"),
-		"safe": Color("#4fe6ff"), "edge": Color("#ff3b4a"), "foe": Color("#ff3b4a"), "friend": Color("#4fe6ff")},
+		"safe": Color("#4fe6ff"), "edge": Color("#ff3b4a"), "hurt": Color("#ff5562"), "foe": Color("#ff3b4a"), "friend": Color("#4fe6ff")},
 }
 
 static var shake := true
