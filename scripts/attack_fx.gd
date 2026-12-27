@@ -111,7 +111,7 @@ func land(look: String, mk: Dictionary, at: Vector3, face := 0.0, col := Color("
 	if k.has("breath"):
 		_breath(s, str(k["breath"]), col, dust)
 	if k.has("chips"):
-		fx._chips(mid + Vector3.UP * 0.2, 16, 4.0 + s["r1"] * 0.25, Color(str(k["chips"])), 1.1)
+		fx._chips(mid + Vector3.UP * 0.2, 16, 4.0 + s["r1"] * 0.25, Color(str(k["chips"])), 1.1, fx._stone())
 	if k.get("sparks", false):
 		fx._sparks(mid + Vector3.UP * 0.5, col, 18, 4.5, 0.35)
 
@@ -529,12 +529,21 @@ func _cleaver() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_rod(st, 0.04, 0.04, -0.5, 0.0, Color("#4a3322"))
-		var b := BoxMesh.new()
-		b.size = Vector3(0.04, 0.42, 0.75)
-		var a := b.get_mesh_arrays()
-		for i in a[Mesh.ARRAY_INDEX]:
-			st.set_color(Color("#b9bcc0"))
-			st.add_vertex(a[Mesh.ARRAY_VERTEX][i] + Vector3(0, -0.12, 0.37))
+		_rod(st, 0.055, 0.055, -0.03, 0.03, Color("#8a6a3e"))
+		# a heavy blade, deeper toward its end, ground thin and bright along the edge: [along, back, cheek, edge]
+		var line := [[0.03, 0.06, -0.06, -0.13], [0.14, 0.09, -0.16, -0.27], [0.5, 0.11, -0.22, -0.36], [0.72, 0.05, -0.2, -0.33], [0.78, -0.04, -0.14, -0.2]]
+		for i in line.size() - 1:
+			var a: Array = line[i]
+			var c: Array = line[i + 1]
+			for s in [-1.0, 1.0]:
+				for part in [[1, 2, 0.028, 0.024, "#8e8f94"], [2, 3, 0.024, 0.0, "#e4e7ec"]]:
+					st.set_color(Color(part[4]))
+					var q := [Vector3(s * part[2], a[part[0]], a[0]), Vector3(s * part[3], a[part[1]], a[0]), Vector3(s * part[2], c[part[0]], c[0]), Vector3(s * part[3], c[part[1]], c[0])]
+					for v in ([0, 1, 2, 2, 1, 3] if s < 0.0 else [0, 2, 1, 2, 3, 1]):
+						st.add_vertex(q[v])
+			st.set_color(Color("#5a5b60"))
+			for v in [Vector3(-0.028, a[1], a[0]), Vector3(-0.028, c[1], c[0]), Vector3(0.028, a[1], a[0]), Vector3(0.028, a[1], a[0]), Vector3(-0.028, c[1], c[0]), Vector3(0.028, c[1], c[0])]:
+				st.add_vertex(v)
 		st.generate_normals()
 		return st.commit())
 

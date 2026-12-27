@@ -349,7 +349,6 @@ func _ready() -> void:
 	cam.near = 0.1
 	add_child(cam)
 	cam.current = true
-	_make_marker()
 
 	speed_test = SpeedTest.new()
 	speed_test.main = self
@@ -368,6 +367,7 @@ func _ready() -> void:
 	_apply_ui_scale()
 	hud.setup(self, wd, game)
 	combat.setup(self)
+	_make_marker()
 	# The creatures arrive while the title screen shows (_process), and whoever is still to come when a
 	# character enters the world comes then. A test script starts playing at once, so it gets them all now.
 	combat.plan_spawns()
@@ -648,17 +648,7 @@ static func _char_key(sv: Dictionary) -> String:
 
 
 func _make_marker() -> void:
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.32
-	tm.outer_radius = 0.46
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color("#ffe36b")
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = m
-	marker = MeshInstance3D.new()
-	marker.mesh = tm
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker = combat.marks.ring(0.68, Color("#ffd35a"), combat.marks.CLICK, {"thick": 0.055})
 	marker.visible = false
 	add_child(marker)
 
@@ -2727,8 +2717,6 @@ func _update_marker(dt: float) -> void:
 	marker_t += dt
 	marker.visible = true
 	marker.position = Vector3(ctx, (wd.tower.top_y(ctx, ctz) if ct_up else wd.wet_y(ctx, ctz)) + 0.06, ctz)
-	var s := 1.0 + 0.15 * sin(marker_t * 6.0)
-	marker.scale = Vector3(s, 1.0, s)
 
 
 # ---------------- input ----------------
