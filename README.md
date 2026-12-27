@@ -348,7 +348,7 @@ the "Blender" download gives EXR maps that Godot can't open.
 - `scripts/` engine code (GDScript). It reads the data files and builds everything.
 - `assets/` the real art and sound (see `assets/README.md`). `scripts/art_assets.gd` loads them and `data/art.json` tunes them.
 - `scenes/boot.tscn` the scene the game starts from. It checks that new art has been imported, then opens `scenes/main.tscn`, the game itself.
-- `art-src/` the scripts and files that made our own art and placed things in the crypt. `library/` art packs the game doesn't use now.
+- `art-src/` the scripts and files that made our own art and placed things in the crypt.
 - `tests/` the checks, simulations and picture tools. `docs/handoff/` notes between the people and accounts working on the game.
 
 Keeping content in JSON and art in glTF means a later move to another engine (such as
@@ -381,8 +381,6 @@ Your character saves every 10 seconds and on quit, to Godot's user folder
   (`art-src/crypt-entrance`). `LAYOUT` in the script says where each piece stands.
 - `overgrown()` in `scripts/world_data.gd` says where paving gives way to grass on the court, and `gloom()`
   how far the darker grass and the crimson and dead trees reach into the woods round it.
-- The first model, `assets/ruins/forgotten_sanctuary_expanded.glb` and `assets/ruins/authoring/`, is kept
-  but no longer used.
 - The game moves the outdoor Barrow doorway farther from the forest boundary, preserves the
   perimeter trees, blends an irregular terrace into the woods, and seats paving stones against
   the terrain. Masonry collisions and the crypt transition remain in place.
