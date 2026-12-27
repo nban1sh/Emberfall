@@ -21,6 +21,11 @@ style worked on the first try. Do not go back to building a face from balls and 
 - A build box that is too shallow cuts the chest off flat. Its front edge is at -18 cm.
 - When slimming a mesh by weights, never let all weights be equal, or it tears.
 
+- Lips that touch leave thin walls of skin between them, which stretch into red threads when the jaw opens. `web` in
+  `face_moves.py` takes them out, and the dark pocket hides the gap. Look at the open mouth from the side too.
+- Too narrow a change from arm to chest weights folds the armpit into a dark nick. The numbers are `PIT` in `build.py`.
+- Paint the edge of cloth as a distance, not as a mask: the shader can then draw a clean line at any size.
+
 ## Tattoos and scars
 The ink and scar sheets are shared by all eight faces of a sex, one drawing per colour channel. When the eyes move on the
 painted sheet, the eye band (`ink_a`, red) and the eye scar (`scars`, red) must move with them. The new heads needed 8

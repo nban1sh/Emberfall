@@ -19,7 +19,10 @@ def linen(p,sex):
     briefs=np.minimum(np.minimum(93.2+.42*X,99.0)*(1-ss(3.,8.,y))+98.2*ss(3.,8.,y)-z,(z-np.interp(X,[0,1.5,3,5,8,11,15,18],[80.2,81.2,82.6,84.8,88.2,91.,94.,95.6])*ss(-2.,5.,y)-np.interp(X,[0,1.5,3,5,8,11,15,18],[80.2,81.6,84.4,88.2,91.8,93.6,95.,95.8])*(1-ss(-2.,5.,y)))*.7); back=ss(3.,8.,y)
     band=np.minimum(np.interp(X,[0,2,5,7.5,10,13,17],[126.8,128.6,132.6,134.6,132.6,130.3,126.6])-z,z-np.interp(X,[0,4,8,12,15],[122.4,121.6,121.8,122.6,123.4]))-30*back; strap=np.minimum(1.3-np.abs(X-(7.4+.16*np.clip(z-134,0,6))),z-128.)
     panel=np.minimum(np.minimum(np.interp(z,[121,125,129,133,138,142,147],[21,18,13.2,10.6,9.4,9.2,9.6])-X,np.interp(X,[0,3,5.8,7.4],[141.2,141.8,143.4,150])-z),z-123.)-30*(1-back)
-    side_=np.minimum(np.minimum(np.interp(X,[10,13,17],[132.6,130.3,126.6])-z,z-123.2),X-9.); return np.where((X<17.5)|((z<128.6)&(X<21)),np.maximum.reduce([briefs,band,np.where(y<8.5,strap,-9.),panel,side_]),-9.)
+    side_=np.minimum(np.minimum(np.interp(X,[10,13,17],[132.6,130.3,126.6])-z,z-123.2),X-9.); top=band
+    for q in(np.where(y<8.5,strap,-9.),panel,side_): top=smax(top,q,1.6)      # strap, back and band run into each other in a curve, not a corner
+    top=np.minimum(top,142.46+.209*y+.332*X-.7-z)      # the cloth ends just short of the line where the head joins on
+    return np.where((X<17.5)|((z<128.6)&(X<21)),np.maximum(briefs,top),-9.)
 def limb(p,P,rs,flat=None):
     a=cone(p,P[0],P[1],rs[0],rs[1],flat); b=cone(p,P[1],P[2],rs[1],rs[2],flat); return smin(a,b,1.5)
 def body(K,sex,J):

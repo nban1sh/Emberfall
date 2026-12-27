@@ -64,12 +64,13 @@ def sheet(a,name): Image.fromarray((np.clip(a[::-1],0,1)*255+.5).astype(np.uint8
 def bleed(im,cov,n):
     """carries the paint a little past the edges of each piece, so that no seam shows"""
     from scipy.ndimage import distance_transform_edt as edt; d,(y,x)=edt(~cov,return_indices=True); g=(d>0)&(d<=n*3); im[g]=im[y[g],x[g]]; cov|=g; return im
-from face_moves import mouth_cut,lower_lip,spare,mouth_bag,expressions
+from face_moves import mouth_cut,lower_lip,spare,mouth_bag,expressions,web,even_light
 BF=body(F,sex,J); one=lambda p:smin(F(p),BF(p),2.)
 def seam_even(P): d=np.abs(P[...,2]-(c0+cy*P[...,1]+cx*np.abs(P[...,0]))); return ss(.4,4.,d)
 def mesh_normals(P,T,f,w):
     """the hand's own normals, passing into the arm's at the wrist"""
     _,i=np.unique(P.round(4),axis=0,return_inverse=True); i=i.ravel(); a=P[T]; fn=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros((i.max()+1,3)); [np.add.at(n,i[T[:,k]],fn) for k in range(3)]; n=unit(n)[i]; k=ss(w+2.5,w+.3,np.abs(P[:,0]))[:,None]; return unit(n*(1-k)+grad(f,P,.15)*k)
+PIT=np.array([21.,4.,130.])
 def skinned(name,P,T):
     W=weights(P,T,3 if 'gaunt' in name else 6); X=np.abs(P[:,0]); n=lambda b:names.index('PT_'+b)
     if 'gaunt' in name:      # every finger follows its own bones, never its neighbour's
@@ -82,6 +83,8 @@ def skinned(name,P,T):
         k=ss(18.,12.,X)*ss(1.,-4.,P[:,1])*ss(140,134,P[:,2])*(1. if sex=='female' else .7)
         for sd in('Left','Right'):
             for b in('Arm','ForeArm','Shoulder'): g=W[:,n(sd+b)]*k; W[:,n(sd+b)]-=g; W[:,n('Spine3')]+=g
+        E=np.unique(np.sort(np.concatenate([T[:,:2],T[:,1:],T[:,[2,0]]]),1),axis=0); c_=np.maximum(np.bincount(E.ravel(),minlength=len(P)),1)[:,None]; m=np.exp(-(((np.stack([X,P[:,1],P[:,2]],1)-PIT)/[9.,12.,10.])**2).sum(1))[:,None]      # arm and chest share the armpit softly, or its skin folds into a dark nick
+        for _ in range(200): Z=np.zeros_like(W); np.add.at(Z,E[:,0],W[E[:,1]]); np.add.at(Z,E[:,1],W[E[:,0]]); W=W+.6*m*(Z/c_-W)
     if 'legs' in name:       # the underclothes stay with the hips, so both sides match when one leg steps out
         k=ss(9.,1.,X)*ss(77.,84.,P[:,2])
         for sd in('Left','Right'): g=W[:,n(sd+'UpLeg')]*k; W[:,n(sd+'UpLeg')]-=g; W[:,n('Hips')]+=g
@@ -94,15 +97,15 @@ if 'head' in what:
     def eyes_(P): X=np.abs(P[:,0]); return np.maximum(np.maximum(np.exp(-((X-ex)/2.9)**4-((P[:,2]-ez-1.)/2.7)**4),.9*np.exp(-(X/3.6)**4-((P[:,2]-158.8)/3.4)**4))*(P[:,1]<-2),.5*ss(1.2,.2,np.abs(P[:,2]-(c0+cy*P[:,1]+cx*X))))
     P,T=halves(P,T,7000,eyes_,nb); P=tuck(P,nb,c0+cy*P[:,1]+cx*np.abs(P[:,0])-P[:,2]); P,T,rim=mouth_cut(P,T,K); N=grad(nb,P,.10); a_=P[T]; fn=np.cross(a_[:,1]-a_[:,0],a_[:,2]-a_[:,0]); vn=np.zeros_like(P); [np.add.at(vn,T[:,i],fn) for i in range(3)]; vn=unit(vn); w_=np.clip(1-eyes_(P),0,1)[:,None]*.35*(np.abs(P[:,0])>.05)[:,None]*(P[:,2]>153)[:,None]; N=unit(N*(1-w_)+vn*w_); q=S.tri_uv(P,T); q=q-(q.mean(1,keepdims=True)>1); q=np.clip(q,.0015,.9985); W=weights(P,T); h=ss(1.6,.2,prof(P[:,1],K['under'])-P[:,2])*(P[:,1]<K['ear'][1]+1.5)+ss(158,161,P[:,2])*(P[:,1]>=K['ear'][1]+1.5); hi=names.index('PT_Head'); W=W*(1-h)[:,None]; W[:,hi]+=h; W[W<.01]=0; W/=W.sum(1,keepdims=True)
     r_=np.argsort(np.hypot(P[:,0],P[:,1]-1.5)[T].mean(1)); im,cov=S.raster(q[r_],np.concatenate([P,N,shade(nb,P,N)[:,None]],1)[T][r_]); im=bleed(im,cov,6); 
-    dark,white=spare(cov,2); n0=len(P); P2,T2,N2,Q2,side=mouth_bag(P,rim,dark,white); D=expressions(np.concatenate([P,P2]),K,sex,np.r_[lower_lip(P,T,rim),side],n0); W2=np.zeros((len(P2),W.shape[1])); W2[:,hi]=1; import faces; A_=np.concatenate([P,P2]); AN=np.concatenate([N,N2])
+    dark,white=spare(cov,2); n0=len(P); P2,T2,N2,Q2,side=mouth_bag(P,K,dark,white); D=expressions(np.concatenate([P,P2]),K,sex,np.r_[lower_lip(P,T,rim),side],n0); w_b=web(T,P,K,D); print('threads between the lips taken out:',w_b.sum()); T=T[~w_b]; q=q[~w_b]; W2=np.zeros((len(P2),W.shape[1])); W2[:,hi]=1; import faces; A_=np.concatenate([P,P2]); AN=np.concatenate([N,N2])
     import pickle; pickle.dump(dict(P=P,T=T,N=N,W=W,q=q,P2=P2,T2=T2,N2=N2,Q2=Q2,W2=W2,D=D,n0=n0,cov=cov,pix=im[cov],dark=dark,white=white,names=names),open(f'/tmp/ref/head_{sex}.pkl','wb')); say('kept')
 if 'head' in what or 'faces' in what:      # the eight faces from the one head: each its own shape and its own painted sheet
     import pickle,faces; k_=pickle.load(open(f'/tmp/ref/head_{sex}.pkl','rb')); names=k_['names']; n0=k_['n0']; cov=k_['cov']; px=k_['pix']; A_=np.concatenate([k_['P'],k_['P2']]); AN=np.concatenate([k_['N'],k_['N2']]); T_=np.concatenate([k_['T'],k_['T2']+n0]); W_=np.concatenate([k_['W'],k_['W2']]); Q2_=np.concatenate([k_['q'],k_['Q2']])+np.array([2,0]); e=seam_even(px[:,:3])[:,None]; only=[int(w[4:]) for w in what if w[:4]=='only'] or range(8)
     for i_ in only:
         w_=lambda p,i_=i_:faces.shape(p,sex,i_,K); Q_=w_(A_); D_={k:w_(A_+d)-Q_ for k,d in k_['D'].items()}; D_['Masked']=faces.masked(Q_,sex,SHORT,n0)
-        save(f'head_{sex}_{i_}',Q_,T_,faces.turned(A_,AN,w_),W_,None,Q2_,None,D_)
+        save(f'head_{sex}_{i_}',Q_,T_,faces.turned(A_,AN,w_),W_,None,Q2_,None,D_); even_light(f'{out}/head_{sex}_{i_}.glb',[((s_[1]+12)/S.TW,(s_[0]+12)/S.TH) for s_ in(k_['dark'],k_['white'])])
         mk=np.zeros((S.TH,S.TW,4),np.float32); pt=np.ones((S.TH,S.TW,4),np.float32)*np.float32([.78,0,0,0]); a,b=paint(K,sex,px[:,:3],px[:,3:6],px[:,6],i_); mk[cov]=a; pt[cov]=b*e+np.array([.78,0,0,0])*(1-e)
-        for (y_,x_),m_,p_ in((k_['dark'],[0,0,0,.8],[.16,0,0,0]),(k_['white'],[0,0,1,0],[.70,0,0,0])): mk[y_:y_+24,x_:x_+24]=m_; pt[y_:y_+24,x_:x_+24]=p_
+        for (y_,x_),m_,p_ in((k_['dark'],[0,0,0,.8],[.06,0,0,0]),(k_['white'],[0,0,1,0],[.70,0,0,0])): mk[y_:y_+24,x_:x_+24]=m_; pt[y_:y_+24,x_:x_+24]=p_
         t_=f'_{i_}' if i_ else ''; sheet(mk,f'face_{sex}_mask{t_}.png'); sheet(pt,f'face_{sex}_paint{t_}.png'); say('painted',i_)
 hw=[w for w in what if w.startswith('hair')]      # hair, or some of it: hair:1,2,b4 (b for beards)
 if hw:
@@ -152,5 +155,5 @@ if 'body' in what:
     from scipy.ndimage import zoom; ps,ns=p[::4,::4].reshape(-1,3).copy(),n[::4,::4].reshape(-1,3); ps[:,0]=np.abs(ps[:,0]); mu=np.where(ps[:,2]>100,bodybase.muscles(ps,ns),0).reshape(512,512); li+=(.13 if M else .035)*np.clip(zoom(mu,4,order=1),-1,.5)     # a little shade in the grooves
     k=ss(B[sex]['wrist']+1.,B[sex]['wrist']+5.,X); li=li*(1-k)+k*np.clip(li,.93,.99); fl=fl*(1-k)+k*.12      # the fingers share one strip of the sheet: plain skin there
     if M: dd=np.hypot(X-8.8,Z-126.6); nip=ss(1.15,.8,dd)*ss(-.2,-.5,n[...,1])*(X<20); li-=.16*nip; fl+=.6*nip
-    e=seam_even(p); li=li*e+.975*(1-e); fl=fl*e; l=linen(p,sex); on=ss(-.10,.10,l); fl*=1-on; li=li*(1-on)+on*(.92+.7*(li-.97)-(.16*G((l-2.6)/.13) if M else 0)); li-=.16*G((l+.2)/.3)*(1-on)
-    sheet(np.stack([np.clip(li,0,1.25)/1.25,np.clip(fl,0,1),on,np.ones_like(li)],-1),f'body_{sex}_paint.png'); say('body painted')
+    e=seam_even(p); li=li*e+.975*(1-e); fl=fl*e; l=linen(p,sex); on=ss(-.10,.10,l); fl*=1-on; li=li*(1-on)+on*(.92+.7*(li-.97)-(.16*G((l-2.6)/.13) if M else 0))
+    sheet(np.stack([np.clip(li,0,1.25)/1.25,np.clip(fl,0,1),np.clip(.5+l/2,0,1),np.ones_like(li)],-1),f'body_{sex}_paint.png'); say('body painted')
