@@ -14,6 +14,7 @@ const TitleScreen = preload("res://scripts/title_screen.gd")
 const DeathRecap = preload("res://scripts/death_recap.gd")
 const UnitFrame = preload("res://scripts/unit_frame.gd")
 const FloorStatus = preload("res://scripts/floor_status.gd")
+const UiLayout = preload("res://scripts/ui_layout.gd")
 const TILE_COLORS := ["#557d3a", "#a68e60", "#3478a0", "#2b4a22", "#8a857b", "#77756f", "#7a5a3a", "#9a968c", "#a8a070", "#5a5e52", "#9a9284"]
 const GOLD := Color("#e6b85c")
 const INK := Color("#f3e8d2")
@@ -131,12 +132,13 @@ var cast_bar: Control
 var speech: SpeechBox
 var settings                # settings_ui.gd: sound, mouse and keys
 var loot_feed = null        # loot_feed.gd: pop-ups for what the player gets
+var layout: UiLayout = null # ui_layout.gd: moving the pieces of the screen
 var ask_box: VBoxContainer
 var ask_yes := Callable()
 var pause_cover: ColorRect
 var map_title: Label
 var _keyed: Array = []      # [control, property, text with keys in braces]: rewritten when a key changes
-const PAUSING := ["menu", "settings", "help"]   # windows that stop the game while they are up
+const PAUSING := ["menu", "settings", "help", "layout"]   # windows that stop the game while they are up
 const WAY_BLUE := Color("#7fb4ff")
 
 
@@ -169,6 +171,8 @@ func setup_extras() -> void:
 	pause_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_cover.visible = false
 	game_box.add_child(pause_cover)
+	layout = UiLayout.new()
+	layout.setup(self)
 	for k in PAUSING:
 		panels[k].visibility_changed.connect(_sync_pause)
 
@@ -1607,7 +1611,7 @@ func _panel(key: String, title: String, w: float, h: float) -> VBoxContainer:
 
 ## The Esc menu: save, options and quitting. The game saves itself every 10 seconds too.
 func _build_game_menu() -> void:
-	var v := _panel("menu", "Game Menu", 300, 561)
+	var v := _panel("menu", "Game Menu", 300, 607)
 	v.add_theme_constant_override("separation", 6)
 	var list: Array = [
 		["Resume", func(): close_panel("menu")],
@@ -1615,6 +1619,7 @@ func _build_game_menu() -> void:
 		["Settings and Keys", func(): toggle_panel("settings"); close_panel("menu")],
 		["Graphics", func(): main.cycle_gfx(); refresh_menu()],
 		["Interface Size", func(): main.cycle_ui_scale(); refresh_menu()],
+		["Move Interface", func(): layout.open()],
 		["Auto Loot", func(): main.toggle_auto_loot()],
 		["Tips", func(): main.toggle_tips()],
 		["Controls", func(): close_panel("menu"); toggle_panel("help")],
@@ -2143,8 +2148,9 @@ func setup_quests(q) -> void:
 
 ## The quest list starts just below the small map's panel.
 func _under_map(mm: Control) -> void:
-	var y := maxf(262.0, mm.position.y + mm.size.y + 8.0)
-	var down := y - tracker.offset_top
+	# from where both would be had the player not moved them (ui_layout.gd)
+	var y := maxf(262.0, mm.position.y - mm.get_meta("moved", Vector2.ZERO).y + mm.size.y + 8.0)
+	var down: float = y - (tracker.offset_top - tracker.get_meta("moved", Vector2.ZERO).y)
 	for c in [tracker, tracker_line]:
 		c.offset_top += down
 		c.offset_bottom += down
