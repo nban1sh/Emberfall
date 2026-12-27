@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": ["The magic barrier on a sealed boss door is now a slow mist that fills the whole archway."],
+	"fixed": ["In the crypt's prison cells, the stone above the bars no longer hides you from view."]
+}
