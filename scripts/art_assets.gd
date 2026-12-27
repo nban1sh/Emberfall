@@ -3021,7 +3021,33 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 	root.add_child(neck)
 	if ap == null:
 		return {"root": root, "body": holder, "head": neck, "kind": "prop"}
-	return {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": set_name}
+	var made := {"root": root, "body": holder, "head": neck, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": str(spec["file"]).get_file(), "roles": roles, "set": set_name}
+	if spec.has("lead"):
+		made["lead"] = float(spec["lead"])
+	if bool(spec.get("gait", false)) and not o.has("_boss"):
+		_give_gait(made, model, holder, ap, s)
+	return made
+
+
+## A creature on two legs with a person's bones (the orc) gets a person's feet and weight (gait_modifier.gd,
+## weight_modifier.gd).
+func _give_gait(mdl: Dictionary, model: Node, holder: Node3D, ap: AnimationPlayer, size: float) -> void:
+	var skel := _skeleton(model)
+	if skel == null:
+		return
+	var gait = load("res://scripts/gait_modifier.gd").new()
+	if not gait.setup(skel, ap, String(ap.get_node(ap.root_node).get_path_to(skel)), _xf_to(skel, holder).basis):
+		gait.free()
+		return
+	skel.add_child(gait)
+	skel.move_child(gait, 0)
+	gait.set_meta("size", size)
+	var weight = load("res://scripts/weight_modifier.gd").new()
+	weight.gait = gait
+	skel.add_child(weight)
+	skel.move_child(weight, 1)
+	mdl["gait"] = gait
+	mdl["weight"] = weight
 
 
 var _moved := {}
