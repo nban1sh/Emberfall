@@ -109,6 +109,7 @@ func _mat(key: String) -> Material:
 			var wm: Material = cb._wall_mat() if cb.theme == "gaol" else null
 			if wm != null:
 				m = wm.duplicate()
+				(m as ShaderMaterial).shader = _cut_wall()
 				(m as ShaderMaterial).set_shader_parameter("broken", 0.0)
 				# the cells' long flat faces take the fires full on and turn brown: less red than the cave's own walls
 				(m as ShaderMaterial).set_shader_parameter("wall_tint", CELL_TINT)
@@ -345,6 +346,21 @@ func _bars(pos: Vector3, ry: float, at: Array, w: int, broken: bool) -> void:
 		for yy in [0.2, 1.3, 2.55]:
 			_part(door, wb.box(dw, 0.06, 0.06), "rust", Vector3(dw * 0.5, yy, 0), Vector3.ZERO, false)
 		door.rotation.z = deg_to_rad(4.0)
+
+
+## The walls' own shader, cut away where the stone would hide the player, as pillars are (crypt_light.gdshaderinc).
+## A cell's front is built in the open floor, so the camera can end up behind it. The cave's walls don't need
+## the cut, and without it they are cheaper to draw.
+static var _cut_sh: Shader
+
+static func _cut_wall() -> Shader:
+	if _cut_sh == null:
+		_cut_sh = Shader.new()
+		_cut_sh.code = (load("res://assets/shaders/crypt_wall.gdshader") as Shader).code.replace("void fragment() {", """void fragment() {
+	if (!IN_SHADOW_PASS && in_the_way(VERTEX, (VIEW_MATRIX * vec4(crypt_player, 1.0)).xyz, wpos.y - crypt_player.y, FRAGCOORD.xy)) {
+		discard;
+	}""")
+	return _cut_sh
 
 
 const BARS_H := 3.2          # the bars' height, where the stone header begins
