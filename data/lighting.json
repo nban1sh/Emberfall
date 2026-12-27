@@ -77,7 +77,7 @@
     "deep": {
       "floors": [
         7,
-        9
+        7
       ],
       "lamp_color": "#ffd0a0",
       "ambient": "#4c5a74",
@@ -87,6 +87,40 @@
       "lit_ambient": "#8a8e92",
       "fill": "#86a0c0",
       "fill_energy": 0.65,
+      "light_energy": 2.3,
+      "gloom": 0.35,
+      "lit_ambient_energy": 1.8
+    },
+    "warrens": {
+      "floors": [
+        8,
+        8
+      ],
+      "lamp_color": "#ffcc96",
+      "ambient": "#5e5a50",
+      "ambient_energy": 1.0,
+      "fog_density": 0.026,
+      "fog_color": "#0f0d09",
+      "lit_ambient": "#8e8a7e",
+      "fill": "#a8a088",
+      "fill_energy": 0.75,
+      "light_energy": 2.3,
+      "gloom": 0.35,
+      "lit_ambient_energy": 1.8
+    },
+    "embers": {
+      "floors": [
+        9,
+        9
+      ],
+      "lamp_color": "#ffc894",
+      "ambient": "#5c565e",
+      "ambient_energy": 1.0,
+      "fog_density": 0.026,
+      "fog_color": "#100b0c",
+      "lit_ambient": "#908884",
+      "fill": "#a09aa4",
+      "fill_energy": 0.75,
       "light_energy": 2.3,
       "gloom": 0.35,
       "lit_ambient_energy": 1.8

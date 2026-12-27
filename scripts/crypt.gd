@@ -8,6 +8,7 @@ const SkeletonModel = preload("res://scripts/skeleton_model.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
 const CryptFallen = preload("res://scripts/crypt_fallen.gd")
+const CryptSparks = preload("res://scripts/crypt_sparks.gd")
 const LastDoor = preload("res://scripts/last_door.gd")
 const LAST_DOOR := "last_door"   # a place set_out() can go to besides the waystones
 const CANDLE := "candle"         # another: where the player lit a Homeward Candle (portal.gd)
@@ -16,6 +17,7 @@ var main
 var wd
 var cb                    # crypt_builder.gd, with the chests, traps, urns and stairs it built
 var light: OmniLight3D
+var sparks: MultiMeshInstance3D   # in the air over the embers of the deeper floors (crypt_sparks.gd)
 var level := 0            # crypt level the player is on, 0 outside
 var base_fog := -1.0
 var clock := 0.0
@@ -92,6 +94,10 @@ func setup(main_ref) -> void:
 	light.omni_attenuation = float(cfg.get("light_attenuation", 1.1))
 	light.visible = false
 	main.world_root.add_child(light)
+	sparks = CryptSparks.new()
+	light.add_child(sparks)      # it goes where the player goes, and is hidden outdoors
+	if cb != null:
+		sparks.setup(float(wd.cr.get("floor_y", -40.0)), cb.sparks(wd.cr.get("level_info", []).size()))
 	for ev in wd.cr.get("events", []):
 		events[str(ev["id"])] = {"armed": true, "mobs": [], "t": 0.0}
 	if cb != null:
@@ -929,6 +935,7 @@ func _theme(lv: int) -> void:
 			cfg["light_color"] = mood["lamp_color"]
 	light.light_color = Color(str(cfg.get("light_color", "#ffd2a0")))
 	light.omni_range = float(cfg.get("light_range", 11.0))
+	sparks.amount(cb.sparks(lv))
 
 
 # ---------------- waystones ----------------

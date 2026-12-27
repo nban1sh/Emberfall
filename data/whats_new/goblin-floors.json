@@ -1,0 +1,11 @@
+{
+	"date": "2026-12-27",
+	"new": [],
+	"changed": [
+		"Crypt floor 8 is dug brown earth now, and from floor 9 embers glow in the ground and sparks drift in the air, more with every floor you go down.",
+		"The mine timbers on crypt floors 7 to 9 now hold up the tunnels instead of standing alone in the middle of a cave."
+	],
+	"fixed": [
+		"On crypt floors 7 to 9 you can no longer walk through tents, barrels, cages and boulders, and goblins no longer stand in their own campfire."
+	]
+}
