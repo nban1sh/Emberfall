@@ -15,18 +15,20 @@ var _plates: Array = []   # [the plate's bone, the limb's bone below the joint, 
 static func find(skel: Skeleton3D, bone: String) -> int:
 	if not bone.begins_with(PREFIX):
 		return -1
-	var had := skel.find_bone(bone)
-	if had != -1:
-		return had
 	var side := "Left" if bone[PREFIX.length()] == "L" else "Right"
 	var joint: Array = JOINTS.get(bone.substr(PREFIX.length() + 1).left(-1), [])
 	if joint.is_empty():
 		return -1
+	# Those on the arm have "Arm" in their name, by which sheathe.gd leaves them out of the body's outline.
+	var known := bone.replace("PT_", "PT_Arm") if joint[1] in ["Arm", "ForeArm", "Hand"] else bone
+	var had := skel.find_bone(known)
+	if had != -1:
+		return had
 	var below := skel.find_bone("PT_" + side + str(joint[1]))
 	var above := skel.find_bone("PT_Hips" if joint[0] == "" else "PT_" + side + str(joint[0]))
 	if below == -1 or above == -1:
 		return -1
-	var b := skel.add_bone(bone)
+	var b := skel.add_bone(known)
 	skel.set_bone_parent(b, above)
 	skel.set_bone_rest(b, skel.get_bone_rest(below))
 	skel.reset_bone_pose(b)

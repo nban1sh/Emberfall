@@ -85,7 +85,9 @@ func _run() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 20.0
 	root.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.1, 6.4), Vector3(0, 0.98, 0))
+	var deep := Vector3(0, -40, 0) if crypt else Vector3.ZERO   # the shaders dim pale things in the crypt, by the camera's height
+	RenderingServer.global_shader_parameter_set("crypt_in", 1.0 if crypt else 0.0)
+	cam.look_at_from_position(deep + Vector3(0, 1.1, 6.4), deep + Vector3(0, 0.98, 0))
 	cam.make_current()
 	root.msaa_3d = Viewport.MSAA_4X
 	for at in range(0, names.size(), PER):
@@ -94,7 +96,7 @@ func _run() -> void:
 			var m: Dictionary = models.make_human(_look(data, names[at + i][1], women, art.smooth_parts))
 			var r: Node3D = m["root"]
 			root.add_child(r)
-			r.position.x = (i - (PER - 1) * 0.5) * 0.74
+			r.position = deep + Vector3((i - (PER - 1) * 0.5) * 0.74, 0, 0)
 			var ap: AnimationPlayer = m["anim"]
 			ap.play(str(m["roles"]["idle"]))
 			ap.seek(0.35, true)
