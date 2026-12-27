@@ -464,7 +464,10 @@ func _bruise(e, part: float) -> void:
 	var a := roundi(e.max_hp * part)
 	e.hp -= a
 	main.combat.hurt_log.note(null, a, {"move": "Falling Stone", "marked": float(now.get("fuse", 1.0)), "tip": "Step out of the circle."})
-	main.combat.float_text(e, str(a), Color("#ff5a4a"))
+	if e == main.P:
+		main.combat.took(a)
+	else:
+		main.combat.float_text(e, str(a), Color("#ff5a4a"))
 	main.sfx_own("hurt")
 	if e.hp <= 0.0:
 		main.talents.casters.rescue(e)

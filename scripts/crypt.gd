@@ -479,7 +479,7 @@ func _traps(dt: float) -> void:
 			P.hp -= a
 			var hot: bool = str(t.get("kind", "spikes")) == "fire"
 			main.combat.hurt_log.note(null, a, {"move": "Fire Vent" if hot else "Floor Spikes", "tip": "It rises and falls in a steady beat. Cross while it is down."})
-			main.combat.float_text(P, str(a), Color("#ff5a4a"))
+			main.combat.took(a)
 			main.sfx_own("hurt")
 			main.hud.chat("sys", ("Spikes tear at you for " if str(t.get("kind", "spikes")) != "fire" else "Fire from the vent burns you for ") + str(a) + ".")
 			if P.hp <= 0.0:
