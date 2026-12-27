@@ -261,7 +261,7 @@ func _shell() -> void:
 		if rock_wall != null:
 			wmat = rock_wall
 			# overhead the masonry has given way to the rock it was cut from
-			ceil_m = theme_mat("stone2", WALLS[theme]["ceil"], 4.0)
+			ceil_m = theme_mat("stone2", LOOKS.get(lv, {}).get("wall", WALLS[theme])["ceil"], 4.0)
 		var cmat: Material = _vc_variant(ceil_m, Color(0.42, 0.4, 0.38))
 		var fmat: Material = _floor_mat()
 		if fmat == null:
@@ -310,6 +310,20 @@ const FLOORS := {
 	"court": {"pave": "courtmarble", "pave_tint": Color(0.68, 0.66, 0.72), "pave_size": 6.0,
 		"drift": "courtwax", "drift_tint": Color(0.74, 0.68, 0.62), "drift_size": 3.4, "dirt": 0.06, "wet": 0.3},
 }
+# Floors with a look of their own, over FLOORS and WALLS. Elisabeth, Dec 27: the embers in the cracks begin on floor 9 and
+# grow floor by floor until 15. "ember" is how brightly they burn, "ember_spread" how much more of the ground they take.
+const LOOKS := {
+	8: {"floor": {"pave_tint": Color(0.66, 0.60, 0.52), "drift_tint": Color(0.56, 0.49, 0.41), "dirt": 0.85, "wet": 0.12},
+		"wall": {"tint": Color(0.74, 0.67, 0.60), "stain": Color(0.34, 0.30, 0.26), "moss": Color(0.12, 0.16, 0.07, 0.4), "bank": 0.9, "ceil": Color(0.18, 0.16, 0.14)}},
+	9: {"floor": {"pave_tint": Color(0.66, 0.64, 0.68), "drift": "ash", "drift_tint": Color(0.52, 0.50, 0.52), "drift_size": 2.6, "dirt": 0.55, "wet": 0.0, "ember": 0.4, "ember_spread": 0.03},
+		"wall": {"tint": Color(0.60, 0.57, 0.62), "stain": Color(0.17, 0.15, 0.17), "moss": Color(0, 0, 0, 0), "bank": 0.6, "ceil": Color(0.13, 0.12, 0.13)}},
+	10: {"floor": {"ember": 0.22, "ember_spread": 0.0}},
+	11: {"floor": {"ember": 0.36, "ember_spread": 0.02}},
+	12: {"floor": {"ember": 0.55, "ember_spread": 0.04}},
+	13: {"floor": {"ember": 0.8, "ember_spread": 0.0}},
+	14: {"floor": {"ember": 1.1, "ember_spread": 0.05}},
+	15: {"floor": {"ember": 1.45, "ember_spread": 0.12}},
+}
 var _floor_noise: NoiseTexture2D
 # And what it is walled with: the masonry, how much has fallen to show the rock, damp and moss.
 const WALLS := {
@@ -330,10 +344,10 @@ const WALLS := {
 
 ## The ground of the part being built (assets/shaders/crypt_floor.gdshader), or null without its textures.
 func _floor_mat() -> Material:
-	var key := "floor/" + theme
+	var key := "floor/%s%d" % [theme, lv if LOOKS.has(lv) else 0]
 	if _theme_mats.has(key):
 		return _theme_mats[key]
-	var f: Dictionary = FLOORS.get(theme, FLOORS["barrow"])
+	var f: Dictionary = (FLOORS.get(theme, FLOORS["barrow"]) as Dictionary).merged(LOOKS.get(lv, {}).get("floor", {}), true)
 	var dir := "res://assets/crypt/textures/"
 	var pave := str(f["pave"])
 	if wb.assets == null or not ResourceLoader.exists(dir + str(f["drift"]) + "_n.jpg"):
@@ -372,6 +386,7 @@ func _floor_mat() -> Material:
 	m.set_shader_parameter("dirt", f["dirt"])
 	m.set_shader_parameter("wet", f.get("wet", 0.0))
 	m.set_shader_parameter("ember", f.get("ember", 0.0))
+	m.set_shader_parameter("ember_spread", f.get("ember_spread", 0.0))
 	_theme_mats[key] = m
 	return m
 
@@ -379,14 +394,14 @@ func _floor_mat() -> Material:
 ## The walls of the part being built (assets/shaders/crypt_wall.gdshader), or null without its textures.
 ## It carries the floor's own settings, so the ground can run up the foot of the rock.
 func _wall_mat() -> Material:
-	var key := "walls/" + theme
+	var key := "walls/%s%d" % [theme, lv if LOOKS.has(lv) else 0]
 	if _theme_mats.has(key):
 		return _theme_mats[key]
 	var fm := _floor_mat() as ShaderMaterial
 	var dir := "res://assets/crypt/textures/"
 	if fm == null or not WALLS.has(theme):
 		return null
-	var w: Dictionary = WALLS[theme]
+	var w: Dictionary = (WALLS[theme] as Dictionary).merged(LOOKS.get(lv, {}).get("wall", {}), true)
 	var m := ShaderMaterial.new()
 	m.shader = WALL_SHADER
 	for u in FLOOR_SHADER.get_shader_uniform_list():

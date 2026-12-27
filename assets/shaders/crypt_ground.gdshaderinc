@@ -16,6 +16,7 @@ uniform bool light_joints = false;  // the paving's joints are its lightest part
 uniform float dirt = 0.4;           // 0 bare paving, 1 buried
 uniform float wet = 0.0;
 uniform float ember = 0.0;
+uniform float ember_spread = 0.0;   // more of the ground glows, 0 to about 0.2
 uniform float pave_n_flip = 1.0;    // -1 for a normal map with green pointing up the picture
 
 
@@ -72,7 +73,7 @@ Ground ground_at(vec2 p, vec2 dx, vec2 dy, vec4 shade, float now) {
 	g.glow = vec3(0.0);
 	if (ember > 0.0) {
 		float joint = (1.0 - smoothstep(0.05, 0.42, high)) * (1.0 - m * 0.8);
-		float hot = smoothstep(0.5, 0.72, n1 + (n2 - 0.5) * 0.4);
+		float hot = smoothstep(0.5 - ember_spread, 0.72 - ember_spread, n1 + (n2 - 0.5) * 0.4);
 		float pulse = 0.8 + 0.2 * sin(now * 0.9 + n2 * 18.0);
 		g.glow = vec3(1.0, 0.23, 0.03) * joint * hot * pulse * ember;
 	}
