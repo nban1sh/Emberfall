@@ -384,9 +384,8 @@ func price(id: String) -> int:
 
 func sell_price(id: String) -> int:
 	var d := item(id)
-	if d.has("sell"):
-		return int(d["sell"])
-	return maxi(1, roundi(float(d.get("price", 0)) * float(data.get("sell_fraction", 0.25))))
+	var v := float(d["sell"]) if d.has("sell") else float(d.get("price", 0)) * float(data.get("sell_fraction", 0.25))
+	return maxi(1, roundi(v * float(data.get("sell_mult", 1.0))))
 
 
 ## Money is counted in silver; 100 silver make a gold. There is no copper.
@@ -1153,7 +1152,7 @@ func on_kill(t) -> void:
 	if tb.is_empty():
 		return
 	var mr: Array = tb.get("money", [0, 0])
-	var m := roundi((float(mr[0]) + float(mr[1]) * main.combat.power(t.lv)) * rng.randf_range(0.6, 1.4))
+	var m := roundi((float(mr[0]) + float(mr[1]) * main.combat.power(t.lv)) * rng.randf_range(0.6, 1.4) * float(data.get("coin_mult", 1.0)))
 	if not t.elite.is_empty():
 		m = roundi(m * float(main.elites.data["money_mult"]))
 	m = roundi(m * (1.0 + main.talents.mod("gold_find")))

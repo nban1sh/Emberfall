@@ -875,14 +875,19 @@ func _corpses() -> void:
 			_bend(sk, "neck_01", Vector3.RIGHT, 1.0, 32.0)
 			_bend(sk, "thigh_l", Vector3.BACK, 1.0, -3.0)
 			_bend(sk, "thigh_r", Vector3.BACK, -1.0, -3.0)
-			var back := C * 0.5 - 0.3
+			# As far back as the rock lets her: it bulges and leans, so the closest of a few heights counts.
+			var into := holder.basis.z
+			var edge := p - into * C * 0.5
+			var back := INF
+			for h in [0.4, 0.9, 1.4, 1.9]:
+				back = minf(back, (p - _on_wall(edge, into, h)).dot(into) - 0.3)
 			body.transform = Transform3D(Basis().scaled(Vector3.ONE * sc), Vector3(0, 0.3, -back))
 			for hn in ["hand_l", "hand_r"]:
 				var bi := sk.find_bone(hn)
 				if bi < 0:
 					continue
 				var hp: Vector3 = holder.to_local(sk.global_transform * sk.get_bone_global_pose(bi).origin)
-				var top := Vector3(hp.x, hp.y + 0.45, -(C * 0.5 - 0.1))
+				var top := holder.to_local(_on_wall(edge + holder.basis.x * hp.x, into, hp.y + 0.45))
 				var mid := (hp + top) * 0.5
 				var link: MeshInstance3D = wb.part(holder, wb.cyl(0.025, 0.025, hp.distance_to(top), 6), chain_m, mid)
 				if link != null:
