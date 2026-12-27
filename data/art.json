@@ -517,6 +517,10 @@
       0,
       0
     ],
+    "_note_spine_ease": "Clips that fold the top of the back so far that the neck juts out, and how much of that fold (0 to 1) to take away.",
+    "spine_ease": {
+      "Fixing_Kneeling": 0.7
+    },
     "mixamo_bone_map": {
       "Hips": "pelvis",
       "Spine": "spine_01",
