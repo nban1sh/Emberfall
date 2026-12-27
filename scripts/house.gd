@@ -2,11 +2,14 @@ extends RefCounted
 ## The player's house in Fort Aldmere: the key, the door in town, the rooms behind it and how far the
 ## repairs have come. The rooms (house_rooms.gd) stand far off the map; only the one the player is in is
 ## ever built, and it is taken down when they leave. How the house stands follows from the quests
-## (data/house.json), so there is nothing of its own to save but what the figures wear (mannequins.gd).
+## (data/house.json), so there is nothing of its own to save but what the figures wear (mannequins.gd)
+## and what hangs on the weapon racks (weapon_racks.gd).
 
 const Rooms = preload("res://scripts/house_rooms.gd")
 const Mannequins = preload("res://scripts/mannequins.gd")
 const MannequinUI = preload("res://scripts/mannequin_ui.gd")
+const Racks = preload("res://scripts/weapon_racks.gd")
+const RackUI = preload("res://scripts/rack_ui.gd")
 const FortWins = preload("res://scripts/fort_wins.gd")
 const AT := Vector3(-600, 0, -600)      # where the rooms stand
 const SPIDER := "cellar_spider"
@@ -20,7 +23,10 @@ var wd
 var cfg: Dictionary = {}
 var rooms := Rooms.new()
 var men := Mannequins.new()
-var ui := MannequinUI.new()
+var racks := Racks.new()
+var figure_ui := MannequinUI.new()
+var rack_ui := RackUI.new()
+var ui = figure_ui              # the one of those two windows that is open, or was last
 var wins := FortWins.new()      # what the fort outside makes of the bosses beaten
 var h: Dictionary = {}          # the house in thornwatch_woods.json
 var xf := Transform3D.IDENTITY  # its place in town: the door is in the middle of its +z side
@@ -49,7 +55,9 @@ func setup(main_ref) -> void:
 	door = xf * Vector3(0, 0, half.y + 1.2)
 	rooms.setup(main)
 	men.setup(main)
-	ui.setup(main.hud, men)
+	racks.setup(main)
+	figure_ui.setup(main.hud, men)
+	rack_ui.setup(main.hud, racks)
 	wins.setup(main)
 	wd.house = {}
 	wd.deck = {}
@@ -187,6 +195,8 @@ func _make(room: String) -> void:
 	main.sky.indoors = {"color": Color(air[0]), "energy": air[1], "sun": air[2]}
 	for n in made["stands"]:
 		_dress(n)
+	for n in made["racks"]:
+		_hang(n)
 	for i in 4:
 		if made["bits"].has("boards%d" % i) and i < _count("boards"):
 			made["bits"]["boards%d" % i].visible = false
@@ -246,6 +256,22 @@ func _dress(n: int) -> void:
 		rooms.dressed(s, on)
 
 
+## Puts on rack n what hangs there now.
+func _hang(n: int) -> void:
+	var r: Node3D = made["racks"][n]
+	for c in r.get_children():
+		c.free()
+	r.set_meta("on", racks.on(n))
+	rooms.hang(r, racks.on(n))
+
+
+func _open(window, n: int, stand: Node3D) -> void:
+	if ui != window:
+		ui.close()
+	ui = window
+	ui.open(n, Vector2(stand.global_position.x, stand.global_position.z))
+
+
 # ---------------- jobs of the first quests ----------------
 func _clear_beam() -> void:
 	made["bits"]["beam"].visible = false
@@ -295,6 +321,8 @@ func _words(id: String) -> String:
 			var nm: String = "" if men.any_gear() else men.set_for(n) + " "
 			return use + ("Dress the %sfigure" if men.worn(n).is_empty() else "Change the %sfigure's gear") % nm
 		return use + "Stand the figure up" if _count("figures") >= 0 else ""
+	if id.begins_with("rack"):
+		return use + ("Hang up a weapon" if racks.is_bare(int(id.trim_prefix("rack"))) else "Change what hangs on the rack")
 	match id:
 		"door":
 			return use + ("Go in" if stage() > 0 else "Unlock the door")
@@ -357,6 +385,10 @@ func use() -> bool:
 	if id.begins_with("figure"):
 		_use_figure(int(id.trim_prefix("figure")))
 		return true
+	if id.begins_with("rack"):
+		var n := int(id.trim_prefix("rack"))
+		_open(rack_ui, n, made["racks"][n])
+		return true
 	if id.begins_with("boards"):
 		made["bits"][id].visible = false
 		main.sfx("chest_open")
@@ -402,8 +434,7 @@ func _use_figure(n: int) -> void:
 		for k in made["stands"]:
 			_dress(k)
 		return
-	var p: Vector3 = made["stands"][n].global_position
-	ui.open(n, Vector2(p.x, p.z))
+	_open(figure_ui, n, made["stands"][n])
 
 
 ## Wystan's notebook: his own page, and Hilde's for each part of the crypt.
@@ -449,6 +480,9 @@ func tick(dt: float) -> void:
 		for n in made["stands"]:
 			if made["stands"][n].get_meta("on", {}) != men.worn(n):
 				_dress(n)
+		for n in made["racks"]:
+			if made["racks"][n].get_meta("on") != racks.on(n):
+				_hang(n)
 		if men.any_dressed():
 			_did("dress")
 		var pn = main.crypt.panel

@@ -468,10 +468,29 @@ func _solid_bark(mesh: Mesh) -> void:
 	for si in mesh.get_surface_count():
 		var m := mesh.surface_get_material(si)
 		if m is BaseMaterial3D and str(m.resource_name).to_lower().begins_with("bark"):
+			_keep_shader(m)
 			(m as BaseMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			var k = cfg.get("nature", {}).get("bark_light", {}).get(str(m.resource_name))
 			if k is Array:
 				(m as BaseMaterial3D).albedo_color = Color(float(k[0]), float(k[1]), float(k[2]))
+
+
+var _spares := {}   # material name -> a one-triangle mesh wearing an unchanged copy of it
+
+
+## Godot throws a shader away when the last material using it changes, and builds it again for the next
+## file that brings such a material. That held the start up for about half a second at every tree. An
+## unchanged copy of the first one, never drawn, keeps the shader.
+func _keep_shader(m: BaseMaterial3D) -> void:
+	if _spares.has(m.resource_name):
+		return
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	var spare := ArrayMesh.new()
+	spare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	spare.surface_set_material(0, m.duplicate())
+	_spares[m.resource_name] = spare
 
 
 ## Lighter far versions for leaves: [metres from which it is used, share of the leaf cards kept].

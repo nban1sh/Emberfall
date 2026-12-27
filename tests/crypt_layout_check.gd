@@ -60,6 +60,22 @@ func _reach(li: Dictionary) -> Dictionary:
 	return seen
 
 
+## What hangs on a wall has open floor in front of it and rock right behind it, so that nobody is left
+## hanging in the middle of a room that has been made wider.
+func _on_walls(n: int) -> void:
+	var wd = main.wd
+	var hung: Array = wd.cr["corpses"].filter(func(d): return str(d.get("pose", "")) == "hang")
+	hung += wd.cr["decor"].filter(func(d): return d.has("y"))
+	for d in hung:
+		if wd.crypt_level(int(d["at"][0])) != n:
+			continue
+		var a := deg_to_rad(float(d.get("rot", 0.0)))
+		var out := Vector2(sin(a), cos(a))
+		var at := Vector2(float(d["at"][0]), float(d["at"][1]))
+		_ok(_open(_tile([at.x + out.x * 0.3, at.y + out.y * 0.3])), "floor %d: %s hangs inside rock" % [n, d["at"]])
+		_ok(not _open(_tile([at.x - out.x * 0.6, at.y - out.y * 0.6])), "floor %d: %s hangs with no wall behind it" % [n, d["at"]])
+
+
 func _floor(li: Dictionary) -> void:
 	var wd = main.wd
 	var n := int(li["n"])
@@ -76,6 +92,7 @@ func _floor(li: Dictionary) -> void:
 			extra += wd.secret_tiles(s).size()
 			wd.open_secret(s)
 	_ok(rooms == 2, "floor %d has %d hidden rooms" % [n, rooms])
+	_on_walls(n)
 	var seen := _reach(li)
 	_ok(seen.size() == shut.size() + extra, "floor %d: hidden rooms opened %d tiles, not %d" % [n, seen.size() - shut.size(), extra])
 	for s in wd.secrets:

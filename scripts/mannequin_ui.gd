@@ -2,9 +2,9 @@ extends RefCounted
 ## The window of one figure in the player's house, beside the bags: what it wears, one button to change
 ## places with it, and one for each set the player could dress it in (mannequins.gd).
 
-const KEY := "mannequin"
 const LEAVE := 3.6          # metres from the figure at which the window closes
 
+var key := "mannequin"    # its panel in the hud
 var hud
 var it
 var man                     # mannequins.gd
@@ -21,8 +21,8 @@ func setup(hud_ref, man_ref) -> void:
 	hud = hud_ref
 	man = man_ref
 	it = man.it
-	var box: VBoxContainer = hud._panel(KEY, "Wooden Figure", 420, 470)
-	hud._place(hud.panels[KEY], 0.5, 0.5, 0.5, 0.5, -600, -260, -180, 210)
+	var box: VBoxContainer = hud._panel(key, "Wooden Figure", 420, 470)
+	hud._place(hud.panels[key], 0.5, 0.5, 0.5, 0.5, -600, -260, -180, 210)
 	box.add_theme_constant_override("separation", 8)
 	swap_btn = hud._button("", swap)
 	swap_btn.custom_minimum_size = Vector2(0, 42)
@@ -46,7 +46,7 @@ func setup(hud_ref, man_ref) -> void:
 
 
 func is_open() -> bool:
-	return hud.panels[KEY].visible
+	return hud.panels[key].visible
 
 
 func open(n: int, where: Vector2) -> void:
@@ -58,14 +58,14 @@ func open(n: int, where: Vector2) -> void:
 	if it.main.bank_ui.is_open():
 		hud.close_panel(it.main.bank_ui.KEY)
 	if not is_open():
-		hud.toggle_panel(KEY)
+		hud.toggle_panel(key)
 	hud.panels["bags"].visible = true
 	it.ui.refresh()
 
 
 func close() -> void:
 	if is_open():
-		hud.close_panel(KEY)
+		hud.close_panel(key)
 
 
 ## Whether a piece in the bags should glow: the window is open and the figure could wear it.
