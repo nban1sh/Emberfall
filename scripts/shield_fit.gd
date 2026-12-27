@@ -222,7 +222,8 @@ static func measure(root: Node, skel: Skeleton3D, forearm: int, hand_bone: int, 
 				o[1] = maxf(o[1], p.z)
 				o[2] = maxf(o[2], -p.z)
 				var c := Vector2i(s, floori(p.z / SLAB))
-				if not fingers.has(bone[bs[i * per]]) and (not tops.has(c) or tops[c].y < p.y):
+				# A knuckle that a finger shares drops out of the way when the fist closes.
+				if not fingers.has(bone[bs[i * per]]) and ws[i * per] >= 0.6 and (not tops.has(c) or tops[c].y < p.y):
 					tops[c] = p
 	var out := {"round": slices, "top": tops.values()}
 	# The meshes are kept with the answer, so their ids can't come round again on others.
