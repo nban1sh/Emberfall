@@ -1400,17 +1400,13 @@ func _flame(p: Vector3, fk: float, gust: float) -> float:
 	return 1.0 + w * fk - g
 
 
-var _tsh_t := 0.0
-var _tsh_on: Array = []
+var torch_shadows := preload("res://scripts/torch_shadows.gd").new()
 
-## The few torches nearest the player cast shadows (data/lighting.json torch.shadows_nearest), so
-## walls, pillars and people throw shapes in torchlight without every torch costing a shadow.
+## How many of the nearest torches and lamps cast shadows (data/lighting.json torch.shadows_nearest).
 ## Off on the Low preset.
 func _torch_shadows(dt: float) -> void:
-	_tsh_t -= dt
-	if _tsh_t > 0.0 or P == null:
+	if P == null:
 		return
-	_tsh_t = 0.5
 	var want := int(lighting.get("torch", {}).get("shadows_nearest", 4))
 	if gfx != null and str(gfx.current) == "Low":
 		want = 0
@@ -1420,26 +1416,7 @@ func _torch_shadows(dt: float) -> void:
 		want = mini(want, 1)
 	elif sky.night < 0.15 and not wd.in_crypt(P.x, P.z):   # by day the sun outshines them
 		want = 0
-	var pp := Vector3(P.x, P.y, P.z)
-	var all: Array = []
-	for l in wb.torch_lights + wb.crypt_lights:
-		if is_instance_valid(l) and (l as OmniLight3D).is_inside_tree() and (l as OmniLight3D).is_visible_in_tree():
-			var d := (l as OmniLight3D).global_position.distance_squared_to(pp)
-			if d < 900.0:
-				all.append([d, l])
-	all.sort_custom(func(a, b): return a[0] < b[0])
-	var keep: Array = []
-	for i in mini(want, all.size()):
-		keep.append(all[i][1])
-	for l in wb.torch_lights + _tsh_on:   # all torches: the world may come from an earlier character
-		if is_instance_valid(l) and not keep.has(l):
-			(l as OmniLight3D).shadow_enabled = false
-	for l in keep:
-		var ol: OmniLight3D = l
-		ol.shadow_enabled = true
-		ol.shadow_bias = 0.08
-		ol.shadow_blur = 1.5
-	_tsh_on = keep
+	torch_shadows.tick(dt, want, Vector3(P.x, P.y, P.z), wb.torch_lights + wb.crypt_lights)
 
 
 var lighting: Dictionary = {}   # data/lighting.json (update 11)
@@ -1467,6 +1444,8 @@ func _animate_props(dt: float) -> void:
 	var day_share := float(tcfg.get("day_share", 0.2))
 	var fk := float(tcfg.get("flicker", 0.16))
 	var gust := float(tcfg.get("gust", 0.22))
+	if P != null:
+		wb.fort.tick(P.x, P.z, dt)   # before the lamps below, which take their share of light from it
 	for l in wb.torch_lights:
 		var ol: OmniLight3D = l
 		# Torches burn all day and carry the light at night, flickering like a real flame.
@@ -1481,7 +1460,7 @@ func _animate_props(dt: float) -> void:
 		var cl: OmniLight3D = l
 		if not cl.has_meta("base_energy"):
 			cl.set_meta("base_energy", 2.4)
-		cl.light_energy = float(cl.get_meta("base_energy")) * _flame(cl.position, fk, gust)
+		cl.light_energy = float(cl.get_meta("base_energy")) * _flame(cl.position, fk, gust) * float(cl.get_meta("share", 1.0))
 	for i in wb.flames.size():
 		var f: Node3D = wb.flames[i]
 		if not is_instance_valid(f):
@@ -1489,8 +1468,6 @@ func _animate_props(dt: float) -> void:
 		var fp: Vector3 = f.position
 		var s := 0.85 + 0.3 * _flame(fp, fk * 1.5, gust)
 		f.scale = Vector3(1.0 + (s - 1.0) * 0.3, s, 1.0 + (s - 1.0) * 0.3)
-	if P != null:
-		wb.fort.tick(P.x, P.z)
 	_torch_shadows(dt)
 	for w in wb.mills:
 		var wheel: Node3D = w
