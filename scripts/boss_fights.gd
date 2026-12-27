@@ -317,6 +317,7 @@ func _fight(m, dt: float) -> void:
 		return
 	for k in st["cds"]:
 		st["cds"][k] = float(st["cds"][k]) - dt
+	_fixate_time(st, dt)
 	var tgt = _target(m)
 	if st.has("cur"):
 		_step(m, st, tgt, dt)
@@ -334,6 +335,8 @@ func _fight(m, dt: float) -> void:
 		st.erase("step")
 		st["gap"] = 1.2
 		return
+	if _fixate(m, st):
+		tgt = _target(m)
 	st["gap"] = float(st["gap"]) - dt * float(st["haste"])
 	if float(st["gap"]) <= 0.0 and _choose(m, st, tgt, phases[maxi(0, int(st["phase"]))].get("moves", [])):
 		return
@@ -468,7 +471,45 @@ func _target(m):
 		elif float(m.threat[e]) > best:
 			best = float(m.threat[e])
 			tgt = e
+	var fix: Dictionary = m.ex.get("st", {}).get("fix", {})
+	if not fix.is_empty() and not fix["on"].dead:
+		return fix["on"]
 	return tgt
+
+
+# ---------------- turning on someone else (bosses.json "fixate") ----------------
+## Now and then such a boss leaves whoever holds it and goes for another of the party for a few seconds,
+## whatever their threat. "first": seconds into the fight, "every": seconds from one turn to the next,
+## "secs": how long it lasts. Fighting alone, it never happens.
+func _fixate_time(st: Dictionary, dt: float) -> void:
+	if st.has("fix_in"):
+		st["fix_in"] = float(st["fix_in"]) - dt
+	if not st.get("fix", {}).is_empty():
+		st["fix"]["left"] = float(st["fix"]["left"]) - dt
+		if float(st["fix"]["left"]) <= 0.0 or st["fix"]["on"].dead:
+			st["fix"] = {}
+
+
+## Starts a turn when one is due. Only called between a boss's moves and scripted steps, so it never cuts
+## one short. True when it has just turned.
+func _fixate(m, st: Dictionary) -> bool:
+	var f: Dictionary = data[m.mob_type].get("fixate", {})
+	if f.is_empty():
+		return false
+	if not st.has("fix_in"):
+		st["fix_in"] = float(f["first"])
+	if float(st["fix_in"]) > 0.0:
+		return false
+	var held = _target(m)
+	var others: Array = ([main.P] + main.party.members()).filter(func(e): return e != held and not e.dead and in_arena(m, e.x, e.z, 0.6))
+	if others.is_empty():
+		return false
+	var on = others[rng.randi() % others.size()]
+	st["fix"] = {"on": on, "left": float(f["secs"])}
+	st["fix_in"] = float(f["every"])
+	cb.float_text(m, "Turns on %s!" % ("you" if on == main.P else str(on.name)), Color("#ff8a5a"), true)
+	cb.voice(m, "aggro")
+	return true
 
 
 ## Whether this character has beaten the boss before: its stair down is open for good.

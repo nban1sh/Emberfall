@@ -23,6 +23,7 @@ func _process(_d: float) -> bool:
 		_ledge()
 		_hooked()
 		_wrack()
+		_turns()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -376,6 +377,30 @@ func _until(secs: float, what: Callable) -> bool:
 			return true
 		_run(0.05)
 	return what.call()
+
+
+## A boss with "fixate" turns on another of the party for a few seconds, never on a player who is alone.
+func _turns() -> void:
+	var fi = main.fights
+	var P = main.P
+	for e in main.party.advs:
+		e.in_party = false
+	var m = _face("gutmaw")
+	var st: Dictionary = m.ex["st"]
+	st["fix_in"] = 0.0
+	_ok(not fi._fixate(m, st) and fi._target(m) == P, "a boss fought alone should not turn")
+	var e = main.party.advs[0]
+	e.in_party = true
+	e.dead = false
+	e.x = P.x + 1.0
+	e.z = P.z
+	m.threat = {P: 100.0, e: 1.0}
+	_ok(fi._fixate(m, st) and fi._target(m) == e, "it should turn on the companion")
+	fi._fixate_time(st, float(fi.data["gutmaw"]["fixate"]["secs"]) + 0.1)
+	_ok(fi._target(m) == P, "then go back to whoever holds it")
+	_ok(not fi._fixate(m, st), "and wait before turning again")
+	e.in_party = false
+	fi.reset(m)
 
 
 ## Nick, Dec 24: nothing hurts Vurn while a bone heap stands, until he has been beaten once.
