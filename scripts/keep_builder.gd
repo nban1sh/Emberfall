@@ -489,7 +489,7 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	prop(g, "props/stylized-armory/Shelve.001.fbx", Vector3(-hx + 0.55, 0, hz - 4.6), PI / 2.0, 2.0)
 	solid(g, Vector3(-hx + 0.55, 0, hz - 4.6), 0.8, 1.8, 2.0)
 	for k in 3:
-		prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 4.0 + k * 0.85, 0, hz - 0.75), k * 0.9, 1.0)
+		prop(g, "props/stores/barrel.glb", Vector3(-hx + 4.0 + k * 0.85, 0, hz - 0.75), k * 0.9, 1.0)
 	solid(g, Vector3(-hx + 4.85, 0, hz - 0.75), 2.8, 0.9, 1.0, 1.0)
 	for k in 3:
 		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(-hx + 0.7, 0, hz - 0.8 - k * 0.7), k * 1.3, 0.7)
@@ -514,7 +514,7 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	solid(g, Vector3(hx - 0.6, 0, 4.4), 0.9, 3.6, 1.7)
 	prop(g, "props/stylized-armory/WeaponRack.002.fbx", Vector3(hx - 0.6, 0, -1.2 - 2.2), -PI / 2.0, 1.7)
 	solid(g, Vector3(hx - 0.6, 0, -3.4), 0.9, 1.6, 1.7)
-	prop(g, "props/stylized-armory/ChestL.001.fbx", Vector3(hx - 0.8, 0, 6.8), -PI / 2.0, 0.7)
+	prop(g, "props/stores/chest_fine.glb", Vector3(hx - 0.8, 0, 7.3), -PI / 2.0, 0.66)
 	# Banners, sconces and a pair of chandeliers.
 	for sx in [-1.0, 1.0]:
 		wall_banner(g, Vector3(sx * (hx - 0.36), 5.2, -4.5), -sx * PI / 2.0, 1.0)
@@ -552,7 +552,7 @@ func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> vo
 	var k := 0
 	for xb in [-7.6, -5.1, -2.6, 2.6, 5.1, 7.6]:
 		bunk(g, Vector3(xb, 0, -hz + 1.45), 0.0, cols[k % cols.size()])
-		prop(g, "props/stylized-armory/ChestS.00%d.fbx" % [1 + k % 2], Vector3(xb, 0, -hz + 2.9), 0.0, 0.5)
+		prop(g, "props/stores/chest_small.glb", Vector3(xb, 0, -hz + 2.9), 0.0, 0.5)
 		k += 1
 	solid(g, Vector3(0, 0, -hz + 2.9), lw - 1.0, 0.6, 0.6, 0.5)
 	# A stove on the west end with a kettle; weapon racks by the door.
@@ -575,8 +575,8 @@ func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> vo
 	for k2 in 5:
 		_part(g, wb.box(0.07, 0.005, 0.1), _m("#e8e0cc"), ct + Vector3(-0.4 + k2 * 0.18, 0.835, 0.2), Vector3(0, k2 * 0.4, 0), false)
 	for k3 in 2:
-		prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(hx - 0.7, 0, hz - 0.7 - k3 * 0.9), k3, 1.0)
-	prop(g, "props/farm/mdvl_props_crate_01.glb", Vector3(hx - 0.7, 0, hz - 2.6), 0.3, 0.8)
+		prop(g, "props/stores/barrel.glb", Vector3(hx - 0.7, 0, hz - 0.7 - k3 * 0.9), k3, 1.0)
+	prop(g, "props/stores/crate.glb", Vector3(hx - 0.7, 0, hz - 2.6), 0.3, 0.8)
 	solid(g, Vector3(hx - 0.7, 0, hz - 1.2), 1.0, 1.8, 1.0, 1.0)
 	solid(g, Vector3(hx - 0.7, 0, hz - 2.5), 1.0, 0.8, 1.0, 0.8)
 	prop(g, "props/stylized-armory/Shelve.002.fbx", Vector3(hx - 0.5, 0, -0.6), -PI / 2.0, 2.0)
@@ -677,7 +677,7 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	var av := Vector3(-hx + 4.4, 0, -hz + 2.8)
 	prop(g, "props/stylized-armory/Stylized_Anvil_001.fbx", av, 0.4, 0.8)
 	solid(g, av, 1.0, 0.8, 0.9, 0.8)
-	prop(g, "props/farm/mdvl_props_barrel_01.glb", Vector3(-hx + 0.7, 0, -hz + 4.6), 0.0, 1.0)
+	prop(g, "props/stores/barrel.glb", Vector3(-hx + 0.7, 0, -hz + 4.6), 0.0, 1.0)
 	_part(g, wb.cyl(0.36, 0.36, 0.02, 14), _m("#1c2a2e", "", 0.1), Vector3(-hx + 0.7, 0.97, -hz + 4.6), Vector3.ZERO, false)
 	solid(g, Vector3(-hx + 0.7, 0, -hz + 4.6), 0.9, 0.9, 1.0, 1.0)
 	# The workbench, racks of finished blades and a chest of stock.
@@ -686,8 +686,8 @@ func _smithy(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void
 	prop(g, "props/stylized-armory/WeaponRack.004.fbx", Vector3(hx - 0.55, 0, 0.6), -PI / 2.0, 1.7)
 	prop(g, "props/stylized-armory/WeaponRack.005.fbx", Vector3(hx - 0.55, 0, 2.6), -PI / 2.0, 1.7)
 	solid(g, Vector3(hx - 0.55, 0, 1.6), 0.9, 3.6, 1.7)
-	prop(g, "props/stylized-armory/ChestL.002.fbx", Vector3(-hx + 0.8, 0, hz - 1.4), PI / 2.0, 0.7)
-	prop(g, "props/stylized-armory/Box.001.fbx", Vector3(-hx + 0.8, 0, hz - 2.6), 0.2, 0.6)
+	prop(g, "props/stores/chest.glb", Vector3(-hx + 0.8, 0, hz - 1.4), PI / 2.0, 0.7)
+	prop(g, "props/stores/crate_open.glb", Vector3(-hx + 0.8, 0, hz - 2.6), 0.2, 0.6)
 	solid(g, Vector3(-hx + 0.8, 0, hz - 2.0), 1.0, 2.0, 0.8, 0.65)
 	prop(g, "props/farm/mdvl_props_hammer_01.glb", av + Vector3(0.3, 0.8, 0), 1.0, 0.1)
 	prop(g, "props/stylized-armory/Chain.001.fbx", Vector3(-hx + 0.35, 1.2, -hz + 2.8), PI / 2.0, 1.0)

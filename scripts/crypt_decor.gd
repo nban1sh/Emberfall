@@ -9,6 +9,7 @@ const FILE := "res://assets/crypt/decor/crypt_decor.glb"
 const SOURROOT := "res://assets/crypt/decor/sourroot.glb"      # the goblins' camp on floor 7 (art-src/sourroot/build_sourroot.py)
 const COURT := "res://assets/crypt/decor/court_decor.glb"      # the Buried Court's candles and wax (art-src/court/build_wax.py)
 const CHESTS := "res://assets/crypt/decor/chests.glb"          # the treasure chests (art-src/crypt-decor/build_chests.py)
+const STORES := "res://assets/crypt/decor/stores.glb"          # barrels and crates (art-src/stores/build_stores.py), in place of the ones in FILE
 const MASONRY := "res://assets/crypt/decor/crypt_masonry.glb"   # pillars, banners, rugs (art-src/crypt-decor/build_masonry.py)
 const DOORS := "res://assets/crypt/decor/crypt_doors.glb"       # the stairs' doorways (art-src/crypt-decor/build_doors.py)
 const ThroneRoom := preload("res://scripts/throne_room.gd")
@@ -108,7 +109,7 @@ var _mats := {}
 func _load() -> void:
 	if not _raw.is_empty() or not ResourceLoader.exists(FILE):
 		return
-	for f in [FILE, COURT, CHESTS, MASONRY, DOORS, SOURROOT, ThroneRoom.FILE]:
+	for f in [FILE, STORES, COURT, CHESTS, MASONRY, DOORS, SOURROOT, ThroneRoom.FILE]:
 		if not ResourceLoader.exists(f):
 			continue
 		var sc: Node = (load(f) as PackedScene).instantiate()
