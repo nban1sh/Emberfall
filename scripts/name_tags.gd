@@ -100,6 +100,18 @@ static func _put(cam: Camera3D, e, away: float, taken: Array, share: float) -> v
 		over.position.y = l.position.y + float(over.get_meta("over_name")) * k
 
 
+## The same for the name of a thing, such as a waystone: it doesn't grow over everything as the camera passes it.
+static func steady(l: Label3D) -> void:
+	var cam := l.get_viewport().get_camera_3d() if l.is_inside_tree() else null
+	if cam == null:
+		return
+	var away := cam.global_position.distance_to(l.global_position)
+	var a := smoothstep(FADE[0], FADE[1], away)
+	l.scale = Vector3.ONE * size_at(away)
+	l.modulate.a = a
+	l.outline_modulate.a = a
+
+
 ## How big a name is drawn at this distance, as a share of its full size.
 static func size_at(away: float) -> float:
 	return clampf(away / NEAR, 0.05, 1.0)
