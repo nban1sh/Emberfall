@@ -233,7 +233,7 @@ func _groundbreaker(at: Vector3, r: float) -> void:
 		mm.set_instance_custom_data(i, Color(far * 0.8, fx.rng.randf() - 0.4, 0, 0))
 	var c: Array = cb.attacks.SOLIDS["slab"]
 	if cb.wd.in_crypt(at.x, at.z):
-		c = [Color("#8a6d78"), Color("#54414c"), Color("#5a1f0c")]   # the crypt's own violet stone
+		c = [Color("#5c4650"), Color("#362931"), Color("#5a1f0c")]   # the crypt's own violet stone
 	var m: ShaderMaterial = fx._mat("spell_ice", {"pale": c[0], "body": c[1], "deep": c[2], "front": 0.0})
 	var mi: MultiMeshInstance3D = fx._multi_node(mm, m, r + 1.0)
 	mi.position = at
@@ -256,7 +256,6 @@ func _second_wind(e) -> void:
 	tw.tween_method(func(v: float): m.set_shader_parameter("on", v), 0.0, 1.0, 0.18)
 	tw.tween_method(func(v: float): m.set_shader_parameter("on", v), 1.0, 0.0, 0.85).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(mi.queue_free)
-	fx._ground(fx._foot(e), 1.7, 2, HEART, Color("#ffd9a0"), 0.3, 0.7)
 	var p: CPUParticles3D = _hot(26, 1.0, HEART)
 	p.explosiveness = 0.5
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING

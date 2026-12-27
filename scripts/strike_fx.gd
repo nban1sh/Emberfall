@@ -176,7 +176,7 @@ func ribbons(dt: float) -> void:
 		if _tint_t > 0.0:
 			_draw_ribbon(_ribbons[hand], w, _tint, 0.7, 1.4)
 		else:
-			_draw_ribbon(_ribbons[hand], w, Color(1.0, 0.95, 0.85), 0.32, 1.0)
+			_draw_ribbon(_ribbons[hand], w, Color(1.0, 0.95, 0.85), 0.22, 1.0)
 
 
 func _new_ribbon() -> Dictionary:
@@ -204,6 +204,9 @@ func _draw_ribbon(rb: Dictionary, wn: Node3D, col: Color, alpha: float, longer: 
 	var pts: Array = rb["pts"]
 	var mesh: ImmediateMesh = rb["mesh"]
 	pts.append([_clock, gx * Vector3(0, blade_len * 0.65, 0), gx * Vector3(0, blade_len, 0)])
+	if pts.size() > 1 and (pts[-2][2] as Vector3).distance_to(pts[-1][2]) > 4.0:
+		pts = [pts[-1]]   # carried off by a charge, not swung
+		rb["pts"] = pts
 	var feel: Dictionary = cb.main.feel
 	var life := float(feel.get("trail_life", 0.16)) * longer
 	while not pts.is_empty() and _clock - float(pts[0][0]) > life:
