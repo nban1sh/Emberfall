@@ -3,6 +3,7 @@
 ## Owned by the crypt thread. main.gd adds one of these as a child after the world is built.
 extends Node
 
+const LazySkin = preload("res://scripts/lazy_skin.gd")
 const SkeletonModel = preload("res://scripts/skeleton_model.gd")
 const CryptSecrets = preload("res://scripts/crypt_secrets.gd")
 const CryptSurprises = preload("res://scripts/crypt_surprises.gd")
@@ -715,6 +716,7 @@ func _dress(m) -> void:
 	var kit := int(absf(m.x) * 7.0) + int(absf(m.z) * 13.0)
 	if not SkeletonModel.dress(root, BONY[str(m.mob_type)], tint, armor, kit):
 		root.set_meta("bones_failed", true)
+	LazySkin.watch(root)
 
 
 const SEE_MOBS := 80.0   # metres; the crypt's dark has swallowed a creature well before that

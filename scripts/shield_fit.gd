@@ -10,6 +10,7 @@ extends SkeletonModifier3D
 ## Everything here is in metres in the shield's frame on the arm: X from the elbow to the hand, Y out of
 ## the back of the forearm (the shield's face), Z across. The numbers are data/art.json characters "shield_fit".
 
+const LazySkin = preload("res://scripts/lazy_skin.gd")
 const CELL := 0.025                  # one square of a plate's height map
 const SLAB := 0.02                   # one slice of a measured arm
 
@@ -175,7 +176,7 @@ static func measure(root: Node, skel: Skeleton3D, forearm: int, hand_bone: int, 
 	var key := str(to_arm)
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
-		if mi.skin != null and mi.mesh != null and mi.visible and mi.get_node_or_null(mi.skeleton) == skel:
+		if mi.skin != null and mi.mesh != null and mi.visible and LazySkin.skeleton_of(mi) == skel:
 			worn.append(mi)
 			key += "|%d" % mi.mesh.get_instance_id()
 	if _arms.has(key):

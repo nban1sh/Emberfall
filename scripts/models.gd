@@ -2,6 +2,7 @@ extends RefCounted
 const DeadModel = preload("res://scripts/dead_model.gd")
 const Rust = preload("res://scripts/rust.gd")
 const BossModel = preload("res://scripts/boss_model.gd")
+const LazySkin = preload("res://scripts/lazy_skin.gd")
 ## Procedural placeholder characters (humans, deer, birds).
 ## Each model is a Dictionary of named Node3D parts so code can animate it.
 ## These get replaced by rigged glTF models later; the part names stay the same.
@@ -125,6 +126,7 @@ func make_human(o: Dictionary) -> Dictionary:
 		var r: Dictionary = art.make_character(o, proc)
 		if not r.is_empty():
 			art.style(r.get("root"), "character")
+			LazySkin.watch(r.get("root"))
 			return r
 	return proc
 
@@ -325,6 +327,7 @@ func make_deer(o: Dictionary) -> Dictionary:
 		var ra: Dictionary = art.make_animal("stag" if _o(o, "stag", false) else "deer", o)
 		if not ra.is_empty():
 			art.style(ra.get("root"), "animal")
+			LazySkin.watch(ra.get("root"))
 			return ra
 	var root := Node3D.new()
 	var body := Node3D.new()
@@ -374,6 +377,7 @@ func make_beast(o: Dictionary) -> Dictionary:
 			if not bl.is_empty():
 				BossModel.dress(ra, bl, not art.smooth_parts or bool(o.get("echo", false)))
 			art.style(ra.get("root"), "animal", art.animal_look(ak))
+			LazySkin.watch(ra.get("root"))
 			return ra
 	var root := Node3D.new()
 	var body := Node3D.new()
@@ -748,6 +752,7 @@ func make_farm_animal(kind: String, o: Dictionary) -> Dictionary:
 		var ra: Dictionary = art.make_animal(kind, o)
 		if not ra.is_empty():
 			art.style(ra.get("root"), "animal")
+			LazySkin.watch(ra.get("root"))
 			return ra
 	var root := Node3D.new()
 	var body := Node3D.new()
@@ -805,6 +810,7 @@ func make_skeleton(o: Dictionary) -> Dictionary:
 	if art != null:
 		var r: Dictionary = art.make_monster(str(_o(o, "art_kind", "skeleton")), o, proc)
 		if not r.is_empty():
+			LazySkin.watch(r.get("root"))
 			if not bl.is_empty() and BossModel.dress(r, bl, not art.smooth_parts or bool(o.get("echo", false))):
 				art.style(r.get("root"), "monster", art.monster_look(str(_o(o, "art_kind", "skeleton"))))
 				return r
