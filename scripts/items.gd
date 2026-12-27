@@ -728,6 +728,8 @@ func use_item(id: String) -> void:
 	match str(item(id).get("use", "")):
 		"potion":
 			drink_potion()
+		"draught":
+			drink(id)
 		"candle":
 			main.portal.light()
 
@@ -809,6 +811,32 @@ func drink_potion() -> void:
 	potion_cd = potion_cd_max()
 	main.combat.heal(P, P.max_hp * float(data.get("potion", {}).get("heal_pct", 0.35)))
 	main.combat.fx(P, Color("#ff6a6a"), 1.2)
+	main.omens.goals.drank = true
+	_changed()
+
+
+## Whether this is a draught of any kind. They share one wait (potion_cd).
+func is_draught(id: String) -> bool:
+	return str(item(id).get("use", "")) in ["potion", "draught"]
+
+
+## Drinks a draught that puts its "buff" (items.json) on the player: the Stoneskin and the Emberfire Draught.
+func drink(id: String) -> void:
+	var P = main.P
+	if P == null or P.dead:
+		return
+	var d := item(id)
+	if count(id) <= 0:
+		hud.error("You have no %ss." % d["name"])
+		return
+	if potion_cd > 0.0:
+		hud.error("Not ready yet.")
+		return
+	remove(id, 1)
+	potion_cd = potion_cd_max()
+	main.combat.buff(P, (d["buff"] as Dictionary).duplicate())
+	main.combat.fx(P, Color(str(d["icon"][1])), 1.2)
+	main.omens.goals.drank = true
 	_changed()
 
 

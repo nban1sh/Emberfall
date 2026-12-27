@@ -164,19 +164,10 @@ func why_not(id: String, n: int) -> String:
 	return ""
 
 
-func _blocked() -> bool:
-	if main.P == null or main.P.dead:
-		return true
-	if main.combat.in_combat():
-		main.hud.error("Not while you're fighting")
-		return true
-	return false
-
-
 ## Pays for a heat and draws the two changes it offers. Returns the piece's id, which is a new one the
 ## first time (items.gd make_own), or "" when nothing happened.
 func heat(id: String, n: int) -> String:
-	if _blocked() or not main.items.item(id).has("slot") or not main.items.owns(id):
+	if main.combat.refuse_now() or not main.items.item(id).has("slot") or not main.items.owns(id):
 		return ""
 	var no := why_not(id, n)
 	if no != "":
@@ -204,7 +195,7 @@ func heat(id: String, n: int) -> String:
 ## Takes one of the offered changes, or none of them ("", the risky heat only).
 func pick(id: String, change: String) -> void:
 	var o := offer_of(id)
-	if o.is_empty() or _blocked() or (change == "" and int(o["ember"]) != 0) or (change != "" and not change in o["of"]):
+	if o.is_empty() or main.combat.refuse_now() or (change == "" and int(o["ember"]) != 0) or (change != "" and not change in o["of"]):
 		return
 	var r := record(id)
 	r.erase("temper_offer")
@@ -328,7 +319,7 @@ func scrap(id: String) -> bool:
 	if main.items.is_locked(id):
 		main.hud.error("That is locked. Ctrl-click it in your bags to unlock it.")
 		return false
-	if _blocked() or got.is_empty() or main.items.count(id) < 1:
+	if main.combat.refuse_now() or got.is_empty() or main.items.count(id) < 1:
 		return false
 	var nm := str(main.items.item(id)["name"])
 	main.items.remove(id, 1)   # which leaves room for the embers

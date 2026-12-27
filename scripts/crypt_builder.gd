@@ -52,14 +52,30 @@ var lamps: Array = []       # {"level", "pos", "flame", "light"}: fire bowls hun
 
 ## Learns where everything in the crypt is and starts on the first floor's walls on a worker thread, so
 ## they are ready by the time the outdoor world is built. build() does the rest.
-func prepare(builder) -> void:
-	wb = builder
-	wd = builder.wd
-	root = builder.root
-	base_root = builder.root
+## Starts working out floor 1's walls as soon as the crypt's data is there, while the rest of the game is
+## still being read. World data keeps the builder until world_builder.gd takes it over.
+static func head_start(world) -> void:
+	if not world.has_crypt():
+		return
+	var cb = new()
+	cb._take_world(world)
+	cb.prebuild(1, true)
+	world.set_meta("crypt_builder", cb)
+
+
+func _take_world(world) -> void:
+	wd = world
 	C = wd.C
 	y0 = wd.CRY_Y
 	ch = float(wd.cr.get("ceiling_h", 6.0))
+
+
+func prepare(builder) -> void:
+	wb = builder
+	if wd == null:
+		_take_world(builder.wd)
+	root = builder.root
+	base_root = builder.root
 	props = CryptProps.new()
 	props.cb = self
 	decor = CryptDecor.new()
@@ -70,7 +86,7 @@ func prepare(builder) -> void:
 	_chests_data()
 	_marks_data()
 	if first_shell.is_empty():
-		prebuild(1)
+		prebuild(1, true)   # the title screen waits for this floor
 
 
 func build(builder) -> void:

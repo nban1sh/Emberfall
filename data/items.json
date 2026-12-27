@@ -671,6 +671,26 @@
       ],
       "desc": "Restores 35% of your health."
     },
+    "stoneskin_draught": {
+      "name": "Stoneskin Draught",
+      "use": "draught",
+      "buff": {"id": "stoneskin", "dur": 12, "dr": 0.25},
+      "rarity": "common",
+      "stack": 10,
+      "price": 10,
+      "icon": ["potion", "#9fb4cc", "stoneskin_draught"],
+      "desc": "You take 25% less damage for 12 seconds. All draughts share one wait."
+    },
+    "emberfire_draught": {
+      "name": "Emberfire Draught",
+      "use": "draught",
+      "buff": {"id": "emberfire", "dur": 20, "more": 0.15},
+      "rarity": "common",
+      "stack": 10,
+      "price": 10,
+      "icon": ["potion", "#ff9a2a", "emberfire_draught"],
+      "desc": "You deal 15% more damage for 20 seconds. All draughts share one wait."
+    },
     "homeward_candle": {
       "name": "Homeward Candle",
       "use": "candle",
@@ -23524,7 +23544,9 @@
     "pell": {
       "greeting": "Draughts, bread, a bit of everything. And I'll buy what you can't use.",
       "goods": [
-        "healing_draught"
+        "healing_draught",
+        "stoneskin_draught",
+        "emberfire_draught"
       ]
     },
     "marta": {
@@ -23594,7 +23616,9 @@
         "recruit_trousers",
         "ironshod_boots",
         "scuffed_boots",
-        "healing_draught"
+        "healing_draught",
+        "stoneskin_draught",
+        "emberfire_draught"
       ]
     },
     "rikket": {
@@ -23602,7 +23626,9 @@
       "_note": "Sourroot Camp, floor 7 (barrow.json camps). Draughts at list price, and buys like any shop.",
       "goods": [
         "homeward_candle",
-        "healing_draught"
+        "healing_draught",
+        "stoneskin_draught",
+        "emberfire_draught"
       ]
     },
     "hooded": {

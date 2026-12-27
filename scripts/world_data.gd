@@ -158,10 +158,6 @@ func fill_rect(x: int, y: int, w: int, h: int, t: int) -> void:
 			st(xx, yy, t)
 
 
-func tower_at(cx: int, cy: int) -> void:
-	fill_rect(cx - 1, cy - 1, 3, 3, WL)
-
-
 func clear_at(x: int, y: int, r: int = 1) -> void:
 	for j in range(-r, r + 1):
 		for i in range(-r, r + 1):
