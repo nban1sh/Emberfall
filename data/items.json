@@ -1599,7 +1599,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Broadsword.004.fbx",
+        "weapon_model": "weapons/sets/runed_greatsword.glb",
         "weapon_length": 1.35
       },
       "power": 2,
@@ -1627,7 +1627,7 @@
       ],
       "tier": 4,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_06_Sword_Two-Handed_001.fbx",
+        "weapon_model": "weapons/sets/starlit_greatblade.glb",
         "weapon_length": 1.4
       },
       "power": 4,
@@ -1920,7 +1920,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe.003.fbx",
+        "weapon_model": "weapons/sets/great_double_axe.glb",
         "weapon_length": 1.7,
         "weapon": "spear"
       },
@@ -1980,7 +1980,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe.007.fbx",
+        "weapon_model": "weapons/sets/kingsguard_double_axe.glb",
         "weapon_length": 1.7,
         "weapon": "spear"
       },
@@ -2118,7 +2118,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe2.005.fbx",
+        "weapon_model": "weapons/sets/twin_moon_halberd.glb",
         "weapon_length": 1.75,
         "weapon": "spear"
       },
@@ -2178,7 +2178,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe2.007.fbx",
+        "weapon_model": "weapons/sets/royal_moon_halberd.glb",
         "weapon_length": 1.75,
         "weapon": "spear"
       },
@@ -2822,7 +2822,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Lance.fbx",
+        "weapon_model": "weapons/sets/needle_lance.glb",
         "weapon_flip": true,
         "weapon_length": 1.9
       },
@@ -2880,7 +2880,7 @@
       ],
       "tier": 4,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_09_Spear_005.fbx",
+        "weapon_model": "weapons/sets/tidecaller_trident.glb",
         "weapon_length": 1.85
       },
       "power": 4,
@@ -5448,6 +5448,9 @@
         "helm": true,
         "models": {
           "helmet": "characters/militia/militia_%s_helmet.glb"
+        },
+        "fine": {
+          "helmet": "characters/thanesworn/thanesworn_%s_helmet.glb"
         }
       }
     },
@@ -5507,18 +5510,24 @@
           "body": ""
         },
         "colors": {
-          "cloth1": "#486380",
-          "cloth2": "#5c82a3",
-          "cloth3": "#bcab90",
-          "leather1": "#765540",
-          "leather2": "#573c2b",
-          "leather3": "#7d7861",
-          "metal2": "#8a8f94"
+          "cloth1": "#c9b88f",
+          "cloth2": "#2f5a86",
+          "cloth3": "#7d6a55",
+          "leather1": "#6b452c",
+          "leather2": "#3a2a20",
+          "leather3": "#1b1714",
+          "metal2": "#8f979e",
+          "metal1": "#b08544",
+          "metal3": "#646a72"
         },
         "armor_model": "knight",
         "models": {
           "body": "characters/militia/militia_%s_body.glb",
           "shoulders": "characters/militia/militia_%s_shoulders.glb"
+        },
+        "fine": {
+          "body": "characters/thanesworn/thanesworn_%s_body.glb",
+          "shoulders": ""
         }
       }
     },
@@ -5548,6 +5557,9 @@
       "look": {
         "models": {
           "wrists": "characters/militia/militia_%s_bracers.glb"
+        },
+        "fine": {
+          "wrists": "characters/thanesworn/thanesworn_%s_bracers.glb"
         }
       }
     },
@@ -5580,6 +5592,9 @@
         },
         "models": {
           "hands": "characters/militia/militia_%s_gloves.glb"
+        },
+        "fine": {
+          "hands": "characters/thanesworn/thanesworn_%s_gloves.glb"
         }
       }
     },
@@ -5612,6 +5627,9 @@
         },
         "models": {
           "legs": "characters/militia/militia_%s_legs.glb"
+        },
+        "fine": {
+          "legs": "characters/thanesworn/thanesworn_%s_legs.glb"
         }
       }
     },
@@ -5644,6 +5662,9 @@
         },
         "models": {
           "feet": "characters/militia/militia_%s_boots.glb"
+        },
+        "fine": {
+          "feet": "characters/thanesworn/thanesworn_%s_boots.glb"
         }
       }
     },
@@ -9667,7 +9688,8 @@
           "cloth3": "#8fd4c4",
           "leather1": "#4a3a34",
           "leather2": "#2a3438",
-          "leather3": "#141b20"
+          "leather3": "#141b20",
+          "seam_light": "#1a7f7a"
         },
         "armor_model": "knight",
         "fine": {
@@ -10679,7 +10701,8 @@
           "cloth2": "#8c1b22",
           "leather1": "#5e3724",
           "leather2": "#33343a",
-          "leather3": "#17181b"
+          "leather3": "#17181b",
+          "seam_light": "#ff5a14"
         },
         "armor_model": "knight",
         "fine": {
@@ -13304,7 +13327,8 @@
           "cloth3": "#ffa040",
           "leather1": "#40302a",
           "leather2": "#2a201e",
-          "leather3": "#121010"
+          "leather3": "#121010",
+          "seam_light": "#a8480c"
         },
         "armor_model": "knight",
         "fine": {

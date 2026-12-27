@@ -8,6 +8,7 @@ const ROOT := "res://assets/"
 const BossModel = preload("res://scripts/boss_model.gd")
 const ShieldFit = preload("res://scripts/shield_fit.gd")
 const GoblinMoves = preload("res://scripts/goblin_moves.gd")
+const PlateBones = preload("res://scripts/plate_bones.gd")
 
 var cfg: Dictionary = {}
 var report: Array = []
@@ -1639,6 +1640,8 @@ func _attach_outfit(path: String, skel: Skeleton3D, material_override: Material 
 					bname = osk.get_bone_name(bi) if bi >= 0 and bi < osk.get_bone_count() else ""
 				var nb := skel.find_bone(bname)
 				if nb == -1:
+					nb = PlateBones.find(skel, bname)   # a stiff plate that sits on a joint
+				if nb == -1:
 					ok = false
 					break
 				new_skin.set_bind_bone(i, nb)
@@ -2190,6 +2193,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		else:
 			sheathe.free()
 			sheathe = null
+	PlateBones.last(skel)
 	return {"sheathe": sheathe, "root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "weight": root.get_meta("weight") if root.has_meta("weight") else null, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
 
 
@@ -2310,7 +2314,10 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 	if r.is_empty():
 		return null
 	if path.begins_with(ROOT + SET_WEAPONS):
-		return _set_piece(r["mesh"], Basis.IDENTITY)
+		var piece := _set_piece(r["mesh"], Basis.IDENTITY)
+		if two_hand:
+			_two_hand_size(piece.get_child(0), kind, path)
+		return piece
 	# Models built leaning (data/art.json weapons "align_long_axis") are first stood along their own length.
 	for al in wc.get("align_long_axis", []):
 		if path.ends_with(str(al)):
@@ -2384,11 +2391,72 @@ func weapon_node(kind: String, file: String = "", length_over: float = 0.0, tex:
 		if path.ends_with(str(go)):
 			pivot = Vector3.ZERO
 	mi.transform = Transform3D(b.scaled(Vector3(k, k, k)), -pivot * k)
+	if two_hand:
+		_two_hand_size(mi, kind, path)
 	_tex_override(mi, tex)
 	var holder := Node3D.new()
 	holder.add_child(mi)
 	holder.set_meta("file", path.trim_prefix(ROOT))
 	return holder
+
+
+var _big_cache := {}
+
+
+## Makes a two-handed weapon wider, thicker and longer past the hands (data/art.json weapons "two_hand_size").
+## The handle stays as it is, so the hands still close on it. The narrower the head, the more it widens.
+func _two_hand_size(mi: MeshInstance3D, kind: String, path: String) -> void:
+	var spec: Dictionary = cfg.get("weapons", {}).get("two_hand_size", {}).get("sword" if kind == "sword" else "pole", {})
+	if spec.is_empty() or path.begins_with(ROOT + BOSS_WEAPONS):
+		return
+	for f in cfg["weapons"]["two_hand_size"].get("as_is", []):
+		if path.ends_with(str(f)):
+			return
+	var key := "%s|%s|%s" % [path, kind == "sword", mi.transform]
+	if not _big_cache.has(key):
+		_big_cache[key] = _bigger_mesh(mi.mesh, mi.transform, spec, path.begins_with(ROOT + SET_WEAPONS))
+	mi.mesh = _big_cache[key]
+
+
+func _bigger_mesh(mesh: Mesh, xf: Transform3D, spec: Dictionary, own_size: bool) -> ArrayMesh:
+	var back := xf.affine_inverse()
+	var top := (xf * mesh.get_aabb()).end.y
+	# Where the handle ends and the full width begins, metres above the fist.
+	var from := top * float(spec.get("from", 0.0))
+	var full := top * float(spec.get("full", 0.0))
+	if spec.has("guard_m"):
+		var g := float(spec["set_guard_m"] if own_size else spec["guard_m"])
+		from = g - 0.06
+		full = g + 0.1
+	var lo := 0.0
+	var hi := 0.0
+	for v in mesh.get_faces():
+		var p := xf * v
+		if p.y > full:
+			lo = minf(lo, p.x)
+			hi = maxf(hi, p.x)
+	var narrow: Array = spec["narrow"]   # [head width in metres, times wider]
+	var broad: Array = spec["broad"]
+	var wide := remap(clampf(hi - lo, narrow[0], broad[0]), narrow[0], broad[0], narrow[1], broad[1])
+	var long := float(spec["longer"])
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		for i in vs.size():
+			var p := xf * vs[i]
+			var t := smoothstep(from, full, p.y)
+			var by := Vector3(lerpf(1.0, wide, t), long if p.y > from else 1.0, lerpf(1.0, float(spec["thicker"]), t))
+			if i < ns.size():
+				ns[i] = (back.basis * ((xf.basis * ns[i]) / by)).normalized()
+			vs[i] = back * Vector3(p.x * by.x, from + (p.y - from) * by.y, p.z * by.z)
+		a[Mesh.ARRAY_VERTEX] = vs
+		if not ns.is_empty():
+			a[Mesh.ARRAY_NORMAL] = ns
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	return out
 
 
 ## Which way a one-edged weapon model cuts, in its file's own directions (data/art.json weapons "edge").

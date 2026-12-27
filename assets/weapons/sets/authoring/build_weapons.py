@@ -796,24 +796,35 @@ def throneguard_longsword(m):
 
 @model
 def throneguard_greatsword(m):
-    # broad towards the point, notched like a headsman's blade, with candlelight in the fuller
-    m.blade([(0.30, 0.040, 0.040), (0.40, 0.033, 0.033), (0.86, 0.042, 0.042), (0.90, 0.034, 0.034), (0.94, 0.047, 0.047), (1.12, 0.040, 0.040), (1.32, 0.0, 0.0)], 0.016, RSTEEL, RSTEELE, CANDLE, 0.19, 0.12, 0.82, rows=30, smooth=False)
+    # a slab of a sword, a hand and a half wide, cut off aslant: one long edge, a thorned back with pieces broken
+    # out of it, and candlelight burning down the middle
+    back = [(0.33, 0.128), (0.62, 0.132), (0.635, 0.104), (0.68, 0.134), (0.93, 0.140), (0.945, 0.108), (1.00, 0.142), (1.30, 0.150), (1.60, 0.156)]
+    edge = [(0.33, -0.120), (0.40, -0.146), (0.76, -0.150), (0.775, -0.128), (0.80, -0.152), (1.22, -0.166), (1.34, -0.120), (1.60, 0.154)]
+    side = lambda P, y: float(np.interp(y, [q[0] for q in P], [q[1] for q in P]))
+    ys = sorted({q[0] for q in back + edge})
+    mid = lambda y: (side(back, y) + side(edge, y)) / 2
+    half = lambda y: (side(back, y) - side(edge, y)) / 2
+    m.blade([(y, half(y), half(y)) for y in ys], 0.030, RSTEEL, RSTEELE, CANDLE, 0.24, 0.13, 0.66, bend=mid, rows=16, smooth=False, tip_thick=0.6)
+    for y in (0.50, 0.79, 1.10, 1.27):   # thorns down the back
+        shard(m, (side(back, y) - 0.012, y, 0), (1, 0.75, 0), 0.0130, 0.075, RSTEELE)
     for z in (1, -1):
-        for y in (0.44, 0.60, 0.76):
-            m.plate([(-0.020, y), (0, y + 0.022), (0.020, y), (0, y + 0.010)], 0.0034, RSTEELE, 0.0009, xf=shift((0, 0, z * 0.0076)))
-    for k in (1, -1):   # parrying hooks above the leather
-        shard(m, (k * 0.030, 0.405, 0), (k * 1.0, 0.75, 0), 0.0085, 0.062, RSTEELE)
-    thorn_guard(m, 0.290, 0.150, 0.0160, 0.085)
-    m.turned([(0.021, 0.266), (0.033, 0.280), (0.033, 0.306), (0.022, 0.324)], RBLACK, 8, 0.68)
+        for y in (0.58, 0.72, 0.86, 1.00):   # bars over the light, like a lantern's
+            m.plate([(mid(y) - 0.034, y), (mid(y), y + 0.026), (mid(y) + 0.034, y), (mid(y), y + 0.008)], 0.0050, RSTEELE, 0.0012, xf=shift((0, 0, z * 0.0145)))
+        crown(m, (0.004, 0.415), z * 0.0170, 0.0380, 0.0030, RSTEELE)
+    # the block that holds the blade, and its arms
+    m.plate([(-0.135, 0.330), (-0.100, 0.375), (0.100, 0.375), (0.140, 0.330), (0.100, 0.292), (-0.100, 0.292)], 0.046, RBLACK, 0.007, RSTEEL)
+    thorn_guard(m, 0.300, 0.205, 0.0200, 0.105)
     for z in (1, -1):
-        crown(m, (0, 0.293), z * 0.0238, 0.0200, 0.0017, RSTEELE)
+        for x in (-0.062, 0.0, 0.062):
+            shard(m, (x, 0.333, z * 0.020), (0, 0.1, z), 0.0100, 0.030, RSTEELE)
+    m.turned([(0.021, 0.262), (0.033, 0.274), (0.033, 0.296), (0.024, 0.306)], RBLACK, 8, 0.68)
     m.grip(-0.060, 0.268, 0.0152, RWINE, RSTEELE, turns=12)
     for i in range(12):   # a twist of fur where the hands part
         a = TAU * i / 12
         m.spike((0.014 * math.cos(a), 0.116, 0.014 * math.sin(a)), (0.027 * math.cos(a), 0.088, 0.025 * math.sin(a)), 0.0062, ERMINE, seg=5)
     collar(m, 0.118, 0.0195, RSTEELE, 0.010)
     collar(m, -0.060, 0.0190, RSTEELE)
-    m.turned([(0.013, -0.066), (0.029, -0.080), (0.031, -0.094), (0.018, -0.114), (0.004, -0.134)], [RBLACK, RSTEEL, RSTEEL, RSTEELE], 6, 0.8)
+    m.turned([(0.013, -0.066), (0.031, -0.080), (0.035, -0.096), (0.021, -0.118), (0.010, -0.128), (0.001, -0.175)], [RBLACK, RSTEEL, RSTEEL, RBLACK, RSTEELE], 6, 0.8)
 
 
 @model
@@ -1062,16 +1073,190 @@ def awl_pike(m):
     m.turned([(0.017, 1.10), (0.020, 1.13), (0.015, 1.35), (0.001, 1.66)], [FDARK, FSTEEL, EDGE], 4)
 
 
+# ================================================================ The best of the ordinary two-handers, made to frighten
+# Drawn at full size: data/art.json weapons two_hand_size "as_is" lists them, so the game doesn't widen them again.
+DREAD, DREADE, DIRON = steel('#3a3d44'), steel('#aab0b6'), steel('#565b63')
+DRED, DHIDE, DWOOD = leather('#6a1d1c'), leather('#4a3324'), paint('#4b3323')
+DGOLD, DGOLDE, MIDN, MIDNE = steel('#a8813a'), steel('#e0bd68'), steel('#262c44'), steel('#a9b4d0')
+RUNE, STAR = light('#ff7a1c', 1.3), light('#cfdcff', 0.9)
+BRINE, BRINEE, KELP = steel('#2f5a58'), steel('#9fc4b4'), leather('#3f5a2c')
+
+
+def great_shaft(m, top, foot=-0.50, r=0.0170, butt=DIRON, tip=DREADE, wrap=DRED, cord=DHIDE):
+    """A dark shaft with a spiked foot, bound where the hands go."""
+    m.turned([(0.001, foot - 0.10), (0.012, foot - 0.04), (r + 0.005, foot), (r + 0.004, foot + 0.06), (r, foot + 0.066), (r, top)], [tip, butt, butt, butt, DWOOD], 10)
+    m.grip(-0.10, 0.10, r + 0.0015, wrap, cord, turns=8, flat=1.0, swell=0.03)
+    m.grip(0.34, 0.56, r + 0.0014, cord, wrap, turns=7, flat=1.0, swell=0.02)
+
+
+def tassel(m, y, mat, n=6, L=0.15, r=0.022):
+    for i in range(n):
+        q = turn_y(TAU * i / n)
+        m.spike(q((r, y, 0)), q((r + 0.014, y - L - 0.03 * (i % 2), 0)), 0.010, mat, tuple(q((0.008, 0, 0))), 5, 4)
+
+
+def both(m, outline, thick, mat, bevel, rim, sides=(-1, 1)):
+    """The same plate on both sides of the shaft."""
+    for k in sides:
+        m.plate([(k * x, y) for x, y in outline], thick, mat, bevel, rim)
+
+
+def head_sleeve(m, y0, y1, mat, trim, r=0.027):
+    m.turned([(0.018, y0 - 0.01), (r, y0), (r + 0.003, y0 + 0.02), (r, y0 + 0.03), (r, y1 - 0.03), (r + 0.003, y1 - 0.02), (r, y1), (0.014, y1 + 0.03)], [trim, trim, trim, mat, trim, trim, trim], 8)
+
+
+@model
+def runed_greatsword(m):
+    # a slab, widest near the point, with pieces torn from both edges and runes burning in the groove
+    k = 1.36
+    o = [(0.31, .062, .062), (0.40, .070, .070), (0.70, .076, .076), (0.715, .060, .076), (0.75, .080, .078), (0.96, .087, .084), (0.975, .087, .066), (1.01, .090, .088), (1.18, .098, .098), (1.26, .090, .090), (1.46, 0, 0)]
+    m.blade([(y, l * k, r * k) for y, l, r in o], 0.028, DREAD, DREADE, DIRON, .24, .30, .80, rows=20, smooth=False)
+    marks = [[(-.020, 0), (.020, .034)], [(0, -.004), (0, .056)], [(.020, .018), (-.020, .052)], [(-.018, .050), (.018, .050)]]
+    for z in (1, -1):
+        for i in range(6):   # each rune is an upright and two strokes
+            y = 0.44 + i * 0.105
+            for (x0, y0), (x1, y1) in (marks[1], marks[(0, 2, 3)[i % 3]], marks[(3, 0, 2)[i % 3]]):
+                m.tube([(x0, y + y0, z * 0.0105), (x1, y + y1, z * 0.0105)], 0.0042, RUNE, 4)
+    for q in (-1, 1):
+        m.plate([(q * .065, .335), (q * .165, .430), (q * .150, .360), (q * .100, .318), (q * .065, .312)], .018, DREAD, .005, DREADE)
+        P = curve([(0, .292, 0), (q * .095, .288, 0), (q * .190, .272, 0), (q * .255, .335, 0)], 10)
+        m.tube(P, [.022, .022, .021, .020, .019, .018, .016, .012, .007, .001], DIRON, 6, flat=.8, side=Y)
+        m.spike((q * .165, .268, 0), (q * .195, .200, 0), .013, DIRON, seg=6)
+    m.turned([(.022, .262), (.036, .276), (.036, .308), (.024, .326)], DIRON, 8, .72)
+    for z in (1, -1):
+        m.spike((0, .292, z * .02), (0, .292, z * .052), .013, DREADE, seg=6)
+    m.grip(-.075, .268, .0152, DRED, DHIDE, turns=13)
+    collar(m, .105, .0192, DIRON, .012)
+    m.turned([(.013, -.075), (.030, -.088), (.034, -.106), (.022, -.126), (.010, -.135), (.001, -.175)], [DIRON, DREAD, DREAD, DIRON, DREADE], 6, .85)
+
+
+@model
+def starlit_greatblade(m):
+    # night-blue steel that flares into two backswept horns below the point, with stars set down the middle
+    o = [(0.31, .070, .070), (0.42, .084, .084), (0.80, .092, .092), (1.02, .100, .100), (1.12, .150, .150), (1.17, .112, .112), (1.28, .104, .104), (1.58, 0, 0)]
+    m.blade(o, 0.026, MIDN, MIDNE, None, .22, rows=18, smooth=False)
+    for q in (-1, 1):
+        m.plate([(q * .092, 1.115), (q * .180, 1.045), (q * .205, .930), (q * .160, 1.000), (q * .092, 1.030)], .016, MIDN, .006, MIDNE)
+        m.plate([(q * .070, .345), (q * .150, .415), (q * .195, .520), (q * .185, .400), (q * .130, .325), (q * .070, .312)], .018, DGOLD, .005, DGOLDE)
+        P = curve([(0, .292, 0), (q * .100, .284, 0), (q * .190, .300, 0), (q * .260, .240, 0)], 10)
+        m.tube(P, [.021, .021, .020, .019, .018, .017, .015, .011, .006, .001], DGOLD, 6, flat=.8, side=Y)
+    for z in (1, -1):
+        for i, y in enumerate((.46, .60, .73, .85, .96, 1.12)):
+            r = (.050, .024, .036, .022, .030, .058)[i]
+            P = [((r if j % 2 == 0 else r * .26) * (.62 if j % 4 == 2 else 1) * math.sin(TAU * j / 8), y + (r if j % 2 == 0 else r * .26) * math.cos(TAU * j / 8)) for j in range(8)]
+            m.plate(P, .005, STAR, .001, xf=shift((0, 0, z * .0125)))
+        m.gem((0, .294, z * .024), (0, 0, z), .020, .020, .012, STAR)
+    m.turned([(.022, .260), (.038, .276), (.038, .310), (.024, .328)], DGOLD, 8, .72)
+    m.grip(-.075, .268, .0152, leather('#2a2f4c'), DGOLDE, turns=13)
+    collar(m, .105, .0192, DGOLD, .012)
+    m.turned([(.013, -.075), (.028, -.088), (.032, -.104), (.020, -.124), (.001, -.170)], [DGOLD, MIDN, MIDN, DGOLDE], 6, .85)
+
+
+@model
+def great_double_axe(m):
+    # two bearded slabs of black iron, their edges chipped, with a spike between
+    great_shaft(m, 1.10, -0.42)
+    head_sleeve(m, .72, 1.12, DREAD, DIRON, .029)
+    both(m, [(.015, 1.045), (.090, 1.035), (.190, 1.120), (.300, 1.245), (.345, 1.120), (.362, 1.010), (.338, .985), (.364, .950), (.356, .830), (.318, .700), (.250, .560), (.225, .700), (.165, .790), (.085, .835), (.015, .830)], .030, DREAD, .015, DREADE)
+    for q in (-1, 1):
+        for y in (.90, .98):
+            m.plate([(q * .150, y - .020), (q * .110, y), (q * .150, y + .020), (q * .240, y)], .036, DIRON, .004)
+        m.spike((q * .02, 1.085, 0), (q * .105, 1.185, 0), .014, DIRON, seg=6)
+    m.turned([(.020, 1.13), (.032, 1.16), (.020, 1.27), (.001, 1.42)], [DIRON, DREAD, DREADE], 4)
+    tassel(m, .705, DRED)
+
+
+@model
+def kingsguard_double_axe(m):
+    # gilded: a crown of blades on top, a great edge in front and a smaller hooked one behind
+    great_shaft(m, 1.10, -0.42, butt=DGOLD, tip=DGOLDE, wrap=FBLUE)
+    head_sleeve(m, .74, 1.12, DREAD, DGOLD, .029)
+    m.plate([(-.015, 1.050), (-.090, 1.045), (-.180, 1.150), (-.265, 1.310), (-.345, 1.200), (-.385, 1.050), (-.385, .890), (-.340, .740), (-.255, .600), (-.215, .740), (-.140, .820), (-.015, .840)], .030, DREAD, .013, DGOLDE)
+    m.plate([(.015, 1.045), (.090, 1.040), (.165, 1.110), (.250, 1.190), (.285, 1.060), (.280, .930), (.320, .770), (.225, .800), (.160, .850), (.085, .860), (.015, .850)], .028, DREAD, .012, DGOLDE)
+    for z in (1, -1):
+        crown(m, (-.225, .965), z * .0170, .085, .0050, DGOLDE)
+        m.gem((0, .93, z * .026), (0, 0, z), .020, .030, .014, light('#ff5a2a', .8))
+    for q, L in ((-1, .20), (0, .30), (1, .20)):   # the crown
+        m.plate([(q * .050 - .022, 1.120), (q * .050 + .022, 1.120), (q * .075 + .026, 1.170), (q * .110, 1.120 + L), (q * .075 - .026, 1.170)], .018, DGOLD, .006, DGOLDE)
+    tassel(m, .725, FBLUE)
+
+
+@model
+def twin_moon_halberd(m):
+    # two moons back to back round a long point, a spike on each
+    great_shaft(m, 1.18, -0.46, wrap=leather('#3a3450'))
+    head_sleeve(m, .80, 1.18, DREAD, DIRON)
+    A = np.linspace(-1.25, 1.25, 15)
+    moon = [(.105 + .245 * math.cos(a), .985 + .360 * math.sin(a)) for a in A]
+    inner = [(.105 + .030 * math.cos(a), .985 + .215 * math.sin(a)) for a in A[::-1]][1:-1]
+    both(m, moon + inner, .024, DREAD, .010, DREADE)
+    for q in (-1, 1):
+        for d in (-1, 1):   # the arms that hold them
+            m.plate([(q * .015, .985 + d * .030), (q * .240, .985 + d * .070), (q * .240, .985 + d * .025), (q * .015, .985)], .020, DIRON, .004)
+        m.spike((q * .335, .985, 0), (q * .425, .985, 0), .018, DREADE, seg=6)
+    m.blade([(1.19, .022, .022), (1.27, .056, .056), (1.33, .050, .050), (1.66, .0005, .0005)], .030, DREAD, DREADE, bevel=.5, rows=10, smooth=False)
+    tassel(m, .785, leather('#3a3450'))
+
+
+@model
+def royal_moon_halberd(m):
+    # a great notched axe with a beak behind and a sword's point above, edged in gold
+    great_shaft(m, 1.12, -0.46, butt=DGOLD, tip=DGOLDE)
+    head_sleeve(m, .83, 1.20, DREAD, DGOLD)
+    k = 1.22
+    axe = [(.015, 1.165), (.075, 1.150), (.140, 1.205), (.215, 1.335), (.262, 1.215), (.282, 1.110), (.262, 1.085), (.284, 1.055), (.276, .940), (.240, .820), (.185, .690), (.165, .830), (.120, .925), (.070, .965), (.015, .960)]
+    both(m, [(x * k, y) for x, y in axe], .026, DREAD, .012, DGOLDE, (-1,))
+    m.plate([(.015, 1.150), (.090, 1.140), (.175, 1.090), (.245, .985), (.225, .900), (.182, 1.010), (.115, 1.050), (.015, 1.045)], .022, DREAD, .009, DGOLDE)
+    m.spike((.02, 1.175, 0), (.140, 1.260, 0), .014, DGOLD, seg=6)
+    m.spike((.02, 1.015, 0), (.115, .945, 0), .012, DGOLD, seg=6)
+    for z in (1, -1):
+        m.plate([(-.225 + .062 * math.cos(a), 1.055 + .062 * math.sin(a)) for a in np.linspace(.9, TAU - .9, 11)] + [(-.205 + .043 * math.cos(a), 1.055 + .046 * math.sin(a)) for a in np.linspace(TAU - 1.0, 1.0, 9)], .005, DGOLDE, .001, xf=shift((0, 0, z * .0145)))
+    m.blade([(1.20, .022, .022), (1.26, .050, .050), (1.32, .056, .056), (1.66, .0005, .0005)], .032, DREAD, DGOLDE, bevel=.5, rows=10, smooth=False)
+    tassel(m, .815, DRED)
+
+
+@model
+def needle_lance(m):
+    # a needle as long as an arm, with rows of barbs that would not come out again
+    great_shaft(m, 1.06, -0.46)
+    head_sleeve(m, .96, 1.10, DREAD, DIRON, .026)
+    m.turned([(.022, 1.10), (.040, 1.16), (.030, 1.34), (.001, 1.92)], [DIRON, DREAD, DREADE], 4)
+    for y, L in ((1.15, 1.25), (1.27, 1.0), (1.38, .78), (1.48, .55)):
+        both(m, [(.018, y + .050 * L), (.075 * L, y + .010 * L), (.120 * L, y - .110 * L), (.068 * L, y - .045 * L), (.018, y - .020 * L)], .016, DREAD, .006, DREADE)
+    for z in (1, -1):
+        m.spike((0, 1.17, z * .022), (0, 1.07, z * .100), .014, DIRON, seg=6)
+    tassel(m, .955, DRED, 7)
+
+
 @model
 def glass_spear(m):
-    shaft(m, 1.06, NAVY, SILVER, NAVY, SILVER)
-    socket(m, 1.00, SILVER, COLD)
-    for i in range(3):   # silver claws hold the glass
-        n = turn_y(TAU * i / 3 + 0.5)
-        m.tube([n(p) for p in curve([(0.012, 1.10, 0), (0.044, 1.135, 0), (0.048, 1.18, 0), (0.028, 1.23, 0)], 8)], [0.006, 0.006, 0.0055, 0.005, 0.0045, 0.004, 0.003, 0.0012], SILVER, 6)
-    m.blade([(1.11, 0.017, 0.017), (1.17, 0.048, 0.048), (1.22, 0.056, 0.056), (1.36, 0.036, 0.036), (1.52, 0.0005, 0.0005)], 0.030, GLASSM, GLASSL, core=GLASSD, fuller=0.3, fuller_end=0.85, bevel=0.4, rows=16)
-    for y in (0.72, 0.80, 0.88):
-        collar(m, y, 0.0205, SILVER, 0.012, 1.0)
+    # a long splinter of glass with smaller ones round it, in silver claws
+    great_shaft(m, 1.06, -0.46, butt=SILVER, tip=SILVER, wrap=SILVER, cord=NAVY)
+    socket(m, 1.00, SILVER, COLD, r=.0185)
+    for i in range(4):
+        n = turn_y(TAU * i / 4)
+        m.tube([n(p) for p in curve([(.012, 1.08, 0), (.062, 1.125, 0), (.070, 1.19, 0), (.040, 1.27, 0)], 8)], [.009, .009, .008, .007, .006, .005, .004, .0012], SILVER, 6)
+    m.blade([(1.11, .024, .024), (1.19, .078, .070), (1.25, .092, .084), (1.27, .074, .084), (1.42, .068, .060), (1.44, .068, .044), (1.80, .0005, .0005)], .040, GLASSM, GLASSL, core=GLASSD, bevel=.36, fuller=.28, fuller_end=.85, rows=14, smooth=False)
+    for q in (-1, 1):
+        shard(m, (q * .045, 1.15, 0), (q * .55, 1, 0), .024, .230, GLASSL)
+        shard(m, (q * .035, 1.12, 0), (q * 1.4, .55, 0), .017, .150, GLASSM)
+    for y in (.72, .80, .88):
+        collar(m, y, .0225, SILVER, .012, 1.0)
+
+
+@model
+def tidecaller_trident(m):
+    # sea-green bronze: three barbed tines, the outer two bent like a wave
+    great_shaft(m, 1.04, -0.46, butt=BRINE, tip=BRINEE, wrap=KELP)
+    head_sleeve(m, .90, 1.12, BRINE, DGOLD, .028)
+    for q in (-1, 1):
+        P = curve([(0, 1.07, 0), (q * .095, 1.065, 0), (q * .180, 1.135, 0), (q * .165, 1.27, 0), (q * .190, 1.36, 0)], 13)
+        m.tube(P, [.024] * 8 + [.023, .021, .019, .017, .015], BRINE, 7, flat=.75, side=Z)
+        m.plate([(q * .165, 1.335), (q * .110, 1.300), (q * .140, 1.400), (q * .215, 1.620), (q * .245, 1.420), (q * .275, 1.270), (q * .215, 1.335)], .022, BRINE, .009, BRINEE)
+        m.spike((q * .165, 1.090, 0), (q * .265, 1.030, 0), .016, DGOLD, seg=6)
+        m.gem((0, 1.065, q * .024), (0, 0, q), .024, .024, .014, light('#5fe0c8', .8))
+    m.plate([(-.018, 1.10), (-.020, 1.38), (-.085, 1.310), (-.060, 1.450), (0, 1.780), (.060, 1.450), (.085, 1.310), (.020, 1.38), (.018, 1.10)], .028, BRINE, .011, BRINEE)
+    tassel(m, .895, KELP, 7, .19)
 
 
 for name, fn in MADE.items():

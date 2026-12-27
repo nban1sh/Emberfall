@@ -18,7 +18,7 @@ const DROP_SECS := 2.6       # the longest a drop lasts, from a tall boss's shou
 const RATE := {"burn": 26.0, "bleed": 9.0, "poison": 8.0}   # how many a second come off one body
 const POISON := Color("#4f9a2b")
 const MOST_BODIES := 24      # the nearest ones, in a crowd
-const NOT_BODY := ["finger", "thumb", "index", "middle", "ring", "pinky", "toe", "eye", "jaw", "brow", "lip", "tongue",
+const NOT_BODY := ["plate", "finger", "thumb", "index", "middle", "ring", "pinky", "toe", "eye", "jaw", "brow", "lip", "tongue",
 	"ik", "pole", "target", "weapon", "prop", "nub", "end", "cape", "cloak", "hair", "attach", "rope", "chain", "cloth", "feather"]
 
 var cb
