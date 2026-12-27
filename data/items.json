@@ -1599,7 +1599,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Broadsword.004.fbx",
+        "weapon_model": "weapons/sets/runed_greatsword.glb",
         "weapon_length": 1.35
       },
       "power": 2,
@@ -1627,7 +1627,7 @@
       ],
       "tier": 4,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_06_Sword_Two-Handed_001.fbx",
+        "weapon_model": "weapons/sets/starlit_greatblade.glb",
         "weapon_length": 1.4
       },
       "power": 4,
@@ -1920,7 +1920,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe.003.fbx",
+        "weapon_model": "weapons/sets/great_double_axe.glb",
         "weapon_length": 1.7,
         "weapon": "spear"
       },
@@ -1980,7 +1980,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe.007.fbx",
+        "weapon_model": "weapons/sets/kingsguard_double_axe.glb",
         "weapon_length": 1.7,
         "weapon": "spear"
       },
@@ -2118,7 +2118,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe2.005.fbx",
+        "weapon_model": "weapons/sets/twin_moon_halberd.glb",
         "weapon_length": 1.75,
         "weapon": "spear"
       },
@@ -2178,7 +2178,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/Axe2.007.fbx",
+        "weapon_model": "weapons/sets/royal_moon_halberd.glb",
         "weapon_length": 1.75,
         "weapon": "spear"
       },
@@ -2822,7 +2822,7 @@
       ],
       "tier": 3,
       "look": {
-        "weapon_model": "weapons/stylized-armory/SFML_Lance.fbx",
+        "weapon_model": "weapons/sets/needle_lance.glb",
         "weapon_flip": true,
         "weapon_length": 1.9
       },
@@ -2880,7 +2880,7 @@
       ],
       "tier": 4,
       "look": {
-        "weapon_model": "weapons/rpg-free/PP_Theme_09_Spear_005.fbx",
+        "weapon_model": "weapons/sets/tidecaller_trident.glb",
         "weapon_length": 1.85
       },
       "power": 4,
