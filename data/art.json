@@ -1386,7 +1386,7 @@
         ]
       },
       "people": {
-        "_note": "The painted people (made by authoring/build_people.py): heads, hair, beards and bare skin, %s is male or female and %d the number saved with the character (beards: the face, then the beard). hide_beard lists the closed and masked headgear (part of its file's path) that a beard would stick out of; hair goes under any headgear. low_detail is how soon the far versions take over on the Low preset (1 = as on the others). The ink and scar sheets hold four drawings each, one per colour channel.",
+        "_note": "The painted people (made by authoring/new_people, see its README; the older authoring/build_people.py would overwrite them with the previous ones): heads, hair, beards and bare skin, %s is male or female and %d the number saved with the character (beards: the face, then the beard). hide_beard lists the closed and masked headgear (part of its file's path) that a beard would stick out of; hair goes under any headgear. low_detail is how soon the far versions take over on the Low preset (1 = as on the others). The ink and scar sheets hold four drawings each, one per colour channel.",
         "faces": 8,
         "head": "characters/people/head_%s_%d.glb",
         "hair": "characters/people/hair_%s_%d.glb",
@@ -1803,6 +1803,8 @@
     "fist_thumb_wrap": true,
     "_fist_note": "fist_curl_deg curls each finger joint round the handle. fist_thumb_over_m / fist_thumb_toward_index_m aim the thumb at a point just past the handle on the finger side, toward the index finger, so it closes over the index finger; fist_thumb_deg then bends its outer joints. (fist_thumb_wrap / fist_thumb_base_deg are the older way, used only without fist_thumb_over_m.)",
     "_grip_frame_note": "grip_frame false on a kind keeps the plain grip_rot_deg / rot_deg placement with open fingers instead of closing the fist round the handle (bows, which stand upright from the hand).",
+    "fit_handle": {"along": 0.92, "skin_m": 0.021, "finger_m": 0.0118, "thumb_m": 0.0125, "index_m": 0.022, "min_m": 0.009, "max_m": 0.03},
+    "_fit_handle_note": "People's hands are fitted to each handle's own thickness: the handle lies on the palm's skin (skin_m from the bones, along the way from wrist to knuckles) and every finger joint closes until it touches (scripts/fist_modifier.gd _wrap). finger_m and thumb_m are half a finger's thickness. The other grip_ and fist_ values here are for other bodies.",
     "grip_along": 0.83,
     "grip_palm_m": 0.022,
     "grip_tilt_deg": 6.0,

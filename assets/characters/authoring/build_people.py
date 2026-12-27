@@ -1,4 +1,5 @@
-"""Builds the people: heads, hair, beards, bare bodies and the sheets they are painted from.
+"""OUT OF DATE: ../people now comes from new_people/ (see its README). Running this into ../people puts the previous people back.
+Builds the people: heads, hair, beards, bare bodies and the sheets they are painted from.
 Needs `pip install bpy numpy pillow`. From this folder:
   python3 build_people.py ../people            everything (about four minutes; the jobs can run side by side)
   python3 build_people.py ../people heads male      one job: heads | hair | beards | body | marks, then male or female
