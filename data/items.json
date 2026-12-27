@@ -1,7 +1,9 @@
 {
-  "about": "Items, loot tables and vendors. Money is in copper: 100 copper = 1 silver, 100 silver = 1 gold. Gear stats: armor, power (adds to every hit), health, damage (added to weapon damage). 'level' is the level needed to equip. Sell price is a quarter of 'price' unless 'sell' is given.",
+  "about": "Items, loot tables and vendors. Money is in copper: 100 copper = 1 silver, 100 silver = 1 gold. Gear stats: armor, power (adds to every hit), health, damage (added to weapon damage). 'level' is the level needed to equip. Sell price is a quarter of 'price' unless 'sell' is given, times 'sell_mult'. 'coin_mult' raises the coins that monsters and chests drop.",
   "bag_slots": 50,
   "sell_fraction": 0.25,
+  "sell_mult": 1.25,
+  "coin_mult": 1.25,
   "rarity": {
     "poor": {
       "name": "Poor",
