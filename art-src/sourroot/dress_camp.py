@@ -32,7 +32,7 @@ FIRE = (62, 78)
 THINGS = [
     ("gob_gate", 53, 82, -90, False), ("gob_sign", 44.4, 81.3, -35, False),
     ("gob_pot", *FIRE, 20, True), ("gob_rug", 62, 76.9, 0, False, 0.58),
-    ("gob_chair", 62, 76, 0, True), ("gob_log", 61, 79, 135, True), ("gob_log", 63, 79, -135, True),
+    ("gob_chair", 62, 76, 0, True, 0.85), ("gob_log", 61, 79, 135, True), ("gob_log", 63, 79, -135, True),
     ("gob_stall", 57, 75, 8, True), ("gob_mat", 57.2, 76.0, 8, False),
     ("gob_hut_a", 62, 73, 0, True), ("gob_mat", 62, 74.0, 0, False), ("gob_rack", 60, 73, 0, True),
     ("gob_hut_b", 67, 74, -40, True), ("gob_mat", 66.4, 74.75, -40, False), ("gob_nest", 65.0, 75.7, -50, False),

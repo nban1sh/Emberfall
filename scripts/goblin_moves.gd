@@ -10,6 +10,7 @@ extends Node3D
 const SEATED := ["sit", "warm", "doze"]
 const LENGTH := {"sit": 10.0, "warm": 6.0, "doze": 9.0, "stir": 3.2, "tinker": 4.0}
 const TOOLS := {"stir": "ladle", "tinker": "hammer"}
+const UPPER := ["Spine02", "Spine01", "Spine", "LeftShoulder", "RightShoulder", "neck", "Head"]
 const STEP := 0.1            # seconds between keys
 
 var skel: Skeleton3D
@@ -96,23 +97,25 @@ static func _pose(kind: String, t: float, seat: float) -> Dictionary:
 			var sink := smoothstep(0.5, 6.2, t) * (1.0 - smoothstep(6.5, 6.85, t))
 			var start := smoothstep(6.5, 6.8, t) * (1.0 - smoothstep(7.2, 8.8, t))
 			return {"hips": Vector3(0, seat + 9.0, -6), "lean": -0.1 + 0.34 * sink - 0.1 * start, "nod": 0.1 + 0.62 * sink - 0.25 * start,
-				"look": 0.5 * start * sin(t * 4.0), "hands": [Vector3(19, seat + 34 - 5 * sink, 17), Vector3(-19, seat + 33 - 5 * sink, 18)], "out": 1.0,
+				"look": 0.5 * start * sin(t * 4.0), "hands": [Vector3(17, seat + 22 - 2 * sink, 15), Vector3(-19, seat + 21 - 2 * sink, 13)], "out": 1.0, "calm": 0.8,
 				"feet": [Vector3(15, maxf(10.7, seat * 0.8), 36), Vector3(-20, maxf(10.7, seat * 0.8), 31)], "knees": Vector3(0, 1, 0.3), "splay": 0.35}
-	var hy := seat + 8.0
-	var foot := maxf(10.7, hy - 33.0)
-	var p := {"hips": Vector3(0, hy, -4), "lean": 0.04 + 0.03 * sway, "nod": 0.06, "look": 0.35 * sin(w), "out": 0.9,
-		"hands": [Vector3(15, hy + 10, 20), Vector3(-15, hy + 10, 20)], "feet": [Vector3(14, foot, 24), Vector3(-14, foot, 25)],
-		"knees": Vector3(0, 1, 0.4), "splay": 0.2}
+	# Far enough forward for the knees to clear the front of the seat, with the thighs on it and the feet on the floor.
+	var hy := seat + 11.5
+	var hz := 9.0 if kind == "sit" else 3.0
+	var p := {"hips": Vector3(0, hy, hz), "lean": 0.02 + 0.03 * sway, "nod": 0.06, "look": 0.35 * sin(w), "out": 1.6, "calm": 0.8,
+		"hands": [Vector3(31, hy + 12, hz + 4), Vector3(-31, hy + 12, hz + 4)],      # on the arms of the chair
+		"feet": [Vector3(13, 10.7, hz + 24), Vector3(-14, 10.7, hz + 26)], "knees": Vector3(0, 0.5, 1), "splay": 0.15}
 	if kind == "sit":            # a bite of root, and a chew
 		var bite := smoothstep(5.6, 6.6, t) * (1.0 - smoothstep(7.4, 8.4, t))
-		p["hands"][1] = (p["hands"][1] as Vector3).lerp(Vector3(-5, hy + 42, 17), bite)
+		p["hands"][1] = (p["hands"][1] as Vector3).lerp(Vector3(-7, hy + 25, hz + 21), bite)
 		p["nod"] = 0.06 + 0.14 * bite + (0.04 * sin(t * 14.0) if t > 7.2 and t < 9.4 else 0.0)
 	else:                        # hands to the fire, rubbed together now and then
 		var rub := smoothstep(3.6, 4.0, t) * (1.0 - smoothstep(5.2, 5.7, t))
 		var r := 2.5 * sin(t * 13.0) * rub
-		p["lean"] = 0.26 + 0.03 * sway
+		p["out"] = 0.8
+		p["lean"] = 0.2 + 0.03 * sway
 		p["look"] = 0.12 * sway
-		p["hands"] = [Vector3(lerpf(11, 3, rub), hy + 21 + 1.5 * sway, 36 + r), Vector3(lerpf(-11, -3, rub), hy + 21 - 1.5 * sway, 36 - r)]
+		p["hands"] = [Vector3(lerpf(12, 4, rub), hy + 13 + 1.5 * sway, 35 + r), Vector3(lerpf(-12, -4, rub), hy + 13 - 1.5 * sway, 35 - r)]
 	return p
 
 
@@ -128,11 +131,14 @@ static func _solve(sk: Skeleton3D, idle: Animation, turn: Dictionary, at: float,
 	var aim := {}                # bone -> the way it has to point
 	var level := {}              # feet stay flat on what they stand on
 	var lean := Quaternion(Vector3.RIGHT, float(p["lean"]))
+	var calm: float = p.get("calm", 0.0)      # how far the back and neck come up out of the idle's fighting crouch
 	var id := func(nm: String) -> int: return sk.find_bone(nm)
 	for b in n:
 		var par := sk.get_bone_parent(b)
 		var rest := sk.get_bone_rest(b)
 		var own: Quaternion = idle.rotation_track_interpolate(turn[b], at) if turn.has(b) else rest.basis.get_rotation_quaternion()
+		if calm > 0.0 and sk.get_bone_name(b) in UPPER:
+			own = own.slerp(rest.basis.get_rotation_quaternion(), calm)
 		var pg: Quaternion = g[par] if par >= 0 else Quaternion.IDENTITY
 		pos[b] = (pos[par] as Vector3) + pg * rest.origin if par >= 0 else p["hips"]
 		var nm := sk.get_bone_name(b)

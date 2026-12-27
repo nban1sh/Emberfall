@@ -1141,7 +1141,7 @@
     "monster": "goblin",
     "name_m": 16,
     "moves": "sit",
-    "seat": 0.42,
+    "seat": 0.35,
     "color": "#6a7c48",
     "scale": 1.15,
     "label_y": 1.4
