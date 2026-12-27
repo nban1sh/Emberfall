@@ -2639,95 +2639,6 @@ func _obj_material(name: String, dir: String) -> StandardMaterial3D:
 	return m
 
 
-const GATE_AURA_SHADER := """
-shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
-uniform vec4 aura_color : source_color = vec4(0.9, 0.65, 0.34, 1.0);
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-void fragment() {
-	vec2 uv = UV;
-	float flow = noise(vec2(uv.x * 9.0 + TIME * 0.12, uv.y * 5.0 - TIME * 0.18));
-	float inner = smoothstep(0.03, 0.22, uv.x) * (1.0 - smoothstep(0.78, 0.97, uv.x));
-	float edge = exp(-min(uv.y, 1.0 - uv.y) * 24.0);
-	float side_wisp = 1.0 - smoothstep(0.02, 0.2, min(uv.x, 1.0 - uv.x));
-	ALBEDO = aura_color.rgb * (0.8 + flow * 0.8);
-	ALPHA = min(0.42, inner * (0.15 + flow * 0.22) + edge * 0.14 + side_wisp * flow * 0.18);
-}
-"""
-
-
-## A wrought-iron gate with faint moving grave-light behind it.
-func crypt_gate_node(size: Vector2, aura_color: Color = Color("#e6ad62")) -> Node3D:
-	var holder := Node3D.new()
-	var w := size.x
-	var h := size.y
-	var aura_shader := Shader.new()
-	aura_shader.code = GATE_AURA_SHADER
-	var aura_mat := ShaderMaterial.new()
-	aura_mat.shader = aura_shader
-	aura_mat.set_shader_parameter("aura_color", aura_color)
-	var q := QuadMesh.new()
-	q.size = Vector2(w + 0.48, h + 0.24)
-	var aura := MeshInstance3D.new()
-	aura.mesh = q
-	aura.material_override = aura_mat
-	aura.position = Vector3(0, h * 0.5, -0.035)
-	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(aura)
-
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color("#625b4f")
-	iron.metallic = 0.35
-	iron.roughness = 0.6
-	var bronze := StandardMaterial3D.new()
-	bronze.albedo_color = Color("#604b32")
-	bronze.metallic = 0.45
-	bronze.roughness = 0.62
-	var rail_depth := 0.085
-	var leaf := Node3D.new()
-	leaf.position = Vector3(-w * 0.5, 0, 0.06)
-	leaf.rotation.y = -0.18
-	holder.add_child(leaf)
-	for x in [0.0, w]:
-		_gate_bar(leaf, Vector3(x, h * 0.5, 0), Vector3(0.095, h, rail_depth), iron)
-	for y in [0.055, h - 0.055]:
-		_gate_bar(leaf, Vector3(w * 0.5, y, 0), Vector3(w, 0.11, rail_depth), iron)
-	for i in 7:
-		var x: float = lerpf(-w * 0.41, w * 0.41, float(i) / 6.0)
-		x += w * 0.5
-		_gate_bar(leaf, Vector3(x, h * 0.5, 0.04), Vector3(0.052, h - 0.22, 0.055), iron)
-		var tip := CylinderMesh.new()
-		tip.top_radius = 0.0
-		tip.bottom_radius = 0.052
-		tip.height = 0.14
-		tip.radial_segments = 6
-		_gate_part(leaf, tip, iron, Vector3(x, h - 0.06, 0.04))
-	for y in [h * 0.34, h * 0.66]:
-		_gate_bar(leaf, Vector3(w * 0.5, y, 0.05), Vector3(w, 0.065, 0.065), iron)
-	for x in [0.0, w]:
-		for y in [h * 0.34, h * 0.66]:
-			_gate_bar(leaf, Vector3(x, y, 0.07), Vector3(0.14, 0.12, 0.11), bronze)
-	return holder
-
-
-func _gate_bar(parent: Node3D, pos: Vector3, dimensions: Vector3, material: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	_gate_part(parent, mesh, material, pos)
-
-
-func _gate_part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3) -> void:
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = pos
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(instance)
-
 func _own_players(n: Node) -> Array:
 	var out: Array = []
 	_players(n, out)
@@ -2744,10 +2655,6 @@ func _own_meshes(n: Node) -> Array:
 	var out: Array = []
 	_mesh_instances(n, out)
 	return out
-
-
-func anim_speed(role: String) -> float:
-	return float(cfg.get("characters", {}).get(role + "_speed", 1.0))
 
 
 ## A four-legged animal with its own clips (art.json "animals": file, height_m, yaw_deg, clips),

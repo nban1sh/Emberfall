@@ -212,6 +212,7 @@ func init_player(p, lv: int, xp: int) -> void:
 	p.swing = 0.5
 	p.swing_off = 0.9
 	p.cast = null
+	_early = {}
 
 
 func _player_stats(p) -> void:
@@ -244,12 +245,6 @@ func auto_range(t) -> float:
 
 # ---------------- creatures ----------------
 var _to_spawn: Array = []   # [type, spawn point] of the creatures still to come, last one first
-
-
-## Puts every creature in the world.
-func spawn_all() -> void:
-	plan_spawns()
-	spawn_rest()
 
 
 ## Lists the creatures to come. Then spawn_some() puts them in the world a few a frame, or spawn_rest() all.
@@ -472,6 +467,8 @@ func in_combat() -> bool:
 
 
 var _fought := -100.0     # when the player and a creature last fought; swinging at the air doesn't count
+const EARLY := 0.4       # how many seconds too early a press on an ability still counts
+var _early := {}         # the ability pressed too early, and the target it was meant for
 var _mana_due := -1.0   # mana that still comes back by itself in the crypt since the last fight; -1: not worked out yet
 
 
@@ -1194,6 +1191,56 @@ func _power_amount(v: Array) -> float:
 	return (float(v[0]) * (1.0 + (power(P.lv) - 1.0) * 0.12) + P.power * float(v[1])) * rng.randf_range(0.92, 1.08)
 
 
+## The player's key or click. Pressed up to EARLY seconds before the ability can be used, it is remembered and
+## used the moment it can be. The last press counts.
+func press(id: String) -> void:
+	var wait := _wait_for(id)
+	if wait > 0.0 and wait <= EARLY:
+		_early = {"id": id, "target": main.P.target}
+		return
+	_early = {}
+	use_ability(id)
+
+
+## Whether the player can't change gear, talents or enchantments just now. Says why, in a fight.
+func refuse_now() -> bool:
+	if main.P == null or main.P.dead:
+		return true
+	if in_combat():
+		hud.error("Not while you're fighting")
+		return true
+	return false
+
+
+## Seconds until nothing but time stands in the way of an ability: the pause after the last one, a spell
+## still being cast, its own cooldown. 0 when it isn't time that stops it.
+func _wait_for(id: String) -> float:
+	var P = main.P
+	if P == null or P.dead or not abil.has(id) or stunned(P):
+		return 0.0
+	var wait := float(P.cds.get(id, 0.0))
+	if bool(abil[id].get("gcd", true)):
+		wait = maxf(wait, P.gcd)
+		if P.cast != null:
+			wait = maxf(wait, float(P.cast["total"]) - float(P.cast["t"]))
+	return maxf(wait, 0.0)
+
+
+## Uses the ability pressed early once its time has come. It is forgotten when things have changed since:
+## the player fell, was stunned or picked another target, or the target died.
+func _tick_early() -> void:
+	if _early.is_empty():
+		return
+	var P = main.P
+	var t = _early["target"]
+	if P.dead or stunned(P) or P.target != t or (t != null and not alive(t)):
+		_early = {}
+	elif _wait_for(_early["id"]) <= 0.0:
+		var id: String = _early["id"]
+		_early = {}
+		use_ability(id)
+
+
 func use_ability(id: String) -> void:
 	var P = main.P
 	if P == null or P.dead or not abil.has(id):
@@ -1621,6 +1668,7 @@ func tick(dt: float) -> void:
 					_mana_due -= back
 				P.rage = minf(rage_max(), P.rage + back)
 		_tick_cast(dt)
+		_tick_early()
 		var t = P.auto
 		if alive(t):
 			P.swing -= dt
@@ -2062,6 +2110,7 @@ func _tick_cast(dt: float) -> void:
 	var walk_ok: bool = a.get("cast_move", false)
 	if ((P.moving or P.air) and not walk_ok) or stunned(P) or (tgt != null and not alive(tgt)):
 		P.cast = null
+		_early = {}
 		hud.set_cast(-1.0, "")
 		hud.error("Interrupted")
 		return

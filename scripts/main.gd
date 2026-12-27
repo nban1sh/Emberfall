@@ -4,6 +4,7 @@ extends Node3D
 
 const WorldData = preload("res://scripts/world_data.gd")
 const WorldBuilder = preload("res://scripts/world_builder.gd")
+const NameTags = preload("res://scripts/name_tags.gd")
 const SpeedTest = preload("res://scripts/speed_test.gd")
 const StaticMerge = preload("res://scripts/static_merge.gd")
 const Models = preload("res://scripts/models.gd")
@@ -279,6 +280,7 @@ func _ready() -> void:
 	if kept.is_empty():
 		wd = WorldData.new()
 		wd.load_crypt("res://data/barrow.json")
+		WorldBuilder.CryptBuilder.head_start(wd)
 		# The zone is worked out on another thread while the models and textures are read.
 		var zone := WorkerThreadPool.add_task(wd.load_zone.bind("res://data/thornwatch_woods.json"))
 		art_assets = ArtAssets.new()
@@ -1343,7 +1345,7 @@ func _process(delta: float) -> void:
 	sky.update(time_of_day, dt, false)
 	_animate_props(dt)
 	if started:
-		_declutter_labels()
+		NameTags.place(self)
 
 	if audio != null:
 		place_sound.update(self, dt)
@@ -2249,7 +2251,7 @@ func sfx_own(event: String) -> void:
 
 func use_ability(id: String) -> void:
 	if started:
-		combat.use_ability(id)
+		combat.press(id)
 
 
 func release_spirit() -> void:
@@ -3244,53 +3246,3 @@ func toggle_music_setting() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit_game()
-
-
-## Mob nameplates that would overlap on screen are stacked upward, nearest one lowest,
-## the way MMO nameplates are, so a pack of wolves doesn't print one smeared label.
-func _declutter_labels() -> void:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var shown: Array = []
-	for e in combat.mobs:
-		if e.dead or e.label == null or not e.label.visible:
-			continue
-		var l: Label3D = e.label
-		if not l.has_meta("base_y"):
-			l.set_meta("base_y", l.position.y)
-		var w := l.global_position
-		if cam.is_position_behind(w):
-			continue
-		shown.append([cam.global_position.distance_to(w), e])
-	shown.sort_custom(func(a, b): return a[0] < b[0])
-	var rects: Array = []
-	for it in shown:
-		var e = it[1]
-		var l: Label3D = e.label
-		var root: Node3D = e.m["root"]
-		var sc: float = maxf(root.global_transform.basis.get_scale().y, 0.01)
-		l.position.y = float(l.get_meta("base_y"))
-		var lines: int = l.text.count("\n") + 1
-		var longest := 0
-		for part in l.text.split("\n"):
-			longest = maxi(longest, part.length())
-		# Up close a world-sized name fills the screen, so shrink it near the camera.
-		var near_k := clampf(float(it[0]) / 7.0, 0.4, 1.0)
-		l.scale = Vector3.ONE * near_k
-		var hw: float = l.font_size * l.pixel_size * sc * near_k
-		var size_w := Vector2(longest * hw * 0.55, lines * hw * 1.15)
-		for _i in 6:
-			var c := cam.unproject_position(l.global_position)
-			var up := cam.unproject_position(l.global_position + Vector3(0, size_w.y, 0))
-			var px_per_m: float = maxf(absf(c.y - up.y) / maxf(size_w.y, 0.001), 0.001)
-			var r := Rect2(c - Vector2(size_w.x, size_w.y) * px_per_m * 0.5, size_w * px_per_m)
-			var hit := false
-			for r0 in rects:
-				if r.intersects(r0):
-					hit = true
-					break
-			if not hit:
-				rects.append(r)
-				break
-			l.position.y += size_w.y / sc
