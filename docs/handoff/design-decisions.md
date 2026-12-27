@@ -6,6 +6,10 @@ Changed by the owner only. The main account keeps this page up to date.
 - 3D, desktop first, Godot 4.
 - Art: stylized, smooth and clear. The chunky low-poly dungeon look is not ruled out. Crypt reference: chunky
   bevelled carved stone, painted edge highlights, violet and teal light, pointed arches, warm skulls.
+- Art direction, "fire in the dark" (2026-12-26): a warm, safe world above, a cold violet crypt below, fire linking them.
+  Fort: honey stone, terracotta, deep blue. Woods: green with ember-orange leaves. Crypt: violet stone and pale bone.
+  Strong orange is for fire and moments of power. Painted, not photographed: broad strokes, little fine detail.
+  Emblem: a flame in a ring of chain. Names and titles in Cinzel, longer text in the plain letters.
 - Free assets only, otherwise made in code or in Blender. No ice theme.
 - Two factions: the Allied Powers (humans, halflings, dwarves, elves) and the Wild Tribes (orcs, trolls,
   minotaurs, imps). Only humans can be picked at launch.
@@ -22,7 +26,7 @@ Changed by the owner only. The main account keeps this page up to date.
 - Monsters do not come back on a floor the player is working through.
 
 ## Keep
-- The starting area stays as it is. The music stays as it is.
+- The starting area keeps its layout and feel (its colors may follow the art direction). The music stays as it is.
 - At least 30 frames a second on the target PC without lowering how anything looks.
 
 ## On hold

@@ -108,16 +108,6 @@ func _flame(at: Vector3, s: float) -> void:
 	wb.crypt_build._add_flame(g, at, s)
 
 
-## The keep's plain flames become the crypt's painted ones.
-func _better_flames(from: int) -> void:
-	for f in wb.flames.slice(from):
-		if f is MeshInstance3D:
-			var tall: float = (f.mesh as CylinderMesh).height / 0.35
-			wb.crypt_build._add_flame(f.get_parent(), f.position - Vector3(0, 0.12 * tall, 0), 0.75 * tall if tall < 1.0 else 0.5 * tall)
-			wb.flames.erase(f)
-			f.free()
-
-
 # ---------------- a room ----------------
 ## stage 0 is the house as it was found; see house.gd stage().
 func make(nm: String, at: Vector3, stage: int) -> Dictionary:
@@ -152,7 +142,6 @@ func make(nm: String, at: Vector3, stage: int) -> Dictionary:
 		"upstairs":
 			_upstairs()
 	wb.root = world
-	_better_flames(flames)
 	for l in wb.crypt_lights.slice(lamps):
 		l.set_meta("base_energy", l.light_energy)
 	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(stage), "top": top, "w": w, "d": d}

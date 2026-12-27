@@ -31,7 +31,7 @@ const SCAR_NAMES := ["None", "Eye", "Cheek", "Claw marks", "Nose and lip"]
 var main
 var wd
 var game: Dictionary
-var serif: SystemFont
+var serif: Font
 var ui_root: Control
 var title_screen: TitleScreen   # the first screen: Play, Settings, What's New, Exit
 var title_box: PanelContainer
@@ -221,9 +221,7 @@ func setup(main_ref, world, game_data: Dictionary) -> void:
 	main = main_ref
 	wd = world
 	game = game_data
-	serif = SystemFont.new()
-	serif.font_names = PackedStringArray(["Cinzel", "Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", "serif"])
-	serif.font_weight = 700
+	serif = load("res://assets/ui/title/cinzel_extrabold.ttf")   # the game name's own lettering, the same on every computer
 	_make_map_texture()
 	ui_root = Control.new()
 	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
