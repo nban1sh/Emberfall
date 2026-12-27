@@ -1,0 +1,11 @@
+{
+	"date": "2026-12-26",
+	"new": [
+		"An ability you press just before it is ready now goes off the moment it can, so your attacks flow into each other."
+	],
+	"changed": [
+		"The game starts faster from the second time you open it.",
+		"Names over people and creatures stay a readable size when you walk up to them, and no longer cover each other.",
+		"The message box has a carved frame like the other windows, and every button in the corner has a picture."
+	]
+}

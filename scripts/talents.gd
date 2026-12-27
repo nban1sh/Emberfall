@@ -89,20 +89,11 @@ func respec_cost() -> int:
 
 
 # ---------------- picking ----------------
-func _blocked() -> bool:
-	if main.P == null or main.P.dead:
-		return true
-	if main.combat.in_combat():
-		main.hud.error("Not while you're fighting")
-		return true
-	return false
-
-
 ## Takes everything chosen in the talent window at once: talents (a list of ids), a specialization
 ## ("" for none) and boss powers (boss -> power id). What isn't open to the player is left out.
 ## False, with nothing taken, when the player can't change talents right now.
 func accept(ids: Array, spec_id: String, power_ids: Dictionary) -> bool:
-	if _blocked():
+	if main.combat.refuse_now():
 		return false
 	var t := tree()
 	var new_spec: bool = spec == "" and t.get("specs", {}).has(spec_id) and _lv() >= int(t["spec_level"])
@@ -168,7 +159,7 @@ func power(boss: String, id: String) -> Dictionary:
 
 ## Takes every talent, the specialization and the boss powers back, to be picked again. False if it was refused.
 func respec() -> bool:
-	if _blocked() or (picks.is_empty() and spec == "" and powers.is_empty()):
+	if main.combat.refuse_now() or (picks.is_empty() and spec == "" and powers.is_empty()):
 		return false
 	var cost := respec_cost()
 	if main.items.money < cost:

@@ -147,14 +147,6 @@ func name_of(act: String) -> String:
 	return ("S+" if of[act] & KEY_MASK_SHIFT else "") + str(SHORT.get(code, OS.get_keycode_string(code)))
 
 
-## The action's name as the Settings window shows it.
-func title_of(act: String) -> String:
-	for a in LIST:
-		if a[0] == act:
-			return a[1]
-	return act
-
-
 ## Writes the keys into a text: "{bags}" becomes "B".
 func fill(text: String) -> String:
 	for a in LIST:
