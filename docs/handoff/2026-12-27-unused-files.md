@@ -5,5 +5,6 @@ ground, three nature textures, the dire wolf pack's preview picture, and the unu
 props/farm and props/rpg-free. Nothing looks or plays differently.
 Files: assets/ only (and one table row in assets/README.md).
 Watch out: if you wanted one of those props, take it back from git history (git checkout <commit>^ -- <file>).
-Left open: the first sanctuary model (assets/ruins/forgotten_sanctuary_expanded*, ruins/mossback, ruins/authoring,
-about 190 MB), library/ (40 MB) and docs/pr/ (5 MB) are unused too; the owner is deciding.
+Also removed, the owner chose all of them: the first sanctuary model and its sources (assets/ruins/forgotten_sanctuary_expanded*,
+ruins/mossback, ruins/authoring), library/ (art packs the game didn't use) and docs/pr/ (old pull request pictures).
+All of it is still in git history. About 285 MB of files in total.
