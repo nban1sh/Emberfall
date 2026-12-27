@@ -25,11 +25,11 @@ var _bins := {}          # [material, cell, casts shadow] -> [vertices, normals,
 var _rng := RandomNumberGenerator.new()
 
 const STONE_LIFT := Color(1.66, 1.58, 1.45)
-const OLD := Color("#a39c8c")
-const OLD_DARK := Color("#7d7566")
-const MOSS := Color("#6f8048")
-const MID := Color("#dccfb6")
-const MID_TRIM := Color("#b8ab94")
+const OLD := Color("#c6aa86")
+const OLD_DARK := Color("#a08463")
+const MOSS := Color("#8d8a50")
+const MID := Color("#e8d0a8")
+const MID_TRIM := Color("#cdb088")
 const LOG := Color("#8a6a48")
 const LOG_NEW := Color("#b08c5e")
 const DARK_WOOD := Color("#5a4230")
@@ -378,7 +378,7 @@ func _wall_col(old: bool, row: int, p: Vector2, f: Vector2) -> Color:
 	if not old:
 		return _shade(MID, [0.62, 0.86, 0.96, 1.0][row] * (0.95 + r * 0.08))
 	var c := OLD.lerp(OLD_DARK, r * 0.8)
-	var moss: float = [0.85, 0.5, 0.12, 0.55][row]
+	var moss: float = [0.6, 0.25, 0.05, 0.3][row]
 	c = c.lerp(MOSS, clampf(moss * (0.35 + 1.1 * wd.vn(p.x * 0.3 + row * 9.0, p.y * 0.3)), 0.0, 0.85))
 	return _shade(c, [0.6, 0.85, 1.0, 1.0][row])
 

@@ -1,0 +1,11 @@
+{
+	"date": "2026-12-26",
+	"new": ["Fort Aldmere flies a new banner: a flame in a ring of chain."],
+	"changed": [
+		"Torches, candles and hearths above ground burn with proper painted flames.",
+		"The fort's outer walls and towers are now warm honey stone, like the houses inside.",
+		"The red trees of Thornwatch Woods have turned ember orange.",
+		"Names and titles in the menus use the same carved lettering as the title screen."
+	],
+	"fixed": []
+}
