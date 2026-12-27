@@ -843,7 +843,7 @@ func _map_bone(bone: String, skel: Skeleton3D) -> String:
 
 ## Rewrites animation tracks onto this character's skeleton by bone name, flattens root motion,
 ## and picks which animation plays for idle, walk, run, attack, cast and death.
-func _build_library(holder: Node3D, skel: Skeleton3D, clips: Array = []) -> AnimationLibrary:
+func _build_library(holder: Node3D, skel: Skeleton3D, clips: Array = [], boss := false) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
 	var skel_path := String(holder.get_path_to(skel))
 	var root_bones := {}
@@ -892,9 +892,52 @@ func _build_library(holder: Node3D, skel: Skeleton3D, clips: Array = []) -> Anim
 						var v: Vector3 = a.track_get_key_value(t, k)
 						a.track_set_key_value(t, k, first + up_l * (v - first).dot(up_l))
 			t -= 1
+		var ease: Dictionary = cfg.get("characters", {}).get("spine_ease", {})
+		if not boss and ease.has(src.resource_name):   # a boss's poses are set by hand on the clip as it is
+			_ease_spine(a, skel, float(ease[src.resource_name]))
 		if a.get_track_count() > 0:
 			lib.add_animation(StringName(src.resource_name.replace("/", "_").replace(":", "_")), a)
 	return lib
+
+
+## For a clip that folds the top of the back so far that the neck juts out level (data/art.json
+## characters.spine_ease): straightens the chest by this share of its bend. The neck, head and arms still
+## point the way they did.
+func _ease_spine(a: Animation, skel: Skeleton3D, share: float) -> void:
+	var tracks := {}
+	for t in a.get_track_count():
+		if a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+			tracks[skel.find_bone(String(a.track_get_path(t)).get_slice(":", 1))] = t
+	var chest := -1
+	for b in skel.get_bone_count():
+		if String(skel.get_bone_name(b)).to_lower().contains("neck"):
+			chest = skel.get_bone_parent(b)
+			break
+	if chest == -1 or not tracks.has(chest):
+		return
+	var rest := skel.get_bone_rest(chest).basis.get_rotation_quaternion()
+	var ct: int = tracks[chest]
+	var turned := {}
+	for c in skel.get_bone_children(chest):
+		var neck := String(skel.get_bone_name(c)).to_lower().contains("neck")
+		for b in ([c] if neck else Array(skel.get_bone_children(c))):
+			if not tracks.has(b):
+				continue
+			var keys: Array = []
+			for k in a.track_get_key_count(tracks[b]):
+				var at := a.track_get_key_time(tracks[b], k)
+				var was := a.rotation_track_interpolate(ct, at)
+				var undo := was.slerp(rest, share).inverse() * was
+				if not neck:   # an arm hangs from the shoulder, which follows the chest
+					var sh := skel.get_bone_rest(c).basis.get_rotation_quaternion() if not tracks.has(c) else a.rotation_track_interpolate(tracks[c], at)
+					undo = sh.inverse() * undo * sh
+				keys.append((undo * (a.track_get_key_value(tracks[b], k) as Quaternion)).normalized())
+			turned[tracks[b]] = keys
+	for t in turned:
+		for k in (turned[t] as Array).size():
+			a.track_set_key_value(t, k, turned[t][k])
+	for k in a.track_get_key_count(ct):
+		a.track_set_key_value(ct, k, (a.track_get_key_value(ct, k) as Quaternion).slerp(rest, share))
 
 
 ## Moves one track of a clip from another skeleton onto this one by comparing the two
@@ -1940,7 +1983,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				for r in roles:
 					clips.append(roles[r])
 				clips.append_array(unarmed.values())
-			_lib_cache[key] = _build_library(holder, skel, clips)
+			_lib_cache[key] = _build_library(holder, skel, clips, o.has("_boss"))
 			if aset == "base" and not _anim_ready:
 				_choose_anims(_lib_cache[key])
 				_anim_ready = true
