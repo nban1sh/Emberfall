@@ -110,4 +110,6 @@ func _ready() -> Array:
 			out.append(str(a["name"]))
 	if main.items.potion_cd <= 0.0 and main.items.count(main.items.potion_id()) > 0:
 		out.append(str(main.items.item(main.items.potion_id())["name"]))
+	elif main.items.potion_cd <= 0.0 and main.items.count("stoneskin_draught") > 0:
+		out.append(str(main.items.item("stoneskin_draught")["name"]))
 	return out

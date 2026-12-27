@@ -1115,11 +1115,11 @@ func draw_item_icon(c: Control, id: String) -> void:
 		draw_icon(c, r.grow(-9.0), id)
 
 
-## A usable item on the action bar: its picture, how many are left and, for the potion, its cooldown.
+## A usable item on the action bar: its picture, how many are left and, for a draught, its cooldown.
 func draw_bar_item(b: Button, id: String) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
 	var n: int = it.count(id)
-	var cd: float = it.potion_cd if id == it.potion_id() else 0.0
+	var cd: float = it.potion_cd if it.is_draught(id) else 0.0
 	draw_item_icon(b, id)
 	var f := ThemeDB.fallback_font
 	if n <= 0:
