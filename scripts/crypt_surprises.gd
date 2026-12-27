@@ -522,7 +522,7 @@ func _burn(o: Dictionary, dt: float) -> void:
 			var a := roundi(P.max_hp * float(c["player"]))
 			P.hp -= a
 			main.combat.hurt_log.note(null, a, {"move": "Burning Oil", "pool": true})
-			main.combat.float_text(P, str(a), Color("#ff5a4a"))
+			main.combat.took(a)
 			main.sfx_own("hurt")
 			if P.hp <= 0.0:
 				main.talents.casters.rescue(P)

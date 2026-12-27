@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-27",
+	"new": ["When you are hurt, the health you lose now drops beside you as a large number, and a small health bar shows over your head."],
+	"changed": ["Small hits now flash the edges of the screen faintly, not only hard ones."]
+}

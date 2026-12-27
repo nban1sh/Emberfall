@@ -2,7 +2,7 @@ extends Control
 ## The warning in the upper middle of the screen: which attack is coming, how long until it lands, and
 ## what to do. It turns red (or the danger color picked in Settings), and so do the edges of the screen, while the player stands where the blow
 ## will land. A boss's marked attacks always show; elites', beasts' and falling stones' only while the player is in one.
-## Also tints the edges for a moment when the player is hit hard.
+## Also tints the edges for a moment when the player is hit.
 
 const TOP := 150.0          # below the boss bar, above the middle of the screen
 const WIDE := 340.0
@@ -24,8 +24,8 @@ func _init() -> void:
 
 ## A blow took this share of the player's full health.
 func struck(share: float) -> void:
-	if share >= 0.06:
-		hurt = maxf(hurt, clampf(share * 2.5, 0.25, 1.0))
+	if share >= 0.01:   # even a small hit shows at the edges, faintly
+		hurt = maxf(hurt, clampf(0.4 + share * 2.0, 0.45, 1.0))
 
 
 func update(dt: float) -> void:
