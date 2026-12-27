@@ -956,6 +956,7 @@ func _waystones() -> void:
 		if tag != null:
 			tag.visible = d < 9.0
 			tag.text = "Waystone: " + str(w["name"])
+			main.NameTags.steady(tag)
 		if d < 1.9:
 			at = str(w["id"])
 			if not is_attuned(at):

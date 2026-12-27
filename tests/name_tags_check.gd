@@ -25,12 +25,19 @@ func _ok(cond: bool, msg: String) -> void:
 
 ## The name's height on the screen with the camera this far in front of it.
 func _tall(cam: Camera3D, l: Label3D, away: float) -> float:
-	cam.global_position = l.global_position + Vector3(0, 0, away)
-	cam.look_at(l.global_position)
-	NameTags.place(main)
+	for i in 2:      # again once the name has come down from any stack it stood in
+		cam.global_position = l.global_position + Vector3(0, 0, away)
+		cam.look_at(l.global_position)
+		_settle()
 	cam.global_position = l.global_position + Vector3(0, 0, away)
 	var up := Vector3(0, l.font_size * l.pixel_size * l.global_transform.basis.get_scale().y, 0)
 	return absf(cam.unproject_position(l.global_position).y - cam.unproject_position(l.global_position + up).y)
+
+
+## Names slide to their places, so give them the time.
+func _settle() -> void:
+	for i in 400:
+		NameTags.place(main)
 
 
 func _run() -> void:
@@ -68,6 +75,25 @@ func _run() -> void:
 	_tall(cam, l, 7.0)
 	var gap: float = b.label.global_position.y - l.global_position.y
 	_ok(gap > 0.3, "the name behind goes above the nearer one (%.2f m)" % gap)
+	# side by side, now one a little nearer and now the other: the names stay where they are
+	var br: Node3D = b.m["root"]
+	var er: Node3D = e.m["root"]
+	var flips := 0
+	var jump := 0.0
+	var above: bool = b.label.global_position.y > l.global_position.y
+	var at: float = b.label.position.y
+	for i in 40:
+		br.global_position = er.global_position + Vector3(0.1, 0, 0.2 if i % 2 == 0 else -0.2)
+		NameTags.place(main)
+		if (b.label.global_position.y > l.global_position.y) != above:
+			flips += 1
+		jump = maxf(jump, absf(b.label.position.y - at))
+		at = b.label.position.y
+	_ok(flips == 0 and jump < 0.1, "names side by side don't change places back and forth (%d times, %.2f m at once)" % [flips, jump])
+	br.global_position = er.global_position + Vector3(0.1, 0, 2.0)
+	_settle()
+	_ok(b.label.global_position.y < l.global_position.y, "but someone who steps well in front gets the lower place")
+	br.global_position = er.global_position + Vector3(0.1, 0, -0.2)
 	if shots != "":
 		for spot in [["near", 3.0], ["far", 9.0]]:
 			_tall(cam, l, spot[1])
