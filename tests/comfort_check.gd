@@ -62,12 +62,12 @@ func _drawn(m) -> Dictionary:
 	w["node"].queue_free()
 	main.elites._circle(m, "volatile")
 	main.elites.tick_circles(0.01)
-	got["elite"] = main.elites.circles[-1]["mat"].albedo_color
+	got["elite"] = main.elites.circles[-1]["mat"].get_shader_parameter("col")
 	got["blow"] = main.elites.circles[-1]["col"]
 	main.elites.clear()
 	m.ex["mv_cur"] = {}
 	cb._move_begin(m, main.P, {"kind": "slam", "radius": 3.0})
-	got["slam"] = m.ex["mv_cur"]["ring"].mesh.material.albedo_color
+	got["slam"] = m.ex["mv_cur"]["ring"].material_override.get_shader_parameter("col")
 	cb._move_end(m)
 	return got
 

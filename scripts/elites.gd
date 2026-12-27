@@ -225,26 +225,15 @@ func _circle(m, id: String) -> void:
 	circles.append({"src": m, "x": m.x, "z": m.z, "t": float(p["fuse"]), "all": float(p["fuse"]), "id": id, "node": d["node"], "mat": d["mat"], "col": col})
 
 
-## A marked circle lying on the ground: its node, and the material to darken as its time runs out.
-func disc(x: float, z: float, r: float, col: Color) -> Dictionary:
+## A marked circle lying on the ground: its node, and its material, whose "k" goes from 0 to 1 as its time
+## runs out. good: a circle of light worth standing in, not a warning.
+func disc(x: float, z: float, r: float, col: Color, good := false) -> Dictionary:
 	var node := Node3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = r
-	cm.bottom_radius = r
-	cm.height = 0.04
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(col, 0.12)
-	cm.material = mat
-	var disc := MeshInstance3D.new()
-	disc.mesh = cm
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(disc)
-	node.add_child(main.combat._ground_ring(r, Color(col, 0.9)))
+	var mi: MeshInstance3D = main.combat.marks.circle(r, col, good)
+	node.add_child(mi)
 	main.world_root.add_child(node)
 	node.position = Vector3(x, main.wd.wet_y(x, z) + 0.08, z)
-	return {"node": node, "mat": mat}
+	return {"node": node, "mat": mi.material_override}
 
 
 ## Every frame, for the circles on the ground: they outlive the creature that left them.
@@ -252,7 +241,7 @@ func tick_circles(dt: float) -> void:
 	var cb = main.combat
 	for c in circles.duplicate():
 		c["t"] -= dt
-		(c["mat"] as StandardMaterial3D).albedo_color = Color(c["mat"].albedo_color, lerpf(0.5, 0.12, clampf(c["t"] / c["all"], 0.0, 1.0)))
+		c["mat"].set_shader_parameter("k", 1.0 - clampf(c["t"] / c["all"], 0.0, 1.0))
 		if c["t"] > 0.0:
 			continue
 		circles.erase(c)

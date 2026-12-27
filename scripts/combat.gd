@@ -22,13 +22,13 @@ var mobs: Array = []
 var now := 0.0
 var rng := RandomNumberGenerator.new()
 var ring: MeshInstance3D
-var ring_mat: StandardMaterial3D
-var bolt_mesh: SphereMesh
+var ring_mat: ShaderMaterial
 var spell_swing := false   # the last swing let a spell go: no blade ribbon behind the staff
 var spells = preload("res://scripts/spell_fx.gd").new()
 var status_looks = preload("res://scripts/status_looks.gd").new()   # flames, blood and ice on those who burn, bleed or freeze
 var strikes = preload("res://scripts/strike_fx.gd").new()
 var attacks = preload("res://scripts/attack_fx.gd").new()   # what enemies' area attacks look like
+var marks = preload("res://scripts/fight_marks.gd").new()     # stars round the stunned, rings, circles, bolts
 var impact = preload("res://scripts/impact.gd").new()       # how the player's blows feel
 var hurt_log = preload("res://scripts/hurt_log.gd").new()   # what hurt the player, for the death window
 var cause := {}            # what the next blow dealt is, when it isn't a plain swing (fields: hurt_log.gd)
@@ -52,31 +52,15 @@ func setup(main_ref) -> void:
 	models = main.models
 	hud = main.hud
 	set_class(str(cd.get("default_class", "warrior")))
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.85
-	tm.outer_radius = 1.05
-	tm.rings = 24
-	tm.ring_segments = 6
-	ring_mat = StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.albedo_color = Color(1.0, 0.23, 0.18, 0.85)
-	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = ring_mat
-	ring = MeshInstance3D.new()
-	ring.mesh = tm
-	ring.scale = Vector3(1, 0.15, 1)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.visible = false
-	main.world_root.add_child(ring)
-	bolt_mesh = SphereMesh.new()
-	bolt_mesh.radius = 0.16
-	bolt_mesh.height = 0.32
-	bolt_mesh.radial_segments = 10
-	bolt_mesh.rings = 5
 	spells.setup(self)
 	status_looks.setup(self)
 	strikes.setup(self)
 	attacks.setup(self)
+	marks.setup(self)
+	ring = marks.ring(1.25, Color.WHITE, marks.CLAWS, {"turn": 0.35, "thick": 0.045})
+	ring_mat = ring.material_override
+	ring.visible = false
+	main.world_root.add_child(ring)
 	impact.setup(self)
 	hurt_log.setup(self)
 
@@ -621,88 +605,7 @@ func bolt_fx(src, t, col: Color) -> void:
 			tw0.tween_property(holder, "position", a1, flight)
 			tw0.tween_callback(holder.queue_free)
 			return
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = col
-	m.emission_enabled = true
-	m.emission = col
-	var mi := MeshInstance3D.new()
-	mi.mesh = bolt_mesh
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(src.x, src.y + 1.4, src.z)
-	main.world_root.add_child(mi)
-	var tw: Tween = main.create_tween()
-	tw.tween_property(mi, "position", Vector3(t.x, t.y + 0.8, t.z), 0.22)
-	tw.tween_callback(mi.queue_free)
-
-
-var _star_mat: StandardMaterial3D
-var _slow_mat: StandardMaterial3D
-
-
-## Circling stars over a stunned monster and a cold blue ring at the feet of a slowed one,
-## so you can see at a glance what Pommel Strike, Charge and Groundbreaker did.
-func _status_marks(m, dt: float) -> void:
-	if m.m.is_empty():
-		return
-	var root: Node3D = m.m["root"]
-	var st: bool = alive(m) and stunned(m) and _near_player(m)
-	var sl := false
-	if alive(m) and _near_player(m):
-		for b in m.buffs:
-			if b.has("slow"):
-				sl = true
-	var stars: Node3D = root.get_node_or_null("StunStars")
-	if st and stars == null:
-		if _star_mat == null:
-			_star_mat = StandardMaterial3D.new()
-			_star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			_star_mat.albedo_color = Color(1.0, 0.9, 0.35)
-		stars = Node3D.new()
-		stars.name = "StunStars"
-		stars.position = Vector3(0, 1.6, 0)
-		var sm := PrismMesh.new()
-		sm.size = Vector3(0.2, 0.2, 0.05)
-		sm.material = _star_mat
-		for i in 3:
-			var a := TAU * i / 3.0
-			var mi := MeshInstance3D.new()
-			mi.mesh = sm
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.position = Vector3(cos(a) * 0.32, 0, sin(a) * 0.32)
-			stars.add_child(mi)
-		root.add_child(stars)
-	elif not st and stars != null:
-		stars.queue_free()
-	if st and stars != null:
-		stars.rotate_y(dt * 5.0)
-		for c in stars.get_children():
-			(c as Node3D).rotate_z(dt * 9.0)
-	var ring: MeshInstance3D = root.get_node_or_null("SlowRing")
-	if sl and ring == null:
-		if _slow_mat == null:
-			_slow_mat = StandardMaterial3D.new()
-			_slow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			_slow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			_slow_mat.albedo_color = Color(0.55, 0.8, 1.0, 0.55)
-		ring = MeshInstance3D.new()
-		ring.name = "SlowRing"
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.55
-		tm.outer_radius = 0.66
-		tm.rings = 24
-		tm.ring_segments = 4
-		tm.material = _slow_mat
-		ring.mesh = tm
-		ring.scale = Vector3(1, 0.1, 1)
-		ring.position = Vector3(0, 0.08, 0)
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(ring)
-	elif not sl and ring != null:
-		ring.queue_free()
-	if sl and ring != null:
-		ring.rotate_y(dt * 1.5)
+	marks.bolt(src, t, col)
 
 
 var _spark_mat: StandardMaterial3D
@@ -1054,7 +957,7 @@ func level_check() -> void:
 		hud.banner("Level " + str(P.lv), "You feel stronger.")
 		main.sfx("level_up")
 		fx(P, Color("#ffd860"), 3.0)
-		_level_pillar(P)
+		marks.level_up(P)
 		hud.chat("sys", "You have reached level " + str(P.lv) + "!")
 		var learned := false
 		for kid in kit:
@@ -1069,78 +972,6 @@ func level_check() -> void:
 	if P.lv >= max_level():
 		P.xp = 0
 	main._save()
-
-
-## A column of golden light with rising motes when the player levels up.
-func _level_pillar(e) -> void:
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.55
-	cm.bottom_radius = 0.7
-	cm.height = 8.0
-	cm.cap_top = false
-	cm.cap_bottom = false
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var gt := GradientTexture2D.new()
-	gt.fill_from = Vector2(0, 1)
-	gt.fill_to = Vector2(0, 0)
-	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.85, 0.4, 0.5))
-	g.set_color(1, Color(1.0, 0.85, 0.4, 0.0))
-	gt.gradient = g
-	m.albedo_texture = gt
-	m.albedo_color = Color(1, 1, 1, 0.0)
-	cm.material = m
-	mi.mesh = cm
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(e.x, e.y + 4.0, e.z)
-	main.world_root.add_child(mi)
-	var tw: Tween = main.create_tween()
-	tw.tween_property(m, "albedo_color:a", 1.0, 0.25)
-	tw.tween_interval(0.9)
-	tw.tween_property(m, "albedo_color:a", 0.0, 0.9)
-	tw.tween_callback(mi.queue_free)
-	# Rising golden motes.
-	var p := CPUParticles3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.12, 0.12)
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	pm.vertex_color_use_as_albedo = true
-	pm.albedo_texture = _flash_tex()
-	q.material = pm
-	p.mesh = q
-	p.one_shot = true
-	p.explosiveness = 0.3
-	p.amount = 40
-	p.lifetime = 1.6
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
-	p.emission_ring_axis = Vector3.UP
-	p.emission_ring_radius = 0.8
-	p.emission_ring_inner_radius = 0.2
-	p.emission_ring_height = 0.1
-	p.direction = Vector3.UP
-	p.spread = 10.0
-	p.initial_velocity_min = 1.5
-	p.initial_velocity_max = 3.5
-	p.gravity = Vector3.ZERO
-	var g2 := Gradient.new()
-	g2.set_color(0, Color(1.0, 0.95, 0.6, 1.0))
-	g2.set_color(1, Color(1.0, 0.8, 0.3, 0.0))
-	p.color_ramp = g2
-	p.position = Vector3(e.x, e.y + 0.1, e.z)
-	main.world_root.add_child(p)
-	p.emitting = true
-	var tw2: Tween = main.create_tween()
-	tw2.tween_interval(2.2)
-	tw2.tween_callback(p.queue_free)
 
 
 ## The floor whose boss room holds this point, or 0.
@@ -1639,8 +1470,8 @@ func tick(dt: float) -> void:
 		if m.rest == 2:
 			continue
 		_tick_buffs(m, dt)
-		_status_marks(m, dt)
 	status_looks.tick(dt)
+	marks.tick()
 
 	if not P.dead:
 		var fighting := in_combat()
@@ -1742,8 +1573,8 @@ func tick(dt: float) -> void:
 		var root: Node3D = tg.m["root"]
 		var s: float = root.scale.x * (1.0 if tg.r < 0.6 else 1.1)
 		ring.position = Vector3(tg.x, maxf(tg.y, wd.wet_y(tg.x, tg.z)) + 0.06, tg.z)
-		ring.scale = Vector3(s, 0.15, s)
-		ring_mat.albedo_color = Color(Comfort.color("friend" if friendly(tg) else "foe"), 0.85)
+		ring.scale = Vector3(s, 1.0, s) * 1.25
+		ring_mat.set_shader_parameter("col", Comfort.color("friend" if friendly(tg) else "foe"))
 	else:
 		ring.visible = false
 		if tg != null and tg.dead and now - tg.combat_t > 3.0:
@@ -1940,7 +1771,7 @@ func _caltrops_node(r: float) -> Node3D:
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
-	root.add_child(_ground_ring(r, Color(0.85, 0.8, 0.65, 0.35)))
+	root.add_child(marks.ring(r, Color(0.85, 0.8, 0.65, 0.6)))
 	return root
 
 
@@ -1976,26 +1807,8 @@ func _snare_node() -> Node3D:
 		t.rotation = Vector3(-0.35, PI / 2.0 - a, 0.0)
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(t)
-	root.add_child(_ground_ring(0.62, Color(0.56, 0.82, 0.31, 0.45)))
+	root.add_child(marks.ring(0.66, Color(0.56, 0.82, 0.31, 0.8)))
 	return root
-
-
-func _ground_ring(r: float, col: Color) -> MeshInstance3D:
-	var tm := TorusMesh.new()
-	tm.inner_radius = r - 0.05
-	tm.outer_radius = r
-	tm.rings = 64
-	tm.ring_segments = 4
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = col
-	tm.material = m
-	var mi := MeshInstance3D.new()
-	mi.mesh = tm
-	mi.scale.y = 0.2
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return mi
 
 
 ## A low green cloud spreading over r yards and thinning out.
@@ -2372,23 +2185,12 @@ func _move_begin(m, tgt, mv: Dictionary) -> void:
 		"slam":
 			# The warning circle on the ground; it fills in until the blow lands.
 			var r := float(mv.get("radius", 4.0))
-			var ring := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = r
-			cm.bottom_radius = r
-			cm.height = 0.05
-			var mat := StandardMaterial3D.new()
-			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.albedo_color = Color(Comfort.ground(Color(1.0, 0.25, 0.15)), 0.18)
-			mat.no_depth_test = false
-			cm.material = mat
-			ring.mesh = cm
-			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			ring.position = Vector3(m.x, wd.wet_y(m.x, m.z) + 0.06, m.z)
+			var ring: MeshInstance3D = marks.circle(r, Comfort.ground(Color(1.0, 0.25, 0.15)))
+			ring.position = Vector3(m.x, wd.wet_y(m.x, m.z) + 0.08, m.z)
 			main.world_root.add_child(ring)
-			var tw: Tween = main.create_tween()
-			tw.tween_property(mat, "albedo_color:a", 0.5, float(mv.get("windup", 1.2)))
+			var mat: ShaderMaterial = ring.material_override
+			var tw: Tween = ring.create_tween()
+			tw.tween_method(func(k: float): mat.set_shader_parameter("k", k), 0.0, 1.0, float(mv.get("windup", 1.2)))
 			m.ex["mv_cur"]["ring"] = ring
 		"howl":
 			m.ex["howled"] = true
