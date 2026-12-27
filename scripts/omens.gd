@@ -17,10 +17,12 @@ extends RefCounted
 const Comfort = preload("res://scripts/comfort.gd")
 const NONE := {"on": false, "t": 0.0, "omens": {}, "before": {}, "won": [], "extra": 0.0, "fell": false,
 	"dead": [], "sprung": [], "warmed": [],   # who stays dead until the trip is over: crypt_fallen.gd; warmed: crypt.gd _warm
+	"goals": {},   # each floor's side goal: crypt_goals.gd
 	"tally": {}}   # what the player has done on it: trip_summary.gd
 
 var main
 var summary                      # trip_summary.gd: the card shown on coming out
+var goals                        # crypt_goals.gd: the side goal each floor offers
 var data: Dictionary = {}
 var defs: Dictionary = {}
 var trip: Dictionary = NONE.duplicate(true)
@@ -38,6 +40,7 @@ var _box: PanelContainer
 var _pic: TextureRect
 var _name: Label
 var _luck: Label
+var _goal: Label
 
 
 func load_data() -> void:
@@ -49,6 +52,7 @@ func load_data() -> void:
 		push_error("omens.json missing or broken")
 	rng.randomize()
 	summary = preload("res://scripts/trip_summary.gd").new(main)
+	goals = preload("res://scripts/crypt_goals.gd").new(main)
 
 
 # ---------------- the trip ----------------
@@ -121,7 +125,9 @@ func enter(fl: int) -> void:
 		trip["omens"][str(fl)] = _draw(fl)
 		_save()
 	var o := current()
+	goals.entered(fl)
 	main.hud.event("Omen: %s. %s Loot luck +%d%% on this floor." % [o["name"], o["text"], roundi(float(o["luck"]) * 100.0)])
+	goals.tell()
 
 
 ## A new trip. One that was over in a moment keeps its omens, so there is no point in going in and out
@@ -137,6 +143,7 @@ func _begin() -> void:
 		fresh["before"] = trip["before"]
 		fresh["t"] = trip["t"]
 		fresh["warmed"] = trip["warmed"]
+		fresh["goals"] = trip["goals"]
 	fresh["on"] = true
 	trip = fresh
 	main.crypt.fallen.refill()
@@ -179,6 +186,7 @@ func on_death() -> void:
 ## Called once a creature is dead and its loot is on it, so a boss's luck counts from the next kill on.
 func beaten(t) -> void:
 	summary.killed(t)
+	goals.beaten(t)
 	var a: Dictionary = main.fights.arenas.get(t.mob_type, {}) if main.fights != null else {}
 	if a.is_empty() or not trip["on"] or t.ex.get("echo", false) or int(a["level"]) != floor_n or str(floor_n) in trip["won"]:
 		return
@@ -202,6 +210,7 @@ func tick(dt: float) -> void:
 		away += dt
 		if away >= float(data["trip"]["grace"]):
 			_end()
+	goals.tick(dt)
 	_hud()
 	summary.tick(dt)
 
@@ -522,8 +531,12 @@ func _hud() -> void:
 	var shrine := _shrine_luck()
 	var all := float(o["luck"]) + trip_luck() + shrine
 	var luck_text := "Loot luck +%d%%" % roundi(all * 100.0)
-	if _name.text == str(o["name"]) and _luck.text == luck_text:
+	var goal: String = goals.line()
+	if _name.text == str(o["name"]) and _luck.text == luck_text and _goal.text == goal:
 		return
+	_goal.text = goal
+	_goal.visible = goal != ""
+	_goal.add_theme_color_override("font_color", Color("#9fe08a") if goals.done() else Color("#cfe3ff"))
 	_name.text = str(o["name"])
 	_name.add_theme_color_override("font_color", Color(str(o["color"])))
 	_luck.text = luck_text
@@ -532,6 +545,8 @@ func _hud() -> void:
 		o["name"], o["text"], roundi(all * 100.0), roundi(float(o["luck"]) * 100.0), roundi(trip_luck() * 100.0),
 		roundi(float(data["trip"]["per_floor"]) * 100.0), roundi(float(data["trip"]["most"]) * 100.0),
 		"\n  +%d%% from the shrine's bargain" % roundi(shrine * 100.0) if shrine > 0.0 else ""]
+	if goal != "":
+		_box.tooltip_text += "\n\nSide goal: " + goals.about()
 
 
 func _build() -> void:
@@ -554,6 +569,8 @@ func _build() -> void:
 	row.add_child(_name)
 	_luck = main.hud._label("", 17, Color("#f2d27a"))
 	row.add_child(_luck)
+	_goal = main.hud._label("", 17, Color.WHITE)
+	row.add_child(_goal)
 	for c in row.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.hud.game_box.add_child(_box)

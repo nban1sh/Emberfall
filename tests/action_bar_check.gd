@@ -147,7 +147,7 @@ func _run() -> void:
 	_ok(main.hud.panels["spellbook"].visible, "P opens the spellbook")
 	await _frames(4)
 	var book = main.spellbook_ui
-	_ok(book.rows.size() == 9, "the spellbook lists seven abilities, the potion and the candle")
+	_ok(book.rows.size() == 11, "the spellbook lists seven abilities, the three draughts and the candle")
 	main.P.combat_t = main.combat.now
 	await _drag(_slot(0), _slot(3))
 	_ok(bar.at(0) == "strike" and bar.at(3) == "sweep", "with the spellbook open it can be moved in a fight")

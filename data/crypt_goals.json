@@ -1,0 +1,10 @@
+{
+ "about": "Side goals: one optional task a floor, drawn once a trip (scripts/crypt_goals.gd). text: what the player reads, {boss} being the floor's boss. boss: true for one that needs the boss alive and its door open. worth: the coins are this many times what one of the floor's ordinary creatures counts for (2 + its level on the old curve), as for a freed prisoner (surprises.json kills_worth, 7). gifts: one of these comes with the coins. No gear and no loot luck, on the owner's word (Dec 27).",
+ "worth": 3,
+ "gifts": ["stoneskin_draught", "emberfire_draught"],
+ "goals": {
+  "untouched": {"name": "Untouched", "boss": true, "text": "Beat {boss} without a marked attack wounding you.", "failed": "A marked attack caught you."},
+  "dry": {"name": "Dry Throat", "boss": true, "text": "Beat {boss} without drinking a draught.", "failed": "You drank a draught."},
+  "sweep": {"name": "Clean Sweep", "boss": false, "text": "Kill everything that walks this floor."}
+ }
+}
