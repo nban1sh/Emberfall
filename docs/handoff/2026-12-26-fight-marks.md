@@ -1,6 +1,6 @@
 # Redrawn fight effects (no more plain shapes)
 Account: second
-Changed: stun stars, slow chain, target ring, click marker, warning/omen/vault/elite circles, slam warning, bolts,
+Changed: stun streaks (the owner found stars too cartoonish), slow chain, target ring, click marker, warning/omen/vault/elite circles, slam warning, bolts,
 level-up, loot beam, trap edges, chips, drops, stones, thrown knives and the thrown cleaver are redrawn.
 Files: scripts/fight_marks.gd (new, `combat.marks`), shaders danger_mark / ground_ring / stun_stars. scripts/main.gd
 (click marker only). combat, elites, omens, crypt_rooms, boss_fights, items, spell_fx, strike_fx, attack_fx.

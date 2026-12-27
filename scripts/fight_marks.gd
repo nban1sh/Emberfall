@@ -1,5 +1,5 @@
 extends RefCounted
-## What marks creatures and places in a fight: stars round a stunned head, a chain round the feet of the slowed,
+## What marks creatures and places in a fight: streaks of light round a stunned head, a chain round the feet of the slowed,
 ## the ring under the target, the edges of traps, circles that are about to be hit, and the light of a new level.
 ## combat.gd holds this as "marks". Purely visual. The meshes and materials are shared, so a whole pack
 ## of stunned creatures is one draw, and every shader is prepared while the game loads (see _warm).
