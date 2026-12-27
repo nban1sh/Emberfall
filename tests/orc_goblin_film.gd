@@ -1,6 +1,6 @@
 extends SceneTree
-## Films an orc slaver standing, setting off, walking, turning, charging, fighting, struck and dying, as main.gd drives it.
-##   xvfb-run -a godot --path . --fixed-fps 30 --resolution 720x480 --script res://tests/orc_film.gd -- out=<folder> [every=6]
+## Films an orc slaver, or with kind=goblin a goblin, standing, setting off, walking, turning, charging, fighting, struck and dying, as main.gd drives it.
+##   xvfb-run -a godot --path . --fixed-fps 30 --resolution 720x480 --script res://tests/orc_film.gd -- out=<folder> [every=6] [kind=goblin]
 const Models = preload("res://scripts/models.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 var out := "user://orc"
@@ -11,12 +11,18 @@ var cam: Camera3D
 var n := -20
 var at := Vector2.ZERO
 var face := 0.6
-var swing := 0.0
+var kind := "orc"
+var swing := 2.4        # seconds between blows
+var tall := 1.0
 var death := 0.0
 func _initialize() -> void:
 	for s in OS.get_cmdline_user_args():
 		if s.begins_with("out="): out = s.trim_prefix("out=")
 		if s.begins_with("every="): every = int(s.trim_prefix("every="))
+		if s == "kind=goblin":
+			kind = "goblin"
+			swing = 1.6
+			tall = 0.55
 	DirAccess.make_dir_recursive_absolute(out)
 	var art = ArtAssets.new()
 	art.load_all()
@@ -51,8 +57,8 @@ func _initialize() -> void:
 			fm.albedo_color = Color("#6d6a5c") if (x + z) % 2 == 0 else Color("#7c7868")
 			fl.material_override = fm
 			root.add_child(fl)
-	m = models.make_mob("orc", {"color": "#6a8a40"}) if models.has_method("make_mob") else art.make_animal("orc", {})
-	art.style(m["root"], "monster", art.animal_look("orc"))
+	m = art.make_animal(kind, {})
+	art.style(m["root"], "monster", art.animal_look(kind))
 	root.add_child(m["root"])
 	cam = Camera3D.new()
 	cam.fov = 28.0
@@ -60,7 +66,7 @@ func _initialize() -> void:
 	cam.make_current()
 	cam.look_at_from_position(Vector3(0, 2.6, 9.0), Vector3(0, 1.1, 0))
 	RenderingServer.render_loop_enabled = false
-## What happens when, in seconds: standing to 1, walking to 3.5 (turning from 2), a charge to 5, blows every 2.4 s from
+## What happens when, in seconds: standing to 1, walking to 3.5 (turning from 2), a charge to 5, blows from
 ## there, struck now and then, death at 11.
 func _process(dt: float) -> bool:
 	n += 1
@@ -84,15 +90,15 @@ func _process(dt: float) -> bool:
 			m["fall_t"] = death
 			r.rotation.z = 1.62 * pow(clampf(death / 0.55, 0.0, 1.0), 2.0)
 	elif t > 4.4:
-		# blows land at 5.1, 7.5 and 9.9
-		var to: float = fposmod(5.1 - t, 2.4)
+		# the first blow lands at 5.1
+		var to: float = fposmod(5.1 - t, swing)
 		if m.has("lead") and to < 0.6 and to > 0.0 and t < 9.95:
 			models.wind_up(m, to)
-		elif to > 2.4 - 0.35 and t > 5.0:
+		elif to > swing - 0.35 and t > 5.0:
 			models.attack_pose(m, 0.5)
 	if n in [15, 75, 192, 207, 260, 315]: models.hit_react(m)
 	var c := Vector3(at.x, 0, at.y)
-	cam.look_at_from_position(c + Vector3(3.0, 2.2, 6.0), c + Vector3(0, 1.0, 0))
+	cam.look_at_from_position(c + Vector3(3.0, 2.2, 6.0) * tall, c + Vector3(0, tall, 0))
 	if n >= 0 and n % every == 0:
 		RenderingServer.force_draw(false)
 		root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [out, n], 0.92)

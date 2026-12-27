@@ -753,13 +753,16 @@ func attack_pose(mdl: Dictionary, k: float) -> void:
 ## Starts a creature's swing ahead of its blow, for models that say how long theirs takes to land (art.json
 ## "lead"). in_s: seconds until the blow. Only what is seen: the blow itself keeps its own time (combat.gd).
 func wind_up(mdl: Dictionary, in_s: float) -> void:
-	if not mdl.has("lead") or mdl["act"] == "attack" or mdl["act"] == "dead" or in_s > float(mdl["lead"]) or in_s < 0.2:
+	if not mdl.has("lead") or mdl["act"] == "dead" or in_s > float(mdl["lead"]) or in_s < 0.2:
+		return
+	# a quick fighter's last blow may still be easing out: that is cut short, but never the blow itself
+	if mdl["act"] == "attack" and (mdl["anim"] as AnimationPlayer).current_animation_position / 1.3 < float(mdl["lead"]) + 0.25:
 		return
 	mdl["act"] = "attack"
 	var ap: AnimationPlayer = mdl["anim"]
 	ap.speed_scale = 1.3
 	var skip := float(mdl["lead"]) - in_s
-	var ln := _play(mdl, _attack_role(mdl), 0.15, true)
+	var ln := _play(mdl, _attack_role(mdl), 0.25, true)
 	ap.seek(skip * 1.3, true)
 	mdl["act_t"] = maxf(0.0, ln / 1.3 - skip)
 
