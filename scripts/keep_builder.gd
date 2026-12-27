@@ -5,6 +5,7 @@ extends RefCounted
 ## Furniture also blocks movement: every piece registers a box with world_data.add_solid().
 ## Layouts are written in each building's own frame: x across, z depth, the door at +z.
 
+const StoneBlocks = preload("res://scripts/stone_blocks.gd")
 const KIT := "res://assets/buildings/village/"
 
 var wb       # world_builder.gd
@@ -334,6 +335,8 @@ func keep_hall(b: Dictionary) -> void:
 	var nw := int(round(lw / C))
 	var nh := int(round(ld / C))
 	var door_i := int(nw / 2.0)
+	var blocks := StoneBlocks.new(17)
+	var holes: Array = [[], [], [], []]
 	var have_kit: bool = wb._kit_mesh("Wall_UnevenBrick_Straight") != null
 	if not have_kit:
 		_part(g, wb.box(lw - 0.2, top, 0.4), wb.stone, Vector3(0, top / 2.0, -ld / 2.0))
@@ -366,43 +369,52 @@ func keep_hall(b: Dictionary) -> void:
 				line_piece(g, pos, ry, wall_h if row < rows - 1 else wall_h - 0.2, win)
 				if win:
 					kit(g, "Window_Thin_Round1", pos, ry)
-		for sx in [-1.0, 1.0]:
-			for sz in [-1.0, 1.0]:
-				wb.fort.quoin(g.position + Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0, wall_h, true, Vector2(-sx, -sz))
+					holes[side].append(StoneBlocks.hole("thin", t, y))
+	holes[0].append({"x": 0.0, "foot": -0.1, "spring": 1.95, "hw": 0.85, "ring": 0.36, "door": true})
+	blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, rows, holes, true, 0.62, 1.25)
+	for side in 4:      # the parapet the crenels stand on
+		blocks.ledge(StoneBlocks.side_of(lw, ld, side), (lw if side < 2 else ld) / 2.0 + 0.36, top, top + 0.46, 0.36, [], 1.6)
 	# The entrance: a 2 m gap with stone jambs, a lintel, an arch and two open oak doors.
 	var dz := ld / 2.0
 	for sx in [-1.0, 1.0]:
-		_part(g, wb.box(0.5, wall_h + 0.1, 0.75), wb.stone_d, Vector3(sx * 1.1, wall_h / 2.0, dz - 0.1))
-	_part(g, wb.box(2.8, 0.55, 0.85), wb.stone_d, Vector3(0, wall_h - 0.05, dz - 0.1))
-	kit(g, "Wall_Arch", Vector3(0, 0, dz + 0.22), 0.0, Vector3(0.9, 0.95, 1.0))
+		_part(g, wb.box(0.5, wall_h + 0.1, 0.5), wb.stone_d, Vector3(sx * 1.1, wall_h / 2.0, dz - 0.2))
+	_part(g, wb.box(2.8, 0.55, 0.5), wb.stone_d, Vector3(0, wall_h - 0.05, dz - 0.2))
+	kit(g, "Wall_Arch", Vector3(0, 0, dz), 0.0, Vector3(0.9, 0.95, 1.0))
 	kit(g, "Door_2_Round", Vector3(-0.92, 0, dz - 0.25), 1.35)
 	kit(g, "Door_2_Round", Vector3(0.92, 0, dz - 0.25), PI - 1.35)
 	_part(g, wb.box(2.0, 0.08, 1.2), wb.stone_d, Vector3(0, 0.04, dz + 0.4))
 	# A stone porch over the entrance: two piers, a lintel and a little tiled roof.
 	for sx in [-1.0, 1.0]:
-		_part(g, wb.box(0.7, 0.3, 0.7), wb.stone_d, Vector3(sx * 1.9, 0.15, dz + 2.0))
-		_part(g, wb.box(0.5, 3.4, 0.5), wb.stone, Vector3(sx * 1.9, 1.9, dz + 2.0))
-		_part(g, wb.box(0.65, 0.25, 0.65), wb.stone_d, Vector3(sx * 1.9, 3.7, dz + 2.0))
+		_part(g, wb.box(0.5, 3.7, 0.5), wb.stone_d, Vector3(sx * 1.9, 1.9, dz + 2.0))
+		blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 0.15, dz + 2.0)), Vector3(0.84, 0.42, 0.84))
+		for i in 6:
+			var wide := 0.64 if i % 2 == 0 else 0.58
+			blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 0.62 + i * 0.52, dz + 2.0)), Vector3(wide, 0.5, wide), "wall")
+		blocks.cube(Transform3D(Basis(), Vector3(sx * 1.9, 3.63, dz + 2.0)), Vector3(0.8, 0.3, 0.8))
 	_part(g, wb.box(4.6, 0.4, 2.6), wb.stone_d, Vector3(0, 4.0, dz + 1.1))
+	var beam := Transform3D(Basis(), Vector3(0, 0, dz + 1.1))
+	blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, 0), 2.45, 3.78, 4.22, 0.16, [], 0.95)
+	for side in [2, 3]:
+		blocks.ledge(beam * StoneBlocks.side_of(4.6, 2.6, side), 1.3, 3.78, 4.22, 0.16, [], 0.9)
 	kit(g, "Roof_RoundTiles_4x4", Vector3(0, 4.2, dz + 1.1), PI / 2.0, Vector3(0.75, 0.55, 1.2))
 	_part(g, wb.box(4.0, 0.12, 2.6), wb.stone_d, Vector3(0, 0.06, dz + 1.3))
 	for sx in [-1.0, 1.0]:
 		solid(g, Vector3(sx * 1.9, 0, dz + 2.0), 0.6, 0.6, 4.0)
 	# Flat lead roof behind crenels.
 	_part(g, wb.box(lw + 0.5, 0.45, ld + 0.5), wb.stone_d, Vector3(0, top + 0.22, 0))
-	var cr := {}
 	var ncx := int(lw / 1.6)
 	for i in ncx:
 		for sz in [-1.0, 1.0]:
-			wb._add(cr, "crenel", g.position + Vector3(-lw / 2.0 + 0.8 + i * (lw - 1.6) / float(ncx - 1), top + 0.8, sz * (ld / 2.0 - 0.05)), Basis(), Color("#9a958b"))
+			blocks.cube(Transform3D(Basis(), Vector3(-lw / 2.0 + 0.8 + i * (lw - 1.6) / float(ncx - 1), top + 0.8, sz * (ld / 2.0 - 0.02))), Vector3(0.85, 0.8, 0.7), "trim", 0.07, [[1, -1.0]])
 	var ncz := int(ld / 1.6)
 	for i in range(1, ncz - 1):
 		for sx in [-1.0, 1.0]:
-			wb._add(cr, "crenel", g.position + Vector3(sx * (lw / 2.0 - 0.05), top + 0.8, -ld / 2.0 + 0.8 + i * (ld - 1.6) / float(ncz - 1)), Basis(), Color("#9a958b"))
-	wb._flush(cr)
+			blocks.cube(Transform3D(Basis(), Vector3(sx * (lw / 2.0 - 0.02), top + 0.8, -ld / 2.0 + 0.8 + i * (ld - 1.6) / float(ncz - 1))), Vector3(0.7, 0.8, 0.85), "trim", 0.07, [[1, -1.0]])
 	# The stair tower in the north-east corner, rising above the roof.
 	var tp := Vector3(lw / 2.0 - 2.4, 0, -ld / 2.0 + 2.4)
 	_part(g, wb.cyl(2.4, 2.6, 15.0, 28), wb.stone, tp + Vector3(0, 7.5, 0))
+	blocks.round_wall(Transform3D(Basis(), tp), 2.44, top + 0.4, 15.0)
+	blocks.done(g)
 	_part(g, wb.cyl(0.0, 3.0, 4.5, 28), wb.roof_b, tp + Vector3(0, 17.2, 0))
 	_part(g, wb.cyl(0.07, 0.07, 4.0, 5), wb.wood, tp + Vector3(0, 21.0, 0))
 	wb.flags.append(wb.banner(g.position.x + tp.x + 0.9, gy + 21.4, g.position.z + tp.z, 0.0, 0.9))
@@ -412,12 +424,12 @@ func keep_hall(b: Dictionary) -> void:
 	solid(g, tp, 5.0, 5.0, top)
 	for k in 3:
 		var a := -PI * 0.75 + (k - 1) * 0.9
-		_part(g, wb.box(0.25, 0.7, 0.1), _m("#ffd98a", "#5a3a10"), tp + Basis(Vector3.UP, a) * Vector3(0, 0, 2.43) + Vector3(0, 11.0 + k * 0.6, 0), Vector3(0, a, 0), false)
+		_part(g, wb.box(0.25, 0.7, 0.1), _m("#ffd98a", "#5a3a10"), tp + Basis(Vector3.UP, a) * Vector3(0, 0, 2.7) + Vector3(0, 11.0 + k * 0.6, 0), Vector3(0, a, 0), false)
 	# Outside the entrance: banners and torches (as before).
 	for sx in [-1.0, 1.0]:
-		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.12, 0.0, 1.2)
-	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, true)
-	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.35, false)
+		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.42, 0.0, 1.2)
+	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, true)
+	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, false)
 	_great_hall(wb.fort.inside(g, b, 22.0), lw, ld, top)
 
 

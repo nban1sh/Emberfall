@@ -8,6 +8,7 @@ const WD = preload("res://scripts/world_data.gd")
 const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const FarTrees = preload("res://scripts/far_trees.gd")
+const StoneBlocks = preload("res://scripts/stone_blocks.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
 const TERRAIN_CHUNK := 32   # tiles
@@ -1514,6 +1515,9 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	if not inside:
 		part(g, box(lw - 0.5, rows * wall_h - 0.1, ld - 0.5), mat("#16110c"), Vector3(0, rows * wall_h / 2.0, 0), Vector3.ZERO, Vector3.ONE, false)
 	var door_i := int(nw / 2.0)
+	# The fort's stone buildings get a skin of chunky blocks; other places keep the kit's rubble.
+	var blocks = StoneBlocks.new(int(cx + cz)) if inside and brick else null
+	var holes: Array = [[], [], [], []]
 	for row in rows:
 		var y := row * wall_h
 		var lower := row == 0
@@ -1551,6 +1555,8 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 						and not (kind == "bank" and lower and side != 0):   # (nobody climbs in at the back)
 					nm = win
 				_kit_put(g, nm, pos, ry)
+				if nm != plain:
+					holes[side].append(StoneBlocks.hole("door" if nm == door else ("thin" if win.contains("Thin") else "wide"), t, y))
 				if nm == door:
 					# A walk-in building's door stands open, swung into the room.
 					_kit_put(g, "Door_1_Round", pos + Basis(Vector3.UP, ry) * Vector3(-0.56, 0.0, -0.12), ry + (1.4 if inside else 0.0))
@@ -1561,11 +1567,15 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 		var corner := "Corner_Exterior_Brick" if (brick and (lower or all_brick)) else "Corner_Exterior_Wood"
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
-				if corner == "Corner_Exterior_Brick":
+				if corner == "Corner_Exterior_Brick" and blocks != null:
+					continue
+				elif corner == "Corner_Exterior_Brick":
 					fort.quoin(g.transform * Vector3(sx * lw / 2.0, y, sz * ld / 2.0), face, wall_h, false, Vector2(-sx, -sz))
 				else:
 					_kit_put(g, corner, Vector3(sx * lw / 2.0, y, sz * ld / 2.0), 0.0)
 	var top := rows * wall_h
+	if blocks != null:
+		blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, rows if all_brick else 1, holes)
 	# Roof: across is the short side, the ridge the long one.
 	var across := minf(lw, ld)
 	var along := maxf(lw, ld)
@@ -1606,12 +1616,23 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 				_kit_put(g, nm2, tp + Vector3(0, y2, 0) + Basis(Vector3.UP, ry2) * Vector3(0, 0, 1.0), ry2)
 			for sx in [-1.0, 1.0]:
 				for sz in [-1.0, 1.0]:
-					fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false, Vector2(-sx, -sz))
+					if blocks == null:
+						fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false, Vector2(-sx, -sz))
 		_kit_put(g, "Roof_RoundTiles_4x4", tp + Vector3(0, 4 * wall_h, 0), 0.0, Vector3(0.55, 0.7, 0.55))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, 1.1), 0.0, Vector3(0.55, 0.7, 1.0))
 		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, -1.1), PI, Vector3(0.55, 0.7, 1.0))
 		var bell := mat("#b08a3a", "", 0.35)
 		part(g, cyl(0.25, 0.45, 0.6, 12), bell, tp + Vector3(0, 3 * wall_h + 1.6, 0))
+		if blocks != null:
+			# Its two lower storeys share the building's corner, whose stones are laid already.
+			var slits: Array = []
+			for side in 4:
+				slits.append([StoneBlocks.hole("thin", 0.0, 3 * wall_h)])
+			blocks.storeys(Transform3D(Basis(), tp), 2.0, 2.0, 2, 4, slits)
+			for c in [Vector2(1, -1), Vector2(-1, 1)]:
+				blocks.corner(Transform3D(Basis(), tp + Vector3(c.x, 0, c.y)), -0.1, 2 * wall_h, -c)
+	if blocks != null:
+		blocks.done(g)
 	if inside and kb != null:
 		kb.furnish(b, kind, g, lw, ld, top, -float(nw) * C / 2.0 + C * (float(door_i) + 0.5))
 	return true

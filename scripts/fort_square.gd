@@ -8,6 +8,7 @@ extends RefCounted
 ## (_box, _tri and the rest only collect triangles; _flush makes the meshes). The insides of the
 ## walk-in buildings are only shown while someone could see them (tick).
 
+const StoneBlocks = preload("res://scripts/stone_blocks.gd")
 const StaticMerge = preload("res://scripts/static_merge.gd")
 const CELL := 24.0
 const KIT := "res://assets/buildings/village/"
@@ -943,7 +944,8 @@ func _house(h: Dictionary) -> void:
 	var rows := int(h["rows"])
 	var wall_h := 3.12
 	var brick := str(h["lower"]) == "brick"
-	wd.add_shape(1, p.x, p.y, lw / 2.0 + 0.12, ld / 2.0 + 0.12, yaw)
+	var brim := 0.25 if brick else 0.12       # the chunky stones stand out further than plaster
+	wd.add_shape(1, p.x, p.y, lw / 2.0 + brim, ld / 2.0 + brim, yaw)
 	_box(stone, xf * Transform3D(Basis(), Vector3(0, -0.3, 0)), Vector3(lw + 0.45, 0.9, ld + 0.45), OLD_DARK, true, 0.8)
 	# Closed and dark behind the windows.
 	_box(paint_vc, xf * Transform3D(Basis(), Vector3(0, rows * wall_h / 2.0, 0)), Vector3(lw - 0.6, rows * wall_h, ld - 0.6), Color("#1d1610"), false)
@@ -954,6 +956,8 @@ func _house(h: Dictionary) -> void:
 	for i in 4:
 		_core(at4[i], at4[(i + 1) % 4], xf.origin.y - 0.5, xf.origin.y + rows * wall_h - 0.2)
 	var door_i := nw / 2
+	var holes: Array = [[], [], [], []]
+	var stands := 0.2 if brick else 0.0       # shutters and flower boxes hang on the face of the stones
 	for row in rows:
 		for side in 4:
 			var n := nw if side < 2 else nd
@@ -966,17 +970,26 @@ func _house(h: Dictionary) -> void:
 				if side == 0 and row == 0 and i == door_i:
 					wb._kit_put(g, "Wall_UnevenBrick_Door_Round" if brick else "Wall_Plaster_Door_Round", pos, ry)
 					wb._kit_put(g, "Door_1_Round", pos + Vector3(-0.56, 0, -0.12), 0.0)
+					holes[side].append(StoneBlocks.hole("door", t, 0.0))
 				elif side != 1 and (i + side) % 2 == 0:
 					wb._kit_put(g, win, pos, ry)
 					wb._kit_put(g, "Window_Wide_Round1" if row == 0 else "Window_Thin_Round1", pos, ry)
 					if row == 0:
-						wb._kit_put(g, "WindowShutters_Wide_Round_Open", pos, ry)
-						_flower_box(xf * Transform3D(Basis(Vector3.UP, ry), pos))
+						holes[side].append(StoneBlocks.hole("wide", t, 0.0))
+						var face := pos + Basis(Vector3.UP, ry) * Vector3(0, 0, stands)
+						wb._kit_put(g, "WindowShutters_Wide_Round_Open", face, ry)
+						_flower_box(xf * Transform3D(Basis(Vector3.UP, ry), face))
 				else:
 					wb._kit_put(g, plain, pos, ry)
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
+				if row == 0 and brick:
+					continue
 				wb._kit_put(g, "Corner_Exterior_Wood", Vector3(sx * lw / 2.0, row * wall_h, sz * ld / 2.0))
+	if brick:
+		var blocks := StoneBlocks.new(int(p.x + p.y))
+		blocks.storeys(Transform3D.IDENTITY, lw, ld, 0, 1, holes)
+		blocks.done(g)
 	var top := rows * wall_h
 	var across := minf(lw, ld)
 	var along := maxf(lw, ld)
