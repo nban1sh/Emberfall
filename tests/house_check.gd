@@ -204,12 +204,11 @@ func _first_quests() -> void:
 	qs.complete("house_dust")
 	ho.enter("main")
 	qs.accept("house_figures")
-	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figures still on the floor")
+	_ok(ho.stage() == 1 and not ho.stands(1), "one fire lit, the figure still on the floor")
 	_room_ok("the bare front room")
 	_use("figure1")
-	_use("figure2")
 	_use("notebook")
-	_ok(ho.stands(2) and main.crypt.panel.visible, "both stand, and the notebook can be read")
+	_ok(ho.stands(1) and main.crypt.panel.visible, "it stands, and the notebook can be read")
 	main.crypt.panel.visible = false
 
 
@@ -346,16 +345,20 @@ func _pairs() -> void:
 ## Once the house is the player's, each figure takes only the set it is for, and the bags show what fits.
 func _own_sets() -> void:
 	var men = ho.men
-	var names := func(): return range(1, 11).map(func(i): return men.set_for(i))
-	_ok(names.call() == ["Thanesworn", "Thanesworn", "Oathchain", "Oathchain", "Deepstone", "Deepstone", "Throneguard", "Throneguard", "Emberforged", "Emberforged"], "a figure for each of a Warrior's sets: %s" % [names.call()])
+	var names := func(): return range(1, 6).map(func(i): return men.set_for(i))
+	_ok(names.call() == ["Thanesworn", "Oathchain", "Deepstone", "Throneguard", "Emberforged"], "a figure for each of a Warrior's sets: %s" % [names.call()])
+	var spec: String = main.talents.spec
 	main.p_class = "stalker"
-	var all: Array = names.call()
-	_ok(range(10).all(func(i): return all.count(all[i]) == 1), "and for each of a Stalker's ten: %s" % [all])
+	main.talents.spec = "assassin"
 	it._empty_bags()
 	it.add("gravewind_knives", 1)
-	_ok(men.wants(1, "gravewind_knives") and not men.wants(2, "gravewind_knives"), "each way of fighting has its own")
+	_ok(names.call() == ["Gravewind", "Gaolbreaker", "Chitinhide", "Nighthound", "Ashstalker"] and men.wants(1, "gravewind_knives"), "an Assassin's five: %s" % [names.call()])
 	var ring: String = it.defs.keys().filter(func(id): return it.defs[id].get("set", "") == "Gravewind" and it.defs[id]["piece"] == "ring_a" and it.defs[id].get("bonus_set", "") != "Gravewind")[0]
-	_ok(men.wants(1, ring) and men.wants(2, ring), "but both take the pieces the two sets share")
+	_ok(men.wants(1, ring), "with the jewelry")
+	main.talents.spec = "gladiator"
+	_ok(names.call() == ["Gravelink", "Ironlash", "Riftscale", "Blackscale", "Pyreborn"] and not men.wants(1, "gravewind_knives"), "and a Gladiator's, which turn down the Assassin's: %s" % [names.call()])
+	_ok(men.wants(1, ring), "but for the pieces the two sets share")
+	main.talents.spec = spec
 	main.p_class = "warrior"
 	it._empty_bags()
 	it.storage.reset()
@@ -398,6 +401,25 @@ func _own_sets() -> void:
 	_ok(men.take(1, "head") and _bag_of("chain_coif") >= 0 and men.put(1, _bag_of("chain_coif")) != "", "until it is taken off")
 	ho.ui.close()
 	men.strip(1)
+	# the five figures that are gone give back what they had, to the bank first, then the bags
+	it._empty_bags()
+	it.storage.reset()
+	it.storage.slots(men.box(7))[men.places.find("head")] = {"id": "thanesworn_helm", "n": 1}
+	it.storage.slots(men.box(10))[men.places.find("legs")] = {"id": "thanesworn_greaves", "n": 1}
+	it.storage.from_save(it.storage.to_save())
+	before = _all()
+	var shelf: Array = it.storage.slots(it.storage.shelf_box("gear"))
+	for k in shelf.size() - 1:
+		shelf[k] = {"id": "worn_sword", "n": 1}
+	for k in it.bags.size():
+		it.bags[k] = {"id": "worn_sword", "n": 1}
+	_ok(men.clear_out() == [1, 0, 1], "with one place left, one piece goes to the bank and one waits")
+	it._empty_bags()
+	ho.enter("main")
+	for k in shelf.size() - 1:
+		shelf[k] = null
+	_ok(_all() == before and _bag_of("thanesworn_greaves") >= 0 and men.clear_out() == [0, 0, 0], "and it follows on the next visit, with nothing lost")
+	it.storage.reset()
 	it.equip = worn
 	it._changed()
 	it._empty_bags()
@@ -461,15 +483,15 @@ func _repairs() -> void:
 	var n := 0
 	for r in Rooms.STANDS:
 		n += Rooms.STANDS[r].size()
-	_ok(n == ho.men.COUNT, "ten figures in all")
+	_ok(n == ho.men.COUNT, "five figures in all")
 	ho.enter("main")
 	var tr: Array = ho.made["spots"].filter(func(s): return str(s["id"]).begins_with("trophy_"))
 	var words: String = "".join(tr.map(func(s): return ho._words(s["id"])))
 	_ok(words.count("Floor ") == 15, "a trophy from each of the 15 bosses")
 	# a look at it full, with a different set on each
 	if shots != "":
-		var sets := ["Thanesworn", "Oathchain", "Deepstone", "Emberforged", "Gravewind", "Gaolbreaker", "Chitinhide", "Ashstalker", "Cairnlight", "Cinderweave"]
-		for i in 10:
+		var sets := ["Thanesworn", "Oathchain", "Deepstone", "Throneguard", "Emberforged"]
+		for i in 5:
 			for id in it.data["items"]:
 				var x: Dictionary = it.item(id)
 				if str(x.get("set", "")) == sets[i] and str(x.get("piece", "")) != "great":

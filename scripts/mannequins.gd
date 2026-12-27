@@ -1,22 +1,25 @@
 extends RefCounted
-## The ten wooden figures in the player's house. Each wears up to one piece in every place the player has
+## The five wooden figures in the player's house. Each wears up to one piece in every place the player has
 ## one. What it wears is a box of its own in items.storage, one slot for each place in slot_order, so it is
 ## saved with the bags and counts as the player's.
 ##
-## Each figure is for one boss's armour set and takes nothing else (set_for). Two figures come with each part
-## of the crypt: a Stalker has two sets in each, one for either way of fighting, and everybody else one, which
-## both take. Until Hilde has given the house away they take any gear, as she asks for "a helmet or an old
-## coat". What a figure wore before stays on it until the player takes it off.
+## Each figure is for the armour set of one part of the crypt, figure 1 for the first, and takes nothing else
+## (set_for). A Stalker has two sets in each part, one for either specialization, and the figure takes the one of
+## the specialization they have now. Until Hilde has given the house away it takes any gear, as she asks for "a
+## helmet or an old coat". What a figure wore before stays on it until the player takes it off.
+##
+## There used to be ten. What an old save has on the other five goes to the bank, or the bags (clear_out).
 
-const COUNT := 10
+const COUNT := 5
+const ONCE := 10
 const HANDS := ["mainhand", "offhand"]
 
 var main
 var it
 var st
 var places: Array = []      # the gear places, in the order of a box's slots
-var _sets := {}             # crypt section -> the class's sets there
-var _for_class := ""
+var _sets := {}             # crypt section -> the set there for _for
+var _for := []              # class and specialization
 
 
 func setup(main_ref) -> void:
@@ -24,8 +27,8 @@ func setup(main_ref) -> void:
 	it = main.items
 	st = it.storage
 	places = it.data["slot_order"]
-	for i in range(1, COUNT + 1):
-		st.add_box(box(i), places.size(), "on a figure in your house", func(id): return it.item(id).has("slot"))
+	for i in range(1, ONCE + 1):
+		st.add_box(box(i), places.size(), "on a figure in your house" if i <= COUNT else "in your house", func(id): return it.item(id).has("slot"))
 
 
 func box(i: int) -> String:
@@ -42,6 +45,24 @@ func worn(i: int) -> Dictionary:
 	return out
 
 
+## Gear on the figures that are gone goes to the bank, or to the bags when that is full. What fits in neither
+## waits for the next time. Returns [how many went to the bank, to the bags, are left].
+func clear_out() -> Array:
+	var n := [0, 0, 0]
+	for i in range(COUNT + 1, ONCE + 1):
+		var s: Array = st.slots(box(i))
+		for k in s.size():
+			if s[k] == null:
+				continue
+			if st.move(box(i), k, st.shelf_box("gear")) > 0:
+				n[0] += 1
+			elif st.move(box(i), k, "bags") > 0:
+				n[1] += 1
+			else:
+				n[2] += 1
+	return n
+
+
 func any_dressed() -> bool:
 	return range(1, COUNT + 1).any(func(i): return not worn(i).is_empty())
 
@@ -56,19 +77,17 @@ func any_gear() -> bool:
 	return not main.house._done(main.house.cfg["given"])
 
 
-## The set figure i is for, of the player's class. It doesn't change with the way the player fights.
+## The set figure i is for: the one for the player's class, and specialization, in that part of the crypt.
 func set_for(i: int) -> String:
-	if _for_class != str(main.p_class):
-		_for_class = str(main.p_class)
+	var now := [str(main.p_class), str(main.talents.spec)]
+	if _for != now:
+		_for = now
 		_sets = {}
 		for id in it.defs:
 			var d: Dictionary = it.defs[id]
-			if d.has("set") and str(d["piece"]) == "chest" and _for_class in d["classes"]:
-				var mine: Array = _sets.get_or_add(int(d["section"]), [])
-				if not str(d["set"]) in mine:
-					mine.append(str(d["set"]))
-	var there: Array = _sets.get((i + 1) / 2, [""])
-	return there[(i + 1) % 2 % there.size()]
+			if d.has("set") and str(d["piece"]) == "chest" and now[0] in d["classes"] and (not d.has("specs") or now[1] in d["specs"]):
+				_sets[int(d["section"])] = str(d["set"])
+	return _sets.get(i, "")
 
 
 ## Whether a piece belongs to the set figure i is for. A Stalker's two sets share some pieces under two names.

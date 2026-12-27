@@ -105,7 +105,7 @@ func _did(target: String) -> void:
 				main.qs.prog(str(q["id"]), i, 1)
 
 
-## Whether figure n is on its feet. The first two lie on the floor until Hilde asks for them.
+## Whether figure n is on its feet. The first lies on the floor until Hilde asks for it.
 func stands(n: int) -> bool:
 	return _done(cfg["given"]) or n <= _count("figures")
 
@@ -176,6 +176,11 @@ func _to_balcony() -> void:
 func _make(room: String) -> void:
 	inside = room
 	made = rooms.make(room, AT, stage())
+	var old: Array = men.clear_out()
+	if old[0] + old[1] > 0:
+		main.hud.chat("sys", "Your house has five figures now. What the others wore is %s." % ("in the bank" if old[1] == 0 else "in your bags" if old[0] == 0 else "in the bank and your bags"))
+	if old[2] > 0:
+		main.hud.chat("sys", "%d more of their pieces will follow when you have room in the bank or your bags." % old[2])
 	wd.house = {"rect": Rect2(AT.x - made["w"] / 2.0 + 0.4, AT.z - made["d"] / 2.0 + 0.4, made["w"] - 0.8, made["d"] - 0.8), "y": Rooms.FLOOR,
 		"ceil": made["top"], "solids": made["solids"], "b": {"open": true}, "name": "Wystan's House" if not _done(cfg["given"]) else "Your House"}
 	var air: Array = AIR["ruin" if stage() == 0 else room]
@@ -231,11 +236,8 @@ func _dress(n: int) -> void:
 	s.set_meta("on", on)
 	if stage() == 0 or not stands(n):
 		var f: Node3D = rooms.figure(s)
-		if stage() == 0 and n == 2:
-			rooms.sheet(s)
-		else:   # on its back
-			f.rotation = Vector3(0, 0.7 * n, 1.47)
-			f.position = Vector3(0.5, 0.16, 0.5)
+		f.rotation = Vector3(0, 0.7, 1.47)   # on its back
+		f.position = Vector3(0.5, 0.16, 0.5)
 		return
 	rooms.stand_base(s)
 	if on.is_empty():

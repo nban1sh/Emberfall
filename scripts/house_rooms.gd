@@ -17,10 +17,9 @@ const FORK := 0.36          # how far the kit's walls reach into the room
 
 ## Which stands are in which room, with the stage of the repairs they come with: [x, z, facing].
 const STANDS := {
-	"main": [[1, 1, -5.4, -4.7, 0.0], [2, 1, -1.8, -4.7, 0.0], [3, 2, 1.8, -4.7, 0.0], [4, 2, 5.4, -4.7, 0.0],
-		[9, 5, -7.7, -3.1, 1.2], [10, 5, -7.7, 3.1, 1.9]],
-	"cellar": [[5, 3, -1.9, -3.8, 0.0], [6, 3, 1.9, -3.8, 0.0]],
-	"upstairs": [[7, 4, -0.4, -3.8, 0.0], [8, 4, 3.0, -3.8, 0.0]]}
+	"main": [[1, 1, -1.8, -4.7, 0.0], [2, 2, 1.8, -4.7, 0.0], [5, 5, -7.7, -3.1, 1.2]],
+	"cellar": [[3, 3, 0.0, -3.8, 0.0]],
+	"upstairs": [[4, 4, 1.3, -3.8, 0.0]]}
 
 ## Trophies: where they hang or stand in the main room. [boss, model or shape, position, rotation, length]
 const TROPHIES := [
@@ -56,7 +55,6 @@ var walls := Walls.new()
 var _rng := RandomNumberGenerator.new()
 var _plaster: StandardMaterial3D
 var _brick: StandardMaterial3D
-var _sheet_mat: StandardMaterial3D
 var _web_mat: StandardMaterial3D
 var _shapes := {}      # trophy shapes, made once
 var whole: Node3D      # everything of the room, to be taken away with it
@@ -315,7 +313,10 @@ func _main(stage: int) -> void:
 		kb.prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(3.9, 0, -5.4), 0.0, 1.4)
 		return
 	_panelling([[0, 4], [2, 1], [2, 5]])
-	_rug(0.0, -4.35, 13.2, 1.9, "#6e2626")
+	_rug(0.0, -4.35, 6.4, 1.9, "#6e2626")
+	for x in [-5.4, 5.4]:
+		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, -5.15), 0.0, 1.5)
+		kb.solid(g, Vector3(x, 0, -5.15), 2.0, 0.7, 1.4)
 	_rug(-2.8, 1.0, 4.6, 3.1, "#2f4668")
 	for x in [-5.4, -1.8, 1.8, 5.4]:
 		kb.wall_banner(g, Vector3(x, 2.1, -d / 2.0 + 0.4), 0.0, 0.74)
@@ -403,7 +404,7 @@ func _cellar(stage: int) -> void:
 			_webs([[-6.4, 2.3, -4.3, 0.75], [6.4, 2.3, -4.3, -0.75], [0.0, 2.3, -4.5, 0.1], [-3.6, 2.4, -0.2, 0.4], [3.6, 2.4, -0.2, -0.3], [6.4, 2.2, 4.3, -2.3]])
 		_glow(0.0, 2.7, 2.4, 1.8, 13.0, "#b9c8dc")
 		return
-	_rug(0.0, -3.45, 6.6, 2.0, "#3a3f4c")
+	_rug(0.0, -3.45, 3.8, 2.0, "#3a3f4c")
 	for x in [-6.35, 6.35]:
 		kb.prop(g, "props/stylized-armory/WeaponRack.00%d.fbx" % (1 if x < 0 else 3), Vector3(x, 0, 0.6), PI / 2.0 * -signf(x), 1.5)
 		kb.solid(g, Vector3(x, 0, 0.6), 0.7, 2.0, 1.4)
@@ -433,17 +434,17 @@ func _upstairs() -> void:
 	_panelling([[0, 3], [2, 0]])
 	_spot("down", w / 2.0 - 0.7, 4.0, 1.9, 1.5)
 	_spot("balcony", 0.0, d / 2.0 - 0.7, 1.9, 1.5)
-	_rug(1.3, -3.45, 6.2, 1.9, "#6e2626")
+	_rug(1.3, -3.45, 3.6, 1.9, "#6e2626")
 	_rug(-3.6, 1.2, 3.0, 2.6, "#3d5a45")
+	kb.wall_banner(g, Vector3(1.3, 2.0, -d / 2.0 + 0.4), 0.0, 0.7)
 	for x in [-0.4, 3.0]:
-		kb.wall_banner(g, Vector3(x, 2.0, -d / 2.0 + 0.4), 0.0, 0.7)
+		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.4), 0.0)
 	_bed(-5.5, 1.2)
 	_chest(-6.2, 3.6, PI / 2.0, 1.25)
 	kb.solid(g, Vector3(-6.2, 0, 3.6), 0.8, 1.1, 0.7, 0.7)
 	kb.prop(g, "props/stylized-armory/SFCS_Mirror.fbx", Vector3(-6.2, 0, -3.9), 0.7, 1.9)
 	kb.solid(g, Vector3(-6.2, 0, -3.9), 0.8, 0.8, 1.9)
 	_bookcase(-2.8, 4.42, PI)
-	kb.sconce(g, Vector3(1.3, 1.7, -d / 2.0 + 0.4), 0.0)
 	kb.chandelier(g, Vector3(0.4, top - 0.8, 0.4), top)
 	_glow(1.3, 2.7, -1.8, 1.7, 6.0)
 	# a writing table under the east window
@@ -742,31 +743,3 @@ func _webs(list: Array) -> void:
 	q.size = Vector2(1.5, 1.5)
 	for c in list:
 		kb._part(g, q, _web_mat, Vector3(c[0], c[1], c[2]), Vector3(0, c[3], 0), false)
-
-
-## A dust sheet over a figure that nobody has uncovered yet.
-func sheet(n: Node3D) -> Node3D:
-	if not _shapes.has("sheet"):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.set_smooth_group(0)
-		var rings := [[1.9, 0.02], [1.86, 0.11], [1.68, 0.155], [1.56, 0.17], [1.48, 0.33], [1.2, 0.4], [0.7, 0.45], [0.25, 0.5]]
-		var seg := 48
-		var pt := func(r: int, s: int) -> Vector3:
-			var a := s * TAU / seg
-			var fold := 1.0 + 0.16 * sin(a * 9.0) * clampf((r - 3) / 3.0, 0.0, 1.0) + 0.05 * sin(a * 4.0 + 1.0)
-			var rad: float = rings[r][1] * fold
-			return Vector3(cos(a) * rad, rings[r][0] + (0.07 * sin(a * 5.0) if r == 7 else 0.0), sin(a) * rad * (0.8 if r > 3 else 1.0))
-		for r in rings.size() - 1:
-			for s in seg:
-				for v in [pt.call(r, s), pt.call(r, s + 1), pt.call(r + 1, s), pt.call(r, s + 1), pt.call(r + 1, s + 1), pt.call(r + 1, s)]:
-					st.add_vertex(v)
-		st.index()
-		st.generate_normals()
-		_shapes["sheet"] = st.commit()
-	if _sheet_mat == null:
-		_sheet_mat = StandardMaterial3D.new()
-		_sheet_mat.albedo_color = Color("#b9b2a2")
-		_sheet_mat.roughness = 1.0
-		_sheet_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return kb._part(n, _shapes["sheet"], _sheet_mat, Vector3.ZERO, Vector3(0, 0.4, 0))

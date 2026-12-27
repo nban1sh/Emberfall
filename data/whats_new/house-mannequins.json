@@ -1,7 +1,8 @@
 {
 	"date": "2026-12-26",
 	"new": [
-		"The wooden figures in your house are now each for one boss's armor set. Step up to one and the gear in your bags that fits it glows. Whatever a figure wore before stays on until you take it off."
+		"Your house now has five wooden figures, each for one boss's armor set. Step up to one and the gear in your bags that fits it glows. A Stalker's take the set of their specialization.",
+		"If more than five of your figures were dressed, what the others wore goes to the bank when you next go in, or to your bags if it's full."
 	],
 	"changed": [
 		"Your house is roomier on every floor, with a corner to sit and read in.",
