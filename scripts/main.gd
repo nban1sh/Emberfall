@@ -1754,7 +1754,7 @@ func _landed(drop: float) -> void:
 	if hurt < 1:
 		return
 	P.hp -= hurt
-	combat.float_text(P, str(hurt), Color("#ff5a4a"))
+	combat.took(hurt)
 	hud.chat("sys", "You land hard and lose %d health." % hurt)
 	sfx_own("hurt")
 	shake(0.15)
