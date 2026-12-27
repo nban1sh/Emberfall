@@ -36,11 +36,6 @@ func bonuses(set_name: String) -> Array:
 	return data["sets"].get(set_name, {}).get("bonuses", [])
 
 
-## The item a worn piece is a copy of: a tempered set piece has an id of its own (items.gd make_own).
-func _base(id: String) -> String:
-	return str(main.items.finds.made[id]["base"]) if main.items.finds.made.has(id) else id
-
-
 ## The set pieces in some worn gear (slot -> item id): set name -> {piece: true}. A second copy of the
 ## same ring or dagger adds nothing, and neither does its twin from the Stalker's other branch.
 func _count(equip: Dictionary) -> Dictionary:

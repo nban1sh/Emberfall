@@ -93,20 +93,11 @@ func mod(key: String) -> float:
 
 
 # ---------------- placing ----------------
-func _blocked() -> bool:
-	if main.P == null or main.P.dead:
-		return true
-	if main.combat.in_combat():
-		main.hud.error("Not while you're fighting")
-		return true
-	return false
-
-
 ## Puts an enchantment on the piece worn in its slot, taking the place of any other there.
 func place(id: String) -> void:
 	var e: Dictionary = by_id[id]
 	var item_id := str(main.items.equip.get(e["slot"], ""))
-	if not is_known(e) or _blocked():
+	if not is_known(e) or main.combat.refuse_now():
 		return
 	if item_id == "":
 		main.hud.error("You wear nothing in that slot")
@@ -121,7 +112,7 @@ func place(id: String) -> void:
 
 
 func take_off(id: String) -> void:
-	if not placed.has(id) or _blocked():
+	if not placed.has(id) or main.combat.refuse_now():
 		return
 	placed.erase(id)
 	_changed()

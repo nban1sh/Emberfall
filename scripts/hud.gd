@@ -881,14 +881,6 @@ func show_create(back: bool) -> void:
 	create_exit_btn.visible = not back
 
 
-## Kept for older callers: the title screen with or without saved characters.
-func show_title(has_save: bool, _save_name: String = "") -> void:
-	if has_save:
-		show_select()
-	else:
-		show_create(false)
-
-
 func hide_title() -> void:
 	title_screen.visible = false
 	title_box.visible = false
@@ -948,7 +940,7 @@ func _build_game() -> void:
 			_under_map(mm))
 
 	var cp := PanelContainer.new()
-	cp.add_theme_stylebox_override("panel", _sb(Color(0.04, 0.03, 0.02, 0.5), Color(0, 0, 0, 0), 6, 0, 6.0))
+	cp.add_theme_stylebox_override("panel", UiSkin.new("tip", Color(1, 1, 1, 0.8)))   # the world shows through a little
 	_place(cp, 0, 1, 0, 1, 10, -160, 410, -10)
 	game_box.add_child(cp)
 	chat_log = RichTextLabel.new()
@@ -1267,13 +1259,23 @@ func painting(nm: String, folder: String = "abilities") -> Texture2D:
 	return _paintings[path]
 
 
+const MENU_PICS := {"Group": "banner", "Help": "tome", "Menu": "shackle"}   # borrowed from the abilities
+
+
 ## Puts the painted icons on the bottom-right buttons, once they are all there.
 func dress_menu() -> void:
 	var pics := {"Map": "map", "Bags": "bags", "Character": "character", "Quests": "journal", "Journal": "journal", "Talents": "talents", "Spellbook": "spellbook"}
 	for b in menu_grid.get_children():
 		if b is Button and pics.has(b.text):
 			b.icon = painting(pics[b.text], "menu")
-			b.add_theme_constant_override("icon_max_width", 24)
+		elif b is Button and MENU_PICS.has(b.text):
+			b.icon = painting(MENU_PICS[b.text])
+	# these three change their words
+	walk_btn.icon = painting("swift_step")
+	gfx_btn.icon = painting("insight")
+	ui_btn.icon = UiSkin.picture("slot")
+	for b in menu_grid.get_children():
+		b.add_theme_constant_override("icon_max_width", 24)
 
 
 ## Draws an ability or talent picture over a button or other control: [shape, hue in degrees, painting].

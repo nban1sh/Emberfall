@@ -7,6 +7,7 @@ const Hay := preload("res://scripts/hay.gd")
 const WD = preload("res://scripts/world_data.gd")
 const Art = preload("res://scripts/stylized.gd")
 const CryptBuilder = preload("res://scripts/crypt_builder.gd")
+const WorldCache = preload("res://scripts/world_cache.gd")
 const FarTrees = preload("res://scripts/far_trees.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
@@ -115,12 +116,24 @@ func build(world, parent: Node3D) -> void:
 	H = wd.H
 	C = wd.C
 	if wd.has_crypt():
-		crypt_build = CryptBuilder.new()
+		if wd.has_meta("crypt_builder"):   # already at work (main.gd gave it a head start)
+			crypt_build = wd.get_meta("crypt_builder")
+			wd.remove_meta("crypt_builder")
+		else:
+			crypt_build = CryptBuilder.new()
 		crypt_build.prepare(self)
 	_make_shared()
+	# The ground's colours and the plants' places are read back when they were worked out before.
+	var fits := WorldCache.key(veg_meshes, veg_real)
+	_kept = WorldCache.read(fits)
+	var fresh := _kept.is_empty()
 	_terrain()
 	_water()
-	_vegetation()
+	var plants := _vegetation()
+	if fresh:
+		WorldCache.write(fits, _kept)
+	_kept = {}
+	_plant(plants)
 	kb = preload("res://scripts/keep_builder.gd").new()
 	fort = preload("res://scripts/fort_square.gd").new()
 	fort.setup(self)
@@ -136,6 +149,7 @@ func build(world, parent: Node3D) -> void:
 	build_crypt()
 
 
+var _kept := {}               # while building: what world_cache.gd keeps, read back or to be written
 var crypt_nodes: Array = []   # what build_crypt() put in the world, beside the floors crypt_build.levels holds
 
 
@@ -407,6 +421,10 @@ func _terrain() -> void:
 	norms.resize(n)
 	cols.resize(n)
 	uvs.resize(n)
+	var known := _kept.has("cols")
+	if known:
+		cols = _kept["cols"]
+		uvs = _kept["uvs"]
 	var vh: PackedFloat32Array = wd.vh
 	for j in range(H + 1):
 		for i in range(W + 1):
@@ -417,6 +435,8 @@ func _terrain() -> void:
 			var hu := vh[maxi(j - 1, 0) * VW + i]
 			var hd := vh[mini(j + 1, H) * VW + i]
 			norms[k] = Vector3(hl - hr, 2.0 * C, hu - hd).normalized()
+			if known:
+				continue
 			var r := 0.0
 			var g := 0.0
 			var b := 0.0
@@ -451,6 +471,8 @@ func _terrain() -> void:
 			var jt: float = 0.92 + wd.hash2(i * 7, j * 13) * 0.16
 			cols[k] = Color(r / 4.0 * jt, g / 4.0 * jt, b / 4.0 * jt, 1.0 - cob)
 			uvs[k] = Vector2(path, 0.0)
+	_kept["cols"] = cols
+	_kept["uvs"] = uvs
 	_ground_cols = cols
 	# Drawn in 64 m squares, so the view, the sun's shadow and each torch's shadow only draw the ground
 	# they can see. As one mesh, all 138,000 triangles were drawn again for every side of every torch.
@@ -526,7 +548,13 @@ func _add(b: Dictionary, kind: String, pos: Vector3, bas: Basis, col: Color, cus
 	b[key][3].append(custom)
 
 
-func _vegetation() -> void:
+## Where every plant and rock outdoors stands: chunk -> [kind, places, colours, custom colours].
+func _vegetation() -> Dictionary:
+	if _kept.has("plants"):
+		for rk in _kept["rocks"]:
+			_block_rock(rk)
+		return _kept["plants"]
+	var rocks: Array = []
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
 	var gr := RandomNumberGenerator.new()
@@ -626,8 +654,8 @@ func _vegetation() -> void:
 						rxf = Transform3D(rb * Basis.from_scale(Vector3.ONE * float(rreal["scale"])), ro + Vector3(0, float(rreal["lift"]) * rb.y.length(), 0))
 					var rpts := PackedVector2Array()
 					_band_mesh(veg_meshes[rk], rxf, Vector2(wx, wz), rpts)
-					wd.soften(x, y)
-					_fit(rpts, 3, v2 * TAU, wd.low_top(wx, wz, (rxf * veg_meshes[rk].get_aabb()).end.y))
+					rocks.append([x, y, rpts, v2 * TAU, wd.low_top(wx, wz, (rxf * veg_meshes[rk].get_aabb()).end.y)])
+					_block_rock(rocks[-1])
 			elif t == WD.PA:
 				if r.randf() < 0.35:
 					var px := x * C + r.randf() * C
@@ -654,6 +682,18 @@ func _vegetation() -> void:
 			if gone:
 				bk = all
 				_meadow_tile(bk, glade_r, x, y, flower_cols)
+	_kept["plants"] = bk
+	_kept["rocks"] = rocks
+	return bk
+
+
+## A boulder blocks where it is drawn, not as a whole tile: [tile x, tile y, outline, turn, top].
+func _block_rock(rk: Array) -> void:
+	wd.soften(rk[0], rk[1])
+	_fit(rk[2], 3, rk[3], rk[4])
+
+
+func _plant(bk: Dictionary) -> void:
 	far_trees = FarTrees.new()
 	_flush(bk)
 	for n in far_trees.build(root):
@@ -2321,154 +2361,7 @@ func _landmarks() -> void:
 	_flush(pb)
 
 
-func _barrow_ruins(sr: Dictionary) -> void:
-	var center_x: float = float(sr["x"])
-	var center_y: float = float(sr["y"])
-	var center := tw(center_x, center_y)
-	var ruin_stone: Material = _stone_mat("wall", "#77776f", Color("#a7a28f"))
-	var wall_stone: Material = _stone_mat("rock", "#686960", Color("#969486"))
-	var paving: Material = _stone_mat("rock", "#77766d", Color("#999486"))
-	var rune_mat: Material = mat("#66c9c1", "#2f8982", 0.55)
-	var rows := [-5.0, 1.0, 7.0, 13.0]
-
-	for s in wd.stones:
-		var sp := tw(float(s.x), float(s.y))
-		var ht: float = 3.4 + ((int(s.x) * 7 + int(s.y)) % 3) * 0.6
-		var yaw := atan2(sp.x - center.x, sp.z - center.z) + 0.26
-		var glyph := Node3D.new()
-		glyph.position = Vector3(sp.x, sp.y - 0.3, sp.z)
-		glyph.rotation.y = yaw + PI
-		root.add_child(glyph)
-		var mark_y := ht * 0.55
-		part(glyph, box(0.06, 1.3, 0.035), rune_mat, Vector3(0, mark_y, -0.46), Vector3.ZERO, Vector3.ONE, false)
-		part(glyph, box(0.34, 0.055, 0.035), rune_mat, Vector3(0, mark_y + 0.28, -0.46), Vector3(0, 0, 0.4), Vector3.ONE, false)
-		part(glyph, box(0.28, 0.055, 0.035), rune_mat, Vector3(0, mark_y - 0.22, -0.46), Vector3(0, 0, -0.45), Vector3.ONE, false)
-
-	for i in 16:
-		var a := float(i) / 16.0 * TAU
-		var p := tw(center_x + cos(a) * 2.7, center_y + sin(a) * 2.7)
-		var slab_mat: Material = paving if i % 3 != 0 else wall_stone
-		part(root, box(2.0, 0.16, 1.15), slab_mat, p + Vector3(0, 0.08, 0),
-			Vector3(0, a + PI * 0.5, 0), Vector3.ONE, false)
-
-	var entrance: Dictionary = wd.cr["entrance"]
-	var outside: Array = entrance["outside_tile"]
-	var path_yaw := atan2(float(outside[0]) - center_x, float(outside[1]) - center_y)
-	for step in range(1, 7):
-		var t := float(step) / 6.0
-		var tile_x := lerpf(center_x, float(outside[0]), t)
-		var tile_y := lerpf(center_y, float(outside[1]), t)
-		var p := tw(tile_x, tile_y)
-		var width := 3.4 if step < 4 else 2.25
-		var path_mat: Material = paving if step % 2 == 0 else wall_stone
-		part(root, box(width, 0.16, 1.65), path_mat, p + Vector3(0, 0.08, 0),
-			Vector3(0, path_yaw, 0), Vector3.ONE, false)
-
-	for side in [-1, 1]:
-		var sx := float(side)
-		for row in rows.size():
-			var tile_y := center_y + float(rows[row])
-			var p := tw(center_x + sx * 8.0, tile_y)
-			wd.soften(roundi(center_x + sx * 8.0), roundi(tile_y))
-			var height_index := (row + (1 if side > 0 else 0)) % 3
-			var shaft_h: float = [5.2, 4.7, 5.8][height_index]
-			var lean := 0.035 * sx
-			if side > 0 and row == 3:
-				lean = -0.13
-			var shaft := part(root, cyl(0.58, 0.82, shaft_h, 8), ruin_stone,
-				Vector3(p.x, p.y + shaft_h * 0.5, p.z), Vector3(0, 0, lean))
-			_solid(shaft, 0)
-			part(root, box(1.75, 0.35, 1.75), wall_stone, Vector3(p.x, p.y + 0.18, p.z))
-			if not (side > 0 and row == 3):
-				part(root, box(1.55, 0.4, 1.55), wall_stone, Vector3(p.x, p.y + shaft_h + 0.18, p.z))
-
-			if side > 0 and row == 3:
-				var fallen := part(root, cyl(0.4, 0.45, 3.7, 8), ruin_stone,
-					Vector3(p.x - 1.2, p.y + 0.42, p.z + 0.7), Vector3(PI * 0.5, 0, 0.1))
-				_solid(fallen, 0)
-
-		for segment in range(rows.size() - 1):
-			var tile_y := center_y + (float(rows[segment]) + float(rows[segment + 1])) * 0.5
-			var p := tw(center_x + sx * 8.0, tile_y)
-			var wall_h := 1.35 if segment != 1 else 0.75
-			var fragment := part(root, box(0.55, wall_h, 4.4), wall_stone,
-				Vector3(p.x, p.y + wall_h * 0.5, p.z), Vector3(0, 0, sx * 0.035))
-			_solid(fragment)
-
-	var rubble_offsets := [
-		Vector2(-10.0, -2.0), Vector2(10.0, -1.0),
-		Vector2(-10.5, 5.0), Vector2(10.5, 6.5),
-		Vector2(-10.0, 11.0), Vector2(10.0, 12.0)
-	]
-	for i in rubble_offsets.size():
-		var offset: Vector2 = rubble_offsets[i]
-		var p := tw(center_x + offset.x, center_y + offset.y)
-		wd.soften(roundi(center_x + offset.x), roundi(center_y + offset.y))
-		var rubble := part(root, box(1.5, 0.8, 1.1), wall_stone, p + Vector3(0, 0.4, 0),
-			Vector3(0.04 * float(i % 2), float(i) * 0.31, 0.08 * float((i + 1) % 2)))
-		_solid(rubble)
-
-
 # ---------------- Barrow of the Stones ----------------
-func _barrow_mound() -> void:
-	var e: Dictionary = wd.cr["entrance"]
-	var mnd: Array = e["mound"]
-	var c: Vector3 = tw(float(mnd[0]), float(mnd[1]))
-	var earth: Material = mat("#4f6a32")
-	if assets != null and assets.has_tex("ground"):
-		earth = assets.surface_mat("ground", Color("#8fae4c"))
-	var mound := part(root, sph(1.0, 24, 12), earth, c + Vector3(0, -1.25, 0), Vector3.ZERO, Vector3(float(mnd[2]) * C * 0.95, 2.8, float(mnd[3]) * C * 0.95))
-	# The mound blocks where its slope rises past knee height, not at its tile edge.
-	for ty in range(int(floor(float(mnd[1]) - float(mnd[3]))), int(ceil(float(mnd[1]) + float(mnd[3]))) + 1):
-		for tx in range(int(floor(float(mnd[0]) - float(mnd[2]))), int(ceil(float(mnd[0]) + float(mnd[2]))) + 1):
-			var ex: float = (tx - float(mnd[0])) / float(mnd[2])
-			var ey: float = (ty - float(mnd[1])) / float(mnd[3])
-			if ex * ex + ey * ey <= 1.0 and wd.gt(tx, ty) == WD.WL:
-				wd.soften(tx, ty)
-	_solid(mound, 2)
-	var dtile: Array = e["door_tile"]
-	var d: Vector3 = tw(float(dtile[0]), float(dtile[1]))
-	var gy: float = wd.ground_y(d.x, d.z - 1.0)
-	var z0 := d.z - 1.1
-	var st_m: Material = stone if stone != null else mat("#8a857b")
-	var dark := StandardMaterial3D.new()
-	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dark.albedo_color = Color("#050404")
-	# a short passage of standing slabs with a capstone, sunk into the mound
-	part(root, box(2.0, 2.9, 3.0), dark, Vector3(d.x, gy + 1.3, z0 - 1.0), Vector3.ZERO, Vector3.ONE, false)
-	for sx in [-1.0, 1.0]:
-		_solid(part(root, box(0.8, 3.4, 3.4), st_m, Vector3(d.x + sx * 1.45, gy + 1.5, z0 - 0.9), Vector3(0, 0, sx * 0.04)))
-	part(root, box(4.2, 0.9, 3.8), st_m, Vector3(d.x, gy + 3.4, z0 - 0.9), Vector3(0.03, 0, 0))
-	part(root, box(3.0, 0.25, 1.2), st_m, Vector3(d.x, gy + 0.05, z0 + 0.6))
-	if assets != null:
-		var gate: Node3D = assets.crypt_gate_node(Vector2(1.9, 2.7))
-		gate.position = Vector3(d.x, gy, z0 + 0.82)
-		root.add_child(gate)
-	var gate_light := OmniLight3D.new()
-	gate_light.light_color = Color("#ffd18c")
-	gate_light.light_energy = 1.4
-	gate_light.omni_range = 5.5
-	gate_light.position = Vector3(d.x, gy + 1.5, z0 + 0.68)
-	root.add_child(gate_light)
-
-
-func _barrow_sconces() -> void:
-	var e: Dictionary = wd.cr["entrance"]
-	var dtile: Array = e["door_tile"]
-	var d: Vector3 = tw(float(dtile[0]), float(dtile[1]))
-	var gy: float = wd.ground_y(d.x, d.z - 1.0)
-	var z0 := d.z - 1.1
-	for sx in [-1.0, 1.0]:
-		crypt_build._wall_sconce(Vector3(d.x + sx * 1.45, gy + 1.9, z0 + 0.88), 0.0)
-		var light := OmniLight3D.new()
-		light.light_color = Color("#ffad62")
-		light.omni_range = 6.0
-		light.light_energy = 0.0
-		light.position = Vector3(d.x + sx * 1.45, gy + 2.72, z0 + 1.25)
-		root.add_child(light)
-		torch_lights.append(light)
-
-
 ## Instanced copies of one mesh, split into 16 m chunks so every chunk gets its nearby torch lights
 ## (the Compatibility renderer lights each object with at most 8 lights).
 func _mm(mesh: Mesh, m: Material, xfs: Array, shadow: bool) -> void:

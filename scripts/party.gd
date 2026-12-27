@@ -58,13 +58,6 @@ func _lv_stat(e, key: String) -> float:
 	return float(v[0]) + (main.combat.power(e.lv) - 1.0 + float(g)) * float(v[1])
 
 
-func _roster(e) -> Dictionary:
-	for r in data.get("roster", []):
-		if str(r["id"]) == e.adv_id:
-			return r
-	return {}
-
-
 func _spawn(r: Dictionary) -> void:
 	var e = main.new_ent()
 	e.kind = "adv"
