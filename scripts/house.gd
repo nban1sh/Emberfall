@@ -105,7 +105,7 @@ func _did(target: String) -> void:
 				main.qs.prog(str(q["id"]), i, 1)
 
 
-## Whether figure n is on its feet. The first two lie on the floor until Hilde asks for them.
+## Whether figure n is on its feet. The first lies on the floor until Hilde asks for it.
 func stands(n: int) -> bool:
 	return _done(cfg["given"]) or n <= _count("figures")
 
@@ -141,10 +141,10 @@ func enter(room: String) -> void:
 	var at := Vector2(0, made["d"] / 2.0 - 1.3)
 	var face := PI
 	if room == "main" and from in ["cellar", "upstairs"]:
-		at = Vector2(made["w"] / 2.0 - 1.4, -3.8 if from == "cellar" else 2.0)
+		at = Vector2(made["w"] / 2.0 - 1.4, -4.9 if from == "cellar" else 3.0)
 		face = -PI / 2.0
 	elif room == "upstairs" and wd.deck.is_empty():
-		at = Vector2(made["w"] / 2.0 - 1.4, 3.0)
+		at = Vector2(made["w"] / 2.0 - 1.4, 3.9)
 		face = -PI / 2.0
 	wd.deck = {}
 	main.teleport(AT + Vector3(at.x, 0, at.y), face, "chest_open")
@@ -176,6 +176,11 @@ func _to_balcony() -> void:
 func _make(room: String) -> void:
 	inside = room
 	made = rooms.make(room, AT, stage())
+	var old: Array = men.clear_out()
+	if old[0] + old[1] > 0:
+		main.hud.chat("sys", "Your house has five figures now. What the others wore is %s." % ("in the bank" if old[1] == 0 else "in your bags" if old[0] == 0 else "in the bank and your bags"))
+	if old[2] > 0:
+		main.hud.chat("sys", "%d more of their pieces will follow when you have room in the bank or your bags." % old[2])
 	wd.house = {"rect": Rect2(AT.x - made["w"] / 2.0 + 0.4, AT.z - made["d"] / 2.0 + 0.4, made["w"] - 0.8, made["d"] - 0.8), "y": Rooms.FLOOR,
 		"ceil": made["top"], "solids": made["solids"], "b": {"open": true}, "name": "Wystan's House" if not _done(cfg["given"]) else "Your House"}
 	var air: Array = AIR["ruin" if stage() == 0 else room]
@@ -231,11 +236,8 @@ func _dress(n: int) -> void:
 	s.set_meta("on", on)
 	if stage() == 0 or not stands(n):
 		var f: Node3D = rooms.figure(s)
-		if stage() == 0 and n == 2:
-			rooms.sheet(s)
-		else:   # on its back
-			f.rotation = Vector3(0, 0.7 * n, 1.47)
-			f.position = Vector3(0.5, 0.16, 0.5)
+		f.rotation = Vector3(0, 0.7, 1.47)   # on its back
+		f.position = Vector3(0.5, 0.16, 0.5)
 		return
 	rooms.stand_base(s)
 	if on.is_empty():
@@ -270,7 +272,7 @@ func _wake_nest() -> void:
 	var n := _count("nest")
 	if n < 0 or n >= 4:
 		return
-	var spots := [Vector2(-3.2, -1.8), Vector2(3.2, -1.6), Vector2(-0.8, -2.8), Vector2(1.2, -2.4)]
+	var spots := [Vector2(-4.6, -2.4), Vector2(4.6, -2.2), Vector2(-1.2, -3.8), Vector2(1.7, -3.3)]
 	for i in range(n, 4):
 		var p: Vector3 = AT + Vector3(spots[i].x, 0, spots[i].y)
 		var m = main.combat.spawn_mob(SPIDER, [p.x / wd.C - 0.5, p.z / wd.C - 0.5])
@@ -290,7 +292,8 @@ func _words(id: String) -> String:
 		if stage() == 0:
 			return ""
 		if stands(n):
-			return use + ("Dress the figure" if men.worn(n).is_empty() else "Change the figure's gear")
+			var nm: String = "" if men.any_gear() else men.set_for(n) + " "
+			return use + ("Dress the %sfigure" if men.worn(n).is_empty() else "Change the %sfigure's gear") % nm
 		return use + "Stand the figure up" if _count("figures") >= 0 else ""
 	match id:
 		"door":

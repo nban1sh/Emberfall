@@ -43,6 +43,7 @@ uniform vec3 custom1 = vec3(0.0735, 0.1321, 0.0505);
 uniform vec3 custom2 = vec3(0.5943, 0.3518, 0.1093);
 uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
+uniform bool wood = false;   // a carved figure (scripts/house_rooms.gd dressed): bare skin is planed wood, with no face painted on
 
 // Painted skin (authoring/build_people.py). UV2.x is 2 more than the place on the face's sheets, or 3 more
 // than the place on the body's.
@@ -88,6 +89,16 @@ float grain(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	vec4 n = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(i + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(i + vec2(1.0), vec2(12.99, 78.23)))) * 43758.5);
 	return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
+}
+
+// Planed wood, the grain running up and down. p: metres in the world. Returns light and dark, and how much line.
+vec2 planed(vec3 p) {
+	float wave = grain(vec2(p.x * 9.0 + p.z * 7.0, p.y * 2.2)) + 0.5 * grain(vec2(p.x * 21.0 - p.z * 17.0, p.y * 5.0));
+	float ring = fract((p.x * 0.8 + p.z * 0.6 + wave * 0.035) * 34.0);
+	float seen = clamp(1.5 - 60.0 * max(fwidth(p.x), max(fwidth(p.y), fwidth(p.z))), 0.0, 1.0);   // melts into one tone far off
+	float line = smoothstep(0.55, 0.95, ring) * (1.0 - smoothstep(0.95, 1.0, ring));
+	float fibre = grain(vec2((p.x + p.z * 1.3) * 260.0, p.y * 9.0));
+	return vec2(mix(1.0, 0.86 + 0.24 * fibre, seen) * (0.90 + 0.20 * wave / 1.5), line * seen);
 }
 
 float pick(float ch) {
@@ -201,6 +212,13 @@ void fragment() {
 		}
 		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
 		c *= mix(0.28, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
+	}
+	if (wood && ((UV2.x > 1.9 && UV2.x < 4.5) || pick(texture(skin_eye_hair_mask, UV).r) > 0.5 && UV2.x < 5.0)) {
+		vec2 w = planed((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+		c = skin * 0.73 * w.x * mix(vec3(1.0), vec3(0.62, 0.52, 0.44), w.y * 0.75);
+		skin_here = 0.0;
+		met = 0.0;
+		rough = 0.7;
 	}
 	ALBEDO = crypt_tone(c, INV_VIEW_MATRIX[3].y);
 	// Matte like the other packs: no mirror-smooth parts, metal only half as shiny.
