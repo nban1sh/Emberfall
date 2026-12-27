@@ -1,7 +1,7 @@
 extends SceneTree
-## The orc slaver's moves (art-src/orc/build_orc.py) as the game plays them: a hit doesn't knock it down, the blow of a
-## swing lands when the damage does, its feet keep to the ground, and it ends up lying on the floor.
-##   godot --headless --path . --script res://tests/orc_moves_check.gd
+## The orc's and the goblin's moves as the game plays them: a hit doesn't stop them, the blow of a swing lands when the
+## damage does, their feet keep to the ground, and they end up lying on the floor.
+##   godot --headless --path . --script res://tests/orc_goblin_check.gd
 const Models = preload("res://scripts/models.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const DT := 1.0 / 60.0
@@ -9,6 +9,7 @@ var models
 var m: Dictionary
 var sk: Skeleton3D
 var bad := 0
+var kind := ""
 
 
 func _initialize() -> void:
@@ -16,7 +17,7 @@ func _initialize() -> void:
 
 
 func _ok(good: bool, what: String) -> void:
-	print("[orc] ", "ok   " if good else "FAIL ", what)
+	print("[orc] ", "ok   " if good else "FAIL ", kind, ": ", what)
 	if not good:
 		bad += 1
 
@@ -40,12 +41,21 @@ func _run() -> void:
 	art.load_all()
 	models = Models.new()
 	models.art = art
-	m = art.make_animal("orc", {})
-	root.add_child(m["root"])
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.position = Vector3(0, 2, 8)
 	cam.make_current()
+	for k in ["orc", "goblin"]:
+		kind = k
+		m = art.make_animal(k, {})
+		root.add_child(m["root"])
+		await _try()
+		(m["root"] as Node).queue_free()
+	print("[orc] ", "passed" if bad == 0 else "%d failed" % bad)
+	quit(0 if bad == 0 else 1)
+
+
+func _try() -> void:
 	await process_frame
 	sk = (m["root"] as Node).find_children("*", "Skeleton3D", true, false)[0]
 	sk.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
@@ -56,6 +66,7 @@ func _run() -> void:
 	var tall := _at("Hips").y
 
 	models.hit_react(m)
+	_ok(m["act"] == "", "a hit doesn't break off what it does")
 	var low := tall
 	for i in 40:
 		_tick(0.0)
@@ -63,7 +74,7 @@ func _run() -> void:
 	_ok(low > tall * 0.9, "struck, its hips stay at %.2f of %.2f m" % [low, tall])
 
 	# walking, chasing and charging: how far a foot on the ground slides, as a share of the way gone
-	for v: float in [1.6, 5.76]:
+	for v: float in [1.6, 6.4 * (0.9 if kind == "orc" else 1.0)]:
 		var rows := []
 		for i in 150:
 			_tick(v)
@@ -79,15 +90,18 @@ func _run() -> void:
 		var share: float = slid[slid.size() / 2] if not slid.is_empty() else 9.0
 		_ok(share < 0.35, "at %.2f m/s a planted foot slides %.2f of the way" % [v, share])
 		var ahead: float = _at("Hips").z - (m["root"] as Node3D).position.z
-		_ok(absf(ahead) < 0.35, "its body is where the orc is (%.2f m ahead)" % ahead)
+		_ok(absf(ahead) < 0.35, "its body is where the creature is (%.2f m ahead)" % ahead)
 	for i in 60:
 		_tick(0.0)
 
 	# a swing announced ahead, from either side, and one that lands without warning
-	for lead: float in [0.6, 0.6, 0.0]:
-		var hands := []
+	var own: float = m["lead"]
+	for lead: float in [own, own, 0.0]:
 		var left := lead
 		var hit := -1
+		var was := _at("RightHand")
+		var top := 0.0
+		var blow := 0        # the frame the weapon hand is quickest: the blow itself
 		for i in 130:
 			if left > 0.0:
 				models.wind_up(m, left)
@@ -96,14 +110,13 @@ func _run() -> void:
 				models.attack_pose(m, 1.0)
 			left -= DT
 			_tick(0.0)
-			hands.append((_at("LeftHand").y + _at("RightHand").y) * 0.5)
-		var lowest: int = hands.find(hands.min())
-		var late := 0.0
-		for i in range(hit, hands.size()):     # the moment the fists are nearly down
-			if hands[i] < hands[lowest] + 0.15:
-				late = (i - hit) * DT
-				break
-		_ok(late < 0.2 and (lead == 0.0 or hands.max() > hands.min() + 1.0), "warned %.1f s ahead, its fists are down %.2f s after the damage" % [lead, late])
+			var now := _at("RightHand")
+			if now.distance_to(was) > top and i < (hit if hit >= 0 else i) + 20 and i > 3:
+				top = now.distance_to(was)
+				blow = i
+			was = now
+		var late := (blow - hit) * DT
+		_ok(absf(late) < 0.16 and top / DT > 3.0, "warned %.2f s ahead, its hand strikes %.2f s after the damage" % [lead, late])
 		_ok(m["act"] != "attack", "and it is done with the swing before the next")
 
 	for i in 150:
@@ -113,6 +126,4 @@ func _run() -> void:
 	models.revive(m)
 	for i in 60:
 		_tick(0.0)
-	_ok(absf(_at("Hips").y - tall) < 0.1, "and it gets up again when it comes back")
-	print("[orc] ", "passed" if bad == 0 else "%d failed" % bad)
-	quit(0 if bad == 0 else 1)
+	_ok(absf(_at("Hips").y - tall) < tall * 0.1, "and it gets up again when it comes back")

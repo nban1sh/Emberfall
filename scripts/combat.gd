@@ -2253,6 +2253,7 @@ func _move_step(m, tgt, dt: float) -> bool:
 			return true
 		"rend":
 			if t < float(mv.get("windup", 0.3)):
+				main.models.wind_up(m.m, float(mv.get("windup", 0.3)) - t)
 				return true
 			m.atk_t = SWING_ANIM
 			cause = {"move": "Bite"}

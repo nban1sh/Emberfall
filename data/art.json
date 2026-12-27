@@ -2387,9 +2387,14 @@
           "walk": "A-02_Walking",
           "run": "A-01_Running",
           "attack": "A219_Right_hand_Sword_Slash",
+          "attack_2": {"clip": "A242_Charged_Slash", "from": 0.66, "to": 2.2},
+          "idle_ready": "A002_Alert",
           "hit": "A178_Hit_Reaction",
           "death": "A189_Dying_Backwards"
         },
+        "gait": true,
+        "lead": 0.42,
+        "_note_moves": "gait, lead: see the orc. A goblin with a gait is jolted by a hit (weight_modifier.gd); the hit clip is for Skrag and the camp.",
         "blend_shapes": {
           "WeaponGrip": 1.0
         },
