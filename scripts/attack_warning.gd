@@ -46,7 +46,7 @@ func update(dt: float) -> void:
 
 ## The big banner stands in the same place, so it gives way to a warning.
 func _clear_banner() -> void:
-	var l: Label = main.hud.banner_label
+	var l: Control = main.hud.banner_label
 	if l.modulate.a <= 0.0:
 		return
 	if main.hud.banner_tween:

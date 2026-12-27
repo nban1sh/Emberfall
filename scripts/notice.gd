@@ -7,7 +7,7 @@ const FADE_OUT := 0.6
 const MAX_WAITING := 4
 const BANNER_GAP := 6.0
 
-var banner: Label          # the gold banner these stand under; a tall one pushes them down (hud.gd)
+var banner: Control          # the gold banner these stand under; a tall one pushes them down (hud.gd)
 var home := Vector2.ZERO   # offset_top and offset_bottom with a banner of two lines or none
 var waiting: Array[String] = []
 var age := 0.0

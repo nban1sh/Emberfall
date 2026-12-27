@@ -85,7 +85,7 @@ var menu_gfx: Button
 var menu_ui: Button
 var menu_loot: Button
 var menu_tips: Button
-var banner_label: Label
+var banner_label: VBoxContainer   # the big words over the picture: a carved line, and plainer ones under it
 var death_text: Label
 var banner_tween: Tween
 var notices: Notice
@@ -976,12 +976,17 @@ func _build_game() -> void:
 	for mb in menu.get_children():
 		keyed(mb, "tooltip_text", {"Map": "Map ({map})", "Bags": "Bags ({bags})", "Character": "Character ({character})", "Journal": "Journal: quests, lore and armor sets ({journal})", "Group": "Group Finder ({group})", "Help": "Help ({help})", "Menu": "Game menu (Esc)"}.get((mb as Button).text, (mb as Button).tooltip_text))
 
-	banner_label = _label("", 44, GOLD, true)
-	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_label.add_theme_constant_override("outline_size", 8)
-	banner_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	banner_label = VBoxContainer.new()
+	banner_label.add_theme_constant_override("separation", 0)
 	banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a boss can have a lot to say
+	for size in [44, 26]:
+		var bl := _label("", size, GOLD, size == 44)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		bl.add_theme_constant_override("outline_size", 8)
+		bl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a boss can have a lot to say
+		banner_label.add_child(bl)
 	_place(banner_label, 0.12, 0.17, 0.88, 0.17, 0, 0, 0, 120)
 	banner_label.modulate.a = 0.0
 	game_box.add_child(banner_label)
@@ -990,7 +995,6 @@ func _build_game() -> void:
 	notices = Notice.new()
 	notices.add_theme_font_size_override("font_size", 24)
 	notices.add_theme_color_override("font_color", Color("#fff0cc"))
-	notices.add_theme_font_override("font", serif)
 	_place(notices, 0.24, 0.17, 0.76, 0.17, 0, 135, 0, 205)
 	notices.home = Vector2(135, 205)
 	notices.banner = banner_label
@@ -1021,7 +1025,7 @@ func _build_game() -> void:
 	speech = SpeechBox.new(self)
 	game_box.add_child(speech)
 
-	err_label = _label("", 20, Color("#ff5040"), true)
+	err_label = _label("", 20, Color("#ff5040"))
 	err_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	err_label.add_theme_constant_override("outline_size", 6)
 	err_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -1751,7 +1755,17 @@ func event(msg: String) -> void:
 
 
 func banner(title: String, sub: String) -> void:
-	banner_label.text = title + ("\n" + sub if sub != "" else "")
+	var big: Label = banner_label.get_child(0)
+	big.text = title
+	# whole sentences, such as a boss's words, are easier to read in the plain letters
+	var said := title.right(1) in [".", "!", "?"]
+	if said:
+		big.remove_theme_font_override("font")
+	else:
+		big.add_theme_font_override("font", serif)
+	big.add_theme_font_size_override("font_size", 34 if said else 44)
+	banner_label.get_child(1).text = sub
+	banner_label.get_child(1).visible = sub != ""
 	if banner_tween:
 		banner_tween.kill()
 	banner_label.modulate.a = 1.0
@@ -1762,6 +1776,10 @@ func banner(title: String, sub: String) -> void:
 
 func set_zone(z: String) -> void:
 	zone_label.text = z
+	var size := 15
+	while size > 10 and serif.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 176.0:
+		size -= 1
+	zone_label.add_theme_font_size_override("font_size", size)
 
 
 func set_clock(s: String) -> void:
