@@ -6,6 +6,13 @@ extends SkeletonModifier3D
 var bones: Array = []
 ## Fitted fists by rig and grip, since every character on one rig gets the same answer.
 static var _fit_cache := {}
+## Half the handle's thickness (across and out of the palm, bone units). When set, each joint closes until
+## the finger touches the handle, so thick and thin handles are both held by their surface. finger_r and
+## thumb_r are half the thickness of a finger and the thumb, skin how far the palm's skin is from the bones.
+var handle := Vector2.ZERO
+var finger_r := 0.0
+var thumb_r := 0.0
+var skin := 0.0
 
 
 ## thumb_aim: when set (a point in the hand bone's rest frame, normally just past the far side of
@@ -46,6 +53,12 @@ func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float, thumb_base
 	var pn := (t - f * t.dot(f) - g * t.dot(g)).normalized()
 	# Axis (in the hand's frame) that turns the finger direction toward the palm.
 	var ax_hand := f.cross(pn).normalized()
+	if handle != Vector2.ZERO and grip is Transform3D:
+		var k := "wrap|%s|%s|%s|%s|%s|%s" % [skel.get_bone_name(hb), str(skel.get_bone_global_rest(hb)), str(grip), str(handle), finger_r, thumb_r]
+		if not _fit_cache.has(k):
+			_fit_cache[k] = _wrap(skel, hb, f, ax_hand, hrest, grip)
+		bones = (_fit_cache[k] as Array).duplicate()
+		return not bones.is_empty()
 	var fit := grip is Transform3D and finger_tip > 0.0
 	var key := ""
 	if fit:
@@ -68,6 +81,124 @@ func setup(skel: Skeleton3D, hb: int, curl: Array, thumb_curl: float, thumb_base
 	if fit:
 		_fit_cache[key] = bones.duplicate()
 	return not bones.is_empty()
+
+
+## Closes the hand on the handle the way a real one does: joint by joint from the knuckle, each until its
+## part of the finger touches the handle; then the thumb comes round the other side as far as it reaches,
+## over the fingers and never through them or the handle.
+func _wrap(skel: Skeleton3D, hb: int, f: Vector3, ax_hand: Vector3, hrest: Basis, grip: Transform3D) -> Array:
+	var gi := Transform3D(grip.basis.orthonormalized(), grip.origin).affine_inverse()
+	var fwd := (gi.basis * f)
+	fwd = Vector3(signf(fwd.x), 0, 0)
+	var out: Array = []
+	var parts: Array = []   # the closed fingers' pieces, in the handle's frame
+	var tb := -1
+	for c in skel.get_bone_children(hb):
+		if skel.get_bone_name(c).to_lower().contains("thumb"):
+			tb = c
+			continue
+		var most: Array = [88.0, 105.0, 75.0]
+		var curl: Array = [0.0, 0.0, 0.0]
+		for seg in 3:
+			while curl[seg] < float(most[seg]):
+				curl[seg] += 3.0
+				var pts := _points(skel, c, _finger_entries(skel, c, ax_hand, hrest, curl, 1.0), gi)
+				if pts.size() < seg + 2:
+					break
+				if _room(pts[seg], pts[seg + 1], finger_r * (1.0 - 0.1 * seg)) < 0.0 or (seg > 0 and pts[seg + 1].z < -handle.y + finger_r * 0.6):
+					curl[seg] -= 3.0
+					break
+		var done := _finger_entries(skel, c, ax_hand, hrest, curl, 1.0)
+		out.append_array(done)
+		var pp := _points(skel, c, done, gi)
+		for i in pp.size() - 1:
+			parts.append([pp[i], pp[i + 1]])
+	if tb == -1:
+		return out
+	var want := Vector3(fwd.x * handle.x * 0.6, 0.014 * finger_r / 0.013, handle.y + thumb_r * 0.95)
+	var rest := _points(skel, tb, [], gi)
+	var d0: Vector3 = (rest[-1] - rest[0]).normalized()
+	var best: Array = [want, 20.0, 20.0]
+	var best_cost := 1e9
+	var step := 0.05 * finger_r / 0.013
+	var cstep := 20.0
+	for pass_i in 5:
+		var from := best.duplicate()
+		for i in range(-1, 2):
+			for j in range(-1, 2):
+				for k in range(-1, 2):
+					var aim: Vector3 = from[0] + Vector3(i, j, k) * step
+					for m in range(-1, 2):
+						for n in range(-1, 2):
+							var c1 := clampf(float(from[1]) + cstep * m, 0.0, 55.0)
+							var c2 := clampf(float(from[2]) + cstep * n, 0.0, 65.0)
+							var pts := _points(skel, tb, _thumb_round(skel, tb, hrest, gi, d0, (aim - rest[0]).normalized(), fwd, c1, c2), gi)
+							var cost: float = (pts[-1] - want).length()
+							cost += 0.35 * maxf(0.0, _room(pts[1], pts[2], thumb_r))   # the thumb lies along the handle, it doesn't stick out
+							for sg in pts.size() - 1:
+								cost += 6.0 * maxf(0.0, -_room(pts[sg], pts[sg + 1], thumb_r * (1.0 if sg < 2 else 0.9)))
+								if sg > 0:
+									for q in parts:
+										var near := Geometry3D.get_closest_points_between_segments(pts[sg], pts[sg + 1], q[0], q[1])
+										cost += 4.0 * maxf(0.0, (thumb_r + finger_r) * 0.88 - (near[0] - near[1]).length())
+							if cost < best_cost:
+								best_cost = cost
+								best = [aim, c1, c2]
+		step *= 0.6
+		cstep *= 0.6
+	out.append_array(_thumb_round(skel, tb, hrest, gi, d0, ((best[0] as Vector3) - rest[0]).normalized(), fwd, best[1], best[2]))
+	return out
+
+
+## The thumb turned at its root from d0 to d1 (handle's frame), its outer joints bent round the handle.
+func _thumb_round(skel: Skeleton3D, tb: int, hrest: Basis, gi: Transform3D, d0: Vector3, d1: Vector3, fwd: Vector3, c1: float, c2: float) -> Array:
+	var to_hand := gi.basis.inverse()
+	var q := Quaternion(d0, d1)
+	var bend := Vector3(0, 0, 1).cross(fwd).normalized()
+	var out: Array = []
+	var b := tb
+	for seg in 3:
+		if b == -1:
+			break
+		var bb := skel.get_bone_global_rest(b).basis.orthonormalized()
+		var ax := q.get_axis() if seg == 0 else q.inverse() * bend
+		var ang := q.get_angle() if seg == 0 else deg_to_rad(c1 if seg == 1 else c2)
+		if ang > 0.0001:
+			out.append([b, skel.get_bone_rest(b).basis.get_rotation_quaternion() * Quaternion((bb.inverse() * (hrest.orthonormalized() * (to_hand * ax))).normalized(), ang)])
+		var kids := skel.get_bone_children(b)
+		b = kids[0] if kids.size() > 0 else -1
+	return out
+
+
+## The joints of a finger and its tip, in the handle's frame, with these joint rotations.
+func _points(skel: Skeleton3D, root_bone: int, entries: Array, gi: Transform3D) -> Array:
+	var rot := {}
+	for e in entries:
+		rot[int(e[0])] = e[1]
+	var out: Array = []
+	var t := Transform3D.IDENTITY
+	var b := root_bone
+	var last := Vector3.ZERO
+	while b != -1 and out.size() < 3:
+		var rest := skel.get_bone_rest(b)
+		t = t * Transform3D(Basis(rot.get(b, rest.basis.get_rotation_quaternion())), rest.origin)
+		last = rest.origin
+		out.append(gi * t.origin)
+		var kids := skel.get_bone_children(b)
+		b = kids[0] if kids.size() > 0 else -1
+	out.append(gi * (t * (last * 0.8)))
+	return out
+
+
+## How far a piece of a finger, r thick, is from the handle's surface at its nearest (below 0: inside).
+func _room(a: Vector3, b: Vector3, r: float) -> float:
+	var least := 1e9
+	for i in 5:
+		var p := a.lerp(b, (i + 0.5) / 5.0)
+		var v := Vector2(p.x, p.z)
+		var l := maxf(v.length(), 0.00001)
+		least = minf(least, l - 1.0 / Vector2(v.x / l / handle.x, v.y / l / handle.y).length() - r)
+	return least
 
 
 ## One finger's joints bent by curl * scale (at most 115 degrees a joint).

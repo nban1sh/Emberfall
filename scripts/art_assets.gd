@@ -1122,6 +1122,86 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 	return (here * base.inverse()).orthonormalized()
 
 
+## Half the thickness of a weapon's handle where the fist closes, in metres [across, out of the palm], for
+## hands that are fitted to it (data/art.json weapons "fit_handle"). Zero for the bodies that aren't.
+func _handle(skel: Skeleton3D, weapon: Node3D, kd: Dictionary, wc: Dictionary) -> Vector2:
+	if not wc.has("fit_handle") or weapon == null or not bool(kd.get("grip_frame", true)) or skel.find_bone("PT_RightHand") == -1:
+		return Vector2.ZERO
+	var fh: Dictionary = wc["fit_handle"]
+	for c in [weapon] + weapon.find_children("*", "MeshInstance3D", true, false):
+		if not c is MeshInstance3D or (c as MeshInstance3D).mesh == null:
+			continue
+		var mi: MeshInstance3D = c
+		var x: Transform3D = mi.transform if mi != weapon else Transform3D.IDENTITY
+		var key := "%s|%s" % [mi.mesh.get_rid(), x]
+		if not _handles.has(key):
+			var tris := mi.mesh.get_faces()
+			for i in tris.size():
+				tris[i] = x * tris[i]
+			var cuts: Array = []
+			for y in [-0.03, -0.015, 0.0, 0.015, 0.03]:
+				var cut := _handle_cut(tris, y)
+				if cut.size.x > 0.0:
+					cuts.append(cut)
+			cuts.sort_custom(func(p: Rect2, q: Rect2) -> bool: return p.size.x + p.size.y < q.size.x + q.size.y)
+			var mid: Rect2 = cuts[cuts.size() / 2] if not cuts.is_empty() else Rect2(-0.014, -0.014, 0.028, 0.028)
+			var move := Transform3D(Basis.IDENTITY, -Vector3(mid.get_center().x, 0, mid.get_center().y))
+			if kd.has("moves"):   # a long shaft that leans in its file is stood up, so it runs through both hands
+				var high := _handle_cut(tris, 0.45)
+				if high.size.x > 0.0 and high.size.length() < mid.size.length() * 1.6:
+					var lean: Vector2 = high.get_center() - mid.get_center()
+					move = Transform3D(Basis(Quaternion(Vector3(lean.x, 0.45, lean.y).normalized(), Vector3.UP)), Vector3.ZERO) * move
+			_handles[key] = [mid.size * 0.5, move]
+		if mi != weapon and not mi.has_meta("centred"):
+			mi.set_meta("centred", true)
+			mi.transform = (_handles[key][1] as Transform3D) * mi.transform
+		return (_handles[key][0] as Vector2).clamp(Vector2.ONE * float(fh.get("min_m", 0.009)), Vector2.ONE * float(fh.get("max_m", 0.03)))
+	return Vector2.ZERO
+
+
+var _handles := {}
+
+
+## The piece of a weapon nearest the fist's line, cut across at height y: its box in x and z (metres).
+func _handle_cut(tris: PackedVector3Array, y: float) -> Rect2:
+	var cuts: Array = []
+	for i in range(0, tris.size(), 3):
+		var ends: Array = []
+		for e in 3:
+			var p := tris[i + e]
+			var q := tris[i + (e + 1) % 3]
+			if (p.y > y) != (q.y > y):
+				var at := p.lerp(q, (y - p.y) / (q.y - p.y))
+				ends.append(Vector2(at.x, at.z))
+		if ends.size() == 2:
+			cuts.append(Rect2(ends[0], Vector2.ZERO).expand(ends[1]))
+	cuts.sort_custom(func(p: Rect2, q: Rect2) -> bool: return p.position.x < q.position.x)
+	var best := Rect2()
+	var best_d := 1e9
+	var cur := Rect2()
+	for i in cuts.size() + 1:
+		if i > 0 and (i == cuts.size() or (cuts[i] as Rect2).position.x > cur.end.x + 0.0005):
+			var d := maxf(0.0, maxf(cur.position.x, -cur.end.x))
+			if cur.size.x > 0.004 and d < best_d:
+				best_d = d
+				best = cur
+			cur = cuts[i] if i < cuts.size() else cur
+		elif i < cuts.size():
+			cur = cuts[i] if i == 0 else cur.merge(cuts[i])
+	return best
+
+
+## Tells a fist how thick the handle, the fingers and the thumb are, when the hand is fitted to the handle.
+func _fit_fist(fist, skel: Skeleton3D, handle: Vector2, wc: Dictionary, gk: float) -> void:
+	if handle == Vector2.ZERO:
+		return
+	var fh: Dictionary = wc["fit_handle"]
+	fist.handle = handle / gk
+	fist.finger_r = float(fh.get("finger_m", 0.0125)) / gk
+	fist.thumb_r = float(fh.get("thumb_m", 0.012)) / gk
+	fist.skin = float(fh.get("skin_m", 0.021)) / gk
+
+
 ## Where a weapon sits in this rig's hand, in the hand bone's frame, read from the finger bones at rest:
 ## the handle crosses the palm from the heel of the hand to the index knuckle, so the blade or head
 ## comes out above the thumb, tilted a little toward the fingertips (grip_tilt_deg); the weapon's thin
@@ -1129,7 +1209,7 @@ func _hand_fix(skel: Skeleton3D, hb: int) -> Basis:
 ## grip_palm_m moves the handle into the palm, grip_along the fraction from wrist to knuckles,
 ## grip_roll_deg turns the weapon about its own length (90 for a bow's string to face the body),
 ## and grip_reverse holds it point-down (an icepick grip). Returns null when the rig has no fingers.
-func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: float):
+func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: float, handle := Vector2.ZERO):
 	var ib := -1
 	var pb := -1
 	var rb := -1
@@ -1174,6 +1254,11 @@ func _grip_frame(skel: Skeleton3D, hb: int, kd: Dictionary, wc: Dictionary, gk: 
 		b = b * Basis(Vector3.UP, roll)
 	var along := float(kd.get("grip_along", wc.get("grip_along", 1.05)))
 	var palm := float(kd.get("grip_palm_m", wc.get("grip_palm_m", 0.035)))
+	if handle != Vector2.ZERO:   # the handle lies on the palm's skin, however thick it is
+		along = float(wc["fit_handle"].get("along", 0.92))
+		palm = float(wc["fit_handle"].get("skin_m", 0.021)) + handle.y
+		# the index finger stays clear of the guard above it
+		knuck -= up * maxf(0.0, (inv * skel.get_bone_global_rest(ib).origin - knuck).dot(up) - float(wc["fit_handle"].get("index_m", 0.026)) / gk) * -1.0
 	var pos := knuck * along + pn * palm / gk
 	# grip_slide_m moves the weapon down through the fist, so the hand sits higher up the handle.
 	pos -= up * float(kd.get("grip_slide_m", 0.0)) / gk
@@ -1212,6 +1297,8 @@ func _people_parts(ms: Dictionary, o: Dictionary, parts: Dictionary, worn: Dicti
 	var beard_file := ROOT + str(pp["beard"]) % [face, beard]   # shaped to the face, or a broad jaw would poke through
 	if not covered and ResourceLoader.exists(beard_file):
 		locks.append(beard_file)
+	ms["face"] = face
+	ms["masked"] = (pp.get("hide_beard", []) as Array).any(func(w) -> bool: return headgear.contains(str(w)))
 	parts["hair"] = ""
 	parts["beard"] = ""
 	ms["people_hair"] = locks
@@ -1240,6 +1327,10 @@ func _paint_skin(m: ShaderMaterial, mx: Dictionary, o: Dictionary) -> void:
 		m.set_shader_parameter("face_scar_pick", cut)
 	for k in sheets:
 		var f := ROOT + str(sheets[k]).replace("%s", sex)
+		if str(k) in ["face_mask", "face_paint"]:   # each face has its own brows and lines
+			var own := f.replace(".png", "_%d.png" % int(mx.get("face", 0)))
+			if ResourceLoader.exists(own):
+				f = own
 		if ResourceLoader.exists(f):
 			m.set_shader_parameter(str(k), load(f))
 	var ink := Color(str(o.get("ink", "#1d2a33"))).srgb_to_linear()
@@ -1257,7 +1348,7 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 	var tex := ROOT + str(mx.get("texture", ""))
 	if not ResourceLoader.exists(sp) or not ResourceLoader.exists(tex):
 		return null
-	var key := "|".join([o.get("skin", ""), o.get("hair", ""), o.get("colors", {}), o.get("female", false), o.get("tattoo", 0), o.get("body_tattoo", 0), o.get("ink", ""), o.get("scar", 0), int(mx.get("beard_style", 0)) == 0, int(mx.get("hair_style", 1)) == BALD].map(func(v): return str(v)))
+	var key := "|".join([o.get("skin", ""), o.get("hair", ""), o.get("colors", {}), o.get("female", false), o.get("tattoo", 0), o.get("body_tattoo", 0), o.get("ink", ""), o.get("scar", 0), int(mx.get("face", 0)), int(mx.get("beard_style", 0)) == 0, int(mx.get("hair_style", 1)) == BALD].map(func(v): return str(v)))
 	if _mod_mats.has(key):
 		return _mod_mats[key]
 	var m := ShaderMaterial.new()
@@ -1332,7 +1423,12 @@ func _wear_shield(root: Node3D, skel: Skeleton3D, fb: int, sr: Node3D, sh: Node3
 	var wc: Dictionary = cfg.get("weapons", {}).duplicate()
 	wc.merge(o.get("_grip", {}), true)
 	var frame = _shield_frame(skel, fb, hb)
-	var gf = _grip_frame(skel, hb, {}, wc, sg)
+	var bar := Vector2.ZERO
+	if wc.has("fit_handle") and not o.has("_grip") and skel.find_bone("PT_RightHand") != -1:
+		bar = Vector2.ONE * float(cfg.get("characters", {}).get("shield_fit", {}).get("grip_radius_m", 0.011))
+	if bar != Vector2.ZERO:   # the bar sits a little deeper in the palm, which keeps the shield close to the arm
+		wc["fit_handle"] = (wc["fit_handle"] as Dictionary).merged({"skin_m": float(wc["fit_handle"].get("shield_skin_m", 0.012)), "along": float(wc.get("grip_along", 0.83)), "index_m": 1.0}, true)
+	var gf = _grip_frame(skel, hb, {}, wc, sg, bar)
 	if frame == null or gf == null:
 		return false
 	var cc: Dictionary = cfg.get("characters", {})
@@ -1359,7 +1455,7 @@ func _wear_shield(root: Node3D, skel: Skeleton3D, fb: int, sr: Node3D, sh: Node3
 	var wrist = ShieldFit.new()
 	wrist.setup(skel, hb)
 	skel.add_child(wrist)
-	_left_fist(skel, hb, gf, wc, sg)
+	_left_fist(skel, hb, gf, wc, sg, bar)
 	return true
 
 
@@ -1748,7 +1844,13 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		if str(mx["parts"].get("cape", "")) != "":
 			CapeSim.attach(skel)
 		for f in mx.get("people_skin", []):
+			var first := skel.get_child_count()
 			_attach_person(str(f), skel, modular_material)
+			if bool(mx.get("masked", false)):   # nose, lips and chin draw in under a closed or masked headgear
+				for i in range(first, skel.get_child_count()):
+					var face := skel.get_child(i) as MeshInstance3D
+					if face != null and face.find_blend_shape_by_name("Masked") != -1:
+						face.set_blend_shape_value(face.find_blend_shape_by_name("Masked"), 1.0)
 		var md_uniforms: Dictionary = cfg.get("characters", {}).get("modular", {}).get("uniforms", {})
 		for ef in mx.get("extra_models", []):
 			var had := skel.get_child_count()
@@ -1883,7 +1985,8 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		wr.transform = Transform3D(fix * Basis.from_euler(Vector3(deg_to_rad(wrd[0]), deg_to_rad(wrd[1]), deg_to_rad(wrd[2]))).scaled(Vector3.ONE / gk), fix * Vector3(woff[0], woff[1], woff[2]) / gk)
 		# Better: a grip measured from this rig's own hand, so the handle runs through the closed fist
 		# whatever way the rig's bones point (see _grip_frame).
-		var gf = _grip_frame(skel, hb, wkd, wc, gk) if bool(wkd.get("grip_frame", true)) else null
+		var hs := _handle(skel, wmi, wkd, wc) if not o.has("_grip") else Vector2.ZERO
+		var gf = _grip_frame(skel, hb, wkd, wc, gk, hs) if bool(wkd.get("grip_frame", true)) else null
 		if gf != null:
 			wr.transform = gf
 			# Close the hand round the handle.
@@ -1897,6 +2000,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			var tip_gap := float(wkd.get("fist_tip_gap_m", wc.get("fist_tip_gap_m", 0.0))) / gk
 			var ttm: Array = wkd.get("fist_thumb_tip_m", wc.get("fist_thumb_tip_m", [0.0, 0.0]))
 			var thumb_tip := Vector2(float(ttm[0]), float(ttm[1])) / gk
+			_fit_fist(fist, skel, hs, wc, gk)
 			if fist.setup(skel, hb, fc, float(wkd.get("fist_thumb_deg", wc.get("fist_thumb_deg", 35))), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, gf, tip_gap, thumb_tip):
 				skel.add_child(fist)
 			else:
@@ -1929,7 +2033,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 				var lh := _hand_bone(skel, false)
 				var th = load("res://scripts/two_hand_modifier.gd").new()
 				# Palm points of both hands, where each fist closes round a handle.
-				var lgf = _grip_frame(skel, lh, wkd, wc, gk) if lh != -1 else null
+				var lgf = _grip_frame(skel, lh, wkd, wc, gk, hs) if lh != -1 else null
 				var lgrip: Vector3 = (lgf as Transform3D).origin if lgf != null else Vector3.ZERO
 				var rgrip: Vector3 = (gf as Transform3D).origin
 				if lh != -1 and th.setup(skel, hb, lh, wr, wmi.transform, rgrip, lgrip, float(wkd.get("two_hand_m", wc.get("two_hand_m", 0.14)))):
@@ -1942,6 +2046,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 						th.close_palm = true
 					skel.add_child(th)
 					var lfist = load("res://scripts/fist_modifier.gd").new()
+					_fit_fist(lfist, skel, hs, wc, gk)
 					# The left thumb closes over its fingers the same way as the right.
 					var laim = null
 					if lgf != null and wc.has("fist_thumb_over_m"):
@@ -1971,6 +2076,16 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		_off_hand_weapon(skel, o, maxf(gsc, 0.0001))
 		if skel.has_meta("off_weapon_node"):
 			root.set_meta("off_weapon_node", skel.get_meta("off_weapon_node"))
+	# People's empty hands close into a real fist where the clip half closes them.
+	if mx.has("parts"):
+		for side_right in [true, false]:
+			var bare_hb := _hand_bone(skel, side_right)
+			if bare_hb != -1:
+				var bare = load("res://scripts/bare_fist.gd").new()
+				if bare.setup(skel, bare_hb):
+					skel.add_child(bare)
+				else:
+					bare.free()
 	# The shield on the left forearm, when the look carries one and the model has no shield of its own.
 	var fb := _forearm_bone(skel, false)
 	if fb != -1 and proc.has("shield") and not bool(mx.get("own_shield", false)):
@@ -2039,7 +2154,8 @@ func _polearm_hold(skel: Skeleton3D, ap: AnimationPlayer, o: Dictionary, hold: N
 	if not kd.has("moves") or not str(o.get("weapon", "")) in ["polearm", "spear"] or not roles.values().any(func(c): return str(c).begins_with("pole_")):
 		return null
 	var lh := -1 if one else _hand_bone(skel, false)
-	var lgf = _grip_frame(skel, lh, kd, wc, gk) if lh != -1 else null
+	var hs := _handle(skel, wmi, kd, wc) if not o.has("_grip") else Vector2.ZERO
+	var lgf = _grip_frame(skel, lh, kd, wc, gk, hs) if lh != -1 else null
 	var pole = load("res://scripts/polearm_modifier.gd").new()
 	if not pole.setup(skel, ap, roles, kd["moves"], hold, wmi.transform, rh, rgf, lh, lgf, one):
 		pole.free()
@@ -2053,6 +2169,7 @@ func _polearm_hold(skel: Skeleton3D, ap: AnimationPlayer, o: Dictionary, hold: N
 		var aim: Vector3 = (lgf as Transform3D).origin + (lgf as Transform3D).basis.z.normalized() * float(wc.get("fist_thumb_over_m", 0.0)) + (lgf as Transform3D).basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
 		var tip: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
 		var fist = load("res://scripts/fist_modifier.gd").new()
+		_fit_fist(fist, skel, hs, wc, gk)
 		if fist.setup(skel, lh, wc.get("fist_curl_deg", [70, 85, 60]), float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, lgf, float(wc.get("fist_tip_gap_m", 0.0)) / gk, Vector2(float(tip[0]), float(tip[1])) / gk):
 			skel.add_child(fist)
 			pole.left_fist = fist
@@ -2075,7 +2192,8 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 				_tint(tm, str(o["off_weapon_tint"]))
 	var wc: Dictionary = cfg.get("weapons", {})
 	var wkd: Dictionary = wc.get("kinds", {}).get(kind, {})
-	var gf = _grip_frame(skel, lh, wkd, wc, gk)
+	var hs := _handle(skel, node, wkd, wc)
+	var gf = _grip_frame(skel, lh, wkd, wc, gk, hs)
 	if gf == null:   # a rig without fingers has nothing to hold it with
 		node.free()
 		return
@@ -2090,16 +2208,17 @@ func _off_hand_weapon(skel: Skeleton3D, o: Dictionary, gk: float) -> void:
 	holder.transform = grip
 	# The left hand mirrors the right, so the weapon turns to lead with its edge there too.
 	node.rotation.y = PI
-	_left_fist(skel, lh, grip, wc, gk)
+	_left_fist(skel, lh, grip, wc, gk, hs)
 
 
 ## Closes the left hand round a handle (its grip frame), with the fist settings of data/art.json weapons.
-func _left_fist(skel: Skeleton3D, lh: int, grip: Transform3D, wc: Dictionary, gk: float) -> void:
+func _left_fist(skel: Skeleton3D, lh: int, grip: Transform3D, wc: Dictionary, gk: float, handle := Vector2.ZERO) -> void:
 	var aim = null
 	if wc.has("fist_thumb_over_m"):
 		aim = grip.origin + grip.basis.z.normalized() * float(wc["fist_thumb_over_m"]) + grip.basis.y.normalized() * float(wc.get("fist_thumb_toward_index_m", 0.0))
 	var ttm: Array = wc.get("fist_thumb_tip_m", [0.0, 0.0])
 	var fist = load("res://scripts/fist_modifier.gd").new()
+	_fit_fist(fist, skel, handle, wc, gk)
 	if fist.setup(skel, lh, wc.get("fist_curl_deg", [70, 85, 60]), float(wc.get("fist_thumb_deg", 35)), float(wc.get("fist_thumb_base_deg", 0)), bool(wc.get("fist_thumb_wrap", false)), aim, grip, float(wc.get("fist_tip_gap_m", 0.0)) / gk, Vector2(float(ttm[0]), float(ttm[1])) / gk):
 		skel.add_child(fist)
 	else:
