@@ -1,0 +1,7 @@
+{
+	"date": "2026-12-27",
+	"fixed": [
+		"Spider webs in the caves no longer hang in thin air: they cling to the rock or lie on the floor.",
+		"Lava pools now have ragged banks of black rock instead of ruler-straight edges."
+	]
+}

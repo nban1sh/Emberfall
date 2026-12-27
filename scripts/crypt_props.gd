@@ -12,6 +12,7 @@ var cb                      # crypt_builder.gd
 var _m := {}                # cached materials
 var _rocks: Array = []      # meshes from assets/nature-extra/rocks-made
 var _web_tex: ImageTexture
+const WEB_REACH := 4.0      # how far a web looks for rock to hang on
 var _crack_tex: ImageTexture
 var _lava_mat: ShaderMaterial
 var rng := RandomNumberGenerator.new()
@@ -774,7 +775,7 @@ func _web_texture() -> ImageTexture:
 	return _web_tex
 
 
-func _web(pos: Vector3, ry: float) -> void:
+func _web(pos: Vector3, ry: float, flat := false) -> void:
 	var m := StandardMaterial3D.new()
 	if _m.has("web"):
 		m = _m["web"]
@@ -791,9 +792,32 @@ func _web(pos: Vector3, ry: float) -> void:
 	mi.mesh = q
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = pos + Vector3(0, rng.randf_range(1.6, 3.4), 0)
-	mi.rotation = Vector3(rng.randf_range(-0.5, 0.5), ry, rng.randf_range(-0.3, 0.3))
+	# Spun on the rock if there is some close by, or else spread over the floor: never hung on nothing.
+	var up := rng.randf_range(1.45, 2.0)
+	var lean := rng.randf_range(-0.12, 0.12)
+	var roll := rng.randf_range(-0.3, 0.3)
+	var rock := Vector3.ZERO if flat else _rock_by(pos, WEB_REACH)
+	if rock == Vector3.ZERO:
+		mi.position = Vector3(pos.x, cb.y0 + 0.04, pos.z)
+		mi.rotation = Vector3(-PI * 0.5, ry + roll * 8.0, 0)
+	else:
+		var away := Vector2(-rock.x, -rock.z).normalized()
+		mi.position = Vector3(pos.x, cb.y0 + up, pos.z) + rock + Vector3(away.x, 0, away.y) * 0.12
+		mi.rotation = Vector3(lean, atan2(away.x, away.y), roll)
 	_root().add_child(mi)
+
+
+## From pos to the nearest rock no further than `reach`, level with the floor; zero if there is none so close.
+func _rock_by(pos: Vector3, reach: float) -> Vector3:
+	if cb.cave == null:
+		return Vector3.ZERO
+	var p := Vector2(pos.x, pos.z)
+	for step in range(1, int(reach / 0.2) + 1):
+		for k in 24:
+			var d := Vector2.from_angle(k * TAU / 24.0) * (step * 0.2)
+			if cb.cave._field(p + d)[0] <= 0.0:
+				return Vector3(d.x, 0.0, d.y)
+	return Vector3.ZERO
 
 
 func _eggs(pos: Vector3, ry: float) -> void:
@@ -805,7 +829,7 @@ func _eggs(pos: Vector3, ry: float) -> void:
 		s.radial_segments = 16
 		s.rings = 8
 		_part(h, s, "egg", Vector3(rng.randf_range(-0.4, 0.4), s.radius, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-0.4, 0.4), 0, 0))
-	_web(pos + Vector3(0, -1.4, 0), ry)
+	_web(pos, ry, true)
 
 
 ## Mine timbers: two posts and a beam across the tunnel.
@@ -1081,6 +1105,10 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
+	// UV.x is how far in from the pool's edge this is: a ragged bank of black rock, not a straight cut.
+	float in_from = UV.x + (texture(noise_tex, wpos.xz * 0.23).r - 0.5) * 1.1;
+	if (in_from < 0.0) { discard; }
+	float open_lava = smoothstep(0.3, 0.55, in_from);
 	vec2 uv = wpos.xz * 0.08;
 	float a = texture(noise_tex, uv + vec2(TIME * 0.01, TIME * 0.006)).r;
 	float b = texture(noise_tex, uv * 1.9 - vec2(TIME * 0.008, -TIME * 0.012)).r;
@@ -1088,9 +1116,10 @@ void fragment() {
 	float hot = smoothstep(0.45, 0.75, h);
 	vec3 crust = vec3(0.06, 0.03, 0.02);
 	vec3 glow = mix(vec3(1.0, 0.25, 0.02), vec3(1.0, 0.75, 0.25), smoothstep(0.7, 0.95, h));
-	ALBEDO = mix(crust, glow * 0.4, hot);
-	EMISSION = glow * hot * 3.0 + vec3(0.25, 0.04, 0.0) * (1.0 - hot);
-	ROUGHNESS = mix(0.95, 0.4, hot);
+	float lip = smoothstep(0.2, 0.35, in_from) * (1.0 - open_lava);
+	ALBEDO = mix(crust, glow * 0.4, hot * open_lava);
+	EMISSION = (glow * hot * 3.0 + vec3(0.25, 0.04, 0.0) * (1.0 - hot)) * open_lava + vec3(0.9, 0.2, 0.01) * lip;
+	ROUGHNESS = mix(0.95, 0.4, hot * open_lava);
 }
 """
 		var nt := NoiseTexture2D.new()
@@ -1104,13 +1133,24 @@ void fragment() {
 		_lava_mat = ShaderMaterial.new()
 		_lava_mat.shader = sh
 		_lava_mat.set_shader_parameter("noise_tex", nt)
-	var xfs: Array = []
+	# In 16 m pieces, like the rest of the floor, so only the pieces in view are drawn.
+	var near := {}
+	var wet := {}
 	for t in tiles:
 		var p: Vector3 = wd.ct(float(t[0]), float(t[1]))
-		xfs.append(Transform3D(Basis(), Vector3(p.x, cb.y0 + 0.06, p.z)))
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(cb.C, cb.C)
-	wb._mm(pm, _lava_mat, xfs, false)
+		var k := Vector2i(floori(p.x / 16.0), floori(p.z / 16.0))
+		if not near.has(k):
+			near[k] = []
+		near[k].append(Vector2i(int(t[0]), int(t[1])))
+		wet[Vector2i(int(t[0]), int(t[1]))] = true
+	for k in near:
+		var mid := Vector3((k.x + 0.5) * 16.0, cb.y0 + 0.06, (k.y + 0.5) * 16.0)
+		var mi := MeshInstance3D.new()
+		mi.mesh = _lava_mesh(near[k], wet, mid)
+		mi.material_override = _lava_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = mid
+		_root().add_child(mi)
 	# one light for each clump of lava, not each tile
 	var done := {}
 	for t in tiles:
@@ -1120,6 +1160,35 @@ void fragment() {
 		done[k] = true
 		var h := _holder(wd.ct(float(t[0]), float(t[1])), 0.0)
 		_light(h, Vector3(0, 1.4, 0), "#ff5a14", 9.0, 1.6, false)
+
+
+## A sheet over some lava tiles, finely cut, each point knowing how far it is from dry floor (`wet`: all of it).
+func _lava_mesh(tiles: Array, wet: Dictionary, origin: Vector3) -> ArrayMesh:
+	var wd = _wd()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	const CUTS := 4
+	for k in tiles:
+		var mid: Vector3 = wd.ct(float(k.x), float(k.y))
+		var pts: Array = []
+		for j in CUTS + 1:
+			for i in CUTS + 1:
+				var at := Vector2(float(i), float(j)) / CUTS - Vector2(0.5, 0.5)    # in tiles, from the middle
+				var deep := 1.0
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						if not wet.has(k + Vector2i(dx, dy)):
+							var gap := Vector2(maxf(absf(at.x - dx) - 0.5, 0.0), maxf(absf(at.y - dy) - 0.5, 0.0))
+							deep = minf(deep, gap.length())
+				pts.append([Vector3(mid.x + at.x * cb.C - origin.x, 0.0, mid.z + at.y * cb.C - origin.z), deep * cb.C])
+		for j in CUTS:
+			for i in CUTS:
+				var a := j * (CUTS + 1) + i
+				for n in [a, a + 1, a + CUTS + 2, a, a + CUTS + 2, a + CUTS + 1]:
+					st.set_uv(Vector2(pts[n][1], 0.0))
+					st.add_vertex(pts[n][0])
+	return st.commit()
 
 
 ## A floor vent that breathes fire; crypt.gd scales its "flame" child up and down.
