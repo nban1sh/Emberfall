@@ -43,6 +43,7 @@ uniform vec3 custom1 = vec3(0.0735, 0.1321, 0.0505);
 uniform vec3 custom2 = vec3(0.5943, 0.3518, 0.1093);
 uniform vec3 custom3 = vec3(2.0219, 1.0081, 0.6199);
 uniform float metallic_amount = 0.65;
+uniform vec3 seam_light = vec3(0.0);   // a fire (or another light) that shows in the gaps between the plates of some sets
 uniform bool wood = false;   // a carved figure (scripts/house_rooms.gd dressed): bare skin is planed wood, with no face painted on
 
 // Painted skin (authoring/build_people.py). UV2.x is 2 more than the place on the face's sheets, or 3 more
@@ -99,6 +100,31 @@ vec2 planed(vec3 p) {
 	float line = smoothstep(0.55, 0.95, ring) * (1.0 - smoothstep(0.95, 1.0, ring));
 	float fibre = grain(vec2((p.x + p.z * 1.3) * 260.0, p.y * 9.0));
 	return vec2(mix(1.0, 0.86 + 0.24 * fibre, seen) * (0.90 + 0.20 * wave / 1.5), line * seen);
+}
+
+// Our own armour's surface, painted by its place on the standing figure (authoring/stiff_plates.py):
+// at.xyz metres, at.w a random number for each piece.
+varying vec4 at_rest;
+
+void vertex() {
+	at_rest = CUSTOM0;
+}
+
+// Broad strokes, longer along the body than across it, and a finer layer that melts away with distance.
+float strokes(vec4 at) {
+	float round_it = atan(at.x, at.z + 0.02) * 0.16 + at.x * 0.6 + at.w * 7.0;
+	float seen = clamp(1.4 - 90.0 * max(fwidth(at.y), fwidth(at.x + at.z)), 0.0, 1.0);
+	float broad = 0.65 * grain(vec2(round_it * 24.0, at.y * 13.0 + at.w * 9.0)) + 0.35 * grain(vec2(round_it * 52.0 + 5.0, at.y * 31.0));
+	float fine = grain(vec2(round_it * 120.0, at.y * 75.0));
+	return mix(broad, broad * 0.78 + fine * 0.22, seen);
+}
+
+// What polished metal mirrors, painted by hand: pale sky above, a dark line at the horizon, warm ground below.
+float mirrored(vec3 r, float stroke) {
+	float h = r.y + (stroke - 0.5) * 0.16;
+	float sky = smoothstep(0.02, 0.50, h) * 0.85 + smoothstep(0.60, 0.72, h) * 0.75;
+	float ground = 0.42 * (1.0 - smoothstep(-0.55, -0.05, h));
+	return sky + ground;
 }
 
 float pick(float ch) {
@@ -210,8 +236,28 @@ void fragment() {
 		if (UV2.x > 7.2 && UV2.x < 7.8) {   // hair worn under a hat, as dark as the real hair
 			c = hair * 0.73;
 		}
-		c = mix(c, c * 1.5 + vec3(0.06), COLOR.g * met);
-		c *= mix(0.28, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
+		float plain = step(UV2.x, 9.0) * step(5.8, UV2.x);   // not rings, not a light
+		float stroke = strokes(at_rest);
+		if (met > 0.0) {
+			vec3 up_to = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+			float shine = mirrored(up_to, stroke);
+			c *= mix(1.0, 0.90 + 0.20 * at_rest.w, plain);
+			c = mix(c, c * (0.50 + 0.95 * shine) + vec3(0.030, 0.032, 0.036) * shine, plain);
+			c *= mix(1.0, 0.88 + 0.24 * stroke, plain);
+			float worn = clamp(COLOR.g * (0.7 + 0.9 * stroke), 0.0, 1.0);
+			c = mix(c, c * 1.8 + vec3(0.09), worn);
+		} else if (rough > 0.65 && rough < 0.75) {   // leather: blotched, darker in the folds, rubbed pale along the edges
+			c *= mix(1.0, 0.72 + 0.50 * stroke, plain);
+			c = mix(c, c * 1.55 + vec3(0.035, 0.022, 0.012), COLOR.g * 0.8 * plain);
+		} else {   // cloth: dyed by hand, deeper towards the hem, thread showing up close
+			float hem = smoothstep(0.15, 1.25, at_rest.y);
+			c = c * mix(1.0, (0.80 + 0.36 * stroke) * mix(0.74, 1.08, hem), plain) + vec3(0.006, 0.005, 0.006) * stroke * plain;
+			c = mix(c, c * 1.35 + vec3(0.02), COLOR.g * 0.5 * plain);
+		}
+		c *= mix(0.22, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
+		// embers between the plates, breathing slowly
+		float gap = smoothstep(0.55, 0.15, COLOR.r) * step(5.8, UV2.x) * step(0.01, met);
+		EMISSION += seam_light * gap * (0.20 + 0.85 * stroke) * (0.75 + 0.25 * sin(TIME * 1.7 + at_rest.y * 5.0));
 	}
 	if (wood && ((UV2.x > 1.9 && UV2.x < 4.5) || pick(texture(skin_eye_hair_mask, UV).r) > 0.5 && UV2.x < 5.0)) {
 		vec2 w = planed((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);

@@ -8,6 +8,7 @@ const ROOT := "res://assets/"
 const BossModel = preload("res://scripts/boss_model.gd")
 const ShieldFit = preload("res://scripts/shield_fit.gd")
 const GoblinMoves = preload("res://scripts/goblin_moves.gd")
+const PlateBones = preload("res://scripts/plate_bones.gd")
 
 var cfg: Dictionary = {}
 var report: Array = []
@@ -1639,6 +1640,8 @@ func _attach_outfit(path: String, skel: Skeleton3D, material_override: Material 
 					bname = osk.get_bone_name(bi) if bi >= 0 and bi < osk.get_bone_count() else ""
 				var nb := skel.find_bone(bname)
 				if nb == -1:
+					nb = PlateBones.find(skel, bname)   # a stiff plate that sits on a joint
+				if nb == -1:
 					ok = false
 					break
 				new_skin.set_bind_bone(i, nb)
@@ -2190,6 +2193,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		else:
 			sheathe.free()
 			sheathe = null
+	PlateBones.last(skel)
 	return {"sheathe": sheathe, "root": root, "body": holder, "head": head, "kind": "rigged", "anim": ap, "cur": "", "act": "", "act_t": 0.0, "file": path.get_file(), "roles": roles_out, "set": aset, "gait": gait, "weight": root.get_meta("weight") if root.has_meta("weight") else null, "polearm": root.get_meta("polearm") if root.has_meta("polearm") else null}
 
 
