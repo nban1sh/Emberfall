@@ -1352,7 +1352,7 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 	var tex := ROOT + str(mx.get("texture", ""))
 	if not ResourceLoader.exists(sp) or not ResourceLoader.exists(tex):
 		return null
-	var key := "|".join([o.get("skin", ""), o.get("hair", ""), o.get("colors", {}), o.get("female", false), o.get("tattoo", 0), o.get("body_tattoo", 0), o.get("ink", ""), o.get("scar", 0), int(mx.get("face", 0)), int(mx.get("beard_style", 0)) == 0, int(mx.get("hair_style", 1)) == BALD].map(func(v): return str(v)))
+	var key := "|".join([o.get("skin", ""), o.get("hair", ""), o.get("colors", {}), o.get("female", false), o.get("tattoo", 0), o.get("body_tattoo", 0), o.get("ink", ""), o.get("scar", 0), int(mx.get("face", 0)), int(mx.get("beard_style", 0)) == 0, int(mx.get("hair_style", 1)) == BALD, o.get("wood", false)].map(func(v): return str(v)))
 	if _mod_mats.has(key):
 		return _mod_mats[key]
 	var m := ShaderMaterial.new()
@@ -1380,6 +1380,7 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 		var under := 0.73 if str(k) in ["skin", "hair", "eyes", "lips", "sclera", "scars"] else 0.52
 		m.set_shader_parameter(str(k), Vector3(c.r, c.g, c.b) / under)
 	_paint_skin(m, mx, o)
+	m.set_shader_parameter("wood", bool(o.get("wood", false)))
 	_mod_mats[key] = m
 	return m
 

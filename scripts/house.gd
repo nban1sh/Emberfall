@@ -141,10 +141,10 @@ func enter(room: String) -> void:
 	var at := Vector2(0, made["d"] / 2.0 - 1.3)
 	var face := PI
 	if room == "main" and from in ["cellar", "upstairs"]:
-		at = Vector2(made["w"] / 2.0 - 1.4, -3.8 if from == "cellar" else 2.0)
+		at = Vector2(made["w"] / 2.0 - 1.4, -4.9 if from == "cellar" else 3.0)
 		face = -PI / 2.0
 	elif room == "upstairs" and wd.deck.is_empty():
-		at = Vector2(made["w"] / 2.0 - 1.4, 3.0)
+		at = Vector2(made["w"] / 2.0 - 1.4, 3.9)
 		face = -PI / 2.0
 	wd.deck = {}
 	main.teleport(AT + Vector3(at.x, 0, at.y), face, "chest_open")
@@ -270,7 +270,7 @@ func _wake_nest() -> void:
 	var n := _count("nest")
 	if n < 0 or n >= 4:
 		return
-	var spots := [Vector2(-3.2, -1.8), Vector2(3.2, -1.6), Vector2(-0.8, -2.8), Vector2(1.2, -2.4)]
+	var spots := [Vector2(-4.6, -2.4), Vector2(4.6, -2.2), Vector2(-1.2, -3.8), Vector2(1.7, -3.3)]
 	for i in range(n, 4):
 		var p: Vector3 = AT + Vector3(spots[i].x, 0, spots[i].y)
 		var m = main.combat.spawn_mob(SPIDER, [p.x / wd.C - 0.5, p.z / wd.C - 0.5])
@@ -290,7 +290,8 @@ func _words(id: String) -> String:
 		if stage() == 0:
 			return ""
 		if stands(n):
-			return use + ("Dress the figure" if men.worn(n).is_empty() else "Change the figure's gear")
+			var nm: String = "" if men.any_gear() else men.set_for(n) + " "
+			return use + ("Dress the %sfigure" if men.worn(n).is_empty() else "Change the %sfigure's gear") % nm
 		return use + "Stand the figure up" if _count("figures") >= 0 else ""
 	match id:
 		"door":

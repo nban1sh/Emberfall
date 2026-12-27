@@ -1,0 +1,13 @@
+{
+	"date": "2026-12-26",
+	"new": [
+		"The wooden figures in your house are now each for one boss's armor set. Step up to one and the gear in your bags that fits it glows. Whatever a figure wore before stays on until you take it off."
+	],
+	"changed": [
+		"Your house is roomier on every floor, with a corner to sit and read in.",
+		"The figures look carved from wood in whatever they wear, and carry their weapons at the hip and on the back."
+	],
+	"fixed": [
+		"The cellar's door sits properly in its stone wall, the notebook's stand faces you, and your bank chest has its lid."
+	]
+}
