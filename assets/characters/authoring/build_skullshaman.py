@@ -39,6 +39,14 @@ def run(sex):
     P=[neck(a) for a in B.A[::2]]; sh.tube(P,.0050,HIDE,wS,6)
     for i,a in enumerate(np.linspace(-1.05,1.05,9)):
         p=neck(a); n=unit(p-axis(p)); L=.030+.034*bump(a,.55); horn(sh,[p+n*.006-Z*L*x+n*.004*math.sin(x*3) for x in(-.12,0,.25,.5,.75,1.)],[r*(.8+.4*bump(a,.5)) for r in(.004,.0082,.0085,.0070,.0045,.0008)],BONE,wS,8); sh.tube([p+n*.003+(X*math.cos(t)+Z*math.sin(t))*.0055 for t in np.linspace(0,2*np.pi,8,endpoint=False)],.0022,HIDE,wS,5) if i%2 else None
+    # ---- the ribs of some beast, tied over the chest
+    sh.sign=axis; wR=B.ring('cloth_00_body',1.24); zr=J['LeftArm'][2]-.115
+    horn(sh,[B.torso(0,z,.014+.004*math.sin(i*1.9)) for i,z in enumerate(np.linspace(zr+.035,1.075,9))],[.008,.0135,.0115,.0130,.0110,.0120,.0095,.0070,.0010],BONE,wR,9,.8)
+    for i in range(5):
+        z=zr-.043*i; L=(1.02,1.20,1.26,1.16,.92)[i]
+        for s in(1,-1):
+            T=np.linspace(0,1,10); horn(sh,[B.torso(s*(.05+L*t),z+.030*math.sin(t*2.6)-.050*t*t,.012+.007*math.sin(t*math.pi)) for t in T],[.0098*(1-.30*i/4)*(1-t**3)**.6+.0012 for t in T],BONE,wR,8,.75)
+            if i in(0,2): p=B.torso(s*(.05+L*.78),z+.022,.016); sh.tube([p+Z*.013*math.cos(t)+unit(p-axis(p))*.013*math.sin(t) for t in np.linspace(0,2*np.pi,10,endpoint=False)],.003,RED,wR,5)
     # ---- two belts, a buckle, a pouch, and bones hung from them
     off=lambda a,g:g-.010*bk(a)
     for z,w,g,t in((1.005,.040,.014,.008),(.960,.028,.017,.007)): ribbon(sh,[B.torso(a,z+.010*math.sin(a+.6)*(z<1),off(a,g)) for a in B.A[::2]],axis,w,t,HIDE,wB,True)
