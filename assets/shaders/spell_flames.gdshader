@@ -26,14 +26,18 @@ void vertex() {
 void fragment() {
 	float up = clamp(1.0 - UV.y, 0.0, 1.0);
 	float t = TIME * 2.6 + rnd * 40.0;
-	float n = noise3(vec3(UV.x * 3.5 + rnd * 9.0, UV.y * 2.4 + t, rnd * 7.0));
-	float x = (UV.x - 0.5) * 2.0 + (n - 0.5) * 1.1 * up;
-	float width = 0.8 * sqrt(clamp(up * 5.0, 0.0, 1.0)) * mix(1.0, 0.15, up);
-	float body = 1.0 - smoothstep(width * 0.15, width + 0.001, abs(x));
-	body *= 1.0 - smoothstep(0.45, 1.0, up + (n - 0.5) * 0.7);
-	body *= smoothstep(0.0, 0.06, up) * live;
-	float core = body * body * (1.0 - up * 1.2);
-	ALPHA = body * 0.8;
+	float n = noise3(vec3(UV.x * 3.5 + rnd * 9.0, UV.y * 2.4 + t, rnd * 7.0)) * 0.65 + noise3(vec3(UV.x * 8.0, UV.y * 5.5 + t * 1.8, rnd * 11.0)) * 0.35;
+	float x = (UV.x - 0.5) * 2.0;
+	x += (noise3(vec3(UV.y * 2.0 + t * 0.6, rnd * 13.0, 1.0)) - 0.5) * 1.1 * up;
+	// wide and low at the foot, torn into tongues above
+	float width = mix(0.72, 0.12, smoothstep(0.0, 0.8, up));
+	float keep = (width - abs(x)) * 1.35 + (n - 0.5) * 1.9 * smoothstep(-0.1, 0.3, up) - up * 0.18 - (1.0 - live) * 0.9;
+	keep *= 1.0 - smoothstep(0.75, 1.0, up);
+	float body = smoothstep(0.0, 0.14, keep) * smoothstep(0.0, 0.22, up) * live * (1.0 - smoothstep(0.85, 1.0, abs(UV.x - 0.5) * 2.0));
+	float heat = clamp(keep * 1.05 - up * 0.3, 0.0, 1.0);
+	vec3 c = mix(vec3(0.42, 0.03, 0.005), mid.rgb, smoothstep(0.02, 0.26, heat));
+	c = mix(c, hot.rgb, smoothstep(0.34, 0.8, heat));
+	ALPHA = body * 0.85;
 	PREMUL_ALPHA_FACTOR = 1.0;
-	ALBEDO = mix(mix(vec3(0.75, 0.09, 0.01), mid.rgb, smoothstep(0.1, 0.6, body)), hot.rgb, clamp(core * 0.95 - 0.25, 0.0, 1.0)) * body * 1.05;
+	ALBEDO = c * body * 1.1;
 }

@@ -99,6 +99,7 @@ func _run() -> void:
 	game.time_of_day = float(_arg("tod=", "0.42"))
 	var face: float = float(_arg("face=", str(P.face)))
 	var home := Vector3(P.x, P.y, P.z)
+	var before := _leftovers()   # the crypt's own fires use the same shaders
 	var only := _arg("only=", "").split(",", false)
 	var spec := "-"
 	root.disable_3d = true
@@ -186,7 +187,7 @@ func _run() -> void:
 				if float(s[2][i]) > 0.0:
 					await _shoot(out, id, i, base)
 				i += 1
-		var left := _leftovers()
+		var left := _leftovers() - before
 		print("[spell] %-14s +%d draws, +%d triangles, %d left behind%s" % [id, most[0], most[1], left, ", %.1f ms to let go" % ms if ms > 0.0 else ""])
 		_ok(most[0] <= MOST_DRAWS and most[1] <= MOST_TRIS, id + " draws too much")
 		_ok(left <= 0, id + " leaves nodes in the world")
@@ -230,7 +231,7 @@ func _clearing(w: Vector3) -> Vector2:
 func _leftovers() -> int:
 	var n := 0
 	for c in game.world_root.get_children():
-		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.get_file().get_slice("_", 0) in ["spell", "strike", "war"]:
+		if c is GeometryInstance3D and c.material_override is ShaderMaterial and c.material_override.shader.resource_path.get_file().get_slice("_", 0) in ["spell", "strike", "war", "light", "ward", "arcane", "fire"]:
 			n += 1
 	return n
 
