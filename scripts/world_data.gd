@@ -34,6 +34,9 @@ var W := 150
 var H := 150
 var C := 2.0
 var VW := 151
+## The first row of tiles, 0 or less: the woods reach this far north of row 0 (grid "north" in
+## thornwatch_woods.json). Rows were added above 0 so that every older place kept its numbers.
+var TOP := 0
 var map := PackedByteArray()
 var cell_h := PackedFloat32Array()
 var vh := PackedFloat32Array()
@@ -107,14 +110,29 @@ func vn(x: float, y: float) -> float:
 
 # ---------------- grid helpers ----------------
 func in_b(x: int, y: int) -> bool:
-	return x >= 0 and y >= 0 and x < W and y < H
+	return x >= 0 and y >= TOP and x < W and y < H
+
+
+## Where tile (x, y) sits in the surface arrays (map, cell_h, soft).
+func ti(x: int, y: int) -> int:
+	return (y - TOP) * W + x
+
+
+## Where the grid corner (i, j) sits in the height arrays (vh).
+func vi(i: int, j: int) -> int:
+	return (j - TOP) * VW + i
+
+
+## How many tiles (x, y) is from the nearest edge of the map.
+func edge(x: int, y: int) -> int:
+	return mini(mini(x, y - TOP), mini(W - 1 - x, H - 1 - y))
 
 
 func st(x: float, y: float, t: int) -> void:
 	var xi := int(round(x))
 	var yi := int(round(y))
 	if in_b(xi, yi):
-		map[yi * W + xi] = t
+		map[ti(xi, yi)] = t
 
 
 func gt(x: int, y: int) -> int:
@@ -125,7 +143,7 @@ func gt(x: int, y: int) -> int:
 			return cmap[ly * CW + lx]
 		return WL
 	if in_b(x, y):
-		return map[y * W + x]
+		return map[ti(x, y)]
 	return TR
 
 
@@ -174,7 +192,10 @@ func generate() -> void:
 	C = float(g["tile_size"])
 	VW = W + 1
 	rng.seed = int(g["seed"])
-	map.resize(W * H)
+	TOP = -int(g.get("north", 0))
+	map.resize(W * (H - TOP))
+	var north_rng := RandomNumberGenerator.new()   # the added rows: the older woods keep their trees
+	north_rng.seed = int(g["seed"]) + 1
 
 	# base forest
 	for y in H:
@@ -183,12 +204,20 @@ func generate() -> void:
 			# Nick, Dec 18: the woods were too dense. About 60% of the old count now.
 			var dens: float = 0.035 + pow(vn(x * 0.06, y * 0.06), 1.6) * 0.46
 			var tree: bool = e < 3 or (e < 7 and rng.randf() < 0.6 - e * 0.07) or rng.randf() < dens
-			map[y * W + x] = TR if tree else G
+			if y < 7 and edge(x, y) >= 7:   # what was the edge of the map is now ordinary woods
+				tree = north_rng.randf() < dens
+			map[ti(x, y)] = TR if tree else G
+	for y in range(TOP, 0):
+		for x in W:
+			var e := edge(x, y)
+			var dens: float = 0.035 + pow(vn(x * 0.06, y * 0.06), 1.6) * 0.46
+			var tree: bool = e < 3 or (e < 7 and north_rng.randf() < 0.6 - e * 0.07) or north_rng.randf() < dens
+			map[ti(x, y)] = TR if tree else G
 	# Thin the woods inside the border so no two trees stand on touching tiles: there is always
 	# a tile-wide gap to walk through (Nick, Dec 17: he got stuck between trunks).
-	for y in H:
+	for y in range(TOP, H):
 		for x in W:
-			if map[y * W + x] != TR or tree_wall(x, y):
+			if map[ti(x, y)] != TR or tree_wall(x, y):
 				continue
 			var near := false
 			for j in [-1, 0]:
@@ -196,7 +225,7 @@ func generate() -> void:
 					if (j < 0 or i < 0) and gt(x + i, y + j) == TR and not tree_wall(x + i, y + j):
 						near = true
 			if near:
-				map[y * W + x] = G
+				map[ti(x, y)] = G
 
 	var fo: Dictionary = d["fort"]
 	FX = int(fo["center"][0])
@@ -217,7 +246,7 @@ func generate() -> void:
 	# The meadows round landmarks never thin the forest wall at the map edge (tree_wall): note which
 	# edge tiles are trees now, and put them back after the meadows are cleared.
 	var edge_trees: Array = []
-	for y in H:
+	for y in range(TOP, H):
 		for x in W:
 			if tree_wall(x, y) and gt(x, y) == TR:
 				edge_trees.append(Vector2i(x, y))
@@ -281,6 +310,11 @@ func generate() -> void:
 		var y := int(rng.randf() * H)
 		if gt(x, y) == G and Vector2(x - FX, y - FY).length() > 24.0 and poly_dist(Vector2(x, y), fort_yard) > 3.0:
 			st(x, y, RO)
+	for k in int(d["boulders"]) * -TOP / H:   # and as thickly over the northern rows
+		var x := int(north_rng.randf() * W)
+		var y := TOP + int(north_rng.randf() * -TOP)
+		if gt(x, y) == G:
+			st(x, y, RO)
 	var ws: Dictionary = d["waystone"]
 	st(ws["at"][0], ws["at"][1], RO)
 	for x in range(int(ws["fence_x0"]), int(ws["fence_x1"]) + 1):
@@ -316,14 +350,14 @@ const THICK := 0.13             # trees per tile, over the 9 x 9 round it, past 
 ## Uses no random numbers of its own, so nothing placed by them moves.
 func _open_woods() -> void:
 	var roads: Array = []
-	for y in range(8, H - 8):
+	for y in range(TOP + 8, H - 8):
 		for x in range(8, W - 8):
 			if gt(x, y) == PA:
 				roads.append(Vector2(x, y))
 	# the thickest places first, well apart
 	var sums := _tree_sums()
 	var spots: Array = []
-	for y in range(12, H - 12):
+	for y in range(TOP + 12, H - 12):
 		for x in range(12, W - 12):
 			var n := _trees_near(sums, x, y, 4)
 			if n > THICK * 81.0:
@@ -366,7 +400,7 @@ func _open_woods() -> void:
 					_take_out(x, y)
 	# and what is still thick loses some trees
 	sums = _tree_sums()
-	for y in range(8, H - 8):
+	for y in range(TOP + 8, H - 8):
 		for x in range(8, W - 8):
 			var over := _trees_near(sums, x, y, 4) / 81.0 - THICK
 			if over > 0.0 and hash2(x * 11, y * 13) < over * 7.0:
@@ -374,7 +408,7 @@ func _open_woods() -> void:
 
 
 func _take_out(x: int, y: int) -> void:
-	if gt(x, y) == TR and mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) >= 7:
+	if gt(x, y) == TR and edge(x, y) >= 7:
 		st(x, y, G)
 		thinned[Vector2i(x, y)] = true
 
@@ -382,8 +416,8 @@ func _take_out(x: int, y: int) -> void:
 ## Running totals of the trees, so the count in any square takes four look-ups.
 func _tree_sums() -> PackedInt32Array:
 	var out := PackedInt32Array()
-	out.resize((W + 1) * (H + 1))
-	for y in H:
+	out.resize((W + 1) * (H - TOP + 1))
+	for y in H - TOP:
 		var row := 0
 		for x in W:
 			row += int(map[y * W + x] == TR)
@@ -393,6 +427,7 @@ func _tree_sums() -> PackedInt32Array:
 
 func _trees_near(sums: PackedInt32Array, x: int, y: int, r: int) -> float:
 	var w := W + 1
+	y -= TOP
 	return sums[(y + r + 1) * w + x + r + 1] - sums[(y - r) * w + x + r + 1] - sums[(y + r + 1) * w + x - r] + sums[(y - r) * w + x - r]
 
 
@@ -474,7 +509,7 @@ func _fort_ground() -> void:
 		for i in range(F0 - 9, F1 + 11):
 			var p := Vector2(i - 0.5, j - 0.5)     # this corner of the grid, in tile places
 			var out := poly_dist(p, fort_yard)
-			var k := j * VW + i
+			var k := vi(i, j)
 			var h: float = lerpf(FORT_LEVEL, vh[k], smoothstep(1.0, 6.0, out))
 			# Inside the yard the mound ends right under its wall; outside it runs out as a hill.
 			var foot := 1.4 if out < 0.0 else lerpf(1.4, 5.0, clampf(out / 1.5, 0.0, 1.0))
@@ -489,10 +524,10 @@ func _fort_ground() -> void:
 		if b["kind"] == "bank":
 			for j in range(int(b["y"]), int(b["y"]) + int(b["h"]) + 1):
 				for i in range(int(b["x"]), int(b["x"]) + int(b["w"]) + 1):
-					vh[j * VW + i] = FORT_LEVEL
+					vh[vi(i, j)] = FORT_LEVEL
 	for y in range(G0 - 9, G1 + 10):
 		for x in range(F0 - 9, F1 + 10):
-			cell_h[y * W + x] = (vh[y * VW + x] + vh[y * VW + x + 1] + vh[(y + 1) * VW + x] + vh[(y + 1) * VW + x + 1]) / 4.0
+			cell_h[ti(x, y)] = (vh[vi(x, y)] + vh[vi(x + 1, y)] + vh[vi(x, y + 1)] + vh[vi(x + 1, y + 1)]) / 4.0
 	fort_y = FORT_LEVEL
 
 
@@ -502,7 +537,7 @@ func _sanctuary_courtyard() -> void:
 	var center := Vector2(float(door[0]), float(door[1]) + SANCTUARY_SITE_CENTER_Y_FROM_DOOR)
 	const RADIUS_X := 15.0
 	const RADIUS_Y := 17.0
-	for y in range(maxi(0, floori(center.y - RADIUS_Y)), mini(H, ceili(center.y + RADIUS_Y) + 1)):
+	for y in range(maxi(TOP, floori(center.y - RADIUS_Y)), mini(H, ceili(center.y + RADIUS_Y) + 1)):
 		for x in range(maxi(0, floori(center.x - RADIUS_X)), mini(W, ceili(center.x + RADIUS_X) + 1)):
 			if tree_wall(x, y):
 				continue
@@ -524,14 +559,12 @@ func overgrown(x: float, y: float) -> float:
 	var east := x - float(door[0]) - 0.5
 	var side := absf(east)
 	var south := y - float(door[1]) - 0.5
-	# Close by the avenue, round the door in a half circle, and along the way in from the road in the west.
+	# Close by the avenue, which the road comes up from the south, and round the door in a half circle.
 	var away := minf(maxf(side - 2.6, 0.0), Vector2(side * 0.8, south - 3.0).length() - 4.5)
 	if south > 23.0:
 		away += (south - 23.0) * 0.8
 	elif south < -1.0:
 		away += (-1.0 - south) * 1.2
-	if east < 0.0:
-		away = minf(away, maxf(absf(south - 11.0) - 1.4, 0.0))
 	return clampf(away / 7.5 + (vn(x * 0.45 + 5.0, y * 0.45) - 0.5) * 0.9 * smoothstep(0.0, 2.0, away), 0.0, 1.0)
 
 
@@ -592,11 +625,11 @@ func _build_heights() -> void:
 	var hy: float = hill["y"]
 	var hr: float = hill["r"]
 	var hh: float = hill["h"]
-	cell_h.resize(W * H)
-	for y in H:
+	cell_h.resize(W * (H - TOP))
+	for y in range(TOP, H):
 		for x in W:
 			var t := gt(x, y)
-			var e := mini(mini(x, y), mini(W - 1 - x, H - 1 - y))
+			var e := edge(x, y)
 			var h: float = vn(x * 0.045, y * 0.045) * 6.0 + vn(x * 0.15, y * 0.15) * 1.1
 			var ff: float = clampf(2.2 - Vector2((x - FX) / 20.0, (y - FY) / 20.0).length(), 0.0, 1.0)
 			h = h * (1.0 - ff) + 3.0 * ff
@@ -623,7 +656,7 @@ func _build_heights() -> void:
 				h *= 0.95
 			if e < 6:
 				h += (6 - e) * 1.8
-			cell_h[y * W + x] = h
+			cell_h[ti(x, y)] = h
 
 	# Blend a small, irregular terrace into the forest instead of flattening a broad rectangle.
 	var entrance: Dictionary = cr.get("entrance", {})
@@ -631,7 +664,7 @@ func _build_heights() -> void:
 	var site_center := Vector2(float(door[0]), float(door[1]) + SANCTUARY_SITE_CENTER_Y_FROM_DOOR)
 	var terrace_height := 0.0
 	var terrace_samples := 0
-	for y in H:
+	for y in range(TOP, H):
 		for x in W:
 			var sample_distance := Vector2(
 				(float(x) - site_center.x) / 15.0,
@@ -640,17 +673,17 @@ func _build_heights() -> void:
 			if sample_distance < 0.58 or sample_distance > 0.82 \
 					or gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
 				continue
-			terrace_height += cell_h[y * W + x]
+			terrace_height += cell_h[ti(x, y)]
 			terrace_samples += 1
 	if terrace_samples > 0:
 		terrace_height /= float(terrace_samples)
 	else:
 		var center_x := clampi(roundi(site_center.x), 0, W - 1)
-		var center_y := clampi(roundi(site_center.y), 0, H - 1)
-		terrace_height = cell_h[center_y * W + center_x]
+		var center_y := clampi(roundi(site_center.y), TOP, H - 1)
+		terrace_height = cell_h[ti(center_x, center_y)]
 	var terrace_radius := 0.74
 	var transition_radius := 1.12
-	for y in H:
+	for y in range(TOP, H):
 		for x in W:
 			if gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
 				continue
@@ -662,7 +695,7 @@ func _build_heights() -> void:
 				continue
 			var fade := clampf((transition_radius - distance) / (transition_radius - terrace_radius), 0.0, 1.0)
 			var weight := fade * fade * (3.0 - 2.0 * fade)
-			var index := y * W + x
+			var index := ti(x, y)
 			cell_h[index] = lerpf(cell_h[index], terrace_height, weight)
 
 	# A level yard round the Hunter's Lodge (hunters_lodge.gd), blended into the slope round it, so
@@ -675,11 +708,11 @@ func _build_heights() -> void:
 		var level_n := 0
 		for y in range(int(yard.y) - 5, int(yard.y) + 6):
 			for x in range(int(yard.x) - 5, int(yard.x) + 6):
-				if x >= 0 and y >= 0 and x < W and y < H:
-					level += cell_h[y * W + x]
+				if in_b(x, y):
+					level += cell_h[ti(x, y)]
 					level_n += 1
 		level /= maxf(1.0, float(level_n))
-		for y in range(maxi(0, int(yard.y) - 10), mini(H, int(yard.y) + 11)):
+		for y in range(maxi(TOP, int(yard.y) - 10), mini(H, int(yard.y) + 11)):
 			for x in range(maxi(0, int(yard.x) - 10), mini(W, int(yard.x) + 11)):
 				if gt(x, y) in [WA, SA, BR] or tree_wall(x, y):
 					continue
@@ -687,37 +720,38 @@ func _build_heights() -> void:
 				if dist >= 1.25:
 					continue
 				var fade := clampf((1.25 - dist) / (1.25 - 0.7), 0.0, 1.0)
-				cell_h[y * W + x] = lerpf(cell_h[y * W + x], level, fade * fade * (3.0 - 2.0 * fade))
+				cell_h[ti(x, y)] = lerpf(cell_h[ti(x, y)], level, fade * fade * (3.0 - 2.0 * fade))
 
 	# vertex heights = average of the four cells around each corner, then smoothed
-	vh.resize(VW * (H + 1))
-	for j in range(H + 1):
+	var rows := H - TOP
+	vh.resize(VW * (rows + 1))
+	for j in range(rows + 1):
 		for i in range(W + 1):
 			var s := 0.0
 			for o in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
 				var x := clampi(i + o.x, 0, W - 1)
-				var y := clampi(j + o.y, 0, H - 1)
+				var y := clampi(j + o.y, 0, rows - 1)
 				s += cell_h[y * W + x]
 			vh[j * VW + i] = s / 4.0
 	var tmp := PackedFloat32Array()
 	tmp.resize(vh.size())
 	for it in 2:
-		for j in range(H + 1):
+		for j in range(rows + 1):
 			for i in range(W + 1):
 				var s := 0.0
 				var cnt := 0.0
 				for dj in range(-1, 2):
 					for di in range(-1, 2):
 						var ii := clampi(i + di, 0, W)
-						var jj := clampi(j + dj, 0, H)
+						var jj := clampi(j + dj, 0, rows)
 						var wgt := 1.0 if (di != 0 or dj != 0) else 2.0
 						s += vh[jj * VW + ii] * wgt
 						cnt += wgt
 				tmp[j * VW + i] = s / cnt
 		vh = tmp.duplicate()
-	for j in range(1, H):
+	for j in range(1, rows):
 		for i in range(1, W):
-			if gt(i - 1, j - 1) == WA and gt(i, j - 1) == WA and gt(i - 1, j) == WA and gt(i, j) == WA:
+			if gt(i - 1, j + TOP - 1) == WA and gt(i, j + TOP - 1) == WA and gt(i - 1, j + TOP) == WA and gt(i, j + TOP) == WA:
 				vh[j * VW + i] = minf(vh[j * VW + i], -1.1)
 
 	_fort_ground()
@@ -737,11 +771,11 @@ func _tower_ground() -> void:
 	var y1 := int((c.y + EDGE) / C) + 1
 	for y in range(y0, y1 + 1):
 		for x in range(x0, x1 + 1):
-			var k := y * VW + x
+			var k := vi(x, y)
 			vh[k] = lerpf(at.y, vh[k], smoothstep(LEVEL, EDGE, Vector2(x * C, y * C).distance_to(c)))
 	for y in range(y0, y1):
 		for x in range(x0, x1):
-			cell_h[y * W + x] = (vh[y * VW + x] + vh[y * VW + x + 1] + vh[(y + 1) * VW + x] + vh[(y + 1) * VW + x + 1]) / 4.0
+			cell_h[ti(x, y)] = (vh[vi(x, y)] + vh[vi(x + 1, y)] + vh[vi(x, y + 1)] + vh[vi(x + 1, y + 1)]) / 4.0
 	tower = Watchtower.new()
 	tower.setup(self, at.x, at.z)
 
@@ -753,7 +787,7 @@ func ground_y(x: float, z: float) -> float:
 	if x < HOUSE_X:
 		return float(house.get("y", 0.0))
 	var fx := clampf(x / C, 0.0, W - 0.001)
-	var fz := clampf(z / C, 0.0, H - 0.001)
+	var fz := clampf(z / C - TOP, 0.0, H - TOP - 0.001)   # in rows of the array
 	var i := int(fx)
 	var j := int(fz)
 	var u := fx - i
@@ -786,7 +820,7 @@ func tw(x: float, y: float) -> Vector3:
 
 ## The thick band of trees round the map's edge, which stays a solid wall.
 func tree_wall(x: int, y: int) -> bool:
-	return mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) < 3
+	return edge(x, y) < 3
 
 
 ## Where the trunk of the tree on tile (x, y) stands: near the tile's centre, nudged a little.
@@ -825,7 +859,7 @@ func tree_size(x: int, y: int) -> Vector3:
 ## A giant needs open ground round it: no other tree within two tiles, and only grass next to it,
 ## so its wide trunk never blocks a path, stream or doorway.
 func giant_room(x: int, y: int) -> bool:
-	if tree_wall(x, y) or mini(mini(x, y), mini(W - 1 - x, H - 1 - y)) < 6:
+	if tree_wall(x, y) or edge(x, y) < 6:
 		return false
 	for j in range(-2, 3):
 		for i in range(-2, 3):
@@ -876,8 +910,7 @@ func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
 	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
 		var t := tile_at(x + o.x, z + o.y)
 		if outdoor and BLOCK[t] and not soft.is_empty():
-			var si := int(floor((z + o.y) / C)) * W + int(floor((x + o.x) / C))
-			if si >= 0 and si < soft.size() and soft[si] == 1:
+			if is_soft(int(floor((x + o.x) / C)), int(floor((z + o.y) / C))):
 				# This tile's blocking comes from the shapes of what is drawn on it.
 				continue
 		if t == TR and x < CT0 * C:
@@ -899,7 +932,7 @@ func walkable(x: float, z: float, r: float, feet: float = -INF) -> bool:
 		return true
 	if not obs.is_empty() and hit_obstacle(x, z, r, feet):
 		return false
-	return x > 2.0 and z > 2.0 and x < W * C - 2.0 and z < H * C - 2.0
+	return x > 2.0 and z > TOP * C + 2.0 and x < W * C - 2.0 and z < H * C - 2.0
 
 
 ## Whether someone at (x, z) can move to (nx, nz). up: they are on the watchtower, not on the ground.
@@ -973,12 +1006,12 @@ func soften(x: int, y: int) -> void:
 	if not in_b(x, y):
 		return
 	if soft.is_empty():
-		soft.resize(W * H)
-	soft[y * W + x] = 1
+		soft.resize(W * (H - TOP))
+	soft[ti(x, y)] = 1
 
 
 func is_soft(x: int, y: int) -> bool:
-	return in_b(x, y) and not soft.is_empty() and soft[y * W + x] == 1
+	return in_b(x, y) and not soft.is_empty() and soft[ti(x, y)] == 1
 
 
 func add_shape(kind: int, cx: float, cz: float, a: float, b: float, yaw: float = 0.0,

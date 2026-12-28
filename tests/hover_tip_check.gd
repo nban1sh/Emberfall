@@ -140,7 +140,7 @@ func _run() -> void:
 	var wd = main.wd
 	var sz: Vector2 = main.hud.big_map.size
 	var l = wd.landmarks[0]
-	var at := Vector2((float(l["x"]) + 0.5) * sz.x / wd.W, (float(l["y"]) + 0.5) * sz.y / wd.H)
+	var at := Vector2((float(l["x"]) + 0.5) * sz.x / wd.W, (float(l["y"]) - wd.TOP + 0.5) * sz.y / (wd.H - wd.TOP))
 	tip.show_card(tip.map_card(at))
 	_ok(not tip.shown.is_empty(), "a place on the map: " + _said())
 	if shots != "":
@@ -150,7 +150,7 @@ func _run() -> void:
 	var circles = main.qs.areas.filter(func(a): return str(a.get("q", "")) == "mendroot")
 	_ok(not circles.is_empty(), "the plant quest has circles")
 	if not circles.is_empty():
-		var c: Vector2 = circles[0]["p"] / wd.C * Vector2(sz.x / wd.W, sz.y / wd.H)
+		var c: Vector2 = (circles[0]["p"] / wd.C - Vector2(0, wd.TOP)) * Vector2(sz.x / wd.W, sz.y / (wd.H - wd.TOP))
 		tip.show_card(tip.map_card(c))
 		_ok(_said().contains("(0/"), "a quest circle: " + _said())
 		if shots != "":

@@ -393,7 +393,9 @@ func _use_boulders() -> void:
 # ---------------- terrain and water ----------------
 func _terrain() -> void:
 	var VW: int = wd.VW
-	var n := (W + 1) * (H + 1)
+	var top: int = wd.TOP
+	var rows: int = H - top
+	var n := (W + 1) * (rows + 1)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
@@ -407,14 +409,15 @@ func _terrain() -> void:
 		cols = _kept["cols"]
 		uvs = _kept["uvs"]
 	var vh: PackedFloat32Array = wd.vh
-	for j in range(H + 1):
+	for j in range(rows + 1):
 		for i in range(W + 1):
 			var k := j * VW + i
-			verts[k] = Vector3(i * C, vh[k], j * C)
+			var jj := j + top   # the row of the map; j is the row of the array
+			verts[k] = Vector3(i * C, vh[k], jj * C)
 			var hl := vh[j * VW + maxi(i - 1, 0)]
 			var hr := vh[j * VW + mini(i + 1, W)]
 			var hu := vh[maxi(j - 1, 0) * VW + i]
-			var hd := vh[mini(j + 1, H) * VW + i]
+			var hd := vh[mini(j + 1, rows) * VW + i]
 			norms[k] = Vector3(hl - hr, 2.0 * C, hu - hd).normalized()
 			if known:
 				continue
@@ -425,7 +428,7 @@ func _terrain() -> void:
 			var path := 0.0
 			for o in OFFS:
 				var x := clampi(i + o.x, 0, W - 1)
-				var y := clampi(j + o.y, 0, H - 1)
+				var y := clampi(jj + o.y, top, H - 1)
 				var t: int = wd.gt(x, y)
 				var tc: Color = TCOL[t]
 				# The sanctuary's court: slate among the ruins, taken back by a dark, cool grass.
@@ -449,7 +452,7 @@ func _terrain() -> void:
 				r += tc.r * mul
 				g += tc.g * mul
 				b += tc.b * mul
-			var jt: float = 0.92 + wd.hash2(i * 7, j * 13) * 0.16
+			var jt: float = 0.92 + wd.hash2(i * 7, jj * 13) * 0.16
 			cols[k] = Color(r / 4.0 * jt, g / 4.0 * jt, b / 4.0 * jt, 1.0 - cob)
 			uvs[k] = Vector2(path, 0.0)
 	_kept["cols"] = cols
@@ -461,9 +464,9 @@ func _terrain() -> void:
 	var holder := Node3D.new()
 	holder.name = "Terrain"
 	root.add_child(holder)
-	for cj in range(0, H, TERRAIN_CHUNK):
+	for cj in range(0, rows, TERRAIN_CHUNK):
 		for ci in range(0, W, TERRAIN_CHUNK):
-			var j1 := mini(cj + TERRAIN_CHUNK, H)
+			var j1 := mini(cj + TERRAIN_CHUNK, rows)
 			var i1 := mini(ci + TERRAIN_CHUNK, W)
 			var cv := PackedVector3Array()
 			var cn := PackedVector3Array()
@@ -480,7 +483,7 @@ func _terrain() -> void:
 				if j == j1:
 					break
 				for i in cw - 1:
-					if wd.stair_hole.has_point(Vector2i(ci + i, j)):
+					if wd.stair_hole.has_point(Vector2i(ci + i, j + top)):
 						continue
 					var a := (j - cj) * cw + i
 					var b2 := a + 1
@@ -504,7 +507,7 @@ func _terrain() -> void:
 
 func _water() -> void:
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(W * C, H * C)
+	pm.size = Vector2(W * C, (H - wd.TOP) * C)
 	var sh := Shader.new()
 	sh.code = WATER_SHADER
 	var m := ShaderMaterial.new()
@@ -513,7 +516,7 @@ func _water() -> void:
 	mi.mesh = pm
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(W * C / 2.0, WD.WATER_Y, H * C / 2.0)
+	mi.position = Vector3(W * C / 2.0, WD.WATER_Y, (H + wd.TOP) * C / 2.0)
 	mi.name = "Water"
 	root.add_child(mi)
 
@@ -558,7 +561,8 @@ func _vegetation() -> Dictionary:
 	var chop: Array = wd.d.get("farm", {}).get("woodcutting", [])
 	if chop.size() == 3:
 		axe_room = Rect2(float(chop[0]) - 2.5, float(chop[1]) - 2.5, 5.0, 5.0)
-	for y in H:
+	# The northern rows come last, so that every older tree draws the same random numbers as before.
+	for y: int in range(0, H) + range(wd.TOP, 0):
 		for x in W:
 			var t: int = wd.gt(x, y)
 			# A tree taken out for a glade still draws its random numbers, into a bin nobody plants.
@@ -702,14 +706,14 @@ func _skip_old_meadow(r: RandomNumberGenerator) -> void:
 ## against the plain grass tile. Grass blades take it so that they match the earth they grow from.
 func _ground_tint(x: float, z: float) -> Color:
 	var fx := clampf(x / C, 0.0, W - 0.001)
-	var fz := clampf(z / C, 0.0, H - 0.001)
+	var fz := clampf(z / C - wd.TOP, 0.0, H - wd.TOP - 0.001)
 	var i := int(fx)
 	var j := int(fz)
 	var k: int = j * int(wd.VW) + i
 	var VW: int = wd.VW
 	var c := _ground_cols[k].lerp(_ground_cols[k + 1], fx - i).lerp(_ground_cols[k + VW].lerp(_ground_cols[k + VW + 1], fx - i), fz - j)
 	var g: Color = TCOL[0]
-	if wd.gt(i, j) == WD.CY:      # grass between the sanctuary's stones is not the colour of the stone
+	if wd.gt(i, j + wd.TOP) == WD.CY:      # grass between the sanctuary's stones is not the colour of the stone
 		c = GLOOM_GRASS
 	return Color(clampf(pow(c.r / g.r, 2.2), 0.4, 1.4), clampf(pow(c.g / g.g, 2.2), 0.4, 1.4), clampf(pow(c.b / g.b, 2.2), 0.4, 1.4), 1.0)
 
@@ -1005,7 +1009,7 @@ func _bmin(b: Dictionary) -> float:
 	var m := 1e9
 	for y in range(int(b["y"]), int(b["y"]) + int(b["h"])):
 		for x in range(int(b["x"]), int(b["x"]) + int(b["w"])):
-			m = minf(m, wd.cell_h[y * W + x])
+			m = minf(m, wd.cell_h[wd.ti(x, y)])
 	return m
 
 
@@ -2350,7 +2354,8 @@ func _decor(kind: String, pos: Vector3, ry: float, sc: float = 1.0, ground: bool
 ## skyline behind it. They sit on a flat ground skirt, have no collision and cast no shadows.
 func _mountains() -> void:
 	var mw := W * C
-	var mh := H * C
+	var z0: float = wd.TOP * C   # the map's north edge
+	var mh := H * C - z0
 	var g := Node3D.new()
 	g.name = "Mountains"
 	root.add_child(g)
@@ -2359,7 +2364,7 @@ func _mountains() -> void:
 	sk.albedo_color = Color("#3d5230")
 	sk.roughness = 1.0
 	var pad := 320.0
-	for r in [Rect2(-pad, -pad, mw + pad * 2.0, pad), Rect2(-pad, mh, mw + pad * 2.0, pad), Rect2(-pad, 0, pad, mh), Rect2(mw, 0, pad, mh)]:
+	for r in [Rect2(-pad, z0 - pad, mw + pad * 2.0, pad), Rect2(-pad, z0 + mh, mw + pad * 2.0, pad), Rect2(-pad, z0, pad, mh), Rect2(mw, z0, pad, mh)]:
 		var pm := PlaneMesh.new()
 		pm.size = r.size + Vector2(4, 4)
 		var mi := MeshInstance3D.new()
@@ -2403,7 +2408,7 @@ func _mountains() -> void:
 		mi.mesh = _mountain_mesh(rad, hgt, noise, rng.randf() * 1000.0)
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.position = Vector3(px + nx * far + rng.randf_range(-15, 15), -1.5, pz + nz * far + rng.randf_range(-15, 15))
+		mi.position = Vector3(px + nx * far + rng.randf_range(-15, 15), -1.5, z0 + pz + nz * far + rng.randf_range(-15, 15))
 		mi.rotation.y = rng.randf() * TAU
 		g.add_child(mi)
 		d += rng.randf_range(55.0, 85.0)

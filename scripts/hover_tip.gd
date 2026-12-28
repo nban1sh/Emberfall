@@ -350,8 +350,9 @@ func map_card(at: Vector2) -> Array:
 		px_per_m = k / wd.C
 	else:
 		fl = 0
-		var s := Vector2(sz.x / float(wd.W), sz.y / float(wd.H))
-		to_px = func(w: Vector2) -> Vector2: return w / wd.C * s
+		var s := Vector2(sz.x / float(wd.W), sz.y / float(wd.H - wd.TOP))
+		var top := Vector2(0, wd.TOP)   # the woods' first row of tiles is north of row 0
+		to_px = func(w: Vector2) -> Vector2: return (w / wd.C - top) * s
 		px_per_m = s.x / wd.C
 	var found: Array = []     # [distance, card]
 	var add := func(world: Vector2, reach: float, card: Array):

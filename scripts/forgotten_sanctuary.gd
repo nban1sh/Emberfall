@@ -7,8 +7,8 @@ const CryptEntrance = preload("res://scripts/crypt_entrance.gd")
 const KIT: PackedScene = preload("res://assets/ruins/sanctuary/sanctuary_ruins.glb")
 
 ## Every standing piece: [kind, metres east of the door, metres south of it, turned by (degrees)].
-## Keep clear: the avenue (4 m to either side of the middle), the way in from the road, which comes between
-## the two pillars on the west side at 22 m south, and the two people who stand 8 m to either side there.
+## Keep clear: the avenue (4 m to either side of the middle), which the road comes up through the gateway,
+## and the two people who stand 8 m to either side at 22 m south.
 const LAYOUT := [
 	["gateway", 0.0, 44.0, 0],
 	# the avenue
