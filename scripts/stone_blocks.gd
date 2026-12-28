@@ -10,7 +10,9 @@ extends RefCounted
 const CryptEntrance = preload("res://scripts/crypt_entrance.gd")
 const WALL := ["#c4a47c", "#cfae84", "#b89873", "#c29c82", "#ad9880", "#cba67a"]
 const TRIM := ["#e0c397", "#d6b88c", "#e4caa0"]
+const SLATE := ["#3d5c9e", "#46669f", "#35508c", "#4a6cae", "#3f5a8e"]      # a roof's (chapel_builder.gd)
 const EDGE := "#fff0cf"
+const SLATE_EDGE := "#a9bfe6"
 const DARK := "#40302a"
 const FAR := 45.0
 const OUT := 0.2          # how far a wall's blocks stand out from the kit's wall; a few reach 5 cm more
@@ -30,7 +32,7 @@ func _init(seed_v: int = 5) -> void:
 
 
 func _pick(kind: String) -> Color:
-	var a: Array = TRIM if kind == "trim" else WALL
+	var a: Array = {"trim": TRIM, "slate": SLATE}.get(kind, WALL)
 	return Color(a[_r.randi() % a.size()]).srgb_to_linear() * (1.0 + _r.randf_range(-0.09, 0.09))
 
 
@@ -58,6 +60,7 @@ func slab(xf: Transform3D, q: Array, out: float, kind: String = "wall", bev: flo
 	for p in q:
 		mid += p / 4.0
 	var base := _pick(kind)
+	var pale := Color(SLATE_EDGE).srgb_to_linear() if kind == "slate" else _pale
 	var small := INF
 	for i in 4:
 		small = minf(small, (q[i] as Vector2).distance_to(q[(i + 1) % 4]))
@@ -89,7 +92,7 @@ func slab(xf: Transform3D, q: Array, out: float, kind: String = "wall", bev: flo
 			ns.append((xf.basis * nn).normalized())
 			var c := base * (1.0 + 0.10 * signf(w.y - mid.y))
 			if k == 1:
-				c = c.lerp(_pale, (0.42 + 0.34 * side.y) * _r.randf_range(0.5, 1.25))
+				c = c.lerp(pale, (0.42 + 0.34 * side.y) * _r.randf_range(0.5, 1.25))
 			elif k == 0:
 				c = c * 0.55
 			cs.append(c)
@@ -112,7 +115,7 @@ func slab(xf: Transform3D, q: Array, out: float, kind: String = "wall", bev: flo
 		flat.append(xf * Vector3(p.x, p.y, out))
 	_quad(_near, back, [f, f, f, f], [_dark, _dark, _dark, _dark], rings[2][3])
 	_quad(_far, back, [f, f, f, f], [_dark, _dark, _dark, _dark], rings[2][3])
-	_quad(_far, flat, [f, f, f, f], rings[2][2].map(func(c): return c.lerp(_pale, 0.08)), rings[2][3])
+	_quad(_far, flat, [f, f, f, f], rings[2][2].map(func(c): return c.lerp(pale, 0.08)), rings[2][3])
 
 
 func rect(xf: Transform3D, x0: float, x1: float, y0: float, y1: float, out: float, kind: String = "wall", bev: float = 0.05) -> void:
@@ -167,14 +170,28 @@ func cube(xf: Transform3D, size: Vector3, kind: String = "trim", bev: float = 0.
 ## Half the width a hole takes out of the wall at height y, its surround included, or -1 where it takes none.
 func _gap(o: Dictionary, y: float) -> float:
 	var r: float = o["hw"] + o["ring"]
+	var up: float = y - o["spring"]
+	if o.get("round", false):
+		return sqrt(r * r - up * up) if absf(up) < r else -1.0
+	if o.get("point", false):
+		if y < o["foot"] or up > point_top(o["hw"], o["ring"]):
+			return -1.0
+		return r if up <= 0.0 else maxf(sqrt(maxf(pow(r + o["hw"], 2.0) - up * up, 0.0)) - o["hw"], 0.0)
 	if y < o["foot"] or y > o["spring"] + r:
 		return -1.0
 	return r if y <= o["spring"] else sqrt(maxf(r * r - pow(y - o["spring"], 2.0), 0.0))
 
 
+## How high a pointed arch of half width hw rises over its spring, its ring of stones included. Each side is
+## drawn round the foot of the other.
+static func point_top(hw: float, ring: float = 0.0) -> float:
+	return sqrt(pow(2.0 * hw + ring, 2.0) - hw * hw)
+
+
 ## One face of a wall between heights y0 and y1, x from -half to half, round-headed holes left out:
-## {"x", "foot", "spring", "hw" half width, "ring" width of the dressed stones round it}.
-func face(xf: Transform3D, half: float, y0: float, y1: float, holes: Array, high: float = 0.5, long: float = 0.95) -> void:
+## {"x", "foot", "spring", "hw" half width, "ring" width of the dressed stones round it}. With "point" its head is
+## pointed, with "round" it is a circle round "spring". lim: how far the wall reaches to each side at a height, for a gable.
+func face(xf: Transform3D, half: float, y0: float, y1: float, holes: Array, high: float = 0.5, long: float = 0.95, lim: Callable = Callable()) -> void:
 	var n := maxi(1, int(round((y1 - y0) / high)))
 	var hs: Array = []
 	var sum := 0.0
@@ -186,7 +203,12 @@ func face(xf: Transform3D, half: float, y0: float, y1: float, holes: Array, high
 		var t: float = y + hs[i] * (y1 - y0) / sum
 		# the free stretches of this course: [left foot, left head, right foot, right head]
 		var runs: Array = []
-		var l := [-half, -half]
+		var ends := [half, half]
+		if lim.is_valid():
+			ends = [minf(half, lim.call(y)), minf(half, lim.call(t))]
+			if ends[1] < 0.05:
+				break
+		var l := [-ends[0], -ends[1]]
 		for o in holes:
 			var a := _gap(o, y + 0.01)
 			var b := _gap(o, t - 0.01)
@@ -199,7 +221,7 @@ func face(xf: Transform3D, half: float, y0: float, y1: float, holes: Array, high
 			if b < 0.0: b = a if o["spring"] > t else 0.0
 			runs.append([l[0], l[1], o["x"] - a, o["x"] - b])
 			l = [o["x"] + a, o["x"] + b]
-		runs.append([l[0], l[1], half, half])
+		runs.append([l[0], l[1], ends[0], ends[1]])
 		for s in runs:
 			var w: float = maxf(s[2] - s[0], s[3] - s[1])
 			if w < 0.1:
@@ -225,6 +247,9 @@ func surround(xf: Transform3D, o: Dictionary, sill: bool) -> void:
 	var x: float = o["x"]
 	var r0: float = o["hw"]
 	var r1: float = r0 + o["ring"]
+	if o.get("round", false):
+		_wedges(xf, Vector2(x, o["spring"]), r0, r1, 0.0, TAU, 16)
+		return
 	var n := maxi(1, int(round((o["spring"] - o["foot"]) / 0.42)))
 	for i in n:
 		for sx in [-1.0, 1.0]:
@@ -232,6 +257,13 @@ func surround(xf: Transform3D, o: Dictionary, sill: bool) -> void:
 			var b: float = x + sx * (r1 + (0.1 if i % 2 == 0 else 0.0))
 			rect(xf, minf(a, b), maxf(a, b), lerpf(o["foot"], o["spring"], float(i) / n), lerpf(o["foot"], o["spring"], float(i + 1) / n), 0.3, "trim")
 	var m := 7 if r0 < 0.5 else 9
+	if o.get("point", false):
+		for sx in [-1.0, 1.0]:
+			_wedges(xf, Vector2(x - sx * r0, o["spring"]), 2.0 * r0, r1 + r0, 0.0 if sx > 0.0 else PI, PI / 3.0 if sx > 0.0 else TAU / 3.0, 4 if r0 < 0.6 else 6, x, sx)
+		var top: float = o["spring"] + point_top(r0)
+		var tip: float = o["spring"] + point_top(r0, o["ring"]) + 0.14
+		slab(xf, [Vector2(x, top - 0.02), Vector2(x + 0.15, top + 0.1), Vector2(x, tip), Vector2(x - 0.15, top + 0.1)], 0.4, "trim")
+		m = 0
 	for i in m:
 		var a := PI * i / m + 0.012
 		var b := PI * (i + 1) / m - 0.012
@@ -241,6 +273,21 @@ func surround(xf: Transform3D, o: Dictionary, sill: bool) -> void:
 		slab(xf, [at + Vector2(cos(a), sin(a)) * r0, at + Vector2(cos(a), sin(a)) * ro, at + Vector2(cos(b), sin(b)) * ro, at + Vector2(cos(b), sin(b)) * r0], 0.4 if key else 0.31, "trim")
 	if sill:
 		cube(xf * Transform3D(Basis(), Vector3(x, o["foot"] - 0.09, 0.18)), Vector3(r1 * 2.0 + 0.16, 0.2, 0.42), "trim", 0.055, [[2, -1.0]])
+
+
+## n wedges of an arch round `at`, from angle a0 to a1. side: they stop at x = mid, on that side of it.
+func _wedges(xf: Transform3D, at: Vector2, r0: float, r1: float, a0: float, a1: float, n: int, mid: float = 0.0, side: float = 0.0) -> void:
+	for i in n:
+		var q: Array = []
+		var a := lerpf(a0, a1, (i + 0.03) / n)
+		var b := lerpf(a0, a1, (i + 0.97) / n)
+		var ro := r1 + _r.randf_range(-0.015, 0.03)
+		for v in [[a, r0], [a, ro], [b, ro], [b, r0]]:
+			var p: Vector2 = at + Vector2(cos(v[0]), sin(v[0])) * v[1]
+			if side != 0.0 and (p.x - mid) * side < 0.0:
+				p.x = mid
+			q.append(p)
+		slab(xf, q, 0.31, "trim")
 
 
 ## Stones up a corner, long and short in turn. at: the corner's foot; inward: from it into the building.
