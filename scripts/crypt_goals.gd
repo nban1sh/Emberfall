@@ -15,6 +15,8 @@ var _caught := false     # a marked attack has left a wound in it
 var _told := false       # the player knows that this try has failed
 var _left := 0           # who still walks the floor, for the sweep
 var _look := 0.0
+var _free_look := 0.0   # seconds until the next look for Unchained
+var _free_floor := 0    # the floor that look was on
 
 
 func _init(main_ref) -> void:
@@ -135,8 +137,31 @@ func _watch() -> void:
 		_caught = _caught or int(m.ex.get("st", {}).get("struck", 0)) > 0
 
 
+## Unchained: the player moves faster on a floor where nothing of its own still walks. It is worked out
+## from the dead of the trip, so it is there again on coming back to such a floor, and nothing is saved.
+func _unchain(dt: float) -> void:
+	var fl: int = main.omens.floor_n
+	_free_look -= dt
+	if fl == _free_floor and _free_look > 0.0:
+		return
+	if fl > 0 and main.combat.any_to_come():
+		return   # the crypt is still filling up: an empty floor means nothing yet
+	_free_floor = fl
+	_free_look = LOOK
+	var free: bool = fl > 0 and not main.P.dead and _count(fl) == 0
+	var has: bool = main.P.buffs.any(func(b): return b["id"] == "unchained")
+	if free and not has:
+		var more := float(data["unchained"])
+		main.combat.buff(main.P, {"id": "unchained", "dur": 1.0e9, "lasting": true, "stride": more,
+			"text": "You move %d%% faster while you are on this cleared floor." % roundi(more * 100.0)})
+		main.hud.event("Unchained: this floor is swept clean. You move %d%% faster on it." % roundi(more * 100.0))
+	elif has and not free:
+		main.P.buffs = main.P.buffs.filter(func(b): return b["id"] != "unchained")
+
+
 ## Every frame, from omens.gd.
 func tick(dt: float) -> void:
+	_unchain(dt)
 	if main.omens.floor_n == 0 or _def().is_empty() or done() or main.P.dead:
 		return
 	if main.fights.busy():
