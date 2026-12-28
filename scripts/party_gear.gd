@@ -128,7 +128,7 @@ func on_kill(t, tb: Dictionary) -> void:
 	var items = main.items
 	var rng: RandomNumberGenerator = items.rng
 	for e in main.party.members():
-		if e.dead or main.combat.dist(e, main.P) > REACH:
+		if main.combat.dist(e, main.P) > REACH:   # the fallen still get theirs
 			continue
 		var picks: Array = []
 		var gear: Array = tb.get("gear", [])

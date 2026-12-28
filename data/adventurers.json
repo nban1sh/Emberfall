@@ -3,6 +3,10 @@
  "party_size": 2,
  "hunt_radius": 16,
  "respawn_seconds": 30,
+ "revive_seconds": 4,
+ "revive_reach": 2.5,
+ "revive_health": 0.5,
+ "revive_rest": 3,
  "class_stats": {
   "warrior": {
    "role": "tank",

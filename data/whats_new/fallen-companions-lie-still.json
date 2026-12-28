@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-28",
+	"new": ["A fallen party member stays down. Stand beside them, press {interact} and hold still for 4 seconds to help them up, or they rise on their own when the fight is over."],
+	"changed": ["Fallen party members no longer pop up after 30 seconds. They still get their share of loot while down."],
+	"fixed": ["You and your party now drop to the ground and lie still when you fall, instead of tipping over and squirming."]
+}

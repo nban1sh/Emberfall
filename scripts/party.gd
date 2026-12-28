@@ -14,6 +14,7 @@ var data: Dictionary = {}
 var advs: Array = []
 var rng := RandomNumberGenerator.new()
 var talk = PartyTalk.new()   # party_talk.gd: what they say
+var pick_up = preload("res://scripts/party_revive.gd").new()   # helping the fallen up
 var gear = preload("res://scripts/party_gear.gd").new()   # what each adventurer has earned
 var gear_of = null   # whose gear the Group Finder is showing
 # interface
@@ -41,6 +42,7 @@ func setup(main_ref) -> void:
 	for r in data.get("roster", []):
 		_spawn(r)
 	talk.setup(main)
+	pick_up.setup(self)
 	_build_ui()
 
 
@@ -187,18 +189,22 @@ func from_save(ids) -> void:
 				if e.adv_id == str(id) and not e.in_party and members().size() < int(data.get("party_size", 2)):
 					e.in_party = true
 					e.dead = false
+					main.models.revive(e.m)
 					e.lv = main.P.lv
 					_restat(e)
 					e.hp = e.max_hp
 					_bring(e)
 	talk.reset()
+	pick_up.reset()
 	refresh_ui()
 
 
 func on_death(e) -> void:
 	e.respawn_at = cb.now + float(data.get("respawn_seconds", 30))
 	e.foe = null
-	if cb._near_player(e):
+	if e.in_party:
+		pick_up.fell(e)
+	elif cb._near_player(e):
 		hud.event(e.name + " has died.")
 	refresh_ui()
 
@@ -209,7 +215,7 @@ func tick(dt: float) -> void:
 	for e in advs:
 		cb._tick_buffs(e, dt)
 		if e.dead:
-			if cb.now > e.respawn_at:
+			if not e.in_party and cb.now > e.respawn_at:
 				_revive(e)
 		else:
 			if e.in_party and (e.lv != P.lv or int(e.ex.get("gear_lv", 0)) != gear.levels(e.adv_id)):
@@ -226,6 +232,7 @@ func tick(dt: float) -> void:
 			if not e.in_party:
 				talk.passing(e, dt)
 		_place(e, dt)
+	pick_up.tick(dt)
 	talk.tick(dt)
 	_update_frames()
 	t_ui += dt
@@ -241,6 +248,7 @@ func _revive(e) -> void:
 	e.buffs = []
 	var root: Node3D = e.m["root"]
 	root.rotation.x = 0.0
+	main.models.revive(e.m)
 	if e.in_party:
 		_bring(e)
 		talk.about("back", 1.5, "", e)
@@ -262,9 +270,13 @@ func _place(e, dt: float) -> void:
 	main._place(e, dt, e.cur_speed / 7.5 if e.moving else 0.0)
 	var root: Node3D = e.m["root"]
 	if e.dead:
-		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
-		e.label.visible = false
+		# down and lying still: the death clip, or tipped onto their back where a body has none
+		if not main.models.death_pose(e.m):
+			root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
+		e.label.visible = e.in_party and pd < 12.0
+		e.label.position.y = 1.2
 		return
+	e.label.position.y = 2.35
 	e.label.visible = pd < 34.0
 	if e.cast != null:
 		main.models.cast_pose(e.m, 1.0)
@@ -579,7 +591,7 @@ func _fill_list() -> void:
 		v.add_child(nm)
 		var status := "Fighting" if e.foe != null else "Exploring"
 		if e.dead:
-			status = "Recovering at the chapel"
+			status = "Down" if e.in_party else "Recovering at the chapel"
 		elif e.in_party:
 			status = "With you" if e.foe == null else "Fighting beside you"
 		var sub: Label = hud._label("Level " + str(e.lv) + " " + e.title + " · " + e.role.capitalize() + " · " + status, 13, hud.DIM)
