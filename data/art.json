@@ -588,7 +588,7 @@
       "pole_butt": {"from": "gs_idle", "at": 0, "length": 0.95}
     },
     "anim_sets": {
-      "sheathed": {"_note": "Weapons put away (scripts/sheathe.gd): only the moves that differ from the class's own.", "idle": "bow_unarmed_idle_01", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop", "walk_back": "mag_standing_walk_back", "run_back": "mag_standing_run_back", "strafe_left": "mag_standing_walk_left", "strafe_right": "mag_standing_walk_right", "run_left": "mag_standing_run_left", "run_right": "mag_standing_run_right"},
+      "sheathed": {"_note": "Weapons put away (scripts/sheathe.gd): only the moves that differ from the class's own.", "idle": "bow_unarmed_idle_01", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop", "walk_back": "ss_walk_2", "run_back": "ss_run_2", "strafe_left": "mag_standing_walk_left", "strafe_right": "mag_standing_walk_right", "run_left": "mag_standing_run_left", "run_right": "mag_standing_run_right"},
       "holy": {
         "idle": "bow_unarmed_idle_01",
         "idle_ready": "ss_idle",

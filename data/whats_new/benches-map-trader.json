@@ -1,0 +1,9 @@
+{
+	"date": "2026-12-28",
+	"changed": ["The Hooded Trader now says what they sell, and when they will have something new for you."],
+	"fixed": [
+		"With the map open you can turn with the mouse again, by dragging beside the map or on it.",
+		"With your weapons put away, your right hand no longer lifts oddly as you back up.",
+		"The benches in Fort Aldmere face the right way, and Piers sits facing the table."
+	]
+}
