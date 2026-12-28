@@ -362,6 +362,9 @@ func _rise(r: Dictionary) -> void:
 	places.sort_custom(func(a, b): return from[a] < from[b])
 	for pt in places.slice(0, int(r["count"])):
 		var m = main.combat.spawn_mob(str(r["type"]), [pt[0], pt[1], lv[0], lv[1]], r.get("over", {}))
+		if not wd.walkable(m.x, m.z, 0.5):   # scattered up against a stone
+			m.x = m.hx
+			m.z = m.hz
 		m.ex["add"] = true
 		m.neutral = false
 		main.combat.grow_in(m)
