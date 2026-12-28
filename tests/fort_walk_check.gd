@@ -4,6 +4,7 @@ extends "res://tests/collision_audit.gd"
 ## 1. The way into every building is clear: from 3 m outside each door to 1.2 m inside, nothing is
 ##    drawn at body height, nothing blocks and nobody stands.
 ## 2. What stands in the fort (props, fences, horses, furniture) can't be walked through.
+## 3. The stables' half doors and yard rails can be jumped both ways, so nobody is shut in.
 
 const OUT := 3.0
 const IN := 1.2
@@ -47,6 +48,7 @@ func _audit() -> void:
 	for s in strips:
 		_strip(s)
 	_through()
+	_half_doors()
 	if bad == 0:
 		print("[walk] all %d doorways are clear, and everything in the fort blocks" % strips.size())
 	quit(0 if bad == 0 else 1)
@@ -93,6 +95,52 @@ func _through() -> void:
 			if vis[j * gw + i] > 0 and _outdoor(x, z) and wd.walkable(x, z, PR) and _deep(i, j):
 				thru[j * gw + i] = 1
 	_check(_report(thru, "walk-through", true) == 0, "Things in the fort can be walked through (listed above).")
+
+
+## Each bay is closed on foot, and open to someone who jumps; so is the yard's front fence.
+func _half_doors() -> void:
+	var inn: Dictionary = wd.d["fort"]["houses"].filter(func(h): return bool(h.get("stables", false)))[0]
+	var mid: Vector2 = (Vector2(float(inn["x"]), float(inn["y"])) + Vector2(0.5, 0.5)) * wd.C
+	var far: float = mid.x - int(inn["nw"]) * wd.C / 2.0 - 10.0
+	var spots: Array = []  # [x, z of what is jumped]
+	for i in 3:
+		spots.append([far + 10.0 * (i + 0.5) / 3.0 - 1.1, mid.y + 1.4])
+	spots.append([far + 6.3, mid.y + 4.7])
+	for s in spots:
+		var x: float = s[0]
+		var z: float = s[1]
+		_check(not wd.walkable(x, z, PR), "A stable door or rail at %.1f,%.1f can be walked through." % [x, z])
+		_check(_jump(x, z - 1.2, 1.0) > z + PR, "A player can't jump out of the stables at %.1f,%.1f." % [x, z])
+		_check(_jump(x, z + 1.2, -1.0) < z - PR, "A player can't jump into the stables at %.1f,%.1f." % [x, z])
+
+
+## Runs from (x, z) and jumps, with the game's own sliding and landing; returns the z reached.
+func _jump(x: float, z: float, dir: float) -> float:
+	var dt := 1.0 / 60.0
+	var y: float = wd.stand_y(x, z, PR, wd.floor_y(x, z))
+	var vy := 0.0
+	var up := false
+	var from := z
+	for i in 60:
+		if not up and i == 6:
+			up = true
+			vy = float(m.game.get("jump_speed", 6.4))
+		var q: Vector3 = wd.slide(x, z, 0.0, dir * 5.0 * dt, PR, 1.0, false, y)
+		x = q.x
+		z = q.y
+		if up:
+			vy -= float(m.game.get("gravity", 18.0)) * dt
+			y += vy * dt
+		var st: float = wd.stand_y(x, z, PR, y)
+		if vy <= 0.0 and y <= st:
+			up = false
+			vy = 0.0
+			y = st
+		elif not up and y > st:
+			up = true
+		if absf(z - from) > 2.6:
+			break
+	return z
 
 
 func _check(ok: bool, what: String) -> void:

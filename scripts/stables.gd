@@ -101,7 +101,7 @@ func _front() -> void:
 			for y in [0.18, 0.93]:
 				_beam(Vector3(dx, y, FRONT + 0.06), Vector3(w - 0.06, 0.11, 0.05))
 			_beam(Vector3(dx, 0.55, FRONT + 0.06), Vector3(1.38, 0.09, 0.05), Vector3(0, 0, sx * 0.54))
-		_block(mid, FRONT, ARCH, 0.08)
+		_block(mid, FRONT, ARCH, 0.08, 1.15)   # a half door can be jumped, so nobody is shut in
 
 
 func _roof() -> void:
@@ -173,7 +173,7 @@ func _horses() -> void:
 	# where each stands and which way it looks: three over their half doors, two out in the yard
 	var bay := LONG / 3.0
 	var places: Array = [[bay * 0.5, 0.0, 0.0], [bay * 1.5, -0.1, 0.1], [bay * 2.5, 0.05, -0.08],
-		[2.3, 3.1, PI / 2.0 + 0.2], [LONG - 2.3, 3.2, -PI / 2.0]]
+		[2.3, 3.1, PI / 2.0 + 0.2], [LONG - 1.6, 3.3, -PI / 2.0]]
 	for i in places.size():
 		var horse: Dictionary = wb.assets.make_animal("horse", {"variant": i, "scale": 0.88})
 		if horse.is_empty():

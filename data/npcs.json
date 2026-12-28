@@ -161,7 +161,7 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 139,
+   "x": 141,
    "y": 127.9,
    "look": {
     "uniform": "clergy",
@@ -196,7 +196,7 @@
    "name": "Tess",
    "title": "Stablehand",
    "x": 106.4,
-   "y": 122.2,
+   "y": 121.2,
    "look": {
     "uniform": "groom",
     "uniform_colors": {
@@ -807,7 +807,7 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 139.5,
+   "x": 141.5,
    "y": 126.05,
    "face": -90,
    "look": {
@@ -902,7 +902,7 @@
    "name": "Piers",
    "title": "Grain Merchant",
    "x": 109.0,
-   "y": 122.6,
+   "y": 121.6,
    "face": 180,
    "look": {
     "uniform": "steward",
@@ -1002,7 +1002,7 @@
    "name": "Tilda Marsh",
    "title": "Innkeeper",
    "x": 111.6,
-   "y": 122.9,
+   "y": 121.9,
    "face": 10,
    "look": {
     "uniform": "innkeeper",
