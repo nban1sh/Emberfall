@@ -3,10 +3,10 @@ extends RefCounted
 ## cold until Ansgar's quests light it (tempering.gd stage). Each ember it is fed adds
 ## its own colour to the fire, which grows and brightens, and lights its crystal: four in the standing
 ## stones, and the Buried Court's on the hook in the arch.
-## It keeps to its plot, tiles x 128 to 132 and y 104 to 108.
+## It keeps to its plot, tiles x 129 to 133 and y 104 to 108.
 
 const FILE := "res://assets/props/ember-forge/ember_forge.glb"
-const AT := Vector2(130, 106)      # tile
+const AT := Vector2(131, 106)      # tile
 const TURN := -PI / 4.0            # its front looks south-west, to the way in
 const HOOK := Vector3(0.62, 1.55, -0.2)   # where the fifth crystal hangs, in the forge's own metres
 const SEEN := 70.0                 # metres at which the fire stops being drawn
