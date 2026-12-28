@@ -1390,7 +1390,7 @@ func _process(delta: float) -> void:
 	if t_save > 10.0:
 		t_save = 0.0
 		_save()
-	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+	if press_btn != 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_end_drag()
 
 
@@ -2754,15 +2754,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			# A pointing hand over anyone you can talk to.
 			var over := _npc_under(mm.position) != null
 			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if over else Input.CURSOR_ARROW)
-		if held and press_btn != 0:
-			if not dragging and mm.position.distance_to(press_pos) > 6.0:
-				dragging = true
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			if dragging:
-				yaw -= mm.relative.x * 0.005 * mouse_speed
-				pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
-				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-					P.face = yaw + PI
 	elif event is InputEventKey:
 		var k := event as InputEventKey
 		if not k.pressed or k.echo:
@@ -2953,6 +2944,38 @@ func _node_under(mp: Vector2):
 			bd = d
 			best = n
 	return best
+
+
+## Turning the camera by dragging. Seen before the windows see it: a captured mouse counts as being
+## in the middle of the screen, so a window there (the map) would otherwise swallow every movement.
+func _input(event: InputEvent) -> void:
+	var mm := event as InputEventMouseMotion
+	if mm == null or press_btn == 0 or not started:
+		return
+	if not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+		return
+	if not dragging and mm.position.distance_to(press_pos) > 6.0:
+		dragging = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if dragging:
+		yaw -= mm.relative.x * 0.005 * mouse_speed
+		pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			P.face = yaw + PI
+		get_viewport().set_input_as_handled()
+
+
+## A button pressed on a window the player may also turn the camera from (the map).
+func window_drag(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+		return
+	if mb.pressed:
+		if press_btn == 0:
+			press_pos = mb.global_position
+			press_btn = mb.button_index
+	elif not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_end_drag()
 
 
 func _end_drag() -> void:

@@ -1720,6 +1720,9 @@ func _build_map() -> void:
 	big_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	big_map.clip_contents = true   # quest spots elsewhere stay off it
 	big_map.draw.connect(_draw_big_map)
+	# The map covers the middle of the screen, where players drag to look around.
+	big_map.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.get_parent().gui_input.connect(func(e: InputEvent): main.window_drag(e))
 	v.add_child(big_map)
 	disc_grid = GridContainer.new()
 	disc_grid.columns = 2

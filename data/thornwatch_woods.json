@@ -1449,7 +1449,7 @@
     "props/farm/mdvl_props_public_bench_01.glb",
     144.0,
     123.6,
-    -60,
+    60,
     0.9,
     1
    ],
@@ -1577,17 +1577,17 @@
     "props/farm/mdvl_props_public_bench_01.glb",
     109.0,
     124.8,
-    0,
+    180,
     0.9,
-    0
+    1
    ],
    [
     "props/farm/mdvl_props_public_bench_01.glb",
     109.0,
     122.6,
-    180,
+    0,
     0.9,
-    0
+    1
    ],
    [
     "props/farm/mdvl_props_wheelbarrow_01.glb",

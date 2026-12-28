@@ -903,7 +903,7 @@
    "title": "Grain Merchant",
    "x": 109.0,
    "y": 122.6,
-   "face": 180,
+   "face": 0,
    "look": {
     "uniform": "steward",
     "uniform_colors": {
@@ -1429,9 +1429,7 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "You've been down there, haven't you? Have a look. Some of this might keep you alive.",
-    "I'd rather you didn't ask where I got it.",
-    "It isn't cheap, no. It's better than what they'll sell you up here, though."
+    "Coin first. Beat what holds the last stair of a section down there, and I'll have a piece of its set to sell you. It won't be cheap, and once you buy it there's no other until you beat that one again."
    ],
    "services": [
     {
