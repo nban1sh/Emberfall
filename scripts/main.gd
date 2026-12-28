@@ -17,6 +17,7 @@ const Items = preload("res://scripts/items.gd")
 const InvUI = preload("res://scripts/inventory_ui.gd")
 const Party = preload("res://scripts/party.gd")
 const Talents = preload("res://scripts/talents.gd")
+const Backgrounds = preload("res://scripts/backgrounds.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
 const Enchants = preload("res://scripts/enchants.gd")
 const Elites = preload("res://scripts/elites.gd")
@@ -201,6 +202,7 @@ var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
 var speed_test     # speed_test.gd, also notes slow spells while playing
 var p_class := "warrior"
+var backgrounds    # backgrounds.gd: what the character did before, and its small bonus
 var pending_loot = null
 var approach = null
 var cam_d := 11.0
@@ -318,6 +320,7 @@ func _ready() -> void:
 	omens = Omens.new()
 	omens.main = self
 	omens.load_data()
+	backgrounds = Backgrounds.new(self)
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -577,7 +580,8 @@ func slot_list() -> Array:
 		else:
 			var cls := str(sv.get("class", "warrior"))
 			out.append({"name": str(sv.get("name", "Aldric")), "lv": int(sv.get("lv", 1)),
-				"class": str(combat.class_data(cls).get("name", cls.capitalize())), "test": bool(sv.get("test", false))})
+				"class": str(combat.class_data(cls).get("name", cls.capitalize())),
+				"background": backgrounds.name_of(str(sv.get("background", ""))), "test": bool(sv.get("test", false))})
 	return out
 
 
@@ -1133,7 +1137,7 @@ func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
 	_add_ent(P)
 
 
-func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}) -> void:
+func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}, background: String = "") -> void:
 	preview_look(skin, hair, female, face, hair_style, beard, eye_color, marks)
 	var clean := nm.strip_edges()
 	if clean == "":
@@ -1153,6 +1157,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	quests = {}
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 	p_class = hud.sel_class
+	backgrounds.pick(background)
 	talents.reset()
 	enchants.reset()
 	bar.reset()
@@ -1188,6 +1193,7 @@ func continue_game() -> void:
 	p_marks = _saved_marks(sv)
 	p_class = str(sv.get("class", "warrior"))
 	test_mode = bool(sv.get("test", false))
+	backgrounds.pick(str(sv.get("background", "")))
 	god_mode = test_mode and bool(sv.get("god", false))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	bar.from_save(sv.get("bar", null))
@@ -3160,7 +3166,7 @@ func _save() -> void:
 		"tattoo": p_marks["tattoo"], "body_tattoo": p_marks["body_tattoo"], "ink": p_marks["ink"], "scar": p_marks["scar"],
 		"x": spot.x, "z": spot.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
-		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "party": party.to_save(),
+		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "background": backgrounds.id, "party": party.to_save(),
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
