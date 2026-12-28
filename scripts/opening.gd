@@ -32,6 +32,12 @@ const FLIGHT := [
 	[27.0, 123.0, 138.0, 22.0, 119.8, 111.0, 3.0, 56.0],
 	[30.6, 125.0, 127.0, 19.0, 118.5, 102.0, 5.0, 56.0]]
 
+# While the words are on the screen the views to come are drawn once behind the black, so that the graphics card has
+# everything ready by the time they show. [from, to] in seconds: not while a line of words fades in.
+const READY_SLOTS := [[1.5, 2.9], [3.9, 5.7]]
+const READY_VIEWS := [31.0, 33.0, 35.0, 36.4, 7.5, 10.0, 11.0, 13.0, 15.0, 17.0, 19.0, 21.0, 23.5, 26.0, 28.0, 29.8]
+const TOO_SMALL := 14.0      # people and animals that never get this many dots tall on a 1080 screen are left out of the flight
+
 var main
 var t := 0.0
 var horse: Dictionary = {}
@@ -40,6 +46,9 @@ var reins: Array = []
 var pose: SkeletonModifier3D
 var lamps: Array = []
 var hidden: Array = []       # [node, its layers]: names, quest marks and rings, kept out of the picture
+var left_out: Array = []     # the same for the pieces of everyone nobody could see during the ride and the flight
+var ready_n := 0             # how many of READY_VIEWS have been drawn
+var sees := 0                # what the camera draws, as it was
 var was := {}
 var layer: CanvasLayer
 var black: ColorRect
@@ -66,6 +75,9 @@ func _begin() -> void:
 	for n in main.find_children("*", "Label3D", true, false) + [main.combat.ring, main.marker]:
 		hidden.append([n, n.layers])
 		n.layers = 0
+	was["door"] = main.find_children("CryptEntrance", "", true, false)[0].global_position
+	sees = main.cam.cull_mask
+	_leave_out()
 	_words()
 	_mount()
 	_ride()
@@ -82,18 +94,23 @@ func tick(dt: float) -> void:
 		part = now
 		_enter()
 	match part:
-		"black", "ride":
+		"black":
 			_ride()
-			var at: Vector3 = horse["root"].global_position
-			var k := clampf((t - RIDE) / (BEHIND - RIDE), 0.0, 1.0)
-			_look(at + Vector3(lerpf(0.9, 1.8, k), lerpf(1.5, 1.7, k), lerpf(-6.0, -4.2, k)), at + Vector3(0, 1.45, 0), 42.0)
+			if t < READY_SLOTS[1][0]:
+				_stand(was["door"] + Vector3(0, 0, 14.0))   # what the game readies round the crypt's door, it readies now
+			_get_ready()
+		"ride":
+			_ride()
+			_look(t)
 		"flight":
 			_ride()
-			_fly()
+			_look(t)
+			if t > 26.1:   # the rider is in under the gate: the people below the camera wake up
+				horse["root"].visible = false
+				main.P.m["root"].visible = false
+				_stand(Vector3(main.cam.global_position.x, 0, main.cam.global_position.z - 24.0))
 		"dusk":
-			var k := smoothstep(0.0, 1.0, (t - DUSK) / (GATE - DUSK))
-			var d: Vector3 = was["door"]
-			_look(_at(154.0, 52.0, 20.0).lerp(d + Vector3(0, 3.2, 17.0), k), _at(154.0, 28.0, 1.0).lerp(d + Vector3(0, 2.4, 0), k), 48.0)
+			_look(t)
 			if not rang and t > DUSK + 1.6:
 				rang = true
 				main.sfx("chapel_bell")
@@ -115,15 +132,17 @@ func tick(dt: float) -> void:
 func _enter() -> void:
 	var P = main.P
 	match part:
+		"ride":
+			main.cam.cull_mask = sees
+			_light(MORNING)
+			_unlamp()
 		"dusk":
+			_bring_back()
 			_light(EVENING)
 			horse["root"].visible = false
 			P.m["root"].visible = false
-			var d: Vector3 = main.find_children("CryptEntrance", "", true, false)[0].global_position
-			was["door"] = d
-			_stand(d + Vector3(0, 0, 14.0))
-			_lamp(d + Vector3(0, 1.4, -1.5), 9.0, 9.0)
-			_lamp(d + Vector3(0, 1.2, 3.6), 3.0, 12.0)
+			_stand(was["door"] + Vector3(0, 0, 14.0))
+			_door_lamps()
 		"gate":
 			_put_back()
 			main.cam_d = main.dist
@@ -170,9 +189,9 @@ func _put_back() -> void:
 		r.visible = false
 		r.queue_free()
 	reins = []
-	for l in lamps:
-		l.queue_free()
-	lamps = []
+	_unlamp()
+	_bring_back()
+	main.cam.cull_mask = sees
 	main.cam.fov = was["fov"]
 	_light(was["time"])
 
@@ -194,30 +213,91 @@ func _at(x: float, y: float, h: float) -> Vector3:
 	return p
 
 
-func _look(from: Vector3, to: Vector3, fov: float) -> void:
-	main.cam.global_position = from
-	main.cam.look_at(to, Vector3.UP)
-	main.cam.fov = fov
+## Points the camera as it is at a moment of the ride, the flight or the dusk.
+func _look(when: float) -> void:
+	var v := _view(when)
+	main.cam.global_position = v[0]
+	main.cam.look_at(v[1], Vector3.UP)
+	main.cam.fov = v[2]
+
+
+## [where the camera is, what it looks at, field of view] at a moment.
+func _view(when: float) -> Array:
+	if when < BEHIND:
+		var at := _rider_at(when)
+		var k := clampf((when - RIDE) / (BEHIND - RIDE), 0.0, 1.0)
+		return [at + Vector3(lerpf(0.9, 1.8, k), lerpf(1.5, 1.7, k), lerpf(-6.0, -4.2, k)), at + Vector3(0, 1.45, 0), 42.0]
+	if when >= DUSK:
+		var k := smoothstep(0.0, 1.0, (when - DUSK) / (GATE - DUSK))
+		var d: Vector3 = was["door"]
+		return [_at(154.0, 52.0, 20.0).lerp(d + Vector3(0, 3.2, 17.0), k), _at(154.0, 28.0, 1.0).lerp(d + Vector3(0, 2.4, 0), k), 48.0]
+	return _flight(when)
 
 
 ## Smoothly through the points of FLIGHT.
-func _fly() -> void:
+func _flight(when: float) -> Array:
 	var i := 0
-	while i < FLIGHT.size() - 2 and t > float(FLIGHT[i + 1][0]):
+	while i < FLIGHT.size() - 2 and when > float(FLIGHT[i + 1][0]):
 		i += 1
 	var k: Array = [FLIGHT[maxi(i - 1, 0)], FLIGHT[i], FLIGHT[i + 1], FLIGHT[mini(i + 2, FLIGHT.size() - 1)]]
 	var span := float(k[2][0]) - float(k[1][0])
-	var w := (t - float(k[1][0])) / span
+	var w := (when - float(k[1][0])) / span
 	var before := float(k[0][0]) - float(k[1][0]) if i > 0 else -span
 	var after := float(k[3][0]) - float(k[1][0]) if i + 2 < FLIGHT.size() else span * 2.0
 	var from: Array = k.map(func(f): return _at(f[1], f[2], f[3]))
 	var to: Array = k.map(func(f): return _at(f[4], f[5], f[6]))
-	_look((from[1] as Vector3).cubic_interpolate_in_time(from[2], from[0], from[3], w, span, before, after),
-		(to[1] as Vector3).cubic_interpolate_in_time(to[2], to[0], to[3], w, span, before, after), lerpf(k[1][7], k[2][7], w))
-	if t > 26.1:   # the rider is in under the gate: the people below the camera wake up
-		horse["root"].visible = false
-		main.P.m["root"].visible = false
-		_stand(Vector3(main.cam.global_position.x, 0, main.cam.global_position.z - 24.0))
+	return [(from[1] as Vector3).cubic_interpolate_in_time(from[2], from[0], from[3], w, span, before, after),
+		(to[1] as Vector3).cubic_interpolate_in_time(to[2], to[0], to[3], w, span, before, after), lerpf(k[1][7], k[2][7], w)]
+
+
+# ---------------- ready before it shows ----------------
+## Behind the black: one of the views to come at a time, the dusk ones first and in their own light. Between them
+## the camera draws nothing.
+func _get_ready() -> void:
+	main.cam.cull_mask = 0
+	if ready_n >= READY_VIEWS.size() or not READY_SLOTS.any(func(s): return t >= s[0] and t < s[1]):
+		return
+	var when: float = READY_VIEWS[ready_n]
+	var dusk := when >= DUSK
+	if ready_n == 0:
+		_door_lamps()
+	elif not dusk and not lamps.is_empty():
+		_unlamp()
+	var hour := EVENING if dusk else MORNING
+	if main.time_of_day != hour:
+		_light(hour)
+	main.cam.cull_mask = sees
+	_look(when)
+	ready_n += 1
+
+
+## The camera's way is known, so whoever it can't see isn't drawn during the ride and the flight: people under a
+## roof, and anyone who stays smaller than TOO_SMALL. A person is as much work to draw as a house.
+func _leave_out() -> void:
+	var eyes: Array = []       # [place, how many dots tall something 1 m tall is from 1 m away]
+	var when := RIDE
+	while when < DUSK:
+		var v := _view(when)
+		eyes.append([v[0], 540.0 / tan(deg_to_rad(v[2]) * 0.5)])
+		when += 0.8
+	for e in main.ents:
+		var body = e.m.get("root")
+		if e == main.P or body == null:
+			continue
+		var at := Vector3(e.x, e.y + 1.0, e.z)
+		if main.wd.interior_at(e.x, e.z).is_empty() and eyes.any(func(o): return 1.8 * o[1] > TOO_SMALL * at.distance_to(o[0])):
+			continue
+		for n in body.find_children("*", "GeometryInstance3D", true, false):
+			if n.layers != 0:
+				left_out.append([n, n.layers])
+				n.layers = 0
+
+
+func _bring_back() -> void:
+	for h in left_out:
+		if is_instance_valid(h[0]):
+			h[0].layers = h[1]
+	left_out = []
 
 
 ## Where the game thinks the player is, which decides who moves and what is heard.
@@ -229,6 +309,17 @@ func _stand(p: Vector3) -> void:
 func _light(hour: float) -> void:
 	main.time_of_day = hour
 	main.sky.update(hour, 0.0, true)
+
+
+func _door_lamps() -> void:
+	_lamp(was["door"] + Vector3(0, 1.4, -1.5), 9.0, 9.0)
+	_lamp(was["door"] + Vector3(0, 1.2, 3.6), 3.0, 12.0)
+
+
+func _unlamp() -> void:
+	for l in lamps:
+		l.queue_free()
+	lamps = []
 
 
 func _lamp(at: Vector3, energy: float, reach: float) -> void:
@@ -305,12 +396,17 @@ func _cloth(w: float, h: float, a: float, b: float, reach: float, col: String) -
 	_piece(st.commit(), col, saddle)
 
 
+func _rider_at(when: float) -> Vector3:
+	var p := _at(ROAD[0].x, ROAD[0].y, 0.0).move_toward(_at(ROAD[1].x, ROAD[1].y, 0.0), maxf(when - RIDE + 0.5, 0.0) * PACE)
+	p.y = main.wd.ground_y(p.x, p.z)
+	return p
+
+
 ## Puts horse and rider where they are on the road by now.
 func _ride() -> void:
 	var a := _at(ROAD[0].x, ROAD[0].y, 0.0)
 	var b := _at(ROAD[1].x, ROAD[1].y, 0.0)
-	var p := a.move_toward(b, maxf(t - RIDE + 0.5, 0.0) * PACE)
-	p.y = main.wd.ground_y(p.x, p.z)
+	var p := _rider_at(t)
 	var P = main.P
 	_stand(p)
 	var turn := atan2(b.x - a.x, b.z - a.z)

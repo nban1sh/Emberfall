@@ -31,7 +31,11 @@ func _process(_d: float) -> bool:
 
 func _state() -> Array:
 	var P = main.P
-	return [P.x, P.z, P.y, P.face, main.time_of_day, main.cam.fov, main.hud.visible, main.combat.ring.layers, P.label.layers if P.label != null else 0,
+	var hidden := 0
+	for e in main.ents:
+		if e.m.get("root") != null:
+			hidden += e.m["root"].find_children("*", "GeometryInstance3D", true, false).filter(func(n): return n.layers == 0).size()
+	return [hidden, main.cam.cull_mask, main.find_children("*", "OmniLight3D", false, false).filter(func(n): return not n.is_queued_for_deletion()).size(), P.x, P.z, P.y, P.face, main.time_of_day, main.cam.fov, main.hud.visible, main.combat.ring.layers, P.label.layers if P.label != null else 0,
 		P.m["root"].visible, P.m["gait"].active, P.m["root"].find_children("*", "Skeleton3D", true, false)[0].get_children().filter(func(n): return n is RidePose).size()]
 
 
@@ -44,6 +48,7 @@ func _run() -> void:
 		Opening.play(main)
 		_ok(main.movie != null and not main.hud.visible, "%s: it plays" % how)
 		var seen := {}
+		var ready := 0
 		var guard := 0
 		while main.movie != null and guard < 1200:
 			guard += 1
@@ -51,6 +56,7 @@ func _run() -> void:
 			if main.movie == null:
 				break
 			seen[main.movie.part] = true
+			ready = main.movie.ready_n
 			if main.movie.part == how and main.movie.t > 1.0:
 				main._save()
 				var e := InputEventKey.new()
@@ -59,6 +65,7 @@ func _run() -> void:
 				main.movie._input(e)
 		_ok(main.movie == null, "%s: it ends" % how)
 		if how == "to the end":
+			_ok(ready == Opening.READY_VIEWS.size(), "every view was made ready behind the words: %d" % ready)
 			_ok(seen.size() == 5, "every part plays: %s" % [seen.keys()])
 			_ok(guard > 700 and guard < 900, "about 40 seconds: %.1f" % (guard * 0.05))
 		var after := _state()
