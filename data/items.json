@@ -829,6 +829,20 @@
       ],
       "desc": "You deal 15% more damage for 20 seconds. All draughts share one wait."
     },
+    "mana_draught": {
+      "name": "Mana Draught",
+      "use": "mana",
+      "mana_pct": 0.4,
+      "rarity": "common",
+      "stack": 10,
+      "price": 3,
+      "icon": [
+        "potion",
+        "#3a6ae0",
+        "mana_draught"
+      ],
+      "desc": "Restores 40% of your mana. All draughts share one wait."
+    },
     "homeward_candle": {
       "name": "Homeward Candle",
       "use": "candle",
@@ -24713,7 +24727,8 @@
       "goods": [
         "healing_draught",
         "stoneskin_draught",
-        "emberfire_draught"
+        "emberfire_draught",
+        "mana_draught"
       ]
     },
     "marta": {
@@ -24785,7 +24800,8 @@
         "scuffed_boots",
         "healing_draught",
         "stoneskin_draught",
-        "emberfire_draught"
+        "emberfire_draught",
+        "mana_draught"
       ]
     },
     "rikket": {
@@ -24795,7 +24811,8 @@
         "homeward_candle",
         "healing_draught",
         "stoneskin_draught",
-        "emberfire_draught"
+        "emberfire_draught",
+        "mana_draught"
       ]
     },
     "hooded": {

@@ -86,6 +86,27 @@ func _run() -> void:
 	goals = om.goals
 	var P = main.P
 
+	# the Mana Draught: only for those with mana, and it shares the wait
+	_ok(main.hud.painting("mana_draught", "gear") != null, "mana_draught has its picture")
+	for v in ["pell", "marta", "rikket"]:
+		_ok("mana_draught" in it.data["vendors"][v]["goods"], "%s sells mana_draught" % v)
+	it.add("mana_draught", 2)
+	var cls: Dictionary = cb.cls
+	cb.cls = cls.duplicate()
+	cb.cls["resource"] = "rage"
+	it.use_item("mana_draught")
+	_ok(it.count("mana_draught") == 2 and it.potion_cd == 0.0, "no mana, nothing drunk")
+	cb.cls["resource"] = "mana"
+	P.rage = 0.0
+	it.use_item("mana_draught")
+	_ok(it.count("mana_draught") == 1 and it.potion_cd == 30.0 and is_equal_approx(P.rage, cb.rage_max() * 0.4), "40% of the mana back, and the wait begins")
+	it.use_item("mana_draught")
+	_ok(it.count("mana_draught") == 1, "not again during the wait")
+	it.remove("mana_draught", 1)
+	cb.cls = cls
+	it.potion_cd = 0.0
+	P.rage = 0.0
+
 	# the draughts
 	for id in ["stoneskin_draught", "emberfire_draught"]:
 		_ok(main.hud.painting(id, "gear") != null, id + " has its picture")
