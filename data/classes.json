@@ -892,13 +892,14 @@
       10,
       0.8
      ],
+     "heal_all": 8.0,
      "fx": "#fff0a0",
      "icon": [
       "nova",
       55,
       "holynova"
      ],
-     "desc": "Burn every enemy within 8 yards and heal yourself."
+     "desc": "Burn every enemy within 8 yards and heal yourself and your party."
     },
     "sanctuary": {
      "name": "Sanctuary",

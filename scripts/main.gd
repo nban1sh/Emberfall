@@ -2959,14 +2959,11 @@ func _click(mp: Vector2, right: bool = false) -> void:
 		return
 	# Another adventurer under the cursor?
 	var ad_best: Ent = null
-	var add := 34.0
+	var add := 12.0
 	for e in party.advs:
 		if e.dead:
 			continue
-		var ah := Vector3(e.x, e.y + 1.1, e.z)
-		if cam.is_position_behind(ah) or ah.distance_to(cam.position) > 60.0:
-			continue
-		var d2 := cam.unproject_position(ah).distance_to(mp)
+		var d2 := _body_hit(e, mp)
 		if d2 < add:
 			add = d2
 			ad_best = e

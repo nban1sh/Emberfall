@@ -148,12 +148,12 @@ func world_card(mp: Vector2) -> Array:
 	if body != null and (mob == null or float(cp[1]) < mbd):
 		return [_body_card(body), false, true]
 	var adv = null
-	var add := 34.0
+	var add := 12.0
 	for e in main.party.advs:
 		var at := Vector3(e.x, e.y + 1.1, e.z)
-		if e.dead or cam.is_position_behind(at) or at.distance_to(cam.position) > 60.0:
+		if e.dead:
 			continue
-		var d2 := cam.unproject_position(at).distance_to(mp)
+		var d2: float = main._body_hit(e, mp)
 		if d2 < add and _seen(at):
 			add = d2
 			adv = e
