@@ -427,10 +427,12 @@ func rooted(e) -> bool:
 
 func speed_mult(e) -> float:
 	var k := 1.0
+	var stride := 0.0   # faster walking: the best one only, alongside a slow. ("haste" is swing speed)
 	for b in e.buffs:
 		if b.has("slow"):
 			k = minf(k, 1.0 - float(b["slow"]))
-	return k * main.omens.pace(e)
+		stride = maxf(stride, float(b.get("stride", 0.0)))
+	return k * (1.0 + stride) * main.omens.pace(e)
 
 
 ## Puts an effect on e; the same id again starts it over. It shows under e's health bar by itself:
