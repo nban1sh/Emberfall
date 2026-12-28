@@ -1,6 +1,8 @@
 shader_type spatial;
 // Ground that is about to be hit, or (good = 1) that is safe to stand on: a painted edge, a light wash
 // inside it, and a glowing front that reaches the far edge as the blow lands.
+// On the red floors at the bottom of the crypt (deep = 1) a warning puts out some of the glow under it
+// and takes a black rim.
 // UV.x: 0 where the blow starts to 1 where it ends. UV.y: 0 at the middle to 1 at the side.
 render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"
@@ -8,6 +10,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth
 uniform vec4 col : source_color = vec4(1.0, 0.3, 0.15, 1.0);
 uniform float k = 0.0;           // how much of the warning is over
 uniform float good = 0.0;
+uniform float deep = 0.0;
 uniform float at_once = 0.0;     // 1: the whole strip brightens evenly, for what falls on all of it together
 varying vec2 at;
 
@@ -35,7 +38,17 @@ void fragment() {
 	float a = clamp(max(wash, light), 0.0, 0.92);
 	c = mix(c, col.rgb * 0.12, ink * 0.75);
 	a = max(a, ink * 0.55);
+	vec3 lit = c * a;
+	if (deep > 0.5 && good < 0.5) {
+		float rim = smoothstep(0.895, 0.915, side);
+		float black = smoothstep(0.83, 0.87, side) * (1.0 - rim);
+		float inner = 1.0 - max(rim, black);
+		float w = 0.17 + 0.05 * n + fill * (0.2 + 0.12 * n);
+		w = clamp(w + lead * lead * 0.5 + ember, 0.0, 0.9);
+		a = inner * (1.0 - 0.62 * (1.0 - w)) + black * 0.9 + rim * 0.96;
+		lit = inner * mix(col.rgb, vec3(1.0), 0.4 * lead * lead) * w + rim * mix(col.rgb, vec3(1.0), 0.35) * 0.96;
+	}
 	ALPHA = a * col.a;
 	PREMUL_ALPHA_FACTOR = 1.0;
-	ALBEDO = c * a * col.a;
+	ALBEDO = lit * col.a;
 }
