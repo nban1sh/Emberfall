@@ -214,6 +214,7 @@ func _play(q: Dictionary) -> void:
 				main.crypt.level = int(o["target"])
 			"temper":
 				var it = main.items
+				main.P.combat_t = -99.0   # whatever a visit woke (the dead at the ruins) is long dealt with; the check's clock stands still
 				it.equip["mainhand"] = "militia_longsword"
 				var id: String = main.tempering.heat("militia_longsword", 1)
 				if id != "":

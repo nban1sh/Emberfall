@@ -189,7 +189,7 @@ def boarhide_gloves(F,l,sh):
 def lampblack_gloves(F,l,sh):
     """thin black gloves strapped at the wrist"""
     l.cuff(L2,L2,.003,-.064); bands(l,sh,(-.040,-.012),L3,.011,.012,.0035,0.); [sh.stud(l.hand(-.5,x,.016),l.hand(-.5,x,.03)-l.hand(-.5,x,0),.0050,M1,l.wCu,.6,7) for x in(-.040,-.012)]
-    for t in(-.62,-.2,.22,.62): ribbon(sh,[l.hand(t,x,.0035) for x in(.004,.024,.044,.064)],palmax(l),.005,.0022,L3,l.wHa)
+    for t in(-.62,-.2,.22,.62): ribbon(sh,[l.hand(t,x,.0045) for x in(.004,.024,.044,.064)],palmax(l),.005,.0022,L3,l.wHa)
 def scribes_gloves(F,l,sh):
     """fine cloth gloves with a buttoned cuff"""
     l.cuff(C2,C1,.007,-.060); [sh.stud(l.hand(-1.2,x,.014),l.hand(-1.2,x,.03)-l.hand(-1.2,x,0),.0048,M1,l.wCu,.6,7) for x in(-.040,-.026,-.012)]; back(l,sh,.010,.058,C1,C1,.0035,24,.004,.018)

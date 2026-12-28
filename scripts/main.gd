@@ -1589,11 +1589,12 @@ func _update_player(dt: float) -> void:
 	if P.dead:
 		P.moving = false
 		_fall(dt)
-		P.y += 0.25   # the lying body's middle is that far above the floor
 		_place(P, dt, 0.0)
-		P.y -= 0.25
-		root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
+		if not models.death_pose(P.m):   # no death clip: tip the body onto its back
+			root.position.y += 0.25   # the lying body's middle is that far above the floor
+			root.rotation.x = lerpf(root.rotation.x, -1.45, minf(1.0, dt * 6.0))
 		return
+	models.revive(P.m)
 	root.rotation.x = 0.0
 	if P.charging != null or combat.stunned(P):
 		_fall(dt)
@@ -2772,6 +2773,8 @@ func interact() -> void:
 		return
 	var inside: bool = wd.in_crypt(P.x, P.z)
 	if inside and crypt.surprises.use_oil(true):
+		return
+	if party.pick_up.start():
 		return
 	if qs.try_gather() or shrine.use():
 		return
