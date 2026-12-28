@@ -195,6 +195,10 @@ func _walls(g: Node3D) -> void:
 			blocks.surround(xf, door, false)
 		holes.sort_custom(func(p, q): return p["x"] < q["x"])
 		if side < 2:
+			# the last stone under the tip, and one over the rose
+			blocks.slab(xf, [Vector2(-0.62, 10.86), Vector2(0.62, 10.86), Vector2(0.05, 11.66), Vector2(-0.05, 11.66)], 0.24, "trim")
+			if side == 0:
+				blocks.slab(xf, [Vector2(-0.12, 9.05), Vector2(0.12, 9.05), Vector2(0.2, 9.5), Vector2(-0.2, 9.5)], 0.4, "trim")
 			blocks.face(xf, half, 0.5, RIDGE - 0.2, holes, 0.5, 0.95, gable)
 			var prism := PrismMesh.new()
 			prism.size = Vector3(hx * 2.0, hx * PITCH, 0.3)
@@ -364,19 +368,19 @@ func _belfry(g: Node3D) -> void:
 	var o := {"x": 0.0, "foot": 12.35, "spring": 13.2, "hw": 0.45, "ring": 0.2, "door": false, "point": true}
 	for side in 4:
 		var xf := at * StoneBlocks.side_of(half * 2.0, half * 2.0, side)
-		blocks.face(xf, half - 0.1, 9.6, BELFRY_TOP, [o], 0.45, 0.7)
+		blocks.face(xf, half - 0.1, 10.0, BELFRY_TOP, [o], 0.45, 0.7)
 		blocks.surround(xf, o, true)
 		blocks.ledge(xf, half + 0.2, BELFRY_TOP - 0.12, BELFRY_TOP + 0.14, 0.42, [], 0.9)
 		blocks.ledge(xf, half + 0.1, 11.9, 12.08, 0.32, [], 0.9)
 		# the wall behind the blocks: two jambs, and what lies under and over the opening
 		for q in [[-0.8, 13.2, 0.7, 2.8], [0.8, 13.2, 0.7, 2.8], [0.0, 14.3, 1.0, 0.65]]:
 			_put(g, wb.box(q[2], q[3], 0.16), wb.stone_d, xf * Transform3D(Basis(), Vector3(q[0], q[1], -0.08)), true)
-	_put(g, wb.box(2.3, 3.2, 2.3), wb.stone_d, at * Transform3D(Basis(), Vector3(0, 10.7, 0)), true)
+	_put(g, wb.box(2.3, 1.45, 2.3), wb.stone_d, at * Transform3D(Basis(), Vector3(0, 11.6, 0)), true)
 	_put(g, wb.box(2.6, 0.12, 2.6), wb.stone_d, at * Transform3D(Basis(), Vector3(0, BELFRY_TOP, 0)), true)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			var c := Vector3(sx * half, 0, sz * half)
-			blocks.corner(at * Transform3D(Basis(), c), 9.6, BELFRY_TOP, Vector2(-sx, -sz))
+			blocks.corner(at * Transform3D(Basis(), c), 10.0, BELFRY_TOP, Vector2(-sx, -sz))
 			# a pinnacle over each corner
 			var pin := c * 1.12
 			blocks.cube(at * Transform3D(Basis(), pin + Vector3(0, BELFRY_TOP + 0.45, 0)), Vector3(0.46, 0.7, 0.46), "trim")
@@ -406,7 +410,7 @@ func _belfry(g: Node3D) -> void:
 			var course := xf * Transform3D(Basis(Vector3.RIGHT, -0.09), Vector3(0, y0, 0.03))
 			var cuts := [-1.0, 0.0, 1.0] if i < 5 and i % 2 == 0 else ([-1.0, -0.4, 0.4, 1.0] if i < 5 else [-1.0, 1.0])
 			for c in cuts.size() - 1:
-				blocks.slab(course, [Vector2(cuts[c] * w0 + 0.01, 0), Vector2(cuts[c + 1] * w0 - 0.01, 0), Vector2(cuts[c + 1] * w1 - 0.01, y1 - y0), Vector2(cuts[c] * w1 + 0.01, y1 - y0)], 0.1, "slate", 0.04)
+				blocks.slab(course, [Vector2(cuts[c] * w0 + 0.01, 0), Vector2(cuts[c + 1] * w0 - 0.01, 0), Vector2(cuts[c + 1] * w1 - 0.01, y1 - y0), Vector2(cuts[c] * w1 + 0.01, y1 - y0)], 0.15, "slate", 0.04)
 	var tip := Vector3(0, BELFRY_TOP + 0.1 + SPIRE, BELFRY_Z)
 	_put(g, wb.cyl(0.05, 0.07, 1.0, 8), wb.mat(GOLD, "#4a3208", 0.35), Transform3D(Basis(), tip + Vector3(0, 0.1, 0)))
 	_put(g, wb.sph(0.17), wb.mat(GOLD, "#4a3208", 0.35), Transform3D(Basis(), tip + Vector3(0, 0.1, 0)))
@@ -417,13 +421,13 @@ func _belfry(g: Node3D) -> void:
 ## The vault's curve on the side +x: t 0 at the wall, 1 at the crown. It stays under the roof's boards.
 func _arc(t: float) -> Vector2:
 	var a := Vector2(hx - INNER, 5.95)
-	return a.bezier_interpolate(Vector2(3.35, 7.5), Vector2(2.05, 9.2), Vector2(0, 10.7), t)
+	return a.bezier_interpolate(Vector2(3.3, 7.6), Vector2(1.6, 9.1), Vector2(0, 9.9), t)
 
 
 ## Walls, vault, ribs and glass, as seen from the room.
 func _shell(g: Node3D) -> void:
 	var st := StoneBlocks.new(31)
-	var wall: Material = kb.lining
+	var wall: Material = wb.art.paint("#dccaa6", 5, 1.0, 0.95)      # limewash
 	var ix := hx - INNER
 	var iz := hz - INNER
 	for sx in [-1.0, 1.0]:
@@ -467,8 +471,10 @@ func _shell(g: Node3D) -> void:
 		for o: Dictionary in windows(side):
 			var seen := o.duplicate()
 			seen["x"] = -o["x"]
+			seen["ring"] = 0.15
 			_put(g, _pane(seen, func(p): return Vector3(p.x, p.y, 0.03), Vector3.BACK), inner_mat, xf)
-			st.surround(xf, seen, not o.get("round", false))
+			# (half as deep as outside: the room is small)
+			st.surround(xf * Transform3D(Basis.from_scale(Vector3(1, 1, 0.5)), Vector3.ZERO), seen, not o.get("round", false))
 	st.done(g)
 	for mi in g.get_children():
 		if str(mi.name).begins_with("MasonryFar"):
@@ -525,6 +531,8 @@ func _beams(g: Node3D, ix: float) -> void:
 		var z: float = o["x"]
 		var down := func(p: Vector2) -> Vector3: return Vector3(-ix + p.y * 0.78, 0.115, p.x)
 		_put(g, _pane(o, down, Vector3.UP, Color(0.5, 0.5, 0.5, 1.0)), beam_mat)
+		if z > 3.0:
+			continue              # its shaft would hang in the doorway
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		st.set_normal(Vector3.BACK)
@@ -542,6 +550,7 @@ func _beams(g: Node3D, ix: float) -> void:
 func _furnish(g: Node3D) -> void:
 	var gold: Material = wb.mat(GOLD, "#3a2a08", 0.35)
 	var iz := hz - INNER
+	var pale: Material = wb.art.paint("#cbb48c", 1, 1.0, 0.92)
 	# The aisle's carpet, deep red with gold edges.
 	kb._part(g, wb.box(1.3, 0.02, 7.0), wb.mat("#7a2330", "", 0.95), Vector3(0, 0.085, 1.0), Vector3.ZERO, false)
 	for sx in [-1.0, 1.0]:
@@ -549,11 +558,11 @@ func _furnish(g: Node3D) -> void:
 	# The altar on its step, under the great window: a white cloth, a red one across it, and a flame that never
 	# goes out in a gold ring.
 	var az := -iz + 0.75
-	kb._part(g, wb.box(3.6, 0.2, 1.7), wb.stone, Vector3(0, 0.1, az + 0.1))
-	kb._part(g, wb.box(2.5, 0.92, 0.85), wb.stone_d, Vector3(0, 0.66, az))
+	kb._part(g, wb.box(3.6, 0.2, 1.7), pale, Vector3(0, 0.1, az + 0.1))
+	kb._part(g, wb.box(2.5, 0.92, 0.85), wb.stone, Vector3(0, 0.66, az))
 	for sx in [-1.0, 0.0, 1.0]:
-		kb._part(g, wb.box(0.2, 0.86, 0.92), wb.stone, Vector3(sx * 1.12, 0.64, az))
-	kb._part(g, wb.box(2.75, 0.12, 1.0), wb.stone, Vector3(0, 1.16, az))
+		kb._part(g, wb.box(0.2, 0.86, 0.92), pale, Vector3(sx * 1.12, 0.64, az))
+	kb._part(g, wb.box(2.75, 0.12, 1.0), pale, Vector3(0, 1.16, az))
 	kb._part(g, wb.box(2.3, 0.03, 1.04), wb.mat("#ece4d2", "", 0.95), Vector3(0, 1.235, az), Vector3.ZERO, false)
 	kb._part(g, wb.box(2.3, 0.26, 0.02), wb.mat("#ece4d2", "", 0.95), Vector3(0, 1.1, az + 0.52), Vector3.ZERO, false)
 	kb._part(g, wb.box(0.7, 0.72, 0.025), wb.mat("#7a2330", "", 0.95), Vector3(0, 0.88, az + 0.525), Vector3.ZERO, false)
