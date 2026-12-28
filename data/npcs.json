@@ -83,7 +83,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde's your best bet. She's at the smithy, just inside the gate, and once she's seen what you can do she'll bring out the better stuff. If you only want basic kit, see Marta the quartermaster, by the stalls in the courtyard."
+     "reply": "Hilde's your best bet. She's at the smithy, on the square, and once she's seen what you can do she'll bring out the better stuff. If you only want basic kit, see Marta the quartermaster, at the market on the square."
     }
    ]
   },
@@ -126,7 +126,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde has blades and armour, at the smithy just inside the gate. She keeps the good pieces back until she thinks you can handle them. Marta's got the plain fort issue, over by the stalls in the courtyard."
+     "reply": "Hilde has blades and armour, at the smithy on the square. She keeps the good pieces back until she thinks you can handle them. Marta's got the plain fort issue, over at the market on the square."
     }
    ]
   },
@@ -134,8 +134,8 @@
    "id": "hilde",
    "name": "Hilde Tanner",
    "title": "Blacksmith",
-   "x": 130.0,
-   "y": 128.15,
+   "x": 126.0,
+   "y": 125.15,
    "look": {
     "uniform": "smith",
     "uniform_colors": {
@@ -161,8 +161,8 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 104,
-   "y": 130.1,
+   "x": 101,
+   "y": 119.1,
    "look": {
     "uniform": "clergy",
     "skin": "#f1c9a5",
@@ -195,8 +195,8 @@
    "id": "tess",
    "name": "Tess",
    "title": "Stablehand",
-   "x": 136.4,
-   "y": 119.4,
+   "x": 134.4,
+   "y": 128.4,
    "look": {
     "uniform": "groom",
     "uniform_colors": {
@@ -375,8 +375,8 @@
    "id": "marta",
    "name": "Marta Vell",
    "title": "Quartermaster",
-   "x": 125.7,
-   "y": 124.9,
+   "x": 114.1,
+   "y": 126.0,
    "look": {
     "uniform": "garrison",
     "skin": "#e0b48c",
@@ -587,7 +587,7 @@
     {
      "kind": "ask",
      "label": "Where is everyone in the fort?",
-     "reply": "Let me think. The Captain's at the keep door. Bess is in the kitchen, at the back of this hall on the left. Sergeant Kell's in the barracks, on the west side. Aldous is in the chapel, in the south-west corner. Hilde's at the smithy just inside the gate, Tess will be by the stables, and Marta's at the stalls."
+     "reply": "Let me think. The Captain's at the keep door. Bess is in the kitchen, across the hall from here. Sergeant Kell's in the barracks, on the left as you come in the gate. Aldous is in the chapel, past the inn. Hilde's at the smithy across the square from the market, Tess will be by the stables next to it, and Marta's at the stalls."
     }
    ]
   },
@@ -665,7 +665,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "Hilde, at the smithy just inside the gate. That's blades and armour, and she'll show you better pieces once you've got a few fights behind you. For plain fort issue you want Marta the quartermaster, by the stalls in the courtyard."
+     "reply": "Hilde, at the smithy on the square. That's blades and armour, and she'll show you better pieces once you've got a few fights behind you. For plain fort issue you want Marta the quartermaster, at the market on the square."
     }
    ]
   },
@@ -711,7 +711,7 @@
     {
      "kind": "ask",
      "label": "Where can I buy gear?",
-     "reply": "I got mine from Hilde, at the smithy just inside the gate. She does blades and armour, and the longer you've been at this the better the pieces she'll show you. Marta the quartermaster has the ordinary fort issue, by the stalls in the courtyard."
+     "reply": "I got mine from Hilde, at the smithy on the square. She does blades and armour, and the longer you've been at this the better the pieces she'll show you. Marta the quartermaster has the ordinary fort issue, at the market on the square."
     }
    ]
   },
@@ -719,8 +719,8 @@
    "id": "kell",
    "name": "Sergeant Kell",
    "title": "Master-at-Arms",
-   "x": 103.65,
-   "y": 123.8,
+   "x": 104.65,
+   "y": 129.8,
    "face": 90,
    "look": {
     "uniform": "veteran",
@@ -745,7 +745,7 @@
    },
    "lines": [
     "Check your boots before you go out. I've seen more people hurt by a loose lace than you'd believe.",
-    "You can practise on the straw men out by the keep. They don't bite.",
+    "You can practise on the straw men outside the door. They don't bite.",
     "You're the one from the capital? Good. We asked for more, but good."
    ],
    "services": [
@@ -760,8 +760,8 @@
    "id": "aldo",
    "name": "Private Aldo",
    "title": "Off Duty",
-   "x": 102.125,
-   "y": 119.4,
+   "x": 103.125,
+   "y": 125.4,
    "face": 90,
    "look": {
     "uniform": "garrison",
@@ -780,8 +780,8 @@
    "id": "rusk",
    "name": "Private Rusk",
    "title": "Off Duty",
-   "x": 102.6,
-   "y": 118.8,
+   "x": 103.6,
+   "y": 124.8,
    "face": 0,
    "look": {
     "uniform": "garrison",
@@ -807,8 +807,8 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 103.9,
-   "y": 131.05,
+   "x": 100.9,
+   "y": 120.05,
    "face": -90,
    "look": {
     "uniform": "clergy",
@@ -842,8 +842,8 @@
    "id": "jory",
    "name": "Jory",
    "title": "Smith's Apprentice",
-   "x": 132.6,
-   "y": 127.6,
+   "x": 128.6,
+   "y": 124.6,
    "face": 180,
    "look": {
     "uniform": "smith",
@@ -876,8 +876,8 @@
    "id": "wat",
    "name": "Wat Fenner",
    "title": "Carter",
-   "x": 112.2,
-   "y": 132.5,
+   "x": 141.4,
+   "y": 131.2,
    "face": 90,
    "look": {
     "uniform": "carter",
@@ -931,8 +931,8 @@
    "id": "dunn",
    "name": "Dunn",
    "title": "Groom",
-   "x": 140.2,
-   "y": 124.2,
+   "x": 138.2,
+   "y": 133.15,
    "face": 0,
    "look": {
     "uniform": "groom",
@@ -1713,12 +1713,12 @@
      130.6
     ],
     [
-     115.8,
-     129.6
+     116.2,
+     130.4
     ],
     [
-     117,
-     123.6
+     118.2,
+     124.6
     ],
     [
      119.4,
@@ -1834,12 +1834,16 @@
    ],
    "route": [
     [
-     129.4,
-     124.4
+     134,
+     132.9
     ],
     [
-     143.4,
-     125.6
+     122.6,
+     130.2
+    ],
+    [
+     115.2,
+     128.8
     ]
    ]
   },

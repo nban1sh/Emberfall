@@ -79,10 +79,10 @@ func _check_places() -> void:
 				_check(wd.walkable(e.x, e.z, 0.2), "%s stands inside something." % e.name)
 	var plot := [1e9, -1e9]
 	for y in range(103, 110):
-		for x in range(127, 134):
+		for x in range(128, 135):
 			var h: float = wd.tw(x, y).y
 			plot = [minf(plot[0], h), maxf(plot[1], h)]
-			if x >= 128 and x <= 132 and y >= 104 and y <= 108:
+			if x >= 129 and x <= 133 and y >= 104 and y <= 108:
 				_check(wd.walkable(wd.tw(x, y).x, wd.tw(x, y).z, 0.35) or wd.obs.is_empty() or _forge_built(), "The Ember Forge's plot isn't clear at %d,%d." % [x, y])
 	_check(plot[1] - plot[0] < 0.1, "The Ember Forge's plot isn't level (%.2f m)." % (plot[1] - plot[0]))
 	_check(wd.tw(120, 112).y - wd.tw(118, 126).y > 1.2, "The old ward doesn't stand above the square.")

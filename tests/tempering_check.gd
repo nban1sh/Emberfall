@@ -134,7 +134,7 @@ func _forge() -> void:
 	var smith = main.qs._npc_ent("ansgar")
 	_ok(smith != null and main.wd.walkable(smith.x, smith.z, 0.3), "Ansgar stands on open ground")
 	for i in 12:   # a straight walk up to him from the way in, stopping at arm's length
-		var p: Vector3 = main.wd.tw(127.0, 108.0).lerp(Vector3(smith.x, 0, smith.z), i / 14.0)
+		var p: Vector3 = main.wd.tw(128.4, 109.2).lerp(Vector3(smith.x, 0, smith.z), i / 14.0)
 		_ok(main.wd.walkable(p.x, p.z, 0.4), "the way to him is open at step %d" % i)
 	_ok(not main.wd.walkable(main.forge.root.position.x, main.forge.root.position.z, 0.3), "the hearth is solid")
 	_be("warrior", 34)

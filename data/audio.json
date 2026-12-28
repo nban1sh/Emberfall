@@ -1106,8 +1106,8 @@
     "name": "market",
     "file": "ambience/market_day.ogg",
     "at": [
-     121,
-     125.5
+     115.5,
+     128
     ],
     "r": 15,
     "when": "day",
@@ -1117,8 +1117,8 @@
     "name": "smithy",
     "file": "ambience/smithy_hammer.ogg",
     "at": [
-     134.5,
-     129.5
+     130.5,
+     126.0
     ],
     "r": 11,
     "when": "day",

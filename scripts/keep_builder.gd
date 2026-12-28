@@ -464,14 +464,14 @@ func inner_wall(g: Node3D, a: Vector3, b: Vector3, high: float, door: float) -> 
 	var long := a.distance_to(b)
 	for q in [[0.0, door - HALF], [door + HALF, long]]:
 		var l: float = q[1] - q[0]
-		var c := a + along * (q[0] + l / 2.0)
+		var c: Vector3 = a + along * (float(q[0]) + l / 2.0)
 		_part(g, wb.box(l, high, THICK), lining, c + Vector3(0, high / 2.0, 0), turn)
 		var size := (Basis(Vector3.UP, turn.y) * Vector3(l, 0, THICK)).abs()
 		solid(g, c, size.x, size.z, high)
 	var at := a + along * door
 	_part(g, wb.box(HALF * 2.0, high - HEAD, THICK), lining, at + Vector3(0, (high + HEAD) / 2.0, 0), turn)
 	for sx in [-1.0, 1.0]:
-		_part(g, wb.box(0.16, HEAD, THICK + 0.14), wb.darkw, at + along * sx * (HALF - 0.02) + Vector3(0, HEAD / 2.0, 0), turn)
+		_part(g, wb.box(0.16, HEAD, THICK + 0.14), wb.darkw, at + along * float(sx) * (HALF - 0.02) + Vector3(0, HEAD / 2.0, 0), turn)
 	_part(g, wb.box(HALF * 2.0 + 0.5, 0.24, THICK + 0.18), wb.darkw, at + Vector3(0, HEAD, 0), turn)
 
 
