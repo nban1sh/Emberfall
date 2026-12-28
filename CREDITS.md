@@ -46,6 +46,7 @@ Each pack's own licence file is kept next to its files under assets/.
 - Music by Tanner Helland (https://github.com/tannerhelland/free-music), CC BY 4.0.
 
 ## Made for Chained Embers
+- Chapel bell of the opening (assets/audio/opening), built by art-src/opening/bell.py: made for Chained Embers.
 - Crypt rubble, bones, coffins, urns, gaol and cave pieces (assets/crypt/decor/), built by art-src/crypt-decor/build_decor.py (with shapes.py and furnishings.py); their painted surfaces by paint_decor.py.
 - Barrels, crates and chests (assets/props/stores, assets/crypt/decor/stores.glb and chests.glb), built by art-src/stores/build_stores.py and art-src/crypt-decor/build_chests.py: made for Chained Embers.
 - Painted castle stone, cobbles, planks, shingles and plaster (assets/textures/keep_wall and painted), and the brushwork over the Medieval Village kit's textures: made by art-src/keep/paint_keep.py.

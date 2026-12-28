@@ -927,6 +927,24 @@
    "pitch_vary": 0.06,
    "min_gap": 2.0
   },
+  "hoof": {
+   "files": [
+    "foley/step_stone_01.ogg",
+    "foley/step_stone_02.ogg",
+    "foley/step_stone_03.ogg",
+    "foley/step_stone_04.ogg",
+    "foley/step_stone_05.ogg"
+   ],
+   "volume": 0.3,
+   "pitch": 0.8
+  },
+  "chapel_bell": {
+   "files": [
+    "opening/bell.ogg"
+   ],
+   "volume": 0.6,
+   "pitch_vary": 0.0
+  },
   "horse": {
    "files": [
     "creatures/horse_01.ogg",
