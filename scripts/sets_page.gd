@@ -113,7 +113,6 @@ func page(fam: String) -> void:
 	var ps: Array = main.items.set_log.pieces(fam, who)
 	for id in ps:
 		list.add_child(_piece(id))
-	# the set's own bonuses, then those of the small set its jewellery belongs to
 	var names: Array = []
 	for id in ps:
 		var nm := str(main.items.defs[id].get("bonus_set", ""))
@@ -122,9 +121,6 @@ func page(fam: String) -> void:
 	for nm in names:
 		j._head(main.sets.title(nm))
 		var on: int = main.sets.worn(nm)
-		if nm != fam:
-			var parts: Array = ps.filter(func(id): return str(main.items.defs[id].get("bonus_set", "")) == nm)
-			j._text(", ".join(parts.map(func(id): return str(main.items.defs[id]["name"]))), 13, hud.DIM)
 		for b in main.sets.bonuses(nm):
 			var awake: bool = on >= int(b["at"])
 			j._text("%d pieces: %s. %s" % [int(b["at"]), b["name"], b["desc"]], 14, GOT if awake else hud.INK)

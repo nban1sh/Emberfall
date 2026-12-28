@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-28",
+	"new": ["Hover a ring to compare it with both rings you wear. Drag it onto either ring in the character window to choose which one it replaces."],
+	"changed": ["Only armor sets give set bonuses now. Rings, necklaces, set weapons and the small jewelry sets keep their stats but have no bonus."]
+}

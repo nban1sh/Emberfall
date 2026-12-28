@@ -192,49 +192,6 @@
     {"at": 5, "name": "Second Dawn", "desc": "Daybreak and Hammerfall are 15% stronger.", "abil": {"daybreak": {"mul": {"damage": 0.15, "heal": 0.15}}, "hammerfall": {"mul": {"damage": 0.15}}}},
     {"at": 7, "id": "blaze_of_glory", "name": "Blaze of Glory", "desc": "Your hits have a 15% chance to set the gold blazing: you do 15% more damage for 8 seconds, behind a shield worth 6% of your health. Once every 25 seconds.", "icon": ["nova", 20, "wings"], "color": "#ff8a3a", "proc": {"on": "hit", "chance": 0.15, "cd": 25, "more": [0.15, 8], "absorb_pct": 0.06, "dur": 8}}
    ]
-  },
-  "Grave-King's Hoard": {
-   "title": "The Grave-King's Hoard",
-   "prefix": "Grave-King's",
-   "lore": "He was buried with it. He noticed when it went.",
-   "bonuses": [
-    {"at": 2, "name": "Grave Goods", "desc": "10% more money from what you kill or open.", "mods": {"gold_find": 0.1}},
-    {"at": 3, "id": "the_kings_share", "name": "The King's Share", "desc": "Your hits call up a cold hand that strikes the enemy again. Once every 10 seconds.", "icon": ["nova", 20, "hollow_crown"], "color": "#8fe8ff", "proc": {"on": "hit", "cd": 10, "damage": [5, 0.35]}}
-   ]
-  },
-  "Twin Manacles": {
-   "title": "The Twin Manacles",
-   "prefix": "Manacled",
-   "lore": "Two prisoners wore them. Neither would leave without the other.",
-   "bonuses": [
-    {"at": 2, "name": "Chained Together", "desc": "You do 8% more damage to enemies that are stunned, slowed or held in place.", "mods": {"gaolers_due": 0.08}}
-   ]
-  },
-  "Lurker's Shroud": {
-   "title": "The Lurker's Shroud",
-   "prefix": "Lurker's",
-   "lore": "What the Deep's hunters wear while they wait.",
-   "bonuses": [
-    {"at": 3, "name": "Hard to Hold", "desc": "You take 3% less damage from blows.", "mods": {"hit_dr": 0.03}},
-    {"at": 5, "id": "out_of_the_dark", "name": "Out of the Dark", "desc": "When you are hit, something in the dark reaches out: every enemy within 5 yards is hurt and held in place for 2 seconds. Once every 20 seconds.", "icon": ["nova", 20, "shroud"], "color": "#d9c49a", "proc": {"on": "hurt", "cd": 20, "damage": [5, 0.35], "radius": 5, "root": 2}}
-   ]
-  },
-  "Queen's Jewels": {
-   "title": "The Queen's Jewels",
-   "prefix": "Queen's",
-   "lore": "She wore them every night at supper. It is still supper.",
-   "bonuses": [
-    {"at": 2, "name": "Royal Blood", "desc": "4% more health.", "mods": {"max_hp": 0.04}},
-    {"at": 3, "id": "by_her_command", "name": "By Her Command", "desc": "Your hits have a 15% chance to bid the enemy kneel: extra damage, and it is held in place for 2 seconds. Once every 12 seconds.", "icon": ["nova", 20, "hollow_crown"], "color": "#ffcf86", "proc": {"on": "hit", "chance": 0.15, "cd": 12, "damage": [6, 0.4], "root": 2}}
-   ]
-  },
-  "Demon's Due": {
-   "title": "The Demon's Due",
-   "prefix": "Demon's",
-   "lore": "A tooth to strike with, and a scale to keep it from striking back.",
-   "bonuses": [
-    {"at": 2, "id": "dragons_breath", "name": "Demon's Breath", "desc": "Your hits breathe hellfire into the wound: the enemy burns for 6 seconds. Once every 10 seconds.", "icon": ["nova", 20, "dragonfire"], "color": "#ff8a3a", "proc": {"on": "hit", "cd": 10, "status": "burn", "dot": [8, 0.5, 6, 2]}}
-   ]
   }
  }
 }
