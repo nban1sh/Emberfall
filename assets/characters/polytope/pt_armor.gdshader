@@ -103,7 +103,8 @@ vec2 planed(vec3 p) {
 }
 
 // Our own armour's surface, painted by its place on the standing figure (authoring/stiff_plates.py):
-// at.xyz metres, at.w a random number for each piece.
+// at.xyz metres, at.w a random number for each piece, plus 1 for the woven clothes of the townsfolk and guards,
+// or plus 2 for clothes that are worked in.
 varying vec4 at_rest;
 
 void vertex() {
@@ -117,6 +118,21 @@ float strokes(vec4 at) {
 	float broad = 0.65 * grain(vec2(round_it * 24.0, at.y * 13.0 + at.w * 9.0)) + 0.35 * grain(vec2(round_it * 52.0 + 5.0, at.y * 31.0));
 	float fine = grain(vec2(round_it * 120.0, at.y * 75.0));
 	return mix(broad, broad * 0.78 + fine * 0.22, seen);
+}
+
+// Homespun: threads over and under, a few of them thicker, melting into one tone with distance. About 1.
+float weave(vec3 p) {
+	vec2 t = vec2(p.x + p.z, p.y + 0.35 * (p.x - p.z)) * 260.0;
+	float seen = clamp(1.5 - 2.2 * max(fwidth(t.x), fwidth(t.y)), 0.0, 1.0);
+	vec2 f = abs(fract(t) - 0.5) * 2.0;
+	float over = mod(floor(t.x) + floor(t.y), 2.0);
+	float thread = mix(1.0 - f.x * f.x, 1.0 - f.y * f.y, over);
+	float slub = grain(vec2(t.x * 0.9, t.y * 0.06)) + grain(vec2(t.x * 0.06, t.y * 0.9)) - 1.0;
+	return 1.0 + seen * (0.34 * (thread - 0.67) + 0.22 * slub);
+}
+
+float turn_of(vec4 at) {
+	return atan(at.x, at.z + 0.02) * 4.0;
 }
 
 // What polished metal mirrors, painted by hand: pale sky above, a dark line at the horizon, warm ground below.
@@ -241,11 +257,16 @@ void fragment() {
 			c = hair * 0.73;
 		}
 		float plain = step(UV2.x, 9.0) * step(5.8, UV2.x);   // not rings, not a light
-		float stroke = strokes(at_rest);
+		float used = floor(at_rest.w);   // 0 armour, 1 woven clothes, 2 clothes worked in
+		float bare = used > 0.5 ? pick(texture(skin_eye_hair_mask, UV).r) : 0.0;   // hands and forearms are part of these suits
+		plain *= 1.0 - bare;
+		c *= mix(1.0, 0.80, bare);   // as light as the painted face
+		vec4 rest = vec4(at_rest.xyz, fract(at_rest.w));
+		float stroke = strokes(rest);
 		if (met > 0.0) {
 			vec3 up_to = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
 			float shine = mirrored(up_to, stroke);
-			c *= mix(1.0, 0.90 + 0.20 * at_rest.w, plain);
+			c *= mix(1.0, 0.90 + 0.20 * rest.w, plain);
 			c = mix(c, c * (0.50 + 0.95 * shine) + vec3(0.030, 0.032, 0.036) * shine, plain);
 			c *= mix(1.0, 0.88 + 0.24 * stroke, plain);
 			float worn = clamp(COLOR.g * (0.7 + 0.9 * stroke), 0.0, 1.0);
@@ -253,10 +274,30 @@ void fragment() {
 		} else if (rough > 0.65 && rough < 0.75) {   // leather: blotched, darker in the folds, rubbed pale along the edges
 			c *= mix(1.0, 0.72 + 0.50 * stroke, plain);
 			c = mix(c, c * 1.55 + vec3(0.035, 0.022, 0.012), COLOR.g * 0.8 * plain);
+			if (used > 0.5) {   // pebbled up close, unevenly tanned, scuffed by the day's work
+				vec2 hide = vec2(rest.x + rest.z, rest.y + 0.35 * (rest.x - rest.z)) * 190.0;
+				float close = clamp(1.5 - 1.6 * max(fwidth(hide.x), fwidth(hide.y)), 0.0, 1.0);
+				c *= mix(1.0, 0.80 + 0.40 * grain(hide), close * plain);
+				c *= mix(1.0, 0.84 + 0.32 * grain(vec2(turn_of(rest) * 1.5 + rest.w * 30.0, rest.y * 7.0)), plain);
+				c = mix(c, c * 1.45 + vec3(0.030, 0.022, 0.014), smoothstep(0.62, 0.90, stroke) * 0.30 * used * plain);
+			}
 		} else {   // cloth: dyed by hand, deeper towards the hem, thread showing up close
 			float hem = smoothstep(0.15, 1.25, at_rest.y);
 			c = c * mix(1.0, (0.80 + 0.36 * stroke) * mix(0.74, 1.08, hem), plain) + vec3(0.006, 0.005, 0.006) * stroke * plain;
 			c = mix(c, c * 1.35 + vec3(0.02), COLOR.g * 0.5 * plain);
+			if (used > 0.5) {
+				c *= mix(1.0, 0.80 * weave(rest.xyz), plain);
+				// soft folds hanging down, and every piece from another bolt of cloth
+				float fold = grain(vec2(turn_of(rest) * 1.25 + rest.w * 30.0, rest.y * 1.8));
+				c *= mix(1.0, (0.80 + 0.40 * fold) * (0.93 + 0.14 * rest.w), plain);
+				// bleached by the sun on the shoulders
+				c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * 1.25, 0.10 * used * smoothstep(1.15, 1.5, rest.y) * stroke * plain);
+			}
+			if (used > 1.5) {   // earth on the hem and knees, stains on the lap
+				float blot = grain(vec2(turn_of(rest), rest.y * 14.0) + rest.w * 11.0);
+				float soil = smoothstep(0.75, 0.10, rest.y + (blot - 0.5) * 0.5) * 0.55 + smoothstep(0.66, 0.85, blot) * 0.14;
+				c = mix(c, vec3(0.085, 0.058, 0.036) * (0.7 + 0.6 * stroke), soil * plain);
+			}
 		}
 		c *= mix(0.22, 1.06, COLOR.r) * mix(0.90, 1.05, COLOR.b);
 		// embers between the plates, breathing slowly
