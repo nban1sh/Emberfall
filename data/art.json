@@ -2348,6 +2348,7 @@
       "horse": {
         "file": "animals/forge-farm/draft_horse.glb",
         "height_m": 2.1,
+        "graze_every": 2,
         "clips": {
           "idle": "idle",
           "walk": "walk",
