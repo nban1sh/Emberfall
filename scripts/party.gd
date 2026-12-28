@@ -4,6 +4,8 @@ extends RefCounted
 ## Companions follow you, fight what you fight, and clerics heal. Data in data/adventurers.json.
 
 const PartyTalk = preload("res://scripts/party_talk.gd")
+const Detour = preload("res://scripts/detour.gd")
+const BEHIND := 4.0   # seconds a companion may fail to get nearer before being brought to you
 
 var main
 var cb
@@ -156,6 +158,10 @@ func _bring(e) -> void:
 	var P = main.P
 	# On the watchtower there is little room, so they arrive right beside you.
 	var p := Vector3(P.x, 0, P.z) if P.up else _walkable_near(P.x - sin(P.face) * 3.0, P.z - cos(P.face) * 3.0)
+	if not P.up and not _sees(P, p.x, p.z):
+		p = Vector3(P.x, 0, P.z)   # never on the far side of a wall
+	e.ex.erase("detour")
+	e.ex.erase("behind")
 	e.up = P.up
 	e.x = p.x
 	e.z = p.z
@@ -267,12 +273,37 @@ func _reach(e, foe) -> float:
 	return e.reach if e.reach > 0.0 else 1.9 + foe.r
 
 
+## False when a crypt wall stands between a (someone) and the place x, z: no shooting through stone.
+func _sees(a, x: float, z: float) -> bool:
+	var wd = main.wd
+	if not wd.in_crypt(a.x, a.z):
+		return true
+	var from := Vector2(a.x, a.z)
+	var to := Vector2(x, z)
+	var steps := ceili(from.distance_to(to) / 0.5)
+	for i in range(1, steps):
+		var q := from.lerp(to, float(i) / steps)
+		if not wd.crypt_floor(int(floor(q.x / wd.C - wd.CT0)), int(floor(q.y / wd.C - wd.CZ0))):
+			return false
+	return true
+
+
+## main.gd _move_toward, going round whatever is too wide to slide past. True once there, or given up.
+func _go(e, x: float, z: float, spd: float, dt: float, up: bool = false) -> bool:
+	var there := Vector2(x, z)
+	var to := there
+	if not up and not e.up:   # the watchtower's stairs have waypoints of their own
+		to = Detour.toward(main.wd, e, there, dt)
+	return main._move_toward(e, to.x, to.y, spd, dt, up) and to == there
+
+
 func _fight(e, foe, dt: float) -> void:
 	var d: float = cb.dist(e, foe)
 	var rch := _reach(e, foe)
-	if d > rch:
+	var seen := _sees(e, foe.x, foe.z)
+	if d > rch or not seen:
 		if e.cast == null and not cb.rooted(e):
-			if main._move_toward(e, foe.x, foe.z, 7.0, dt, foe.up) and cb.dist(e, foe) > rch:
+			if _go(e, foe.x, foe.z, 7.0, dt, foe.up) and (cb.dist(e, foe) > rch or not _sees(e, foe.x, foe.z)):
 				# Can't reach it (a tree or wall in the way): give up for a while.
 				e.foe = null
 				e.scan = 4.0
@@ -280,7 +311,7 @@ func _fight(e, foe, dt: float) -> void:
 	else:
 		e.face = lerp_angle(e.face, atan2(foe.x - e.x, foe.z - e.z), minf(1.0, dt * 10.0))
 	e.act_cd -= dt
-	if d <= rch + 0.3 and e.act_cd <= 0.0 and e.cast == null:
+	if seen and d <= rch + 0.3 and e.act_cd <= 0.0 and e.cast == null:
 		var s := _cs(e)
 		e.act_cd = e.swing_time
 		e.atk_t = cb.SWING_ANIM
@@ -353,12 +384,32 @@ func _ai_member(e, dt: float) -> void:
 	var side := -1.0 if i == 0 else 1.0
 	var bx: float = P.x - sin(P.face) * 2.4 + cos(P.face) * side * 1.6
 	var bz: float = P.z - cos(P.face) * 2.4 - sin(P.face) * side * 1.6
+	if not main.wd.walkable(bx, bz, 0.3) or not _sees(P, bx, bz):
+		bx = P.x   # their place is inside a tombstone or past a wall: come to you instead
+		bz = P.z
+	if _left_behind(e, dt):
+		_bring(e)
+		return
 	var d := Vector2(bx - e.x, bz - e.z).length()
 	if d > 1.2:
 		var spd := 7.5 if d > 4.0 else maxf(P.cur_speed, 3.0)
-		main._move_toward(e, bx, bz, spd, dt)
+		_go(e, bx, bz, spd, dt)
 	else:
 		e.face = lerp_angle(e.face, P.face, minf(1.0, dt * 4.0))
+
+
+## Snagged on something: well away from you and no nearer for a while.
+func _left_behind(e, dt: float) -> bool:
+	var far: float = cb.dist(e, main.P)
+	var s: Array = e.ex.get("behind", [INF, 0.0])
+	if far < 8.0:
+		s = [INF, 0.0]
+	elif far < float(s[0]) - 0.5:
+		s = [far, 0.0]
+	else:
+		s = [s[0], float(s[1]) + dt]
+	e.ex["behind"] = s
+	return float(s[1]) > BEHIND
 
 
 func _party_foe(e):
@@ -382,7 +433,7 @@ func _party_foe(e):
 			if m.threat.has(g):
 				engaged = true
 				break
-		if engaged and cb.dist(e, m) < bd:
+		if engaged and cb.dist(e, m) < bd and _sees(e, m.x, m.z):
 			bd = cb.dist(e, m)
 			best = m
 	return best
