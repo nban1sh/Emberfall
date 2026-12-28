@@ -546,7 +546,8 @@ func _fill_character() -> void:
 		pairs.insert(4, ["Off-hand damage", "%d - %d" % [int(float(off["dmg"]) * os.x), int(round(float(off["dmg"]) * os.y))]])
 	for k in STATS:
 		var n := int(it.gear_stat(str(k[0])))
-		pairs.append([str(k[1]), "%d   (%s)" % [n, stat_gives(str(k[0]))]])
+		var gives := stat_gives(str(k[0]))
+		pairs.append([str(k[1]), "%d" % n if gives == "" else "%d   (%s)" % [n, gives]])
 	pairs.append(["Money", it.money_text(it.money)])
 	for pair in pairs:
 		var about := stat_about(str(pair[0]))
@@ -582,10 +583,10 @@ func _num(v: float) -> String:
 	return ("%.2f" % v).rstrip("0").rstrip(".")
 
 
-## Beside a gear stat on the character sheet: what each point gives this class.
+## Beside a gear stat on the character sheet: what each point gives this class, "" for nothing.
 func stat_gives(key: String) -> String:
 	var s := _per_point(key, 1)
-	return "each point: " + s if s != "" else "no use to a " + it.main.combat.class_name_text()
+	return "each point: " + s if s != "" else ""
 
 
 ## The least and most a point of Power adds to one use of the class's abilities.
@@ -626,7 +627,7 @@ func stat_about(name_of_line: String) -> String:
 			var key: String = {"Strength": "str", "Agility": "agi", "Intellect": "int", "Stamina": "sta"}[name_of_line]
 			var one := _per_point(key, 1)
 			if one == "":
-				return "%s does nothing for a %s." % [name_of_line, who]
+				return "%ss get nothing from %s." % [who, name_of_line]
 			return "Each point of %s gives %s." % [name_of_line, one.replace("+", "").replace(", ", " and ")]
 	return ""
 
