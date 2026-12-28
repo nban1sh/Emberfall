@@ -21,7 +21,7 @@ func _initialize() -> void:
 			and is_equal_approx(float(outside[0]), float(ring["x"])) and is_equal_approx(float(outside[1]), float(ring["y"]) + 2.5)):
 		_fail("The Barrow approach was not shifted to the sanctuary site.")
 		passed = false
-	for y in range(3):
+	for y in range(world_data.TOP, world_data.TOP + 3):   # the north edge of the map
 		if world_data.gt(cx, y) != WorldData.TR:
 			_fail("The forest boundary at tile %d,%d was cleared." % [cx, y])
 			passed = false

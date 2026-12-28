@@ -353,7 +353,7 @@
     {
      "kind": "visit",
      "target": "stones",
-     "rise": {"type": "skeleton", "level": [3, 3], "over": {"name": "Risen Skeleton", "hp_mult": 0.6}, "count": 3, "at": [[152, 32], [154, 32], [156, 32], [148, 30], [160, 30], [149, 27], [159, 27], [151, 24], [154, 24], [157, 24]], "text": "The dead climb out of the ground"},
+     "rise": {"type": "skeleton", "level": [3, 3], "over": {"name": "Risen Skeleton", "hp_mult": 0.6}, "count": 3, "at": [[98, -9], [100, -9], [102, -9], [94, -11], [106, -11], [95, -14], [105, -14], [97, -17], [100, -17], [103, -17]], "text": "The dead climb out of the ground"},
      "count": 1,
      "label": "Look over the Forgotten Sanctuary"
     }

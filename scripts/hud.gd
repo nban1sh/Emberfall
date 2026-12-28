@@ -367,14 +367,14 @@ func _place(c: Control, al: float, at: float, ar: float, ab: float, x0: float, y
 
 func _make_map_texture() -> void:
 	var w: int = wd.W
-	var h: int = wd.H
+	var h: int = wd.H - wd.TOP
 	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
 	var cols: Array = []
 	for c in TILE_COLORS:
 		cols.append(Color(c))
 	for y in h:
 		for x in w:
-			img.set_pixel(x, y, cols[wd.gt(x, y)])
+			img.set_pixel(x, y, cols[wd.gt(x, y + wd.TOP)])
 	map_tex = ImageTexture.create_from_image(img)
 	if wd.has_crypt():
 		var ci := Image.create(wd.CW, wd.CH, false, Image.FORMAT_RGB8)
@@ -1936,7 +1936,7 @@ func _draw_minimap() -> void:
 		mini.draw_rect(Rect2(Vector2.ZERO, sz), Color("#141210"))
 		mini.draw_texture_rect_region(crypt_tex, Rect2(Vector2.ZERO, sz), Rect2(px - wd.CT0 - span / 2.0, pz - wd.CZ0 - span / 2.0, span, span))
 	else:
-		mini.draw_texture_rect_region(map_tex, Rect2(Vector2.ZERO, sz), Rect2(px - span / 2.0, pz - span / 2.0, span, span))
+		mini.draw_texture_rect_region(map_tex, Rect2(Vector2.ZERO, sz), Rect2(px - span / 2.0, pz - wd.TOP - span / 2.0, span, span))
 	var sc := sz.x / span
 	var ctr := sz / 2.0
 	for e in main.ents:
@@ -2096,22 +2096,23 @@ func _draw_big_map() -> void:
 	var sz := big_map.size
 	big_map.draw_texture_rect(map_tex, Rect2(Vector2.ZERO, sz), false)
 	var sx := sz.x / float(wd.W)
-	var sy := sz.y / float(wd.H)
+	var sy := sz.y / float(wd.H - wd.TOP)
+	var top: float = wd.TOP
 	var font := ThemeDB.fallback_font
 	for l in wd.landmarks:
 		var on: bool = main.disc.has(l["id"])
-		var p := Vector2((float(l["x"]) + 0.5) * sx, (float(l["y"]) + 0.5) * sy)
+		var p := Vector2((float(l["x"]) + 0.5) * sx, (float(l["y"]) - top + 0.5) * sy)
 		_diamond(big_map, p, 7.0, Color.WHITE if on else Color(1, 1, 1, 0.35))
 		var t := str(l["name"]) if on else "?"
 		var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		big_map.draw_string_outline(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
 		big_map.draw_string(font, p + Vector2(-tw / 2.0, -11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ffe9a8") if on else Color("#bbbbbb"))
 	var C: float = wd.C
-	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), sx / C, false)
-	_draw_ways(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy), 5.0, false)
-	main.guide.draw_big(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, w.y / C * sy))
+	_draw_quest_areas(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, (w.y / C - top) * sy), sx / C, false)
+	_draw_ways(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, (w.y / C - top) * sy), 5.0, false)
+	main.guide.draw_big(big_map, func(w: Vector2) -> Vector2: return Vector2(w.x / C * sx, (w.y / C - top) * sy))
 	var at: Vector3 = main.house.map_pos()
-	_arrow(big_map, Vector2(at.x / C * sx, at.z / C * sy), main.P.face, 10.0, Color("#ff5a3a"))
+	_arrow(big_map, Vector2(at.x / C * sx, (at.z / C - top) * sy), main.P.face, 10.0, Color("#ff5a3a"))
 
 
 # ---------------- quests ----------------

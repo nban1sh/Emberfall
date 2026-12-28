@@ -230,7 +230,7 @@ func _view(when: float) -> Array:
 	if when >= DUSK:
 		var k := smoothstep(0.0, 1.0, (when - DUSK) / (GATE - DUSK))
 		var d: Vector3 = was["door"]
-		return [_at(154.0, 52.0, 20.0).lerp(d + Vector3(0, 3.2, 17.0), k), _at(154.0, 28.0, 1.0).lerp(d + Vector3(0, 2.4, 0), k), 48.0]
+		return [_at(100.0, 11.0, 20.0).lerp(d + Vector3(0, 3.2, 17.0), k), _at(100.0, -13.0, 1.0).lerp(d + Vector3(0, 2.4, 0), k), 48.0]
 	return _flight(when)
 
 

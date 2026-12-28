@@ -679,7 +679,7 @@ func _paving() -> void:
 
 ## The drawn ground's height inside a tile (its two triangles), which differs a little from ground_y.
 func _tri_y(tx: int, ty: int, u: float, v: float) -> float:
-	var k: int = ty * wd.VW + tx
+	var k: int = wd.vi(tx, ty)
 	var a: float = wd.vh[k]
 	var b: float = wd.vh[k + 1]
 	var c: float = wd.vh[k + wd.VW]

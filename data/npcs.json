@@ -1400,8 +1400,8 @@
    "id": "hooded",
    "name": "The Hooded Trader",
    "title": "Rare Wares",
-   "x": 150.0,
-   "y": 32.0,
+   "x": 96,
+   "y": -9,
    "face": 127,
    "look": {
     "uniform": "trader",
@@ -1445,8 +1445,8 @@
    "id": "eadric",
    "name": "Eadric",
    "title": "Barrow Wight",
-   "x": 158.0,
-   "y": 32.0,
+   "x": 104,
+   "y": -9,
    "face": -35,
    "look": {
     "monster": "skeleton",
