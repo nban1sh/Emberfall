@@ -1,6 +1,6 @@
 {
 	"date": "2026-12-27",
 	"new": ["Every armor set's cloak now has a look of its own, with fur, scales, chains, feathers or a sewn sign on the back. Found and crafted cloaks have new looks too."],
-	"changed": ["A cloak keeps its own colors, whatever chest piece you wear with it."],
+	"changed": ["A cloak keeps its own colors, whatever chest piece you wear with it.", "A cloak only shows when you wear one. The Alphahide Hauberk and the Hollow King's Mantle no longer bring one along."],
 	"fixed": ["Cloaks lie over the shoulders instead of hanging from two thin straps, and shoulder plates no longer stand off the back."]
 }

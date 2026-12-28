@@ -545,8 +545,7 @@
       "flavor": "Grey fur over riveted leather.",
       "look": {
         "parts": {
-          "body": "05_C_body",
-          "cape": "05_C_cape"
+          "body": "05_C_body"
         },
         "colors": {
           "cloth2": "#4a5a3a"
@@ -1355,8 +1354,7 @@
       "look": {
         "armor_model": "knight",
         "parts": {
-          "body": "01_A_body",
-          "cape": "01_A_cape"
+          "body": "01_A_body"
         },
         "colors": {
           "cloth2": "#3a2a5a",
