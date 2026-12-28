@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fort Aldmere's walk-in buildings: the keep's great hall built from the village kit's stone
-## pieces, and the floors, ceilings, lamps and furniture inside the barracks, chapel and smithy.
+## pieces, and the floors, ceilings, lamps and furniture inside the barracks, bank and smithy
+## (the chapel: chapel_builder.gd).
 ## world_builder.gd calls keep_hall() for the keep and furnish() at the end of _kit_building().
 ## Furniture also blocks movement: every piece registers a box with world_data.add_solid().
 ## Layouts are written in each building's own frame: x across, z depth, the door at +z.
@@ -530,7 +531,7 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 ## g is the building's own frame (door at +z), lw x ld its size, top the height of the walls.
 func furnish(b: Dictionary, kind: String, g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
 	top_y[kind] = top
-	floor_tiles(g, lw, ld, "Floor_UnevenBrick" if kind in ["chapel", "bank"] else "Floor_WoodDark")
+	floor_tiles(g, lw, ld, "Floor_UnevenBrick" if kind == "bank" else "Floor_WoodDark")
 	ceiling(g, lw, ld, top - 0.15)
 	if b.get("interior", false):
 		g = wb.fort.inside(g, b, 15.0)
@@ -538,8 +539,6 @@ func furnish(b: Dictionary, kind: String, g: Node3D, lw: float, ld: float, top: 
 	match kind:
 		"barracks":
 			_barracks(g, lw, ld, top, door_x)
-		"chapel":
-			_chapel(g, lw, ld, top, door_x)
 		"smithy":
 			_smithy(g, lw, ld, top, door_x)
 		"bank":
@@ -588,52 +587,6 @@ func _barracks(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> vo
 	sconce(g, Vector3(1.6, 2.2, -hz + 0.33), 0.0)
 	chandelier(g, Vector3(-4.0, top - 1.7, -0.5), top - 0.15)
 	chandelier(g, Vector3(4.0, top - 1.7, -0.5), top - 0.15)
-
-
-func _chapel(g: Node3D, lw: float, ld: float, top: float, door_x: float) -> void:
-	var hx := lw / 2.0
-	var hz := ld / 2.0
-	# The bell tower stands in the back-left corner.
-	solid(g, Vector3(-hx + 1.0, 0, -hz + 1.0), 2.4, 2.4, top)
-	var ax := 0.8
-	var az := -hz + 1.1
-	_part(g, wb.box(3.4, 0.2, 2.0), wb.stone_d, Vector3(ax, 0.1, az + 0.2))
-	_part(g, wb.box(2.4, 1.0, 0.95), wb.stone, Vector3(ax, 0.7, az))
-	_part(g, wb.box(2.5, 0.04, 1.0), _m("#ece4d2", "", 0.95), Vector3(ax, 1.22, az), Vector3.ZERO, false)
-	_part(g, wb.box(0.5, 0.9, 0.02), _m("#7c2222", "", 0.95), Vector3(ax, 0.8, az + 0.5), Vector3.ZERO, false)
-	_part(g, wb.box(0.2, 0.92, 0.025), _m("#c8a040", "", 0.4), Vector3(ax, 0.8, az + 0.51), Vector3.ZERO, false)
-	for k in 5:
-		candle(g, Vector3(ax - 1.0 + k * 0.5, 1.24, az - 0.25), 0.18 + 0.08 * float(k % 2))
-	var gm := _m("#c8a040", "#3a2a08", 0.35)
-	_part(g, wb.box(0.08, 1.1, 0.08), gm, Vector3(ax, 1.8, az - 0.3), Vector3.ZERO, false)
-	_part(g, wb.box(0.6, 0.08, 0.08), gm, Vector3(ax, 2.05, az - 0.3), Vector3.ZERO, false)
-	prop(g, "props/stylized-armory/Book.005.fbx", Vector3(ax + 0.6, 1.24, az + 0.1), 0.3, 0.07)
-	solid(g, Vector3(ax, 0, az + 0.1), 3.4, 2.0, 1.4)
-	# Candle stands either side of the altar.
-	for sx in [-1.0, 1.0]:
-		var cp := Vector3(ax + sx * 2.0, 0, az + 0.3)
-		_part(g, wb.cyl(0.03, 0.05, 1.3, 8), gm, cp + Vector3(0, 0.65, 0), Vector3.ZERO, false)
-		_part(g, wb.cyl(0.18, 0.12, 0.05, 10), gm, cp + Vector3(0, 1.3, 0), Vector3.ZERO, false)
-		candle(g, cp + Vector3(0, 1.32, 0), 0.22)
-		solid(g, cp, 0.4, 0.4, 1.4)
-	# A lectern, pews on both sides of the aisle, and banners.
-	var lc := Vector3(door_x + 1.6, 0, az + 2.0)
-	_part(g, wb.box(0.12, 1.1, 0.12), wb.darkw, lc + Vector3(0, 0.55, 0))
-	_part(g, wb.box(0.6, 0.05, 0.45), wb.wood, lc + Vector3(0, 1.15, 0), Vector3(-0.35, 0, 0))
-	prop(g, "props/stylized-armory/Book.001.fbx", lc + Vector3(0, 1.2, 0), 0.0, 0.06)
-	solid(g, lc, 0.6, 0.6, 1.3)
-	for pz in [-0.4, 1.3, 3.0]:
-		pew(g, Vector3(-1.75, 0, pz), 2.6)
-		pew(g, Vector3(door_x + 1.9, 0, pz), 1.6)
-	wall_banner(g, Vector3(ax, 3.4, -hz + 0.36), 0.0, 1.0)
-	for sx in [-1.0, 1.0]:
-		sconce(g, Vector3(sx * (hx - 0.33), 2.2, 0.8), -sx * PI / 2.0)
-	prop(g, "props/stylized-armory/Vase.012.fbx", Vector3(hx - 0.6, 0, -hz + 0.7), 0.0, 0.8)
-	prop(g, "props/stylized-armory/Plant.002.fbx", Vector3(hx - 0.6, 0.75, -hz + 0.7), 0.0, 0.6)
-	# (the corner with the vase, behind the candle stand and the lectern, is closed: nobody could walk out of it)
-	solid(g, Vector3(hx - 0.7, 0, -hz + 1.8), 1.4, 3.6, 1.4)
-	lamp(g, Vector3(ax, 2.4, az + 1.6), "#ffc883", 9.0)
-	lamp(g, Vector3(0, top - 1.0, 2.2), "#ffc27a", 8.0)
 
 
 ## The bank's front room. The counter, the bars and the vault behind them are drawn by fort_square.gd bank().
