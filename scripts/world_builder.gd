@@ -10,6 +10,7 @@ const CryptBuilder = preload("res://scripts/crypt_builder.gd")
 const WorldCache = preload("res://scripts/world_cache.gd")
 const FarTrees = preload("res://scripts/far_trees.gd")
 const StoneBlocks = preload("res://scripts/stone_blocks.gd")
+const ChapelBuilder = preload("res://scripts/chapel_builder.gd")
 const PaintedFlame = preload("res://scripts/painted_flame.gd")
 const CHUNK := 40.0
 const CHUNK_SMALL := 20.0
@@ -1497,12 +1498,16 @@ func _kit_put(g: Node3D, nm: String, pos: Vector3, ry: float = 0.0, scl: Vector3
 
 ## A house built from the village kit's 2 m wall pieces: timber and plaster or brick walls with
 ## round-topped doors and windows (glazed frames and open shutters), a round-tile roof with brick
-## gables, and a chimney. The door faces the courtyard (barracks and chapel east, smithy west).
+## gables, and a chimney. The door faces the courtyard (barracks east, smithy west).
+## The chapel has a builder of its own (chapel_builder.gd).
 ## The ridge runs along the longer side, and the roof piece nearest in size is stretched to fit.
 ## False when the kit is missing, so the plain procedural building is made instead.
 func _kit_building(b: Dictionary, kind: String) -> bool:
 	if _kit_mesh("Wall_Plaster_Straight") == null:
 		return false
+	if kind == "chapel":
+		ChapelBuilder.new().build(self, b)
+		return true
 	var w := float(b["w"]) * C
 	var dd := float(b["h"]) * C
 	var cx := float(b["x"]) * C + w / 2.0
@@ -1511,7 +1516,7 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	var gy := _bmin(b) + (0.02 if inside else 0.15)
 	# Local +z is the door side.
 	var face := 0.0
-	if kind in ["barracks", "chapel"]:
+	if kind == "barracks":
 		face = PI / 2.0
 	elif kind == "smithy":
 		face = -PI / 2.0
@@ -1526,8 +1531,8 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	# Stone footing so the walls never float on a slope, and a dark inside behind the windows.
 	part(g, box(lw + 0.5, 1.0, ld + 0.5), stone_d, Vector3(0, -0.45, 0))
 	var barn := kind == "barn"
-	var brick := barn or kind in ["chapel", "smithy", "bank"]
-	var all_brick := kind in ["chapel", "bank"]
+	var brick := barn or kind in ["smithy", "bank"]
+	var all_brick := kind == "bank"
 	var rows := 1 if (kind == "smithy" and not inside) else 2
 	var wall_h := 3.12
 	if not inside:
@@ -1625,32 +1630,6 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 		_kit_put(g, "Prop_Chimney2", Vector3(-lw / 2.0 + 1.4, top + 0.4, -ld / 2.0 + 1.6))
 	else:
 		_kit_put(g, "Prop_Chimney", Vector3(lw / 2.0 - 1.4, top + 1.2, -ld / 2.0 + 2.0))
-	if kind == "chapel":
-		# A brick bell tower at the back corner, open at the top, with its own little roof.
-		var tp := Vector3(-lw / 2.0 + 1.0, 0, -ld / 2.0 + 1.0)
-		for row in 4:
-			var y2 := row * wall_h
-			var nm2 := "Wall_UnevenBrick_Window_Thin_Round" if row == 3 else "Wall_UnevenBrick_Straight"
-			for k in 4:
-				var ry2 := k * PI / 2.0
-				_kit_put(g, nm2, tp + Vector3(0, y2, 0) + Basis(Vector3.UP, ry2) * Vector3(0, 0, 1.0), ry2)
-			for sx in [-1.0, 1.0]:
-				for sz in [-1.0, 1.0]:
-					if blocks == null:
-						fort.quoin(g.transform * (tp + Vector3(sx, y2, sz)), face, wall_h, false, Vector2(-sx, -sz))
-		_kit_put(g, "Roof_RoundTiles_4x4", tp + Vector3(0, 4 * wall_h, 0), 0.0, Vector3(0.55, 0.7, 0.55))
-		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, 1.1), 0.0, Vector3(0.55, 0.7, 1.0))
-		_kit_put(g, "Roof_Front_Brick4", tp + Vector3(0, 4 * wall_h, -1.1), PI, Vector3(0.55, 0.7, 1.0))
-		var bell := mat("#b08a3a", "", 0.35)
-		part(g, cyl(0.25, 0.45, 0.6, 12), bell, tp + Vector3(0, 3 * wall_h + 1.6, 0))
-		if blocks != null:
-			# Its two lower storeys share the building's corner, whose stones are laid already.
-			var slits: Array = []
-			for side in 4:
-				slits.append([StoneBlocks.hole("thin", 0.0, 3 * wall_h)])
-			blocks.storeys(Transform3D(Basis(), tp), 2.0, 2.0, 2, 4, slits)
-			for c in [Vector2(1, -1), Vector2(-1, 1)]:
-				blocks.corner(Transform3D(Basis(), tp + Vector3(c.x, 0, c.y)), -0.1, 2 * wall_h, -c)
 	if blocks != null:
 		blocks.done(g)
 	if inside and kb != null:

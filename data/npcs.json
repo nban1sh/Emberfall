@@ -807,8 +807,8 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 100.9,
-   "y": 120.05,
+   "x": 100.5,
+   "y": 120.95,
    "face": -90,
    "look": {
     "uniform": "clergy",

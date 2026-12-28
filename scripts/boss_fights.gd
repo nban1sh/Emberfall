@@ -1865,6 +1865,7 @@ func _draw(m, w: Dictionary, col = null, pool := false) -> void:
 			cb.attacks.pool_flames(root, float(mk["radius"]))
 	else:
 		mat.shader = _mark_sh
+		mat.set_shader_parameter("deep", cb.marks.red_floor())
 	var c: Color = col if col != null else (Comfort.color("safe") if shape == "safe" else Comfort.ground(Color(1.0, 0.27, 0.12).lerp(Color(str(mk.get("color", "#ff4020"))), 0.45)))
 	if mk.get("faint", false):
 		c.a = 0.45
