@@ -999,7 +999,6 @@ func _delivered() -> void:
 	var lvr: Array = wd.cr["level_info"][floor_n - 1]["mob_levels"]
 	var lv: float = (cmb.power(float(lvr[0])) + cmb.power(float(lvr[1]))) * 0.5
 	var pay := roundi((2.0 + lv) * worth)
-	pay = main.backgrounds.coins(pay)
 	main.items.money += pay
 	main.items._changed()
 	main.hud.chat("loot", "%s gives you %s." % [e.name, main.items.money_text(pay)])

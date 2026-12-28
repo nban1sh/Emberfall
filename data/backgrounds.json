@@ -1,22 +1,21 @@
 {
-	"about": "What a new character did before the capital sent them (scripts/backgrounds.gd). bonus: health = more maximum health, coin = more silver from loot, chests and crypt rewards, low_damage = more damage while below half health, dead_damage = more damage to the creatures listed in 'dead'. vane takes the place of the class remark in the first quest; say goes in front of what that person says when the first quest sends the player to them. Characters made before backgrounds have none.",
+	"about": "What a new character did before the capital sent them (scripts/backgrounds.gd). bonus: health = more maximum health, speed = faster basic attacks and spellcasting, low_damage = more damage while below half health, crit = added to the chance of a critical hit. vane takes the place of the class remark in the first quest; say goes in front of what that person says when the first quest sends the player to them. Characters made before backgrounds have none.",
 	"backgrounds": [
 		{"id": "soldier", "name": "Soldier", "desc": "You served in the capital's army. The order for a platoon came back with one name on it: yours.",
 			"gain": "5% more health.", "bonus": {"health": 0.05},
 			"vane": "A soldier. One. Where's the rest of your company?",
 			"say": {"hilde": "Army boots. I've resoled a few of those.", "aldous": "A soldier. I did ask them for more of you."}},
-		{"id": "bounty_hunter", "name": "Bounty Hunter", "desc": "You hunt for pay. The capital found one contract cheaper than a platoon.",
-			"gain": "5% more silver from loot, chests and crypt rewards.", "bonus": {"coin": 0.05},
-			"vane": "A bounty hunter. So I'm cheaper than a platoon.",
-			"say": {"marta": "Paid by the head, are you? Then you'll have things to sell.", "hilde": "A hunter for hire. I like a customer who gets paid."}},
+		{"id": "mercenary", "name": "Mercenary", "desc": "You fight for pay. The capital found one contract cheaper than a platoon.",
+			"gain": "5% faster attacks and spellcasting.", "bonus": {"speed": 0.05},
+			"vane": "A mercenary. So I'm cheaper than a platoon.",
+			"say": {"marta": "Paid to be here, are you? Then you'll have things to sell.", "hilde": "A hired hand. I like a customer who gets paid."}},
 		{"id": "thrill_seeker", "name": "Thrill Seeker", "desc": "You heard of a road nobody wanted and put your hand up.",
 			"gain": "10% more damage while below half health.", "bonus": {"low_damage": 0.10},
 			"vane": "You volunteered? Nobody volunteers for this road.",
 			"say": {"marta": "They tell me you asked to come here. On purpose!", "aldous": "You chose this? Then please try not to enjoy it too much."}},
 		{"id": "specialist", "name": "Specialist", "desc": "You study the restless dead. Someone at the capital read Brother Aldous's letter after all.",
-			"gain": "5% more damage to the dead.", "bonus": {"dead_damage": 0.05},
+			"gain": "Critical hits 15% of the time instead of 10%.", "bonus": {"crit": 0.05},
 			"vane": "So someone there actually read Aldous's letter.",
 			"say": {"aldous": "They read it! Oh, I have so much to show you.", "hilde": "Aldous's expert, then. He'll talk your ear off."}}
-	],
-	"dead": ["skeleton", "warden", "hollow_king", "zombie", "ghoul", "bonecaller", "gravewife", "gutmaw", "gaol_skeleton", "gaol_warden", "chained_thrall", "starved_prisoner", "keeper_hollis", "mother_wrack", "gaoler", "ember_dead", "cinder_ghoul", "ash_priest", "ashen_abbot", "cinderhulk", "vhalgrath", "bone_heap", "wrack_echo", "palace_guard", "waxen_ghoul", "marble_guard", "pale_courtier", "court_captain", "pale_huntsman", "queen_ysmere"]
+	]
 }

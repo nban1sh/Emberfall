@@ -1334,7 +1334,6 @@ func _left_in(c) -> int:
 func _get_coins(m: int) -> void:
 	if m <= 0:
 		return
-	m = main.backgrounds.coins(m)
 	money += m
 	main.sfx("coin")
 	hud.chat("loot", "You loot " + money_text(m) + ".")

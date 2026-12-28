@@ -46,7 +46,7 @@ func _run() -> void:
 	_start("")
 	var plain: float = main.P.max_hp
 	_ok(bgs.id == "" and "hold a line" in main.qs.text_of(_welcome()), "none: the class remark stays")
-	_ok(bgs.coins(100) == 100 and bgs.say("hilde", "Hi.") == "Hi.", "none: nothing changes")
+	_ok(bgs.speed() == 1.0 and bgs.say("hilde", "Hi.") == "Hi.", "none: nothing changes")
 	for b in bgs.list():
 		var id := str(b["id"])
 		main.delete_slot(main.slot)
@@ -60,21 +60,12 @@ func _run() -> void:
 		main.continue_game()
 		_ok(bgs.id == id, id + ": loads again")
 		_ok(is_equal_approx(main.P.max_hp, roundf(plain * bgs.health_mult())), id + ": health %d of %d" % [main.P.max_hp, plain])
-	for t in bgs.data["dead"]:
-		_ok(main.combat.ed["types"].has(t), "dead list: no creature " + t)
-	var foe = main.P.get_script().new()
-	foe.mob_type = "zombie"
 	bgs.pick("specialist")
-	_ok(is_equal_approx(bgs.out_mult(foe), 1.05), "specialist against the dead")
-	foe.mob_type = "wolf"
-	_ok(is_equal_approx(bgs.out_mult(foe), 1.0), "specialist against a wolf")
+	_ok(is_equal_approx(bgs.crit(), 0.05) and is_equal_approx(bgs.out_mult(), 1.0), "specialist: more critical hits only")
 	bgs.pick("thrill_seeker")
 	main.P.hp = main.P.max_hp * 0.4
-	_ok(is_equal_approx(bgs.out_mult(foe), 1.1), "thrill seeker below half")
+	_ok(is_equal_approx(bgs.out_mult(), 1.1), "thrill seeker below half")
 	main.P.hp = main.P.max_hp
-	_ok(is_equal_approx(bgs.out_mult(foe), 1.0), "thrill seeker above half")
-	bgs.pick("bounty_hunter")
-	var got := 0
-	for i in 100:
-		got += bgs.coins(3)
-	_ok(got == 315, "bounty hunter: %d from 300" % got)
+	_ok(is_equal_approx(bgs.out_mult(), 1.0), "thrill seeker above half")
+	bgs.pick("mercenary")
+	_ok(is_equal_approx(bgs.speed(), 1.05), "mercenary: faster")

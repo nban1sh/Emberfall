@@ -165,7 +165,6 @@ func _win() -> void:
 	if it.add(gift, 1) > 0:
 		coins += int(it.item(gift)["price"])   # no room for it: its price instead
 		gift = ""
-	coins = main.backgrounds.coins(coins)
 	it.money += coins
 	it._pop_coins(coins)
 	if gift != "":

@@ -6,7 +6,6 @@ extends RefCounted
 var main
 var data: Dictionary = {}
 var id := ""
-var _part := 0.0   # silver owed: 5% of a few coins is less than one, so it is kept until it makes one
 
 
 func _init(m) -> void:
@@ -18,7 +17,6 @@ func _init(m) -> void:
 
 func pick(new_id: String) -> void:
 	id = new_id if not _entry(new_id).is_empty() else ""
-	_part = 0.0
 
 
 func list() -> Array:
@@ -44,23 +42,20 @@ func health_mult() -> float:
 	return 1.0 + _bonus("health")
 
 
-## What the player's blows, spells and bleeds on this creature are multiplied by.
-func out_mult(t) -> float:
-	var m := 1.0
+## What the player's blows, spells and bleeds are multiplied by.
+func out_mult() -> float:
 	var P = main.P
-	if P.hp < P.max_hp * 0.5:
-		m += _bonus("low_damage")
-	if str(t.mob_type) in data.get("dead", []):
-		m += _bonus("dead_damage")
-	return m
+	return 1.0 + (_bonus("low_damage") if P.hp < P.max_hp * 0.5 else 0.0)
 
 
-## Silver picked up or given, with the Bounty Hunter's share on top.
-func coins(m: int) -> int:
-	_part += m * _bonus("coin")
-	var more := int(_part + 0.001)
-	_part -= more
-	return m + more
+## Added to the player's chance of a critical hit.
+func crit() -> float:
+	return _bonus("crit")
+
+
+## What the player's attack and casting speed are multiplied by.
+func speed() -> float:
+	return 1.0 + _bonus("speed")
 
 
 ## Captain Vane's remark in the first quest, or "" for a character with no background.
