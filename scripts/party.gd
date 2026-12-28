@@ -395,7 +395,7 @@ func _ai_member(e, dt: float) -> void:
 		return
 	var d := Vector2(bx - e.x, bz - e.z).length()
 	if d > 1.2:
-		var spd := 7.5 if d > 4.0 else maxf(P.cur_speed, 3.0)
+		var spd := maxf(P.cur_speed, 7.5 if d > 4.0 else 3.0)   # they keep up with a faster player
 		_go(e, bx, bz, spd, dt)
 	else:
 		e.face = lerp_angle(e.face, P.face, minf(1.0, dt * 4.0))
