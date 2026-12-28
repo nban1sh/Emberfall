@@ -214,7 +214,7 @@ func _fly() -> void:
 	var to: Array = k.map(func(f): return _at(f[4], f[5], f[6]))
 	_look((from[1] as Vector3).cubic_interpolate_in_time(from[2], from[0], from[3], w, span, before, after),
 		(to[1] as Vector3).cubic_interpolate_in_time(to[2], to[0], to[3], w, span, before, after), lerpf(k[1][7], k[2][7], w))
-	if t > 24.0:   # the rider is in: the people below the camera wake up
+	if t > 26.1:   # the rider is in under the gate: the people below the camera wake up
 		horse["root"].visible = false
 		main.P.m["root"].visible = false
 		_stand(Vector3(main.cam.global_position.x, 0, main.cam.global_position.z - 24.0))
