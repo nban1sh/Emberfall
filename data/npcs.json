@@ -71,7 +71,7 @@
    },
    "lines": [
     "Hold on. Oh, you're all right. Go on through.",
-    "You can't go south past the waystone, the road's closed. Don't ask me why, it came from the capital.",
+    "They shut the south road behind you. Nobody gets past the waystone now. Don't ask me why, it came from the capital.",
     "Careful on the east road. The deer run right out in front of you."
    ],
    "services": [
@@ -746,7 +746,7 @@
    "lines": [
     "Check your boots before you go out. I've seen more people hurt by a loose lace than you'd believe.",
     "You can practise on the straw men out by the keep. They don't bite.",
-    "You're new, are you? Good. We need people."
+    "You're the one from the capital? Good. We asked for more, but good."
    ],
    "services": [
     {

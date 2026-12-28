@@ -2379,7 +2379,7 @@ func _dialog_quest(qid: String) -> void:
 	if ready:
 		dlg_box.add_child(_wrap(str(q.get("end", "Well done.")), 16))
 	else:
-		dlg_box.add_child(_wrap(str(q["text"]), 16))
+		dlg_box.add_child(_wrap(qref.text_of(q), 16))
 	dlg_box.add_child(_label("Objectives", 17, GOLD, true))
 	if active:
 		for line in _obj_lines(q):

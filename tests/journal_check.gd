@@ -133,7 +133,7 @@ func _quests() -> void:
 		_ok(j._npc_name(str(q["giver"])) != str(q["giver"]), "%s: giver has a name" % q["id"])
 		_ok(j._npc_name(main.qs.turn_in_of(q)) != main.qs.turn_in_of(q), "%s: taker has a name" % q["id"])
 		j._turn_to(str(q["id"]))
-		_ok((await _page()).contains(str(q["text"])), "%s: page has its text" % q["id"])
+		_ok((await _page()).contains(main.qs.text_of(q)), "%s: page has its text" % q["id"])
 
 
 func _tips() -> void:
