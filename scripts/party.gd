@@ -12,6 +12,8 @@ var data: Dictionary = {}
 var advs: Array = []
 var rng := RandomNumberGenerator.new()
 var talk = PartyTalk.new()   # party_talk.gd: what they say
+var gear = preload("res://scripts/party_gear.gd").new()   # what each adventurer has earned
+var gear_of = null   # whose gear the Group Finder is showing
 # interface
 var gf_box: VBoxContainer
 var gf_list: VBoxContainer
@@ -31,6 +33,7 @@ func load_data() -> void:
 
 func setup(main_ref) -> void:
 	main = main_ref
+	gear.main = main_ref
 	cb = main.combat
 	hud = main.hud
 	for r in data.get("roster", []):
@@ -53,8 +56,8 @@ func _cs(e) -> Dictionary:
 
 func _lv_stat(e, key: String) -> float:
 	var v = _cs(e).get(key, [1, 0])
-	# Party members gear up alongside you: your crypt set pieces count as extra levels for them.
-	var g: int = main.items.gear_levels() if e.in_party and main.items != null else 0
+	# Their own gear counts as extra levels, and never less than half of yours (party_gear.gd).
+	var g: int = gear.levels(e.adv_id) if e.in_party and main.items != null else 0
 	return float(v[0]) + (main.combat.power(e.lv) - 1.0 + float(g)) * float(v[1])
 
 
@@ -203,9 +206,9 @@ func tick(dt: float) -> void:
 			if cb.now > e.respawn_at:
 				_revive(e)
 		else:
-			if e.in_party and (e.lv != P.lv or int(e.ex.get("gear_lv", 0)) != main.items.gear_levels()):
+			if e.in_party and (e.lv != P.lv or int(e.ex.get("gear_lv", 0)) != gear.levels(e.adv_id)):
 				e.lv = P.lv
-				e.ex["gear_lv"] = main.items.gear_levels()
+				e.ex["gear_lv"] = gear.levels(e.adv_id)
 				_restat(e)
 			if cb.now - e.combat_t > 5.0 and e.hp < e.max_hp:
 				e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.04 * dt)
@@ -222,7 +225,7 @@ func tick(dt: float) -> void:
 	t_ui += dt
 	if t_ui > 0.25:
 		t_ui = 0.0
-		if hud.panels["group"].visible:
+		if hud.panels["group"].visible and gear_of == null:
 			_fill_list()
 
 
@@ -486,6 +489,7 @@ func _on_frame_input(ev: InputEvent, i: int) -> void:
 
 func toggle() -> void:
 	hud.toggle_panel("group")
+	gear_of = null
 	if hud.panels["group"].visible:
 		_fill_list()
 
@@ -509,6 +513,9 @@ func _update_frames() -> void:
 
 func _fill_list() -> void:
 	hud._clear(gf_list)
+	if gear_of != null:
+		_fill_gear(gear_of)
+		return
 	var full := members().size() >= int(data.get("party_size", 2))
 	for e in advs:
 		var row := HBoxContainer.new()
@@ -526,9 +533,43 @@ func _fill_list() -> void:
 			status = "With you" if e.foe == null else "Fighting beside you"
 		var sub: Label = hud._label("Level " + str(e.lv) + " " + e.title + " · " + e.role.capitalize() + " · " + status, 13, hud.DIM)
 		v.add_child(sub)
+		row.add_child(hud._button("Gear", _show_gear.bind(e)))
 		if e.in_party:
 			row.add_child(hud._button("Remove", remove.bind(e)))
 		else:
 			var b: Button = hud._button("Invite", invite.bind(e))
 			b.disabled = full or e.dead
 			row.add_child(b)
+
+
+func _show_gear(e) -> void:
+	gear_of = e
+	_fill_list()
+
+
+## What one adventurer wears, with the usual card for each piece under the mouse.
+func _fill_gear(e) -> void:
+	var head := HBoxContainer.new()
+	gf_list.add_child(head)
+	var nm: Label = hud._label(e.name + "'s gear", 16, hud.INK, true)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(nm)
+	head.add_child(hud._button("Back", _show_gear.bind(null)))
+	var own: int = gear.own_levels(e.adv_id)
+	var say := "Worth %d extra levels." % own
+	if e.in_party and gear.levels(e.adv_id) > own:
+		say = "Worth %d extra levels. They fight with %d, half of what yours is worth." % [own, gear.levels(e.adv_id)]
+	gf_list.add_child(hud._wrap(say, 13, hud.DIM))
+	var mine: Dictionary = gear.worn.get(e.adv_id, {})
+	if mine.is_empty():
+		gf_list.add_child(hud._wrap("Nothing earned yet. Take them into the crypt.", 14))
+	var items = main.items
+	for slot in items.data["slot_order"]:
+		if not mine.has(slot):
+			continue
+		var id := str(mine[slot])
+		var kind := str(items.slot_kind(slot))
+		var l: Label = hud._label("%s:  %s" % [str(items.data["slots"].get(kind, kind)), str(items.item(id)["name"])], 14, items.rarity_color(id))
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		main.inv_ui.hook_tip(l, id)
+		gf_list.add_child(l)
