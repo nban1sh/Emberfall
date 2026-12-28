@@ -103,13 +103,20 @@ func _run() -> void:
 		if m != wolf and Vector2(m.x - wolf.x, m.z - wolf.z).length() < 30.0:
 			m.dead = true
 			m.m["root"].visible = false
-	wolf.dead = true
-	for i in 30:
-		main.items.on_kill(wolf)
-		if not main.items.corpses.is_empty():
-			break
+	main.combat.kill(wolf)
+	var own: Array = main.items.corpses.filter(func(c): return c["e"] == wolf)
+	var body: Dictionary = own[0] if not own.is_empty() else main.items.corpses[0]   # a wolf can leave nothing
+	var be = body["e"]
+	be.x = wolf.x
+	be.z = wolf.z
+	be.y = wolf.y
 	var at_body := Vector3(wolf.x, wolf.y + 0.3, wolf.z)
 	await _stand(at_body, 3.0)
+	for m in main.combat.mobs:   # whoever wandered up since
+		if m != wolf:
+			m.dead = true
+			m.respawn_at = INF
+			m.m["root"].visible = false
 	await _look(at_body, "loot", "a body", "body")
 
 	var chest: Vector2 = main.bank_ui.chest
