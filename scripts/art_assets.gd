@@ -3028,9 +3028,16 @@ func make_animal(kind: String, o: Dictionary) -> Dictionary:
 				set_name = "camp_" + moves
 			if GoblinMoves.TOOLS.has(moves):
 				GoblinMoves.new().hold(sk, root, moves)
+	# Every other horse grazes whenever it is standing.
+	var every := int(spec.get("graze_every", 0))
+	if ap != null and every > 0 and roles.has("eat") and int(o.get("variant", 0)) % every == every - 1:
+		ap.get_animation(roles["eat"]).loop_mode = Animation.LOOP_LINEAR
+		roles["idle"] = roles["eat"]
 	if ap != null and roles.has("idle"):
 		ap.play(roles["idle"], -1, 1.0, false)
-		ap.seek(fmod(float(o.get("variant", 0)) * 0.37, maxf(ap.get_animation(roles["idle"]).length, 0.1)), true)
+		# neighbours start at different moments, so they don't move as one
+		var apart := 4.3 if spec.has("graze_every") else 0.37
+		ap.seek(fmod(float(o.get("variant", 0)) * apart, maxf(ap.get_animation(roles["idle"]).length, 0.1)), true)
 	# Callers that nod a "head" get a spare node, so the whole body doesn't tilt.
 	var neck := Node3D.new()
 	root.add_child(neck)
