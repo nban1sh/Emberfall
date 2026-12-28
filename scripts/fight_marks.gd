@@ -6,6 +6,7 @@ extends RefCounted
 
 const GOLD := Color("#ffc04a")
 const EMBER := Color("#ff7a1c")
+const RED_FLOORS := 13   # the floors from here down glow red and orange
 const IRON := Color("#a9b4c6")
 const FROST := Color("#7fc4ff")
 const CLAWS := 0       # ground_ring.gdshader "style"
@@ -135,7 +136,15 @@ func ring(r: float, col: Color, style := EDGE, more := {}) -> MeshInstance3D:
 func circle(r: float, col: Color, good := false) -> MeshInstance3D:
 	var mi: MeshInstance3D = fx._mi(cb.main.fights._fan(TAU, 0.0, r), fx._mat("danger_mark", {"col": col, "good": 1.0 if good else 0.0}))
 	mi.material_override.render_priority = 2
+	mi.material_override.set_shader_parameter("deep", red_floor())
 	return mi
+
+
+## 1 while the player is on one of the crypt's red floors, where a warning is drawn darker (danger_mark.gdshader).
+func red_floor() -> float:
+	var wd = cb.main.wd
+	var P = cb.main.P
+	return 1.0 if wd.in_crypt(P.x, P.z) and wd.crypt_level(P.x / wd.C - wd.CT0) >= RED_FLOORS else 0.0
 
 
 func _flat(nm: String, r: float, m: Material) -> MeshInstance3D:
