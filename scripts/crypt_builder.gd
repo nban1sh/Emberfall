@@ -32,6 +32,7 @@ const ThroneRoom = preload("res://scripts/throne_room.gd")
 const BossDoors = preload("res://scripts/boss_doors.gd")
 const FLOOR_SHADER := preload("res://assets/shaders/crypt_floor.gdshader")
 const WALL_SHADER := preload("res://assets/shaders/crypt_wall.gdshader")
+const ROOF_SHADER := preload("res://assets/shaders/crypt_roof.gdshader")
 var base_root: Node3D      # world_builder's root, where the level nodes hang
 var levels := {}           # n -> Node3D, the levels built so far
 var lv := 0                # level being built
@@ -263,6 +264,8 @@ func _shell() -> void:
 			# overhead the masonry has given way to the rock it was cut from
 			ceil_m = theme_mat("stone2", LOOKS.get(lv, {}).get("wall", WALLS[theme])["ceil"], 4.0)
 		var cmat: Material = _vc_variant(ceil_m, Color(0.42, 0.4, 0.38))
+		if rock_wall != null:
+			cmat = _roof_mat(rock_wall)
 		var fmat: Material = _floor_mat()
 		if fmat == null:
 			fmat = _vc_variant(floor_m, Color(1, 1, 1))
@@ -439,6 +442,43 @@ func _wall_mat() -> Material:
 	return m
 
 
+# The roof is the wall's own stone, darker for the soot. The caves' is lighter: it hangs high, far from any lamp,
+# but on floor 7 the goblins' own lamps hang under it.
+const ROOF := {"barrow": 0.62, "gaol": 0.62, "deep": 1.5, "vault": 0.6, "court": 0.55}
+const ROOF_AT := {7: 0.95}
+
+
+## The ceiling of the part being built (assets/shaders/crypt_roof.gdshader), in the colours of its walls.
+func _roof_mat(wall: ShaderMaterial) -> Material:
+	var key := "roof/%s%d" % [theme, lv if LOOKS.has(lv) or ROOF_AT.has(lv) else 0]
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = ROOF_SHADER
+	for u in ROOF_SHADER.get_shader_uniform_list():
+		m.set_shader_parameter(str(u["name"]), wall.get_shader_parameter(str(u["name"])))
+	m.set_shader_parameter("dark", pow(float(ROOF_AT.get(lv, ROOF[theme])), 2.2))
+	_theme_mats[key] = m
+	return m
+
+
+## The vaults' ribs: plain cut stone, the colour of the pillars.
+func _rib_mat() -> Material:
+	var key := "rib/" + theme
+	if _theme_mats.has(key):
+		return _theme_mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = ROOF_SHADER
+	m.set_shader_parameter("wall_tex", load("res://assets/crypt/textures/stone2.jpg"))
+	m.set_shader_parameter("wall_n", load("res://assets/crypt/textures/stone2_n.jpg"))
+	m.set_shader_parameter("noise_tex", _floor_noise)
+	m.set_shader_parameter("wall_tint", CryptDecor.STONEWORK[theme])
+	m.set_shader_parameter("wall_size", 2.4)
+	m.set_shader_parameter("dark", 1.6)
+	_theme_mats[key] = m
+	return m
+
+
 ## The barrow's own stone, painted by the cave's vertex shading.
 func _vc_mat(key: String, tint: Color) -> Material:
 	if wb.assets != null and wb.assets.has_tex(key):
@@ -543,6 +583,9 @@ func _cave_shell(wmat: Material, cmat: Material, fmat: Material) -> void:
 				mi.visible = false
 			"ceil":
 				mi.material_override = cmat
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			"rib":
+				mi.material_override = _rib_mat()
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_:
 				mi.material_override = fmat
