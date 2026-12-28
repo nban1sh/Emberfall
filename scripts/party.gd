@@ -278,17 +278,7 @@ func _reach(e, foe) -> float:
 
 ## False when a crypt wall stands between a (someone) and the place x, z: no shooting through stone.
 func _sees(a, x: float, z: float) -> bool:
-	var wd = main.wd
-	if not wd.in_crypt(a.x, a.z):
-		return true
-	var from := Vector2(a.x, a.z)
-	var to := Vector2(x, z)
-	var steps := ceili(from.distance_to(to) / 0.5)
-	for i in range(1, steps):
-		var q := from.lerp(to, float(i) / steps)
-		if not wd.crypt_floor(int(floor(q.x / wd.C - wd.CT0)), int(floor(q.y / wd.C - wd.CZ0))):
-			return false
-	return true
+	return main.wd.crypt_sees(a.x, a.z, x, z)
 
 
 ## main.gd _move_toward, going round whatever is too wide to slide past. True once there, or given up.

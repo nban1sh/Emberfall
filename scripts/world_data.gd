@@ -1434,6 +1434,20 @@ func crypt_floor(x: int, y: int) -> bool:
 	return x >= 0 and y >= 0 and x < CW and y < CH and (cmap[y * CW + x] != WL or hollow.has(y * CW + x))
 
 
+## False when a crypt wall stands between two places: nothing is seen or shot through stone. Outdoors, always true.
+func crypt_sees(ax: float, az: float, bx: float, bz: float) -> bool:
+	if not in_crypt(ax, az):
+		return true
+	var from := Vector2(ax, az)
+	var to := Vector2(bx, bz)
+	var steps := ceili(from.distance_to(to) / 0.5)
+	for i in range(1, steps):
+		var q := from.lerp(to, float(i) / steps)
+		if not crypt_floor(int(floor(q.x / C - CT0)), int(floor(q.y / C - CZ0))):
+			return false
+	return true
+
+
 func _barrow_surface() -> void:
 	if cr.is_empty():
 		return
