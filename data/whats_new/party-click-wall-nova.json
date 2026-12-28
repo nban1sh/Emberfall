@@ -1,0 +1,9 @@
+{
+	"date": "2026-12-28",
+	"changed": ["Holy Nova now heals your party members within 8 yards as well as you."],
+	"fixed": [
+		"You can click a party member anywhere on their body to select them.",
+		"Companions no longer shoot through crypt walls.",
+		"Companions find their way round things instead of getting snagged, and catch up if they are left behind."
+	]
+}
