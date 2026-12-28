@@ -34,6 +34,7 @@ const Portal = preload("res://scripts/portal.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const Lessons = preload("res://scripts/lessons.gd")
 const Guide = preload("res://scripts/guide.gd")
+const HoverTip := preload("res://scripts/hover_tip.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Keys = preload("res://scripts/keys.gd")
@@ -380,6 +381,7 @@ func _ready() -> void:
 		combat.spawn_rest()
 	qs.setup(self)
 	hud.setup_quests(qs)
+	HoverTip.new().setup(self)   # what's under the mouse, and the arrow over it
 	guide = Guide.new()
 	guide.setup(self)
 	lessons = Lessons.new()
@@ -2756,10 +2758,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		var held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-		if not held:
-			# A pointing hand over anyone you can talk to.
-			var over := _npc_under(mm.position) != null
-			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if over else Input.CURSOR_ARROW)
 		if held and press_btn != 0:
 			if not dragging and mm.position.distance_to(press_pos) > 6.0:
 				dragging = true
