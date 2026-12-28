@@ -1,6 +1,6 @@
 extends RefCounted
-## Set bonuses: wearing enough pieces of one set wakes its bonuses, one after another. Most sets are the
-## seven pieces of armour; some are smaller (five pieces, jewellery, a weapon and its necklace).
+## Set bonuses: wearing enough pieces of one set wakes its bonuses, one after another. A set is seven pieces
+## of armour, or five; jewellery and weapons belong to none.
 ## All content is in data/armor_sets.json; which piece belongs to which is in items.json: "bonus_set" is the
 ## set whose bonuses a piece counts for, while "set" is only the family it drops and is sold with.
 ## Nothing here is saved: it all follows from the gear worn.

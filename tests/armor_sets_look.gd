@@ -74,14 +74,11 @@ func _run() -> void:
 	await _tip("1_seven_armor", "thanesworn_helm", "worn")
 	_be("arcanist", "pyre", 3, 5, "Deepglow")
 	await _tip("2_five_armor", "deepglow_robe", "worn")
-	_be("warrior", "bulwark", 1, 2, "Grave-King's Hoard")
-	await _tip("3_jewelry", "thanesworn_torc", "worn")
-	_be("stalker", "assassin", 2, 2, "Twin Manacles")
-	await _tip("4_two_rings", "gaolbreaker_band", "worn")
-	_be("stalker", "gladiator", 3, 3, "Lurker's Shroud")
-	await _tip("5_five_shroud", "riftscale_cloak", "worn")
-	_be("cleric", "vigil", 4, 1, "Demon's Due")
-	await _tip("6_weapon_neck", "templar_mace", "worn")
+	_be("warrior", "bulwark", 1, 5)
+	it.equip["ring1"] = "thanesworn_signet"
+	it.equip["ring2"] = "thanesworn_oathring"
+	it.add("oathchain_signet", 1)
+	await _tip("3_two_rings", "oathchain_signet", "bag")
 	# seven pieces of one set and a piece of the next in hand: what a swap costs
 	_be("cleric", "vigil", 2, 11)
 	await _tip("7_swap_next_section", "skullshaman_cowl")
