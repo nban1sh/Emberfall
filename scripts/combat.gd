@@ -214,6 +214,8 @@ func _player_stats(p) -> void:
 		main.items.apply_stats(p)
 	if main != null and main.talents != null:
 		main.talents.apply_stats(p)
+	if main != null and main.backgrounds != null:
+		p.max_hp = roundf(p.max_hp * main.backgrounds.health_mult())
 
 
 ## The size of the player's resource pool (Rage, Mana or Energy).
@@ -676,12 +678,12 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		return 0   # a test character with damage turned off (F4)
 	var P = main.P
 	var tal = main.talents
-	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) if src == P else 0.05)
+	var crit: bool = rng.randf() < (cf("crit_chance", 0.1) + tal.crit(t) + main.backgrounds.crit() if src == P else 0.05)
 	if crit:
 		amt *= cf("crit_mult", 1.6)
 	amt *= 1.0 - t.armor / (t.armor + 60.0 + power(src.lv) * 18.0)
 	if src == P:
-		amt *= tal.out_mult(t)
+		amt *= tal.out_mult(t) * main.backgrounds.out_mult()
 	elif t == P:
 		amt *= tal.in_mult(not _ticking, src)
 	if src.kind == "mob":
@@ -1091,7 +1093,7 @@ func use_ability(id: String) -> void:
 	if uses_gcd:
 		P.gcd = 1.0
 	if cast_t > 0.0:
-		P.cast = {"id": id, "t": 0.0, "total": cast_t, "target": t}
+		P.cast = {"id": id, "t": 0.0, "total": cast_t / main.backgrounds.speed(), "target": t}
 		hud.set_cast(0.0, str(a.get("name", id)))
 		return
 	_resolve(id, t)
@@ -1456,7 +1458,7 @@ func tick(dt: float) -> void:
 			P.swing -= dt
 			var ranged := cls.has("auto_range")
 			if P.swing <= 0.0 and P.cast == null and P.charging == null and dist(P, t) <= auto_range(t) and not (ranged and P.moving):
-				P.swing = P.swing_time / main.talents.haste()
+				P.swing = P.swing_time / (main.talents.haste() * main.backgrounds.speed())
 				P.atk_t = SWING_ANIM
 				spell_swing = cls.has("auto_fx") and dist(P, t) > 3.5
 				main.sfx(str(cls.get("auto_sfx", "magic")) if spell_swing else "swing", 0.8)
@@ -1543,7 +1545,7 @@ func _swing_off(t, dt: float) -> void:
 	if P.swing_off > 0.0 or not alive(t) or P.cast != null or P.charging != null or dist(P, t) > auto_range(t):
 		return
 	var o: Dictionary = P.get_meta("off")
-	P.swing_off = float(o["time"]) / main.talents.haste()
+	P.swing_off = float(o["time"]) / (main.talents.haste() * main.backgrounds.speed())
 	if P.atk_t <= 0.0:
 		P.atk_t = SWING_ANIM
 		P.m["next_attack"] = "attack_off"

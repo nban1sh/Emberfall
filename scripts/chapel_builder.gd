@@ -2,7 +2,7 @@ extends RefCounted
 ## Fort Aldmere's chapel: honey stone with buttresses, pointed windows of stained glass, a rose window over a gabled
 ## porch, a steep blue slate roof, and a belfry with a spire. Inside, a blue vault with gold stars on stone ribs, pews
 ## on both sides of an aisle, and the altar under the great window. world_builder.gd _kit_building() calls build().
-## Written in the building's own frame: x across, z along, the door in the middle of +z (which is east in the world).
+## Written in the building's own frame: x across, z along, the door in the middle of +z (east or west in the world, by the map's door_side).
 ## The glass is drawn by art-src/chapel/glass.py.
 
 const StoneBlocks = preload("res://scripts/stone_blocks.gd")
@@ -32,6 +32,7 @@ var kb
 var wd
 var hx := 0.0
 var hz := 0.0
+var turn := PI / 2.0         # the door faces east; -PI / 2 faces it west
 var blocks                   # the masonry outside
 var inner_mat: ShaderMaterial
 var outer_mat: ShaderMaterial
@@ -50,7 +51,8 @@ func build(builder, b: Dictionary) -> void:
 	var g := Node3D.new()
 	g.name = "Chapel"
 	g.position = Vector3(float(b["x"]) * C + w / 2.0, wb._bmin(b) + 0.02, float(b["y"]) * C + dd / 2.0)
-	g.rotation.y = PI / 2.0
+	turn = -PI / 2.0 if wd.door_side(b) == "w" else PI / 2.0
+	g.rotation.y = turn
 	wb.root.add_child(g)
 	inner_mat = _glass_mat(GLASS_SHADER)
 	outer_mat = _glass_mat(GLASS_SHADER)
@@ -244,7 +246,7 @@ func _buttress(g: Node3D, xf: Transform3D, x: float, top: float) -> void:
 
 ## Something the player walks round: its middle and half its size, in the building's frame.
 func _block(at: Vector3, half: Vector3) -> void:
-	var t := Transform3D(Basis(Vector3.UP, PI / 2.0), _origin())
+	var t := Transform3D(Basis(Vector3.UP, turn), _origin())
 	var p := t * at
 	var h := (t.basis * half).abs()
 	wd.add_shape(1, p.x, p.z, h.x, h.z)

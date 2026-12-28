@@ -1433,7 +1433,7 @@ static func door_side(b: Dictionary) -> String:
 	var kind := str(b.get("kind", ""))
 	if kind in ["barracks", "chapel"]:
 		return "e"
-	if kind in ["smithy", "stable"]:
+	if kind == "smithy":
 		return "w"
 	return "s"
 
