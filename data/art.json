@@ -1425,7 +1425,8 @@
           "emberforged/",
           "ashstalker/",
           "pyreborn/",
-          "uniforms/ranger_"
+          "uniforms/ranger_",
+          "pieces/nightrunner_"
         ],
         "low_detail": 0.35
       },
