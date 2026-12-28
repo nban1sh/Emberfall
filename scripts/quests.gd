@@ -522,7 +522,7 @@ func quest_areas(q: Dictionary) -> Array:
 	if is_ready(q):
 		var e = _npc_ent(turn_in_of(q))
 		if e != null:
-			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true, "q": qid})
 		return out
 	var objs: Array = q["objectives"]
 	for i in objs.size():
@@ -570,6 +570,7 @@ func quest_areas(q: Dictionary) -> Array:
 			out.append(c)
 		for k in range(before, out.size()):
 			out[k]["i"] = i
+			out[k]["q"] = qid
 	return out
 
 
