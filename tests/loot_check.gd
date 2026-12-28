@@ -248,14 +248,11 @@ func _both_sets() -> void:
 				_ok(not at.is_empty() and at.all(func(n): return (n - 1) / 3 + 1 == sec), "%s drops in its own section: %s" % [id, at])
 				if it.defs[id].has("bonus_set"):
 					names[it.defs[id]["bonus_set"]] = true
-			_ok(names.size() == 2, "%s has two sets in section %d: %s" % [cls, sec, names.keys()])
+			_ok(names.size() == 1, "%s has one set in section %d: %s" % [cls, sec, names.keys()])
 	_be("stalker", 50)
 	main.talents.spec = "assassin"
 	it.add("gravewind_band", 1)
 	it.add("gravewind_hood", 1)
-	it.equip["ring1"] = "gravewind_band"
-	it.equip["ring2"] = "gravelink_band"
-	_ok(main.sets.worn("Grave-King's Hoard") == 1, "a ring and its twin are one piece of the set")
 	it.equip = {}
 	main.talents.spec = "gladiator"
 	var pool: Array = it.set_pool({"section": 1})

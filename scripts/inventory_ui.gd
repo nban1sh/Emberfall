@@ -59,7 +59,7 @@ func setup(hud_ref, items_ref) -> void:
 		func(_at, d): return d is Dictionary and d.has("bag"),
 		func(_at, d): if _still_there(d): ask_destroy(int(d["bag"])))
 	row.add_child(destroy_btn)
-	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it, or a draught or candle to the action bar. At a merchant, click to sell (Buy back undoes it), and at the bank, click to store. Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
+	var hint: Label = hud._wrap("Click gear to wear it, a draught to drink it, a candle to light it. Drag anything to another slot to move it, a ring onto the ring you want it to replace, or a draught or candle to the action bar. At a merchant, click to sell (Buy back undoes it), and at the bank, click to store. Drag something onto Destroy, or out of your bags, to throw it away. Ctrl-click locks a piece so it can't be sold or destroyed. A green arrow marks gear better than yours.", 12, hud.DIM)
 	hint.custom_minimum_size = Vector2(540, 0)
 	bag_box.add_child(hint)
 
@@ -192,22 +192,26 @@ func _show_tip(id: String, mode: String) -> void:
 	tip_panel.reset_size()
 	tip_panel.visible = true
 	tip2_panel.visible = false
-	var worn := _worn_for(id) if mode != "worn" else ""
-	if worn != "":
-		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + tip_bb(worn, "worn", it.item(worn).get("bonus_set", "") == it.item(id).get("bonus_set", ""))
+	var worn: Array = _worn_for(id) if mode != "worn" else []
+	if not worn.is_empty():
+		var tips: Array = worn.map(func(w): return tip_bb(w, "worn", it.item(w).get("bonus_set", "") == it.item(id).get("bonus_set", "")))
+		tip2_text.text = _c(T_DIM, "Currently Equipped") + "\n" + "\n\n".join(tips)
 		tip2_panel.reset_size()
 		tip2_panel.visible = true
 	_move_tip()
 
 
-## The item worn in the slot that id would go in, or "" when none (or id is that item).
-func _worn_for(id: String) -> String:
-	var d: Dictionary = it.item(id)
+## The worn items a piece would take the place of: the one in its slot, or both rings for a ring, since
+## either can be swapped. The one a click replaces comes first. Empty when id is already worn there.
+func _worn_for(id: String) -> Array:
 	var slot: String = it.slot_for(id)
 	if slot == "":
-		return ""
-	var cur := str(it.equip.get(slot, ""))
-	return "" if cur == id else cur
+		return []
+	var slots: Array = [slot]
+	if it.item(id).get("slot", "") == "ring":
+		slots = ["ring1", "ring2"] if slot != "ring2" else ["ring2", "ring1"]
+	var out: Array = slots.map(func(s): return str(it.equip.get(s, "")))
+	return [] if id in out else out.filter(func(w): return w != "")
 
 
 func _move_tip() -> void:
@@ -332,6 +336,23 @@ func _set_diffs(id: String) -> Array:
 	return turn[0].map(func(b): return line.call(T_GREEN, "Gain", b)) + turn[1].map(func(b): return line.call(T_RED, "Lose", b))
 
 
+## The lines for what changes in stats and powers when d takes the place of cur.
+func _compare(d: Dictionary, cur: String) -> Array:
+	var a := _tip_numbers(d)
+	var b := _tip_numbers(it.item(cur))
+	var diffs: Array = []
+	for k in ["dps", "armor", "str", "agi", "int", "sta", "power", "health"]:
+		var dv := float(a.get(k, 0.0)) - float(b.get(k, 0.0))
+		if absf(dv) < 0.05:
+			continue
+		var txt := ("%+.1f " if k == "dps" else "%+d ") % (dv if k == "dps" else int(round(dv))) + str(TIP_NAMES[k])
+		diffs.append(_c(T_GREEN if dv > 0 else T_RED, txt))
+	diffs.append_array(_mod_diffs(d, it.item(cur)))
+	if it.item(cur).has("relic"):
+		diffs.append(_c(T_RED, "Lose: the relic's power"))
+	return diffs
+
+
 ## brief: the set's pieces are already listed in the tooltip beside this one.
 func tip_bb(id: String, mode: String = "", brief: bool = false) -> String:
 	var d: Dictionary = it.item(id)
@@ -404,30 +425,26 @@ func tip_bb(id: String, mode: String = "", brief: bool = false) -> String:
 	elif it.sell_price(id) > 0:
 		L.append(_c(T_DIM, "Sells for " + it.money_text(it.sell_price(id))))
 	if mode != "worn" and slot != "" and d.get("slot", "") != "":
-		var cur := str(it.equip.get(it.slot_for(id), ""))
-		if cur == "":
+		var worn := _worn_for(id)
+		var ring: bool = slot == "ring"
+		if not it.equip.has(it.slot_for(id)):
 			L.append(_c(T_GREEN, "Nothing worn in this slot"))
 			L.append_array(_set_diffs(id))
-		elif cur != id:
-			var a := _tip_numbers(d)
-			var b := _tip_numbers(it.item(cur))
-			var diffs: Array = []
-			for k in ["dps", "armor", "str", "agi", "int", "sta", "power", "health"]:
-				var dv := float(a.get(k, 0.0)) - float(b.get(k, 0.0))
-				if absf(dv) < 0.05:
-					continue
-				var txt := ("%+.1f " if k == "dps" else "%+d ") % (dv if k == "dps" else int(round(dv))) + str(TIP_NAMES[k])
-				diffs.append(_c(T_GREEN if dv > 0 else T_RED, txt))
-			diffs.append_array(_mod_diffs(d, it.item(cur)))
-			if it.item(cur).has("relic"):
-				diffs.append(_c(T_RED, "Lose: the relic's power"))
-			diffs.append_array(_set_diffs(id))
+		for k in worn.size():
+			var cur: String = worn[k]
+			# a ring going to an empty finger replaces nothing unless it is dragged there
+			var diffs := _compare(d, cur)
+			if not ring:
+				diffs.append_array(_set_diffs(id))
 			L.append(" ")
 			L.append(_c(T_DIM, "If you replace your " + str(it.item(cur)["name"]) + ":"))
 			if diffs.is_empty():
 				L.append(_c(T_DIM, "No change"))
 			else:
 				L.append_array(diffs)
+		if ring and mode == "bag" and worn.size() == 2:
+			L.append(" ")
+			L.append(_c(T_DIM, _fold("A click replaces your %s. To replace the other, drag this ring onto it in the character window." % str(it.item(worn[0])["name"]))))
 	return "\n".join(L)
 
 
@@ -520,6 +537,8 @@ func _fill_character() -> void:
 		var kind: String = it.slot_kind(str(slot))
 		sb.set_meta("ghost", {"feet": "boots", "mainhand": "sword", "offhand": "shield"}.get(kind, kind))   # shown while empty
 		row.add_child(sb)
+		if kind == "ring":
+			_take_ring(sb, str(slot))
 		var col := VBoxContainer.new()
 		row.add_child(col)
 		col.add_child(hud._label(str(it.data["slots"].get(it.slot_kind(str(slot)), slot)), 12, hud.DIM))
@@ -530,6 +549,8 @@ func _fill_character() -> void:
 			nm.custom_minimum_size = Vector2(172, 0)
 			nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # rolled gear has long names; the tooltip gives them whole
 			hook_tip(nm, id, "worn")
+			if kind == "ring":
+				_take_ring(nm, str(slot))
 			col.add_child(nm)
 	var g := GridContainer.new()
 	g.columns = 2
@@ -564,6 +585,13 @@ func _fill_character() -> void:
 	chr_box.add_child(ench)
 	chr_box.add_child(hud._button("Armor sets", hud.journal.open_sets))
 	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
+
+
+## Lets a ring dragged from the bags be dropped on this ring slot.
+func _take_ring(c: Control, slot: String) -> void:
+	c.set_drag_forwarding(Callable(),
+		func(_at, d): return d is Dictionary and d.has("bag") and _still_there(d) and it.item(str(d["id"])).get("slot", "") == "ring",
+		func(_at, d): it.equip_from_bag(int(d["bag"]), slot))
 
 
 ## What one point of a gear stat adds for this class (items.gd apply_stats), times n. A stat that isn't

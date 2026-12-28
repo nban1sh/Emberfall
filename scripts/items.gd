@@ -738,14 +738,15 @@ func use_item(id: String) -> void:
 			main.portal.light()
 
 
-func equip_from_bag(i: int) -> void:
+## into: the slot to put it in, when the player chose one (a ring dragged onto a finger).
+func equip_from_bag(i: int, into: String = "") -> void:
 	var s = bags[i]
 	var id: String = s["id"]
 	var err := can_equip(id)
 	if err != "":
 		hud.error(err)
 		return
-	var slot := slot_for(id)
+	var slot := into if into != "" else slot_for(id)
 	var old := str(equip.get(slot, ""))
 	# A two-handed weapon and an off-hand item can't be worn together: the other one goes to the bags.
 	var clash := ""
