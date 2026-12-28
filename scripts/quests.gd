@@ -148,6 +148,11 @@ func is_main(q: Dictionary) -> bool:
 	return str(q.get("chain", "")) in m.get("chains", []) or id in m.get("quests", []) or id in qd.get("story", [])
 
 
+## What the giver says, with a word for the player's class where the text has {class}.
+func text_of(q: Dictionary) -> String:
+	return str(q["text"]).replace("{class}", str(q.get("class_line", {}).get(main.p_class, "")))
+
+
 ## The diamond in front of a quest's title: filled for the main story, hollow for a side quest.
 func mark_of(q: Dictionary) -> String:
 	return "◆ " if is_main(q) else "◇ "
@@ -331,6 +336,41 @@ func _check_visit() -> void:
 			for l in wd.landmarks:
 				if str(l["id"]) == str(o["target"]) and Vector2(tx - float(l["x"]) - 0.5, ty - float(l["y"]) - 0.5).length() <= float(l["r"]) and (not o.get("top", false) or _on_tower()):
 					prog(str(q["id"]), i, 1)
+					if o.has("rise"):
+						_rise(o["rise"])
+
+
+## The dead that climb out of the ground where a visit leads ("rise" in quests.json). They come once and are not replaced.
+func _rise(r: Dictionary) -> void:
+	var lv: Array = r["level"]
+	var P = main.P
+	# the nearest places the dead can run straight from, and not right at the player's feet
+	var from := {}
+	for pt in r["at"]:
+		var p: Vector3 = wd.tw(float(pt[0]), float(pt[1]))
+		var way := Vector2(P.x - p.x, P.z - p.z)
+		var far := way.length()
+		if far < 6.0:
+			far += 200.0
+		for i in int(way.length() * 2.0):
+			var q := Vector2(p.x, p.z) + way.normalized() * i * 0.5
+			if not wd.walkable(q.x, q.y, 0.5):
+				far += 100.0
+				break
+		from[pt] = far
+	var places: Array = r["at"].duplicate()
+	places.sort_custom(func(a, b): return from[a] < from[b])
+	for pt in places.slice(0, int(r["count"])):
+		var m = main.combat.spawn_mob(str(r["type"]), [pt[0], pt[1], lv[0], lv[1]], r.get("over", {}))
+		if not wd.walkable(m.x, m.z, 0.5):   # scattered up against a stone
+			m.x = m.hx
+			m.z = m.hz
+		m.ex["add"] = true
+		m.neutral = false
+		main.combat.grow_in(m)
+		main.combat.add_threat(m, main.P, 5.0)
+	hud.banner(str(r["text"]), "")
+	main.sfx("aggro")
 
 
 func accept(id: String) -> void:

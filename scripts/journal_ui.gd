@@ -267,7 +267,7 @@ func _quest_page(q: Dictionary) -> void:
 	_text("Given by %s.%s" % [giver, "" if taker == giver else (" Handed in to %s." if done else " Hand it in to %s.") % taker], 14, hud.DIM)
 	if q.has("chain"):
 		_text(qs.chain_text(q), 14, hud.DIM)
-	_text(str(q["text"]))
+	_text(qs.text_of(q))
 	if done:
 		_head(taker)
 		_text(str(q.get("end", "Well done.")))
