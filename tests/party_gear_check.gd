@@ -20,7 +20,7 @@ func _ok(cond: bool, msg: String) -> void:
 
 func _run() -> void:
 	await process_frame
-	main.start_new()
+	main.start_new("Tester", "#d5a074", "#2a1d14")
 	await process_frame
 	var party = main.party
 	var gear = party.gear
