@@ -104,8 +104,14 @@
     "seconds": 3.0,
     "drop": 0.015,
     "elite_drop": 0.06,
-    "at": [119.6, 126.8],
-    "to": [119.6, 125.6]
+    "at": [
+      119.6,
+      126.8
+    ],
+    "to": [
+      119.6,
+      125.6
+    ]
   },
   "potion": {
     "item": "healing_draught",
@@ -113,11 +119,66 @@
     "cooldown": 30
   },
   "items": {
-    "barrow_ember": {"name": "Barrow Ember", "rarity": "uncommon", "stack": 50, "sell": 12, "icon": ["ember", "#8fe8ff", "ember_1"], "desc": "Blue and cold to hold. Ansgar can temper gear with it at the Ember Forge: it drains life."},
-    "gaol_ember": {"name": "Gaol Ember", "rarity": "uncommon", "stack": 50, "sell": 20, "icon": ["ember", "#8cffc0", "ember_2"], "desc": "It pulls toward iron. Ansgar can temper gear with it at the Ember Forge: it chains and slows."},
-    "deep_ember": {"name": "Deep Ember", "rarity": "rare", "stack": 50, "sell": 30, "icon": ["ember", "#e0c48a", "ember_3"], "desc": "Far heavier than it looks. Ansgar can temper gear with it at the Ember Forge: it hardens like stone."},
-    "vault_ember": {"name": "Vault Ember", "rarity": "rare", "stack": 50, "sell": 50, "icon": ["ember", "#ff8a3a", "ember_4"], "desc": "It is dreaming. Ansgar can temper gear with it at the Ember Forge: it burns."},
-    "pale_ember": {"name": "Pale Ember", "rarity": "rare", "stack": 50, "sell": 40, "icon": ["ember", "#f0e2b4", "ember_5"], "desc": "The end of a candle that never burned down. Ansgar can temper gear with it at the Ember Forge: it holds."},
+    "barrow_ember": {
+      "name": "Barrow Ember",
+      "rarity": "uncommon",
+      "stack": 50,
+      "sell": 12,
+      "icon": [
+        "ember",
+        "#8fe8ff",
+        "ember_1"
+      ],
+      "desc": "Blue and cold to hold. Ansgar can temper gear with it at the Ember Forge: it drains life."
+    },
+    "gaol_ember": {
+      "name": "Gaol Ember",
+      "rarity": "uncommon",
+      "stack": 50,
+      "sell": 20,
+      "icon": [
+        "ember",
+        "#8cffc0",
+        "ember_2"
+      ],
+      "desc": "It pulls toward iron. Ansgar can temper gear with it at the Ember Forge: it chains and slows."
+    },
+    "deep_ember": {
+      "name": "Deep Ember",
+      "rarity": "rare",
+      "stack": 50,
+      "sell": 30,
+      "icon": [
+        "ember",
+        "#e0c48a",
+        "ember_3"
+      ],
+      "desc": "Far heavier than it looks. Ansgar can temper gear with it at the Ember Forge: it hardens like stone."
+    },
+    "vault_ember": {
+      "name": "Vault Ember",
+      "rarity": "rare",
+      "stack": 50,
+      "sell": 50,
+      "icon": [
+        "ember",
+        "#ff8a3a",
+        "ember_4"
+      ],
+      "desc": "It is dreaming. Ansgar can temper gear with it at the Ember Forge: it burns."
+    },
+    "pale_ember": {
+      "name": "Pale Ember",
+      "rarity": "rare",
+      "stack": 50,
+      "sell": 40,
+      "icon": [
+        "ember",
+        "#f0e2b4",
+        "ember_5"
+      ],
+      "desc": "The end of a candle that never burned down. Ansgar can temper gear with it at the Ember Forge: it holds."
+    },
     "worn_sword": {
       "name": "Worn Shortsword",
       "slot": "mainhand",
@@ -484,8 +545,7 @@
       "flavor": "Grey fur over riveted leather.",
       "look": {
         "parts": {
-          "body": "05_C_body",
-          "cape": "05_C_cape"
+          "body": "05_C_body"
         },
         "colors": {
           "cloth2": "#4a5a3a"
@@ -676,21 +736,37 @@
     "stoneskin_draught": {
       "name": "Stoneskin Draught",
       "use": "draught",
-      "buff": {"id": "stoneskin", "dur": 12, "dr": 0.25},
+      "buff": {
+        "id": "stoneskin",
+        "dur": 12,
+        "dr": 0.25
+      },
       "rarity": "common",
       "stack": 10,
       "price": 10,
-      "icon": ["potion", "#9fb4cc", "stoneskin_draught"],
+      "icon": [
+        "potion",
+        "#9fb4cc",
+        "stoneskin_draught"
+      ],
       "desc": "You take 25% less damage for 12 seconds. All draughts share one wait."
     },
     "emberfire_draught": {
       "name": "Emberfire Draught",
       "use": "draught",
-      "buff": {"id": "emberfire", "dur": 20, "more": 0.15},
+      "buff": {
+        "id": "emberfire",
+        "dur": 20,
+        "more": 0.15
+      },
       "rarity": "common",
       "stack": 10,
       "price": 10,
-      "icon": ["potion", "#ff9a2a", "emberfire_draught"],
+      "icon": [
+        "potion",
+        "#ff9a2a",
+        "emberfire_draught"
+      ],
       "desc": "You deal 15% more damage for 20 seconds. All draughts share one wait."
     },
     "homeward_candle": {
@@ -1278,8 +1354,7 @@
       "look": {
         "armor_model": "knight",
         "parts": {
-          "body": "01_A_body",
-          "cape": "01_A_cape"
+          "body": "01_A_body"
         },
         "colors": {
           "cloth2": "#3a2a5a",
@@ -5481,6 +5556,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/thanesworn_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#2f5a86",
+          "cloth1": "#c9b88f",
+          "cloth3": "#4a3a2c",
+          "metal1": "#b08544",
+          "leather1": "#5a4030",
+          "leather2": "#7d6248",
+          "metal2": "#b08544",
+          "metal3": "#b08544"
         }
       }
     },
@@ -5887,6 +5975,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/gravewind_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a5a3c",
+          "cloth1": "#8c4f30",
+          "cloth3": "#2e3426",
+          "metal1": "#a8874e",
+          "leather1": "#3c4a38",
+          "leather2": "#6a6a4e",
+          "metal2": "#a8874e",
+          "metal3": "#a8874e"
         }
       },
       "specs": [
@@ -6299,6 +6400,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/gravelink_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#5c6440",
+          "cloth1": "#a08a52",
+          "cloth3": "#3f4630",
+          "metal1": "#a3a8ae",
+          "leather1": "#6e4c32",
+          "leather2": "#8a6a48",
+          "metal2": "#a3a8ae",
+          "metal3": "#a3a8ae"
         }
       },
       "specs": [
@@ -6661,6 +6775,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/cairnlight_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#34386a",
+          "cloth1": "#a9acd8",
+          "cloth3": "#6a6ea8",
+          "metal1": "#8fd4ff",
+          "leather1": "#9a9cc6",
+          "leather2": "#c9c4b4",
+          "metal2": "#8fd4ff",
+          "metal3": "#8fd4ff"
         }
       }
     },
@@ -7028,6 +7155,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/oathchain_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#7c2124",
+          "cloth1": "#2e2c2c",
+          "cloth3": "#2a2422",
+          "metal1": "#8b8f98",
+          "leather1": "#4a2a22",
+          "leather2": "#6b6e74",
+          "metal2": "#8b8f98",
+          "metal3": "#8b8f98"
         }
       }
     },
@@ -7418,6 +7558,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/gaolbreaker_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#34284c",
+          "cloth1": "#7264a2",
+          "cloth3": "#211c2e",
+          "metal1": "#77748a",
+          "leather1": "#383049",
+          "leather2": "#5b4d87",
+          "metal2": "#77748a",
+          "metal3": "#77748a"
         }
       },
       "specs": [
@@ -7830,6 +7983,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/ironlash_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#b4531f",
+          "cloth1": "#e0d2b0",
+          "cloth3": "#5a2e1c",
+          "metal1": "#c99a45",
+          "leather1": "#54362a",
+          "leather2": "#8a7a58",
+          "metal2": "#c99a45",
+          "metal3": "#c99a45"
         }
       },
       "specs": [
@@ -8189,6 +8355,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/penitent_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a4250",
+          "cloth1": "#7a2430",
+          "cloth3": "#2c2630",
+          "metal1": "#8a7a58",
+          "leather1": "#4a382c",
+          "leather2": "#cdbf9c",
+          "metal2": "#8a7a58",
+          "metal3": "#8a7a58"
         }
       }
     },
@@ -8517,6 +8696,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/oathbound_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#24508f",
+          "cloth1": "#dba63c",
+          "cloth3": "#c3cad6",
+          "metal1": "#dba63c",
+          "leather1": "#5e3a26",
+          "leather2": "#a3abb6",
+          "metal2": "#dba63c",
+          "metal3": "#dba63c"
         }
       }
     },
@@ -8845,6 +9037,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/deepstone_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#33413d",
+          "cloth1": "#a07c3c",
+          "cloth3": "#28241f",
+          "metal1": "#a07c3c",
+          "leather1": "#5c3d26",
+          "leather2": "#7f5a34",
+          "metal2": "#6a6256",
+          "metal3": "#8b8270"
         }
       }
     },
@@ -9236,6 +9441,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/chitinhide_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4c382a",
+          "cloth1": "#a98348",
+          "cloth3": "#2f2620",
+          "metal1": "#a98348",
+          "leather1": "#5a3524",
+          "leather2": "#8a6640",
+          "metal2": "#a98348",
+          "metal3": "#a98348"
         }
       },
       "specs": [
@@ -9648,6 +9866,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/riftscale_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#1f6e6c",
+          "cloth1": "#8fd4c4",
+          "cloth3": "#173f4c",
+          "metal1": "#c9a65a",
+          "leather1": "#4a3a34",
+          "leather2": "#2c5f86",
+          "metal2": "#3f8f92",
+          "metal3": "#2c5f86"
         }
       },
       "specs": [
@@ -10009,6 +10240,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/deepglow_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#1d5a5e",
+          "cloth1": "#5cf2dc",
+          "cloth3": "#3f8f86",
+          "metal1": "#5cf2dc",
+          "leather1": "#5a4430",
+          "leather2": "#d6ccb0",
+          "metal2": "#5cf2dc",
+          "metal3": "#5cf2dc"
         }
       }
     },
@@ -10338,6 +10582,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/skullshaman_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#6a4a2c",
+          "cloth1": "#c6b68e",
+          "cloth3": "#4f3a28",
+          "metal1": "#c6b68e",
+          "leather1": "#5b3c28",
+          "leather2": "#8a6a44",
+          "metal2": "#c6b68e",
+          "metal3": "#c6b68e"
         }
       }
     },
@@ -10665,6 +10922,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/emberforged_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#2c2a30",
+          "cloth1": "#d8641e",
+          "cloth3": "#8c1b22",
+          "metal1": "#b88a36",
+          "leather1": "#5e3724",
+          "leather2": "#33343a",
+          "metal2": "#b88a36",
+          "metal3": "#b88a36"
         }
       }
     },
@@ -11057,6 +11327,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/ashstalker_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#7d1f26",
+          "cloth1": "#dba43a",
+          "cloth3": "#c24a1c",
+          "metal1": "#dba43a",
+          "leather1": "#4a2a20",
+          "leather2": "#571419",
+          "metal2": "#dba43a",
+          "metal3": "#dba43a"
         }
       },
       "specs": [
@@ -11469,6 +11752,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/pyreborn_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#7d1f18",
+          "cloth1": "#ff7a22",
+          "cloth3": "#2a2022",
+          "metal1": "#dba23a",
+          "leather1": "#d8601c",
+          "leather2": "#ffa83a",
+          "metal2": "#dba23a",
+          "metal3": "#dba23a"
         }
       },
       "specs": [
@@ -11828,6 +12124,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/cinderweave_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#2b2428",
+          "cloth1": "#ff7a22",
+          "cloth3": "#8a2a18",
+          "metal1": "#d8a23c",
+          "leather1": "#4a2c20",
+          "leather2": "#c8b48c",
+          "metal2": "#d8a23c",
+          "metal3": "#d8a23c"
         }
       }
     },
@@ -12156,6 +12465,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/templar_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#a81e24",
+          "cloth1": "#f2cf72",
+          "cloth3": "#f0e4c8",
+          "metal1": "#f2cf72",
+          "leather1": "#5a3826",
+          "leather2": "#cb9836",
+          "metal2": "#f2cf72",
+          "metal3": "#f2cf72"
         }
       }
     },
@@ -12484,6 +12806,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/throneguard_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4c1420",
+          "cloth1": "#bfb5a4",
+          "cloth3": "#2a2226",
+          "metal1": "#bfb5a4",
+          "leather1": "#e4dccb",
+          "leather2": "#9a9084",
+          "metal2": "#bfb5a4",
+          "metal3": "#bfb5a4"
         }
       }
     },
@@ -12875,6 +13210,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/nighthound_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#3c161e",
+          "cloth1": "#a08a68",
+          "cloth3": "#2e2624",
+          "metal1": "#a08a68",
+          "leather1": "#3a2c26",
+          "leather2": "#6a5344",
+          "metal2": "#a08a68",
+          "metal3": "#a08a68"
         }
       },
       "specs": [
@@ -13287,6 +13635,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/blackscale_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#1e1c20",
+          "cloth1": "#cabc9c",
+          "cloth3": "#4c1420",
+          "metal1": "#cabc9c",
+          "leather1": "#40302a",
+          "leather2": "#2a201e",
+          "metal2": "#3a3638",
+          "metal3": "#5a1c26"
         }
       },
       "specs": [
@@ -13648,6 +14009,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/candlewake_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#e2d8c0",
+          "cloth1": "#b08a4c",
+          "cloth3": "#4c1624",
+          "metal1": "#ffb850",
+          "leather1": "#4c342a",
+          "leather2": "#d8ccb0",
+          "metal2": "#ffb850",
+          "metal3": "#ffb850"
         }
       }
     },
@@ -13977,6 +14351,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/lampkeeper_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#7c3122",
+          "cloth1": "#c08c3a",
+          "cloth3": "#cfc4ae",
+          "metal1": "#c08c3a",
+          "leather1": "#6c4834",
+          "leather2": "#a59d8d",
+          "metal2": "#c08c3a",
+          "metal3": "#c08c3a"
         }
       }
     },
@@ -14382,6 +14769,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/travellers_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#6a5a40",
+          "cloth1": "#4a3c2a",
+          "cloth3": "#4d4230",
+          "metal1": "#8a7a5a",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#8a7a5a",
+          "metal3": "#8a7a5a"
         }
       },
       "tier": 2,
@@ -14403,6 +14803,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/pallbearers_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#3a3644",
+          "cloth1": "#6a6474",
+          "cloth3": "#24212c",
+          "metal1": "#8a8a96",
+          "leather1": "#3a3038",
+          "leather2": "#5a5460",
+          "metal2": "#8a8a96",
+          "metal3": "#8a8a96"
         }
       },
       "tier": 3,
@@ -14424,6 +14837,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/standard_bearers_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#8a3a34",
+          "cloth1": "#d8bc70",
+          "cloth3": "#4a2022",
+          "metal1": "#c8a458",
+          "leather1": "#5a3826",
+          "leather2": "#8a6a48",
+          "metal2": "#c8a458",
+          "metal3": "#c8a458"
         }
       },
       "tier": 3,
@@ -14862,6 +15288,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_heavy_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#5a4a3a",
+          "cloth1": "#8a8272",
+          "cloth3": "#3a3028",
+          "metal1": "#8a8272",
+          "leather1": "#6a5a48",
+          "leather2": "#8a8272",
+          "metal2": "#8a8272",
+          "metal3": "#8a8272"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15041,6 +15480,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_medium_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#6e5236",
+          "cloth1": "#8a8272",
+          "cloth3": "#4a3826",
+          "metal1": "#8a8272",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#8a8272",
+          "metal3": "#8a8272"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15219,6 +15671,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_light_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#8a8272",
+          "cloth1": "#5a4a3a",
+          "cloth3": "#6a6254",
+          "metal1": "#8a8272",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#8a8272",
+          "metal3": "#8a8272"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15399,6 +15864,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_heavy_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#3c4a58",
+          "cloth1": "#7a8a96",
+          "cloth3": "#28323c",
+          "metal1": "#9aa8b4",
+          "leather1": "#4a4a50",
+          "leather2": "#7a8a96",
+          "metal2": "#9aa8b4",
+          "metal3": "#9aa8b4"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15578,6 +16056,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_medium_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a4438",
+          "cloth1": "#7a8a96",
+          "cloth3": "#3c5060",
+          "metal1": "#9aa8b4",
+          "leather1": "#4a3a30",
+          "leather2": "#6a5a48",
+          "metal2": "#9aa8b4",
+          "metal3": "#9aa8b4"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15756,6 +16247,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_light_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#6a7f96",
+          "cloth1": "#c8d0d8",
+          "cloth3": "#46586c",
+          "metal1": "#9aa8b4",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#9aa8b4",
+          "metal3": "#9aa8b4"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15936,6 +16440,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_heavy_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#2e2e38",
+          "cloth1": "#6a6a7a",
+          "cloth3": "#1c1c24",
+          "metal1": "#7a7a88",
+          "leather1": "#26242a",
+          "leather2": "#4a4854",
+          "metal2": "#7a7a88",
+          "metal3": "#7a7a88"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16115,6 +16632,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_medium_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#3a3c40",
+          "cloth1": "#5a5a66",
+          "cloth3": "#6a6e78",
+          "metal1": "#7a7a88",
+          "leather1": "#2e2a2c",
+          "leather2": "#4a484c",
+          "metal2": "#7a7a88",
+          "metal3": "#7a7a88"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16293,6 +16823,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_light_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a4666",
+          "cloth1": "#8a86c0",
+          "cloth3": "#2c2a40",
+          "metal1": "#8a86c0",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#8a86c0",
+          "metal3": "#8a86c0"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16473,6 +17016,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_heavy_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a546a",
+          "cloth1": "#b0b8c8",
+          "cloth3": "#2c3446",
+          "metal1": "#c8d0e0",
+          "leather1": "#8a90a0",
+          "leather2": "#b0b8c8",
+          "metal2": "#c8d0e0",
+          "metal3": "#c8d0e0"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16652,6 +17208,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_medium_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#2c2c40",
+          "cloth1": "#b0b8c8",
+          "cloth3": "#5a5a78",
+          "metal1": "#c8d0e0",
+          "leather1": "#3a3444",
+          "leather2": "#5a5468",
+          "metal2": "#c8d0e0",
+          "metal3": "#c8d0e0"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16830,6 +17399,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_light_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#a0a8c4",
+          "cloth1": "#e4e8f4",
+          "cloth3": "#6a7296",
+          "metal1": "#dfe6f4",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#dfe6f4",
+          "metal3": "#dfe6f4"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17010,6 +17592,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_heavy_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#6a2a1a",
+          "cloth1": "#d0783a",
+          "cloth3": "#2c1c1a",
+          "metal1": "#d0783a",
+          "leather1": "#3a2a26",
+          "leather2": "#7a4a30",
+          "metal2": "#d0783a",
+          "metal3": "#d0783a"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17189,6 +17784,19 @@
       "look": {
         "parts": {
           "cape": "05_C_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_medium_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#4a2c26",
+          "cloth1": "#d0783a",
+          "cloth3": "#8a3a1c",
+          "metal1": "#d0783a",
+          "leather1": "#4a2a20",
+          "leather2": "#7a4a30",
+          "metal2": "#d0783a",
+          "metal3": "#d0783a"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17367,6 +17975,19 @@
       "look": {
         "parts": {
           "cape": "01_A_cape"
+        },
+        "fine": {
+          "cape": "characters/capes/smith_light_%s_cape.glb"
+        },
+        "cape_colors": {
+          "cloth2": "#b0522a",
+          "cloth1": "#f0b060",
+          "cloth3": "#6a2418",
+          "metal1": "#e0903c",
+          "leather1": "#5a4430",
+          "leather2": "#7a6248",
+          "metal2": "#e0903c",
+          "metal3": "#e0903c"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -19424,7 +20045,14 @@
       ],
       "_note": "Deep crypt (deep-crypt thread, Dec 19)."
     },
-    "cellar_spider": {"junk": [["spider_silk", 0.6]]},
+    "cellar_spider": {
+      "junk": [
+        [
+          "spider_silk",
+          0.6
+        ]
+      ]
+    },
     "cave_lurker": {
       "junk": [
         [
@@ -23667,7 +24295,11 @@
   "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts. The woods pay about 3 to 4 gold; a full first trip through the crypt about 7 gold in section 1 and some 110 gold over all five sections, with quests, chests and selling loot (Dec 24 economy pass, which cut crypt coin to about a ninth). Hilde's crypt armour costs about 1.2 gold a piece for section 1 up to about 10 gold for section 5.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
-  "armor_weights": {"light": "Light", "medium": "Medium", "heavy": "Heavy"},
+  "armor_weights": {
+    "light": "Light",
+    "medium": "Medium",
+    "heavy": "Heavy"
+  },
   "_weights_note": "weight on a piece of armour is how heavy it is: light (robes), medium (leather and mail) or heavy (plate and shields). A class wears only its own weight (classes.json armor_weight), and a specialization can add more (talents.json wears: a Reckoning Cleric also wears heavy). A piece with no weight (cloaks, necklaces, rings, weapons, and bracers with only Stamina) suits everyone. Set pieces take the weight of their classes; other armour takes it from its main stat: Strength heavy, Agility medium, Intellect light.",
   "_sets_note": "In the game set pieces are stronger than written here, by set_edge in finds.json. Crypt armour sets: one per section (three floors) and main stat, except that from section 2 on the Arcanist (robes) and the Cleric have their own, dropped only by the crypt's floor bosses (loot set_drop: which pieces, and last for the boss of a section's third floor; the chances are in loot_odds.json). A boss gives your class pieces you don't have yet, or now and then a masterwork: a set piece with one bonus of its own. One piece over the same piece of the last section is worth about one character level. Each Warrior set also has a greatsword (piece great) worth its longsword and shield together; it drops in their place for a two-handed specialization (talents.json). Stalker set weapons are one-handed and marked pair: they drop until you have two, one for each hand. specs on a piece limits it to those specializations (\"\" is a character without one): daggers and leather for an Assassin, swords and mail (Gravelink, Ironlash, Riftscale, Pyreborn, with the same stats) for a Gladiator.",
   "_finds_note": "Dropped gear is rolled by scripts/finds.gd (data/finds.json): the crypt picks a base for the player's class, and everywhere else the table's own gear list is used. A loot table can carry \"varied\": {\"count\": extra rolled pieces, \"min_rarity\": the least rarity of all its gear, \"relic\": the chance of a relic, 0 to 1}."
