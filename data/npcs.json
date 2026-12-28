@@ -557,7 +557,7 @@
    "id": "orrin",
    "name": "Steward Orrin",
    "title": "Steward of the Keep",
-   "x": 126.2,
+   "x": 126.0,
    "y": 107.62,
    "face": 180,
    "look": {
@@ -876,8 +876,8 @@
    "id": "wat",
    "name": "Wat Fenner",
    "title": "Carter",
-   "x": 141.4,
-   "y": 131.2,
+   "x": 141.2,
+   "y": 130.2,
    "face": 90,
    "look": {
     "uniform": "carter",

@@ -538,11 +538,28 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	chandelier(g, Vector3(0, top - 2.6, 4.2), top - 0.15)
 
 
-## A shelf against a wall, its back to the wall when it faces ry.
-func _shelf(g: Node3D, p: Vector3, ry: float, two: bool = false) -> void:
-	prop(g, "props/stylized-armory/Shelve.00%d.fbx" % (2 if two else 1), p, ry, 2.0)
-	var size := (Basis(Vector3.UP, ry) * Vector3(1.9, 0, 0.8)).abs()
+## A shelf against a wall, its back to the wall when it faces ry. goods: what stands on its three
+## boards, a list of models under assets/props and their heights.
+const LARDER := [["stylized-armory/Vase.005.fbx", 0.26], ["stylized-armory/Bottle.001.fbx", 0.3], ["farm/mdvl_props_pot_01.glb", 0.24], ["stylized-armory/Vase.008.fbx", 0.3], ["farm/mdvl_props_basket_01.glb", 0.24], ["stylized-armory/Bottle.002.fbx", 0.3]]
+const LIBRARY := [["stylized-armory/Book.001.fbx", 0.09], ["stylized-armory/Scroll.001.fbx", 0.1], ["stylized-armory/Book.003.fbx", 0.1], ["stylized-armory/Book.005.fbx", 0.08], ["stylized-armory/Vase.005.fbx", 0.22]]
+
+
+func _shelf(g: Node3D, p: Vector3, ry: float, goods: Array, narrow: bool = false) -> void:
+	prop(g, "props/stylized-armory/Shelve.00%d.fbx" % (2 if narrow else 1), p, ry, 2.0)
+	var turn := Basis(Vector3.UP, ry)
+	var wide := 1.1 if narrow else 2.2
+	var size := (turn * Vector3(wide, 0, 0.8)).abs()
 	solid(g, p, size.x, size.z, 2.0)
+	var r := RandomNumberGenerator.new()
+	r.seed = int(absf(p.x * 31.0 + p.z * 7.0))
+	var n := 2 if narrow else 5
+	for y in [0.64, 1.08, 1.52]:
+		for i in n:
+			if r.randf() < 0.15:
+				continue
+			var it: Array = goods[r.randi() % goods.size()]
+			var x := (float(i) - (n - 1) / 2.0) * 0.38
+			prop(g, "props/" + str(it[0]), p + turn * Vector3(x, y, r.randf_range(-0.05, 0.08)), ry + r.randf_range(-0.4, 0.4), float(it[1]))
 
 
 func _kitchen(g: Node3D, lw: float, ld: float) -> void:
@@ -561,8 +578,8 @@ func _kitchen(g: Node3D, lw: float, ld: float) -> void:
 	prop(g, "props/farm/mdvl_props_pot_01.glb", tc + Vector3(-0.1, 0.83, 0.5), 0.0, 0.3)
 	for k in 3:
 		_part(g, wb.sph(0.1, 8, 6), _m("#b5803e"), tc + Vector3(-0.2 + k * 0.2, 0.9, 1.15 + (k % 2) * 0.15), Vector3.ZERO, false)
-	_shelf(g, Vector3(-hx + 0.6, 0, 2.2), PI / 2.0)
-	_shelf(g, Vector3(-hx + 0.6, 0, 4.6), PI / 2.0, true)
+	_shelf(g, Vector3(-hx + 0.6, 0, 2.0), PI / 2.0, LARDER)
+	_shelf(g, Vector3(-hx + 0.6, 0, 4.4), PI / 2.0, LARDER)
 	for k in 3:
 		prop(g, "props/stores/barrel.glb", Vector3(-hx + 0.95 + k * 0.85, 0, hz - 0.85), k * 0.9, 1.0)
 	solid(g, Vector3(-hx + 1.7, 0, hz - 0.85), 2.8, 0.95, 1.0, 1.0)
@@ -583,8 +600,8 @@ func _pantry(g: Node3D, lw: float, ld: float) -> void:
 	prop(g, "props/stores/crate.glb", Vector3(wx - 0.95, 0, -hz + 0.95), 0.1, 0.9)
 	prop(g, "props/stores/crate.glb", Vector3(wx - 0.95, 0.9, -hz + 0.95), 0.5, 0.7)
 	solid(g, Vector3(wx - 0.95, 0, -hz + 0.95), 1.1, 1.1, 1.6)
-	_shelf(g, Vector3(-hx + 0.6, 0, -6.9), PI / 2.0)
-	_shelf(g, Vector3(-hx + 0.6, 0, -4.5), PI / 2.0, true)
+	_shelf(g, Vector3(-hx + 0.6, 0, -7.0), PI / 2.0, LARDER)
+	_shelf(g, Vector3(-hx + 0.6, 0, -4.6), PI / 2.0, LARDER)
 	for k in 4:
 		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(wx - 0.8, 0, -7.2 + k * 0.75), k * 1.3, 0.7)
 	solid(g, Vector3(wx - 0.8, 0, -6.1), 0.95, 3.0, 0.8, 0.65)
@@ -598,7 +615,7 @@ func _war_room(g: Node3D, lw: float, ld: float) -> void:
 	var hz := ld / 2.0
 	var mid := hx - SIDE_W / 2.0
 	# The war table: a map, scrolls, ink and a candle.
-	var wt := Vector3(mid + 0.2, 0, 3.0)
+	var wt := Vector3(mid - 0.3, 0, 3.0)
 	long_table(g, wt, 3.0, PI / 2.0, false)
 	_part(g, wb.box(2.2, 0.01, 0.85), _m("#d8c49a", "", 0.95), wt + Vector3(0, 0.835, 0), Vector3(0, 0.03, 0), false)
 	for k in 4:
@@ -608,14 +625,14 @@ func _war_room(g: Node3D, lw: float, ld: float) -> void:
 	prop(g, "props/stylized-armory/Book.003.fbx", wt + Vector3(1.0, 0.83, -0.3), 0.7, 0.08)
 	candle(g, wt + Vector3(-1.05, 0.83, -0.3), 0.2)
 	chair(g, wt + Vector3(0.0, 0, -1.0), 0.0, 1.2)
-	for sx in [-1.0, 1.0]:
-		stool(g, wt + Vector3(sx * 1.95, 0, 0))
+	stool(g, wt + Vector3(-1.9, 0, 0))
 	# Weapons along the outer walls.
 	for k in 3:
-		prop(g, "props/stylized-armory/WeaponRack.%03d.fbx" % [4, 5, 2][k], Vector3(hx - 0.65, 0, 1.0 + k * 2.6), -PI / 2.0, 1.7)
-		solid(g, Vector3(hx - 0.65, 0, 1.0 + k * 2.6), 0.9, 1.8, 1.7)
-	prop(g, "props/stylized-armory/WeaponRack.004.fbx", Vector3(mid, 0, hz - 0.7), PI, 1.7)
-	solid(g, Vector3(mid, 0, hz - 0.7), 1.8, 0.9, 1.7)
+		var rp := Vector3(hx - 0.95, 0, 0.1 + k * 2.9)
+		prop(g, "props/stylized-armory/WeaponRack.%03d.fbx" % [4, 5, 4][k], rp, -PI / 2.0, 1.7)
+		solid(g, rp, 1.0, 2.6, 1.7)
+	prop(g, "props/stylized-armory/WeaponRack.005.fbx", Vector3(mid - 0.6, 0, hz - 1.1), PI, 1.7)
+	solid(g, Vector3(mid - 0.6, 0, hz - 1.1), 2.6, 1.0, 1.7)
 	for z in [-0.2, 4.0]:
 		wall_banner(g, Vector3(hx - SIDE_W + 0.29, 3.9, z), PI / 2.0, 0.9)
 	chandelier(g, Vector3(mid, SIDE_CEIL - 1.9, 3.6), SIDE_CEIL)
@@ -636,8 +653,8 @@ func _study(g: Node3D, lw: float, ld: float) -> void:
 	prop(g, "props/stylized-armory/Scroll.001.fbx", dc + Vector3(0.1, 0.83, 0.1), 0.2, 0.1)
 	prop(g, "props/stylized-armory/Inkwell.001.fbx", dc + Vector3(0.55, 0.83, -0.2), 0.0, 0.1)
 	candle(g, dc + Vector3(0.95, 0.83, 0.2), 0.22)
-	_shelf(g, Vector3(hx - SIDE_W + 0.75, 0, -7.2), PI / 2.0)
-	_shelf(g, Vector3(hx - 0.65, 0, -4.2), -PI / 2.0, true)
+	_shelf(g, Vector3(hx - SIDE_W + 0.75, 0, -7.2), PI / 2.0, LIBRARY)
+	_shelf(g, Vector3(hx - 0.65, 0, -4.0), -PI / 2.0, LIBRARY)
 	prop(g, "props/stores/chest_fine.glb", Vector3(hx - SIDE_W + 0.85, 0, -4.4), PI / 2.0, 0.66)
 	solid(g, Vector3(hx - SIDE_W + 0.85, 0, -4.4), 0.9, 1.2, 0.7, 0.66)
 	wall_banner(g, Vector3(mid - 0.3, 3.9, -hz + 0.36), 0.0, 1.1)
