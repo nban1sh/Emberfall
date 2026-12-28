@@ -150,7 +150,11 @@ func is_main(q: Dictionary) -> bool:
 
 ## What the giver says, with a word for the player's class where the text has {class}.
 func text_of(q: Dictionary) -> String:
-	return str(q["text"]).replace("{class}", str(q.get("class_line", {}).get(main.p_class, "")))
+	# Where a quest has a remark about the class, a character with a background gets one about that instead.
+	var line := str(q.get("class_line", {}).get(main.p_class, ""))
+	if q.has("class_line") and main.backgrounds.vane() != "":
+		line = main.backgrounds.vane()
+	return str(q["text"]).replace("{class}", line)
 
 
 ## The diamond in front of a quest's title: filled for the main story, hollow for a side quest.
@@ -288,6 +292,8 @@ func on_talk(npc_id: String) -> String:
 			if str(objs[i]["kind"]) == "talk" and str(objs[i]["target"]) == npc_id:
 				if prog_of(str(q["id"]), i) < int(objs[i]["count"]):
 					say = str(objs[i].get("say", say))
+					if str(q["id"]) == "welcome":
+						say = main.backgrounds.say(npc_id, say)
 				prog(str(q["id"]), i, 1)
 	return say
 
@@ -522,7 +528,7 @@ func quest_areas(q: Dictionary) -> Array:
 	if is_ready(q):
 		var e = _npc_ent(turn_in_of(q))
 		if e != null:
-			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true})
+			out.append({"p": Vector2(e.x, e.z), "r": 0.0, "ready": true, "q": qid})
 		return out
 	var objs: Array = q["objectives"]
 	for i in objs.size():
@@ -570,6 +576,7 @@ func quest_areas(q: Dictionary) -> Array:
 			out.append(c)
 		for k in range(before, out.size()):
 			out[k]["i"] = i
+			out[k]["q"] = qid
 	return out
 
 

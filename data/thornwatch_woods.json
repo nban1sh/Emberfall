@@ -348,8 +348,10 @@
    {
     "name": "The Banked Fire",
     "x": 110.4,
-    "y": 120.4,
-    "yaw": 7,
+    "y": 119.4,
+    "yaw": 0,
+    "gable_front": true,
+    "stables": true,
     "nw": 4,
     "nd": 3,
     "rows": 2,
@@ -519,27 +521,13 @@
     {
      "w": 0.9,
      "pts": [
-      [
-       112.4,
-       124
-      ],
-      [
-       107,
-       120.4
-      ]
+      [112.4, 124.2], [107, 124]
      ]
     },
     {
      "w": 0.9,
      "pts": [
-      [
-       106.8,
-       120
-      ],
-      [
-       107,
-       124
-      ],
+      [107, 124],
       [
        107.2,
        128
@@ -1208,20 +1196,6 @@
    "ceil": 6.24
   },
   {
-   "kind": "stable",
-   "x": 136,
-   "y": 124,
-   "w": 5,
-   "h": 8,
-   "interior": true,
-   "door_side": "s",
-   "open": [
-    "s"
-   ],
-   "wall_h": 2.8,
-   "ceil": 2.8
-  },
-  {
    "kind": "smithy",
    "x": 128,
    "y": 124,
@@ -1244,8 +1218,9 @@
   {
    "kind": "chapel",
    "door_at": 0,
-   "x": 100,
-   "y": 118,
+   "door_side": "w",
+   "x": 138,
+   "y": 126,
    "w": 5,
    "h": 4,
    "interior": true,
@@ -1437,7 +1412,7 @@
     "props/farm/mdvl_props_public_bench_01.glb",
     144.0,
     123.6,
-    -60,
+    60,
     0.9,
     1
    ],
@@ -1483,24 +1458,24 @@
    ],
    [
     "props/farm/mdvl_props_feed_trough_01.glb",
-    134.9,
-    126.3,
+    104.4,
+    121.4,
     90,
     0.7,
     1
    ],
    [
     "props/stylized-armory/Bucket.001.fbx",
-    134.9,
-    127.5,
+    107.9,
+    120.9,
     0,
     0.45,
     0
    ],
    [
     "props/stylized-armory/WagonProp.fbx",
-    142.4,
-    129.4,
+    140.4,
+    132.6,
     90,
     1.7,
     1
@@ -1531,7 +1506,7 @@
    ],
    [
     "props/stores/barrel.glb",
-    113.4,
+    114.5,
     119.2,
     10,
     1.0,
@@ -1539,7 +1514,7 @@
    ],
    [
     "props/stores/barrel_ale.glb",
-    113.5,
+    114.6,
     120.3,
     70,
     1.0,
@@ -1547,7 +1522,7 @@
    ],
    [
     "props/farm/mdvl_props_sack_01.glb",
-    113.4,
+    114.5,
     118.3,
     0,
     0.7,
@@ -1556,7 +1531,7 @@
    [
     "props/stylized-armory/Table.fbx",
     109.0,
-    123.7,
+    122.7,
     4,
     0.85,
     1
@@ -1564,18 +1539,18 @@
    [
     "props/farm/mdvl_props_public_bench_01.glb",
     109.0,
-    124.8,
-    0,
+    123.8,
+    180,
     0.9,
-    0
+    1
    ],
    [
     "props/farm/mdvl_props_public_bench_01.glb",
     109.0,
-    122.6,
-    180,
+    121.6,
+    0,
     0.9,
-    0
+    1
    ],
    [
     "props/farm/mdvl_props_wheelbarrow_01.glb",
@@ -1595,8 +1570,8 @@
    ],
    [
     "props/stores/crate.glb",
-    141.6,
-    126.2,
+    134.6,
+    125.4,
     15,
     0.9,
     1
@@ -1611,8 +1586,8 @@
    ],
    [
     "props/stores/barrel.glb",
-    141.6,
-    127.2,
+    134.6,
+    126.6,
     15,
     1.0,
     1
@@ -1635,8 +1610,8 @@
    ],
    [
     "props/stores/crate_open.glb",
-    141.6,
-    128.5,
+    144.4,
+    128.2,
     10,
     0.9,
     1

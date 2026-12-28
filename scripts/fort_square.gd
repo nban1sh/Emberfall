@@ -13,6 +13,8 @@ const StaticMerge = preload("res://scripts/static_merge.gd")
 const CELL := 24.0
 const KIT := "res://assets/buildings/village/"
 
+const Stables = preload("res://scripts/stables.gd")
+
 var wb        # world_builder.gd
 var wd        # world_data.gd
 var C := 2.0
@@ -981,16 +983,27 @@ func _house(h: Dictionary) -> void:
 	var across := minf(lw, ld)
 	var along := maxf(lw, ld)
 	var rry := 0.0 if ld >= lw else PI / 2.0
+	var gabled := bool(h.get("gable_front", false))   # the ridge runs back from the door
+	if gabled:
+		rry = 0.0
+		across = lw
+		along = ld
 	wb._kit_put(g, "Roof_RoundTiles_6x8", Vector3(0, top, 0), rry, Vector3(across / 6.0, across / 6.0 * 0.9, along / 8.0))
-	for sg in [0.0, PI]:
+	for sg in [] if gabled else [0.0, PI]:
 		wb._kit_put(g, "Roof_Front_Brick6", Vector3(0, top, 0) + Basis(Vector3.UP, rry + sg) * Vector3(0, 0, along / 2.0), rry + sg, Vector3(across / 6.0, across / 6.0 * 0.9, 1.0))
-	wb._kit_put(g, "Prop_Chimney2", Vector3(lw / 2.0 - 1.3, top + 0.8, -ld / 2.0 + 1.6))
+	wb._kit_put(g, "Prop_Chimney2", Vector3(lw / 2.0 - 1.3, top + (2.9 if gabled else 0.8), -ld / 2.0 + 1.6))
 	# The house throws the shadow of a plain box and gable, not of every tile and beam.
 	for c in g.get_children():
 		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	roof_shade(xf * Transform3D(Basis(Vector3.UP, rry), Vector3(0, top, 0)), Vector2(4.12 * across / 6.0, 4.85 * along / 8.0), 4.7 * across / 6.0 * 0.9)
 	_box(null, xf * Transform3D(Basis(), Vector3(0, top / 2.0, 0)), Vector3(lw, top, ld), OLD)
 	_box(stone, xf * Transform3D(Basis(), Vector3(-lw / 2.0 + C * (door_i + 0.5), -0.05, ld / 2.0 + 0.5)), Vector3(1.6, 0.2, 0.9), MID_TRIM, false)
+	if bool(h.get("stables", false)):
+		var st := Stables.new()
+		st.build(self, g, xf, lw)
+		for sz in [-1.0, 1.0]:
+			st.gable(Vector3(0, top, sz * (ld / 2.0 - 0.05)), lw, 5.2, 0.0 if sz > 0.0 else PI)
+		_loft_stair(g, xf, lw, ld, wall_h)
 	if bool(h.get("jetty", false)):
 		for i in nw:
 			wb._kit_put(g, "Prop_Support", Vector3(-lw / 2.0 + C * i + 0.1, 0.0, ld / 2.0 + 0.02))
@@ -1026,6 +1039,26 @@ func _house(h: Dictionary) -> void:
 		for i in 15:
 			var at := xf * Vector3(gx - 0.55 + (i % 3) * 0.55, 0.22, -1.0 + (i / 3) * 0.6)
 			_drum(paint_vc, Transform3D(Basis(Vector3.UP, i), at), 0.12, 0.24, 0.16, 6, Color("#3f6a2c"), Color("#7fa34a"), false)
+
+
+## An outside stair up the end wall to a loft door.
+func _loft_stair(g: Node3D, xf: Transform3D, lw: float, ld: float, high: float) -> void:
+	var x := lw / 2.0 + 0.62
+	const STEPS := 13
+	for i in STEPS:
+		var z := ld / 2.0 - 0.2 - i * 0.3
+		_box(timber, xf * Transform3D(Basis(), Vector3(x, high * (i + 1) / STEPS - 0.14, z)), Vector3(1.0, 0.09, 0.34), LOG, false)
+	var run := Vector2(STEPS * 0.3, high).length()
+	var tilt := Basis(Vector3.RIGHT, atan2(high, STEPS * 0.3))
+	for sx in [-0.52, 0.52]:
+		_box(timber, xf * Transform3D(tilt, Vector3(x + sx, high / 2.0 - 0.15, ld / 2.0 - 0.1 - STEPS * 0.15)), Vector3(0.09, 0.22, run), DARK_WOOD, false)
+	_box(timber, xf * Transform3D(tilt, Vector3(x + 0.52, high / 2.0 + 0.85, ld / 2.0 - 0.1 - STEPS * 0.15)), Vector3(0.09, 0.09, run), DARK_WOOD, false)
+	var landing := ld / 2.0 - 0.35 - STEPS * 0.3 - 0.35
+	_box(timber, xf * Transform3D(Basis(), Vector3(x, high - 0.06, landing)), Vector3(1.1, 0.12, 1.1), LOG, false)
+	_box(timber, xf * Transform3D(Basis(), Vector3(x + 0.45, high / 2.0, landing - 0.45)), Vector3(0.14, high, 0.14), DARK_WOOD, false)
+	wb._kit_put(g, "Door_1_Flat", Vector3(lw / 2.0 + 0.08, high, landing + 0.55), PI / 2.0)
+	var mid := xf * Vector3(x, 0, ld / 2.0 - 0.2 - STEPS * 0.17)
+	wd.add_shape(1, mid.x, mid.z, 0.58, STEPS * 0.17 + 0.35, xf.basis.get_euler().y)
 
 
 func _flower_box(at: Transform3D) -> void:

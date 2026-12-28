@@ -89,6 +89,39 @@ static func square_bale(size: Vector3, seed_v: int = 1) -> ArrayMesh:
 	return h._mesh()
 
 
+## Loose straw strewn over the ground, size metres across, its middle at the origin: a lumpy bed with
+## stalks lying every way on top and spilling a little over the edges.
+static func bedding(size: Vector2, seed_v: int = 1) -> ArrayMesh:
+	var h = new()
+	var rng: RandomNumberGenerator = h._rng
+	rng.seed = seed_v
+	var bumps := FastNoiseLite.new()
+	bumps.seed = seed_v
+	bumps.frequency = 0.9
+	var nx := int(size.x / 0.4)
+	var nz := int(size.y / 0.4)
+	for r in nz + 1:
+		for q in nx + 1:
+			var x := (float(q) / nx - 0.5) * size.x
+			var z := (float(r) / nz - 0.5) * size.y
+			var edge := q == 0 or r == 0 or q == nx or r == nz
+			var n := bumps.get_noise_2d(x, z)
+			var col := GOLD.darkened(0.3 - n * 0.25)
+			h._vert(Vector3(x, -0.03 if edge else 0.03 + n * 0.03, z), Vector3.UP, Color(col.r, col.g, col.b, 1.0), Vector2(x, z))
+	h._grid(0, nz, nx)
+	for k in int(size.x * size.y * 22.0):
+		var at := Vector3(rng.randf_range(-0.5, 0.5) * size.x, rng.randf_range(0.045, 0.085), rng.randf_range(-0.5, 0.5) * size.y)
+		var turn := rng.randf() * TAU
+		var way := Vector3(cos(turn), rng.randf_range(-0.08, 0.14), sin(turn)) * rng.randf_range(0.08, 0.2)
+		var side := Vector3(-sin(turn), 0, cos(turn)) * 0.009
+		var col := GOLD.darkened(0.2).lerp(GOLD.lightened(0.3), rng.randf())
+		var base: int = h._v.size()
+		for p in [at - way - side, at - way + side, at + way]:
+			h._vert(p, Vector3.UP, Color(col.r, col.g, col.b, 1.0), Vector2(p.x, p.z))
+		h._i.append_array([base, base + 1, base + 2])
+	return h._mesh()
+
+
 ## Skins an outline (points in z and y, each with its normal and angle) along x from -half to half.
 ## `ties` are where the twine bites in, as parts of half; `rim` is how far the edges are rounded.
 func _loft(outline: Array, half: float, rim: float, ties: Array, rolled: bool) -> void:

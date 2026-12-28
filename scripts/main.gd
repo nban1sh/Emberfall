@@ -17,6 +17,7 @@ const Items = preload("res://scripts/items.gd")
 const InvUI = preload("res://scripts/inventory_ui.gd")
 const Party = preload("res://scripts/party.gd")
 const Talents = preload("res://scripts/talents.gd")
+const Backgrounds = preload("res://scripts/backgrounds.gd")
 const TalentUI = preload("res://scripts/talent_ui.gd")
 const Enchants = preload("res://scripts/enchants.gd")
 const Elites = preload("res://scripts/elites.gd")
@@ -33,6 +34,7 @@ const Portal = preload("res://scripts/portal.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const Lessons = preload("res://scripts/lessons.gd")
 const Guide = preload("res://scripts/guide.gd")
+const HoverTip := preload("res://scripts/hover_tip.gd")
 const SpellbookUI = preload("res://scripts/spellbook_ui.gd")
 const ArtAssets = preload("res://scripts/art_assets.gd")
 const Keys = preload("res://scripts/keys.gd")
@@ -200,6 +202,7 @@ var guide          # guide.gd: the "Next" line and arrow of the first quests
 var art_assets
 var speed_test     # speed_test.gd, also notes slow spells while playing
 var p_class := "warrior"
+var backgrounds    # backgrounds.gd: what the character did before, and its small bonus
 var pending_loot = null
 var approach = null
 var cam_d := 11.0
@@ -317,6 +320,7 @@ func _ready() -> void:
 	omens = Omens.new()
 	omens.main = self
 	omens.load_data()
+	backgrounds = Backgrounds.new(self)
 	talents = Talents.new()
 	talents.main = self
 	talents.load_data()
@@ -377,6 +381,7 @@ func _ready() -> void:
 		combat.spawn_rest()
 	qs.setup(self)
 	hud.setup_quests(qs)
+	HoverTip.new().setup(self)   # what's under the mouse, and the arrow over it
 	guide = Guide.new()
 	guide.setup(self)
 	lessons = Lessons.new()
@@ -467,7 +472,7 @@ func _build_world() -> void:
 	var insides: Array = wb.fort.join_insides(StaticMerge, moving)
 	var joined: Array = StaticMerge.run(world_root, wd.CT0 * wd.C - 20.0, moving + insides)
 	print("[art] Joined %d still pieces into %d" % joined)
-	_index_canopies()
+	tree_fade.build(world_root)
 	for n in world_root.get_children():
 		if not wb.crypt_nodes.has(n):
 			_scenery[n] = true
@@ -480,7 +485,7 @@ func _reuse_world(kept: Dictionary) -> void:
 	wb = kept["wb"]
 	forge = kept["forge"]
 	shrine = kept["shrine"]
-	canopy_grid = kept["canopies"]
+	tree_fade.grid = kept["trees"]
 	_scenery = kept["scenery"]
 	_tiles = kept["tiles"]
 	wd.tiles_back(_tiles)
@@ -504,9 +509,10 @@ func leave_to_title() -> void:
 		await get_tree().process_frame
 	crypt.surprises.tidy()
 	wb.clear_play(_scenery)
+	tree_fade.reset()
 	remove_child(world_root)
 	_kept = {"wd": wd, "wb": wb, "root": world_root, "forge": forge, "shrine": shrine, "art": art_assets, "models": models,
-		"canopies": canopy_grid, "scenery": _scenery, "tiles": _tiles}
+		"trees": tree_fade.grid, "scenery": _scenery, "tiles": _tiles}
 	get_tree().reload_current_scene()
 
 
@@ -575,7 +581,8 @@ func slot_list() -> Array:
 		else:
 			var cls := str(sv.get("class", "warrior"))
 			out.append({"name": str(sv.get("name", "Aldric")), "lv": int(sv.get("lv", 1)),
-				"class": str(combat.class_data(cls).get("name", cls.capitalize())), "test": bool(sv.get("test", false))})
+				"class": str(combat.class_data(cls).get("name", cls.capitalize())),
+				"background": backgrounds.name_of(str(sv.get("background", ""))), "test": bool(sv.get("test", false))})
 	return out
 
 
@@ -1131,7 +1138,7 @@ func _create_player(nm: String, lv: int = 1, xp: int = 0) -> void:
 	_add_ent(P)
 
 
-func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}) -> void:
+func start_new(nm: String, skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}, background: String = "") -> void:
 	preview_look(skin, hair, female, face, hair_style, beard, eye_color, marks)
 	var clean := nm.strip_edges()
 	if clean == "":
@@ -1151,6 +1158,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	quests = {}
 	time_of_day = float(game.get("start_time_of_day", 0.35))
 	p_class = hud.sel_class
+	backgrounds.pick(background)
 	talents.reset()
 	enchants.reset()
 	bar.reset()
@@ -1186,6 +1194,7 @@ func continue_game() -> void:
 	p_marks = _saved_marks(sv)
 	p_class = str(sv.get("class", "warrior"))
 	test_mode = bool(sv.get("test", false))
+	backgrounds.pick(str(sv.get("background", "")))
 	god_mode = test_mode and bool(sv.get("god", false))
 	talents.from_save(sv.get("talents", null), int(sv.get("lv", 1)))
 	bar.from_save(sv.get("bar", null))
@@ -1390,7 +1399,7 @@ func _process(delta: float) -> void:
 	if t_save > 10.0:
 		t_save = 0.0
 		_save()
-	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+	if press_btn != 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_end_drag()
 
 
@@ -2539,10 +2548,8 @@ func _discover(l: Dictionary, silent: bool) -> void:
 
 
 # ---------------- camera ----------------
-## Tree tops, so the camera stops in front of the leaves instead of inside them.
-## Read from the drawn trees themselves, so any forest layout or tree size is covered.
-## Each entry: [x, z, radius squared, bottom y, top y], filed by 4 m grid cell.
-var canopy_grid := {}
+## Trees between the camera and the player fade out of sight instead of pushing the camera in.
+var tree_fade := preload("res://scripts/tree_fade.gd").new()
 var calm_quests := true   # Settings: the quest list shrinks in a fight and hides during a boss (hud.gd calm_tracker)
 var tips_on := true     # game menu setting, as saved; lessons.gd holds it in play
 var auto_loot := true   # game menu setting: loot everything with one click
@@ -2555,66 +2562,6 @@ var feel: Dictionary = {}   # data/feel.json: sparks, shake strength (empty = de
 func shake(amount: float) -> void:
 	if Comfort.shake and bool(feel.get("camera_shake", true)):
 		shake_amt = maxf(shake_amt, amount)
-const CANOPY_CELL := 4.0
-
-
-func _index_canopies() -> void:
-	canopy_grid.clear()
-	var leaf_info := {}   # mesh id -> [bottom, top, radius] of its leaf surfaces, or [] if none
-	for n in world_root.find_children("*", "MultiMeshInstance3D", true, false):
-		var mmi: MultiMeshInstance3D = n
-		var mm := mmi.multimesh
-		if mm == null or mm.mesh == null:
-			continue
-		var mesh := mm.mesh
-		var id := mesh.get_instance_id()
-		if not leaf_info.has(id):
-			var info: Array = []
-			var lo := 1e9
-			var hi := -1e9
-			var rr := 0.0
-			for si in mesh.get_surface_count():
-				var mat := mesh.surface_get_material(si)
-				if mat == null or not mat.resource_name.to_lower().contains("leaves"):
-					continue
-				var v: PackedVector3Array = mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
-				for q in v:
-					lo = minf(lo, q.y)
-					hi = maxf(hi, q.y)
-					rr = maxf(rr, Vector2(q.x, q.z).length())
-			if hi > lo and hi > 3.0:
-				info = [lo, hi, rr]
-			leaf_info[id] = info
-		var li: Array = leaf_info[id]
-		if li.is_empty():
-			continue
-		var gx := mmi.global_transform
-		for i in mm.instance_count:
-			var xf := gx * mm.get_instance_transform(i)
-			var sc := xf.basis.get_scale()
-			# Leaf clusters thin out at the edge, so the solid part is a bit narrower than the widest leaf.
-			var r: float = float(li[2]) * 0.7 * maxf(sc.x, sc.z)
-			var e := [xf.origin.x, xf.origin.z, r * r, xf.origin.y + float(li[0]) * sc.y, xf.origin.y + float(li[1]) * sc.y]
-			var c0 := Vector2i(int(floor((xf.origin.x - r) / CANOPY_CELL)), int(floor((xf.origin.z - r) / CANOPY_CELL)))
-			var c1 := Vector2i(int(floor((xf.origin.x + r) / CANOPY_CELL)), int(floor((xf.origin.z + r) / CANOPY_CELL)))
-			for cx in range(c0.x, c1.x + 1):
-				for cz in range(c0.y, c1.y + 1):
-					var k := Vector2i(cx, cz)
-					if not canopy_grid.has(k):
-						canopy_grid[k] = []
-					canopy_grid[k].append(e)
-
-
-func _canopy_at(q: Vector3, skip: Array) -> bool:
-	var k := Vector2i(int(floor(q.x / CANOPY_CELL)), int(floor(q.z / CANOPY_CELL)))
-	for e in canopy_grid.get(k, []):
-		if q.y < e[3] or q.y > e[4] or skip.has(e):
-			continue
-		var dx: float = q.x - e[0]
-		var dz: float = q.z - e[1]
-		if dx * dx + dz * dz < e[2]:
-			return true
-	return false
 
 
 var roof_k := 0.0   # how far the camera has come down for the watchtower's roof, 0 to 1
@@ -2626,7 +2573,7 @@ const DOOR_TOP := 2.3   # metres: the top of a doorway, for the camera
 func _update_camera() -> void:
 	var target := Vector3(P.x, P.y + 1.6, P.z)
 	var dirv := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
-	# Pull the camera in when a tree trunk, wall or building is between it and the player.
+	# Pull the camera in when a rock, wall or building is between it and the player.
 	var far := dist
 	if wd.tower != null and wd.tower.near(P.x, P.z):
 		# Under the watchtower's roof the camera keeps its distance but stays below the eaves.
@@ -2646,14 +2593,6 @@ func _update_camera() -> void:
 		ceil_y = wd.ground_y(P.x, P.z) + float(room["ceil"]) - 0.45
 	if wd.in_crypt(P.x, P.z):
 		ceil_y = minf(ceil_y, wd.CRY_Y + float(wd.cr.get("ceiling_h", 6.0)) - 0.5)
-	# Tree tops the player is already standing under don't count, or the camera would sit on their head.
-	var under: Array = []
-	var tk := Vector2i(int(floor(target.x / CANOPY_CELL)), int(floor(target.z / CANOPY_CELL)))
-	for e in canopy_grid.get(tk, []):
-		var dx0: float = target.x - e[0]
-		var dz0: float = target.z - e[1]
-		if dx0 * dx0 + dz0 * dz0 < e[2] and target.y + 1.0 > e[3]:
-			under.append(e)
 	var t := 0.4
 	while t < far:
 		var q := target + dirv * t
@@ -2672,14 +2611,12 @@ func _update_camera() -> void:
 				and not (room["rect"] as Rect2).grow(-0.35).has_point(Vector2(q.x, q.z)):
 			allowed = maxf(CAM_NEAR, t - 0.4)
 			break
-		if _canopy_at(q, under):
-			allowed = maxf(1.5, t - 0.6)
-			break
 		var tile: int = wd.tile_at(q.x, q.z)
 		var hgt := 0.0
 		if tile == WorldData.TR:
-			hgt = 7.5
-		elif tile == WorldData.WL:
+			t += 0.4
+			continue   # trees don't stop the camera: they fade (tree_fade.gd)
+		if tile == WorldData.WL:
 			hgt = 7.0
 		elif tile == WorldData.RO:
 			hgt = 2.5
@@ -2707,6 +2644,7 @@ func _update_camera() -> void:
 		var k := shake_amt
 		cam.position += cam.basis.x * randf_range(-k, k) + cam.basis.y * randf_range(-k, k)
 		shake_amt = move_toward(shake_amt, 0.0, dtc * 0.6)
+	tree_fade.update(cam.position, target - Vector3.UP * 0.4, dtc)
 
 
 ## The ground (or watchtower floor, while the player is up there) the camera has to stay above.
@@ -2747,22 +2685,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					_click(mb.position, mb.button_index == MOUSE_BUTTON_RIGHT)
 				if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 					_end_drag()
-	elif event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		var held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-		if not held:
-			# A pointing hand over anyone you can talk to.
-			var over := _npc_under(mm.position) != null
-			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if over else Input.CURSOR_ARROW)
-		if held and press_btn != 0:
-			if not dragging and mm.position.distance_to(press_pos) > 6.0:
-				dragging = true
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			if dragging:
-				yaw -= mm.relative.x * 0.005 * mouse_speed
-				pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
-				if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-					P.face = yaw + PI
 	elif event is InputEventKey:
 		var k := event as InputEventKey
 		if not k.pressed or k.echo:
@@ -2955,6 +2877,38 @@ func _node_under(mp: Vector2):
 	return best
 
 
+## Turning the camera by dragging. Seen before the windows see it: a captured mouse counts as being
+## in the middle of the screen, so a window there (the map) would otherwise swallow every movement.
+func _input(event: InputEvent) -> void:
+	var mm := event as InputEventMouseMotion
+	if mm == null or press_btn == 0 or not started:
+		return
+	if not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+		return
+	if not dragging and mm.position.distance_to(press_pos) > 6.0:
+		dragging = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if dragging:
+		yaw -= mm.relative.x * 0.005 * mouse_speed
+		pitch = clampf(pitch + mm.relative.y * 0.004 * mouse_speed, PITCH_MIN, PITCH_MAX)
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			P.face = yaw + PI
+		get_viewport().set_input_as_handled()
+
+
+## A button pressed on a window the player may also turn the camera from (the map).
+func window_drag(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+		return
+	if mb.pressed:
+		if press_btn == 0:
+			press_pos = mb.global_position
+			press_btn = mb.button_index
+	elif not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_end_drag()
+
+
 func _end_drag() -> void:
 	if dragging:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -3142,7 +3096,7 @@ func _save() -> void:
 		"tattoo": p_marks["tattoo"], "body_tattoo": p_marks["body_tattoo"], "ink": p_marks["ink"], "scar": p_marks["scar"],
 		"x": spot.x, "z": spot.z, "up": P.up, "face": P.face, "map": MAP_VERSION,
 		"disc": disc.keys(), "time": time_of_day, "walking": walking,
-		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "party": party.to_save(),
+		"lv": P.lv, "xp": P.xp, "power_scale": 1, "class": p_class, "background": backgrounds.id, "party": party.to_save(),
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),

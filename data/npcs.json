@@ -161,8 +161,8 @@
    "id": "aldous",
    "name": "Brother Aldous",
    "title": "Chapel Keeper",
-   "x": 101,
-   "y": 119.1,
+   "x": 141,
+   "y": 127.9,
    "look": {
     "uniform": "clergy",
     "skin": "#f1c9a5",
@@ -195,8 +195,8 @@
    "id": "tess",
    "name": "Tess",
    "title": "Stablehand",
-   "x": 134.4,
-   "y": 128.4,
+   "x": 106.4,
+   "y": 121.2,
    "look": {
     "uniform": "groom",
     "uniform_colors": {
@@ -587,7 +587,7 @@
     {
      "kind": "ask",
      "label": "Where is everyone in the fort?",
-     "reply": "Let me think. The Captain's at the keep door. Bess is in the kitchen, across the hall from here. Sergeant Kell's in the barracks, on the left as you come in the gate. Aldous is in the chapel, past the inn. Hilde's at the smithy across the square from the market, Tess will be by the stables next to it, and Marta's at the stalls."
+     "reply": "Let me think. The Captain's at the keep door. Bess is in the kitchen, across the hall from here. Sergeant Kell's in the barracks, on the left as you come in the gate. Aldous is in the chapel, past the smithy. Hilde's at the smithy across the square from the market, Tess will be by the stables next to it, and Marta's at the stalls."
     }
    ]
   },
@@ -807,8 +807,8 @@
    "id": "wren",
    "name": "Sister Wren",
    "title": "Acolyte",
-   "x": 100.5,
-   "y": 120.95,
+   "x": 141.5,
+   "y": 126.05,
    "face": -90,
    "look": {
     "uniform": "clergy",
@@ -902,8 +902,8 @@
    "name": "Piers",
    "title": "Grain Merchant",
    "x": 109.0,
-   "y": 122.6,
-   "face": 180,
+   "y": 121.82,
+   "face": 0,
    "look": {
     "uniform": "steward",
     "uniform_colors": {
@@ -1002,7 +1002,7 @@
    "name": "Tilda Marsh",
    "title": "Innkeeper",
    "x": 111.6,
-   "y": 122.9,
+   "y": 121.9,
    "face": 10,
    "look": {
     "uniform": "innkeeper",
@@ -1429,9 +1429,7 @@
     "_set": "arms_folded"
    },
    "lines": [
-    "You've been down there, haven't you? Have a look. Some of this might keep you alive.",
-    "I'd rather you didn't ask where I got it.",
-    "It isn't cheap, no. It's better than what they'll sell you up here, though."
+    "Coin first. Beat what holds the last stair of a section down there, and I'll have a piece of its set to sell you. It won't be cheap, and once you buy it there's no other until you beat that one again."
    ],
    "services": [
     {

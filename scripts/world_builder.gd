@@ -83,7 +83,7 @@ var flames: Array = []
 var torch_lights: Array = []
 var mills: Array = []
 var flags: Array = []
-var stalled: Array = []     # the horses in the stable
+var stalled: Array = []     # the horses in the inn's stables (stables.gd)
 
 var _mats := {}
 var _meshes := {}
@@ -1061,45 +1061,6 @@ func _buildings() -> void:
 				part(g, box(0.6, 1.2, 0.1), mat("#e8c070", "#6a4a10"), Vector3(-w / 2.0 + 2.0 + i * (w - 4.0) / 4.0, 8.0, dd / 2.0 - 0.15), Vector3.ZERO, Vector3.ONE, false)
 			torch(cx - 2.2, gy + 3.0, cz + dd / 2.0 + 0.3, true)
 			torch(cx + 2.2, gy + 3.0, cz + dd / 2.0 + 0.3, false)
-		elif kind == "stable":
-			var wall_height := 2.8
-			var eave_y := 3.25
-			var ridge_y := 5.4
-			var half_run := w / 2.0 + 0.4
-			var roof_angle := atan2(ridge_y - eave_y, half_run)
-			var roof_length := Vector2(half_run, ridge_y - eave_y).length()
-			var stable_floor: Material = art.paint("#8b7047", 3, 2.0, 0.95)
-			part(g, box(w - 0.4, 0.1, dd - 0.4), stable_floor, Vector3(0, 0.45, 0), Vector3.ZERO, Vector3.ONE, false)
-			for sx in [-1.0, 1.0]:
-				part(g, box(0.18, wall_height + 0.12, dd), planks, Vector3(sx * (w / 2.0 - 0.09), 0.46 + wall_height / 2.0, 0))
-			part(g, box(w, wall_height + 0.12, 0.18), planks, Vector3(0, 0.46 + wall_height / 2.0, -dd / 2.0 + 0.09))
-			# the boarded gable, from the back wall up to the underside of the roof
-			var gable := PrismMesh.new()
-			gable.size = Vector3(w, 2.02, 0.18)
-			part(g, gable, planks, Vector3(0, 0.52 + wall_height + 1.01, -dd / 2.0 + 0.09))
-			for sz in [-1.0, 0.0, 1.0]:
-				for sx in [-1.0, 1.0]:
-					part(g, box(0.24, 3.7, 0.24), wood, Vector3(sx * (w / 2.0 - 0.12), 2.25, sz * (dd / 2.0 - 0.12)))
-			_stalls(g, w, dd, wood)
-			part(g, box(0.28, 0.26, dd + 0.8), wood, Vector3(0, ridge_y - 0.08, 0))
-			for sx in [-1.0, 1.0]:
-				part(g, box(roof_length, 0.24, dd + 0.9), roof_r,
-					Vector3(sx * half_run / 2.0, (ridge_y + eave_y) / 2.0, 0),
-					Vector3(0, 0, -sx * roof_angle))
-				part(g, box(0.2, 0.22, dd + 0.9), wood,
-					Vector3(sx * (w / 2.0 + 0.2), eave_y, 0))
-				part(g, Hay.square_bale(Vector3(1.15, 0.7, 0.8), 3 + int(sx)), Hay.material(), Vector3(sx * 3.35, 0.75, -dd / 2.0 + 1.4))
-				wd.add_shape(1, cx + sx * 3.35, cz - dd / 2.0 + 1.4, 0.575, 0.4, 0.0, gy + 1.1)
-			for i in 2:
-				var sx := -1.0 if i == 0 else 1.0
-				var horse: Dictionary = assets.make_animal("horse", {"variant": i, "scale": 0.88}) if assets != null else {}
-				if not horse.is_empty():
-					var horse_root: Node3D = horse["root"]
-					horse_root.name = "StableHorse_%d" % (i + 1)
-					horse_root.position = Vector3(sx * 2.45, 0.5, -1.6)
-					g.add_child(horse_root)
-					stalled.append(horse_root)
-					wd.add_shape(1, cx + sx * 2.45, cz - 1.6, 0.35, 1.0)
 		else:
 			var wallh := 4.0 if kind == "mill" else (4.8 if kind == "barn" else 3.2)
 			var log_wall := kind == "cabin" or kind == "mill" or kind == "barn"
@@ -1639,28 +1600,6 @@ func _kit_building(b: Dictionary, kind: String) -> bool:
 	if inside and kb != null:
 		kb.furnish(b, kind, g, lw, ld, top, -float(nw) * C / 2.0 + C * (float(door_i) + 0.5))
 	return true
-
-
-## The stable's two stalls: a boarded partition from the back wall to the front rails, and rails that
-## run from post to post with no gap. The rails and hay are low enough to jump, so nobody is shut in;
-## the partition and the horses are not.
-func _stalls(g: Node3D, w: float, dd: float, wood_m: Material) -> void:
-	var rail_z := dd / 2.0 - 1.65
-	var back := -dd / 2.0 + 0.18
-	var at := g.position
-	part(g, box(0.16, 1.35, rail_z - back), wood_m, Vector3(0, 1.1, (rail_z + back) / 2.0))
-	wd.add_shape(1, at.x, at.z + (rail_z + back) / 2.0, 0.08, (rail_z - back) / 2.0)
-	part(g, box(0.24, 1.5, 0.24), wood_m, Vector3(0, 1.2, rail_z))
-	wd.add_shape(1, at.x, at.z + rail_z, 0.12, 0.12)
-	var x0 := 0.08
-	var x1 := w / 2.0 - 0.18
-	for sx in [-1.0, 1.0]:
-		part(g, box(0.18, 1.0, 0.24), wood_m, Vector3(sx * (x1 - 0.09), 0.95, rail_z))
-		for y in [0.7, 0.97, 1.24]:
-			part(g, box(x1 - x0, 0.13, 0.12), wood_m, Vector3(sx * (x0 + x1) / 2.0, y, rail_z))
-		for t in [0.33, 0.67]:
-			part(g, box(0.13, 0.85, 0.06), wood_m, Vector3(sx * lerpf(x0, x1, t), 0.9, rail_z + 0.08))
-		wd.add_shape(1, at.x + sx * (x0 + x1) / 2.0, at.z + rail_z, (x1 - x0) / 2.0, 0.1, 0.0, at.y + 1.31)
 
 
 ## A prop model from assets (any glTF or FBX), sat on the ground and sized to h metres tall (0 keeps it).
