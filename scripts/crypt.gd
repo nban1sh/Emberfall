@@ -1589,7 +1589,7 @@ func boss_beaten(n: int) -> bool:
 		and not main.combat.mobs.any(func(m): return m.mob_type == b and not m.dead)
 
 
-## At the top of the screen: the key when a cold brazier is in reach, and what the hidden rooms and
+## Low in the middle of the screen, above the action bar: the key when a cold brazier is in reach, and what the hidden rooms and
 ## surprises have to say. How many braziers burn and the boss's strength are under the small map (floor_status.gd).
 func _light_hud(show: bool) -> void:
 	if wd.cr.get("light_loop", {}).is_empty():
@@ -1600,11 +1600,15 @@ func _light_hud(show: bool) -> void:
 		lit_label = Label.new()
 		lit_label.anchor_left = 0.5
 		lit_label.anchor_right = 0.5
+		lit_label.anchor_top = 1.0
+		lit_label.anchor_bottom = 1.0
 		lit_label.offset_left = -340
 		lit_label.offset_right = 340
-		lit_label.offset_top = 64
+		lit_label.offset_top = -228
+		lit_label.offset_bottom = -228
+		lit_label.grow_vertical = Control.GROW_DIRECTION_BEGIN   # more lines push upward, off the bars
 		lit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lit_label.add_theme_font_size_override("font_size", 17)
+		lit_label.add_theme_font_size_override("font_size", 22)
 		lit_label.add_theme_color_override("font_color", Color("#ffd9a0"))
 		lit_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		lit_label.add_theme_constant_override("outline_size", 6)

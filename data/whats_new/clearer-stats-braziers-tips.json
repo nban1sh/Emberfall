@@ -1,0 +1,10 @@
+{
+	"date": "2026-12-28",
+	"new": [
+		"Your character sheet ({character}) now says what Strength, Agility, Intellect and Stamina give your class. Point at any line to see what it does."
+	],
+	"changed": [
+		"Tips and prompts, such as lamp oil and hidden rooms, now show in the lower middle of the screen.",
+		"A clearer tip about braziers shows the next time you are in the crypt, and the Help page covers them too."
+	]
+}

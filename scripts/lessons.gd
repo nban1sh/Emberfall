@@ -1,5 +1,5 @@
 extends RefCounted
-## Small cards that explain a system the first time it matters, one at a time, above the chat. The
+## Small cards that explain a system the first time it matters, one at a time, low in the middle of the screen. The
 ## words and their order are in data/lessons.json; _due says when each one comes up. What a character
 ## has been shown is kept in its save, and the game menu turns the cards off.
 
@@ -240,7 +240,8 @@ func _build() -> void:
 	var hud = main.hud
 	box = PanelContainer.new()
 	box.add_theme_stylebox_override("panel", hud.UiSkin.new("tip"))
-	hud._place(box, 0, 1, 0, 1, 10, -172, 430, -172)   # just above the chat, growing upward
+	hud._place(box, 0.5, 1, 0.5, 1, -270, -300, 270, -300)   # above the action bar and its prompts, growing upward
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE   # clicks on the ground under it still walk and fight
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	box.visible = false
 	var v := VBoxContainer.new()
@@ -255,7 +256,7 @@ func _build() -> void:
 	body.bbcode_enabled = true
 	body.fit_content = true
 	body.scroll_active = false
-	body.custom_minimum_size = Vector2(390, 0)
+	body.custom_minimum_size = Vector2(500, 0)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(body)
 	var again: Label = hud._label("", 12, hud.DIM)

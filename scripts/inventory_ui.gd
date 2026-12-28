@@ -545,11 +545,17 @@ func _fill_character() -> void:
 		pairs[-1][1] = "%.1f" % (P.wdmg / maxf(P.swing_time, 0.1) + float(off["dmg"]) / maxf(float(off["time"]), 0.1))
 		pairs.insert(4, ["Off-hand damage", "%d - %d" % [int(float(off["dmg"]) * os.x), int(round(float(off["dmg"]) * os.y))]])
 	for k in STATS:
-		pairs.append([str(k[1]), "%d" % int(it.gear_stat(str(k[0])))])
+		var n := int(it.gear_stat(str(k[0])))
+		pairs.append([str(k[1]), "%d   (%s)" % [n, stat_gives(str(k[0]), n)]])
 	pairs.append(["Money", it.money_text(it.money)])
 	for pair in pairs:
-		g.add_child(hud._label(pair[0], 14, hud.DIM))
-		g.add_child(hud._label(pair[1], 14))
+		var about := stat_about(str(pair[0]))
+		for cell in [hud._label(pair[0], 14, hud.DIM), hud._label(pair[1], 14)]:
+			if about != "":
+				cell.tooltip_text = _fold(about)
+				cell.mouse_filter = Control.MOUSE_FILTER_STOP
+			g.add_child(cell)
+	chr_box.add_child(hud._label("Point at a line to see what it does.", 12, hud.DIM))
 	var idle: int = it.main.enchants.waiting().size()
 	var ench: Button = hud._button("Enchantments" + (" (%d to place)" % idle if idle > 0 else ""), it.main.enchant_ui.toggle)
 	if idle > 0:
@@ -557,6 +563,72 @@ func _fill_character() -> void:
 	chr_box.add_child(ench)
 	chr_box.add_child(hud._button("Armor sets", hud.journal.open_sets))
 	chr_box.add_child(hud._label("Click a piece of gear to take it off. Ctrl-click locks it.", 12, hud.DIM))
+
+
+## What one point of a gear stat adds for this class (items.gd apply_stats), times n. A stat that isn't
+## the class's own gives nothing, except Stamina.
+func _per_point(key: String, n: int) -> String:
+	if key == "sta":
+		return "+%d Health" % (n * 10)
+	var cls: Dictionary = it.main.combat.cls
+	if key != str(cls.get("main_stat", "str")):
+		return ""
+	if key == "int":
+		return "+%s Power" % _num(n * 0.7)
+	return "+%s Power, +%s weapon damage" % [_num(n * 0.5), _num(n * 0.25)]
+
+
+func _num(v: float) -> String:
+	return ("%.2f" % v).rstrip("0").rstrip(".")
+
+
+## Beside a gear stat on the character sheet: what the points worn add up to.
+func stat_gives(key: String, n: int) -> String:
+	var s := _per_point(key, n)
+	return s if s != "" else "no use to a " + it.main.combat.class_name_text()
+
+
+## The least and most a point of Power adds to one use of the class's abilities.
+func _power_range() -> Vector2:
+	var lo := INF
+	var hi := 0.0
+	for a in it.main.combat.cls.get("abilities", {}).values():
+		for k in ["damage", "heal", "dot", "hot", "absorb"]:
+			if a.has(k):
+				lo = minf(lo, float(a[k][1]))
+				hi = maxf(hi, float(a[k][1]))
+	return Vector2(minf(lo, hi), hi)
+
+
+## What a line of the character sheet means, or "" for one that needs no telling.
+func stat_about(name_of_line: String) -> String:
+	var cbt = it.main.combat
+	var P = it.main.P
+	var who: String = cbt.class_name_text()
+	match name_of_line:
+		"Health":
+			return "The damage you can take before you fall."
+		"Armor":
+			var cut: float = P.armor / (P.armor + 60.0 + cbt.power(P.lv) * 18.0)
+			return "Takes the edge off every hit. Against a monster of your level, yours stops %d%% of the damage." % roundi(cut * 100.0)
+		"Power":
+			var r := _power_range()
+			return "Makes your abilities hit, heal and shield for more. Each point adds %s to %s to one use, depending on the ability." % [_num(r.x), _num(r.y)]
+		"Weapon damage":
+			return "What one swing of your normal attack does, before the target's armor."
+		"Off-hand damage":
+			return "What one swing of your second weapon does, before the target's armor."
+		"Attack speed":
+			return "Seconds between two swings of your normal attack. Lower is faster."
+		"Damage per second":
+			return "Your normal attack over time, without abilities. Every hit has a %d%% chance to be critical and do %d%% more." % [roundi(cbt.cf("crit_chance", 0.1) * 100.0), roundi((cbt.cf("crit_mult", 1.6) - 1.0) * 100.0)]
+		"Strength", "Agility", "Intellect", "Stamina":
+			var key: String = {"Strength": "str", "Agility": "agi", "Intellect": "int", "Stamina": "sta"}[name_of_line]
+			var one := _per_point(key, 1)
+			if one == "":
+				return "%s does nothing for a %s." % [name_of_line, who]
+			return "Each point of %s gives %s." % [name_of_line, one.replace("+", "").replace(", ", " and ")]
+	return ""
 
 
 func show_vendor(npc) -> void:
