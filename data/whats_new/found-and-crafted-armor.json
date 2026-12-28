@@ -1,0 +1,6 @@
+{
+	"date": "2026-12-28",
+	"new": ["Helmets, gloves, legs and boots that belong to no set now look like what they are called: chain coifs, crested helms, hunter's caps, mail hose, fur-topped boots and more."],
+	"changed": ["The smith's helmets, gloves, legs and boots match the chest pieces: plain at first, finer from the third tier on. The heavy helms now leave the face open."],
+	"fixed": ["Heavy breastplates no longer open a hole at the waist when you run."]
+}
