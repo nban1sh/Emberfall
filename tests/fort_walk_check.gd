@@ -4,7 +4,6 @@ extends "res://tests/collision_audit.gd"
 ## 1. The way into every building is clear: from 3 m outside each door to 1.2 m inside, nothing is
 ##    drawn at body height, nothing blocks and nobody stands.
 ## 2. What stands in the fort (props, fences, horses, furniture) can't be walked through.
-## 3. The stable's stalls can be jumped into and out of, so nobody is shut in.
 
 const OUT := 3.0
 const IN := 1.2
@@ -48,7 +47,6 @@ func _audit() -> void:
 	for s in strips:
 		_strip(s)
 	_through()
-	_stalls()
 	if bad == 0:
 		print("[walk] all %d doorways are clear, and everything in the fort blocks" % strips.size())
 	quit(0 if bad == 0 else 1)
@@ -65,7 +63,7 @@ func _strip(s: Dictionary) -> void:
 	var side := Vector2(-out.y, out.x)
 	var seen := []
 	var shut := []
-	var t := -0.7 if s["kind"] == "stable" else -IN     # (the stalls' rails stand just inside its open front)
+	var t := -IN
 	while t <= OUT:
 		var c: Vector2 = s["at"] + out * t
 		if not wd.walkable(c.x, c.y, PR):
@@ -95,55 +93,6 @@ func _through() -> void:
 			if vis[j * gw + i] > 0 and _outdoor(x, z) and wd.walkable(x, z, PR) and _deep(i, j):
 				thru[j * gw + i] = 1
 	_check(_report(thru, "walk-through", true) == 0, "Things in the fort can be walked through (listed above).")
-
-
-## Each stall is closed on foot, and open to someone whose feet are up at the top of the rails.
-func _stalls() -> void:
-	for r in wd.interiors:
-		if r["kind"] != "stable":
-			continue
-		var rc: Rect2 = r["rect"]
-		var z: float = rc.end.y - 1.65
-		for x in [rc.get_center().x - 1.2, rc.get_center().x + 1.2]:
-			_check(wd.walkable(x, z - 1.0, PR) and wd.walkable(x, z + 0.8, PR), "There is no room to stand on both sides of a stall's rails.")
-			_check(not wd.walkable(x, z, PR), "A stall's rails can be walked through.")
-			_check(_jump(x, z - 2.0, 1.0) > z + PR, "A player can't jump out of a stall.")
-			_check(_jump(x, z + 1.6, -1.0) < z - PR, "A player can't jump into a stall.")
-		var gap := 0
-		var gx := rc.position.x + 0.4
-		while gx < rc.end.x - 0.4:
-			gap += int(wd.walkable(gx, z, 0.05))
-			gx += 0.05
-		_check(gap == 0, "There is a gap in the stall rails.")
-
-
-## Runs at the rails from (x, z) and jumps, with the game's own sliding and landing; returns the z reached.
-func _jump(x: float, z: float, dir: float) -> float:
-	var dt := 1.0 / 60.0
-	var y: float = wd.stand_y(x, z, PR, wd.floor_y(x, z))
-	var vy := 0.0
-	var up := false
-	var from := z
-	for i in 60:
-		if not up and i == 6:
-			up = true
-			vy = float(m.game.get("jump_speed", 6.4))
-		var q: Vector3 = wd.slide(x, z, 0.0, dir * 5.0 * dt, PR, 1.0, false, y)
-		x = q.x
-		z = q.y
-		if up:
-			vy -= float(m.game.get("gravity", 18.0)) * dt
-			y += vy * dt
-		var st: float = wd.stand_y(x, z, PR, y)
-		if vy <= 0.0 and y <= st:
-			up = false
-			vy = 0.0
-			y = st
-		elif not up and y > st:
-			up = true
-		if absf(z - from) > 3.4:
-			break
-	return z
 
 
 func _check(ok: bool, what: String) -> void:

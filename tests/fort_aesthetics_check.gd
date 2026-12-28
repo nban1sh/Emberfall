@@ -34,12 +34,12 @@ func _check_fort_layout() -> void:
 	var door: Dictionary = game.wd.door_of(smithy)
 	_check(game.wd.walkable(float(door["x"]) - 0.8, float(door["z"]), 0.25), "The smithy entrance approach is blocked.")
 
-	var stable: Dictionary = _building("stable")
-	var stable_x: float = (float(stable["x"]) + float(stable["w"]) / 2.0) * game.wd.C
-	var stable_front_z: float = float(stable["y"] + stable["h"]) * game.wd.C - 0.5
-	_check(game.wd.walkable(stable_x, stable_front_z, 0.25), "The stable's open front is blocked.")
+	var inn: Dictionary = game.wd.d["fort"]["houses"].filter(func(h): return bool(h.get("stables", false)))[0]
+	var gate_x: float = (float(inn["x"]) + 0.5) * game.wd.C - int(inn["nw"]) * game.wd.C / 2.0 - 10.0 + 4.7
+	var gate_z: float = (float(inn["y"]) + 0.5) * game.wd.C + 4.7
+	_check(game.wd.walkable(gate_x, gate_z, 0.25), "The stable yard's gate is blocked.")
 	var stable_horse := game.world_root.find_child("StableHorse_1", true, false) as Node3D
-	_check(stable_horse != null, "The stable has no visible horse.")
+	_check(stable_horse != null, "The stables have no visible horse.")
 	if stable_horse != null:
 		var ground_y: float = game.wd.floor_y(stable_horse.global_position.x, stable_horse.global_position.z)
 		_check(absf(stable_horse.global_position.y - ground_y) < 0.25, "A stable horse is floating above or buried in the floor.")
@@ -92,9 +92,8 @@ func _check_places() -> void:
 			for o in [Vector2(0.3, 0.3), Vector2(0.8, 0.8)]:
 				var fs: Vector2 = wd.free_spot((x + o.x) * wd.C, (y + o.y) * wd.C, 0.35)
 				# (the gap behind the keep's kitchen barrels has always been shut: nobody can have saved there)
-				# (nor the stable's stalls, whose rails are jumped, not walked: fort_walk_check.gd jumps them,
-				#  nor the barracks' bunks, behind a row of knee-high chests)
-				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "stable", "barracks"]:
+				# (nor the barracks' bunks, behind a row of knee-high chests)
+				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "barracks"]:
 					shut += 1
 					print("[fort] shut in: tile %.1f,%.1f goes to %.1f,%.1f" % [x + o.x - 0.5, y + o.y - 0.5, fs.x / wd.C - 0.5, fs.y / wd.C - 0.5])
 	_check(shut == 0, "%d places a save could be in are shut in." % shut)

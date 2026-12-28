@@ -272,12 +272,11 @@ func _tower() -> void:
 func _fuzz() -> void:
 	var places: Array = []
 	for it in wd.interiors:
-		if it["kind"] == "stable":
-			for sx in [-1.2, 1.2]:   # a start in each stall
-				places.append(["stable", (it["rect"] as Rect2).get_center() + Vector2(sx, 1.0), {}])
 		if not it["b"].get("open", []).is_empty():
 			continue   # no wall on every side
 		places.append([str(it["kind"]), (it["rect"] as Rect2).get_center(), it])
+	var inn: Dictionary = wd.d["fort"]["houses"].filter(func(h): return bool(h.get("stables", false)))[0]
+	places.append(["stable yard", Vector2(float(inn["x"]) - 4.4, float(inn["y"]) + 2.1) * wd.C, {}])
 	places.append(["fort square", Vector2(wd.FX, wd.FY) * wd.C, {}])
 	places.append(["watchtower", t.mid + Vector2(4.2, -10.0), {}])
 	var fm: Dictionary = wd.d["farm"]
