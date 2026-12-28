@@ -1,7 +1,8 @@
 shader_type spatial;
 // A wave running out over the ground: UV.x is the distance from the middle (0..1), UV.y the angle.
 // style 0 frost creeping behind a bright edge, 1 embers and scorched cracks, 2 soft light,
-// 3 cracks that run outward with light in them, 4 broken paving with heat dying down in the gaps.
+// 3 cracks that run outward with light in them, 4 broken paving with heat dying down in the gaps,
+// 5 a seal of light: a ring of chain round pointed rays.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://assets/shaders/spell_noise.gdshaderinc"
 
@@ -51,11 +52,16 @@ void fragment() {
 	vec3 c = col.rgb;
 	float glow = 0.0;
 	if (style == 0) {
-		float fine = noise3(at * 9.0 + 11.0);
-		float vein = 1.0 - smoothstep(0.0, 0.05, abs(n - 0.5));
-		float rime = smoothstep(0.3, 0.8, n * 0.6 + fine * 0.4);
-		a = behind * (0.3 + 0.45 * rime + vein * 0.12);
-		c = mix(col.rgb * (0.75 + 0.3 * fine), edge.rgb, clamp(rime * 0.75 + vein * 0.25 + band, 0.0, 1.0));
+		// a skin of dark ice, cracked into plates, with rime grown in feathers over parts of it
+		vec2 g = plates(at.xz * 0.9 + (n - 0.5) * 0.7 + 30.0);
+		float crack = 1.0 - smoothstep(0.015, 0.06, g.x);
+		float fine = noise3(at * 9.0 + 11.0) * 0.6 + noise3(at * 21.0) * 0.4;
+		float feather = 1.0 - smoothstep(0.0, 0.16, abs(fract(g.x * 5.0 + fine * 0.9) - 0.5));
+		float rime = smoothstep(0.42, 0.75, n * 0.75 + r * 0.3 + (fine - 0.5) * 0.5);
+		a = behind * clamp(0.4 + 0.12 * g.y + rime * 0.32 + crack * 0.4 + feather * rime * 0.2, 0.0, 0.85);
+		c = mix(col.rgb * vec3(0.16, 0.24, 0.36), col.rgb * vec3(0.4, 0.55, 0.7), g.y * 0.5 + fine * 0.35);
+		c = mix(c, edge.rgb, clamp(rime * (0.3 + 0.35 * fine + 0.3 * feather) + crack * 0.6, 0.0, 1.0));
+		band *= 0.7;
 		glow = 0.25;
 	} else if (style == 1) {
 		float crack = 1.0 - smoothstep(0.0, 0.1, abs(n - 0.48));
@@ -91,6 +97,28 @@ void fragment() {
 		c = mix(vec3(0.02, 0.015, 0.015), col.rgb, smoothstep(0.05, 0.5, heat));
 		c = mix(c, edge.rgb, smoothstep(0.65, 1.1, heat));
 		glow = heat;
+	} else if (style == 5) {
+		float line = 0.012 + 0.02 * sqrt(size);
+		float turn = UV.y;
+		// a ring of chain links
+		float links = max(8.0, floor(size * 0.77 * TAU / (line * 11.0)));
+		float len = size * 0.77 * TAU / links;
+		vec2 q = vec2((fract(turn * links + 0.25) - 0.5) * len, (r - 0.77) * size);
+		float link_ = abs(length(vec2(max(abs(q.x) - len * 0.34, 0.0), q.y)) - len * 0.23);
+		float mark = 1.0 - smoothstep(line * 0.6, line * 1.3, link_);
+		// two thin rings and the rays between them, every other one short
+		mark = max(mark, 1.0 - smoothstep(line * 0.4, line * 0.9, abs(r - 0.6) * size));
+		mark = max(mark, 1.0 - smoothstep(line * 0.4, line * 0.9, abs(r - 0.24) * size));
+		float ray = turn * 16.0;
+		float far = mod(floor(ray), 2.0) < 1.0 ? 0.57 : 0.42;
+		float along = clamp((r - 0.27) / (far - 0.27), 0.0, 1.0);
+		float half_ = r * size * mix(0.13, 0.075, smoothstep(3.0, 8.0, size)) * (1.0 - along) * step(0.27, r) * step(r, far);
+		mark = max(mark, (1.0 - smoothstep(half_ * 0.6, half_ + 0.01, abs(fract(ray) - 0.5) * r * size * TAU / 16.0)) * step(0.003, half_) * 0.8);
+		mark *= behind * smoothstep(fade * 1.5 - 0.45, fade * 1.5 - 0.05, n);
+		band *= 0.3;
+		a = max(mark * mix(0.95, 0.62, smoothstep(3.0, 8.0, size)), behind * 0.07 * (0.5 + n));
+		c = mix(col.rgb, edge.rgb, mark * (1.0 - fade) * 0.6);
+		glow = 0.7;
 	} else {
 		a = behind * 0.16 * (0.6 + 0.8 * n);
 		glow = 0.7;

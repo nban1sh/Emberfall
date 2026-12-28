@@ -152,8 +152,8 @@ func embers(at: Vector3, dir: Vector3, n: int, speed: float, col := EMBER, sprea
 	fx._once(p, 0.7)
 
 
-func _ring_of_embers(at: Vector3, r: float, n: int) -> void:
-	var p: CPUParticles3D = _hot(n, 0.5, EMBER)
+func _ring_of_embers(at: Vector3, r: float, n: int, col := EMBER) -> void:
+	var p: CPUParticles3D = _hot(n, 0.5, col)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	p.emission_ring_axis = Vector3.UP
 	p.emission_ring_radius = r
@@ -181,8 +181,8 @@ func _hot(n: int, life: float, col: Color) -> CPUParticles3D:
 
 
 ## The ground broken open, with heat dying down in the gaps.
-func _broken(at: Vector3, r: float, hold: float) -> void:
-	fx._ground(at, r, 4, EMBER, Color("#ffd9a0"), 0.13, hold)
+func _broken(at: Vector3, r: float, hold: float, col := EMBER) -> void:
+	fx._ground(at, r, 4, col, Color("#ffd9a0"), 0.13, hold)
 
 
 ## Torn dust rolling outward over the ground.
@@ -397,12 +397,12 @@ func _tick_wind() -> void:
 	_wind.scale = Vector3.ONE * (0.5 + 0.8 * clampf(float(P.cast["t"]) / float(P.cast["total"]), 0.0, 1.0))
 
 
-## What stands round the warrior while a guard lasts: "plates", "crest" or "haze".
+## What stands round the player while a guard lasts: "plates", "crest", "haze" or "shade" (the Stalker's haze).
 func guard(kind: String) -> MeshInstance3D:
 	var mi: MeshInstance3D
-	if kind == "haze":
-		mi = fx._mi(fx._tube(), fx._mat("war_haze", {"col": HAZE}))
-		var p: CPUParticles3D = _hot(16, 0.9, RAGE)
+	if kind in ["haze", "shade"]:
+		mi = fx._mi(fx._tube(), fx._mat("war_haze", {"col": HAZE} if kind == "haze" else {"col": st.shade.SHADE, "deep": Color(0.05, 0.02, 0.11), "cover": 0.8}))
+		var p: CPUParticles3D = _hot(16, 0.9, RAGE if kind == "haze" else st.shade.SHADE)
 		p.one_shot = false
 		p.explosiveness = 0.0
 		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
@@ -417,7 +417,7 @@ func guard(kind: String) -> MeshInstance3D:
 		p.gravity = Vector3.ZERO
 		p.position.y = -0.3
 		mi.add_child(p)
-		p.emitting = true
+		p.set_deferred("emitting", true)   # once it stands in the world
 	else:
 		mi = fx._mi(_plates() if kind == "plates" else st._ward_mesh("front"), fx._mat("war_shield", {"style": 0 if kind == "plates" else 1}))
 	return mi

@@ -1,5 +1,5 @@
 extends RefCounted
-## What the casters' spells look like. An ability names its look with "spell" (data/classes.json and
+## What the casters' spells look like: the Arcanist's here, the Cleric's in light_fx.gd. An ability names its look with "spell" (data/classes.json and
 ## data/talents.json); play() draws it. combat.gd holds this as "spells". Purely visual: damage is
 ## worked out by combat.gd and lands the moment the spell is let go.
 ##
@@ -43,6 +43,8 @@ func play(a: Dictionary, src, t) -> bool:
 		t = src
 	if not cb._near_player(src) and not cb._near_player(t):
 		return true
+	if cb.strikes.light.play(look, a, src, t):
+		return true
 	var r := float(a.get("radius", a.get("target_radius", 5.0)))
 	match look:
 		"fireball":
@@ -59,11 +61,11 @@ func play(a: Dictionary, src, t) -> bool:
 		"cinderfall":
 			_meteor(_foot(t), r)
 		"ice_lance":
-			_shards(src, t, 1, 1.1)
+			_shards(src, t, 1, 1.5)
 		"rimebolt":
-			_shards(src, t, 1, 1.6)
+			_shards(src, t, 1, 2.1)
 		"splinter":
-			_shards(src, t, 6, 0.7)
+			_shards(src, t, 6, 0.95)
 		"hail":
 			_hail(_foot(t), r, a.has("dot"))
 		"shatter":
@@ -77,28 +79,8 @@ func play(a: Dictionary, src, t) -> bool:
 			if a.has("radius"):
 				_ground(_foot(src), r, 1, FIRE, Color("#ffd070"), 0.4, 0.7)
 				_flame_field(_foot(src), r, 30, 0.7, 0.3)
-			_motes(_mid(src), Color(0.5, 0.78, 1.0), 16, 0.7, 1.2)
-		"smite":
-			_beam(_foot(t), 0.6, 7.0, HOLY, true)
-			_ground(_foot(t), 1.8, 2, HOLY, Color("#fff6cf"), 0.3, 0.4)
-			_sparks(_mid(t), HOLY, 18, 3.5)
-			_light(_mid(t), HOLY, 2.5, 6.0, 0.4)
-		"sear":
-			_beam(_foot(t), 0.42, 3.4, Color("#ffb04a"), true)
-			_sparks(_mid(t), Color("#ffb04a"), 16, 2.5)
-		"mend":
-			heal_glow(t, HEAL.lerp(HOLY, 0.35), 1.0)
-		"renew":
-			heal_glow(t, HEAL, 0.75)
-		"bulwark", "guardian":
-			heal_glow(t, HOLY, 0.8)
-		"sanctuary":
-			heal_glow(t, HOLY, 1.5)
-			_ground(_foot(t), 3.0, 2, HOLY, Color("#fff6cf"), 0.5, 0.8)
-		"holy_nova":
-			_ground(_foot(src), r, 2, HOLY, Color("#fff6cf"), 0.45, 0.45)
-			_beam(_foot(src), 0.9, 4.0, HOLY, false)
-			_light(_mid(src), HOLY, 3.0, 8.0, 0.6)
+			cb.strikes.war._burst(_mid(src), Color("#4a90ff"), 2.4, 0.0)
+			cb.strikes.light.rising(_foot(src), Color("#5a9cff"), 18, 0.9)
 		"blink":
 			pass   # drawn where the player leaves and arrives, see blink()
 		_:
@@ -134,7 +116,8 @@ func blast(at: Vector3, r: float) -> void:
 	tw.tween_property(mi, "scale", Vector3.ONE * r, 0.4).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 	tw.tween_method(func(v: float): m.set_shader_parameter("burnt", v), 0.12, 1.0, 0.45)
 	tw.chain().tween_callback(mi.queue_free)
-	_sparks(at, Color(1.0, 0.6, 0.2), clampi(int(14.0 * r), 8, 30), 3.0 + r * 2.5)
+	cb.strikes.war.embers(at, Vector3.UP, clampi(int(18.0 * r), 10, 34), 3.5 + r * 2.5, FIRE, 95.0)
+	_puffs(at + Vector3.UP * 0.2, clampi(int(6.0 * r), 3, 12), Color(0.09, 0.055, 0.06), 0.65, 0.55 + r * 0.55, 0.8 + r * 0.8, 0.85)
 	if r > 0.7:
 		_light(at, FIRE, 3.5, 5.0 + r * 2.0, 0.45)
 
@@ -146,27 +129,30 @@ func _fire_mesh(size: float, tail: float) -> MeshInstance3D:
 	return mi
 
 
+## Sparks and torn smoke left hanging behind a ball of fire.
 func _trail(ball: Node3D, size: float) -> void:
-	var p := _particles(20, 0.32, Gradient.new())
-	p.color_ramp = _ramp(Color(1.0, 0.55, 0.15, 0.7), Color(0.7, 0.08, 0.0, 0.0))
-	p.one_shot = false
-	p.explosiveness = 0.0
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.5
-	p.direction = Vector3.UP
-	p.gravity = Vector3(0, 1.5, 0)
-	p.initial_velocity_min = 0.2
-	p.initial_velocity_max = 0.9
-	p.scale_amount_min = size * 3.0
-	p.scale_amount_max = size * 6.0
-	p.scale_amount_curve = _shrink()
-	ball.add_child(p)
+	var p: CPUParticles3D = cb.strikes.war._hot(18, 0.35, FIRE)
+	p.gravity = Vector3(0, -2.0, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 0.7 + size
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 2.2
+	var smoke := _puff_cloud(10, Color(0.1, 0.06, 0.06), 0.5, size * 1.5, 0.5)
+	for x in [p, smoke]:
+		x.spread = 180.0
+		x.one_shot = false
+		x.explosiveness = 0.0
+		x.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		x.emission_sphere_radius = 0.5
+		ball.add_child(x)
 
 
 func _flamestrike(at: Vector3, r: float) -> void:
 	_ground(at, r, 1, FIRE, Color("#ffd070"), 0.3, 1.3)
 	_flame_field(at, r, int(9.0 * r), 1.5, 0.3)
-	_beam(at, r * 0.3, 5.5, Color("#ff6a1c"), true, 0.45, 0.8)
+	_pillar(at, r * 1.25, 5.5 + r * 0.25)
+	cb.strikes.war._ring_of_embers(at + Vector3.UP * 0.3, r * 0.6, 24)
+	_puffs(at + Vector3.UP * 2.0, 8, Color(0.09, 0.055, 0.06), 0.55, 1.6, 1.8, 1.1)
 	_light(at + Vector3.UP * 1.5, FIRE, 4.0, r * 1.8, 0.9)
 
 
@@ -174,15 +160,33 @@ func _meteor(at: Vector3, r: float) -> void:
 	var rock := _fire_mesh(1.25, 2.4)
 	_glow(rock, FIRE, 6.0, 0.5)
 	var from := at + Vector3(rng.randf_range(-3.0, 3.0), 13.0, rng.randf_range(-3.0, 3.0))
+	_trail(rock, 1.25)
 	_world(rock)
+	for c in rock.get_children():
+		if c is CPUParticles3D:
+			c.emitting = true
 	rock.look_at_from_position(from, at, Vector3.RIGHT)
 	rock.scale = Vector3.ONE * 1.25
 	var tw := rock.create_tween()
 	tw.tween_property(rock, "position", at + Vector3.UP * 0.4, 0.34).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(func():
 		blast(at + Vector3.UP * 0.6, r * 0.42)
+		cb.strikes._rubble(at, 14, 6.0)
+		cb.strikes.war._dust(at, r * 0.8, 14, 1.3)
 		_flamestrike(at, r)
 		rock.queue_free())
+
+
+## A roaring column of fire, w metres wide.
+func _pillar(at: Vector3, w: float, h: float) -> void:
+	var m := _mat("fire_pillar", {"seed": rng.randf() * 30.0})
+	var mi := _standing(m, w, h)
+	mi.position = at
+	_world(mi)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float): m.set_shader_parameter("grow", v), 0.1, 1.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(v: float): m.set_shader_parameter("die", v), 0.0, 1.0, 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(mi.queue_free)
 
 
 ## Tongues of flame standing over a circle, starting from the middle.
@@ -193,7 +197,7 @@ func _flame_field(at: Vector3, r: float, n: int, secs: float, spread_t: float = 
 		var d := sqrt((i + 0.5) / n)
 		var a := i * 2.39996 + rng.randf() * 0.5
 		var p := _drape(at, at + Vector3(sin(a), 0, cos(a)) * r * d * 0.92)
-		var s := rng.randf_range(1.0, 1.9) * (1.15 - 0.35 * d)
+		var s := rng.randf_range(0.8, 2.1) * (1.2 - 0.4 * d)
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), p - at))
 		mm.set_instance_custom_data(i, Color(d * 0.8, rng.randf(), 0, 0))
 	var mi := _multi_node(mm, m, r + 2.0)
@@ -210,7 +214,7 @@ func _flame_field(at: Vector3, r: float, n: int, secs: float, spread_t: float = 
 func _shards(src, t, n: int, size: float) -> void:
 	for i in n:
 		var holder := Node3D.new()
-		var m := _mat("spell_ice", {})
+		var m := _mat("spell_ice", {"veins": 1.0})
 		var mm := _multi(_shard(), 4)
 		# one long splinter with three small ones clinging to it, all pointing where they fly
 		for k in 4:
@@ -223,22 +227,27 @@ func _shards(src, t, n: int, size: float) -> void:
 		holder.add_child(_multi_node(mm, m, 2.0))
 		_glow(holder, Color(0.3, 0.65, 1.0), size * 1.3, 0.22)
 		if i < 2:
-			var p := _particles(16, 0.4, _ramp(Color(0.75, 0.93, 1.0, 0.7), Color(0.5, 0.8, 1.0, 0.0)))
+			var p: CPUParticles3D = cb.strikes.war._hot(18, 0.4, Color("#6cc4ff"))
+			p.spread = 180.0
 			p.one_shot = false
 			p.explosiveness = 0.0
 			p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 			p.emission_sphere_radius = 0.12 * size
 			p.initial_velocity_max = 0.5
 			p.gravity = Vector3(0, -1.0, 0)
-			p.scale_amount_min = 0.8 * size
-			p.scale_amount_max = 2.2 * size
 			holder.add_child(p)
+			var cold := _puff_cloud(8, Color(0.55, 0.75, 0.9), 0.28, 0.5 * size, 0.45)
+			cold.one_shot = false
+			cold.explosiveness = 0.0
+			holder.add_child(cold)
 		var off := Vector3.ZERO if n == 1 else Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.4, 0.6), rng.randf_range(-0.6, 0.6))
 		var first := i == 0
 		_fly(holder, src, t, 24.0, func(at: Vector3):
 			_chips(at, 10 if first else 4, 2.5 + size)
 			if first:
-				_sparks(at, ICE, 12, 2.5), off)
+				cb.strikes.war._burst(at, Color("#6cc4ff"), 1.0 + size * 0.7, 0.0)
+				_puffs(at, 6, Color(0.6, 0.78, 0.92), 0.35, 0.9, 1.2, 0.7)
+				_ice_crown(_foot(t), 0.45 + size * 0.2, 0.6 + size * 0.2), off)
 
 
 ## Ice breaking on t: chips thrown every way and a cold flash.
@@ -248,9 +257,34 @@ func ice_burst(t, r: float) -> void:
 	var at := _mid(t)
 	cb.main.sfx("frost_break")
 	_chips(at, 34, 2.0 + r * 1.6)
-	_sparks(at, ICE, 20, 2.0 + r)
+	cb.strikes.war._burst(at, Color("#6cc4ff"), 1.4 + r * 0.7, 0.0)
+	cb.strikes.war.embers(at, Vector3.UP, 20, 3.0 + r, Color("#6cc4ff"), 95.0)
+	_puffs(at, 10, Color(0.6, 0.78, 0.92), 0.4, 1.2, 1.0 + r, 0.8)
+	_ice_crown(_foot(t), r * 0.45, 0.9)
 	_ground(_foot(t), r * 1.2, 0, Color("#8fcdf0"), Color("#e4f6ff"), 0.25, 0.8)
 	_light(at, ICE, 2.5, 6.0, 0.35)
+
+
+## Crystals that spring up round somebody's feet, leaning outward, and sink again.
+func _ice_crown(at: Vector3, r: float, tall: float) -> void:
+	var n := 11
+	var m := _mat("spell_ice", {"front": 0.0, "veins": 1.0})
+	var mm := _multi(_crystal(), n)
+	for i in n:
+		var a := TAU * (i + rng.randf_range(-0.3, 0.3)) / n
+		var out := Vector3(sin(a), 0, cos(a))
+		var h := tall * rng.randf_range(0.55, 1.2)
+		var b := Basis(out.cross(Vector3.UP), -rng.randf_range(0.35, 0.85)) * Basis(Vector3.UP, rng.randf() * TAU)
+		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(h * 1.3, h, h * 1.3)), _drape(at, at + out * r * rng.randf_range(0.8, 1.1)) - at - Vector3.UP * 0.05))
+		mm.set_instance_custom_data(i, Color(rng.randf() * 0.4, rng.randf(), 0, 0))
+	var mi := _multi_node(mm, m, r + 1.5)
+	mi.position = at
+	_world(mi)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float): m.set_shader_parameter("front", v), 0.0, 1.15, 0.16)
+	tw.tween_interval(0.35)
+	tw.tween_method(func(v: float): m.set_shader_parameter("melt", v), 0.0, 1.0, 0.45)
+	tw.tween_callback(mi.queue_free)
 
 
 ## Solid splinters that fall to the ground: ice, or whatever col makes of them.
@@ -290,7 +324,7 @@ func _nova(at: Vector3, r: float, tall: float = 1.0) -> void:
 		var n := int(6 + d * r * 5.6)
 		rows.append([d, n])
 		total += n
-	var m := _mat("spell_ice", {"front": 0.0})
+	var m := _mat("spell_ice", {"front": 0.0, "veins": 1.0})
 	var mm := _multi(_crystal(), total)
 	var k := 0
 	for row in rows:
@@ -317,7 +351,7 @@ func _nova(at: Vector3, r: float, tall: float = 1.0) -> void:
 	tw.tween_callback(mi.queue_free)
 	_ground(at, r, 0, Color("#8fcdf0"), Color("#e4f6ff"), 0.42, 1.5)
 	# cold mist thrown out with the wave
-	var fog := _particles(26, 0.75, _ramp(Color(0.8, 0.94, 1.0, 0.26), Color(0.8, 0.94, 1.0, 0.0)))
+	var fog := _puff_cloud(22, Color(0.62, 0.8, 0.94), 0.3, 1.7, 0.85)
 	fog.direction = Vector3(1, 0.08, 0)
 	fog.spread = 180.0
 	fog.flatness = 0.92
@@ -325,10 +359,9 @@ func _nova(at: Vector3, r: float, tall: float = 1.0) -> void:
 	fog.initial_velocity_max = r * 2.0
 	fog.damping_min = r * 1.6
 	fog.damping_max = r * 2.0
-	fog.scale_amount_min = 6.0
-	fog.scale_amount_max = 11.0
-	fog.position = at + Vector3.UP * 0.4
+	fog.position = at + Vector3.UP * 0.6
 	_once(fog, 1.1)
+	cb.strikes.war._ring_of_embers(at + Vector3.UP * 0.5, r * 0.7, 26, Color("#6cc4ff"))
 	_light(at + Vector3.UP, ICE, 2.5, r * 1.4, 0.7)
 
 
@@ -352,7 +385,7 @@ func _hail(at: Vector3, r: float, burning: bool) -> void:
 			var up := 0.55 + 9.0 * (1.0 - clampf(k, 0.0, 1.0))
 			mm.set_instance_transform(i, Transform3D(drops[i][1] if k > 0.0 else Basis.from_scale(Vector3.ONE * 0.001), drops[i][0] + Vector3(0, up, 0)))
 	place.call(0.0)
-	var m := _mat("spell_ice", {})
+	var m := _mat("spell_ice", {"veins": 1.0})
 	var mi := _multi_node(mm, m, r + 10.0)
 	mi.position = at
 	_world(mi)
@@ -366,18 +399,21 @@ func _hail(at: Vector3, r: float, burning: bool) -> void:
 # ---------------- light ----------------
 ## Light rising round somebody who is healed or shielded.
 func heal_glow(t, col: Color, power: float) -> void:
-	if not cb._near_player(t):
-		return
-	_beam(_foot(t), 0.65, 2.4 + power, col, false, 0.8)
-	_ground(_foot(t), 1.3 * power + 0.4, 2, col, col.lerp(Color.WHITE, 0.5), 0.35, 0.6)
-	_motes(_foot(t) + Vector3.UP * 0.5, col, int(16 * power) + 6, 0.55, 1.8)
+	cb.strikes.light.heal(t, col, power)
 
 
-## Leaving one place or arriving at another in a flash of violet light.
+## Leaving one place or arriving at another through a tear in the air.
 func blink(at: Vector3) -> void:
-	_beam(at, 0.55, 3.0, ARCANE, false, 0.45)
-	_ground(at, 1.6, 2, ARCANE, Color("#e6d6ff"), 0.25, 0.35)
-	_motes(at + Vector3.UP * 0.9, ARCANE, 22, 0.5, 2.2)
+	var m := _mat("arcane_rift", {"seed": rng.randf() * 30.0})
+	var mi := _standing(m, 1.9, 2.9)
+	mi.position = at + Vector3.DOWN * 0.15
+	_world(mi)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float): m.set_shader_parameter("k", v), 0.05, 1.0, 0.5)
+	tw.tween_callback(mi.queue_free)
+	_ground(at, 1.5, 3, ARCANE, Color("#e6d6ff"), 0.12, 0.5)
+	cb.strikes.war.embers(at + Vector3.UP * 1.1, Vector3.UP, 24, 4.5, Color("#9a5cff"), 95.0)
+	_puffs(at + Vector3.UP * 0.8, 7, Color(0.16, 0.08, 0.28), 0.6, 0.9, 1.4, 0.7)
 
 
 func _beam(at: Vector3, r: float, h: float, col: Color, down: bool, secs: float = 0.55, solid: float = 0.35) -> void:
@@ -421,14 +457,23 @@ func _tick_charge() -> void:
 			if col[look] == FIRE:
 				_charge.add_child(_fire_mesh(1.0, 0.25))
 			_glow(_charge, col[look], 5.0 if col[look] == FIRE else 3.6, 0.5 if col[look] == FIRE else 0.9)
-			var p := _particles(14, 0.45, _ramp(Color(col[look], 0.0), Color(col[look], 0.9)))
+			if col[look] == ICE:
+				var mm := _multi(_shard(), 5)
+				for i in 5:
+					mm.set_instance_transform(i, Transform3D(Basis(Vector3(sin(i * 2.4), cos(i * 1.7), cos(i * 2.4)).normalized(), i * 1.3 + 0.4).scaled(Vector3.ONE * 1.5), Vector3.ZERO))
+					mm.set_instance_custom_data(i, Color(-1.0, i * 0.2, 0, 0))
+				_charge.add_child(_multi_node(mm, _mat("spell_ice", {"veins": 1.0}), 2.0))
+			# splinters of light drawn in from all round
+			var p: CPUParticles3D = cb.strikes.war._hot(20, 0.4, col[look])
+			p.color_ramp = _ramp(Color(col[look], 0.0), Color(col[look], 0.95))
 			p.one_shot = false
 			p.explosiveness = 0.0
 			p.local_coords = true
+			p.gravity = Vector3.ZERO
 			p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
-			p.emission_sphere_radius = 2.4
-			p.radial_accel_min = -22.0
-			p.radial_accel_max = -16.0
+			p.emission_sphere_radius = 2.6
+			p.radial_accel_min = -34.0
+			p.radial_accel_max = -22.0
 			p.scale_amount_min = 2.0
 			p.scale_amount_max = 4.0
 			_charge.add_child(p)
@@ -456,7 +501,7 @@ func _tick_auras(dt: float) -> void:
 				left += float(b.get("absorb", 0.0)) if b.has("absorb") else 1.0
 				col = AURA_COLORS.get(str(b.get("from", b["id"])), WARD_BLUE)
 		if left > 0.0 and not e.dead and not _auras.has(e) and cb._near_player(e):
-			var m := _mat("spell_aura", {"col": col})
+			var m := _shell_mat(col)
 			var mi := _mi(_shell(), m)
 			(e.m["root"] as Node3D).add_child(mi)
 			mi.position.y = 1.0
@@ -480,12 +525,21 @@ func _tick_auras(dt: float) -> void:
 		var m: ShaderMaterial = au["mat"]
 		if col != au["col"]:
 			au["col"] = col
-			m.set_shader_parameter("col", col)
+			m = _shell_mat(col)
+			au["mat"] = m
+			(au["node"] as MeshInstance3D).material_override = m
 		m.set_shader_parameter("on", au["on"])
 		m.set_shader_parameter("hit", au["hit"])
 		if float(au["on"]) <= 0.0:
 			(au["node"] as Node3D).queue_free()
 			_auras.erase(e)
+
+
+## Panes of blue glass for the Arcanist's shield, golden scales for the Cleric's, a haze for any other.
+func _shell_mat(col: Color) -> ShaderMaterial:
+	if col == AURA_COLORS["charge"]:
+		return _mat("spell_aura", {"col": col})
+	return _mat("ward_shell", {"col": col, "style": 0 if col == WARD_BLUE else 1})
 
 
 # ---------------- pieces ----------------
@@ -593,6 +647,29 @@ func _motes(at: Vector3, col: Color, n: int, r: float, speed: float) -> void:
 	p.scale_amount_max = 1.5
 	p.position = at
 	_once(p, 1.6)
+
+
+## Torn puffs of smoke, mist or dust that roll away from at every way.
+func _puffs(at: Vector3, n: int, col: Color, alpha: float, size: float, speed: float, life: float) -> void:
+	var p := _puff_cloud(n, col, alpha, size, life)
+	p.direction = Vector3.UP
+	p.spread = 110.0
+	p.initial_velocity_min = speed * 0.4
+	p.initial_velocity_max = speed
+	p.damping_min = speed * 0.8
+	p.damping_max = speed * 1.2
+	p.position = at
+	_once(p, life + 0.2)
+
+
+func _puff_cloud(n: int, col: Color, alpha: float, size: float, life: float) -> CPUParticles3D:
+	var p := _particles(n, life, _ramp(Color(col, alpha), Color(col, 0.0)))
+	p.mesh = cb.strikes.war._smoke()
+	p.angle_max = 360.0
+	p.scale_amount_min = 0.6 * size
+	p.scale_amount_max = 1.3 * size
+	p.gravity = Vector3(0, 0.4, 0)
+	return p
 
 
 func _particles(n: int, life: float, ramp: Gradient) -> CPUParticles3D:
@@ -801,6 +878,19 @@ func _mote() -> Mesh:
 	return _meshes["mote"]
 
 
+## A card w by h metres that stands on its foot (its shader turns it to the viewer).
+func _standing(m: Material, w: float, h: float) -> MeshInstance3D:
+	if not _meshes.has("standing"):
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE
+		q.center_offset = Vector3(0, 0.5, 0)
+		_meshes["standing"] = q
+	var mi := _mi(_meshes["standing"], m)
+	mi.scale = Vector3(w, h, w)
+	mi.extra_cull_margin = w
+	return mi
+
+
 ## A splinter with flat sides.
 func _chip() -> Mesh:
 	return _gem("chip", 4, 0.05, [0.12, 0.13])
@@ -889,8 +979,11 @@ func _warm() -> void:
 	holder.add_child(_mi(_shell(), _mat("spell_aura", {})))
 	holder.add_child(_mi(_tube(), _mat("spell_beam", {})))
 	holder.add_child(_mi(_ball(), _mat("spell_ground", {})))
-	holder.add_child(_multi_node(_multi(_crystal(), 1), _mat("spell_ice", {}), 1.0))
+	holder.add_child(_multi_node(_multi(_crystal(), 1), _mat("spell_ice", {"veins": 1.0}), 1.0))
 	holder.add_child(_multi_node(_multi(_card(), 1), _mat("spell_flames", {}), 1.0))
+	holder.add_child(_mi(_shell(), _mat("ward_shell", {})))
+	holder.add_child(_standing(_mat("arcane_rift", {}), 1.0, 1.0))
+	holder.add_child(_standing(_mat("fire_pillar", {}), 1.0, 1.0))
 	_glow(holder, FIRE, 1.0, 1.0)
 	holder.add_child(_mi(_mote(), null))
 	holder.add_child(_mi(_chip(), null))

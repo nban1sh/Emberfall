@@ -618,83 +618,13 @@ func bolt_fx(src, t, col: Color) -> void:
 	marks.bolt(src, t, col)
 
 
-var _spark_mat: StandardMaterial3D
-var _spark_mesh: QuadMesh
-
-
-## A short burst of sparks where a melee blow lands (bigger and gold on a critical hit).
-func impact_fx(t, crit: bool, col := Color(1.0, 0.82, 0.45)) -> void:
+## A short burst of hot splinters where a melee blow lands (more on a critical hit), in the colour of the player's class.
+func impact_fx(t, crit: bool) -> void:
 	if not _near_player(t) or not bool(cfg_fx("impact_sparks", true)):
 		return
-	if main.p_class == "warrior":
-		var side := Vector3(main.P.x - t.x, 0, main.P.z - t.z).normalized()
-		strikes.war.embers(spells._mid(t) + side * 0.35, (Vector3.UP * 0.8 + side).normalized(), 22 if crit else 11, 5.0 if crit else 3.4)
-		return
-	if _spark_mat == null:
-		_spark_mat = StandardMaterial3D.new()
-		_spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		_spark_mat.vertex_color_use_as_albedo = true
-		_spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_spark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		_spark_mat.albedo_texture = _flash_tex()
-		_spark_mesh = QuadMesh.new()
-		_spark_mesh.size = Vector2(0.12, 0.12)
-		_spark_mesh.material = _spark_mat
-	var p := CPUParticles3D.new()
-	p.mesh = _spark_mesh
-	p.one_shot = true
-	p.explosiveness = 0.95
-	p.amount = 22 if crit else 12
-	p.lifetime = 0.35
-	p.direction = Vector3(0, 0.6, 0)
-	p.spread = 70.0
-	p.initial_velocity_min = 1.6
-	p.initial_velocity_max = 4.5 if crit else 3.2
-	p.gravity = Vector3(0, -9.0, 0)
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.6 if crit else 1.1
-	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 1.0, 0.85, 1.0))
-	g.set_color(1, Color(col.r, col.g * 0.7, col.b * 0.35, 0.0))
-	g.add_point(0.55, Color(1.0, 0.85, 0.4, 1.0))
-	p.color_ramp = g
-	var h := 1.0
-	if t.kind == "mob":
-		h *= (t.m["root"] as Node3D).scale.y
-	# On the side of the target that faces the player, about chest high.
-	var P = main.P
-	var dir := Vector3(P.x - t.x, 0, P.z - t.z)
-	if dir.length() > 0.01:
-		dir = dir.normalized() * 0.35
-	p.position = Vector3(t.x, t.y + h, t.z) + dir
-	main.world_root.add_child(p)
-	p.emitting = true
-	var tw: Tween = main.create_tween()
-	tw.tween_interval(0.8)
-	tw.tween_callback(p.queue_free)
-	# A quick bright flash at the point of impact.
-	var fl := MeshInstance3D.new()
-	var fq := QuadMesh.new()
-	fq.size = Vector2(0.5, 0.5) * (1.5 if crit else 1.0)
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	fm.no_depth_test = true
-	fm.albedo_texture = _flash_tex()
-	fm.albedo_color = Color(1.0, 0.9, 0.6, 0.9)
-	fq.material = fm
-	fl.mesh = fq
-	fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	fl.position = p.position
-	main.world_root.add_child(fl)
-	var tf: Tween = main.create_tween()
-	tf.set_parallel(true)
-	tf.tween_property(fl, "scale", Vector3.ONE * 1.6, 0.12)
-	tf.tween_property(fm, "albedo_color:a", 0.0, 0.14)
-	tf.chain().tween_callback(fl.queue_free)
+	var col: Color = {"stalker": Color("#a27bff"), "cleric": strikes.light.HOLY}.get(main.p_class, strikes.war.EMBER)
+	var side := Vector3(main.P.x - t.x, 0, main.P.z - t.z).normalized()
+	strikes.war.embers(spells._mid(t) + side * 0.35, (Vector3.UP * 0.8 + side).normalized(), 22 if crit else 11, 5.0 if crit else 3.4, col)
 
 
 var _flash_texture: Texture2D
