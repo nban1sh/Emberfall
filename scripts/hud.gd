@@ -392,7 +392,7 @@ func _build_title() -> void:
 	title_box = PanelContainer.new()
 	title_box.add_theme_stylebox_override("panel", UiSkin.new("window"))
 	# Tall enough for the appearance buttons and Enter without scrolling on a 1080-high screen.
-	_place(title_box, 0, 0.5, 0, 0.5, 24, -470, 644, 450)
+	_place(title_box, 0, 0.5, 0, 0.5, 24, -532, 644, 532)
 	ui_root.add_child(title_box)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
