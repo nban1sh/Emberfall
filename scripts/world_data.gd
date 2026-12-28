@@ -1507,7 +1507,14 @@ func _interior(b: Dictionary) -> void:
 	for s in b.get("solids", []):
 		# [x, y, w, h] in tiles, fractions allowed, for posts, a stair tower and the like.
 		add_solid(Rect2(float(s[0]) * C, float(s[1]) * C, float(s[2]) * C, float(s[3]) * C), float(s[4]) if s.size() > 4 else 3.0)
-	interiors.append({"kind": str(b.get("kind", "")), "rect": Rect2(x0, z0, x1 - x0, z1 - z0), "door": dr, "ceil": float(b.get("ceil", hgt)), "b": b})
+	var it := {"kind": str(b.get("kind", "")), "rect": Rect2(x0, z0, x1 - x0, z1 - z0), "door": dr, "ceil": float(b.get("ceil", hgt)), "b": b}
+	# "rooms": parts of the building with a lower ceiling, as [x, y, w, h, ceiling] in tiles (fractions allowed).
+	it["rooms"] = b.get("rooms", []).map(func(q):
+		var part := it.duplicate()
+		part["rect"] = Rect2(float(q[0]) * C, float(q[1]) * C, float(q[2]) * C, float(q[3]) * C)
+		part["ceil"] = float(q[4])
+		return part)
+	interiors.append(it)
 
 
 ## Blocks movement inside rect (world x, z) up to hgt metres; the camera stops at it too. top: the
@@ -1576,5 +1583,8 @@ func interior_at(x: float, z: float) -> Dictionary:
 		return house
 	for it in interiors:
 		if (it["rect"] as Rect2).has_point(Vector2(x, z)):
+			for part in it["rooms"]:
+				if (part["rect"] as Rect2).has_point(Vector2(x, z)):
+					return part
 			return it
 	return {}

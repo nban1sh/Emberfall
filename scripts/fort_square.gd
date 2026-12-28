@@ -1055,8 +1055,8 @@ func _mason_scaffold() -> void:
 	for y in [1.7, 3.2]:
 		_box(timber, g * Transform3D(Basis(), Vector3(0, y, 0)), Vector3(3.7, 0.08, 1.3), LOG_NEW)
 	wd.add_shape(1, c.x, c.y, 1.75, 0.7, yaw)
-	# Courses of the new wall, begun in front of the logs.
-	var w := c + inward * 1.9 - d * 0.6
+	# Courses of the new wall, begun in front of the logs, beside the scaffold: carts pass on the way to the stable.
+	var w := c + d * 3.2 - inward * 0.3
 	for i in 9:
 		var q := w + d * (float(i % 3) * 0.72 - 0.72)
 		_boxat(stone, Vector3(q.x, _gy(q) + 0.18 + (i / 3) * 0.36, q.y), Vector3(0.68, 0.34, 0.5), _shade(MID, 0.95 + 0.1 * _h(i, 6.0)), yaw + (_h(i, 8.0) - 0.5) * 0.12)

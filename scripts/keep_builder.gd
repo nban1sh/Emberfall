@@ -317,8 +317,16 @@ func sconce(g: Node3D, p: Vector3, ry: float) -> void:
 
 
 # ---------------- the keep ----------------
-## The keep: a three-storey hall of rough stone with an arched entrance, a flat roof behind
-## crenels, a round stair tower in the north-east corner, and a great hall you can walk into.
+## The keep: three storeys of rough stone with an arched entrance, a flat roof behind crenels and a
+## round stair tower outside its north-east corner. Inside, the great hall rises to the roof between
+## two rows of lower rooms: kitchen and pantry to the west, war room and captain's study to the east.
+const SIDE_W := 7.0          # how wide the side rooms are
+const SIDE_CEIL := 6.0       # and how high; the "rooms" of the keep in thornwatch_woods.json say the same
+const PANTRY_Z := -3.0       # the wall between kitchen and pantry
+const STUDY_Z := -2.0        # the wall between war room and study
+const HALL_DOOR_Z := 6.0     # the doors from the hall to the kitchen and the war room
+
+
 func keep_hall(b: Dictionary) -> void:
 	var lw := float(b["w"]) * C
 	var ld := float(b["h"]) * C
@@ -363,7 +371,11 @@ func keep_hall(b: Dictionary) -> void:
 				if side == 0 and row == 0 and i == door_i:
 					continue
 				var nm := "Wall_UnevenBrick_Straight"
-				var win := row > 0 and i % 3 == 1 and side < 2
+				var win := row > 0 and i % 3 == 1
+				if row == 1 and side < 2 and i == door_i:
+					win = false      # the porch roof is before the front one, a banner before the back one
+				elif side == 1 and i == 1:
+					win = false      # the stair tower stands there
 				if win:
 					nm = "Wall_UnevenBrick_Window_Thin_Round"
 				kit(g, nm, pos, ry)
@@ -412,18 +424,19 @@ func keep_hall(b: Dictionary) -> void:
 	for i in range(1, ncz - 1):
 		for sx in [-1.0, 1.0]:
 			blocks.cube(Transform3D(Basis(), Vector3(sx * (lw / 2.0 - 0.02), top + 0.8, -ld / 2.0 + 0.8 + i * (ld - 1.6) / float(ncz - 1))), Vector3(0.7, 0.8, 0.85), "trim", 0.07, [[1, -1.0]])
-	# The stair tower in the north-east corner, rising above the roof.
-	var tp := Vector3(lw / 2.0 - 2.4, 0, -ld / 2.0 + 2.4)
+	# The stair tower outside the north-east corner, rising above the roof.
+	var tp := Vector3(lw / 2.0 + 0.6, 0, -ld / 2.0 - 0.6)
 	_part(g, wb.cyl(2.4, 2.6, 15.0, 28), wb.stone, tp + Vector3(0, 7.5, 0))
-	blocks.round_wall(Transform3D(Basis(), tp), 2.44, top + 0.4, 15.0)
+	blocks.round_wall(Transform3D(Basis(), tp), 2.52, -0.3, 15.0)
+	# The kitchen's and the hall's fires share one chimney.
+	var ch := Vector3(-lw / 2.0 + SIDE_W, top, 0.2)
+	_part(g, wb.box(1.5, 2.6, 2.2), wb.stone_d, ch + Vector3(0, 1.3, 0))
+	blocks.cube(Transform3D(Basis(), ch + Vector3(0, 2.6, 0)), Vector3(1.9, 0.36, 2.6))
 	blocks.done(g)
 	_part(g, wb.cyl(0.0, 3.0, 4.5, 28), wb.roof_b, tp + Vector3(0, 17.2, 0))
 	_part(g, wb.cyl(0.07, 0.07, 4.0, 5), wb.wood, tp + Vector3(0, 21.0, 0))
 	wb.flags.append(wb.banner(g.position.x + tp.x + 0.9, gy + 21.4, g.position.z + tp.z, 0.0, 0.9))
-	var td := tp + Basis(Vector3.UP, -PI * 0.75) * Vector3(0, 0, 2.45)
-	_part(g, wb.box(1.1, 2.1, 0.12), wb.darkw, td + Vector3(0, 1.05, 0), Vector3(0, -PI * 0.75, 0))
-	_part(g, wb.box(1.4, 0.25, 0.2), wb.stone_d, td + Vector3(0, 2.2, 0), Vector3(0, -PI * 0.75, 0))
-	solid(g, tp, 5.0, 5.0, top)
+	solid(g, tp, 4.8, 4.8, top)
 	for k in 3:
 		var a := -PI * 0.75 + (k - 1) * 0.9
 		_part(g, wb.box(0.25, 0.7, 0.1), _m("#ffd98a", "#5a3a10"), tp + Basis(Vector3.UP, a) * Vector3(0, 0, 2.7) + Vector3(0, 11.0 + k * 0.6, 0), Vector3(0, a, 0), false)
@@ -432,14 +445,56 @@ func keep_hall(b: Dictionary) -> void:
 		wb.banner(cx + sx * 3.4, gy + 5.5, cz + ld / 2.0 + 0.42, 0.0, 1.2)
 	wb.torch(cx - 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, true)
 	wb.torch(cx + 2.2, gy + 3.0, cz + ld / 2.0 + 0.55, false)
-	_great_hall(wb.fort.inside(g, b, 22.0), lw, ld, top)
+	var room: Node3D = wb.fort.inside(g, b, 22.0)
+	_keep_walls(room, lw, ld, top)
+	_great_hall(room, lw, ld, top)
+	_kitchen(room, lw, ld)
+	_pantry(room, lw, ld)
+	_war_room(room, lw, ld)
+	_study(room, lw, ld)
+
+
+## A wall inside the keep from a to b (both on one line along x or z), `high` metres tall, with a door
+## 1.8 m wide in a timber frame at door metres from a.
+func inner_wall(g: Node3D, a: Vector3, b: Vector3, high: float, door: float) -> void:
+	const THICK := 0.5
+	const HALF := 0.9
+	const HEAD := 2.5
+	var along := (b - a).normalized()
+	var turn := Vector3(0, atan2(-along.z, along.x), 0)
+	var long := a.distance_to(b)
+	for q in [[0.0, door - HALF], [door + HALF, long]]:
+		var l: float = q[1] - q[0]
+		var c: Vector3 = a + along * (float(q[0]) + l / 2.0)
+		_part(g, wb.box(l, high, THICK), lining, c + Vector3(0, high / 2.0, 0), turn)
+		var size := (Basis(Vector3.UP, turn.y) * Vector3(l, 0, THICK)).abs()
+		solid(g, c, size.x, size.z, high)
+	var at := a + along * door
+	_part(g, wb.box(HALF * 2.0, high - HEAD, THICK), lining, at + Vector3(0, (high + HEAD) / 2.0, 0), turn)
+	for sx in [-1.0, 1.0]:
+		_part(g, wb.box(0.16, HEAD, THICK + 0.14), wb.darkw, at + along * float(sx) * (HALF - 0.02) + Vector3(0, HEAD / 2.0, 0), turn)
+	_part(g, wb.box(HALF * 2.0 + 0.5, 0.24, THICK + 0.18), wb.darkw, at + Vector3(0, HEAD, 0), turn)
+
+
+func _keep_walls(g: Node3D, lw: float, ld: float, top: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var wx := hx - SIDE_W
+	floor_tiles(g, lw, ld, "Floor_UnevenBrick")
+	ceiling(g, lw, ld, top - 0.15)
+	for sx in [-1.0, 1.0]:
+		inner_wall(g, Vector3(sx * wx, 0, -hz), Vector3(sx * wx, 0, hz), top - 0.1, hz + HALL_DOOR_Z)
+		var n := Node3D.new()      # the lower ceiling of the side rooms
+		n.position = Vector3(sx * (wx + SIDE_W / 2.0), 0, 0)
+		g.add_child(n)
+		ceiling(n, SIDE_W, ld, SIDE_CEIL)
+	inner_wall(g, Vector3(-hx, 0, PANTRY_Z), Vector3(-wx, 0, PANTRY_Z), SIDE_CEIL, SIDE_W / 2.0)
+	inner_wall(g, Vector3(wx, 0, STUDY_Z), Vector3(hx, 0, STUDY_Z), SIDE_CEIL, SIDE_W / 2.0)
 
 
 func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
-	var hx := lw / 2.0
+	var hx := lw / 2.0 - SIDE_W
 	var hz := ld / 2.0
-	floor_tiles(g, lw, ld, "Floor_UnevenBrick")
-	ceiling(g, lw, ld, top - 0.15)
 	# A red runner from the door to the dais.
 	var red := _m("#7c2222", "", 0.95)
 	var trim := _m("#b08a3a", "", 0.6)
@@ -449,60 +504,119 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	# The dais and high table along the north wall.
 	_part(g, wb.box(10.0, 0.3, 3.0), wb.stone_d, Vector3(0, 0.15, -hz + 1.6))
 	_part(g, wb.box(10.0, 0.04, 3.0), red, Vector3(0, 0.32, -hz + 1.6), Vector3.ZERO, false)
-	for s in 2:
-		_part(g, wb.box(3.0, 0.15, 0.4), wb.stone_d, Vector3(0, 0.075, -hz + 3.3 + s * 0.0))
+	_part(g, wb.box(3.0, 0.15, 0.4), wb.stone_d, Vector3(0, 0.075, -hz + 3.3))
 	long_table(g, Vector3(0, 0.3, -hz + 1.9), 6.0, PI / 2.0, false)
 	prop(g, "props/stylized-armory/Tablecloth.fbx", Vector3(0, 1.13, -hz + 1.9), PI / 2.0, 0.05)
 	table_food(g, Vector3(0, 0.3, -hz + 1.9), 5.0, PI / 2.0, 11)
 	for k in 5:
-		var xk := -2.4 + k * 1.2
-		var big := k == 2
-		chair(g, Vector3(xk, 0.3, -hz + 1.05), 0.0, 1.5 if big else 1.0)
+		chair(g, Vector3(-2.4 + k * 1.2, 0.3, -hz + 1.05), 0.0, 1.5 if k == 2 else 1.0)
 	solid(g, Vector3(0, 0, -hz + 1.6), 10.0, 3.0, 1.2, 0.34)
 	solid(g, Vector3(0, 0.3, -hz + 1.05), 5.4, 0.5, 1.2, 0.51)   # the seats behind the high table
 	for k in 3:
 		wall_banner(g, Vector3(-3.0 + k * 3.0, 4.6, -hz + 0.36), 0.0, 1.1)
-	# Pillars holding the beams.
+	# Piers against the side walls carry the beams, with a torch on each and banners between them.
 	for sx in [-1.0, 1.0]:
-		for pz in [-2.6, 3.0]:
-			var pp := Vector3(sx * 7.6, 0, pz)
-			_part(g, wb.box(0.9, 0.35, 0.9), wb.stone_d, pp + Vector3(0, 0.17, 0))
-			_part(g, wb.cyl(0.32, 0.36, top - 0.5, 12), wb.stone, pp + Vector3(0, (top - 0.5) / 2.0 + 0.3, 0))
-			_part(g, wb.box(0.8, 0.3, 0.8), wb.stone_d, pp + Vector3(0, top - 0.3, 0))
-			sconce(g, pp + Vector3(0, 2.2, 0.36 * (-1.0 if pz < 0.0 else 1.0)), 0.0 if pz > 0.0 else PI)
-			solid(g, pp, 0.9, 0.9, top)
+		var turn: float = -sx * PI / 2.0
+		for pz in [-5.4, -2.4, 3.2, 8.4]:
+			var pp := Vector3(sx * (hx - 0.5), 0, pz)
+			_part(g, wb.box(0.8, 0.4, 1.0), wb.stone_d, pp + Vector3(0, 0.2, 0))
+			_part(g, wb.box(0.6, top - 0.9, 0.7), wb.stone, pp + Vector3(0, (top - 0.9) / 2.0 + 0.3, 0))
+			_part(g, wb.box(0.8, 0.35, 0.95), wb.stone_d, pp + Vector3(0, top - 0.65, 0))
+			sconce(g, pp + Vector3(-sx * 0.3, 2.4, 0), turn)
+			solid(g, pp, 0.8, 1.0, top)
+		for pz in [-3.9, 5.8]:
+			wall_banner(g, Vector3(sx * (hx - 0.29), 5.4, pz), turn, 1.1)
 	# Two long feasting tables with benches.
 	for sx in [-1.0, 1.0]:
-		var tc := Vector3(sx * 3.9, 0, 0.6)
-		long_table(g, tc, 7.0)
-		table_food(g, tc, 7.0, 0.0, 3 + int(sx))
-	# The hearth on the west wall.
-	hearth(g, Vector3(-hx + 0.75, 0, -1.0), PI / 2.0, top)
-	chair(g, Vector3(-hx + 2.9, 0, -2.6), -PI * 0.3)
-	chair(g, Vector3(-hx + 2.9, 0, 0.6), -PI * 0.7)
-	prop(g, "props/farm/mdvl_props_rope_coil_01.glb", Vector3(-hx + 1.0, 0, 1.4), 0.0, 0.25)
-	# The kitchen corner (south-west): cauldron over a fire, barrels, sacks and shelves.
-	var kc := Vector3(-hx + 2.2, 0, hz - 2.0)
-	prop(g, "props/stylized-armory/CampfireCauldronBase.001.fbx", kc, 0.0, 1.3)
-	prop(g, "props/stylized-armory/Cauldron.001.fbx", kc + Vector3(0, 0.25, 0), 0.0, 0.7)
-	flame(g, kc + Vector3(0, 0.1, 0), 1.4)
-	lamp(g, kc + Vector3(0, 0.8, 0.6), "#ff9a4a", 7.0)
-	solid(g, kc, 1.6, 1.6, 1.6)
-	prop(g, "props/stylized-armory/Shelve.001.fbx", Vector3(-hx + 0.55, 0, hz - 4.6), PI / 2.0, 2.0)
-	solid(g, Vector3(-hx + 0.55, 0, hz - 4.6), 0.8, 1.8, 2.0)
+		var tc := Vector3(sx * 4.0, 0, -1.2)
+		long_table(g, tc, 7.6)
+		table_food(g, tc, 7.6, 0.0, 3 + int(sx))
+	hearth(g, Vector3(-hx + 0.8, 0, 0.2), PI / 2.0, top)
+	for sx in [-1.0, 1.0]:
+		sconce(g, Vector3(sx * 3.0, 2.4, hz - 0.35), PI)
+	chandelier(g, Vector3(0, top - 2.6, -3.4), top - 0.15)
+	chandelier(g, Vector3(0, top - 2.6, 4.2), top - 0.15)
+
+
+## A shelf against a wall, its back to the wall when it faces ry. goods: what stands on its three
+## boards, a list of models under assets/props and their heights.
+const LARDER := [["stylized-armory/Vase.005.fbx", 0.26], ["stylized-armory/Bottle.001.fbx", 0.3], ["farm/mdvl_props_pot_01.glb", 0.24], ["stylized-armory/Vase.008.fbx", 0.3], ["farm/mdvl_props_basket_01.glb", 0.24], ["stylized-armory/Bottle.002.fbx", 0.3]]
+const LIBRARY := [["stylized-armory/Book.001.fbx", 0.09], ["stylized-armory/Scroll.001.fbx", 0.1], ["stylized-armory/Book.003.fbx", 0.1], ["stylized-armory/Book.005.fbx", 0.08], ["stylized-armory/Vase.005.fbx", 0.22]]
+
+
+func _shelf(g: Node3D, p: Vector3, ry: float, goods: Array, narrow: bool = false) -> void:
+	prop(g, "props/stylized-armory/Shelve.00%d.fbx" % (2 if narrow else 1), p, ry, 2.0)
+	var turn := Basis(Vector3.UP, ry)
+	var wide := 1.1 if narrow else 2.2
+	var size := (turn * Vector3(wide, 0, 0.8)).abs()
+	solid(g, p, size.x, size.z, 2.0)
+	var r := RandomNumberGenerator.new()
+	r.seed = int(absf(p.x * 31.0 + p.z * 7.0))
+	var n := 2 if narrow else 5
+	for y in [0.64, 1.08, 1.52]:
+		for i in n:
+			if r.randf() < 0.15:
+				continue
+			var it: Array = goods[r.randi() % goods.size()]
+			var x := (float(i) - (n - 1) / 2.0) * 0.38
+			prop(g, "props/" + str(it[0]), p + turn * Vector3(x, y, r.randf_range(-0.05, 0.08)), ry + r.randf_range(-0.4, 0.4), float(it[1]))
+
+
+func _kitchen(g: Node3D, lw: float, ld: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var wx := -hx + SIDE_W
+	# The cooking fire is back to back with the hall's, a cauldron in it.
+	var fire := Vector3(wx - 0.8, 0, 0.2)
+	hearth(g, fire, -PI / 2.0, SIDE_CEIL)
+	prop(g, "props/stylized-armory/Cauldron.001.fbx", fire + Vector3(-0.35, 0.45, 0), 0.0, 0.7)
+	# The table where the food is made ready, within reach of the fire and the door.
+	var tc := Vector3(-hx + 3.0, 0, 3.4)
+	long_table(g, tc, 3.2, 0.0, false)
+	prop(g, "props/farm/mdvl_props_basket_01.glb", tc + Vector3(0, 0.83, -1.1), 0.3, 0.35)
+	prop(g, "props/stylized-armory/Vase.008.fbx", tc + Vector3(0.1, 0.83, -0.3), 0.0, 0.35)
+	prop(g, "props/farm/mdvl_props_pot_01.glb", tc + Vector3(-0.1, 0.83, 0.5), 0.0, 0.3)
 	for k in 3:
-		prop(g, "props/stores/barrel.glb", Vector3(-hx + 4.0 + k * 0.85, 0, hz - 0.75), k * 0.9, 1.0)
-	solid(g, Vector3(-hx + 4.85, 0, hz - 0.75), 2.8, 0.9, 1.0, 1.0)
+		_part(g, wb.sph(0.1, 8, 6), _m("#b5803e"), tc + Vector3(-0.2 + k * 0.2, 0.9, 1.15 + (k % 2) * 0.15), Vector3.ZERO, false)
+	_shelf(g, Vector3(-hx + 0.6, 0, 2.0), PI / 2.0, LARDER)
+	_shelf(g, Vector3(-hx + 0.6, 0, 4.4), PI / 2.0, LARDER)
 	for k in 3:
-		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(-hx + 0.7, 0, hz - 0.8 - k * 0.7), k * 1.3, 0.7)
-	solid(g, Vector3(-hx + 0.7, 0, hz - 1.5), 0.9, 2.2, 0.8, 0.65)
-	long_table(g, Vector3(-hx + 4.2, 0, hz - 3.0), 2.4, PI / 2.0, false)
-	prop(g, "props/farm/mdvl_props_basket_01.glb", Vector3(-hx + 3.6, 0.83, hz - 3.0), 0.3, 0.35)
-	prop(g, "props/stylized-armory/Vase.008.fbx", Vector3(-hx + 4.6, 0.83, hz - 2.9), 0.0, 0.35)
-	prop(g, "props/farm/mdvl_props_pot_01.glb", Vector3(-hx + 5.1, 0.83, hz - 3.1), 0.0, 0.3)
-	# The war table (east): a map, scrolls, ink and a candle; armour stands and weapon racks.
-	var wt := Vector3(hx - 3.2, 0, 0.0)
-	long_table(g, wt, 2.6, PI / 2.0, false)
+		prop(g, "props/stores/barrel.glb", Vector3(-hx + 0.95 + k * 0.85, 0, hz - 0.85), k * 0.9, 1.0)
+	solid(g, Vector3(-hx + 1.7, 0, hz - 0.85), 2.8, 0.95, 1.0, 1.0)
+	for k in 2:
+		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(wx - 0.8 - k * 0.75, 0, hz - 0.8), k * 1.3, 0.7)
+	solid(g, Vector3(wx - 1.15, 0, hz - 0.8), 1.7, 0.9, 0.8, 0.65)
+	prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(-hx + 0.55, 0, PANTRY_Z + 0.6), 0.0, 1.5)
+	chandelier(g, Vector3(-hx + SIDE_W / 2.0, SIDE_CEIL - 1.9, 4.2), SIDE_CEIL)
+
+
+func _pantry(g: Node3D, lw: float, ld: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var wx := -hx + SIDE_W
+	for k in 4:
+		prop(g, "props/stores/barrel_ale.glb", Vector3(-hx + 1.0 + k * 0.95, 0, -hz + 0.9), k * 0.7, 1.05)
+	solid(g, Vector3(-hx + 2.4, 0, -hz + 0.9), 3.8, 1.0, 1.05, 1.05)
+	prop(g, "props/stores/crate.glb", Vector3(wx - 0.95, 0, -hz + 0.95), 0.1, 0.9)
+	prop(g, "props/stores/crate.glb", Vector3(wx - 0.95, 0.9, -hz + 0.95), 0.5, 0.7)
+	solid(g, Vector3(wx - 0.95, 0, -hz + 0.95), 1.1, 1.1, 1.6)
+	_shelf(g, Vector3(-hx + 0.6, 0, -7.0), PI / 2.0, LARDER)
+	_shelf(g, Vector3(-hx + 0.6, 0, -4.6), PI / 2.0, LARDER)
+	for k in 4:
+		prop(g, "props/farm/mdvl_props_sack_01.glb", Vector3(wx - 0.8, 0, -7.2 + k * 0.75), k * 1.3, 0.7)
+	solid(g, Vector3(wx - 0.8, 0, -6.1), 0.95, 3.0, 0.8, 0.65)
+	prop(g, "props/farm/mdvl_props_basket_01.glb", Vector3(wx - 0.75, 0, -4.0), 0.4, 0.4)
+	lamp(g, Vector3(-hx + SIDE_W / 2.0, 2.9, -6.4), "#ffb466", 7.0)
+	sconce(g, Vector3(-hx + 1.4, 2.4, PANTRY_Z - 0.25), PI)
+
+
+func _war_room(g: Node3D, lw: float, ld: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var mid := hx - SIDE_W / 2.0
+	# The war table: a map, scrolls, ink and a candle.
+	var wt := Vector3(mid - 0.3, 0, 3.0)
+	long_table(g, wt, 3.0, PI / 2.0, false)
 	_part(g, wb.box(2.2, 0.01, 0.85), _m("#d8c49a", "", 0.95), wt + Vector3(0, 0.835, 0), Vector3(0, 0.03, 0), false)
 	for k in 4:
 		_part(g, wb.cyl(0.05, 0.05, 0.08, 6), _m(["#8a2a2a", "#2a4a8a", "#2a6a3a", "#c8a030"][k]), wt + Vector3(-0.7 + k * 0.45, 0.88, -0.15 + (k % 2) * 0.3), Vector3.ZERO, false)
@@ -510,20 +624,41 @@ func _great_hall(g: Node3D, lw: float, ld: float, top: float) -> void:
 	prop(g, "props/stylized-armory/Inkwell.001.fbx", wt + Vector3(-1.0, 0.83, 0.3), 0.0, 0.1)
 	prop(g, "props/stylized-armory/Book.003.fbx", wt + Vector3(1.0, 0.83, -0.3), 0.7, 0.08)
 	candle(g, wt + Vector3(-1.05, 0.83, -0.3), 0.2)
-	chair(g, wt + Vector3(0.0, 0, -1.0), 0.0)
-	for k in 2:
-		prop(g, "props/stylized-armory/WeaponRack.%03d.fbx" % (4 + k), Vector3(hx - 0.6, 0, 3.4 + k * 2.0), -PI / 2.0, 1.7)
-	solid(g, Vector3(hx - 0.6, 0, 4.4), 0.9, 3.6, 1.7)
-	prop(g, "props/stylized-armory/WeaponRack.002.fbx", Vector3(hx - 0.6, 0, -1.2 - 2.2), -PI / 2.0, 1.7)
-	solid(g, Vector3(hx - 0.6, 0, -3.4), 0.9, 1.6, 1.7)
-	prop(g, "props/stores/chest_fine.glb", Vector3(hx - 0.8, 0, 7.3), -PI / 2.0, 0.66)
-	# Banners, sconces and a pair of chandeliers.
-	for sx in [-1.0, 1.0]:
-		wall_banner(g, Vector3(sx * (hx - 0.36), 5.2, -4.5), -sx * PI / 2.0, 1.0)
-		sconce(g, Vector3(sx * 3.0, 2.4, hz - 0.35), PI)
-		sconce(g, Vector3(sx * (hx - 0.33), 2.4, 2.0), -sx * PI / 2.0)
-	chandelier(g, Vector3(0, top - 2.4, -2.2), top - 0.15)
-	chandelier(g, Vector3(0, top - 2.4, 3.6), top - 0.15)
+	chair(g, wt + Vector3(0.0, 0, -1.0), 0.0, 1.2)
+	stool(g, wt + Vector3(-1.9, 0, 0))
+	# Weapons along the outer walls.
+	for k in 3:
+		var rp := Vector3(hx - 0.95, 0, 0.1 + k * 2.9)
+		prop(g, "props/stylized-armory/WeaponRack.%03d.fbx" % [4, 5, 4][k], rp, -PI / 2.0, 1.7)
+		solid(g, rp, 1.0, 2.6, 1.7)
+	prop(g, "props/stylized-armory/WeaponRack.005.fbx", Vector3(mid - 0.6, 0, hz - 1.1), PI, 1.7)
+	solid(g, Vector3(mid - 0.6, 0, hz - 1.1), 2.6, 1.0, 1.7)
+	for z in [-0.2, 4.0]:
+		wall_banner(g, Vector3(hx - SIDE_W + 0.29, 3.9, z), PI / 2.0, 0.9)
+	chandelier(g, Vector3(mid, SIDE_CEIL - 1.9, 3.6), SIDE_CEIL)
+
+
+func _study(g: Node3D, lw: float, ld: float) -> void:
+	var hx := lw / 2.0
+	var hz := ld / 2.0
+	var mid := hx - SIDE_W / 2.0
+	_part(g, wb.box(3.6, 0.03, 3.4), _m("#2f4668", "", 0.95), Vector3(mid - 0.3, 0.08, -5.9), Vector3.ZERO, false)
+	_part(g, wb.box(3.2, 0.035, 3.0), _m("#3d5c86", "", 0.95), Vector3(mid - 0.3, 0.085, -5.9), Vector3.ZERO, false)
+	# The captain's desk faces the door.
+	var dc := Vector3(mid - 0.3, 0, -6.2)
+	long_table(g, dc, 2.4, PI / 2.0, false)
+	chair(g, dc + Vector3(0, 0, -1.0), 0.0, 1.3)
+	prop(g, "props/stylized-armory/Book.001.fbx", dc + Vector3(-0.8, 0.83, 0.05), 0.4, 0.08)
+	prop(g, "props/stylized-armory/Book.005.fbx", dc + Vector3(-0.78, 0.91, 0.05), 0.9, 0.07)
+	prop(g, "props/stylized-armory/Scroll.001.fbx", dc + Vector3(0.1, 0.83, 0.1), 0.2, 0.1)
+	prop(g, "props/stylized-armory/Inkwell.001.fbx", dc + Vector3(0.55, 0.83, -0.2), 0.0, 0.1)
+	candle(g, dc + Vector3(0.95, 0.83, 0.2), 0.22)
+	_shelf(g, Vector3(hx - SIDE_W + 0.75, 0, -7.2), PI / 2.0, LIBRARY)
+	_shelf(g, Vector3(hx - 0.65, 0, -4.0), -PI / 2.0, LIBRARY)
+	prop(g, "props/stores/chest_fine.glb", Vector3(hx - SIDE_W + 0.85, 0, -4.4), PI / 2.0, 0.66)
+	solid(g, Vector3(hx - SIDE_W + 0.85, 0, -4.4), 0.9, 1.2, 0.7, 0.66)
+	wall_banner(g, Vector3(mid - 0.3, 3.9, -hz + 0.36), 0.0, 1.1)
+	chandelier(g, Vector3(mid - 0.3, SIDE_CEIL - 1.9, -5.4), SIDE_CEIL)
 
 
 # ---------------- kit buildings ----------------
