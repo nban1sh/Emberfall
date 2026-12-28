@@ -88,11 +88,11 @@ def banded(F):
     tassets(F,L1,L2,.80); pads(F,M2,M2,3); mail_collar(F); sleeves(F,C2,'long',L2); leather_belt(F,1.0,.050,L2,M1,.010)
 def ridged(F):
     """a breastplate beaten into ridges that turn a blade aside"""
-    mail_shirt(F,1.24,.70,g=-.005); cuirass(F,M2,M1,1.03,.014,.010,.009); fauld(F,M2,M1,2,.030,1.045); tassets(F,M2,M1,.815,.032,((.14,.95),(1.02,1.72)),.040); F.flap(1.80,2*pi-1.80,.82,.004,C2,C1,14,4,fold=.006,rim=.010)
+    mail_shirt(F,.97,.70,g=-.005); cuirass(F,M2,M1,1.03,.014,.010,.009); fauld(F,M2,M1,2,.030,1.045); tassets(F,M2,M1,.815,.032,((.14,.95),(1.02,1.72)),.040); F.flap(1.80,2*pi-1.80,.82,.004,C2,C1,14,4,fold=.006,rim=.010)
     F.flap(-.13,.13,.76,.024,C2,C1,4,5,fold=0.,rim=.010); gorget(F,M2,M1); pads(F,M2,M1,3,.010,.012); sleeves(F,C2,'long',L2)
 def hollow(F):
     """the dead king's own: black plate, a torn royal skirt, and grey fur that has lost its shine"""
-    rag=lambda k:(lambda u:.040*abs(math.sin(u*10+k))**1.3); mail_shirt(F,1.24,.60,g=-.005); at=cuirass(F,M2,M1,1.03,.014,.014); fauld(F,M2,M1,3,.030,1.055,.036)
+    rag=lambda k:(lambda u:.040*abs(math.sin(u*10+k))**1.3); mail_shirt(F,.97,.60,g=-.005); at=cuirass(F,M2,M1,1.03,.014,.014); fauld(F,M2,M1,3,.030,1.055,.036)
     for a0,a1,z0,k in((.16,1.55,.70,0.),(-1.55,-.16,.72,1.3),(1.45,3.10,.66,2.1),(-3.10,-1.45,.68,3.4)): F.flap(a0,a1,z0,.014 if abs(a0)<1.4 else .004,C2,C1,14,6,rag=rag(k),flare=.16,rim=.008)
     pads(F,M2,M1,3,.010,.014); pelt_mantle(F,lambda a:lerp(10,44,math.sin(a)**2)-6*peak(a,.7),[L1,L3,L1],.078,.0185,5); p=at(0,1.245,.004); emblem(F,p,unit(np.array([0,-1,.10])),'crown',.058,M1,F.B.ring('cloth_00_body',1.27)); sleeves(F,C2,'long',C1)
 def trapper(F):
@@ -147,10 +147,10 @@ def starcharter(F):
 # ================================================================ the smith's
 def heavy(F):
     """a plain breastplate over mail, with a leather skirt"""
-    mail_shirt(F,1.24,.64,g=-.005); F.flap(-pi+.01,pi-.01,.80,-.002,M3,M3,36,4,mail=(80,.26/RING),fold=0.,rim=.006,top=1.06); cuirass(F,M2,M2,1.02,.014,.012); tassets(F,L1,L2,.785); pads(F,M2,M2,2); mail_collar(F); sleeves(F,C2,'long',L2); leather_belt(F,1.0,.050,L2,M1,.012)
+    mail_shirt(F,.97,.64,g=-.005); F.flap(-pi+.01,pi-.01,.80,-.002,M3,M3,36,4,mail=(80,.26/RING),fold=0.,rim=.006,top=1.06); cuirass(F,M2,M2,1.02,.014,.012); tassets(F,L1,L2,.785); pads(F,M2,M2,2); mail_collar(F); sleeves(F,C2,'long',L2); leather_belt(F,1.0,.050,L2,M1,.012)
 def heavy_fine(F):
     """a full harness: bordered plate, hoops, hip plates and a cloth skirt"""
-    mail_shirt(F,1.24,.60,g=-.005); at=cuirass(F,M2,M1,1.04,.014,.016); fauld(F,M2,M1,2,.031,1.060)
+    mail_shirt(F,.97,.60,g=-.005); at=cuirass(F,M2,M1,1.04,.014,.016); fauld(F,M2,M1,2,.031,1.060)
     for a0,a1 in((.05,1.52),(1.62,3.10)):
         for k in(1,-1): F.flap(*sorted((k*a0,k*a1)),.725,.004 if a0<1 else 0.,C2,C1,11,6,fold=.012,flare=.14,rag=lambda u,k=k:.035*abs(2*u-1),rim=.010)
     tassets(F,M2,M1,.800,.034,((.20,.95),(1.04,1.72)),.040); gorget(F,M2,M1); pads(F,M2,M1,3,.012,.014); sleeves(F,C2,'long',C1); wC=F.B.ring('cloth_00_body',1.27); F.suit.sign=F.axis
