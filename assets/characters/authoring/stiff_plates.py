@@ -80,4 +80,5 @@ def stiffen(path):
     A['JOINTS_0']=put(B.astype('u1'),'VEC4'); A['WEIGHTS_0']=put(W.astype('<f4'),'VEC4'); pr['attributes']=A
     pr['indices']=put(np.array(acc[pr['indices']]),'SCALAR',False,34963); sk['inverseBindMatrices']=put(np.array(ibm,'<f4'),'MAT4',False,None); save(path,j,data)
     print(os.path.basename(path),f'{done} of {n} pieces stiff',{k:v for k,v in new.items() if 'Plate' in k},flush=True)
-for f in sys.argv[1:]: stiffen(f)
+if __name__=='__main__':
+    for f in sys.argv[1:]: stiffen(f)

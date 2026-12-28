@@ -24,7 +24,7 @@ var _speed := 0.0
 static func attach(skel: Skeleton3D) -> void:
 	var chains: Array = []
 	for side in ["LeftCape", "RightCape"]:
-		var a := _bone(skel, side)
+		var a := _bone(skel, side + "2")   # the first bone runs sideways; if it swings too, the cloth sags off the shoulders
 		var b := _bone(skel, side + "5")
 		if a >= 0 and b >= 0:
 			chains.append([a, b])

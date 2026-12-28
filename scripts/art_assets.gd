@@ -1109,6 +1109,8 @@ func _mixamo_spec(o: Dictionary) -> Dictionary:
 				ef = ef % ("female" if is_female else "male")
 			if ResourceLoader.exists(ROOT + ef):
 				extra.append(ef)
+				if str(k) == "cape":
+					ms["cape_model"] = ef
 		ms["extra_models"] = extra
 		for k in ["legs", "feet"]:
 			ms[k + "_model"] = str(o.get("models", {}).get(k, "")).replace("%s", "female" if is_female else "male")
@@ -1446,6 +1448,12 @@ func _modular_material(mx: Dictionary, o: Dictionary) -> Material:
 	m.set_shader_parameter("wood", bool(o.get("wood", false)))
 	_mod_mats[key] = m
 	return m
+
+
+## Whether a loose part is the cloak that is worn.
+func _is_cape(part: Node, mx: Dictionary) -> bool:
+	var cape := str(mx["parts"].get("cape", ""))
+	return cape != "" and String(part.name).to_lower() == (str(mx.get("prefix", "")) + cape).to_lower()
 
 
 ## The frame a shield is worn in, in the forearm bone's own frame: X down the arm to the hand, Y out of the
@@ -1892,12 +1900,18 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 			if str(mx["parts"][k]) != "":
 				want[(str(mx.get("prefix", "")) + str(mx["parts"][k])).to_lower()] = true
 		var modular_material := _modular_material(mx, o)
+		# A cloak keeps its own colours, whatever chest piece is worn with it (look.cape_colors).
+		var cape_material := modular_material
+		if o.has("cape_colors"):
+			var in_cape := o.duplicate()
+			in_cape["colors"] = o["cape_colors"]
+			cape_material = _modular_material(mx, in_cape)
 		var people: Dictionary = cfg.get("characters", {}).get("modular", {}).get("people", {})
 		for mi0 in _own_meshes(model):
 			var mi_p: MeshInstance3D = mi0
 			mi_p.visible = want.has(String(mi_p.name).to_lower())
 			if mi_p.visible and modular_material != null:
-				mi_p.material_override = modular_material
+				mi_p.material_override = cape_material if _is_cape(mi_p, mx) else modular_material
 			# The rounded version of the same piece (authoring/refine_parts.py) takes its place.
 			var smooth := str(cfg.get("characters", {}).get("modular", {}).get("smooth", ""))
 			if not mi_p.visible:
@@ -1909,9 +1923,9 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 					mi_p.visible = false
 			elif smooth_parts and smooth != "":
 				var sf := ROOT + smooth % String(mi_p.name).to_lower()
-				if ResourceLoader.exists(sf) and _attach_outfit(sf, skel, modular_material) > 0:
+				if ResourceLoader.exists(sf) and _attach_outfit(sf, skel, cape_material if _is_cape(mi_p, mx) else modular_material) > 0:
 					mi_p.visible = false
-		if str(mx["parts"].get("cape", "")) != "":
+		if str(mx["parts"].get("cape", "")) != "" or mx.has("cape_model"):
 			CapeSim.attach(skel)
 		for f in mx.get("people_skin", []):
 			var first := skel.get_child_count()
@@ -1924,7 +1938,7 @@ func make_character(o: Dictionary, proc: Dictionary) -> Dictionary:
 		var md_uniforms: Dictionary = cfg.get("characters", {}).get("modular", {}).get("uniforms", {})
 		for ef in mx.get("extra_models", []):
 			var had := skel.get_child_count()
-			if _attach_outfit(ROOT + str(ef), skel, modular_material) == 0:
+			if _attach_outfit(ROOT + str(ef), skel, cape_material if str(ef) == str(mx.get("cape_model", "")) else modular_material) == 0:
 				push_warning("[art] Could not attach armour piece: " + str(ef))
 			elif str(ef) == str(mx.get("legs_model", "")):
 				_fill_shins(str(ef), str(mx.get("feet_model", "")), skel, modular_material)
