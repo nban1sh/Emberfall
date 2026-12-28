@@ -182,6 +182,12 @@ func _walls(g: Node3D) -> void:
 				for sx in [-1.0, 1.0]:
 					_kit(g, "Wall_UnevenBrick_Straight", xf, Vector3(sx * 2.0, row * 3.12, 0))
 					_kit(g, "Wall_UnevenBrick_Straight", xf, Vector3(sx * 3.5, row * 3.12, 0), 0.5)
+	# What throws the walls' shadows: boards deep inside them. The kit's walls lie right behind the room's plaster,
+	# and their own shadows came through it as stripes.
+	for side in range(1, 4):
+		_put(g, wb.box((hx if side == 1 else hz) * 2.0, TOP, 0.12), wb.stone_d, _side(side) * Transform3D(Basis(), Vector3(0, TOP / 2.0, 0)), true)
+	for q in [[-2.35, TOP / 2.0, 3.3, TOP], [2.35, TOP / 2.0, 3.3, TOP], [0.0, 4.55, 1.4, 3.38]]:
+		_put(g, wb.box(q[2], q[3], 0.12), wb.stone_d, _side(0) * Transform3D(Basis(), Vector3(q[0], q[1], 0)), true)
 	wb._kit_put(g, "Door_1_Round", Vector3(-0.56, 0, hz - 0.12), 1.4)
 	for side in 4:
 		var xf := _side(side)
@@ -217,7 +223,7 @@ func _walls(g: Node3D) -> void:
 
 
 func _kit(g: Node3D, nm: String, xf: Transform3D, at: Vector3, sx: float = 1.0) -> void:
-	wb._kit_put(g, nm, xf * at, xf.basis.get_euler().y, Vector3(sx, 1, 1))
+	wb._kit_put(g, nm, xf * at, xf.basis.get_euler().y, Vector3(sx, 1, 1), false)
 
 
 ## A buttress against a wall at x along it: a deep lower stage and a slimmer one above, each under a sloping stone.
