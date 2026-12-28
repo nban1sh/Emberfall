@@ -7,8 +7,7 @@ const CLASSES := ["warrior", "arcanist", "stalker", "cleric"]
 ## The specializations to try each set with.
 const SPECS := {"warrior": ["bulwark", "reaver"], "arcanist": ["pyre", "rime"], "stalker": ["assassin", "gladiator"], "cleric": ["vigil", "reckoning"]}
 const KNOWN_MODS := ["armor", "hit_dr", "max_hp", "auto_dmg", "swing_haste", "energy_regen", "crit", "max_mana", "all_dmg", "healing", "mana_regen", "gold_find", "gaolers_due"]
-## How many pieces each kind of set has, and when its bonuses wake.
-const SMALL := {"Grave-King's Hoard": [3, [2, 3]], "Twin Manacles": [2, [2]], "Lurker's Shroud": [5, [3, 5]], "Queen's Jewels": [3, [2, 3]], "Demon's Due": [2, [2]]}
+## The sets of five pieces; the rest have seven.
 const FIVE := ["Deepstone", "Chitinhide", "Riftscale", "Deepglow", "Skull Shaman"]
 var main
 var it
@@ -86,19 +85,18 @@ func _wear(section: int, nm: String = "", most: int = 99) -> void:
 	it._refresh_stats()
 
 
-## The sets a section has for the player's class and branch: the armour first.
+## The sets a section has for the player's class and branch.
 func _names(section: int) -> Array:
 	var out: Array = []
 	for id in _pieces(section):
 		var nm := str(it.defs[id].get("bonus_set", ""))
 		if nm != "" and not nm in out:
 			out.append(nm)
-	out.sort_custom(func(a, b): return not SMALL.has(a) and SMALL.has(b))
 	return out
 
 
 func _ats(nm: String) -> Array:
-	return SMALL[nm][1] if SMALL.has(nm) else ([2, 3, 5] if nm in FIVE else [3, 5, 7])
+	return [2, 3, 5] if nm in FIVE else [3, 5, 7]
 
 
 func _data() -> void:
@@ -129,10 +127,10 @@ func _waking() -> void:
 			_be(cls, spec)
 			for sec in [1, 2, 3, 4, 5]:
 				var here := _names(sec)
-				_ok(here.size() == 2 and SMALL.has(here[1]), "%s section %d has an armour set and a small one: %s" % [spec, sec, here])
+				_ok(here.size() == 1, "%s section %d has one set: %s" % [spec, sec, here])
 				for nm in here:
 					var all := _pieces(sec, nm)
-					var want: int = SMALL[nm][0] if SMALL.has(nm) else (5 if nm in FIVE else 7)
+					var want: int = 5 if nm in FIVE else 7
 					_ok(all.size() == want, "%s %s has %d pieces, got %d" % [spec, nm, want, all.size()])
 					for n in range(0, want + 1):
 						_wear(sec, nm, n)
@@ -140,12 +138,8 @@ func _waking() -> void:
 					var ps: Array = sets.pieces(all[0])
 					_ok(ps.map(func(p): return p["id"]) == all and ps.all(func(p): return p["worn"]), "%s %s: the tooltip lists what is worn" % [spec, nm])
 				_wear(sec)
-				_ok(sets.on.size() == _ats(here[0]).size() + _ats(here[1]).size(), "%s section %d: both sets fit together" % [spec, sec])
-	# two of one ring are one piece; a tempered copy is still that piece
+				_ok(sets.on.size() == _ats(here[0]).size(), "%s section %d: the whole set wakes every bonus" % [spec, sec])
 	_be("warrior", "bulwark")
-	it.equip = {"ring1": "thanesworn_signet", "ring2": "thanesworn_signet"}
-	it._refresh_stats()
-	_ok(sets.worn("Grave-King's Hoard") == 1 and sets.on.is_empty(), "the same ring twice is one piece")
 	it.equip = {"head": "thanesworn_helm", "feet": "thanesworn_sabatons", "hands": "thanesworn_gauntlets"}
 	it._refresh_stats()
 	var arm: float = main.P.armor
@@ -318,22 +312,24 @@ func _tooltip() -> void:
 	_ok(not bb.contains("Signet") and not bb.contains("Longsword"), "the armour set is armour only")
 	bb = it.ui.tip_bb("thanesworn_helm", "worn", true)
 	_ok(not bb.contains("Breastplate") and bb.contains("Cairn-Hardened"), "the short form leaves the pieces out")
-	bb = it.ui.tip_bb("thanesworn_signet")
-	_ok(bb.contains("The Grave-King's Hoard") and bb.contains("0 of 3 worn") and bb.contains(" [color=#%s]Torc" % it.ui.T_FAR.to_html(false)), "the jewellery is a set of its own")
-	_ok(not it.ui.tip_bb("thanesworn_longsword").contains("pieces:"), "a weapon without a set says nothing of sets")
-	bb = it.ui.tip_bb("emberforged_torc")
-	_ok(bb.contains("Longsword") and not bb.contains("Greatsword"), "a shield fighter is shown the longsword")
-	bb = it.ui.tip_bb("emberforged_greatsword")
-	_ok(bb.contains("0 of 2 worn") and not bb.contains("Longsword"), "pointing at the greatsword shows the set with it")
+	_ok(not it.ui.tip_bb("thanesworn_signet").contains("pieces:"), "a ring belongs to no set")
+	_ok(not it.ui.tip_bb("emberforged_greatsword").contains("pieces:"), "nor does a set's weapon")
 	_wear(1, "Thanesworn", 3)
 	bb = it.ui.tip_bb("oathchain_helm")
 	_ok(bb.contains("Lose: Cairn-Hardened (Thanesworn, 3 pieces)"), "the comparison warns of a bonus lost")
 	it.unequip("head")
 	_ok(it.ui.tip_bb("thanesworn_helm").contains("Gain: Cairn-Hardened (Thanesworn, 3 pieces)"), "an empty slot shows the bonus a piece would wake")
-	_be("stalker", "assassin", 39)
-	_wear(5)
-	bb = it.ui.tip_bb("ashstalker_pendant")
-	_ok(bb.contains("2 of 2 worn") and bb.contains("Dagger") and not bb.contains("Crossblade"), "each branch sees its own weapon")
+	# rings: a new one is compared with both worn, and can be put on whichever finger the player chooses
+	it.equip = {"ring1": "thanesworn_signet", "ring2": "thanesworn_oathring"}
+	it._empty_bags()
+	it.add("oathchain_signet", 1)
+	bb = it.ui.tip_bb("oathchain_signet", "bag")
+	_ok(bb.contains("replace your Grave-King's Signet") and bb.contains("replace your Grave-King's Oathring"), "a ring is compared with both rings")
+	_ok(it.ui._worn_for("oathchain_signet").size() == 2, "both worn rings are shown beside it")
+	it.equip_from_bag(0, "ring2")
+	_ok(it.equip["ring2"] == "oathchain_signet" and it.equip["ring1"] == "thanesworn_signet" and it.count("thanesworn_oathring") == 1, "a dragged ring goes where it is put")
+	it.equip = {"ring1": "thanesworn_signet"}
+	_ok(it.ui._worn_for("oathchain_oathring") == ["thanesworn_signet"], "the one ring worn is still shown with a finger free")
 
 
 ## A plain creature of the next section fought with this section's sets, with their bonuses and

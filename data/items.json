@@ -5868,7 +5868,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Thanesworn",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -5890,7 +5889,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Thanesworn",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -5912,7 +5910,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Thanesworn",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "warrior"
@@ -6301,7 +6298,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravewind",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -6328,7 +6324,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravewind",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -6355,7 +6350,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravewind",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "ranger",
@@ -6716,7 +6710,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravelink",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -6741,7 +6734,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravelink",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -6766,7 +6758,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Gravelink",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "stalker"
@@ -7078,7 +7069,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Cairnlight",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -7101,7 +7091,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Cairnlight",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -7124,7 +7113,6 @@
       "rarity": "rare",
       "level": 4,
       "set": "Cairnlight",
-      "bonus_set": "Grave-King's Hoard",
       "section": 1,
       "classes": [
         "arcanist",
@@ -7473,7 +7461,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Oathchain",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "warrior"
@@ -7495,7 +7482,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Oathchain",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "warrior"
@@ -7910,7 +7896,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Gaolbreaker",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "ranger",
@@ -7937,7 +7922,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Gaolbreaker",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "ranger",
@@ -8323,7 +8307,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Ironlash",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "stalker"
@@ -8348,7 +8331,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Ironlash",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "stalker"
@@ -8674,7 +8656,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Penitent",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "arcanist"
@@ -8696,7 +8677,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Penitent",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "arcanist"
@@ -9015,7 +8995,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Oathbound",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "cleric"
@@ -9037,7 +9016,6 @@
       "rarity": "rare",
       "level": 7,
       "set": "Oathbound",
-      "bonus_set": "Twin Manacles",
       "section": 2,
       "classes": [
         "cleric"
@@ -9122,7 +9100,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepstone",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -9207,7 +9184,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepstone",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -9334,7 +9310,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepstone",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -9356,7 +9331,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepstone",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -9378,7 +9352,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepstone",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "warrior"
@@ -9525,7 +9498,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Chitinhide",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9621,7 +9593,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Chitinhide",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9768,7 +9739,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Chitinhide",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9795,7 +9765,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Chitinhide",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9822,7 +9791,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Chitinhide",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "ranger",
@@ -9951,7 +9919,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Riftscale",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -10044,7 +10011,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Riftscale",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -10183,7 +10149,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Riftscale",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -10208,7 +10173,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Riftscale",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -10233,7 +10197,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Riftscale",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "stalker"
@@ -10325,7 +10288,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepglow",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -10411,7 +10373,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepglow",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -10538,7 +10499,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepglow",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -10560,7 +10520,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepglow",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -10582,7 +10541,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Deepglow",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "arcanist"
@@ -10667,7 +10625,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Skull Shaman",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10751,7 +10708,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Skull Shaman",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10878,7 +10834,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Skull Shaman",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10900,7 +10855,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Skull Shaman",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -10922,7 +10876,6 @@
       "rarity": "epic",
       "level": 10,
       "set": "Skull Shaman",
-      "bonus_set": "Lurker's Shroud",
       "section": 3,
       "classes": [
         "cleric"
@@ -11220,7 +11173,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -11284,7 +11236,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -11341,7 +11292,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Emberforged",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "warrior"
@@ -11654,7 +11604,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "ranger",
@@ -11733,7 +11682,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "ranger"
@@ -11765,7 +11713,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Ashstalker",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -12068,7 +12015,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Pyreborn",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -12141,7 +12087,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Pyreborn",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "stalker"
@@ -12422,7 +12367,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Cinderweave",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "arcanist"
@@ -12486,7 +12430,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Cinderweave",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "arcanist"
@@ -12763,7 +12706,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Gilded Templar",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "cleric"
@@ -12827,7 +12769,6 @@
       "rarity": "epic",
       "level": 17,
       "set": "Gilded Templar",
-      "bonus_set": "Demon's Due",
       "section": 5,
       "classes": [
         "cleric"
@@ -13103,7 +13044,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Throneguard",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "warrior"
@@ -13125,7 +13065,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Throneguard",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "warrior"
@@ -13147,7 +13086,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Throneguard",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "warrior"
@@ -13537,7 +13475,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Nighthound",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "ranger",
@@ -13564,7 +13501,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Nighthound",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "ranger",
@@ -13591,7 +13527,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Nighthound",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "ranger",
@@ -13952,7 +13887,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Blackscale",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "stalker"
@@ -13977,7 +13911,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Blackscale",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "stalker"
@@ -14002,7 +13935,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Blackscale",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "stalker"
@@ -14307,7 +14239,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Candlewake",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "arcanist"
@@ -14329,7 +14260,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Candlewake",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "arcanist"
@@ -14351,7 +14281,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Candlewake",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "arcanist"
@@ -14649,7 +14578,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Lampkeeper",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "cleric"
@@ -14671,7 +14599,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Lampkeeper",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "cleric"
@@ -14693,7 +14620,6 @@
       "rarity": "epic",
       "level": 14,
       "set": "Lampkeeper",
-      "bonus_set": "Queen's Jewels",
       "section": 4,
       "classes": [
         "cleric"
