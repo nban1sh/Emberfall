@@ -130,17 +130,22 @@ func update(t: float, dt: float, force: bool) -> void:
 	var dayf := smoothstep(-0.1, 0.18, e)
 	night = 1.0 - dayf
 	var dusk := clampf(1.0 - absf(e) / 0.3, 0.0, 1.0)
-	var az := t * TAU + 0.6
+	# The sun moves in small steps and rests between them. A shadow map redrawn from a new angle every
+	# frame puts its edges on different pixels each time, and every shadow in town shimmered.
+	var turns := maxf(360.0 / maxf(_c("sun_shadow", "step_degrees", 1.0), 0.01), 1.0)
+	var ts := roundf(t * turns) / turns
+	var es := sin((ts - 0.25) * TAU)
+	var az := ts * TAU + 0.6
 	var dir: Vector3
 	var col: Color
 	var energy: float
 	if e > -0.04:
-		var el := maxf(asin(clampf(e, -1.0, 1.0)) * 0.85, 0.06)
+		var el := maxf(asin(clampf(es, -1.0, 1.0)) * 0.85, 0.06)
 		dir = Vector3(cos(az) * cos(el), sin(el), sin(az) * cos(el))
 		col = _c("day", "sun_color", Color(1.0, 0.9, 0.74)).lerp(_c("dusk", "sun_color", Color(1.0, 0.58, 0.32)), dusk * 0.8)
 		energy = _c("day", "sun_energy", 1.35) * smoothstep(-0.04, 0.12, e)
 	else:
-		var elm := maxf(asin(clampf(-e, -1.0, 1.0)) * 0.8, 0.08)
+		var elm := maxf(asin(clampf(-es, -1.0, 1.0)) * 0.8, 0.08)
 		dir = Vector3(cos(az + PI) * cos(elm), sin(elm), sin(az + PI) * cos(elm))
 		col = Color(0.62, 0.72, 1.0)
 		energy = 0.6 * smoothstep(0.04, 0.3, -e)
