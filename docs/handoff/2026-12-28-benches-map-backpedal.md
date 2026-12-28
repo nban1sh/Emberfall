@@ -1,7 +1,7 @@
 # Backpedal arm, benches, turning with the map open, the Hooded Trader
 Account: second
 Changed: the owner reported all four (Dec 28). With weapons put away, backing up used the mage's staff moves (right fist raised);
-it uses ss_walk_2 / ss_run_2 now. Piers's two benches were turned to face their table (Piers too), and they block now; one bench on
+it uses ss_walk_2 / ss_run_2 now. Piers's two benches were turned to face their table (Piers too, and he sits 0.22 tile south of his bench's middle, on the seat), and they block now; one bench on
 the green faces outward like the other. With the map open, dragging turns the camera again, beside the map or on it. The trader's
 greeting says what they sell and when there is more.
 Files: scripts/main.gd (the drag moved from _unhandled_input to _input, window_drag), scripts/hud.gd (_build_map, 3 lines),
