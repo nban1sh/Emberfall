@@ -71,6 +71,9 @@ func upgrade_slot(e, id: String) -> String:
 	var wears: Array = items.weights_for(e.cls_id)
 	if w != "" and not wears.is_empty() and not w in wears:
 		return ""
+	# one of each set piece, except a weapon made to be worn as a pair
+	if items.defs.has(id) and not bool(d.get("pair", false)) and id in worn.get(e.adv_id, {}).values():
+		return ""
 	var choices: Array = [slot]
 	if slot == "ring":
 		choices = ["ring1", "ring2"]

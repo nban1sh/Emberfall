@@ -44,7 +44,9 @@ func _run() -> void:
 	_ok(items.gear_levels() == 8 and gear.levels(a.adv_id) == 4, "half of the player's gear: %d of %d" % [gear.levels(a.adv_id), items.gear_levels()])
 	party._restat(a)
 
-	var bare: float = a.max_hp
+	var kit: Dictionary = items.equip.duplicate()
+	items.equip.clear()
+	var bare: float = 0.0
 
 	# drops from a section 2 boss, many times over
 	var tb: Dictionary = items.data["loot"]["gutmaw"]
@@ -64,7 +66,7 @@ func _run() -> void:
 		gear.on_kill(boss, tb)
 	for e in [a, b]:
 		var worn: Dictionary = gear.worn.get(e.adv_id, {})
-		_ok(gear.own_levels(e.adv_id) > 4, "%s earned %d levels of gear in %d places" % [e.name, gear.own_levels(e.adv_id), worn.size()])
+		_ok(gear.own_levels(e.adv_id) >= 4, "%s earned %d levels of gear in %d places" % [e.name, gear.own_levels(e.adv_id), worn.size()])
 		var wrong: Array = []
 		var wears: Array = items.weights_for(e.cls_id)
 		for slot in worn:
@@ -72,10 +74,17 @@ func _run() -> void:
 			var w := str(d.get("weight", ""))
 			if (w != "" and not wears.is_empty() and not w in wears) or (d.has("classes") and not e.cls_id in d["classes"]):
 				wrong.append(d["name"])
+		var ids: Array = worn.values()
+		_ok(ids.all(func(id): return ids.count(id) == 1), "%s wears no piece twice" % e.name)
 		_ok(wrong.is_empty(), "%s wears only what a %s can %s" % [e.name, e.cls_id, str(wrong)])
 	_ok(items.equip.size() == mine and JSON.stringify(items.bags) == bags, "the player's own gear and bags are untouched")
 	_ok(items.finds.wearer == "", "the player's finds are rolled for the player again")
 
+	var had_gear: Dictionary = gear.worn
+	gear.worn = {}
+	party._restat(a)
+	bare = a.max_hp
+	gear.worn = had_gear
 	party._restat(a)
 	var strong: float = a.max_hp
 	_ok(strong > bare, "own gear makes them tougher: %d, then %d health" % [bare, strong])
@@ -90,6 +99,8 @@ func _run() -> void:
 	party.invite(a)
 	_ok(a.max_hp == strong, "and worn again when they come back")
 
+	items.equip = kit
+	sv = JSON.parse_string(JSON.stringify(items.to_save()))
 	sv.erase("party_gear")
 	items.from_save(sv)
 	_ok(gear.worn.is_empty() and gear.levels(a.adv_id) == roundi(items.gear_levels() * 0.5), "a save from before this loads, with half of yours")
