@@ -729,6 +729,8 @@ func use_item(id: String) -> void:
 			drink_potion()
 		"draught":
 			drink(id)
+		"mana":
+			drink_mana(id)
 		"candle":
 			main.portal.light()
 
@@ -816,7 +818,7 @@ func drink_potion() -> void:
 
 ## Whether this is a draught of any kind. They share one wait (potion_cd).
 func is_draught(id: String) -> bool:
-	return str(item(id).get("use", "")) in ["potion", "draught"]
+	return str(item(id).get("use", "")) in ["potion", "draught", "mana"]
 
 
 ## Drinks a draught that puts its "buff" (items.json) on the player: the Stoneskin and the Emberfire Draught.
@@ -834,6 +836,33 @@ func drink(id: String) -> void:
 	remove(id, 1)
 	potion_cd = potion_cd_max()
 	main.combat.buff(P, (d["buff"] as Dictionary).duplicate())
+	main.combat.fx(P, Color(str(d["icon"][1])), 1.2)
+	main.omens.goals.drank = true
+	_changed()
+
+
+## Drinks the Mana Draught: gives back the share of the player's mana in "mana_pct" (items.json).
+func drink_mana(id: String) -> void:
+	var P = main.P
+	if P == null or P.dead:
+		return
+	var d := item(id)
+	if main.combat.res_kind() != "mana":
+		hud.error("You don't use mana.")
+		return
+	if count(id) <= 0:
+		hud.error("You have no %ss. Pell sells them." % d["name"])
+		return
+	if potion_cd > 0.0:
+		hud.error("Not ready yet.")
+		return
+	var most: float = main.combat.rage_max()
+	if P.rage >= most:
+		hud.error("Your mana is already full.")
+		return
+	remove(id, 1)
+	potion_cd = potion_cd_max()
+	P.rage = minf(most, P.rage + most * float(d["mana_pct"]))
 	main.combat.fx(P, Color(str(d["icon"][1])), 1.2)
 	main.omens.goals.drank = true
 	_changed()
