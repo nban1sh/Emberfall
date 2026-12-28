@@ -1148,6 +1148,8 @@ func load_crypt(path: String) -> void:
 	for p in cr.get("props", []):
 		if str(p.get("kind", "")) == "model":
 			_low_piece(p["at"], str(p["model"]), float(p.get("rot", 0.0)), float(p.get("scale", 1.0)))
+		elif LOW_KINDS.has(str(p.get("kind", ""))):
+			_low_piece(p["at"], str(LOW_KINDS[p["kind"]]), float(p.get("rot", 0.0)), 1.0)
 	_hollow_secrets(load_json("res://data/secrets.json").get("secrets", []))
 
 
@@ -1161,12 +1163,15 @@ const LOW_MODELS := {
 	"desk": [0.0, 0.0, 0.68, 0.35, 0.85], "crates": [0.0, 0.0, 0.76, 0.42, 1.0],
 	"sacks": [0.0, 0.0, 0.57, 0.33, 0.6], "barrel_broken": [0.1, -0.1, 0.5, 0.5, 0.78],
 	"minecart": [0.0, 0.0, 0.65, 0.45, 0.9], "barricade": [0.0, 0.0, 0.8, 0.4, 1.0],
+	"barrel": [0.0, 0.0, 0.4, 0.4, 0.94], "crate": [0.0, 0.0, 0.38, 0.38, 0.73], "campfire": [0.0, 0.0, 0.62, 0.62, 0.45],
 	"boulder_b": [0.05, 0.05, 0.8, 0.75, 0.55], "fallen_pillar": [0.0, 0.0, 1.0, 0.8, 0.8],
 	# Sourroot Camp (sourroot.glb)
 	"gob_chair": [0.0, 0.0, 0.42, 0.36, 0.6], "gob_log": [0.0, 0.0, 0.78, 0.22, 0.34], "gob_pot": [0.0, 0.0, 0.6, 0.6, 0.85],
 	"gob_table": [0.0, 0.0, 0.6, 0.6, 0.45], "gob_garden": [0.0, 0.0, 0.88, 0.4, 0.45], "gob_wood": [0.0, 0.0, 0.55, 0.42, 0.72],
 	"gob_stall": [0.0, 0.0, 1.1, 0.33, 0.74],
 }
+# Props drawn by a kind of their own (crypt_props.gd), and the shape above that each one has.
+const LOW_KINDS := {"barrel": "barrel", "crate": "crate", "sack_pile": "sacks", "campfire": "campfire"}
 var low_pieces := {}      # crypt tile index -> its shape, as in obs
 
 
