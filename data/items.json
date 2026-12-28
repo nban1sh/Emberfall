@@ -357,6 +357,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/boarhide_%s_gloves.glb"
         }
       },
       "tier": 2,
@@ -380,6 +383,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/pathfinder_%s_boots.glb"
         }
       },
       "tier": 2,
@@ -404,6 +410,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/thornwood_%s_helmet.glb"
         }
       },
       "tier": 2,
@@ -428,6 +437,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/ranger_%s_legs.glb"
         }
       },
       "tier": 2,
@@ -642,6 +654,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/chain_coif_%s_helmet.glb"
         }
       },
       "tier": 1,
@@ -665,6 +680,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/riveted_%s_gloves.glb"
         }
       },
       "tier": 1,
@@ -688,6 +706,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/footman_%s_legs.glb"
         }
       },
       "tier": 1,
@@ -749,6 +770,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/ironshod_%s_boots.glb"
         }
       },
       "tier": 1,
@@ -1302,6 +1326,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/barrowguard_%s_helmet.glb"
         }
       },
       "tier": 2,
@@ -1325,6 +1352,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/cryptstone_%s_legs.glb"
         }
       },
       "tier": 2,
@@ -1349,6 +1379,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/gravewarden_%s_gloves.glb"
         }
       },
       "tier": 2,
@@ -15048,6 +15081,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/wayfarer_%s_helmet.glb"
         }
       },
       "tier": 2,
@@ -15071,6 +15107,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/scribes_%s_gloves.glb"
         }
       },
       "tier": 2,
@@ -15094,6 +15133,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/pilgrim_%s_legs.glb"
         }
       },
       "tier": 2,
@@ -15117,6 +15159,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/felt_%s_boots.glb"
         }
       },
       "tier": 2,
@@ -15254,6 +15299,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/crested_%s_helmet.glb"
         }
       },
       "tier": 3,
@@ -15277,6 +15325,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/plated_%s_gloves.glb"
         }
       },
       "tier": 3,
@@ -15301,6 +15352,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/nightrunner_%s_helmet.glb"
         }
       },
       "tier": 3,
@@ -15324,6 +15378,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/lampblack_%s_gloves.glb"
         }
       },
       "tier": 3,
@@ -15347,6 +15404,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/riveted_%s_boots.glb"
         }
       },
       "tier": 2,
@@ -15377,6 +15437,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/heavy_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15504,6 +15567,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/heavy_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15529,6 +15595,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/heavy_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15554,6 +15623,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/heavy_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15580,6 +15652,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/medium_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15706,6 +15781,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/medium_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15731,6 +15809,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/medium_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15756,6 +15837,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/medium_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15782,6 +15866,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/light_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15909,6 +15996,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/light_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15934,6 +16024,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/light_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15959,6 +16052,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/light_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15985,6 +16081,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/heavy_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16112,6 +16211,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/heavy_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16137,6 +16239,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/heavy_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16162,6 +16267,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/heavy_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16188,6 +16296,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/medium_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16314,6 +16425,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/medium_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16339,6 +16453,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/medium_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16364,6 +16481,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/medium_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16390,6 +16510,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/light_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16517,6 +16640,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/light_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16542,6 +16668,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/light_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16567,6 +16696,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/light_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16593,6 +16725,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/heavy_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16720,6 +16855,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/heavy_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16745,6 +16883,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/heavy_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16770,6 +16911,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/heavy_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16796,6 +16940,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/medium_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16922,6 +17069,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/medium_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16947,6 +17097,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/medium_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16972,6 +17125,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/medium_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16998,6 +17154,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/light_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17125,6 +17284,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/light_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17150,6 +17312,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/light_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17175,6 +17340,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/light_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17201,6 +17369,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/heavy_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17328,6 +17499,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/heavy_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17353,6 +17527,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/heavy_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17378,6 +17555,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/heavy_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17404,6 +17584,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/medium_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17530,6 +17713,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/medium_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17555,6 +17741,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/medium_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17580,6 +17769,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/medium_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17606,6 +17798,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/light_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17733,6 +17928,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/light_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17758,6 +17956,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/light_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17783,6 +17984,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/light_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17809,6 +18013,9 @@
         "helm": true,
         "parts": {
           "helmet": "01_A_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/heavy_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17936,6 +18143,9 @@
       "look": {
         "parts": {
           "hands": "01_A_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/heavy_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17961,6 +18171,9 @@
       "look": {
         "parts": {
           "legs": "01_A_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/heavy_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17986,6 +18199,9 @@
       "look": {
         "parts": {
           "feet": "01_A_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/heavy_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18012,6 +18228,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/medium_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18138,6 +18357,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/medium_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18163,6 +18385,9 @@
       "look": {
         "parts": {
           "legs": "05_C_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/medium_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18188,6 +18413,9 @@
       "look": {
         "parts": {
           "feet": "05_C_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/medium_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18214,6 +18442,9 @@
         "hood": true,
         "parts": {
           "helmet": "05_C_helmet"
+        },
+        "fine": {
+          "helmet": "characters/pieces/light_fine_%s_helmet.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18341,6 +18572,9 @@
       "look": {
         "parts": {
           "hands": "05_C_gauntlets"
+        },
+        "fine": {
+          "hands": "characters/pieces/light_fine_%s_gloves.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18366,6 +18600,9 @@
       "look": {
         "parts": {
           "legs": "cloth_00_legs"
+        },
+        "fine": {
+          "legs": "characters/pieces/light_fine_%s_legs.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18391,6 +18628,9 @@
       "look": {
         "parts": {
           "feet": "cloth_00_boots"
+        },
+        "fine": {
+          "feet": "characters/pieces/light_fine_%s_boots.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."

@@ -5,13 +5,21 @@ Needs only numpy. Every separate hard piece gets one bone. A piece that sits on 
 of its own that turns part of the way with the joint; its name says which joint and how far, and scripts/plate_bones.gd
 moves it in the game. Cloth, fur, mail and trims sewn on cloth still bend.
 It also writes each point's place on the standing figure (UV3, and UV4.x) and a random number per piece (UV4.y), by which
-pt_armor.gdshader paints the surface, so the painting doesn't swim when the wearer moves."""
+pt_armor.gdshader paints the surface, so the painting doesn't swim when the wearer moves.
+The clothes of the people of the world (townsfolk/, uniforms/) get 1 added to that number for a visible weave, or 2 for work that
+also soils and wears them. Their things hang on loose cloth, so those keep bending with it: townsfolk/ is painted only, and on
+uniforms/ nothing on the skirts is made stiff."""
 import json,os,struct,sys
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); UV=json.load(open(HERE+'/militia_uv.json')); NAMES=list(UV); SPOTS=np.array([[UV[k][0],1-UV[k][1]] for k in NAMES])   # glTF counts v from the top
 TYPES={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}; WIDTH={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 JOINTS=[('Shoulder','Arm','Shoulder'),('Arm','ForeArm','Elbow'),('ForeArm','Hand','Wrist'),('Hips','UpLeg','Hip'),('UpLeg','Leg','Knee'),('Leg','Foot','Ankle'),('Foot','Toe','Toe')]
 ROBES=('arcanist_','skullshaman')   # their metal colours are mostly thread on cloth
+TIDY=('clergy','steward','innkeeper','offering','garrison','trader','kitchen','prisoner')   # townsfolk whose clothes stay clean (the prisoner is a ghost)
+def wear(path):
+    """0 armour, 1 woven, 2 woven and worn by work"""
+    if 'uniforms/' in path: return 1
+    return 0 if 'townsfolk/' not in path else 1 if os.path.basename(path).startswith(TIDY) else 2
 def joints():
     """(bone above, bone below) -> the name of the joint between them"""
     r={}
@@ -53,14 +61,15 @@ def seat(mean,most):
 def stiffen(path):
     j,acc=read(path); pr=j['meshes'][0]['primitives'][0]; at=pr['attributes']; sk=j['skins'][0]; bones=[j['nodes'][i]['name'] for i in sk['joints']]
     P=acc[at['POSITION']]; I=acc[pr['indices']].reshape(-1,3).astype(int); W=np.array(acc[at['WEIGHTS_0']],float); B=np.array(acc[at['JOINTS_0']],np.uint16); U=acc[at['TEXCOORD_0']]; U2=acc[at['TEXCOORD_1']] if 'TEXCOORD_1' in at else None
-    ibm=list(acc[sk['inverseBindMatrices']]); isl=pieces(P,I); part=np.argmin(((U[:,None]-SPOTS)**2).sum(2),1); n=isl.max()+1; robe=any(r in path for r in ROBES); done=0
+    ibm=list(acc[sk['inverseBindMatrices']]); isl=pieces(P,I); part=np.argmin(((U[:,None]-SPOTS)**2).sum(2),1); n=isl.max()+1; robe=any(r in path for r in ROBES); painted='townsfolk/' in path; uniform='uniforms/' in path; done=0
     full=np.zeros((len(P),len(bones))); np.add.at(full,(np.arange(len(P))[:,None],B),W); order=np.argsort(isl,kind='stable'); cuts=np.searchsorted(isl[order],np.arange(n+1)); new={}
-    for q in range(n):
+    for q in range(0 if painted else n):
         ix=order[cuts[q]:cuts[q+1]]; f=full[ix]; size=np.linalg.norm(np.ptp(P[ix],axis=0)); swing=np.ptp(f,axis=0).max(); hard=NAMES[np.bincount(part[ix],minlength=len(NAMES)).argmax()].startswith('metal')
         if U2 is not None and (U2[ix,0]>9).mean()>.5: hard=False   # mail and quilting
         if not(swing<.02 or size<.07 or (hard and not robe and size<.5)): continue
         m=f.mean(0); mean={bones[i]:m[i] for i in np.nonzero(m>.004)[0]}
         if len(mean)<2 and swing<.02: continue
+        if uniform and P[ix,1].mean()>.62 and mean.get('PT_LeftUpLeg',0)+mean.get('PT_RightUpLeg',0)>.02: continue   # on the skirts
         to=seat(mean,{bones[i]:f[:,i].max() for i in np.nonzero(m>.004)[0]})
         if to is None:   # round the spine or the neck: one steady mix, which hardly shrinks there
             i=np.argsort(-m)[:4]; w=m[i]/m[i].sum(); B[ix]=i; W[ix]=w; done+=1; continue
@@ -71,7 +80,7 @@ def stiffen(path):
                 j['nodes'].append(node); up.setdefault('children',[]).append(len(j['nodes'])-1); sk['joints'].append(len(j['nodes'])-1); bones.append(name); ibm.append(ibm[below])
             to=name
         B[ix]=0; W[ix]=0; B[ix,0]=bones.index(to); W[ix,0]=1; done+=1; new[to]=new.get(to,0)+1
-    rnd=np.random.RandomState(7).rand(n).astype('<f4'); data=[]; norm=[a.get('normalized',False) for a in j['accessors']]; kinds=[a['type'] for a in j['accessors']]
+    rnd=np.random.RandomState(7).rand(n).astype('<f4')*(.98 if wear(path) else 1)+np.float32(wear(path)); data=[]; norm=[a.get('normalized',False) for a in j['accessors']]; kinds=[a['type'] for a in j['accessors']]
     def put(x,t,no=False,target=34962): data.append((x,t,no,target)); return len(data)-1
     A={}
     for k in('POSITION','NORMAL','TEXCOORD_0','TEXCOORD_1','COLOR_0'):
