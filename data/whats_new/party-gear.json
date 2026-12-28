@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-28",
+	"new": ["Party members now find their own gear as you fight together, put on anything better and keep it after they leave. Press Gear in the Group Finder to see it."],
+	"changed": ["A party member is now as strong as their own gear, and never less than half of yours."]
+}

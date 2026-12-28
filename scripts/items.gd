@@ -69,6 +69,7 @@ func bag_size() -> int:
 
 # ---------------- state ----------------
 func reset_new(cls_id: String = "warrior") -> void:
+	main.party.gear.reset()
 	_empty_bags()
 	equip = {}
 	finds.reset()
@@ -99,11 +100,12 @@ func to_save() -> Dictionary:
 		if s != null:
 			held.append(s["id"])
 	held.append_array(stored_ids())
+	held.append_array(main.party.gear.held())
 	held.append_array(storage.kept_ids())
 	var locks: Array = locked.keys().filter(func(id): return id in held)
 	for s in buyback:
 		held.append(s["id"])
-	return {"bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
+	return {"party_gear": main.party.gear.to_save(), "bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
 		"storage": storage.to_save(), "odds": odds.to_save(), "collection": set_log.to_save(), "beasts": beasts.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
@@ -114,6 +116,7 @@ func from_save(sv) -> void:
 	_empty_bags()
 	finds.from_save(sv.get("finds", null), int(sv.get("finds_next", 1)))
 	odds.from_save(sv.get("odds", null))
+	main.party.gear.from_save(sv.get("party_gear", null), self)
 	storage.from_save(sv.get("storage", null))
 	var b = sv.get("bags", [])
 	if b is Array:
@@ -1207,6 +1210,7 @@ func on_kill(t) -> void:
 	got.append_array(main.tempering.dropped_by(t, tb))
 	if main.portal.dropped_by(t):
 		got.append([main.portal.item_id(), 1])
+	main.party.gear.on_kill(t, tb)
 	if m <= 0 and got.is_empty():
 		return
 	corpses.append({"e": t, "money": m, "items": got, "fx": _mark_drop(t, got, best)})

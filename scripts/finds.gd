@@ -19,6 +19,7 @@ var _defs: Dictionary = {}       # id -> item details worked out from the record
 var _props: Dictionary = {}
 var _relics: Dictionary = {}
 var _sets: Dictionary = {}       # "section class piece" -> the set piece the numbers are measured by, as written in items.json
+var wearer := ""   # the class of the companion being rolled for (party_gear.gd), else ""
 
 
 func load_data(items_ref) -> void:
@@ -235,7 +236,7 @@ func place_of(e) -> Array:
 func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 	var rng: RandomNumberGenerator = items.rng
 	var sec := int(at[0])
-	var who := str(items.main.p_class)
+	var who := wearer if wearer != "" else str(items.main.p_class)
 	var least := str(want.get("min_rarity", "uncommon"))
 	if sec == 0:
 		# outdoors a piece is as rare as its base item, or as the table asks
@@ -246,7 +247,7 @@ func roll(at: Array, want: Dictionary = {}, base_id: String = "") -> String:
 	if rarity == "relic" and base_id != "" and items.defs[base_id].has("flavor"):
 		rarity = "epic"   # a storied piece has a name of its own already
 	if base_id == "":
-		if _rank(least) == 0 and rarity != "relic" and rng.randf() > float(data["suited"]):
+		if wearer == "" and _rank(least) == 0 and rarity != "relic" and rng.randf() > float(data["suited"]):
 			var others: Array = data["classes"].keys().filter(func(c): return not data["classes"][c].get("retired", false))
 			who = others[rng.randi() % others.size()]
 		base_id = pick_base(who, rarity, _woods_tier(int(want.get("lv", 0))) if sec == 0 else 4)
@@ -334,7 +335,7 @@ func _stat_for(base: Dictionary, who: String) -> String:
 func pick_base(who: String, rarity: String, most: int = 4) -> String:
 	var rng: RandomNumberGenerator = items.rng
 	var c: Dictionary = data["classes"][who]
-	var great: bool = who == str(items.main.p_class) and items.main.talents.wants_two_hand()
+	var great: bool = wearer == "" and who == str(items.main.p_class) and items.main.talents.wants_two_hand()
 	var slots: Dictionary = data["slots"].duplicate()
 	if not c.get("offhand", false) or great:
 		slots.erase("offhand")
@@ -390,7 +391,7 @@ func suits(d: Dictionary, slot: String, c: Dictionary, wears: Array = [], extra:
 
 ## The player's specialization when who is the player's class, else "".
 func _spec_of(who: String) -> String:
-	return str(items.main.talents.spec) if who == str(items.main.p_class) and items.main.talents != null else ""
+	return str(items.main.talents.spec) if wearer == "" and who == str(items.main.p_class) and items.main.talents != null else ""
 
 
 ## The armour weights who's specialization adds to its class's own (a Reckoning Cleric's heavy).
