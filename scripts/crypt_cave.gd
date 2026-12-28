@@ -28,6 +28,7 @@ const LOOKS := {
 # Where people have built, a lone island is a pillar of cut stone (crypt_decor.gd stands it there), not a column of rock.
 const BUILT := ["barrow", "gaol", "vault", "court"]
 
+var bays: Array = []                   # vaulted rooms: {"rect": Rect2, "xs", "zs": [world lines], "rise"}
 var pillars: Array = []                # Vector2 world xz
 var wd
 var look := {}
@@ -82,6 +83,8 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 	did_shape = 0.6
 	_distance()
 	_foot_distance()
+	if BUILT.has(th):
+		_bays(x_from, x_to)
 	did_shape = 1.0
 	var out: Array = []
 	if hurry:
@@ -94,6 +97,8 @@ func compute(wd_ref, x_from: int, x_to: int, look_name: String, floor_y: float, 
 		out += _walls()
 		out += _ceiling_and_floor()
 	out += _columns()
+	if BUILT.has(th):
+		out += _ribs(x_from, x_to)
 	for s in wd.secrets:
 		if float(s["neck"][0]) >= x_from and float(s["neck"][0]) < x_to:
 			out += _hidden_wall(s)
@@ -439,24 +444,221 @@ func _ground_col(p: Vector2, fv: float, away_m: float) -> Color:
 ## sweeps up into it, and ROW apart above.
 func _heights(top: float) -> Array:
 	var hs: Array = [-0.08, 0.0, 0.04, 0.11, 0.22, 0.4, 0.65, 0.95]
-	var n := int(ceil((top - 0.95) / ROW))
+	var near := minf(top, float(look["wall_h"]) + 2.0)
+	var n := int(ceil((near - 0.95) / ROW))
 	for r in range(1, n + 1):
-		hs.append(0.95 + float(r) / n * (top - 0.95))
+		hs.append(0.95 + float(r) / n * (near - 0.95))
+	var up := int(ceil((top - near) / 0.7))      # high up, larger steps will do
+	for r in range(1, up + 1):
+		hs.append(near + float(r) / up * (top - near))
 	return hs
 
 
 ## Ceiling height above the floor at a world point.
 func ceil_h(p: Vector2) -> float:
 	var d := _dist_at(p)
-	var dr := float(look["dome_r"])
-	var rise := float(look["dome"]) * pow(smoothstep(0.0, dr, d), 0.75)
-	var n := nc.get_noise_2d(p.x, p.y)
-	var hang := 0.0
-	if th == "deep":
-		hang = -maxf(0.0, n - 0.35) * 3.0     # hanging rock
-	for q in homes:       # and its roof is low
-		rise *= lerpf(0.25, 1.0, smoothstep(-3.0, 3.0, p.distance_to(q[0]) - float(q[1])))
-	return float(look["wall_h"]) + 0.35 + rise + n * 0.55 * smoothstep(0.5, 3.0, d) + hang * smoothstep(1.0, 4.0, d)
+	return _vault_h(p, d) if BUILT.has(th) else _rock_h(p, d)
+
+
+## Where people have built, the roof is vaulted: rooms in bays with ribs, passages under a pointed barrel.
+const SPRING := 6.45     # metres over the floor where a vault begins: clear of the camera
+const BAY := 7.6         # metres, about, from one rib to the next
+
+func _bays(x_from: int, x_to: int) -> void:
+	for r in wd.cr.get("rooms", []):
+		var x := float(r["x"])
+		if x < x_from or x >= x_to or minf(float(r["w"]), float(r["h"])) < 3.0:
+			continue
+		var a: Vector3 = wd.ct(x, float(r["y"]))
+		var rect := Rect2(a.x - wd.C * 0.5, a.z - wd.C * 0.5, float(r["w"]) * wd.C, float(r["h"]) * wd.C)
+		var px: Array = []
+		var pz: Array = []
+		for q in wd.cr.get("pillars", []):
+			var c: Vector3 = wd.ct(float(q[0]), float(q[1]))
+			if rect.has_point(Vector2(c.x, c.z)):
+				px.append(c.x)
+				pz.append(c.z)
+		var b := {"rect": rect, "xs": _lines(rect.position.x, rect.end.x, px), "zs": _lines(rect.position.y, rect.end.y, pz)}
+		var small := 99.0
+		for l in [b["xs"], b["zs"]]:
+			for k in l.size() - 1:
+				small = minf(small, l[k + 1] - l[k])
+		b["rise"] = clampf(small * 0.45, 1.3, 3.3)
+		bays.append(b)
+
+
+## Bay lines from a to b, through every pillar between them.
+func _lines(a: float, b: float, through: Array) -> Array:
+	var stops: Array = [a, b]
+	for t in through:
+		if stops.all(func(s): return absf(s - t) > 3.0):
+			stops.append(t)
+	stops.sort()
+	var out: Array = [a]
+	for k in stops.size() - 1:
+		var n := maxi(1, roundi((stops[k + 1] - stops[k]) / BAY))
+		for i in range(1, n + 1):
+			out.append(lerpf(stops[k], stops[k + 1], float(i) / n))
+	return out
+
+
+## The arch over a span: 1 at the crown, 0 where it springs.
+static func _arch(v: float, lines: Array) -> float:
+	for k in lines.size() - 1:
+		if v <= lines[k + 1] or k == lines.size() - 2:
+			var t := clampf(absf((v - lines[k]) / (lines[k + 1] - lines[k]) * 2.0 - 1.0), 0.0, 1.0)
+			return (1.0 - t) * (1.0 + 0.55 * t)
+	return 0.0
+
+
+func _vault_h(p: Vector2, d: float) -> float:
+	var hall := SPRING - 0.2 + 1.9 * pow(clampf(d / 3.2, 0.0, 1.0), 0.65) + float(look["dome"]) * 0.7 * smoothstep(3.0, 11.0, d)
+	var h := hall
+	for b in bays:
+		var r: Rect2 = b["rect"]
+		if not r.grow(1.0).has_point(p):
+			continue
+		var vault: float = SPRING + float(b["rise"]) * maxf(_arch(p.x, b["xs"]), _arch(p.y, b["zs"]))
+		var out := maxf(maxf(r.position.x - p.x, p.x - r.end.x), maxf(r.position.y - p.y, p.y - r.end.y))
+		h = lerpf(vault, hall, clampf(out, 0.0, 1.0))
+		break
+	return h + nc.get_noise_2d(p.x, p.y) * 0.08
+
+
+## Caves: rock that sags in lobes between hollows, with ledges broken into it.
+func _rock_h(p: Vector2, d: float) -> float:
+	var open := smoothstep(0.0, float(look["dome_r"]), d)
+	var rise := float(look["dome"]) * 0.6 * pow(open, 0.75)
+	var low := 1.0
+	for q in homes:
+		low = minf(low, lerpf(0.45, 1.0, smoothstep(-3.0, 3.0, p.distance_to(q[0]) - float(q[1]))))
+	var lobes := nb.get_noise_2d(p.x * 2.6, p.y * 2.6) * 2.6
+	var crag := nc.get_noise_2d(p.x * 1.3, p.y * 1.3) * 1.3
+	var h := float(look["wall_h"]) + 0.7 + rise * low + (lobes + crag) * smoothstep(0.4, 3.0, d)
+	var step := 0.85
+	var k := h / step
+	h = lerpf(h, (floorf(k) + smoothstep(0.55, 1.0, k - floorf(k))) * step, 0.6)
+	return maxf(h, 6.05)
+
+
+func _roof_shade(p: Vector2, h: float, rough: float) -> float:
+	if BUILT.has(th):     # smoke lies in the corners and thins toward the crown
+		return clampf(lerpf(0.62, 0.92, clampf((h - SPRING) / 2.5, 0.0, 1.0)) + (rough - 0.78) * 0.3, 0.4, 1.0)
+	return clampf(rough * 1.05 - clampf((h - 7.5) / 9.0, 0.0, 0.3), 0.4, 1.0)   # lobes catch the light, hollows keep the dark
+
+
+# ---- ribs ----
+func _ribs(x_from: int, x_to: int) -> Array:
+	var chunks := {}
+	for b in bays:
+		var xs: Array = b["xs"]
+		var zs: Array = b["zs"]
+		for x in xs:
+			for k in zs.size() - 1:
+				_rib(chunks, Vector2(x, zs[k]), Vector2(x, zs[k + 1]), 0.2)
+		for z in zs:
+			for k in xs.size() - 1:
+				_rib(chunks, Vector2(xs[k], z), Vector2(xs[k + 1], z), 0.2)
+		for i in xs.size() - 1:
+			for k in zs.size() - 1:
+				_rib(chunks, Vector2(xs[i], zs[k]), Vector2(xs[i + 1], zs[k + 1]), 0.14)
+				_rib(chunks, Vector2(xs[i + 1], zs[k]), Vector2(xs[i], zs[k + 1]), 0.14)
+				_knob(chunks, Vector2(xs[i] + xs[i + 1], zs[k] + zs[k + 1]) * 0.5, [[0.45, 0.1], [0.45, -0.3], [0.3, -0.42], [0.12, -0.6], [0.0, -0.62]])
+		for x in xs:
+			for z in zs:
+				_knob(chunks, Vector2(x, z), [[0.75, 0.5], [0.62, 0.1], [0.5, -0.1], [0.5, -0.22], [0.36, -0.3], [0.22, -0.55], [0.0, -0.66]])
+	# passages: an arch across, every fourth tile, where crypt_decor.gd stands its half-pillars
+	for way in [Vector2i(1, 0), Vector2i(0, 1)]:
+		var side := Vector2i(way.y, way.x)
+		for y in wd.CH:
+			for x in range(x_from, x_to):
+				var t := Vector2i(x, y)
+				if posmod(x * way.x + y * way.y, 4) != 0 or not _tile(t) or _tile(t - side):
+					continue
+				var n := 0
+				while n < 7 and _tile(t + side * n):
+					n += 1
+				if n > 6 or not range(n).all(func(k): return _tile(t + side * k + way) and _tile(t + side * k - way)):
+					continue
+				if [1, -1].any(func(o): return _tile(t - side + way * o) or _tile(t + side * n + way * o)):
+					continue
+				var a: Vector2 = _tile_mid(t) - Vector2(side) * float(wd.C) * 0.5
+				var e: Vector2 = a + Vector2(side) * float(wd.C) * float(n)
+				if bays.any(func(b): return (b["rect"] as Rect2).grow(1.2).has_point((a + e) * 0.5)):
+					continue
+				_rib(chunks, a, e, 0.24)
+	return _commit(chunks, "rib", true)
+
+
+func _tile(t: Vector2i) -> bool:
+	return wd.crypt_floor(t.x, t.y)
+
+
+## A stone rib along the roof from a to b.
+func _rib(chunks: Dictionary, a: Vector2, b: Vector2, half: float) -> void:
+	var n := maxi(4, int(a.distance_to(b) / 0.55))
+	var go := (b - a).normalized()
+	var s := Vector3(-go.y, 0, go.x)
+	var pts: Array = []
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / n)
+		pts.append(Vector3(p.x, y0 + ceil_h(p), p.y) if _field(p)[0] > -0.3 else null)
+	var deep := half * 1.7
+	var shape := [[-half * 1.15, 0.22, 0.45], [-half * 1.15, -deep * 0.35, 0.75], [-half * 0.6, -deep, 1.0], [half * 0.6, -deep, 1.0], [half * 1.15, -deep * 0.35, 0.75], [half * 1.15, 0.22, 0.45]]
+	var ck := Vector2i((((a + b) * 0.5) / 16.0).floor())
+	var st := _chunk(chunks, ck)
+	var last: Array = []
+	for k in n + 1:
+		if pts[k] == null:
+			last = []
+			continue
+		var before = pts[k - 1] if k > 0 and pts[k - 1] != null else pts[k]
+		var after = pts[k + 1] if k < n and pts[k + 1] != null else pts[k]
+		var along: Vector3 = after - before
+		var up := s.cross(along).normalized() if along.length() > 0.01 else Vector3.UP
+		up *= signf(up.y) if up.y != 0.0 else 1.0
+		var row: Array = []
+		for q in shape:
+			row.append([pts[k] + s * q[0] + up * q[1], Color(q[2], q[2] * 0.98, q[2] * 0.95)])
+		if not last.is_empty():
+			for m in shape.size() - 1:
+				_quad(st, last[m], row[m], row[m + 1], last[m + 1], -up + s * (signf(m - 2.0) if m != 2 else 0.0) * 1.5)
+		last = row
+
+
+## Turned stone where ribs meet: rings of [radius, height against the roof].
+func _knob(chunks: Dictionary, c: Vector2, rings: Array) -> void:
+	if _field(c)[0] <= -0.8:
+		return
+	var st := _chunk(chunks, Vector2i((c / 16.0).floor()))
+	var h := y0 + ceil_h(c)
+	for r in rings.size() - 1:
+		for s in 8:
+			var v: Array = []
+			for q in [[r, s], [r, s + 1], [r + 1, s + 1], [r + 1, s]]:
+				var a := TAU * (float(q[1]) + 0.5) / 8.0
+				var sh := 0.7 + 0.3 * float(q[0]) / rings.size()
+				v.append([Vector3(c.x + cos(a) * rings[q[0]][0], h + rings[q[0]][1], c.y + sin(a) * rings[q[0]][0]), Color(sh, sh * 0.98, sh * 0.95)])
+			var mid := TAU * (s + 1.0) / 8.0
+			_quad(st, v[0], v[1], v[2], v[3], Vector3(cos(mid), -0.8, sin(mid)))
+
+
+func _chunk(chunks: Dictionary, ck: Vector2i) -> SurfaceTool:
+	if not chunks.has(ck):
+		chunks[ck] = SurfaceTool.new()
+		(chunks[ck] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+		(chunks[ck] as SurfaceTool).set_smooth_group(-1)
+	return chunks[ck]
+
+
+## Four [point, colour] corners, facing the side that `out` points to.
+func _quad(st: SurfaceTool, a: Array, b: Array, c: Array, d: Array, out: Vector3) -> void:
+	var clockwise := ((b[0] - a[0]) as Vector3).cross(c[0] - a[0]).dot(out) < 0.0
+	if ((b[0] - a[0]) as Vector3).cross(c[0] - a[0]).is_zero_approx():
+		clockwise = ((c[0] - a[0]) as Vector3).cross(d[0] - a[0]).dot(out) < 0.0
+	for v in ([a, b, c, a, c, d] if clockwise else [a, c, b, a, d, c]):
+		st.set_color(v[1])
+		st.add_vertex(v[0])
 
 
 # ---------------- what the rock hides ----------------
@@ -544,7 +746,7 @@ func _walls() -> Array:
 func _outline(box: Rect2i, other := PackedFloat32Array()) -> Dictionary:
 	var chunks := {}
 	var wall_h := float(look["wall_h"])
-	var top := wall_h + 2.0
+	var top := wall_h + (4.8 if BUILT.has(th) else 3.4)     # past the highest the roof gets beside a wall
 	var hs := _heights(top)
 	for j in range(box.position.y, box.end.y):
 		if not whole:
@@ -689,7 +891,7 @@ func _crack(tris: PackedVector3Array, at: Vector2, out: Vector2, seed_n: int) ->
 func _lean(h: float, wall_h: float) -> float:
 	var talus := 0.45 * (1.0 - smoothstep(0.0, 1.4, h)) + _sweep(h)
 	var t := clampf((h - (wall_h - 0.8)) / 2.8, 0.0, 1.0)
-	var cove := 1.7 * t * t
+	var cove := (0.25 if BUILT.has(th) else 1.7) * t * t     # a vault springs straight from the wall
 	return talus + cove
 
 
@@ -778,13 +980,8 @@ func _strip(chunks: Dictionary, p0: Vector2, p1: Vector2, hs: Array) -> void:
 func _ceiling_and_floor() -> Array:
 	var cch := {}
 	var fch := {}
-	var hc := PackedFloat32Array()
+	var hc := PackedFloat32Array()      # the roof's height at each corner, worked out when first asked for
 	hc.resize(nx * ny)
-	for j in ny:
-		for i in nx:
-			var q := _idx(i, j)
-			if f[q] > -0.25:
-				hc[q] = ceil_h(_pt(i, j))
 	for j in ny - 1:
 		_stand_aside()
 		did_ceiling = float(j) / ny
@@ -792,14 +989,14 @@ func _ceiling_and_floor() -> Array:
 			var qs := [_idx(i, j), _idx(i + 1, j), _idx(i + 1, j + 1), _idx(i, j + 1)]
 			var ps := [_pt(i, j), _pt(i + 1, j), _pt(i + 1, j + 1), _pt(i, j + 1)]
 			var ck := Vector2i(int(floor(ps[0].x / 16.0)), int(floor(ps[0].y / 16.0)))
-			var all_c := true
+			var any_c := false
 			var any_f := false
 			for q in qs:
-				if f[q] <= -0.25:
-					all_c = false
+				if f[q] > -0.25:
+					any_c = true
 				if f[q] > -0.9:
 					any_f = true
-			if all_c:
+			if any_c:
 				if not cch.has(ck):
 					cch[ck] = SurfaceTool.new()
 					(cch[ck] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -807,8 +1004,11 @@ func _ceiling_and_floor() -> Array:
 				var vs: Array = []
 				for k in 4:
 					var p: Vector2 = ps[k]
+					if hc[qs[k]] == 0.0:
+						hc[qs[k]] = ceil_h(p)
 					var h: float = hc[qs[k]]
 					var sh := clampf(0.78 + nc.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.4, 0.45, 1.0)
+					sh = _roof_shade(p, h, sh)
 					vs.append([Vector3(p.x, y0 + h, p.y), Color(sh, sh * 0.96, sh * 0.92)])
 				for k in [0, 2, 1, 0, 3, 2]:   # seen from below (Godot: clockwise faces front)
 					st.set_color(vs[k][1])
@@ -896,11 +1096,16 @@ func _column(st: SurfaceTool, c: Vector2) -> void:
 				st.add_vertex(vv[0])
 
 
-func _commit(chunks: Dictionary, kind: String) -> Array:
+func _commit(chunks: Dictionary, kind: String, sharp := false) -> Array:
 	var out: Array = []
 	for ck in chunks:
 		var st: SurfaceTool = chunks[ck]
-		st.index()
+		if not sharp:
+			st.index()
 		st.generate_normals()
-		out.append({"kind": kind, "mesh": st.commit()})
+		if sharp:
+			st.index()
+		var mesh := st.commit()
+		if mesh.get_surface_count() > 0:
+			out.append({"kind": kind, "mesh": mesh})
 	return out
