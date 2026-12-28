@@ -79,7 +79,8 @@ var lit_frac := 0.0           # share of this floor's braziers that burn
 var gloom := 0.0              # 1 out in the halls, 0 in a boss's room or a safe camp, which keep their own light
 var gloom_at := 0             # the floor that was worked out for
 var pending_beacon = null
-var lit_label: Label
+var lit_label: Label       # what a key does here, low in the middle of the screen
+var status_label: Label    # the hidden rooms found and a prisoner being led, at the top
 
 
 func setup(main_ref) -> void:
@@ -1589,38 +1590,59 @@ func boss_beaten(n: int) -> bool:
 		and not main.combat.mobs.any(func(m): return m.mob_type == b and not m.dead)
 
 
-## Low in the middle of the screen, above the action bar: the key when a cold brazier is in reach, and what the hidden rooms and
-## surprises have to say. How many braziers burn and the boss's strength are under the small map (floor_status.gd).
+## What the hidden rooms and surprises have to say. A line about something a key does goes low in the
+## middle of the screen, above the action bar; the standing ones stay at the top. How many braziers burn
+## and the boss's strength are under the small map (floor_status.gd).
 func _light_hud(show: bool) -> void:
 	if wd.cr.get("light_loop", {}).is_empty():
 		return
 	if lit_label == null:
 		if not show:
 			return
-		lit_label = Label.new()
-		lit_label.anchor_left = 0.5
-		lit_label.anchor_right = 0.5
-		lit_label.anchor_top = 1.0
-		lit_label.anchor_bottom = 1.0
-		lit_label.offset_left = -340
-		lit_label.offset_right = 340
-		lit_label.offset_top = -228
-		lit_label.offset_bottom = -228
+		lit_label = _hud_line(22, 1.0, -228.0)
 		lit_label.grow_vertical = Control.GROW_DIRECTION_BEGIN   # more lines push upward, off the bars
-		lit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lit_label.add_theme_font_size_override("font_size", 22)
-		lit_label.add_theme_color_override("font_color", Color("#ffd9a0"))
-		lit_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		lit_label.add_theme_constant_override("outline_size", 6)
-		lit_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var parent: Node = main.hud.get("ui_root")
-		if parent == null:
-			parent = main.hud
-		parent.add_child(lit_label)
+		status_label = _hud_line(17, 0.0, 64.0)
 	lit_label.visible = show
+	status_label.visible = show
 	if not show:
 		return
-	lit_label.text = ""
+	var low: PackedStringArray = []
+	var high: PackedStringArray = []
 	if _cold_brazier() != null:
-		lit_label.text += main.keys.fill("[{interact}] Light the brazier")
-	lit_label.text = (lit_label.text + secrets.hud_text() + surprises.hud_text()).strip_edges()
+		low.append(main.keys.fill("[{interact}] Light the brazier"))
+	for line: String in (secrets.hud_text() + surprises.hud_text()).split("\n", false):
+		if line.begins_with("Hidden rooms found"):
+			var i: int = line.find("    [")
+			high.append(line if i < 0 else line.left(i))
+			if i >= 0:
+				low.append(line.substr(i).strip_edges())
+		elif line.begins_with("Lead "):
+			high.append(line)
+		else:
+			low.append(line)
+	lit_label.text = "\n".join(low)
+	status_label.text = "\n".join(high)
+
+
+## A line of outlined text across the middle of the screen, y from the top (anchor 0) or bottom (1).
+func _hud_line(size: int, anchor: float, y: float) -> Label:
+	var l := Label.new()
+	l.anchor_left = 0.5
+	l.anchor_right = 0.5
+	l.anchor_top = anchor
+	l.anchor_bottom = anchor
+	l.offset_left = -340
+	l.offset_right = 340
+	l.offset_top = y
+	l.offset_bottom = y
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color("#ffd9a0"))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var parent: Node = main.hud.get("ui_root")
+	if parent == null:
+		parent = main.hud
+	parent.add_child(l)
+	return l
