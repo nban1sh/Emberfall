@@ -45,6 +45,9 @@ var cont_btn: Button          # on character creation: back to the character lis
 var create_exit_btn: Button   # on character creation when there is no character list to go back to
 var test_btn: Button          # on character creation: makes the new character a test character
 var sel_test := false
+var sel_background := "soldier"
+var background_row: HBoxContainer
+var background_desc: Label
 var select_box: PanelContainer   # the character select screen
 var slot_box: VBoxContainer
 var slot_note: Label
@@ -435,6 +438,15 @@ func _build_title() -> void:
 	class_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	class_desc.custom_minimum_size = Vector2(560, 36)
 	v.add_child(class_desc)
+	v.add_child(_label("Background", 13, DIM))
+	background_row = HBoxContainer.new()
+	background_row.add_theme_constant_override("separation", 4)
+	v.add_child(background_row)
+	background_desc = _label("", 13, INK)
+	background_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	background_desc.custom_minimum_size = Vector2(560, 36)
+	v.add_child(background_desc)
+	_set_background(sel_background)
 	var nrow := HBoxContainer.new()
 	nrow.add_theme_constant_override("separation", 18)
 	v.add_child(nrow)
@@ -640,7 +652,7 @@ func show_select() -> void:
 			b.add_theme_color_override("font_color", DIM)
 			b.pressed.connect(_new_character.bind(i + 1))
 		else:
-			b.text = "   " + str(c["name"]) + ("     TEST" if c["test"] else "") + "\n   Level " + str(c["lv"]) + " " + str(c["class"])
+			b.text = "   " + str(c["name"]) + ("     TEST" if c["test"] else "") + "\n   Level " + str(c["lv"]) + " " + str(c["class"]) + ("" if str(c.get("background", "")) == "" else " · " + str(c["background"]))
 			b.add_theme_font_size_override("font_size", 18)
 			if c["test"]:
 				b.add_theme_color_override("font_color", Color("#ffb347"))
@@ -666,6 +678,7 @@ func _new_character(n: int) -> void:
 	main.use_slot(n)
 	sel_test = false
 	_refresh_test_btn()
+	_set_background("soldier")
 	name_edit.text = str(game.get("default_name", "Aldric"))
 	main._title_look({})
 	show_create(true)
@@ -691,6 +704,22 @@ func _disarm_delete_slot() -> void:
 	if del_slot_btn != null:
 		del_slot_btn.text = "Delete"
 		del_slot_btn.remove_theme_stylebox_override("normal")
+
+
+func _set_background(id: String) -> void:
+	sel_background = id
+	_clear(background_row)
+	for bg in main.backgrounds.list():
+		var b := Button.new()
+		b.text = str(bg["name"])
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(108, 36)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if str(bg["id"]) == id:
+			mark(b)
+			background_desc.text = str(bg["desc"]) + "  " + str(bg["gain"])
+		b.pressed.connect(_set_background.bind(str(bg["id"])))
+		background_row.add_child(b)
 
 
 ## Highlights the chosen class on the title screen.
@@ -800,7 +829,7 @@ func _refresh_appearance() -> void:
 
 
 func _preview_character() -> void:
-	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
+	main.preview_look(sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks, sel_background)
 
 
 func _cycle_gender(_by: int) -> void:
@@ -861,7 +890,7 @@ func _on_start() -> void:
 		clean = str(game.get("default_name", "Aldric"))
 	main.hide_gear = false
 	main.face_view = false
-	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
+	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks, sel_background)
 	Opening.play(main)
 
 

@@ -214,6 +214,8 @@ func _player_stats(p) -> void:
 		main.items.apply_stats(p)
 	if main != null and main.talents != null:
 		main.talents.apply_stats(p)
+	if main != null and main.backgrounds != null:
+		p.max_hp = roundf(p.max_hp * main.backgrounds.health_mult())
 
 
 ## The size of the player's resource pool (Rage, Mana or Energy).
@@ -681,7 +683,7 @@ func deal(src, t, amt: float, thr: float = 1.0) -> int:
 		amt *= cf("crit_mult", 1.6)
 	amt *= 1.0 - t.armor / (t.armor + 60.0 + power(src.lv) * 18.0)
 	if src == P:
-		amt *= tal.out_mult(t)
+		amt *= tal.out_mult(t) * main.backgrounds.out_mult(t)
 	elif t == P:
 		amt *= tal.in_mult(not _ticking, src)
 	if src.kind == "mob":
