@@ -214,6 +214,7 @@ var walkers: Array[Ent] = []     # the people of ents who walk a round
 var birds: Array = []
 var disc: Dictionary = {}
 var started := false
+var movie = null           # opening.gd while the opening plays: it runs in place of the game
 var preview: Dictionary = {}
 var p_skin := ""
 var p_hair := ""
@@ -1345,6 +1346,11 @@ func _process(delta: float) -> void:
 		combat.spawn_some(10.0)
 		_title_camera(dt)
 		return
+	if movie != null:
+		_rest_far(dt)
+		_tick_others()
+		movie.tick(dt)
+		return
 
 	_update_player(dt)
 	wb.grass_mat.set_shader_parameter("pusher", Vector3(P.x, P.y, P.z))   # the grass parts round the player's feet
@@ -1358,11 +1364,7 @@ func _process(delta: float) -> void:
 	house.tick(dt)
 	lessons.tick(dt)
 	items.tick(dt)
-	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
-		if e != P and e.kind != "adv" and e.step > 0.0:
-			_update_ent(e, e.step)
-			if e.rest == 1 and not e.unseen and e.m.get("anim") != null:
-				(e.m["anim"] as AnimationPlayer).advance(e.step)
+	_tick_others()
 	_update_camera()
 	_update_marker(dt)
 
@@ -1390,6 +1392,15 @@ func _process(delta: float) -> void:
 		_save()
 	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_end_drag()
+
+
+## Everyone but the player and the adventurers.
+func _tick_others() -> void:
+	for e in (ents if ents_changed else _awake):   # someone may have come or gone since _rest_far looked
+		if e != P and e.kind != "adv" and e.step > 0.0:
+			_update_ent(e, e.step)
+			if e.rest == 1 and not e.unseen and e.m.get("anim") != null:
+				(e.m["anim"] as AnimationPlayer).advance(e.step)
 
 
 ## Flame brightness near 1.0: two quick wobbles, a slow breath, and now and then a short dip as if
@@ -3120,7 +3131,7 @@ func _rescale_levels(sv: Dictionary) -> Dictionary:
 
 
 func _save() -> void:
-	if P == null:
+	if P == null or movie != null:   # saved just before the opening began, which moves the player about
 		return
 	crypt.fallen.flush()
 	var spot: Vector3 = house.map_pos()   # someone at home wakes up at their front door

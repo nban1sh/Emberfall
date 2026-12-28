@@ -90,6 +90,8 @@ func _run() -> void:
 	hud.name_edit.text = "Testy"
 	await _shot("2-create-test-on")
 	hud._on_start()
+	_ok(main.movie != null, "a character just made sees the opening")
+	main.movie.finish()
 	_ok(main.slot == 2 and main.SAVE_PATH == main.slot_path(2), "the new character goes in the free slot 2")
 	_ok(main.test_mode, "the new character is a test character")
 	_ok(FileAccess.file_exists(main.deep_path(1)), "making a character leaves the other one's crypt save alone")

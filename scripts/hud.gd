@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Opening := preload("res://scripts/opening.gd")
 const Notice := preload("res://scripts/notice.gd")
 ## All on-screen interface: title screen, player frame, minimap, chat log, menus, map and help.
 
@@ -861,6 +862,7 @@ func _on_start() -> void:
 	main.hide_gear = false
 	main.face_view = false
 	main.start_new(clean.substr(0, 14), sel_skin, sel_hair, sel_female, sel_face, sel_hair_style, sel_beard, sel_eyes, sel_marks)
+	Opening.play(main)
 
 
 ## Back from character creation: to the character list, or to the title screen if there is none.
