@@ -321,7 +321,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#5c4a36"
+          "cloth1": "#d8ccb0",
+          "cloth2": "#5c4a36",
+          "cloth3": "#453a2e",
+          "leather1": "#6a4a32",
+          "leather2": "#3a2a20",
+          "leather3": "#7a6a56",
+          "metal1": "#8f7440",
+          "metal2": "#7a8086",
+          "metal3": "#7a8086"
+        },
+        "fine": {
+          "body": "characters/chests/wolfhide_%s_body.glb"
         }
       },
       "tier": 2,
@@ -548,7 +559,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#4a5a3a"
+          "cloth1": "#8a8e92",
+          "cloth2": "#4a5a3a",
+          "cloth3": "#3a3c34",
+          "leather1": "#4e3a2c",
+          "leather2": "#2a211c",
+          "leather3": "#62666c",
+          "metal1": "#d0c6ac",
+          "metal2": "#7e858c",
+          "metal3": "#5c636a"
+        },
+        "fine": {
+          "body": "characters/chests/alphahide_%s_body.glb"
         }
       },
       "tier": 3,
@@ -690,6 +712,20 @@
         "armor_model": "paladin",
         "parts": {
           "body": "01_A_body"
+        },
+        "fine": {
+          "body": "characters/chests/squire_%s_body.glb"
+        },
+        "colors": {
+          "cloth1": "#b8ac8c",
+          "cloth2": "#6e2f2a",
+          "cloth3": "#5a5040",
+          "leather1": "#6b452b",
+          "leather2": "#3f2a1d",
+          "leather3": "#7d6a4c",
+          "metal1": "#a08a50",
+          "metal2": "#8f979e",
+          "metal3": "#7d858c"
         }
       },
       "tier": 1,
@@ -1041,7 +1077,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#6b5a3e"
+          "cloth1": "#8a7a58",
+          "cloth2": "#7a7458",
+          "cloth3": "#4c4636",
+          "leather1": "#6e5034",
+          "leather2": "#3e2c1e",
+          "leather3": "#86704a",
+          "metal1": "#8f7440",
+          "metal2": "#7a8086",
+          "metal3": "#7a8086"
+        },
+        "fine": {
+          "body": "characters/chests/trapper_%s_body.glb"
         }
       },
       "tier": 1,
@@ -1357,8 +1404,18 @@
           "body": "01_A_body"
         },
         "colors": {
+          "cloth1": "#6a5a8a",
           "cloth2": "#3a2a5a",
-          "metal2": "#6a6a78"
+          "cloth3": "#26222e",
+          "leather1": "#6a6670",
+          "leather2": "#221e22",
+          "leather3": "#8a8690",
+          "metal1": "#9a8a5c",
+          "metal2": "#4a4a56",
+          "metal3": "#3c3c46"
+        },
+        "fine": {
+          "body": "characters/chests/hollow_%s_body.glb"
         }
       },
       "tier": 3,
@@ -14917,8 +14974,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#5e4a72",
-          "cloth1": "#c8a860"
+          "cloth1": "#c8a860",
+          "cloth2": "#7a6488",
+          "cloth3": "#4e3a62",
+          "leather1": "#6b4a30",
+          "leather2": "#3c2a20",
+          "leather3": "#c0a878",
+          "metal1": "#d0a048",
+          "metal2": "#9aa0a6",
+          "metal3": "#e0a040"
+        },
+        "fine": {
+          "body": "characters/chests/candlelit_%s_body.glb"
         }
       },
       "tier": 2,
@@ -14945,8 +15012,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#2e4468",
-          "cloth1": "#c0c8d8"
+          "cloth1": "#c8d0e0",
+          "cloth2": "#3f5a86",
+          "cloth3": "#26385a",
+          "leather1": "#5a4434",
+          "leather2": "#33261e",
+          "leather3": "#a89a78",
+          "metal1": "#d8c078",
+          "metal2": "#b8c0cc",
+          "metal3": "#b8c0cc"
+        },
+        "fine": {
+          "body": "characters/chests/starcharter_%s_body.glb"
         }
       },
       "tier": 3,
@@ -15065,7 +15142,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#3f4a3a"
+          "cloth1": "#8c5a34",
+          "cloth2": "#3f4a3a",
+          "cloth3": "#38382e",
+          "leather1": "#70503a",
+          "leather2": "#3c2b20",
+          "leather3": "#86704a",
+          "metal1": "#a08048",
+          "metal2": "#80858a",
+          "metal3": "#80858a"
+        },
+        "fine": {
+          "body": "characters/chests/scout_%s_body.glb"
         }
       },
       "tier": 3,
@@ -15090,6 +15178,20 @@
         "armor_model": "paladin",
         "parts": {
           "body": "01_A_body"
+        },
+        "fine": {
+          "body": "characters/chests/banded_%s_body.glb"
+        },
+        "colors": {
+          "cloth1": "#8a7a5c",
+          "cloth2": "#4a4238",
+          "cloth3": "#4a4238",
+          "leather1": "#6e4a30",
+          "leather2": "#3a281c",
+          "leather3": "#7d6a4c",
+          "metal1": "#a07f4a",
+          "metal2": "#8b9198",
+          "metal3": "#6b7078"
         }
       },
       "tier": 2,
@@ -15116,7 +15218,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#5a2e2a"
+          "cloth1": "#c0a870",
+          "cloth2": "#5a2e2a",
+          "cloth3": "#3c3430",
+          "leather1": "#5e3a28",
+          "leather2": "#33241c",
+          "leather3": "#7d6a4c",
+          "metal1": "#b8924c",
+          "metal2": "#7a8694",
+          "metal3": "#5a626c"
+        },
+        "fine": {
+          "body": "characters/chests/ridged_%s_body.glb"
         }
       },
       "tier": 3,
@@ -15329,7 +15442,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#4a4440"
+          "cloth1": "#8a8272",
+          "cloth2": "#4a4440",
+          "cloth3": "#3c3632",
+          "leather1": "#6b4a32",
+          "leather2": "#3a2a20",
+          "leather3": "#7d6a4c",
+          "metal1": "#9a8050",
+          "metal2": "#8a8274",
+          "metal3": "#66625a"
+        },
+        "fine": {
+          "body": "characters/chests/heavy_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15520,7 +15644,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#5a4a36"
+          "cloth1": "#8a8272",
+          "cloth2": "#5a5038",
+          "cloth3": "#443e30",
+          "leather1": "#73533a",
+          "leather2": "#3e2c20",
+          "leather3": "#86704a",
+          "metal1": "#9a8050",
+          "metal2": "#8a8272",
+          "metal3": "#8a8272"
+        },
+        "fine": {
+          "body": "characters/chests/medium_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15712,8 +15847,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
+          "cloth1": "#c0b898",
+          "cloth2": "#8a8494",
           "cloth3": "#5a5a78",
-          "cloth1": "#c0c8d8"
+          "leather1": "#6b4a30",
+          "leather2": "#3c2a20",
+          "leather3": "#8f7c56",
+          "metal1": "#9a8a60",
+          "metal2": "#9aa0a6",
+          "metal3": "#9aa0a6"
+        },
+        "fine": {
+          "body": "characters/chests/light_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -15905,7 +16050,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#5a2e2a"
+          "cloth1": "#9aa8b4",
+          "cloth2": "#5a2e2a",
+          "cloth3": "#3a3432",
+          "leather1": "#5e4230",
+          "leather2": "#33261e",
+          "leather3": "#7d6a4c",
+          "metal1": "#a89060",
+          "metal2": "#7f909e",
+          "metal3": "#5a666e"
+        },
+        "fine": {
+          "body": "characters/chests/heavy_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16096,7 +16252,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#3f4a3a"
+          "cloth1": "#9aa8b4",
+          "cloth2": "#3f4a42",
+          "cloth3": "#34383a",
+          "leather1": "#5e4636",
+          "leather2": "#33281f",
+          "leather3": "#7d6a4c",
+          "metal1": "#98a4ae",
+          "metal2": "#7f909e",
+          "metal3": "#7f909e"
+        },
+        "fine": {
+          "body": "characters/chests/medium_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16288,8 +16455,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
+          "cloth1": "#c0c8d8",
+          "cloth2": "#5a7496",
           "cloth3": "#2e4468",
-          "cloth1": "#c0c8d8"
+          "leather1": "#5e4632",
+          "leather2": "#33261e",
+          "leather3": "#9a8c68",
+          "metal1": "#b0a878",
+          "metal2": "#9aa8b4",
+          "metal3": "#9aa8b4"
+        },
+        "fine": {
+          "body": "characters/chests/light_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16481,7 +16658,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#26242a"
+          "cloth1": "#8a7a50",
+          "cloth2": "#2a2830",
+          "cloth3": "#26242a",
+          "leather1": "#40342e",
+          "leather2": "#211c1c",
+          "leather3": "#5a5048",
+          "metal1": "#9a8450",
+          "metal2": "#464650",
+          "metal3": "#3a3a42"
+        },
+        "fine": {
+          "body": "characters/chests/heavy_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16672,7 +16860,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#3a3a44"
+          "cloth1": "#7a7a88",
+          "cloth2": "#3a3a44",
+          "cloth3": "#2c2c34",
+          "leather1": "#443a38",
+          "leather2": "#242022",
+          "leather3": "#5a5048",
+          "metal1": "#82808c",
+          "metal2": "#5c5c6a",
+          "metal3": "#44444e"
+        },
+        "fine": {
+          "body": "characters/chests/medium_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -16864,8 +17063,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
+          "cloth1": "#a898d0",
+          "cloth2": "#5c4a78",
           "cloth3": "#3a2a4a",
-          "cloth1": "#c0c8d8"
+          "leather1": "#443440",
+          "leather2": "#241c28",
+          "leather3": "#7a6c80",
+          "metal1": "#a898d8",
+          "metal2": "#8a80a8",
+          "metal3": "#6a6484"
+        },
+        "fine": {
+          "body": "characters/chests/light_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17057,7 +17266,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#3a4a6a"
+          "cloth1": "#c8b880",
+          "cloth2": "#3a4a6a",
+          "cloth3": "#2c3446",
+          "leather1": "#5a4638",
+          "leather2": "#2e2622",
+          "leather3": "#8a7a5c",
+          "metal1": "#d0b870",
+          "metal2": "#a8b2c4",
+          "metal3": "#7c8696"
+        },
+        "fine": {
+          "body": "characters/chests/heavy_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17248,7 +17468,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#4a3a52"
+          "cloth1": "#b0b8c8",
+          "cloth2": "#4a3a52",
+          "cloth3": "#332c3e",
+          "leather1": "#4c4050",
+          "leather2": "#2a2430",
+          "leather3": "#6a5e6c",
+          "metal1": "#b8c0d0",
+          "metal2": "#8c94a8",
+          "metal3": "#666e82"
+        },
+        "fine": {
+          "body": "characters/chests/medium_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17440,8 +17671,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#5a6a8a",
-          "cloth1": "#c0c8d8"
+          "cloth1": "#e4e8f4",
+          "cloth2": "#8a9abc",
+          "cloth3": "#4c5c80",
+          "leather1": "#5a5468",
+          "leather2": "#2e2c3c",
+          "leather3": "#a8a4b4",
+          "metal1": "#dfe6f4",
+          "metal2": "#b0b8c8",
+          "metal3": "#8a94a8"
+        },
+        "fine": {
+          "body": "characters/chests/light_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17633,7 +17874,18 @@
           "body": "01_A_body"
         },
         "colors": {
-          "cloth2": "#7a3a1e"
+          "cloth1": "#e0a050",
+          "cloth2": "#7a3a1e",
+          "cloth3": "#3a2620",
+          "leather1": "#4e3022",
+          "leather2": "#281c18",
+          "leather3": "#7d5a3c",
+          "metal1": "#d88438",
+          "metal2": "#5a4a48",
+          "metal3": "#403a3c"
+        },
+        "fine": {
+          "body": "characters/chests/heavy_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -17824,7 +18076,18 @@
           "body": "05_C_body"
         },
         "colors": {
-          "cloth2": "#6a3424"
+          "cloth1": "#e0a050",
+          "cloth2": "#6a3424",
+          "cloth3": "#3a2622",
+          "leather1": "#58321f",
+          "leather2": "#2a1c18",
+          "leather3": "#7d5a3c",
+          "metal1": "#d88438",
+          "metal2": "#9a4e2c",
+          "metal3": "#5e3a30"
+        },
+        "fine": {
+          "body": "characters/chests/medium_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
@@ -18016,8 +18279,18 @@
           "body": "cloth_00_body"
         },
         "colors": {
-          "cloth3": "#8a3a22",
-          "cloth1": "#c0c8d8"
+          "cloth1": "#f0b060",
+          "cloth2": "#b8562a",
+          "cloth3": "#6a2a1c",
+          "leather1": "#5a3424",
+          "leather2": "#2c1c18",
+          "leather3": "#a87848",
+          "metal1": "#f0a040",
+          "metal2": "#c86a30",
+          "metal3": "#8a4a28"
+        },
+        "fine": {
+          "body": "characters/chests/light_fine_%s_body.glb"
         }
       },
       "desc": "Smithy work from Hilde's forge in Fort Aldmere."
