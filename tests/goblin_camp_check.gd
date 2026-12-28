@@ -46,6 +46,20 @@ func _process(_d: float) -> bool:
 	return false
 
 
+## Two places 2 m apart on open floor, at least from metres off the camp's middle: monsters don't notice
+## through rock, so a spot picked blind will not do.
+func _open_pair(mid: Vector3, from: float) -> Array:
+	var wd = main.wd
+	for ring in 12:
+		for i in 32:
+			var a := mid + Vector3(cos(TAU * i / 32.0), 0, sin(TAU * i / 32.0)) * (from + ring)
+			var b := a + Vector3(2.0, 0, 0)
+			if wd.walkable(a.x, a.z, 0.4) and wd.walkable(b.x, b.z, 0.4) and wd.crypt_sees(a.x, a.z, b.x, b.z) \
+					and not main.combat.near_fort(a.x, a.z):
+				return [a, b]
+	return []
+
+
 func _r() -> float:
 	return float(camp["r"]) * main.wd.C
 
@@ -265,9 +279,13 @@ func _safe() -> void:
 	# outside the camp, the same digger notices
 	m.evading = false
 	m.threat.clear()
-	main.teleport(out, 0.0)
-	m.x = P.x + 2.0
-	m.z = P.z
+	var spot := _open_pair(mid, _r() + 3.0)
+	_ok(not spot.is_empty(), "open floor past the camp")
+	if spot.is_empty():
+		return
+	main.teleport(spot[0], 0.0)
+	m.x = spot[1].x
+	m.z = spot[1].z
 	m.scan = 0.0
 	cb._mob_ai(m, 0.05)
 	_ok(not m.threat.is_empty(), "outside the camp a digger notices the player")

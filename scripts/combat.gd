@@ -2015,11 +2015,12 @@ func _mob_ai(m, dt: float) -> void:
 			if m.scan <= 0.0:
 				m.scan = 0.3
 				var r: float = clampf(rf("aggro_base", 8) + (power(m.lv) - power(P.lv)) * rf("aggro_per_level", 1.3), rf("aggro_min", 3.5), rf("aggro_max", 13)) * main.omens.senses()
-				if dist(m, P) < r and not near_fort(P.x, P.z):
+				if dist(m, P) < r and not near_fort(P.x, P.z) and wd.crypt_sees(m.x, m.z, P.x, P.z):
 					add_threat(m, P, 1.0)
 					voice(m, "aggro")
 					for o in mobs:
-						if o != m and alive(o) and not o.neutral and o.threat.is_empty() and dist(o, m) < rf("link_range", 6) * main.omens.senses():
+						if o != m and alive(o) and not o.neutral and o.threat.is_empty() and dist(o, m) < rf("link_range", 6) * main.omens.senses() \
+								and (wd.crypt_sees(o.x, o.z, m.x, m.z) or wd.crypt_sees(o.x, o.z, P.x, P.z)):
 							add_threat(o, P, 1.0)
 					return
 		m.wander_t -= dt
