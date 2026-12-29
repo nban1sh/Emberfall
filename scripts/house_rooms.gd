@@ -15,11 +15,9 @@ const TOP := {"main": 4.3, "cellar": 3.4, "upstairs": 3.8}
 const WOOD_SKIN := "#a87848"
 const FORK := 0.36          # how far the kit's walls reach into the room
 
-## Which stands are in which room, with the stage of the repairs they come with: [x, z, facing].
-const STANDS := {
-	"main": [[1, 1, -1.8, -4.7, 0.0], [2, 2, 1.8, -4.7, 0.0], [5, 5, -7.7, -3.1, 1.2]],
-	"cellar": [[3, 3, 0.0, -3.8, 0.0]],
-	"upstairs": [[4, 4, 1.3, -3.8, 0.0]]}
+## Where the five figures stand in the front room, in the order of the crypt's parts. The first is there from the
+## start, the others once the house is the player's.
+const STANDS := [Vector2(-3.0, -4.6), Vector2(-1.5, -4.6), Vector2(0.0, -4.6), Vector2(1.5, -4.6), Vector2(3.0, -4.6)]
 
 ## Trophies: where they hang or stand in the main room. [boss, model or shape, position, rotation, length]
 const TROPHIES := [
@@ -144,7 +142,7 @@ func make(nm: String, at: Vector3, stage: int) -> Dictionary:
 	wb.root = world
 	for l in wb.crypt_lights.slice(lamps):
 		l.set_meta("base_energy", l.light_energy)
-	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(stage), "racks": racks, "top": top, "w": w, "d": d}
+	var out := {"solids": walls.solids, "spots": spots, "bits": bits, "stands": _stands(), "racks": racks, "top": top, "w": w, "d": d}
 	var moving: Array = bits.values() + wb.flames.slice(flames)
 	for s in out["stands"].values() + racks.values():
 		moving.append(s)
@@ -295,10 +293,10 @@ func _main(stage: int) -> void:
 		kb.prop(g, "props/stylized-armory/Broom_001.fbx", Vector3(3.9, 0, -5.4), 0.0, 1.4)
 		return
 	_panelling([[0, 4], [2, 1], [2, 5]])
-	_rug(0.0, -4.35, 6.4, 1.9, "#6e2626")
+	_rug(0.0, -4.3, 7.4, 1.9, "#6e2626")
 	_rack(4, 5.3, -d / 2.0 + FORK + 0.04, 0.0)
 	_rug(-2.8, 1.0, 4.6, 3.1, "#2f4668")
-	for x in [-1.8, 1.8]:
+	for x in [-1.5, 1.5]:
 		kb.wall_banner(g, Vector3(x, 2.1, -d / 2.0 + 0.4), 0.0, 0.74)
 	for x in [-3.6, 3.6]:
 		kb.sconce(g, Vector3(x, 1.7, -d / 2.0 + 0.48), 0.0)
@@ -384,7 +382,6 @@ func _cellar(stage: int) -> void:
 			_webs([[-6.4, 2.3, -4.3, 0.75], [6.4, 2.3, -4.3, -0.75], [0.0, 2.3, -4.5, 0.1], [-3.6, 2.4, -0.2, 0.4], [3.6, 2.4, -0.2, -0.3], [6.4, 2.2, 4.3, -2.3]])
 		_glow(0.0, 2.7, 2.4, 1.8, 13.0, "#b9c8dc")
 		return
-	_rug(0.0, -3.45, 3.8, 2.0, "#3a3f4c")
 	for x in [-6.35, 6.35]:
 		_rack(1 if x < 0 else 2, signf(x) * (w / 2.0 - FORK), 0.3, PI / 2.0 * -signf(x))
 		kb.sconce(g, Vector3(x * 1.036, 1.7, -2.6), PI / 2.0 * -signf(x))
@@ -491,20 +488,19 @@ func _bed(x: float, z: float) -> void:
 
 
 # ---------------- the figures ----------------
-func _stands(stage: int) -> Dictionary:
+func _stands() -> Dictionary:
 	var out := {}
-	for s in STANDS[room]:
-		if int(s[1]) > maxi(stage, 1):
-			continue
+	if room != "main":
+		return out
+	for i in STANDS.size() if main.house._done(main.house.cfg["given"]) else 1:
+		var s: Vector2 = STANDS[i]
 		var n := Node3D.new()
-		n.name = "Stand%d" % s[0]
-		n.position = Vector3(s[2], FLOOR, s[3])
-		n.rotation.y = s[4]
+		n.name = "Stand%d" % (i + 1)
+		n.position = Vector3(s.x, FLOOR, s.y)
 		g.add_child(n)
-		out[int(s[0])] = n
-		walls.solids.append([Rect2(g.position.x + float(s[2]) - 0.5, g.position.z + float(s[3]) - 0.5, 1.0, 1.0), 1.9, INF])
-		var front := Vector2(s[2], s[3]) + Vector2(sin(s[4]), cos(s[4])) * 0.9
-		_spot("figure%d" % s[0], front.x, front.y, 2.35, 1.35)
+		out[i + 1] = n
+		walls.solids.append([Rect2(g.position.x + s.x - 0.5, g.position.z + s.y - 0.5, 1.0, 1.0), 1.9, INF])
+		_spot("figure%d" % (i + 1), s.x, s.y + 0.9, 2.35, 1.35)
 	return out
 
 
