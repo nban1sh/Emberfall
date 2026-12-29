@@ -149,3 +149,49 @@ func on_kill(t, tb: Dictionary) -> void:
 			if offer(e, str(id)):
 				main.hud.chat("loot", "%s puts on %s." % [e.name, str(items.item(str(id))["name"])])
 				items._changed()
+
+
+# ---------------- looks ----------------
+## Their own look with what they have earned on top.
+func look_of(e, base: Dictionary) -> Dictionary:
+	var look: Dictionary = base.duplicate(true)
+	var mine: Dictionary = worn.get(e.adv_id, {})
+	if mine.is_empty():
+		return look
+	if mine.has("head"):
+		look.erase("hood")
+	if mine.has("chest"):
+		look.erase("robe")
+	var eyes = look.get("colors", {}).get("eyes")
+	main.dress_in(look, mine)
+	if eyes != null:
+		look["colors"] = look.get("colors", {}).duplicate()
+		look["colors"]["eyes"] = eyes
+	if mine.has("mainhand"):
+		look.erase("weapon_model")
+		look.erase("weapon_length")
+		var w: Dictionary = main.items.item(str(mine["mainhand"])).get("look", {})
+		for k in w:
+			if str(k).begins_with("weapon_"):
+				look[k] = w[k]
+		if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
+			look["pack"] = false
+	if mine.has("mainhand") or mine.has("offhand"):
+		main.fit_moves(look, mine, e.cls_id)
+	return look
+
+
+## Rebuilds their model when what they wear has changed since it was made.
+func redress(e) -> void:
+	var mine: Dictionary = worn.get(e.adv_id, {})
+	if e.ex.get("dressed", {}) == mine:
+		return
+	e.ex["dressed"] = mine.duplicate()
+	var old: Node3D = e.m["root"]
+	e.m = main.models.make_human(look_of(e, e.ex["look"]))
+	var root: Node3D = e.m["root"]
+	main.world_root.add_child(root)
+	root.transform = old.transform
+	root.visible = old.visible
+	e.label.reparent(root, false)
+	old.queue_free()

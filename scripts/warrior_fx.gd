@@ -123,7 +123,7 @@ func _blade(e, mesh: Mesh, at: Transform3D, col: Color, back: bool, secs: float,
 ## Where a blow lands on t. cut: the slant of the cut in radians; without it, a blunt blow.
 func _hit(t, col: Color, size: float, cut := -9.0) -> void:
 	_later(func():
-		var P = cb.main.P
+		var P = cb.main.P if st.by == null else st.by   # whoever struck it
 		var to := Vector3(P.x - t.x, 0, P.z - t.z)
 		_burst(fx._mid(t) + to.limit_length(0.4), col, size, 1.0 if cut > -5.0 else 0.0, cut if cut > -5.0 else 0.0)
 		embers(fx._mid(t), (Vector3.UP * 0.7 - to.normalized()).normalized(), 16, 3.5 + size, col))

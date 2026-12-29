@@ -16,6 +16,7 @@ var rng := RandomNumberGenerator.new()
 var talk = PartyTalk.new()   # party_talk.gd: what they say
 var pick_up = preload("res://scripts/party_revive.gd").new()   # helping the fallen up
 var gear = preload("res://scripts/party_gear.gd").new()   # what each adventurer has earned
+var moves = preload("res://scripts/party_moves.gd").new()   # their skills in a fight
 var gear_of = null   # whose gear the Group Finder is showing
 # interface
 var gf_box: VBoxContainer
@@ -37,6 +38,7 @@ func load_data() -> void:
 func setup(main_ref) -> void:
 	main = main_ref
 	gear.main = main_ref
+	moves.party = self
 	cb = main.combat
 	hud = main.hud
 	for r in data.get("roster", []):
@@ -85,6 +87,7 @@ func _spawn(r: Dictionary) -> void:
 	lk["role"] = str(r.get("class", "warrior"))
 	if not lk.has("female"):
 		lk["female"] = bool(lk.get("long", false))
+	e.ex["look"] = lk
 	e.m = main.models.make_human(lk)
 	var root: Node3D = e.m["root"]
 	e.label = main._tag("", 2.35, Color("#7fc8ff"), 36)
@@ -214,6 +217,7 @@ func tick(dt: float) -> void:
 	var P = main.P
 	for e in advs:
 		cb._tick_buffs(e, dt)
+		gear.redress(e)
 		if e.dead:
 			if not e.in_party and cb.now > e.respawn_at:
 				_revive(e)
@@ -320,12 +324,19 @@ func _fight(e, foe, dt: float) -> void:
 		var s := _cs(e)
 		e.act_cd = e.swing_time
 		e.atk_t = cb.SWING_ANIM
+		if e.in_party and moves.strike(e, foe):
+			return
 		if s.has("fx"):
 			if str(s.get("spell", "")) == "fire":
 				cb.spells.fireball(e, foe, 0.32)
 			else:
 				cb.bolt_fx(e, foe, Color(str(s["fx"])))
 		cb.deal(e, foe, e.dmg * rng.randf_range(0.88, 1.12), float(s.get("threat", 1.0)))
+
+
+## A companion's mana never runs dry, so between fights in the crypt it would undo every wound of yours.
+func _may_mend(g) -> bool:
+	return not (g == cb.main.P and not cb.in_fight() and bool(cb.crypt_rest().get("free_heals_need_fight", false)))
 
 
 ## Clerics heal whoever needs it most. Returns true while busy healing.
@@ -349,11 +360,14 @@ func _heal(e, group: Array, dt: float) -> bool:
 		return true
 	if e.act_cd > 0.0:
 		return false
+	var hv: Array = s.get("heal", [18, 7])
+	if e.in_party and moves.help(e, group.filter(_may_mend), float(hv[0]) + cb.power(e.lv) * float(hv[1])):
+		return true
 	var best = null
 	var low := 0.65
 	for g in group:
-		if g == cb.main.P and not cb.in_fight() and bool(cb.crypt_rest().get("free_heals_need_fight", false)):
-			continue   # a companion's mana never runs dry, so between fights in the crypt it would undo every wound
+		if not _may_mend(g):
+			continue
 		if cb.alive(g) and cb.dist(e, g) < 35.0 and g.hp / g.max_hp < low:
 			low = g.hp / g.max_hp
 			best = g
@@ -516,7 +530,7 @@ func _ai_roam(e, dt: float) -> void:
 # ---------------- interface ----------------
 func _build_ui() -> void:
 	gf_box = hud._panel("group", "Group Finder ({group})", 480, 470)
-	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion.", 13, hud.DIM))
+	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion, or right-click it to see their gear.", 13, hud.DIM))
 	gf_list = VBoxContainer.new()
 	gf_list.add_theme_constant_override("separation", 4)
 	gf_box.add_child(gf_list)
@@ -536,8 +550,19 @@ func _build_ui() -> void:
 func _on_frame_input(ev: InputEvent, i: int) -> void:
 	if ev is InputEventMouseButton and ev.pressed:
 		var ms := members()
-		if i < ms.size():
+		if i >= ms.size():
+			return
+		if ev.button_index == MOUSE_BUTTON_RIGHT:
+			open_gear(ms[i])
+		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			main.P.target = ms[i]
+
+
+## Opens the Group Finder on what e wears.
+func open_gear(e) -> void:
+	if not hud.panels["group"].visible:
+		hud.toggle_panel("group")
+	_show_gear(e)
 
 
 func toggle() -> void:
