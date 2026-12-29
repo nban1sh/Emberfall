@@ -1,5 +1,5 @@
 {
- "about": "The player's house in Fort Aldmere (scripts/house.gd). house: which of thornwatch_woods.json fort.houses it is, by its place. key, clean, given: the quests (quests.json) that hand over the key, clear the house out and give it away; repairs: Osric's jobs, one after each part of the crypt, each of which raises the stage by one and adds a figure. trophies: the words under what each boss leaves. notebook: its pages, the first Wystan's own, then one for each part of the crypt whose last boss has fallen.",
+ "about": "The player's house in Fort Aldmere (scripts/house.gd). house: which of thornwatch_woods.json fort.houses it is, by its place. key, clean, given: the quests (quests.json) that hand over the key, clear the house out and give it away; repairs: Osric's jobs, one after each part of the crypt, each of which raises the stage by one. trophies: the words under what each boss leaves. notebook: its pages, the first Wystan's own, then one for each part of the crypt whose last boss has fallen.",
  "house": [148, 126.2],
  "key": "house_key",
  "clean": "house_dust",

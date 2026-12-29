@@ -360,6 +360,9 @@ func _pairs() -> void:
 func _own_sets() -> void:
 	var men = ho.men
 	var names := func(): return range(1, 6).map(func(i): return men.set_for(i))
+	ho.enter("main")
+	_ok(ho.made["stands"].keys() == [1, 2, 3, 4, 5], "all five figures stand in the front room, before any of Osric's work")
+	_room_ok("the front room with all five")
 	_ok(names.call() == ["Thanesworn", "Oathchain", "Deepstone", "Throneguard", "Emberforged"], "a figure for each of a Warrior's sets: %s" % [names.call()])
 	var spec: String = main.talents.spec
 	main.p_class = "stalker"
@@ -494,10 +497,6 @@ func _repairs() -> void:
 			ho.enter(room)
 			print("[house] %s, stage %d: %d ms" % [room, ho.stage(), Time.get_ticks_msec() - t])
 			_room_ok("%s, stage %d" % [room, ho.stage()])
-	var n := 0
-	for r in Rooms.STANDS:
-		n += Rooms.STANDS[r].size()
-	_ok(n == ho.men.COUNT, "five figures in all")
 	ho.enter("main")
 	var tr: Array = ho.made["spots"].filter(func(s): return str(s["id"]).begins_with("trophy_"))
 	var words: String = "".join(tr.map(func(s): return ho._words(s["id"])))
