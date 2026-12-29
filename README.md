@@ -139,7 +139,7 @@ Pick a class when you make a character. Hover an action-bar button to read what 
 - **Bank:** Gerda, in the brick house behind Marta's stall, stores up to 100 things for free. Stored gear keeps its stats, embers,
   enchantment and lock (`scripts/storage.gd`, `scripts/bank_ui.gd`).
 - **Your house:** after the first part of the crypt, Captain Vane has the key. Clear it out and it is yours. Osric repairs more of
-  it after each later part, and trophies from the bosses go on the walls. Ten wooden figures wear your spare gear and can
+  it after each later part, and trophies from the bosses go on the walls. Five wooden figures wear your spare gear and can
   trade outfits with you in one click, and the cellar has a chest that opens the bank and racks in the front room and cellar show off
   your weapons and shields. `data/house.json`, `scripts/house.gd`, `scripts/mannequins.gd`, `scripts/weapon_racks.gd`.
 - **Homeward Candle:** lights a door to the fort from anywhere, and back to the same spot once. Marta and Rikket (crypt floor 7)

@@ -2082,7 +2082,7 @@
     }
    ],
    "xp": 250,
-   "end": "He spent his last years drawing the armour the old thanes wore. He only had the songs to go by, and he never got to see a real piece. And here you are, carrying it in under your arm! Leave the notebook out for me. When you bring back something new, I'll come by and draw it in for him. The house is yours. Osric can do more with it when you've got the money."
+   "end": "He spent his last years drawing the armour the old thanes wore. He only had the songs to go by, and he never got to see a real piece. And here you are, carrying it in under your arm! Leave the notebook out for me. When you bring back something new, I'll come by and draw it in for him. The house is yours. Osric found the other four figures under a sheet behind the stairs, and he's stood them up in a row with the first. He can do more with it when you've got the money."
   },
   {
    "id": "house_hall",
@@ -2107,7 +2107,7 @@
     }
    ],
    "xp": 300,
-   "end": "That's the front room done. I've hung a light in the middle and put the panelling up. There was another of those figures under a sheet behind the stairs, so I've stood it up with the first. Hilde's been round with her pencils as well. Have a look at that notebook."
+   "end": "That's the front room done. I've hung a light in the middle and put the panelling up. Wystan made five of those figures, Hilde says. I don't know where he slept. Hilde's been round with her pencils as well. Have a look at that notebook."
   },
   {
    "id": "house_armory",
@@ -2132,7 +2132,7 @@
     }
    ],
    "xp": 450,
-   "end": "Mind your head on the way down. The racks are up and Gerda's chest is in the corner. There's another figure down there too, it was behind the barrels. He made five of them, Hilde says. I don't know where he slept."
+   "end": "Mind your head on the way down. The racks are up and Gerda's chest is in the corner."
   },
   {
    "id": "house_upper",
@@ -2146,7 +2146,7 @@
    "level": 17,
    "title": "The Room Upstairs",
    "cost": 1000,
-   "text": "I've been up your stairs, and I wouldn't do it twice. But there's a good big room at the top. I'll mend the stairs and put in a new floor, and you can have a bed up there, and a long wall for more of those figures. Ask Tilda about a mattress. She's been buying new ones for the inn.",
+   "text": "I've been up your stairs, and I wouldn't do it twice. But there's a good big room at the top. I'll mend the stairs and put in a new floor, and you can have a bed up there. Ask Tilda about a mattress. She's been buying new ones for the inn.",
    "objectives": [
     {
      "kind": "talk",
@@ -2182,7 +2182,7 @@
     }
    ],
    "xp": 700,
-   "end": "That's the last of it. I've put the last figure by the fire, where people will see it when they come in. Go up on the balcony some evening when they're lighting the lamps. I stood up there for a good while. I was checking the boards."
+   "end": "That's the last of it. Go up on the balcony some evening when they're lighting the lamps. I stood up there for a good while. I was checking the boards."
   }
  ],
  "nodes": {
