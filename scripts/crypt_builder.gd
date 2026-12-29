@@ -249,7 +249,7 @@ func _shell() -> void:
 			rough_m = theme_mat("stone4", Color(0.42, 0.36, 0.33), 3.0, true)
 			ceil_m = theme_mat("stone4", Color(0.07, 0.06, 0.06), 3.0)
 		"court":
-			# A buried palace: black marble under candle soot.
+			# A buried palace: ivory and dark marble under candle soot.
 			floor_m = theme_mat("courtmarble", Color(0.4, 0.38, 0.4), 5.0)
 			wall_m = theme_mat("courtwall", Color(0.4, 0.37, 0.39), 4.6)
 			rough_m = theme_mat("courtwall", Color(0.55, 0.5, 0.52), 4.6, true)
@@ -310,8 +310,8 @@ const FLOORS := {
 		"drift": "dirt1", "drift_tint": Color(0.52, 0.50, 0.54), "drift_size": 3.6, "dirt": 0.45, "wet": 0.3},
 	"vault": {"pave": "bricks4", "pave_tint": Color(0.62, 0.50, 0.56), "pave_size": 5.0,
 		"drift": "ash", "drift_tint": Color(0.72, 0.62, 0.66), "drift_size": 2.6, "dirt": 0.05, "ember": 1.2},
-	"court": {"pave": "courtmarble", "pave_tint": Color(0.68, 0.66, 0.72), "pave_size": 6.0,
-		"drift": "courtwax", "drift_tint": Color(0.74, 0.68, 0.62), "drift_size": 3.4, "dirt": 0.06, "wet": 0.3},
+	"court": {"pave": "courtmarble", "pave_tint": Color(0.82, 0.80, 0.76), "pave_size": 6.0,
+		"drift": "courtwax", "drift_tint": Color(0.70, 0.66, 0.56), "drift_size": 3.4, "dirt": 0.06, "wet": 0.3},
 }
 # Floors with a look of their own, over FLOORS and WALLS. Elisabeth, Dec 27: the embers in the cracks begin on floor 9 and
 # grow floor by floor until 15. "ember" is how brightly they burn, "ember_spread" how much more of the ground they take,
@@ -341,8 +341,8 @@ const WALLS := {
 		"ceil": Color(0.17, 0.18, 0.23)},
 	"vault": {"face": "bricks4", "tint": Color(0.66, 0.52, 0.58), "size": 5.0, "broken": 0.14,
 		"rock": Color(0.46, 0.37, 0.43), "stain": Color(0.30, 0.25, 0.28), "bank": 0.25, "ceil": Color(0.10, 0.08, 0.10)},
-	"court": {"face": "courtwall", "tint": Color(0.74, 0.70, 0.78), "size": 4.6, "broken": 0.05,
-		"rock": Color(0.50, 0.44, 0.58), "stain": Color(0.32, 0.29, 0.36), "bank": 0.3, "ceil": Color(0.13, 0.11, 0.15)},
+	"court": {"face": "courtwall", "tint": Color(0.82, 0.80, 0.76), "size": 4.6, "broken": 0.05,
+		"rock": Color(0.56, 0.52, 0.44), "stain": Color(0.34, 0.30, 0.24), "bank": 0.3, "ceil": Color(0.13, 0.11, 0.15)},
 }
 
 

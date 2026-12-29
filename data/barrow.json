@@ -46448,8 +46448,8 @@
    "light_color": "#ffe8cc",
    "light_range": 16.0,
    "fog_density": 0.036,
-   "fog_color": "#0a080b",
-   "ambient": "#66667e",
+   "fog_color": "#120f0a",
+   "ambient": "#6e6658",
    "ambient_energy": 0.95
   }
  },
