@@ -7,6 +7,28 @@
  "revive_reach": 2.5,
  "revive_health": 0.5,
  "revive_rest": 3,
+ "moves": {
+  "warrior": [
+   {"id": "wall", "name": "Ironclad", "level": 5, "cooldown": 60, "below": 0.35, "dr": 0.5, "dur": 8, "color": "#d0d0ff"},
+   {"id": "bash", "name": "Pommel Strike", "cooldown": 12, "hit": 1.5, "stun": 1.5},
+   {"id": "sweep", "name": "Sweeping Blow", "cooldown": 8, "radius": 3.6, "hit": 0.8}
+  ],
+  "arcanist": [
+   {"id": "flamestrike", "name": "Flamestrike", "level": 5, "cooldown": 14, "radius": 6, "at": "foe", "hit": 0.9, "color": "#ff7a2a"},
+   {"id": "nova", "name": "Frost Nova", "cooldown": 25, "radius": 7, "hit": 0.4, "root": 4, "color": "#bfefff"},
+   {"id": "blast", "name": "Fire Blast", "level": 4, "cooldown": 10, "hit": 1.5, "color": "#ff6a1a"}
+  ],
+  "stalker": [
+   {"id": "evasion", "name": "Sidestep", "level": 5, "cooldown": 45, "below": 0.35, "dr": 0.5, "dur": 8, "color": "#d0d0ff"},
+   {"id": "fan", "name": "Ring of Knives", "cooldown": 8, "radius": 4.5, "hit": 0.8},
+   {"id": "garrote", "name": "Choke Wire", "cooldown": 12, "dot": 2.0, "dur": 12, "color": "#e0654f"}
+  ],
+  "cleric": [
+   {"id": "holynova", "for": "ally", "name": "Holy Nova", "level": 4, "cooldown": 20, "radius": 8, "below": 0.7, "count": 2, "heal": 0.6, "color": "#fff0a0"},
+   {"id": "bulwark", "for": "ally", "name": "Bulwark of Light", "cooldown": 20, "below": 0.4, "absorb": 0.9, "dur": 15, "color": "#fff0a0"},
+   {"id": "renew", "for": "ally", "name": "Renewal", "cooldown": 10, "below": 0.85, "hot": 0.9, "dur": 12}
+  ]
+ },
  "class_stats": {
   "warrior": {
    "role": "tank",
