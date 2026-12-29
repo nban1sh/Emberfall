@@ -24,6 +24,7 @@ func _process(_d: float) -> bool:
 		_hooked()
 		_wrack()
 		_turns()
+		_smashed_shards()
 		print("[boss] %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 		quit(1 if fails > 0 else 0)
 	return false
@@ -401,6 +402,18 @@ func _turns() -> void:
 	_ok(not fi._fixate(m, st), "and wait before turning again")
 	e.in_party = false
 	fi.reset(m)
+
+
+## A smashed shard takes its fire and lamp off the crypt's flicker lists. Left there, they stopped the game.
+func _smashed_shards() -> void:
+	var flames: int = main.wb.flames.size()
+	var lamps: int = main.wb.crypt_lights.size()
+	var o: Dictionary = main.fights.make_object({"shape": "shard"})
+	main.world_root.add_child(o["root"])
+	_ok(main.wb.flames.size() > flames and main.wb.crypt_lights.size() > lamps, "a shard should burn and light the room")
+	o["root"].free()
+	_ok(main.wb.flames.size() == flames and main.wb.crypt_lights.size() == lamps, "a smashed shard left its fire on the flicker lists")
+	main._animate_props(0.016)
 
 
 ## Nick, Dec 24: nothing hurts Vurn while a bone heap stands, until he has been beaten once.

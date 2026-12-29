@@ -1032,6 +1032,8 @@ func make_object(d: Dictionary) -> Dictionary:
 	if c != null:
 		var keep: Node3D = c.wb.root
 		var th: String = c.theme
+		var flames: int = c.wb.flames.size()
+		var lamps: int = c.wb.crypt_lights.size()
 		c.wb.root = body
 		match str(d.get("shape", "")):
 			"bones":
@@ -1050,10 +1052,22 @@ func make_object(d: Dictionary) -> Dictionary:
 				c.decor.place("candle_cluster_a", Vector3(0.1, 0.05, 0.2), 1.0, 1.0)
 		c.wb.root = keep
 		c.theme = th
+		_let_go(root, c.wb.flames, c.wb.flames.slice(flames))
+		_let_go(root, c.wb.crypt_lights, c.wb.crypt_lights.slice(lamps))
 		body.scale = Vector3.ONE * float(d.get("scale", 1.0))
 		for g in body.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return {"root": root, "body": body, "head": body, "legs": [], "kind": "prop"}
+
+
+## A shard's fire and lamp flicker with the crypt's (main.gd _animate_props), so they come off those lists
+## when the shard goes. Left on them, a smashed shard stopped the game.
+func _let_go(root: Node3D, list: Array, its: Array) -> void:
+	if its.is_empty():
+		return
+	root.tree_exiting.connect(func():
+		for n in its:
+			list.erase(n))
 
 
 # ---------------- attacks ----------------
