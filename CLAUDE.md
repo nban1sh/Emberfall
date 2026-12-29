@@ -27,6 +27,9 @@ The title screen shows players what is new since they last played. It reads `dat
 ## Checks
 `GODOT=/path/to/godot tests/run_all.sh` runs every check (import the project first).
 
+On a fresh Linux machine, run `tools/import_game.sh` instead of importing by hand. It gets Godot and a saved,
+already imported copy of main, so only what changed is imported. Then use `GODOT=~/.cache/emberfall/godot`.
+
 ## Two Claude accounts work on this game
 The **main** account and a **second** account both push to this repository. Neither can see the other's
 chats or memory. What one needs the other to know has to be in the repository.
