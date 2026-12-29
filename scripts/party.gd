@@ -87,6 +87,7 @@ func _spawn(r: Dictionary) -> void:
 	lk["role"] = str(r.get("class", "warrior"))
 	if not lk.has("female"):
 		lk["female"] = bool(lk.get("long", false))
+	e.ex["look"] = lk
 	e.m = main.models.make_human(lk)
 	var root: Node3D = e.m["root"]
 	e.label = main._tag("", 2.35, Color("#7fc8ff"), 36)
@@ -216,6 +217,7 @@ func tick(dt: float) -> void:
 	var P = main.P
 	for e in advs:
 		cb._tick_buffs(e, dt)
+		gear.redress(e)
 		if e.dead:
 			if not e.in_party and cb.now > e.respawn_at:
 				_revive(e)
@@ -528,7 +530,7 @@ func _ai_roam(e, dt: float) -> void:
 # ---------------- interface ----------------
 func _build_ui() -> void:
 	gf_box = hud._panel("group", "Group Finder ({group})", 480, 470)
-	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion.", 13, hud.DIM))
+	gf_box.add_child(hud._wrap("Adventurers hunting in Thornwatch Woods. Invite up to two to fight beside you. Companions match your level, follow you and attack your target. Clerics heal. Click a party frame to target a companion, or right-click it to see their gear.", 13, hud.DIM))
 	gf_list = VBoxContainer.new()
 	gf_list.add_theme_constant_override("separation", 4)
 	gf_box.add_child(gf_list)
@@ -548,8 +550,19 @@ func _build_ui() -> void:
 func _on_frame_input(ev: InputEvent, i: int) -> void:
 	if ev is InputEventMouseButton and ev.pressed:
 		var ms := members()
-		if i < ms.size():
+		if i >= ms.size():
+			return
+		if ev.button_index == MOUSE_BUTTON_RIGHT:
+			open_gear(ms[i])
+		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			main.P.target = ms[i]
+
+
+## Opens the Group Finder on what e wears.
+func open_gear(e) -> void:
+	if not hud.panels["group"].visible:
+		hud.toggle_panel("group")
+	_show_gear(e)
 
 
 func toggle() -> void:

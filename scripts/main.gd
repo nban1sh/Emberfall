@@ -948,7 +948,7 @@ func _spawn_life() -> void:
 
 
 # ---------------- title screen and character ----------------
-func preview_look(skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}) -> void:
+func preview_look(skin: String, hair: String, female: bool = false, face: int = 0, hair_style: int = 1, beard: int = 1, eye_color: String = "", marks: Dictionary = {}, _background: String = "") -> void:
 	p_skin = skin
 	p_hair = hair
 	p_female = female
@@ -1019,6 +1019,26 @@ func look_in(equip: Dictionary, cls: String, bare: bool = false) -> Dictionary:
 			look["weapon"] = ""
 			look["shield"] = false
 		return look
+	dress_in(look, equip)
+	# Gear that brings its own colours replaces the colour list, so put the chosen eye colour back.
+	if p_eye_color != "":
+		var ec: Dictionary = look.get("colors", {}).duplicate()
+		ec["eyes"] = p_eye_color
+		look["colors"] = ec
+	if not equip.has("offhand"):
+		look["shield"] = false
+	if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
+		look["pack"] = false
+	if not equip.has("mainhand"):
+		look["weapon"] = ""
+	fit_moves(look, equip, cls)
+	look["sheathe"] = true
+	return look
+
+
+## Puts what is worn (slot -> item id) onto a look for models.make_human: the player's, or a
+## companion's own (party_gear.gd), whose other clothes and weapon stay where nothing is worn.
+func dress_in(look: Dictionary, equip: Dictionary) -> void:
 	for slot in equip:
 		var d: Dictionary = items.item(str(equip[slot]))
 		var ic: Array = d.get("icon", ["", "#888888"])
@@ -1069,17 +1089,10 @@ func look_in(equip: Dictionary, cls: String, bare: bool = false) -> Dictionary:
 				lk = lk.duplicate()
 				lk["models"] = pm
 			look.merge(lk, true)
-	# Gear that brings its own colours replaces the colour list, so put the chosen eye colour back.
-	if p_eye_color != "":
-		var ec: Dictionary = look.get("colors", {}).duplicate()
-		ec["eyes"] = p_eye_color
-		look["colors"] = ec
-	if not equip.has("offhand"):
-		look["shield"] = false
-	if str(look.get("weapon", "")) in ["staff", "bow", "dagger"]:
-		look["pack"] = false
-	if not equip.has("mainhand"):
-		look["weapon"] = ""
+
+
+## The stance and moves that go with the weapon in hand.
+func fit_moves(look: Dictionary, equip: Dictionary, cls: String) -> void:
 	# Moves that fit the weapon in hand: a ranger or arcanist holding a sword, axe or mace swings it
 	# with the sword-and-shield moves (their bow or spell moves let the blade hang loose), and anyone
 	# holding a bow or staff uses those moves.
@@ -1101,8 +1114,6 @@ func look_in(equip: Dictionary, cls: String, bare: bool = false) -> Dictionary:
 	if str(pole.get("wkind", "")) == "polearm":
 		look["weapon"] = "polearm"
 		look["_set"] = "polearm" if str(pole["icon"][0]) == "spear" else "polearm_axe"
-	look["sheathe"] = true
-	return look
 
 
 func refresh_gear_look() -> void:
