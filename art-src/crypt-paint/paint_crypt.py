@@ -344,21 +344,55 @@ def stone4():
     rock("stone4", 321, 2.3, 18, 80, 7, 10)
 
 
+# The Court is an ivory palace (Elisabeth's pick, 2026-12-29), so that it no longer looks like the Barrow: the two
+# paintings below are recoloured afterwards, keeping their brushwork.
+def _lum(a):
+    return a @ np.array([0.3, 0.59, 0.11], np.float32)
+
+
+def _recolour(a, rgb):
+    """The same painted detail in another colour."""
+    l = _lum(a)
+    return np.array(rgb, np.float32) / 255 * (l / np.median(l))[..., None]
+
+
+def _read(name):
+    return cv2.imread(os.path.join(DEEP, name + ".jpg"))[..., ::-1].astype(np.float32) / 255
+
+
+def _write(name, a):
+    cv2.imwrite(os.path.join(DEEP, name + ".jpg"), (np.clip(a, 0, 1) * 255).round().astype(np.uint8)[..., ::-1],
+                [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
 def courtwall():
-    """The Buried Court: big palace blocks."""
+    """The Buried Court: big palace blocks of pale limestone."""
     n = 1024
     col, h = chunky(n, coursed(n, 5, 281, 11), 282, 11, 14, 0.06, 0.36, nicks=0.5, warm=0.4)
     painted("courtwall", col, h, 6, 0.19)
+    a = _read("courtwall")
+    _write("courtwall", np.where((_lum(a) < 0.18)[..., None], a * 0.9, _recolour(a, (166, 154, 132))))
 
 
 def courtmarble():
-    """The Court's floor: square flags, light and dark in turn."""
+    """The Court's floor: a checker of ivory and dark marble with old gold in the joints."""
     n = 1024
     polys = slabs(n, 4, [(1, 1)], 291, 5.0, 2.0)
     turn = [0.13 if (i + i // 4) % 2 else -0.13 for i in range(16)]
     col, h = chunky(n, polys, 292, 9, 11, 0.03, 0.30, nicks=0.5, warm=0.4, tones=turn)
     col, h = cracks(col, h, 5, 294, 140)
     painted("courtmarble", col, h, 3, 0.19)
+    a = _read("courtmarble")
+    joint = np.clip((0.22 - _lum(a)) / 0.08, 0, 1)[..., None]
+    mid = np.median(_lum(a))
+    for i in range(4):   # even out each flag first, so that the checker reads
+        for j in range(4):
+            flag = a[j * 256:(j + 1) * 256, i * 256:(i + 1) * 256]
+            flag *= mid / np.median(_lum(flag))
+    yy, xx = np.mgrid[0:1024, 0:1024]
+    light = ((xx // 256 + yy // 256) % 2 == 1)[..., None]
+    f = np.where(light, _recolour(a, (196, 186, 164)), _recolour(a, (78, 76, 74)))
+    _write("courtmarble", f * (1 - joint) + np.array((176, 134, 58), np.float32) / 255 * 0.75 * joint)
 
 
 ALL = [crypt_wall, crypt_floor, bricks2, bricks4, dirt1, rocks2, ash, stone2, stone4, courtwall, courtmarble]

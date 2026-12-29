@@ -25,7 +25,7 @@ const PAINT := {
 	"gaol": {"tint": Color(0.76, 0.88, 0.90), "other": Color(0.84, 0.90, 0.84)},
 	"deep": {"tint": Color(0.78, 0.82, 0.95), "other": Color(0.90, 0.90, 0.90)},
 	"vault": {"tint": Color(0.62, 0.52, 0.60), "other": Color(0.84, 0.74, 0.72)},
-	"court": {"tint": Color(1.0, 0.88, 1.0), "other": Color(0.94, 0.88, 0.86)},
+	"court": {"tint": Color(1.0, 0.96, 0.86), "other": Color(0.94, 0.88, 0.86)},
 }
 
 # Pillars and arches stand among walls that crypt_wall.gdshader darkens with grime and damp, so their stone is painted
@@ -35,7 +35,7 @@ const STONEWORK := {
 	"gaol": Color(0.52, 0.62, 0.63),
 	"deep": Color(0.50, 0.53, 0.64),
 	"vault": Color(0.54, 0.41, 0.46),
-	"court": Color(0.55, 0.50, 0.60),
+	"court": Color(0.64, 0.58, 0.48),
 }
 
 # [model, how often, how far its middle stands off the rock (m), smallest and largest scale]
