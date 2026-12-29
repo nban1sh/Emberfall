@@ -1,0 +1,39 @@
+# Imports the game once after each change to main and saves the result on the "import-cache"
+# release, where tools/import_game.sh picks it up. On a pull request that changes these two
+# files it only builds, to check that it still works.
+name: import cache
+on:
+  push:
+    branches: [main]
+    paths: ["assets/**", "project.godot", "tools/import_game.sh", ".github/workflows/import-cache.yml"]
+  pull_request:
+    paths: ["tools/import_game.sh", ".github/workflows/import-cache.yml"]
+  workflow_dispatch:
+concurrency:
+  group: import-cache-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import from nothing
+        run: NO_CACHE=1 tools/import_game.sh
+      - name: Pack
+        run: |
+          test "$(ls .godot/imported | wc -l)" -gt 1000
+          file=godot-import-$(sed -n 's/^VERSION=//p' tools/import_game.sh).tar.gz
+          tar -cf - .godot | gzip -6 > "$RUNNER_TEMP/$file"
+          ls -lh "$RUNNER_TEMP/$file"
+          echo "FILE=$RUNNER_TEMP/$file" >> "$GITHUB_ENV"
+      - name: Save on the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view import-cache >/dev/null 2>&1 || gh release create import-cache --latest=false \
+            --title "Imported game files" --notes "Made automatically so new work can skip the import. Not a version of the game."
+          gh release upload import-cache "$FILE" --clobber
