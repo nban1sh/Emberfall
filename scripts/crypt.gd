@@ -1144,7 +1144,49 @@ func _open_waystone(here: String) -> void:
 	if vb.get_child_count() == 2:
 		sub.text = "No other waystone is attuned yet. Touch others, in the woods and down in the crypt, to travel between them."
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if here != "":
+		_reset_button(vb)
 	panel.visible = true
+
+
+## "Reset the dungeon" under the list of waystones. It asks for a second click, as it can't be undone.
+func _reset_button(vb: VBoxContainer) -> void:
+	vb.add_child(HSeparator.new())
+	var b := Button.new()
+	b.text = "Reset the dungeon"
+	var note := Label.new()
+	note.text = "Every crypt monster and boss comes back. Your crypt trip ends: loot luck is lost, and so is anything left on the dead."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(390, 0)
+	note.visible = false
+	b.pressed.connect(func():
+		if not note.visible:
+			note.visible = true
+			b.text = "Click again to reset"
+		else:
+			reset_dungeon())
+	vb.add_child(b)
+	vb.add_child(note)
+
+
+## The crypt trip is over at once and everyone is back, bosses included. Lit braziers, opened chests,
+## broken seals and waystones stay as they are. Used inside the crypt, a new trip starts on the spot.
+func reset_dungeon() -> void:
+	if main.P.dead or main.combat.in_fight() or (main.fights != null and main.fights.busy()):
+		main.hud.error("Not while you are fighting")
+		return
+	going = ""
+	if panel != null:
+		panel.visible = false
+	if main.omens.trip["on"]:
+		main.omens._end()
+	fallen.refill(true)
+	if level > 0:
+		main.omens.enter(level)   # a new trip: it lets everyone in at once
+		_park(level)
+		main.omens.settle()
+	main.hud.event("The dungeon is reset. Its dead walk again.")
+	main.sfx("wonder")
 
 
 # ---------------- story pieces ----------------

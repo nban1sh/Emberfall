@@ -64,9 +64,10 @@ func ambush_over(id: String, mobs: Array) -> void:
 
 
 # ---------------- the crypt fills up again ----------------
-## The trip is over: everyone comes back, but a boss only once its own time has passed. They are put on
-## combat.gd's list of creatures to come; tick() lets them in, or fill() all at once.
-func refill() -> void:
+## The trip is over: everyone comes back, but a boss only once its own time has passed, unless the player
+## reset the dungeon at a waystone (bosses_too). They are put on combat.gd's list of creatures to come;
+## tick() lets them in, or fill() all at once.
+func refill(bosses_too := false) -> void:
 	main.omens.trip["dead"] = []
 	main.omens.trip["sprung"] = []
 	for ev in main.crypt.events.values():
@@ -74,7 +75,7 @@ func refill() -> void:
 			ev.merge({"armed": true, "mobs": [], "t": 0.0}, true)
 	var cb = main.combat
 	for m in main.crypt.all_mobs():
-		if m.dead and key_of(m) != "" and (not _boss(m) or cb.now > m.respawn_at):
+		if m.dead and key_of(m) != "" and (bosses_too or not _boss(m) or cb.now > m.respawn_at):
 			_take(m)
 	for s in gone:
 		cb.to_come(s)
