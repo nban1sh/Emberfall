@@ -21,6 +21,20 @@ func _use(e, mv: Dictionary) -> void:
 		cb.float_text(e, str(mv["name"]), Color(str(mv.get("color", "#ffd36b"))))
 
 
+## The same picture and sound as the player's own move of that name (the ids in classes.json match).
+func _draw(e, id: String, t) -> void:
+	var cb = party.cb
+	var a: Dictionary = cb.cd.get("classes", {}).get(e.cls_id, {}).get("abilities", {}).get(id, {})
+	if a.is_empty():
+		return
+	e.atk_t = cb.SWING_ANIM
+	e.m["next_attack"] = str(a.get("anim", ""))
+	cb.strikes.play_for(e, a, t)
+	if cb._near_player(e):
+		var main = party.main
+		main.sfx(main.audio.spell(str(a["spell"])) if a.has("spell") and main.audio != null else "swing", 0.6)
+
+
 ## Only those already in the fight: a companion's wide blow never wakes a group you left alone.
 func _around(x: float, z: float, radius: float) -> Array:
 	var out: Array = []
@@ -38,13 +52,12 @@ func strike(e, foe) -> bool:
 			continue
 		var dmg: float = e.dmg * party.rng.randf_range(0.88, 1.12)
 		var thr := float(party._cs(e).get("threat", 1.0))
-		var color := Color(str(mv.get("color", "#ffd36b")))
 		if mv.has("below"):
 			if e.hp / e.max_hp >= float(mv["below"]):
 				continue
 			_use(e, mv)
 			cb.buff(e, {"id": str(mv["id"]), "dur": float(mv["dur"]), "dr": float(mv["dr"])})
-			cb.fx(e, color, 1.4)
+			_draw(e, str(mv["id"]), e)
 			return true
 		var hit: Array = [foe]
 		if mv.has("radius"):
@@ -55,6 +68,7 @@ func strike(e, foe) -> bool:
 		if mv.has("dot") and foe.buffs.any(func(b): return b["id"] == "adv_" + str(mv["id"])):
 			continue
 		_use(e, mv)
+		_draw(e, str(mv["id"]), foe)
 		for m in hit:
 			if not cb.alive(m):
 				continue
@@ -64,12 +78,13 @@ func strike(e, foe) -> bool:
 				continue
 			if mv.has("stun"):
 				cb.buff(m, {"id": "stun", "from": str(mv["id"]), "dur": float(mv["stun"]), "stun": true})
+				cb.float_text(m, "Stunned", Color("#ffd36b"))
 			if mv.has("root"):
 				cb.buff(m, {"id": "root", "from": str(mv["id"]), "dur": float(mv["root"]), "root": true, "frozen": true})
+				cb.float_text(m, "Frozen", Color("#bfefff"))
 			if mv.has("dot"):
 				var ticks: float = float(mv["dur"]) / 3.0
 				cb.buff(m, {"id": "adv_" + str(mv["id"]), "status": "bleed", "dur": float(mv["dur"]), "dot": dmg * float(mv["dot"]) / ticks, "tick": 3.0, "acc": 0.0, "src": e, "thr": thr})
-			cb.fx(m, color, 1.0)
 		return true
 	return false
 
@@ -84,8 +99,8 @@ func help(e, group: Array, heal: float) -> bool:
 		if low.size() < int(mv.get("count", 1)):
 			continue
 		low.sort_custom(func(a, b): return a.hp / a.max_hp < b.hp / b.max_hp)
-		var color := Color(str(mv.get("color", "#9dffa0")))
 		_use(e, mv)
+		_draw(e, str(mv["id"]), low[0])
 		e.act_cd = 0.8
 		for g in (low if mv.has("count") else [low[0]]):
 			if mv.has("heal"):
@@ -94,7 +109,6 @@ func help(e, group: Array, heal: float) -> bool:
 				var ticks: float = float(mv["dur"]) / 3.0
 				cb.buff(g, {"id": "adv_hot", "dur": float(mv["dur"]), "hot": heal * float(mv["hot"]) / ticks, "tick": 3.0, "acc": 0.0, "src": e})
 			if mv.has("absorb"):
-				cb.buff(g, {"id": "adv_absorb", "dur": float(mv["dur"]), "absorb": heal * float(mv["absorb"])})
-			cb.spells.heal_glow(g, color, 0.8)
+				cb.buff(g, {"id": "adv_absorb", "from": str(mv["id"]), "dur": float(mv["dur"]), "absorb": heal * float(mv["absorb"])})
 		return true
 	return false

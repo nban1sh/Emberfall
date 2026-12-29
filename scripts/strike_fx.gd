@@ -25,8 +25,8 @@ var fx                       # spell_fx.gd
 var war = preload("res://scripts/warrior_fx.gd").new()     # the Warrior's own looks
 var shade = preload("res://scripts/shade_fx.gd").new()     # the Stalker's
 var light = preload("res://scripts/light_fx.gd").new()     # the Cleric's
-var _guards: Dictionary = {}   # buff id -> {node, mat, on, hit}
-var _hp := 0.0
+var _guards: Dictionary = {}   # [wearer, buff id] -> {node, mat, on, hit, hp}
+var by = null                  # the companion whose move is being drawn; null while it is the player's
 var _tint := STEEL             # colour of the blade ribbon
 var _tint_t := 0.0
 var _clock := 0.0
@@ -58,6 +58,14 @@ func play(a: Dictionary, src, t) -> bool:
 	return false
 
 
+## The same for a companion (party_moves.gd): no camera shake for theirs, and your blade's ribbon keeps its colour.
+func play_for(who, a: Dictionary, t) -> bool:
+	by = who
+	var drawn: bool = fx.play(a, who, t) or play(a, who, t)
+	by = null
+	return drawn
+
+
 # ---------------- blades ----------------
 ## Someone else caught by the same blow: a level swing across t.
 func cleave(t, r: float) -> void:
@@ -66,6 +74,8 @@ func cleave(t, r: float) -> void:
 
 ## Colours the ribbon behind the blade for the next swing.
 func _tinted(col: Color, secs := 0.55) -> void:
+	if by != null:
+		return
 	_tint = col
 	_tint_t = secs
 
@@ -230,52 +240,54 @@ func tick(dt: float) -> void:
 	_tick_guards(dt)
 
 
-## Shields, bands, blades and hazes round the player while a guard lasts; they flare at each blow.
+## Shields, bands, blades and hazes round you or a companion while a guard lasts; they flare at each blow.
 func _tick_guards(dt: float) -> void:
-	var P = cb.main.P
+	var who: Array = [cb.main.P]
+	if cb.main.party != null:
+		who += cb.main.party.members()
 	var up := {}
-	for b in P.buffs:
-		if GUARDS.has(b["id"]) and float(b["t"]) > 0.0 and not P.dead:
-			up[b["id"]] = true
-	for id in up:
-		if not _guards.has(id):
-			_guards[id] = _new_guard(id)
-	var hurt: bool = P.hp < _hp - 0.5
-	_hp = P.hp
-	for id in _guards.keys():
-		var g: Dictionary = _guards[id]
+	for e in who:
+		for b in e.buffs:
+			if GUARDS.has(b["id"]) and float(b["t"]) > 0.0 and not e.dead:
+				up[[e, b["id"]]] = true
+	for key in up:
+		if not _guards.has(key):
+			_guards[key] = _new_guard(key[0], key[1])
+	for key in _guards.keys():
+		var g: Dictionary = _guards[key]
 		if not is_instance_valid(g["node"]):
-			_guards.erase(id)
+			_guards.erase(key)
 			continue
 		var node: Node3D = g["node"]
-		g["on"] = move_toward(float(g["on"]), 1.0 if up.has(id) else 0.0, dt * 4.0)
+		var hurt: bool = key[0].hp < float(g["hp"]) - 0.5
+		g["hp"] = key[0].hp
+		g["on"] = move_toward(float(g["on"]), 1.0 if up.has(key) else 0.0, dt * 4.0)
 		g["hit"] = 1.0 if hurt else maxf(0.0, float(g["hit"]) - dt * 3.5)
 		var m: ShaderMaterial = g["mat"]
 		m.set_shader_parameter("on", g["on"])
 		m.set_shader_parameter("hit", g["hit"])
-		if GUARDS[id][0] == "plates":
+		var kind: String = GUARDS[key[1]][0]
+		if kind == "plates":
 			node.rotation.y += dt * 0.9
-		if GUARDS[id][0] in ["haze", "shade"]:
+		if kind in ["haze", "shade"]:
 			node.scale = Vector3(0.95, 2.4, 0.95)
 		else:
 			node.scale = Vector3.ONE * lerpf(1.35, 1.0, float(g["on"]))
 		if float(g["on"]) <= 0.0:
 			node.queue_free()
-			_guards.erase(id)
+			_guards.erase(key)
 
 
-func _new_guard(id: String) -> Dictionary:
+func _new_guard(e, id: String) -> Dictionary:
 	var kind: String = GUARDS[id][0]
+	var mi: MeshInstance3D
 	if kind in ["plates", "crest", "haze", "shade"]:
-		var own: MeshInstance3D = war.guard(kind)
-		(cb.main.P.m["root"] as Node3D).add_child(own)
-		own.position.y = 1.1 if kind in ["haze", "shade"] else 1.0
-		return {"node": own, "mat": own.material_override, "on": 0.01, "hit": 0.0}
-	var m: ShaderMaterial = fx._mat("strike_ward", {"col": GUARDS[id][1]})
-	var mi: MeshInstance3D = fx._mi(_ward_mesh(kind), m)
-	(cb.main.P.m["root"] as Node3D).add_child(mi)
-	mi.position.y = 1.0
-	return {"node": mi, "mat": m, "on": 0.01, "hit": 0.0}
+		mi = war.guard(kind)
+	else:
+		mi = fx._mi(_ward_mesh(kind), fx._mat("strike_ward", {"col": GUARDS[id][1]}))
+	(e.m["root"] as Node3D).add_child(mi)
+	mi.position.y = 1.1 if kind in ["haze", "shade"] else 1.0
+	return {"node": mi, "mat": mi.material_override, "on": 0.01, "hit": 0.0, "hp": e.hp}
 
 
 # ---------------- pieces ----------------
@@ -283,10 +295,16 @@ func _new_guard(id: String) -> Dictionary:
 func _later(what: Callable) -> void:
 	var tw: Tween = cb.main.create_tween()
 	tw.tween_interval(SWING_DELAY + 0.05)
-	tw.tween_callback(what)
+	var who = by
+	tw.tween_callback(func():
+		by = who
+		what.call()
+		by = null)
 
 
 func _shake(k: float) -> void:
+	if by != null:
+		return
 	cb.main.shake(float(cb.cfg_fx("ability_shake", 0.1)) * k)
 
 
