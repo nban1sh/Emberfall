@@ -89,6 +89,16 @@ func _run() -> void:
 	var strong: float = a.max_hp
 	_ok(strong > bare, "own gear makes them tougher: %d, then %d health" % [bare, strong])
 
+	# it shows on them
+	var model: Node3D = a.m["root"]
+	gear.redress(a)
+	_ok(a.m["root"] != model and a.label.get_parent() == a.m["root"], "their model is rebuilt with the gear, name and all")
+	model = a.m["root"]
+	gear.redress(a)
+	_ok(a.m["root"] == model, "and only when what they wear changes")
+	var look: Dictionary = gear.look_of(a, a.ex["look"])
+	_ok(look != a.ex["look"] and look["skin"] == a.ex["look"]["skin"], "their own face and skin stay")
+
 	# leave, save, load
 	var had: Dictionary = gear.worn.duplicate(true)
 	var levels: int = gear.own_levels(a.adv_id)
@@ -106,7 +116,11 @@ func _run() -> void:
 	_ok(gear.worn.is_empty() and gear.levels(a.adv_id) == roundi(items.gear_levels() * 0.5), "a save from before this loads, with half of yours")
 
 	party.toggle()
-	party._show_gear(a)
+	party.toggle()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_RIGHT
+	click.pressed = true
+	party._on_frame_input(click, party.members().find(a))
 	await process_frame
-	_ok(party.gf_list.get_child_count() >= 3, "the Group Finder shows their gear")
+	_ok(party.gear_of == a and party.gf_list.get_child_count() >= 3, "right-clicking their frame shows their gear")
 	quit(1 if fails > 0 else 0)
