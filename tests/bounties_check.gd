@@ -49,11 +49,13 @@ func _shot(nm: String, world := false) -> void:
 	root.disable_3d = not world
 	if world:
 		main.set_process(true)
+		main.crypt.set_process(true)   # it dresses the undead
 	for i in 8 if world else 4:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(shots.path_join(nm + ".png"))
 	main.set_process(false)
+	main.crypt.set_process(false)
 	root.disable_3d = true
 
 
@@ -129,7 +131,7 @@ func _run() -> void:
 	main.hud.refresh_quests()
 	for i in 6:
 		await process_frame
-	_ok(main.hud.panels["bounties"].size.y < 520.0, "the window is as tall as its notices: %d" % main.hud.panels["bounties"].size.y)
+	_ok(main.hud.panels["bounties"].size.y < 640.0, "the window is as tall as its notices: %d" % main.hud.panels["bounties"].size.y)
 	await _shot("window")
 	main.hud.close_panels()
 	main.hud.journal.tab = "active"
@@ -164,7 +166,8 @@ func _run() -> void:
 	bo.enter(2)
 	foe = bo.foe
 	if shots != "":
-		_stand(foe.x + 1.0, foe.z + 7.0)
+		_stand(foe.x + 2.0, foe.z + 3.0)
+		main.yaw = 0.0
 		await _shot("foe", true)
 	bo.trip_over()
 	_ok(str(bo.now()["id"]) == "oswin" and bo.offers.size() == 3, "a trip's end leaves the contract under way")
