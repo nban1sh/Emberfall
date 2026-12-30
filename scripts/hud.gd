@@ -1708,7 +1708,7 @@ func _build_help() -> void:
 		"[b]Hidden rooms:[/b] every crypt floor hides two. Watch the walls for a glowing crack and press [b]{interact}[/b] beside it. A gold glow means treasure; a red one means a cursed chest, which holds more but has to be fought for. A pale blue glow means a ghost who will part with its chest for a price.\n" + \
 		"[b]Tempering:[/b] Ansgar's quests light the Ember Forge beside the keep. There you heat a piece of gear up to three times with embers from the crypt, and pick one of two changes each time.\n" + \
 		"[b]Spellbook:[/b] [b]{spellbook}[/b] lists your abilities. Drag one onto the action bar, or point at it and press the key you want. Drag things along the bar to move them, or off it to take them away. In a fight the bar only moves while the spellbook is open.\n" + \
-		"[b]Quests:[/b] a yellow [b]![/b] means someone has work for you, a yellow [b]?[/b] means you can hand a quest in. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. In a fight the list shrinks to one line, and it hides while you fight a boss (Settings can keep it open). [b]{journal}[/b] opens your journal, with your quests, the lore you have found and every armor set. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
+		"[b]Quests:[/b] [b]![/b] means someone has work for you, [b]?[/b] means you can hand a quest in. Yellow is the main story, turquoise is a side quest. Talk to them to open the quest window. The line marked Next, over your quests on the right, and the gold arrow on the small map show the way from the fort to the bottom of the barrow. In a fight the list shrinks to one line, and it hides while you fight a boss (Settings can keep it open). [b]{journal}[/b] opens your journal, with your quests, the lore you have found and every armor set. Glowing blue mendroot can be gathered with [b]{interact}[/b] or a click.\n" + \
 		"[b]Loot:[/b] a dead creature that still holds something sparkles in the colour of the best thing on it, and a rare find or better shows its name. Press [b]{interact}[/b] near the body, or click or right-click it. With Auto Loot on (game menu) you take everything from every body around you at once; hold [b]Ctrl[/b] to open the loot window instead. [b]{bags}[/b] opens your bags, [b]{character}[/b] your character. Click gear in your bags to wear it; hover to compare. A green arrow marks what is better than yours. [b]Ctrl[/b]-click locks a piece, so it can't be sold or broken down. Drag a Healing Draught or a Homeward Candle from your bags to the action bar to use it with a key.\n" + \
 		"Hilde the blacksmith sells arms and armor, and Pell Ashby at the farmstead sells draughts. Marta in the fort sells Homeward Candles, which take you to the fort from anywhere and back once. They all buy what you don't need; grey items are junk to sell. The Sell page can also sell all gear worse than yours at once.\n" + \
 		"[b]Bank:[/b] Gerda, in the brick house behind Marta's stall in the fort, stores gear and embers for you for free. Click things to move them between your bags and the chest.\n" + \
@@ -1920,7 +1920,7 @@ func _floor() -> int:
 
 ## Under the map of a crypt floor: what the marks mean, and which other floors quests lead to.
 func _crypt_legend() -> void:
-	for m in [["▲ Stairs up", INK], ["▼ Stairs down", GOLD], ["◆ Waystone", WAY_BLUE], ["● Brazier, dark until lit", BRAZIER], ["○ Quest spot, ? quest to hand in", Color("#ffd23f")]]:
+	for m in [["▲ Stairs up", INK], ["▼ Stairs down", GOLD], ["◆ Waystone", WAY_BLUE], ["● Brazier, dark until lit", BRAZIER], ["○ Quest spot, ? quest to hand in", qref.YELLOW], ["○ Side quests are this color", qref.SIDE_COL]]:
 		disc_grid.add_child(_label(m[0], 14, m[1]))
 	var other := {}
 	for a in qref.areas:
@@ -2101,23 +2101,29 @@ func _draw_crypt_map(fl: int) -> void:
 	_arrow(big_map, to_px.call(Vector2(main.P.x, main.P.z)), main.P.face, 10.0, Color("#ff5a3a"))
 
 
-## Gold circles where open quest objectives are, and a "?" over whoever takes a finished quest.
+## Circles where open quest objectives are, and a "?" over whoever takes a finished quest: gold for the
+## main story, turquoise for side quests. The side quests are drawn first, so the story lies on top.
 func _draw_quest_areas(c: Control, to_px: Callable, px_per_m: float, small: bool, only_floor: int = -1) -> void:
 	if qref == null:
 		return
 	var font := ThemeDB.fallback_font
-	for a in qref.areas:
+	for a in qref.areas.filter(func(x): return not _story_area(x)) + qref.areas.filter(_story_area):
+		var col: Color = qref.YELLOW if _story_area(a) else qref.SIDE_COL
 		if only_floor > 0 and wd.crypt_level(a["p"].x / wd.C - wd.CT0) != only_floor:
 			continue
 		var p: Vector2 = to_px.call(a["p"])
 		if bool(a["ready"]):
 			var fs := 16 if small else 20
 			c.draw_string_outline(font, p + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color.BLACK)
-			c.draw_string(font, p + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#ffd23f"))
+			c.draw_string(font, p + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 			continue
 		var r: float = maxf(float(a["r"]) * px_per_m, 5.0)
-		c.draw_circle(p, r, Color(1.0, 0.82, 0.25, 0.16))
-		c.draw_arc(p, r, 0.0, TAU, 40, Color(1.0, 0.82, 0.25, 0.7), 1.5 if small else 2.0)
+		c.draw_circle(p, r, Color(col, 0.16))
+		c.draw_arc(p, r, 0.0, TAU, 40, Color(col, 0.75), 1.5 if small else 2.0)
+
+
+func _story_area(a: Dictionary) -> bool:
+	return qref.is_main(qref.by_id.get(str(a.get("q", "")), {"id": ""}))
 
 
 func _draw_big_map() -> void:
@@ -2267,7 +2273,7 @@ func refresh_quests() -> void:
 	var act: Array = qref.active()
 	var n := 0
 	# main story first under its own heading, then side quests: a filled amber diamond and a larger
-	# serif title for the story, a hollow grey-blue one for the rest (quests.gd is_main)
+	# serif title for the story, a hollow turquoise one for the rest (quests.gd is_main)
 	var kind := -1
 	for q in qref.main_first(act):
 		if n >= 5:
@@ -2364,11 +2370,11 @@ func _dialog_list() -> void:
 		if st == "d":
 			continue
 		var mark := "!"
-		var col := Color("#ffd24a")
+		var col: Color = qref.mark_colour(q)
 		if st == "a":
 			var rdy: bool = qref.is_ready(q)
 			mark = "?" if rdy else "..."
-			col = Color("#ffd24a") if rdy else DIM
+			col = col if rdy else DIM
 		var qid := str(q["id"])
 		_dialog_opt(mark + "  " + str(q["title"]), _dialog_quest.bind(qid), col)
 	if main.items.is_vendor(str(npc.npc_id)):

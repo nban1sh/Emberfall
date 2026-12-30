@@ -1,0 +1,40 @@
+{
+ "about": "The bounty board in Fort Aldmere's square (scripts/bounties.gd). offers: contracts up at once, on up to that many different floors out of the deepest `floors` that the player has stood on and hasn't outgrown. pay: times what a side goal on that floor pays (crypt_goals.json). hunts: an elite with a name of its own, only there for whoever took its contract; type is its creature (enemies.json), and it only comes up for floors where that creature lives. finds: something lost on a floor; model and high (metres) are what lies there, floors the lowest and highest it can be on. by: whoever pinned the notice up. Coins only: no experience and no gear, on the owner's word (Dec 30).",
+ "offers": 3,
+ "floors": 5,
+ "pay": 2,
+ "hunts": [
+  {"id": "oswin", "type": "skeleton", "name": "Oswin Redhand", "by": "Sergeant Kell", "text": "Two of my scouts saw this one leading the others about. It still gives orders, and the rest still do what it says."},
+  {"id": "longjaw", "type": "ghoul", "name": "Longjaw", "by": "Brother Aldous", "text": "It has been digging up the graves beside its own. I'd like the others in there left alone."},
+  {"id": "big_edwy", "type": "zombie", "name": "Big Edwy", "by": "Sister Wren", "text": "He was a ploughman, going by his stone. He's very big and he won't lie down. Please be quick about it."},
+  {"id": "hild", "type": "warden", "name": "Hild the Doorkeeper", "by": "Captain Vane", "text": "This one stands in the way of everybody I send down. I want that hall clear."},
+  {"id": "tally_man", "type": "gaol_skeleton", "name": "The Tally Man", "by": "Sergeant Kell", "text": "A gaoler who counts out loud. The scouts say that when he gets to the end he starts looking for whoever is missing."},
+  {"id": "cell_nine", "type": "starved_prisoner", "name": "Nine-Doors Nan", "by": "Brother Aldous", "text": "She broke out of nine cells while she was alive, and she still can't stop. She has hurt people. Let her rest."},
+  {"id": "dragfoot", "type": "chained_thrall", "name": "Dragfoot", "by": "Captain Vane", "text": "You'll hear the chain before you see him. He nearly had one of my scouts on the stairs."},
+  {"id": "hadric", "type": "gaol_warden", "name": "Warden Hadric", "by": "Steward Orrin", "text": "I found him in the old wage book. The fort paid him extra for being cruel. I'd like to close the account."},
+  {"id": "pickle", "type": "deep_goblin", "name": "Pickle the Loud", "by": "Rikket", "text": "Pickle tells Skrag's diggers where Rikket's path is. Rikket has lost two packs now. Make Pickle stop."},
+  {"id": "ruk", "type": "goblin_brute", "name": "Ruk Two-Whips", "by": "Sergeant Kell", "text": "An orc slaver, and a mean one. The goblins that ran from him came all the way up to our door."},
+  {"id": "mother_of_legs", "type": "cave_lurker", "name": "Long Tilly", "by": "Marta Vell", "text": "A spider as big as a cart. The scouts gave it a name so they'd be less afraid of it. That didn't work."},
+  {"id": "nib", "type": "goblin_cutthroat", "name": "Nib the Quiet", "by": "Rikket", "text": "Nib comes from behind and takes ears. Nib has a string of them. Rikket wants to keep both ears."},
+  {"id": "aldric_guard", "type": "palace_guard", "name": "Sir Corwen", "by": "Captain Vane", "text": "He was the best sword in that palace, if the carvings are right. He'll want to fight you one to one, and I'd be careful of that."},
+  {"id": "dripping_page", "type": "waxen_ghoul", "name": "The Dripping Page", "by": "Sister Wren", "text": "He used to carry the candles, and the wax has gone right through him. I don't think he knows what he's doing."},
+  {"id": "the_groom", "type": "pale_courtier", "name": "Lord Ambrose Vey", "by": "Steward Orrin", "text": "He sends letters up the stair, asking when his carriage will be ready. The last one was pinned to a scout's coat with a knife."},
+  {"id": "bright_tooth", "type": "court_hound", "name": "Brighttooth", "by": "Tess", "text": "I love dogs, and I hate asking. But this one has been dead for a very long time, and it's still hunting people."},
+  {"id": "cold_adela", "type": "marble_guard", "name": "Cold Adela", "by": "Osric Pike", "text": "It's a statue, and it walks. I've been a mason thirty years and I don't like that one bit. Knock it down for me."},
+  {"id": "harrow", "type": "ember_dead", "name": "Harrow Who Burns", "by": "Brother Aldous", "text": "He walks up and down by the gate and sets light to anyone who comes near. I've said the prayers. They haven't helped."},
+  {"id": "sootmouth", "type": "cinder_ghoul", "name": "Sootmouth", "by": "Old Ansgar", "text": "It eats coals, and it's been eating the good ones. My grandfather would have called that theft, and so do I."},
+  {"id": "slag", "type": "ember_brute", "name": "Old Slag", "by": "Hilde Tanner", "text": "It's half melted already, by the sound of it. Hit it hard and keep moving, and don't let it corner you."}
+ ],
+ "finds": [
+  {"id": "scout_pack", "floors": [1, 6], "name": "Scout's Pack", "model": "props/farm/mdvl_props_sack_01.glb", "high": 0.55, "by": "Captain Vane", "text": "One of my scouts dropped a pack and ran, and I don't blame them. It has our maps in it. I'd like them back."},
+  {"id": "alms_box", "floors": [1, 3], "name": "Chapel Alms Box", "model": "props/stores/chest_small.glb", "high": 0.42, "by": "Brother Aldous", "text": "A thief took the chapel's alms box and hid in the barrow with it. The thief hasn't come out. The box might still be there."},
+  {"id": "fathers_tools", "floors": [1, 9], "name": "Mason's Tool Bag", "model": "props/farm/mdvl_props_sack_01.glb", "high": 0.5, "by": "Osric Pike", "text": "I went down to look at the stonework and left faster than I meant to. My chisels are still there. They were my father's."},
+  {"id": "wage_chest", "floors": [4, 6], "name": "Gaoler's Strongbox", "model": "props/stores/chest_small.glb", "high": 0.45, "by": "Steward Orrin", "text": "The gaolers kept the prisoners' things in a strongbox. Some of those families still live here. I want to give back what I can."},
+  {"id": "miners_sack", "floors": [7, 9], "name": "Sack of Letters", "model": "props/farm/mdvl_props_sack_01.glb", "high": 0.5, "by": "Pell Ashby", "text": "My cousin was a miner down there. They wrote home every week, but nobody was left to carry the letters. They should be in a sack."},
+  {"id": "rikket_goods", "floors": [7, 9], "name": "Peddler's Box", "model": "props/stores/chest_small.glb", "high": 0.42, "by": "Rikket", "text": "Diggers chased Rikket, Rikket dropped box. Do not open box. Bring box, get coins. Do not ask what is in box."},
+  {"id": "supper_silver", "floors": [10, 12], "name": "Box of Palace Silver", "model": "props/stores/chest_small.glb", "high": 0.45, "by": "Bess Hollin", "text": "The scouts say there's silver spoons lying about down there, a whole box of them. I've got forty people eating with their hands."},
+  {"id": "court_scrolls", "floors": [10, 12], "name": "Bag of Palace Scrolls", "model": "props/farm/mdvl_props_sack_01.glb", "high": 0.5, "by": "Sister Wren", "text": "I'd like to know who all those people were. Somebody saw a bag full of scrolls down there. Would you bring it up to me?"},
+  {"id": "star_iron", "floors": [10, 15], "name": "Sack of Black Iron", "model": "props/farm/mdvl_props_sack_01.glb", "high": 0.5, "by": "Hilde Tanner", "text": "There's black iron down there that you can't get anywhere else. A scout filled a sack with it, then had to leave it and run."},
+  {"id": "offering_box", "floors": [13, 15], "name": "Box of Keepsakes", "model": "props/stores/chest_small.glb", "high": 0.42, "by": "Brother Aldous", "text": "The people who were sent down there had to give up their rings and lockets at the gate. They were put in a box. I'd like to bury it properly."}
+ ]
+}

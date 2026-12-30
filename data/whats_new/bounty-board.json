@@ -1,0 +1,10 @@
+{
+	"date": "2026-12-30",
+	"new": [
+		"The notice board in Fort Aldmere's square is now a bounty board. Take a contract for a crypt floor you've been to, then come back to the board for your pay.",
+		"Some bounties send you after an elite with a name and powers of its own. Others send you to find something that was lost down there."
+	],
+	"changed": [
+		"Side quests are now turquoise in your journal, in the quest list, on the maps and over people's heads. The main story stays gold."
+	]
+}

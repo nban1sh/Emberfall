@@ -232,7 +232,7 @@ func open_sets() -> void:
 
 func _page(id: String) -> void:
 	if id == "":
-		_text({"active": "You have no quests. Look for a yellow ! over someone's head.", "done": "You haven't finished any quests yet.",
+		_text({"active": "You have no quests. Look for a yellow or turquoise ! over someone's head.", "done": "You haven't finished any quests yet.",
 			"tips": "Tips on how things work are kept here once you've seen them.",
 			"monsters": "Beat a creature and it gets a page here."}.get(tab, ""), 16, hud.DIM)
 	elif tab == "tips":
@@ -301,7 +301,7 @@ func _npc_name(npc_id: String) -> String:
 	for n in main.npcd.get("npcs", []):
 		if str(n["id"]) == npc_id:
 			return str(n["name"])
-	return npc_id
+	return "the bounty board" if npc_id == main.bounties.BOARD else npc_id
 
 
 func _tip_page(id: String) -> void:
