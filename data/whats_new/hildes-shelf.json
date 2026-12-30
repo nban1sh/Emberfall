@@ -1,0 +1,8 @@
+{
+	"date": "2026-12-29",
+	"new": [
+		"Hilde the blacksmith now makes gear for your class and level: ten pieces at a time, six of them weapons, with bonuses of their own. She has new ones after every trip into the crypt.",
+		"Beat the last boss of a crypt section and Hilde starts making gear stronger than that boss's own, so you can trade up before you reach the next one."
+	],
+	"changed": ["Hilde no longer keeps her long list of plain gear. If you see something you like on her shelf, buy it before your next trip, because it won't wait."]
+}

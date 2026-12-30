@@ -1,12 +1,13 @@
 extends SceneTree
-## Smithy and coin check: Hilde's crypt armour (smith<section>_<weight>_<slot> in items.json, made by
-## art-src/economy/smith_stock.py) and what one full first trip through the crypt pays.
+## Smithy and coin check: the smithy's crypt armour as written (smith<section>_<weight>_<slot> in items.json,
+## made by art-src/economy/smith_stock.py; what Hilde sells is rolled from it, tests/smith_shelf_check.gd)
+## and what one full first trip through the crypt pays.
 ## For every class and crypt section she has a piece for each armour slot the class can wear; it beats
 ## the best piece that section can drop (an epic at its best, on the section's deepest floor) and stays
-## under the section's set piece; it comes out two levels before it can be worn and not before. The coin
+## under the section's set piece. The coin
 ## of a full first trip (kills, chests, hidden rooms, quests, junk and found gear sold) is worked out
 ## from the data the way the game pays it, and has to stay near the plan, with her pieces priced so a
-## section's takings buy two or three of the next section's.
+## section's takings buy a few of the next section's.
 ## Prints [smith] lines; exit code 1 if something fails.
 ## Run with: godot --headless --path . --script res://tests/smith_stock_check.gd
 const SLOTS := ["head", "back", "chest", "wrists", "hands", "legs", "feet"]
@@ -63,7 +64,6 @@ func _best_drop(sec: int, stat: String, base: String) -> Dictionary:
 
 
 func _stock() -> void:
-	var hilde: Dictionary = it.data["vendors"]["hilde"]
 	for cls in CLASSES:
 		var weight: String = CLASSES[cls]
 		var stat := str(fi.data["classes"][cls]["stat"])
@@ -78,10 +78,7 @@ func _stock() -> void:
 				var d: Dictionary = it.item(id)
 				var lv := int(d["level"])
 				cb.init_player(main.P, lv, 0)
-				_ok(id in it.vendor_goods(hilde), "%s is for sale at level %d" % [id, lv])
 				_ok(it.can_equip(id) == "", "a level %d %s can wear %s (%s)" % [lv, cls, id, it.can_equip(id)])
-				cb.init_player(main.P, int(d["shop_from"]) - 1, 0)
-				_ok(not id in it.vendor_goods(hilde), "%s is not out yet a level before its shop_from" % id)
 				var set_d: Dictionary = fi._set_piece(sec, stat, slot)
 				var mine := float(d["stats"].get(stat, 0))
 				_ok(mine < fi._main_of(set_d), "%s stays under the set piece (%d vs %d)" % [id, mine, fi._main_of(set_d)])
@@ -106,7 +103,7 @@ func _stock() -> void:
 
 ## Relics and storied pieces must be worth more than what she sells by the time they are found, or killing
 ## a boss pays worse than a visit to the shop. The worst relic of a section, from its first floor, is held
-## against her crypt armour (its power and bonuses come on top), and against every weapon and shield she has out while that section is played.
+## against the crypt armour as written (its power and bonuses come on top).
 func _relics() -> void:
 	var hilde: Dictionary = it.data["vendors"]["hilde"]
 	_ok(hilde["goods"].all(func(id): return not it.defs[id].has("flavor")), "no storied piece is for sale")
@@ -126,27 +123,6 @@ func _relics() -> void:
 				var mine := [float(r["stats"][stat]), float(r["stats"]["sta"]), float(r.get("armor", 0))]
 				var hers := [float(d["stats"][stat]), float(d["stats"]["sta"]), float(d.get("armor", 0))]
 				_ok(mine[0] >= hers[0] and mine[1] >= hers[1] and mine[2] >= hers[2], "%s: the worst section %d relic (%s) is no worse than her %s (%s)" % [cls, sec, mine, d["name"], hers])
-	# Weapons: her steel has no section, so it is what she has out by the level the section ends. A caster's
-	# weapon counts by its power rather than its damage, and is not measured here.
-	main.p_class = "warrior"
-	cb.set_class("warrior")
-	for sec in range(1, 6):
-		var last := 0
-		for li in main.wd.cr["level_info"]:
-			if (int(li["n"]) - 1) / 3 + 1 == sec:
-				last = maxi(last, int(li["mob_levels"][1]))
-		cb.init_player(main.P, last, 0)
-		for id in it.vendor_goods(hilde):
-			var d: Dictionary = it.item(id)
-			if not d["stats"].has("str") or not str(d["slot"]) in ["mainhand", "offhand"]:
-				continue
-			var r := _worst_relic(sec, "str", str(id))
-			if d.has("dmg"):
-				_ok(fi._dps(r) > fi._dps(d), "the worst section %d relic hits harder than %s (%.1f vs %.1f)" % [sec, d["name"], fi._dps(r), fi._dps(d)])
-			it.equip = {str(d["slot"]): str(id)}
-			var own: String = fi.add_record(_worst(sec, "str", str(id)))
-			_ok(it.ui.is_upgrade(own), "and the bags mark it better than %s" % d["name"])
-			it.equip = {}
 	# Morcant's own sword and mantle, at their worst, against what she has at the level of his floor
 	for id in ["oathblade_of_morcant", "hollow_kings_mantle"]:
 		var d: Dictionary = fi._work_out({"base": id, "sec": 1, "depth": 2, "rarity": "rare", "q": 0.0, "stat": "str", "props": []})
@@ -253,20 +229,19 @@ func _trip_gold() -> Dictionary:
 
 
 func _prices(gold: Dictionary) -> void:
-	var hilde: Dictionary = it.data["vendors"]["hilde"]
-	it.vendor_id = "hilde"
+	# an average (rare) piece from her shelf, over what is sold there, at the level each section starts
+	var c: Dictionary = it.shelf.conf()
 	var last := 0.0
 	for sec in range(1, 6):
+		var at: int = int(c["section_ends"][sec - 2]) + 1 if sec > 1 else int(c["from_level"])
+		var arms: float = it.shelf._asks(at, "mainhand", false, "rare") / 100.0
 		var sum := 0.0
 		for slot in SLOTS:
-			sum += it.price(_smith_id(sec, "heavy", slot))
+			sum += it.shelf._asks(at, slot, false, "rare")
 		var avg := sum / SLOTS.size() / 100.0
 		var before: float = WOODS_GOLD if sec == 1 else float(gold[sec - 1])
-		print("[smith] section %d: a piece costs about %.1f gold, a full set %.1f; the trip before pays %.1f" % [sec, avg, sum / 100.0, before])
+		print("[smith] section %d, level %d: a blue weapon costs %.1f gold, a blue piece of armour %.1f; the trip before pays %.1f" % [sec, at, arms, avg, before])
 		_ok(avg > last, "section %d's pieces cost more than section %d's" % [sec, sec - 1])
-		_ok(before / avg >= 2.0 and before / avg <= 6.0, "the trip before section %d buys %.1f of its pieces (2 to 6)" % [sec, before / avg])
-		for w in ["medium", "light"]:
-			_ok(it.price(_smith_id(sec, w, "chest")) == it.price(_smith_id(sec, "heavy", "chest")), "every weight costs the same in section %d" % sec)
+		_ok(before / avg >= 2.0 and before / avg <= 6.0, "the trip before section %d buys %.1f pieces of armour (2 to 6)" % [sec, before / avg])
+		_ok(before / arms >= 1.5, "and more than one weapon (%.1f)" % (before / arms))
 		last = avg
-	it.vendor_id = ""
-	_ok(float(hilde["tiers"]["rare"]["price"]) >= 3.0, "Hilde marks rare gear up at least threefold")

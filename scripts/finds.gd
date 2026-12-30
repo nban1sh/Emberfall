@@ -128,7 +128,7 @@ func _work_out(r: Dictionary) -> Dictionary:
 	d["rarity"] = str(r.get("rarity", base["rarity"]))
 	if not grade.is_empty():
 		if sec > 0:
-			_crypt_stats(d, sec, stat, grade, q, int(r.get("depth", 0)))
+			_crypt_stats(d, sec, stat, grade, q, int(r.get("depth", 0)), int(r.get("shelf", 0)))
 		else:
 			_outdoor_stats(d, stat, q)
 	_bonuses(d, r)
@@ -139,8 +139,10 @@ func _work_out(r: Dictionary) -> Dictionary:
 	return d
 
 
-## Stats between the last section's set piece and this section's.
-func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: float, depth: int) -> void:
+## Stats between the last section's set piece and this section's. shelf is the level Hilde made the piece
+## for (smith_shelf.gd), 0 for anything found. Hers are measured by the sets as they are worn, with their
+## set_edge, so that what she sells can beat the last boss's piece; found gear by the sets as written.
+func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: float, depth: int, shelf: int = 0) -> void:
 	var slot := str(d["slot"])
 	var piece := str(SLOT_PIECE.get(slot, slot))
 	if bool(d.get("two_hand", false)) and stat != "int":
@@ -155,7 +157,14 @@ func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: f
 	# a storied piece (Morcant's own sword) is better than its rarity, or the smith's plain steel would beat it
 	var span: Array = data["storied_step"] if d.has("flavor") else grade["step"]
 	var step := lerpf(float(span[0]), float(span[1]), q) + float(data["depth_step"]) * depth
-	var mix := func(a: float, b: float) -> float: return lerpf(b * low if last.is_empty() else a, b, step)
+	var was := 1.0
+	var edge := 1.0
+	if shelf > 0:
+		step = items.shelf.step(shelf, str(d["rarity"]), q)
+		if sec > 1:   # the first section has no set before it: Morcant's own sword has to beat her steel
+			was += float(data["set_edge"][sec - 2])
+			edge += float(data["set_edge"][sec - 1])
+	var mix := func(a: float, b: float) -> float: return lerpf(b * low if last.is_empty() else a * was, b * edge, step)
 	d["stats"] = {stat: maxi(1, roundi(mix.call(_main_of(last), _main_of(now)))),
 		"sta": maxi(1, roundi(mix.call(float(last.get("stats", {}).get("sta", 0)), float(now["stats"]["sta"]))))}
 	d.erase("power")
@@ -167,6 +176,9 @@ func _crypt_stats(d: Dictionary, sec: int, stat: String, grade: Dictionary, q: f
 		d["armor"] = maxi(1, roundi(mix.call(float(arm_last.get("armor", 0)), float(arm_now["armor"]))))
 	d["level"] = int(now["level"])
 	d["price"] = roundi(float(now["price"]) * float(grade["price"]))
+	if shelf > 0:
+		d["level"] = shelf
+		d["price"] = items.shelf.list_price(shelf, d, str(d["rarity"]))
 	d["worth"] = sec - 1 + step   # in sets, as "section" counts a set piece
 
 

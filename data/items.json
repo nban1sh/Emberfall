@@ -24330,7 +24330,9 @@
   },
   "vendors": {
     "hilde": {
-      "greeting": "Steel and leather, mended or new. Prove yourself out there and I'll bring out the finer pieces.",
+      "greeting": "Steel and leather, mended or new. I make what I think you can handle, so look in again when you've been down there.",
+      "shelf": {"from_level": 4, "trip_kills": 10, "weapons": 6, "others": 4, "section_ends": [7, 11, 14, 17, 20], "step_first": [0.1, 0.28], "step": [0.08, 0.55], "roll": 0.08, "rarity": {"uncommon": {"chance": 0.55, "step": 0.0, "price": 0.7}, "rare": {"chance": 0.35, "step": 0.1, "price": 1.0}, "epic": {"chance": 0.1, "step": 0.18, "price": 1.7}}, "price": [[4, 100], [7, 150], [8, 200], [11, 330], [14, 500], [17, 750], [20, 1100]], "slot_price": {"mainhand": 1.5, "two_hand": 2.0, "offhand": 1.2, "chest": 1.25, "legs": 1.15, "head": 1.0, "back": 0.9, "hands": 0.85, "feet": 0.85, "wrists": 0.75}, "tiers": [[2], [2, 3], [3, 4], [3, 4], [3, 4]], "armor_slots": ["head", "back", "chest", "wrists", "hands", "legs", "feet"]},
+      "_shelf_note": "Her stock (scripts/smith_shelf.gd): weapons and others are how many pieces she has out, rolled for the player's class and level, and new after trip_kills creatures have died in the crypt or when the player's level changes. Below from_level she sells plain pieces from goods; above it goods is the pool of weapons and shields, and the smith<section>_<weight>_<slot> pieces are the armour's. section_ends: the level at which each crypt section is done; she makes nothing past it until that section's last boss is beaten. step: how far a piece lies between the last section's boss set (0) and this one's (1), as worn, at the start and the end of a section's levels; rarity adds step and roll adds up to that much more. step_first is section 1's, kept low so Morcant's sword beats her steel. price: what she asks for an average piece in silver by level, times slot_price and the rarity's price. tiers: the item tiers (looks) used in each section. Checked by tests/smith_shelf_check.gd.",
       "tiers": {
         "common": {
           "level": 1,
@@ -24349,7 +24351,7 @@
           "price": 4.0
         }
       },
-      "_note": "The fort's main gear vendor. tiers: the level she starts selling each rarity at, and how much she marks it up over the item's price (items.gd vendor_goods, price). Her crypt armour (smith<section>_<weight>_<slot>, made by art-src/economy/smith_stock.py) is one plain line per crypt section and armour weight: it comes out at its shop_from level, two levels before it can be worn, and beats the ordinary finds of that section while staying well under its set and its relics (tests/smith_stock_check.gd). Her weapons run a section behind the crypt: rare ones wait for level 8 (their shop_from), when the Barrow is done, and epic ones for level 12, after the Gaol. Storied pieces (with a flavor) are never for sale: they belong to whoever drops them.",
+      "_note": "The fort's main gear vendor. tiers: how much she marks each rarity up over the item's price (items.gd price), and the level a new character is first offered it at. What she has out is her shelf, below. The smith<section>_<weight>_<slot> pieces in goods are made by art-src/economy/smith_stock.py and give her armour its names and looks; the strength written on them only counts for ones bought before she had a shelf. Storied pieces (with a flavor) are never for sale: they belong to whoever drops them.",
       "goods": [
         "militia_longsword",
         "ironbound_shield",
@@ -24748,7 +24750,7 @@
       "_note": "sets: sells one set piece the player misses for each crypt section whose last boss they have beaten, and a new one only after that boss falls again (loot_odds.gd trader_goods), at price_mult times the listed price. He makes up for bad luck and is no way round the crypt."
     }
   },
-  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts. The woods pay about 3 to 4 gold; a full first trip through the crypt about 7 gold in section 1 and some 110 gold over all five sections, with quests, chests and selling loot (Dec 24 economy pass, which cut crypt coin to about a ninth). Hilde's crypt armour costs about 1.2 gold a piece for section 1 up to about 10 gold for section 5.",
+  "_money_note": "Money is counted in silver; 100 silver = 1 gold, no copper. A new character starts with starting_money, enough for a few draughts. The woods pay about 3 to 4 gold; a full first trip through the crypt about 7 gold in section 1 and some 110 gold over all five sections, with quests, chests and selling loot (Dec 24 economy pass, which cut crypt coin to about a ninth). Hilde asks about 1 to 1.5 gold for a piece in section 1 and up to about 11 gold at level 20, weapons half as much again.",
   "_tier_note": "tier 1-4 (common, uncommon, rare, epic) is set from how the model looks. Price = base by kind x tier (x1, x3, x8, x20). Bases in silver: dagger 6, one-handed weapon or wand 8, bow 10, staff or two-handed 12, shield 7, chest 8, legs 6, head 5, hands 4, feet 4.",
   "_stats_note": "stats: str, agi, int, sta. Stamina gives 10 health each. A class's main stat (classes.json main_stat) adds power and, for str/agi classes, weapon damage. Weapons: dmg [low, high] per swing, speed in seconds per swing, wkind sets the speed and main stat. Starting weapons are a little weaker (2.6 dps) and the level 2 and 3 shop weapons a little stronger (3.3 and 3.6), so the first upgrade is a real one.",
   "armor_weights": {

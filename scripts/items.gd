@@ -30,6 +30,7 @@ var dirty := false
 var rng := RandomNumberGenerator.new()
 var finds = preload("res://scripts/finds.gd").new()   # rolled gear: pieces with their own stats
 var odds = preload("res://scripts/loot_odds.gd").new()   # how often bosses drop set pieces, and luck
+var shelf = preload("res://scripts/smith_shelf.gd").new()   # what Hilde has out: rolled for the player, new after every crypt trip
 var storage = preload("res://scripts/storage.gd").new()  # the strongroom and other places to leave things
 var set_log = preload("res://scripts/set_log.gd").new()      # the set pieces ever found, and who drops them
 var beasts = preload("res://scripts/monster_book.gd").new()   # how many of each creature have been beaten
@@ -47,6 +48,7 @@ func load_data() -> void:
 	rng.randomize()
 	finds.load_data(self)
 	odds.load_data(self)
+	shelf.setup(self)
 	storage.setup(self)
 	set_log.setup(self)
 	beasts.setup(self)
@@ -74,6 +76,7 @@ func reset_new(cls_id: String = "warrior") -> void:
 	equip = {}
 	finds.reset()
 	odds.reset()
+	shelf.reset()
 	storage.reset()
 	set_log.reset()
 	beasts.reset()
@@ -105,8 +108,9 @@ func to_save() -> Dictionary:
 	var locks: Array = locked.keys().filter(func(id): return id in held)
 	for s in buyback:
 		held.append(s["id"])
+	held.append_array(shelf.ids)
 	return {"party_gear": main.party.gear.to_save(), "bags": b, "equip": equip, "money": money, "pairs": true, "finds": finds.to_save(held), "finds_next": finds.next,
-		"storage": storage.to_save(), "odds": odds.to_save(), "collection": set_log.to_save(), "beasts": beasts.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
+		"storage": storage.to_save(), "odds": odds.to_save(), "shelf": shelf.to_save(), "collection": set_log.to_save(), "beasts": beasts.to_save(), "locked": locks, "buyback": buyback.map(func(s): return [s["id"], s["n"], s["paid"]])}
 
 
 func from_save(sv) -> void:
@@ -116,6 +120,7 @@ func from_save(sv) -> void:
 	_empty_bags()
 	finds.from_save(sv.get("finds", null), int(sv.get("finds_next", 1)))
 	odds.from_save(sv.get("odds", null))
+	shelf.from_save(sv.get("shelf", null))
 	main.party.gear.from_save(sv.get("party_gear", null), self)
 	storage.from_save(sv.get("storage", null))
 	var b = sv.get("bags", [])
@@ -886,10 +891,13 @@ var _set_buy_ms := 0   # when a set trader sells again (see buy)
 
 
 ## A vendor's goods. Most shops list them in data. A vendor with "sets" (the Hooded Trader) has a set
-## piece the player misses for each crypt section they have beaten (loot_odds.gd trader_goods).
+## piece the player misses for each crypt section they have beaten (loot_odds.gd trader_goods), and one
+## with a "shelf" (Hilde) a few pieces rolled for the player (smith_shelf.gd).
 func vendor_goods(v: Dictionary) -> Array:
 	if v.get("sets", false):
 		return odds.trader_goods()
+	if v.has("shelf"):
+		return shelf.goods()
 	if v.has("tiers"):
 		var lv: int = main.P.lv if main.P != null else 1
 		return v.get("goods", []).filter(func(id): return lv >= tier_level(v, str(id)))
@@ -937,11 +945,11 @@ func close_vendor() -> void:
 
 
 func buy(id: String) -> void:
-	# A set trader's list moves up when a piece is sold, so the second click of a double click would
-	# buy the next piece at his prices. A piece no longer on his list can't be bought either.
+	# A set trader's list, like Hilde's shelf, moves up when a piece is sold, so the second click of a double click would
+	# buy the next piece as well. A piece no longer on the list can't be bought either.
 	var v := vendor()
 	var trader := bool(v.get("sets", false))
-	if trader:
+	if trader or v.has("shelf"):
 		if Time.get_ticks_msec() < _set_buy_ms or not id in vendor_goods(v):
 			return
 	var p := price(id)
@@ -954,6 +962,9 @@ func buy(id: String) -> void:
 	money -= p
 	if trader:
 		odds.trader_sold(id)
+	elif v.has("shelf"):
+		shelf.sold(id)
+	if trader or v.has("shelf"):
 		_set_buy_ms = Time.get_ticks_msec() + SET_BUY_WAIT_MS
 	hud.chat("loot", "You buy " + str(item(id)["name"]) + " for " + money_text(p) + ".")
 	_changed()
@@ -1181,6 +1192,8 @@ func for_class(ids: Array) -> Array:
 
 func on_kill(t) -> void:
 	beasts.note(t)
+	if main.wd.has_crypt() and main.wd.in_crypt(t.x, t.z):
+		shelf.killed()
 	var tb: Dictionary = data.get("loot", {}).get(str(t.mob_type), {})
 	if tb.is_empty():
 		return

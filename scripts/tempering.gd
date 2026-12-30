@@ -300,7 +300,7 @@ func dropped_by(t, table: Dictionary) -> Array:
 ## or the forge can't burn its section's ember yet. Only gear from the crypt holds embers.
 func scrap_of(id: String) -> Array:
 	var d: Dictionary = main.items.item(id)
-	if not d.has("slot"):
+	if not d.has("slot") or record(id).has("shelf"):   # Hilde's steel never lay in the crypt: no ember in it
 		return []
 	var sec := int(d.get("section", record(id).get("sec", 0)))
 	var kind := str(d.get("rarity", ""))
