@@ -713,8 +713,8 @@
       0,
       "evis"
      ],
-     "heal_pct": 0.06,
-     "desc": "A brutal finishing strike. Drinks back 6% of your health.",
+     "heal_pct": 0.12,
+     "desc": "A brutal finishing strike. Drinks back 12% of your health.",
      "anim": "attack_heavy"
     },
     "gouge": {

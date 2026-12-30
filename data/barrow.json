@@ -46077,7 +46077,7 @@
    "part": "The Barrow",
    "section": 1,
    "mob_hp": 1.23,
-   "mob_dmg": 1.23
+   "mob_dmg": 1.72
   },
   {
    "n": 4,
@@ -46099,7 +46099,7 @@
    "part": "The Gaol of Oaths",
    "section": 2,
    "mob_hp": 1.73,
-   "mob_dmg": 1.73
+   "mob_dmg": 2.16
   },
   {
    "n": 5,
@@ -46121,7 +46121,7 @@
    "part": "The Gaol of Oaths",
    "section": 2,
    "mob_hp": 1.83,
-   "mob_dmg": 1.83
+   "mob_dmg": 2.29
   },
   {
    "n": 6,
@@ -46143,7 +46143,7 @@
    "part": "The Gaol of Oaths",
    "section": 2,
    "mob_hp": 1.79,
-   "mob_dmg": 1.79
+   "mob_dmg": 2.24
   },
   {
    "n": 7,

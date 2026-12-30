@@ -4,7 +4,7 @@ extends "res://tests/caster_talents_check.gd"
 ## to be broken, heals and drinks potions. Prints one line a boss
 ## (hit: marked blows taken a fight / how often they filled the wound, see boss_fights.gd _strike); this is what data/bosses.json
 ## "hp" and "dmg" are set with.
-##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full  mates=sela,brannoc  sets=on|off (set bonuses)  lit=5 (braziers lit on the boss's floor; cold ones make the boss stronger)  per_cold=0.2 (instead of barrow.json's)  again=1 (Vurn beaten before, so nothing wards him)  fixate=off|12,18,6 (first turn, seconds between turns, seconds each lasts, for the bosses that have one)  harder=1.3,1.2 (health and blow of every boss, instead of bosses.json's)  log=hits|1|party|dps|gear
+##   -- boss=gutmaw,skrag  spec=bulwark,pyre  lv=8 (instead of the usual level)  runs=6  party=0|1|2  skill=good|fair|none  gear=last|half|full|shelf (half, and what one visit to Hilde's shelf improves)  mates_gear=on|off (companions wear their own share of the same gear, or none)  mates=sela,brannoc  sets=on|off (set bonuses)  lit=5 (braziers lit on the boss's floor; cold ones make the boss stronger)  per_cold=0.2 (instead of barrow.json's)  again=1 (Vurn beaten before, so nothing wards him)  fixate=off|12,18,6 (first turn, seconds between turns, seconds each lasts, for the bosses that have one)  harder=1.3,1.2 (health and blow of every boss, instead of bosses.json's)  tune=1.0,0.9 (times the health and blow of the bosses fought)  feed=20,0.05 (Gutmaw's ledge: seconds, health back for each left alive)  party_hp=0.3 (instead of bosses.json's)  help=on|off (help fallen companions up, when no mark is near)  numb=0.06 (Assassin: softer blows for each dose of venom)  evis=0.12 (Stalker: health Eviscerate gives back)  log=hits|1|party|dps|gear
 const STK := preload("res://tests/stalker_talents_check.gd")
 const LV := {"bonecaller": 6, "gutmaw": 8, "hollow_king": 11, "keeper_hollis": 14, "mother_wrack": 16, "gaoler": 19, "gorrak": 22, "brood_queen": 24, "skrag": 27,
 	"court_captain": 29, "pale_huntsman": 32, "queen_ysmere": 34,
@@ -18,7 +18,7 @@ const PRESS := {
 const SAVERS := {"wind": 0.55, "wall": 0.45, "evasion": 0.5, "sanctuary": 0.4}
 const DT := 0.05
 const SPEC_LV := 7   # where the specializations begin (spec_level in data/talents.json)
-var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "5", "per_cold": "", "again": "0", "harder": "", "fixate": ""}
+var arg := {"boss": "", "spec": "", "lv": "", "runs": "4", "party": "0", "skill": "good", "gear": "half", "mates": "sela,brannoc", "log": "", "sets": "on", "lit": "5", "per_cold": "", "again": "0", "harder": "", "fixate": "", "mates_gear": "on", "tune": "", "feed": "", "party_hp": "", "help": "on", "numb": "", "evis": ""}
 var potions := 0
 
 
@@ -40,6 +40,7 @@ func _process(_d: float) -> bool:
 			elif arg["fixate"] != "" and main.fights.data[k].has("fixate"):
 				var v: PackedStringArray = arg["fixate"].split(",")
 				main.fights.data[k]["fixate"] = {"first": float(v[0]), "every": float(v[1]), "secs": float(v[2])}
+		_try_numbers()
 		main.crypt.deep["seals"] = LV.keys() if arg["again"] == "1" else []
 		if arg["sets"] == "off":
 			main.sets.data["sets"] = {}
@@ -48,6 +49,50 @@ func _process(_d: float) -> bool:
 				_boss(b)
 		quit(0)
 	return false
+
+
+## Numbers to try out, given on the command line, in place of the data's own.
+func _try_numbers() -> void:
+	var fights = main.fights
+	if arg["party_hp"] != "":
+		fights.rules["party_hp"] = float(arg["party_hp"])
+	if arg["numb"] != "":
+		main.talents.data["trees"]["stalker"]["specs"]["assassin"]["mods"]["venom_numb"] = float(arg["numb"])
+	if arg["evis"] != "":
+		main.combat.cd["classes"]["stalker"]["abilities"]["evis"]["heal_pct"] = float(arg["evis"])
+	if arg["tune"] != "":
+		var v: PackedStringArray = arg["tune"].split(",")
+		for k in LV:
+			fights.data[k]["hp"] = float(fights.data[k]["hp"]) * float(v[0])
+			fights.data[k]["dmg"] = float(fights.data[k]["dmg"]) * float(v[1])
+	if arg["feed"] != "":
+		var v: PackedStringArray = arg["feed"].split(",")
+		for ph in fights.data["gutmaw"]["phases"]:
+			for st in ph.get("do", []):
+				if st.has("perch"):
+					st["time"] = float(v[0])
+					st["heal"] = float(v[1])
+
+
+## Helps a fallen companion up while nothing is about to land. True when that is what this instant is for.
+func _helping(m) -> bool:
+	var P = main.P
+	var up = main.party.pick_up
+	if arg["help"] != "on" or int(arg["party"]) == 0 or P.cast != null or P.hp < P.max_hp * 0.5:
+		return false
+	var down: Array = main.party.members().filter(func(e): return e.dead)
+	if down.is_empty() or m.dead or not m.ex.get("st", {}).get("adds", []).filter(func(a): return not a.dead).is_empty():
+		return false
+	var e = down[0]
+	P.auto = null
+	if up.lifting != null:
+		return true
+	if up.beside() == null:
+		main._move_toward(P, e.x, e.z, 7.5 * main.combat.speed_mult(P), DT)
+		P.moving = true
+	elif P.gcd <= 0.0:
+		up.start()
+	return true
 
 
 func _boss(b: String) -> void:
@@ -99,29 +144,71 @@ func _ready_up(sp: String, b: String) -> void:
 		for id in [{"warrior": "warden_blade", "arcanist": "sparkwood_staff", "stalker": "whisper_blades", "cleric": "dawn_mace"}[cls], "boarhide_gloves", "pathfinder_boots"]:
 			for i in 2 if id == "whisper_blades" else 1:
 				it.equip[it.slot_for(id)] = id
+	var got := _set_pieces(cls, sp, fl, lv >= 10)
+	for id in got:
+		for i in 2 if it.defs[id].get("pair", false) else 1:
+			it.equip[it.slot_for(id)] = id
+	if arg["gear"] == "shelf":
+		_shop(sec)
+	# companions get a roll of their own from every kill (party_gear.gd), so they keep about level with the player
+	main.party.gear.worn = {}
+	if arg["mates_gear"] == "on":
+		for e in main.party.advs:
+			var mine := {}
+			var n_ring := 0
+			for id in _set_pieces(e.cls_id, "", fl, false):
+				var slot: String = it.defs[id]["slot"]
+				if slot == "ring":
+					n_ring += 1
+					slot = "ring%d" % n_ring
+				mine[slot] = id
+				if it.defs[id].get("pair", false):
+					mine["offhand"] = id
+			main.party.gear.worn[e.adv_id] = mine
+	it._refresh_stats()
+	if arg["log"] == "gear":
+		var P = main.P
+		print("[gear] %s %s lv %d hp %d armor %d wd %s bonus %s talents %d free %s\n   %s" % [sp, b, P.lv, P.max_hp, P.armor, str(P.get("dmg")), str(it.get("bonus")), main.talents.taken.size() if "taken" in main.talents else -1, main.talents.spec if "spec" in main.talents else "?", str(it.equip)])
+
+
+## The set pieces a class has by floor fl: the last section's, and those of this one that gear= says.
+func _set_pieces(cls: String, sp: String, fl: int, spec: bool) -> Array:
+	var out := []
+	var sec: int = (fl - 1) / 3
 	for s in [sec, sec + 1]:
 		var pieces: Array = []
 		if s == sec or arg["gear"] == "full":
 			pieces = ["feet", "hands", "wrists", "ring_a", "legs", "back", "head", "ring_b", "chest", "neck", "weapon", "shield", "great", "arms", "off"]
-		elif arg["gear"] == "half":
+		elif arg["gear"] in ["half", "shelf"]:
 			if fl % 3 != 1:
 				pieces += ["feet", "hands", "wrists"]
 			if fl % 3 == 0:
 				pieces += ["legs", "head", "back"]
 		if s == 0:
 			continue
-		for id in it.defs:
-			var d: Dictionary = it.defs[id]
-			if int(d.get("section", 0)) != s or not cls in d["classes"] or (d.has("specs") and not sp in d["specs"]) or (s != sec and not d["piece"] in pieces):
+		for id in main.items.defs:
+			var d: Dictionary = main.items.defs[id]
+			if int(d.get("section", 0)) != s or not cls in d["classes"] or (sp != "" and d.has("specs") and not sp in d["specs"]) or (s != sec and not d["piece"] in pieces):
 				continue
-			if str(d["piece"]) in (["weapon", "shield"] if sp == "reaver" and lv >= 10 else ["great"]):
+			if str(d["piece"]) in (["weapon", "shield"] if sp == "reaver" and spec else ["great"]):
 				continue
-			for i in 2 if d.get("pair", false) else 1:
-				it.equip[it.slot_for(id)] = id
-	it._refresh_stats()
-	if arg["log"] == "gear":
-		var P = main.P
-		print("[gear] %s %s lv %d hp %d armor %d wd %s bonus %s talents %d free %s\n   %s" % [sp, b, P.lv, P.max_hp, P.armor, str(P.get("dmg")), str(it.get("bonus")), main.talents.taken.size() if "taken" in main.talents else -1, main.talents.spec if "spec" in main.talents else "?", str(it.equip)])
+			out.append(id)
+	return out
+
+
+## Buys whatever is better than what is worn from one of Hilde's shelves (smith_shelf.gd).
+func _shop(sec: int) -> void:
+	var it = main.items
+	var lv: int = mini(main.P.lv, int(it.shelf.conf()["section_ends"][sec]))
+	if lv < int(it.shelf.conf()["from_level"]):
+		return
+	for id: String in it.shelf._rolled(lv):
+		var d: Dictionary = it.item(id)
+		var slot: String = str(d["slot"])
+		if it._worth(d) > it._worth(it.item(str(it.equip.get(slot, "")))):
+			it.equip[slot] = id
+			if main.p_class == "stalker" and slot == "mainhand":
+				it.equip["offhand"] = id
 
 
 ## One fight. Returns [won, seconds, the player's lowest health, the boss's health left].
@@ -133,6 +220,7 @@ func _play(sp: String, b: String) -> Array:
 	for c in main.items.corpses.duplicate():
 		main.items._drop_corpse(c)
 	fights._wipe_t = 0.0
+	main.party.pick_up.lifting = null
 	var ar: Dictionary = fights.arenas[b]
 	main.crypt.level = int(ar["level"])
 	# the floor's braziers: the first "lit" of them burn, the rest are cold (crypt.gd boss_mult)
@@ -279,6 +367,8 @@ func _think(sp: String, m) -> void:
 			_try("mend")
 		P.target = t
 	if t == null:
+		return
+	if _helping(m):
 		return
 	# get into reach, but not into fire
 	var reach: float = (2.2 + t.r) if melee else 20.0
