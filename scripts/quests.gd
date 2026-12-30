@@ -6,7 +6,7 @@ const Mendroot := preload("res://scripts/mendroot.gd")
 const YELLOW := Color("#ffd23a")
 const GREY := Color("#b0b0b0")
 const MAIN_COL := Color("#ffae3d")   # main story quests in the log and the tracker: amber, with a gold diamond
-const SIDE_COL := Color("#b9cde0")   # side quests: a cool grey-blue, with a hollow diamond
+const SIDE_COL := Color("#45e0cc")   # side quests: turquoise (waystones are blue), with a hollow diamond; also on the maps and over heads
 
 var main
 var hud
@@ -91,6 +91,8 @@ func active() -> Array:
 	for q in list:
 		if str(st(str(q["id"])).get("s", "")) == "a":
 			out.append(q)
+	if not st("bounty").is_empty() and by_id.has("bounty"):
+		out.append(by_id["bounty"])   # the contract from the bounty board (bounties.gd)
 	return out
 
 
@@ -166,6 +168,11 @@ func colour_of(q: Dictionary) -> Color:
 	return MAIN_COL if is_main(q) else SIDE_COL
 
 
+## The colour of its marks on the maps and over people's heads.
+func mark_colour(q: Dictionary) -> Color:
+	return YELLOW if is_main(q) else SIDE_COL
+
+
 ## The same quests with the main story ones first, each kind kept in its own order.
 func main_first(qs: Array) -> Array:
 	return qs.filter(func(q): return is_main(q)) + qs.filter(func(q): return not is_main(q))
@@ -189,28 +196,16 @@ func done_count() -> int:
 	return n
 
 
-## "!" for a quest to give, "?" (yellow) to turn in, "?" (grey) in progress, "" for nothing.
+## "!" for a quest to give, "?" to turn in, "?" (grey) in progress, "" for nothing. Yellow for the main
+## story, which comes first where someone has both, and turquoise for the rest.
 func npc_mark(npc_id: String) -> Dictionary:
-	if npc_id == "":
-		return {}
-	var m := {}
-	for q in list:
-		var s := st(str(q["id"]))
-		var mine := turn_in_of(q) == npc_id
-		if str(s.get("s", "")) == "a" and mine and is_ready(q):
-			return {"s": "?", "c": YELLOW}
-		if available(q) and str(q["giver"]) == npc_id:
-			m = {"s": "!", "c": YELLOW}
-		elif m.is_empty() and str(s.get("s", "")) == "a" and mine:
-			m = {"s": "?", "c": GREY}
-	return m
+	return npc_marks().get(npc_id, {})
 
 
-## The same for everybody at once: npc id -> mark. Asking person by person went through every quest
-## for each of them, a hitch twice a second.
+## The same for everybody at once: npc id -> mark. Ask once for all of them: it goes through every quest.
 func npc_marks() -> Dictionary:
 	var out := {}
-	var rank := {}   # npc id -> 3 to hand in, 2 to offer, 1 under way
+	var rank := {}   # npc id -> twice 3 to hand in, 2 to offer, 1 under way, and one more for the main story
 	for q in list:
 		var who := ""
 		var r := 0
@@ -220,9 +215,10 @@ func npc_marks() -> Dictionary:
 		elif available(q):
 			who = str(q["giver"])
 			r = 2
-		if who != "" and r > int(rank.get(who, 0)):
-			rank[who] = r
-			out[who] = [{}, {"s": "?", "c": GREY}, {"s": "!", "c": YELLOW}, {"s": "?", "c": YELLOW}][r]
+		var order := r * 2 + int(is_main(q))
+		if who != "" and order > int(rank.get(who, 0)):
+			rank[who] = order
+			out[who] = {"s": "!" if r == 2 else "?", "c": GREY if r == 1 else mark_colour(q)}
 	return out
 
 
@@ -424,6 +420,8 @@ func complete(id: String) -> void:
 
 func abandon(id: String) -> void:
 	main.quests.erase(id)
+	if id == main.bounties.ID:
+		main.bounties.dropped()
 	_changed()
 
 
@@ -525,6 +523,8 @@ func quest_areas(q: Dictionary) -> Array:
 	var out: Array = []
 	var C: float = wd.C
 	var qid := str(q["id"])
+	if qid == main.bounties.ID:
+		return main.bounties.areas()
 	if is_ready(q):
 		var e = _npc_ent(turn_in_of(q))
 		if e != null:

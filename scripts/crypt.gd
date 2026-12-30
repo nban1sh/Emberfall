@@ -182,6 +182,7 @@ func _process(delta: float) -> void:
 		surprises.enter(lv)
 		_park(lv)
 		main.omens.settle()
+		main.bounties.enter(lv)
 		if lv > 0:
 			var li: Dictionary = wd.cr["level_info"][lv - 1]
 			main.hud.banner(str(li.get("name", "")), str(li.get("part", wd.cr.get("name", ""))) + ", level " + str(lv) + " of " + str(wd.cr.get("level_info", []).size()) + "\nOmen: " + str(main.omens.current()["name"]))
@@ -194,6 +195,7 @@ func _process(delta: float) -> void:
 	var eye: Vector3 = main.cam.global_position
 	main.get_viewport().use_occlusion_culling = leave_out and (cb.hides(level, eye) if level > 0 else main.wb.fort.hides(eye, main.cam.far))
 	main.omens.tick(dt)
+	main.bounties.tick(dt)
 	if going != "":
 		_set_out_tick(dt)
 	t_slow -= dt
@@ -1652,7 +1654,7 @@ func _light_hud(show: bool) -> void:
 	var high: PackedStringArray = []
 	if _cold_brazier() != null:
 		low.append(main.keys.fill("[{interact}] Light the brazier"))
-	for line: String in (secrets.hud_text() + surprises.hud_text()).split("\n", false):
+	for line: String in (secrets.hud_text() + surprises.hud_text() + main.bounties.hud_text()).split("\n", false):
 		if line.begins_with("Hidden rooms found"):
 			var i: int = line.find("    [")
 			high.append(line if i < 0 else line.left(i))

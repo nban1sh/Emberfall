@@ -361,7 +361,7 @@ func _respawn(m) -> void:
 	else:
 		root.queue_free()
 	remove(m)
-	if m.ex.get("add", false) or main.crypt.fallen.stays_down(m):
+	if m.ex.get("add", false) or m.ex.get("bounty", false) or main.crypt.fallen.stays_down(m):
 		return
 	var nm = spawn_mob(str(m.spawn[0]), m.spawn[1])
 	nm.spawn = m.spawn
@@ -1998,7 +1998,7 @@ func _mob_ai(m, dt: float) -> void:
 				if m.label != null:
 					m.label.visible = false
 			m.ex = {"base_dmg": m.dmg, "add": m.ex.get("add", false), "tough": m.ex.get("tough", false),
-				"risen": m.ex.get("risen", false), "no_xp": m.ex.get("no_xp", false), "no_omen": m.ex.get("no_omen", false)}
+				"risen": m.ex.get("risen", false), "no_xp": m.ex.get("no_xp", false), "no_omen": m.ex.get("no_omen", false), "bounty": m.ex.get("bounty", false)}
 		return
 	for e in m.threat.keys():
 		if e.dead:

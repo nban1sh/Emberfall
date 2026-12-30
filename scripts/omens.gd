@@ -130,12 +130,16 @@ func enter(fl: int) -> void:
 	goals.tell()
 
 
+## Whether the trip was more than a look inside.
+func _settled() -> bool:
+	return float(trip["t"]) >= float(data["trip"]["settled"]) or not trip["won"].is_empty() or trip["fell"]
+
+
 ## A new trip. One that was over in a moment keeps its omens, so there is no point in going in and out
 ## of the door until a favourite comes up.
 func _begin() -> void:
-	var settled: bool = float(trip["t"]) >= float(data["trip"]["settled"]) or not trip["won"].is_empty() or trip["fell"]
 	var fresh := NONE.duplicate(true)
-	if settled or trip["omens"].is_empty():
+	if _settled() or trip["omens"].is_empty():
 		fresh["before"] = trip["omens"]
 		main.crypt.surprises.new_trip()
 	else:
@@ -162,6 +166,7 @@ func _draw(fl: int) -> String:
 func _end() -> void:
 	if trip_luck() > 0.0:
 		main.hud.event("Your crypt trip is over, and its loot luck with it.")
+	var real := _settled()
 	trip["on"] = false
 	trip["fell"] = trip["fell"] or not trip["won"].is_empty()   # the next trip draws anew
 	trip["won"] = []
@@ -169,6 +174,8 @@ func _end() -> void:
 	main.crypt.fallen.refill()
 	_save()
 	main.portal.trip_over()
+	if real:
+		main.bounties.trip_over()
 
 
 ## The player died.

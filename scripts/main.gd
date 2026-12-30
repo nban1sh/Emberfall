@@ -27,6 +27,8 @@ const Tempering = preload("res://scripts/tempering.gd")
 const ArmorSets = preload("res://scripts/armor_sets.gd")
 const TemperUI = preload("res://scripts/temper_ui.gd")
 const BankUI = preload("res://scripts/bank_ui.gd")
+const Bounties = preload("res://scripts/bounties.gd")
+const BountyUI = preload("res://scripts/bounty_ui.gd")
 const House = preload("res://scripts/house.gd")
 const EmberForge = preload("res://scripts/ember_forge.gd")
 const Shrine = preload("res://scripts/shrine.gd")
@@ -189,6 +191,8 @@ var tempering     # tempering.gd: gear heated at the Ember Forge
 var sets          # armor_sets.gd: what wearing several pieces of a set does
 var temper_ui
 var bank_ui
+var bounties                     # the bounty board in the fort (bounties.gd) and its window
+var bounty_ui
 var forge         # ember_forge.gd
 var shrine        # shrine.gd
 var house         # house.gd: the player's house in the fort
@@ -400,6 +404,10 @@ func _ready() -> void:
 	temper_ui.setup(hud, tempering)
 	bank_ui = BankUI.new()
 	bank_ui.setup(hud, items)
+	bounty_ui = BountyUI.new()
+	bounty_ui.setup(hud, self)
+	bounties = Bounties.new()
+	bounties.setup(self)
 	spellbook_ui = SpellbookUI.new()
 	spellbook_ui.setup(hud, bar)
 	hud.dress_menu()
@@ -1178,6 +1186,7 @@ func start_new(nm: String, skin: String, hair: String, female: bool = false, fac
 	items.reset_new(p_class)
 	crypt.forget_deep()
 	portal.reset()
+	bounties.reset()
 	_create_player(clean)
 	party.from_save([])
 	yaw = 0.0
@@ -1267,6 +1276,7 @@ func continue_game() -> void:
 	walking = bool(sv.get("walking", false))
 	quests = {}
 	var sq = sv.get("quests", {})
+	bounties.from_save(sv.get("bounties", null), sq if sq is Dictionary else {})   # before the quests: its contract is one of them
 	if sq is Dictionary:
 		for qid in sq:
 			var st = sq[qid]
@@ -2797,7 +2807,7 @@ func interact() -> void:
 		_looted_at = Time.get_ticks_msec()
 		items.open_loot(c)
 		return
-	if inside and crypt.use_beside() or portal.use() or house.use() or bank_ui.use():
+	if bounties.use() or inside and crypt.use_beside() or portal.use() or house.use() or bank_ui.use():
 		return
 	if _talk_nearest():
 		return
@@ -3111,7 +3121,7 @@ func _save() -> void:
 		"quests": quests,
 		"items": items.to_save(),
 		"talents": talents.to_save(), "enchants": enchants.to_save(),
-		"bar": bar.to_save(), "lessons": lessons.to_save(), "portal": portal.to_save(),
+		"bar": bar.to_save(), "lessons": lessons.to_save(), "portal": portal.to_save(), "bounties": bounties.to_save(),
 		"test": test_mode, "god": god_mode,
 	}
 	# Write to a temp file first, then swap it in, keeping the last good save as .bak.

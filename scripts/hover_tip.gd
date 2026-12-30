@@ -234,7 +234,7 @@ func _quest_lines(kinds: Array, target: String) -> Array:
 				continue
 			var have: int = main.qs.prog_of(str(q["id"]), i)
 			if have < int(o["count"]):
-				out.append(_line("Quest: %s (%d/%d)" % [q["title"], have, int(o["count"])], GOLD))
+				out.append(_line("Quest: %s (%d/%d)" % [q["title"], have, int(o["count"])], main.qs.mark_colour(q)))
 	return out
 
 
@@ -324,6 +324,8 @@ func _spots() -> Array:
 		var chest: Vector2 = main.bank_ui.chest
 		if chest != Vector2.ZERO:
 			out.append(_spot(Vector3(chest.x, wd.ground_y(chest.x, chest.y) + 0.6, chest.y), "Your chest", [_line("Your bank."), _hint(beside + " to open it")]))
+		var board: Vector2 = main.bounties.at
+		out.append(_spot(Vector3(board.x, wd.ground_y(board.x, board.y) + 1.5, board.y), "Bounty board", [_line("Paid work in the crypt."), _hint(beside + " to read it")]))
 		var alt = main.shrine.root
 		if alt != null:
 			out.append(_spot(alt.position + Vector3(0, 1.3, 0), "Ember shrine", [_hint("Click it, or press {interact} beside it")], true, 60.0))
@@ -381,7 +383,7 @@ func map_card(at: Vector2) -> Array:
 				add.call(Vector2(b["pos"].x, b["pos"].z), 9.0, [_title("Brazier"), _line("Burning." if b["lit"] else "Cold. Light it to weaken this floor's boss.")])
 	found.sort_custom(func(a, b): return a[0] < b[0])
 	var out: Array = [] if found.is_empty() else (found[0][1] as Array).duplicate()
-	# the gold circles and "?" of quests: every one the mouse is inside
+	# the circles and "?" of quests: every one the mouse is inside
 	for a in main.qs.areas:
 		if fl > 0 and wd.crypt_level(a["p"].x / wd.C - wd.CT0) != fl:
 			continue
@@ -392,12 +394,12 @@ func map_card(at: Vector2) -> Array:
 			continue
 		if bool(a["ready"]):
 			var to = main.qs._npc_ent(main.qs.turn_in_of(q))
-			out.append(_title(str(q["title"])))
+			out.append(_title(str(q["title"]), main.qs.mark_colour(q)))
 			out.append(_line("Ready to hand in" + (" to %s." % to.name if to != null else "."), GOOD))
 		else:
 			var i := int(a["i"])
 			var o: Dictionary = q["objectives"][i]
-			out.append(_title(str(q["title"])))
+			out.append(_title(str(q["title"]), main.qs.mark_colour(q)))
 			out.append(_line("%s (%d/%d)" % [o.get("label", "Objective"), main.qs.prog_of(str(q["id"]), i), int(o["count"])]))
 	return out
 

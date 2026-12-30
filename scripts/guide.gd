@@ -36,7 +36,13 @@ func refresh() -> void:
 	step = find()
 	label.visible = not step.is_empty()
 	if label.visible:
+		label.add_theme_color_override("font_color", _col())
 		label.text = "Next: " + str(step["text"]) + _way(step)
+
+
+## Gold, or the side quests' colour when it is one of those.
+func _col() -> Color:
+	return qs.SIDE_COL if step.get("side", false) else GOLD
 
 
 ## The story quest under way, or {}.
@@ -75,6 +81,7 @@ func find() -> Dictionary:
 	if main.P.lv < lv and not qs.is_ready(q) and main.crypt.level == 0:
 		var other := _other_work()
 		if not other.is_empty():
+			other["side"] = not qs.is_main(other["quest"])
 			other["text"] = "Reach level %d. %s" % [lv, other["text"]]
 			return other
 	var s := _for(q)
@@ -143,6 +150,7 @@ func _other_work() -> Dictionary:
 			if s.has("p") and s["p"].distance_to(_here()) < near:
 				near = s["p"].distance_to(_here())
 				best = s
+				best["quest"] = q
 		if not best.is_empty():
 			return best
 	return {}
@@ -186,13 +194,13 @@ func draw_small(c: Control, ctr: Vector2, px_per_m: float) -> void:
 	var d: Vector2 = (step["p"] - _here()) * px_per_m
 	var edge := ctr - Vector2(11, 11)
 	if absf(d.x) <= edge.x and absf(d.y) <= edge.y:
-		c.draw_arc(ctr + d, 7.0, 0.0, TAU, 24, GOLD, 2.0)
+		c.draw_arc(ctr + d, 7.0, 0.0, TAU, 24, _col(), 2.0)
 		return
 	var at := ctr + d * minf(edge.x / maxf(absf(d.x), 0.001), edge.y / maxf(absf(d.y), 0.001))
 	var u := d.normalized()
 	var s := Vector2(-u.y, u.x)
 	var pts := PackedVector2Array([at + u * 9.0, at - u * 6.0 + s * 7.0, at - u * 6.0 - s * 7.0])
-	c.draw_colored_polygon(pts, GOLD)
+	c.draw_colored_polygon(pts, _col())
 	pts.append(pts[0])
 	c.draw_polyline(pts, Color.BLACK, 1.5)
 
@@ -200,7 +208,7 @@ func draw_small(c: Control, ctr: Vector2, px_per_m: float) -> void:
 ## On the big map, which shows the woods only: a ring round the next step.
 func draw_big(c: Control, to_px: Callable) -> void:
 	if step.has("p") and not main.wd.in_crypt(step["p"].x, step["p"].y):
-		c.draw_arc(to_px.call(step["p"]), 13.0, 0.0, TAU, 32, GOLD, 3.0)
+		c.draw_arc(to_px.call(step["p"]), 13.0, 0.0, TAU, 32, _col(), 3.0)
 
 
 ## Where the player is, or their front door while they are at home (house.gd).
