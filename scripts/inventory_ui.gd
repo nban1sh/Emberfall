@@ -963,10 +963,16 @@ func _vend_buy(npc, v: Dictionary) -> void:
 		none.custom_minimum_size = Vector2(420, 0)
 		vend_box.add_child(none)
 		return
+	if all.is_empty() and v.has("shelf"):
+		var bare: Label = hud._wrap("You've cleared the shelf! Go down into the crypt, and I'll have new pieces when you're back.", 14)
+		bare.custom_minimum_size = Vector2(420, 0)
+		vend_box.add_child(bare)
+		return
 	var tools := HBoxContainer.new()
 	vend_box.add_child(tools)
 	var mine: Button = hud._button("For my class" if vend_mine else "All gear", func(): vend_mine = not vend_mine; _fill_vendor(npc))
 	mine.tooltip_text = "Show only gear with your class's main stat, or everything the merchant has."
+	mine.visible = not v.has("shelf")   # her shelf is made for the player's class already
 	tools.add_child(mine)
 	var si := 0
 	for k in VEND_SORTS.size():
@@ -1036,8 +1042,10 @@ func _vend_buy(npc, v: Dictionary) -> void:
 		_vend_row(list, id, 1, it.buy.bind(id), "buy", sub, T_GOLD if afford else T_RED, "Buy", afford, gtxt, gcol)
 	if v.get("sets", false):
 		vend_box.add_child(hud._label("One piece for each section you have beaten. Beat its last boss again for another.", 13, hud.DIM))
+	if v.has("shelf"):
+		vend_box.add_child(hud._label("New pieces after every trip into the crypt, and as you grow stronger.", 13, hud.DIM))
 	# What a smith with tiers brings out next.
-	var nt: Array = it.next_tier(v)
+	var nt: Array = [0, ""] if v.has("shelf") else it.next_tier(v)
 	if int(nt[0]) > 0:
 		var who := str(npc.name).split(" ")[0]
 		var rname := str(it.data["rarity"].get(str(nt[1]), {}).get("name", nt[1])).to_lower()

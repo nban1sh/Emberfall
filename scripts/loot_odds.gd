@@ -114,6 +114,18 @@ func _only_plain(sd: Dictionary) -> Array:
 	return items.set_pool(sd, true).filter(func(id): return not have.has(id))
 
 
+## Whether the player has beaten a section's last boss.
+func passed(sec: int) -> bool:
+	if beaten.has(sec):
+		return true
+	# characters from before beaten was kept: the stair that boss held is open
+	for t in items.data["loot"]:
+		var sd: Dictionary = items.data["loot"][t].get("set_drop", {})
+		if bool(sd.get("last", false)) and int(sd["section"]) == sec and items.main.crypt.deep["seals"].has(str(t)):
+			return true
+	return false
+
+
 # ---------------- the Hooded Trader ----------------
 ## One missing set piece for each section whose last boss the player has beaten. A piece that is sold
 ## leaves its place empty until that boss falls again.
@@ -124,8 +136,7 @@ func trader_goods() -> Array:
 		if not bool(sd.get("last", false)):
 			continue
 		var sec := int(sd["section"])
-		# characters from before beaten was kept: the stair that boss held is open
-		if not beaten.has(sec) and not items.main.crypt.deep["seals"].has(str(t)):
+		if not passed(sec):
 			continue
 		if stall.has(sec) and str(stall[sec]) == "":
 			continue

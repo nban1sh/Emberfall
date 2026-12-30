@@ -1,5 +1,5 @@
 extends SceneTree
-## Shop pictures: Hilde's window at levels 1, 6 and 10 (what she brings out as you level), the Sell
+## Shop pictures: Hilde's window at levels 1, 6 and 10 (her shelf, new at each), the Sell
 ## and Buy back pages, and Marta's plain stock. Needs a display; saves PNGs to "-- shots=<folder>".
 ## Run with: godot --path . --rendering-driver opengl3 --script res://tests/shop_look.gd -- shots=/tmp/shop
 const SCREEN := Vector2(1920, 1080)
@@ -58,6 +58,7 @@ func _run() -> void:
 	main.P.x = hilde.x + 1.0
 	main.P.z = hilde.z
 	for lv in [1, 6, 10]:
+		it.odds.beaten = [1, 2, 3, 4, 5]
 		main.combat.init_player(main.P, lv, 0)
 		it.money = [60, 900, 4000][[1, 6, 10].find(lv)]
 		it.open_vendor(hilde)
