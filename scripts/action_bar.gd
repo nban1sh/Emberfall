@@ -71,7 +71,10 @@ func item_of(id: String) -> String:
 func usable() -> Array:
 	var out: Array = [POTION]
 	for id in main.items.defs:
-		if main.items.defs[id].has("use") and id != main.items.potion_id():
+		var use := str(main.items.defs[id].get("use", ""))
+		if use == "mana" and main.combat.res_kind() != "mana":
+			continue   # a class with no mana can't drink it
+		if use != "" and id != main.items.potion_id():
 			out.append(str(id))
 	return out
 

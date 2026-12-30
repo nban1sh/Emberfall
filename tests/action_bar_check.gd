@@ -307,6 +307,7 @@ func _run() -> void:
 		main.spellbook_ui.refresh()
 		await _frames(3)
 		_ok(main.spellbook_ui.rows.size() == kit.size() + bar.usable().size(), cls + " has its spellbook")
+		_ok(main.spellbook_ui.rows.has("mana_draught") == (main.combat.res_kind() == "mana"), cls + " is offered the Mana Draught only if it uses mana")
 		_paintings()
 		await _shot(cls)
 	print("[bar] ", "PASS" if fails == 0 else "%d FAILED" % fails)
