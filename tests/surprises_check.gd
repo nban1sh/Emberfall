@@ -43,6 +43,12 @@ func _process(_d: float) -> bool:
 	return false
 
 
+## The buffs a bargain could have left. Unchained is left out: clearing the floor, as _visit does, earns
+## it, and it has nothing to do with the shrine.
+func _buffs() -> Array:
+	return main.P.buffs.filter(func(x): return x["id"] != "unchained")
+
+
 func _go(p: Vector3) -> void:
 	main.P.x = p.x
 	main.P.z = p.z
@@ -119,7 +125,7 @@ func _shrine(n: int) -> void:
 	_ok(row.size() == 1 and row[0]["left"] < 0.0 and row[0]["tex"] != null, "the bargain has no icon")
 	_ok(not su.use(), "a used shrine works again")
 	su.enter(n + 1 if n < 15 else 1)
-	_ok(P.max_hp == full and su.mod("all_dmg") == 0.0 and P.buffs.is_empty(), "the bargain outlives the floor")
+	_ok(P.max_hp == full and su.mod("all_dmg") == 0.0 and _buffs().is_empty(), "the bargain outlives the floor")
 	su.enter(n)
 	_new_bargains(n)
 
@@ -137,7 +143,7 @@ func _new_bargains(n: int) -> void:
 		_ok(absf(P.max_hp / full - (1.0 - float(b["health"]))) < 0.01, "%s takes the wrong health" % b["name"])
 		match str(b["id"]):
 			"stone_vow":
-				_ok(P.buffs[0].get("dr", 0.0) == 0.1 and is_equal_approx(su.mod("speed"), -0.12), "the Stone Vow doesn't hold")
+				_ok(_buffs()[0].get("dr", 0.0) == 0.1 and is_equal_approx(su.mod("speed"), -0.12), "the Stone Vow doesn't hold")
 			"dry_cup":
 				P.hp = 1.0
 				cb.heal(P, 100.0)
@@ -157,7 +163,7 @@ func _new_bargains(n: int) -> void:
 				_ok(P.hp == 0.0 and P.buffs.any(func(x): return x["id"] == "bargain"), "the Borrowed Breath works twice")
 	su._end_bargain()
 	P.hp = P.max_hp
-	_ok(P.max_hp == full and P.buffs.is_empty(), "a bargain leaves something behind")
+	_ok(P.max_hp == full and _buffs().is_empty(), "a bargain leaves something behind")
 
 
 func _foe(at: Vector3, kind := "skeleton"):
