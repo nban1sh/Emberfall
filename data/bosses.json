@@ -89,8 +89,8 @@
    "phases": [
     {"at": 1, "moves": ["cleave", "charge"]},
     {"at": 0.8, "say": "Hungry... HUNGRY!", "do": [{"move": "feast"}], "moves": ["cleave", "charge"]},
-    {"at": 0.6, "say": "Come in, little bones! Dinner!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95]], "time": 16, "heal": 0.08, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"]},
-    {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95], [0.08, 0.4]], "time": 16, "heal": 0.08, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
+    {"at": 0.6, "say": "Come in, little bones! Dinner!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95]], "time": 20, "heal": 0.05, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"]},
+    {"at": 0.3, "say": "Gutmaw eat YOU!", "do": [{"perch": "skeleton", "name": "Waiting to Be Fed", "at": [[0.08, 0.9], [0.92, 0.9], [0.4, 0.95], [0.72, 0.95], [0.08, 0.4]], "time": 20, "heal": 0.05, "starved": "tumble", "fed": "flop", "hint": "Kill the dead before he eats them!"}], "moves": ["cleave", "charge"], "haste": 1.2, "power": 1.15}
    ]
   },
   "hollow_king": {"fixate": {"first": 12, "every": 18, "secs": 3}, 
@@ -122,7 +122,7 @@
   "keeper_hollis": {
    "color": "#8fffc0",
    "hp": 2.79,
-   "dmg": 1.12,
+   "dmg": 0.99,
    "hangs": true,
    "intro": "A ring of keys turns over in a dead hand.",
    "opens": "Hollis's ring of keys hits the floor, and the toll gate rattles up.",
@@ -253,7 +253,7 @@
    "color": "#80ffb0",
    "lash": true,
    "hp": 1.85,
-   "dmg": 0.77,
+   "dmg": 0.89,
    "marks": 1.5,
    "wound": {"status": "links", "full": 4, "marks": 0.5, "heal_cut": 0.18, "then": "sentence", "full_text": "Chained!", "text": "At four links Brannoc hauls you in for sentencing."},
    "intro": "Chains go taut all over the pit.",
@@ -312,7 +312,7 @@
   "skrag": {
    "color": "#ff7a2a",
    "hp": 1.5,
-   "dmg": 0.71,
+   "dmg": 0.82,
    "intro": "Skrag licks something bright off his fingers, and his eyes catch.",
    "opens": "Skrag's magic dies with him. The hot rock across the stair cools and crumbles.",
    "moves": {
@@ -367,7 +367,7 @@
   "cinderhulk": {
    "color": "#ff5a10",
    "hp": 2.77,
-   "dmg": 1.46,
+   "dmg": 1.28,
    "marks": 1.2,
    "intro": "Forty men breathe in with one chest.",
    "opens": "The slab of slag across the stair cracks down the middle and goes dark.",

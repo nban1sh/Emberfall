@@ -527,8 +527,9 @@ func _ledge() -> void:
 			_run(1.6)
 			_ok(m.buffs.any(func(b): return b["id"] == "staggered"), "and falls off the ledge")
 		else:
-			_ok(_until(17.0, func(): return not m.evading), "his time up there should end")
-			_ok(m.hp > h + m.max_hp * 0.25, "the ones left alive should feed him")
+			var meal: Dictionary = fi.data["gutmaw"]["phases"].filter(func(p): return p.get("do", []).any(func(d): return d.has("perch")))[0]["do"][0]
+			_ok(_until(float(meal["time"]) + 1.0, func(): return not m.evading), "his time up there should end")
+			_ok(m.hp > h + m.max_hp * float(meal["heal"]) * 3.0, "the ones left alive should feed him")
 			_ok(m.ex["st"]["adds"].filter(func(x): return not x.dead).is_empty(), "he should have eaten them")
 			_run(3.0)
 		_ok(float(m.ex.get("lift", 0.0)) == 0.0 and main.wd.walkable(m.x, m.z, 0.3), "he should be back on the floor")

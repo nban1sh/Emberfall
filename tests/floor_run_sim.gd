@@ -5,6 +5,7 @@ extends "res://tests/pull_sim.gd"
 ## (what comes back between fights in the crypt). The floor's boss is left out: boss_sim.gd has those.
 ## A character that is low drinks between fights, waits for the next draught when nearly dead, and a
 ## Cleric heals with the mana there is. After a death it comes back at full health where it was.
+## kit=all: see pull_sim.gd.
 ##   -- floors=1,2  spec=bulwark,vigil  runs=1  gear=last|half|full  gap=8 (seconds between fights)
 ##      rest=old (health and mana come back as outdoors)  heal=0.15 mana=0.4 kill=0.03 light=0.15 (instead of crypt_rest's)
 ##      hp=1.0 dmg=1.0 (creatures' health and damage)
@@ -80,7 +81,7 @@ func _route(fl: int) -> Array:
 	while not left.is_empty():
 		left.sort_custom(func(a, b): return at.distance_to(a[1]) < at.distance_to(b[1]))
 		var first: Array = left[0]
-		var g: Array = left.filter(func(o): return o == first or (first[1] as Vector2).distance_to(o[1]) < main.combat.rf("link_range", 6))
+		var g: Array = left.filter(func(o): return o == first or _joins(first, o))
 		left = left.filter(func(o): return not o in g)
 		at = first[1]
 		out.append(g)
@@ -205,6 +206,7 @@ func _clash(sp: String, fl: int, group: Array, at: Vector3) -> float:
 		m.hz = m.z
 		cb.add_threat(m, P, 1.0)
 		foes.append(m)
+	_opening(foes)
 	var t := 0.0
 	potions = 1000
 	while t < 180.0 and not P.dead:
@@ -213,7 +215,8 @@ func _clash(sp: String, fl: int, group: Array, at: Vector3) -> float:
 			break
 		up.sort_custom(func(a, b): return a.hp < b.hp)
 		main.items.potion_cd = maxf(0.0, main.items.potion_cd - DT)
-		_think(sp, up[0])
+		if not _whole_kit(up):
+			_think(sp, up[0])
 		cb.tick(DT)
 		t += DT
 	drunk += 1000 - potions
