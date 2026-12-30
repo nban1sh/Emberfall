@@ -94,7 +94,7 @@ func _check_places() -> void:
 				# (the gap behind the keep's kitchen barrels has always been shut: nobody can have saved there)
 				# (nor the inn's stables, whose half doors and rails are jumped, not walked: fort_walk_check.gd jumps them,
 				#  nor the barracks' bunks, behind a row of knee-high chests)
-				if not _near_seen(seen, fs.x, fs.y, 0.6) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "barracks"] and not _stables(game.wd).grow(0.4).has_point(fs):
+				if not _near_seen(seen, fs.x, fs.y, 0.6) and not _walks_out(seen, fs) and not str(wd.interior_at(fs.x, fs.y).get("kind", "")) in ["keep", "barracks"] and not _stables(game.wd).grow(0.4).has_point(fs):
 					shut += 1
 					print("[fort] shut in: tile %.1f,%.1f goes to %.1f,%.1f" % [x + o.x - 0.5, y + o.y - 0.5, fs.x / wd.C - 0.5, fs.y / wd.C - 0.5])
 	_check(shut == 0, "%d places a save could be in are shut in." % shut)
@@ -140,6 +140,30 @@ func _flood(p: Vector3) -> Dictionary:
 			seen[n] = true
 			q.append(n)
 	return seen
+
+
+## The flood's steps are a quarter of a metre, so it can miss a gap that a walker gets through, such as
+## the one between the inn's bench and the stable yard's rail. Before a spot is called shut in, walk out
+## of it in finer steps until the flooded ground is met.
+func _walks_out(seen: Dictionary, from: Vector2) -> bool:
+	const FINE := 0.05
+	var start := Vector2i((from / FINE).floor())
+	var got := {start: true}
+	var q: Array[Vector2i] = [start]
+	var at := 0
+	while at < q.size() and q.size() < 12000:   # about 30 square metres: more than any pocket
+		var c := q[at]
+		at += 1
+		var here: Vector2 = (Vector2(c) + Vector2(0.5, 0.5)) * FINE
+		if seen.has(Vector2i((here / RES).floor())):
+			return true
+		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + o
+			var p: Vector2 = (Vector2(n) + Vector2(0.5, 0.5)) * FINE
+			if not got.has(n) and game.wd.walkable(p.x, p.y, 0.35):
+				got[n] = true
+				q.append(n)
+	return false
 
 
 func _near_seen(seen: Dictionary, x: float, z: float, r: float) -> bool:

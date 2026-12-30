@@ -257,6 +257,8 @@ func _marks() -> void:
 	e.z = P.z - 1.0
 	e.dead = false        # the mark before this one can catch and kill them: outside a party's tick they have little health
 	e.hp = e.max_hp
+	# a companion's Shield Bash would stun Hollis, and the mark's count waits while the boss is stunned
+	m.ex["st"]["stun_ok"] = INF
 	fi._mark(m, m.ex["st"], {"shape": "circle", "radius": 3.0, "mult": 1.0}, here, 0.0, 1.8)
 	for i in 34:
 		main.combat.tick(0.05)
