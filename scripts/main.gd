@@ -173,6 +173,7 @@ var crypt          # crypt.gd, the Barrow's runtime
 var models
 var sky
 var gfx
+var smooth := preload("res://scripts/keep_smooth.gd").new()   # fewer pixels while the game is slow, if the player wants that
 var hud
 var combat
 var qs
@@ -1357,6 +1358,7 @@ func cycle_gfx() -> void:
 
 func apply_gfx() -> void:
 	gfx.apply(get_viewport(), sky.env, sky.sun, cam, wb.veg_nodes)
+	smooth.fresh(get_viewport())
 	hud.set_gfx_label(str(gfx.current))
 	art_assets.smooth_parts = str(gfx.current) != "Low"   # characters made from here on
 
@@ -1376,6 +1378,8 @@ func _process(delta: float) -> void:
 		combat.spawn_some(10.0)
 		_title_camera(dt)
 		return
+	if not speed_test.running:   # it measures the full picture
+		smooth.tick(get_viewport(), delta)
 	if movie != null:
 		_rest_far(dt)
 		_tick_others()
@@ -1422,6 +1426,13 @@ func _process(delta: float) -> void:
 		_save()
 	if press_btn != 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_end_drag()
+
+
+## The player and everyone who isn't asleep far away: most of the world is.
+func awake_ents() -> Array:
+	if ents_changed or ents.size() != _awake_of:   # someone may have come or gone since _rest_far looked
+		return ents
+	return _awake + [P]
 
 
 ## Everyone but the player and the adventurers.
@@ -3163,6 +3174,7 @@ func _load_settings() -> void:
 		mouse_speed = clampf(float(parsed.get("mouse_speed", 1.0)), 0.25, 3.0)
 		keys.from_save(parsed.get("keys", {}))
 		Comfort.from_save(parsed.get("comfort", {}))
+		smooth.on = bool(parsed.get("keep_smooth", false))
 	_apply_ui_scale()
 
 
@@ -3170,7 +3182,7 @@ func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"graphics": gfx.current, "ui_scale": ui_scale, "music": audio.music_on if audio != null else true, "auto_loot": auto_loot,
-			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests, "comfort": Comfort.to_save()}))
+			"sound": audio.levels if audio != null else {}, "mouse_speed": mouse_speed, "keys": keys.to_save(), "tips": lessons.on, "calm_quests": calm_quests, "comfort": Comfort.to_save(), "keep_smooth": smooth.on}))
 
 
 ## Saves now and says so in the chat. The game also saves itself every 10 seconds and on closing.

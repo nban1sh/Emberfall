@@ -1,0 +1,5 @@
+{
+	"date": "2026-12-30",
+	"new": ["Keep it smooth, a switch in Settings: while the game runs under 30 frames a second, the picture gets a little softer to speed it up. It is off until you turn it on."],
+	"changed": ["Torches and lamps cast their shadows with less work for your graphics card."]
+}

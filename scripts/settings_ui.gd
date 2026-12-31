@@ -14,6 +14,7 @@ var sliders := {}            # "all", "music", "effects" and "mouse" -> HSlider
 var music_btn: Button
 var quests_btn: Button        # whether the quest list makes room in a fight
 var shake_btn: Button
+var smooth_btn: Button        # fewer pixels while the game is slow (keep_smooth.gd)
 var colors_btn: Button        # the colors of danger, with a patch of each beside it
 var patches := {}            # "danger" and "safe" -> ColorRect
 var note: Label
@@ -52,6 +53,10 @@ func setup(hud_ref) -> void:
 	shake_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	shake_btn.tooltip_text = "Whether hard blows shake the camera"
 	v.add_child(shake_btn)
+	smooth_btn = hud._button("", _toggle_smooth)
+	smooth_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	smooth_btn.tooltip_text = "On: while the game runs under 30 frames a second, the picture gets a little softer to speed it up"
+	v.add_child(smooth_btn)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)
@@ -131,6 +136,7 @@ func refresh() -> void:
 	music_btn.text = "Music: " + ("On" if main.audio.music_on else "Off")
 	quests_btn.text = "Quest list in fights: " + ("Shrinks" if main.calm_quests else "Stays open")
 	shake_btn.text = "Camera shake: " + ("On" if Comfort.shake else "Off")
+	smooth_btn.text = "Keep it smooth: " + ("On" if main.smooth.on else "Off")
 	colors_btn.text = "Danger colors: " + str(Comfort.SETS[Comfort.colors]["name"])
 	for p in patches:
 		patches[p].color = Comfort.color(p)
@@ -152,6 +158,12 @@ func _toggle_shake() -> void:
 	Comfort.shake = not Comfort.shake
 	if not Comfort.shake:
 		main.shake_amt = 0.0
+	main._save_settings()
+	refresh()
+
+
+func _toggle_smooth() -> void:
+	main.smooth.set_on(not main.smooth.on, main.get_viewport())
 	main._save_settings()
 	refresh()
 

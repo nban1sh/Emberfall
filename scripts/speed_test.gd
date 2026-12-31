@@ -119,6 +119,7 @@ func run() -> void:
 	main.hud.chat("sys", "Speed test: stand still for about a minute. Parts of the world will blink off.")
 	var vp := get_viewport()
 	var rid := vp.get_viewport_rid()
+	main.smooth.full(vp)   # the whole picture is what gets measured
 	var preset: String = main.gfx.current
 	var vsync := DisplayServer.window_get_vsync_mode()
 	var cap := Engine.max_fps
