@@ -7,3 +7,4 @@ Watch out: crypt.gd _save_deep now always writes the trip under way. items.gd on
 Left open, for the owner: ordinary crypt chests fill again every time the game is loaded, so quitting and loading farms them (the code says this is meant). A boss whose own waiting time has passed is back after loading, in the middle of a trip too.
 The robot leaves the puzzles of the hidden rooms alone; crypt_hidden_check covers those.
 Memory in use grows by about 10 MB with every load and 70 MB with every five floors cleared. Nobody will notice in an evening; not looked into.
+All four classes finished all 73 quests with no script error. The robot fell about 37 times as an Arcanist, 8 as a Stalker and hardly ever as a Warrior or Cleric. It plays an Arcanist plainly and stands close, so that is a hint and not a measurement. The Arcanist's harder stretches and last three floors were played unkillable (god=1).
