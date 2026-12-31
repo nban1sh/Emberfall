@@ -36,7 +36,8 @@ for t in $checks; do [ -f "tests/$t.gd" ] || { echo "There is no tests/$t.gd"; e
 
 "$GODOT" --headless --path . --script res://tools/scripts_load.gd > "$OUT/scripts_load.log" 2>&1 || {
 	echo "A script doesn't load, so nothing else was run:"
-	grep -A1 -E 'SCRIPT ERROR|Parse Error|^\[load\]' "$OUT/scripts_load.log" | head -20
+	# scripts that only fail because they use a broken one are left out
+	grep -A1 'SCRIPT ERROR' "$OUT/scripts_load.log" | grep -v '^--' | paste - - | grep -vE 'Could not (preload|resolve)|Failed to compile depended' | head -10
 	exit 1
 }
 echo "$checks" > "$OUT/asked.txt"
