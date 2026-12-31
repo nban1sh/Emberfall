@@ -1187,7 +1187,9 @@ func reset_dungeon() -> void:
 		main.omens._end()
 	fallen.refill(true)
 	if level > 0:
+		surprises.floor_n = 0
 		main.omens.enter(level)   # a new trip: it lets everyone in at once
+		surprises.enter(level)    # after the omen, which has a say in what there is, as when walking in
 		_park(level)
 		main.omens.settle()
 	main.hud.event("The dungeon is reset. Its dead walk again.")

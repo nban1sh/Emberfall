@@ -78,5 +78,22 @@ func _run() -> void:
 	main.crypt.mark("robot")   # anything that writes the crypt's save by itself: a brazier, a reading, a waystone
 	await _again()
 	_ok(main.omens.trip["dead"].size() == dead and main.omens.id() == omen, "loaded twice, it still does")
+	# the dungeon reset from inside: the new trip's omen has its say in what the floor holds
+	await _to_floor(4)
+	var om = main.omens
+	var su = main.crypt.surprises
+	su.data["chance"] = {"hunter": 1.0, "prisoner": 0.0}
+	om.trip["omens"]["4"] = "risen"
+	om.trip["t"] = 1000.0
+	su.force("hunter")
+	_ok(not su.hunt.is_empty(), "something hunts on floor 4")
+	for id in om.defs.keys():
+		if not id in ["risen", "champions"]:
+			om.defs.erase(id)
+	main.crypt.reset_dungeon()
+	await _frames(10)
+	_ok(om.id() == "champions", "after the reset another omen is on the floor (%s)" % om.id())
+	_ok(su.hunt.is_empty(), "and it lets nothing hunt, as it says")
+	_ok(om.trip["on"] and om.trip["dead"].is_empty(), "everyone is back")
 	print("[finds] ", "all good" if fails == 0 else "%d FAILED" % fails)
 	quit(mini(fails, 1))

@@ -1327,7 +1327,13 @@ func snap() -> Dictionary:
 	out["deep"].erase("trip")
 	out["stats"] = _norm([main.P.max_hp, main.P.armor, main.P.wdmg, main.P.lv])
 	out["trip"] = _norm(main.omens.trip)
-	out["alive"] = main.crypt.all_mobs().filter(func(m): return not m.dead and floor_of(m) > 0 and not m.ex.get("add", false) and not m.ex.get("bounty", false)).size()
+	out["trip"].erase("t")
+	var alive := {}
+	for m in main.crypt.all_mobs():
+		if not m.dead and floor_of(m) > 0 and not m.ex.get("add", false) and not m.ex.get("bounty", false):
+			var k := "%d %s" % [floor_of(m), m.mob_type]
+			alive[k] = float(alive.get(k, 0)) + 1
+	out["alive"] = alive
 	return out
 
 
