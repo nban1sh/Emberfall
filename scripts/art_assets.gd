@@ -17,7 +17,6 @@ var _scene_cache: Dictionary = {}
 var _char_files: Array = []
 var _outfit_files: Array = []
 var _anims: Array = []             # Animation resources from the animation pack
-var _anim_lib: AnimationLibrary = null
 var _anim_names: Dictionary = {}   # role -> animation name in our library (the base set)
 var _anim_by_name: Dictionary = {} # clip name -> Animation, from every pack
 var _mod_mats := {}

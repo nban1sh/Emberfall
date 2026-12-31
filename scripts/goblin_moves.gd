@@ -7,7 +7,6 @@ extends Node3D
 ##   tinker standing at the bench with a hammer          idle   as ever, only without the dagger
 ## Lengths are in the model's own units: about a centimetre, the goblin 134 tall, looking down +z with its left at +x.
 
-const SEATED := ["sit", "warm", "doze"]
 const LENGTH := {"sit": 10.0, "warm": 6.0, "doze": 9.0, "stir": 3.2, "tinker": 4.0}
 const TOOLS := {"stir": "ladle", "tinker": "hammer"}
 const UPPER := ["Spine02", "Spine01", "Spine", "LeftShoulder", "RightShoulder", "neck", "Head"]

@@ -14,7 +14,6 @@ var main
 var cfg: Dictionary = {}
 var root: Node3D
 var _shown := {"for": null}   # the bosses the banners were last hung for
-var _posts: Array = []        # the poles' places in world_data.gd's shapes, and where they stand
 
 
 func setup(main_ref) -> void:

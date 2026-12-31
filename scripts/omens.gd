@@ -8,7 +8,6 @@ extends RefCounted
 ##
 ##     main.omens.current()     the omen of the floor the player is on, as in omens.json, or {}
 ##     main.omens.luck(e)       how much better the odds are for something killed or opened: 0.0 is as usual
-##     main.omens.add_luck(x)   more luck for the rest of the trip
 ##
 ## Omens change ordinary creatures only: no boss is touched, all of them pause during a boss fight, and
 ## m.ex["no_omen"] = true keeps one creature out of it. Creatures' own numbers are never changed; combat.gd
@@ -80,12 +79,6 @@ func luck(e) -> float:
 ## What a shrine's bargain adds, on the floor it was struck on.
 func _shrine_luck() -> float:
 	return main.crypt.surprises.mod("loot_luck") if main.crypt != null and main.crypt.surprises != null else 0.0
-
-
-func add_luck(x: float) -> void:
-	if trip["on"]:
-		trip["extra"] = float(trip["extra"]) + x
-		_save()
 
 
 ## Puts back the trip a save was made in; {} for none.
