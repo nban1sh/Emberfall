@@ -36,6 +36,8 @@ func tick(dt: float, want: int, at: Vector3, lights: Array) -> void:
 		if _held.size() >= want:
 			break
 		if is_instance_valid(l) and l.is_visible_in_tree() and not _held.has(l):
+			# Two halves instead of a cube's six sides: a third less to draw, and the shapes on the ground look the same.
+			l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 			l.shadow_enabled = true
 			l.shadow_bias = 0.08
 			l.shadow_blur = 1.5

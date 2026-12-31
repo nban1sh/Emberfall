@@ -144,6 +144,7 @@ func _outdoor_waystones() -> void:
 const DRESS_AT_ONCE := 4     # undead given their looks in one frame: a whole floor's at once is a hitch
 var undressed := false       # some on this floor still wait for theirs
 var leave_out := true    # whether what stands behind walls is left out of the picture; the speed test turns it off to compare
+var _round: Array = []   # what is still to do of the twice-a-second round: one job a frame, or together they are a hitch
 
 
 func _process(delta: float) -> void:
@@ -199,24 +200,12 @@ func _process(delta: float) -> void:
 	if going != "":
 		_set_out_tick(dt)
 	t_slow -= dt
-	if t_slow <= 0.0:
+	if t_slow <= 0.0 and _round.is_empty():
 		t_slow = 0.5
-		fallen.flush()
 		undressed = true
-		_chests()
-		_cull()
-		_seals()
-		_beacons()
-		_spot_braziers()
-		# make the next level's walls ahead of time, so its stair doesn't stall
-		# and those of the floors a waystone can take the player to
-		if (level > 0 or near_way != "") and going == "" and not cb.prebuild_busy():
-			var near: Array = [level + 1, level - 1] if level > 0 else []
-			var far: Array = cb.waystones.filter(func(w): return is_attuned(str(w["id"]))).map(func(w): return int(w["level"]))
-			for n in (far + near if near_way != "" else near + far):
-				if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.ready(n):
-					cb.prebuild(n)
-					break
+		_round = [fallen.flush, _chests, _cull, _seals, _beacons, _spot_braziers, _make_ahead]
+	if not _round.is_empty():
+		(_round.pop_front() as Callable).call()
 	if undressed:
 		undressed = not _dress_undead(DRESS_AT_ONCE)
 	elif Engine.get_process_frames() % 3 == 0:
@@ -252,6 +241,19 @@ func _process(delta: float) -> void:
 	if pending_urn != null and Vector2(pending_urn["pos"].x - P.x, pending_urn["pos"].z - P.z).length() < 2.4:
 		_break_urn(pending_urn)
 		pending_urn = null
+
+
+## The last job of the round.
+func _make_ahead() -> void:
+	# make the next level's walls ahead of time, so its stair doesn't stall
+	# and those of the floors a waystone can take the player to
+	if (level > 0 or near_way != "") and going == "" and not cb.prebuild_busy():
+		var near: Array = [level + 1, level - 1] if level > 0 else []
+		var far: Array = cb.waystones.filter(func(w): return is_attuned(str(w["id"]))).map(func(w): return int(w["level"]))
+		for n in (far + near if near_way != "" else near + far):
+			if n >= 1 and n <= wd.cr.get("level_info", []).size() and not cb.ready(n):
+				cb.prebuild(n)
+				break
 
 
 # ---------------- light and dark ----------------

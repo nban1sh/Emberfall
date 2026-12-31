@@ -18,7 +18,7 @@ static func place(main) -> void:
 	if cam == null:
 		return
 	var shown: Array = []
-	for e in main.ents:
+	for e in main.awake_ents():   # a sleeper is over 100 m off, and its name stays as it was
 		var l: Label3D = e.label
 		if l == null or e.dead or not l.is_visible_in_tree():
 			continue
