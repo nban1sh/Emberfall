@@ -24,6 +24,19 @@ The title screen shows players what is new since they last played. It reads `dat
 - Nothing a player can notice (tests, tools, comments): no file.
 - `tests/whats_new_check.gd` checks the files.
 
+## Ready-made scripts: use these instead of working it out again
+Each one explains itself in its first lines. `docs/working-fast.md` has the known traps and which script does what.
+
+| When | Run |
+|---|---|
+| Starting any work | `tools/start_work.sh`: gets main, recent notes, open pull requests and the imported game |
+| After a change | `tools/check.sh`: only the related checks. `tools/check.sh failed` after a fix |
+| Looking at something | `tools/pictures.sh fort_look Medium`, or `tools/pictures.sh vs origin/main fort_look Medium` for before and after |
+| Trying another version | `tools/second_copy.sh /tmp/other origin/main` |
+| Opening a pull request | `tools/pr_notes.sh <topic>` starts the two notes, `tools/ready.sh` finds what was forgotten |
+
+When you work out something the next session would have to work out again, add it to the script or the guide.
+
 ## Checks
 `GODOT=/path/to/godot tests/run_all.sh` runs every check (import the project first).
 
