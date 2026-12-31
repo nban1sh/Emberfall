@@ -1191,9 +1191,11 @@ func for_class(ids: Array) -> Array:
 
 
 func on_kill(t) -> void:
-	beasts.note(t)
-	if main.wd.has_crypt() and main.wd.in_crypt(t.x, t.z):
-		shelf.killed()
+	var died: bool = t.kind != "chest"   # chests and urns are filled through here as well (crypt.gd _fill)
+	if died:
+		beasts.note(t)
+		if main.wd.has_crypt() and main.wd.in_crypt(t.x, t.z):
+			shelf.killed()
 	var tb: Dictionary = data.get("loot", {}).get(str(t.mob_type), {})
 	if tb.is_empty():
 		return
@@ -1224,7 +1226,8 @@ func on_kill(t) -> void:
 	got.append_array(main.tempering.dropped_by(t, tb))
 	if main.portal.dropped_by(t):
 		got.append([main.portal.item_id(), 1])
-	main.party.gear.on_kill(t, tb)
+	if died:
+		main.party.gear.on_kill(t, tb)
 	if m <= 0 and got.is_empty():
 		return
 	corpses.append({"e": t, "money": m, "items": got, "fx": _mark_drop(t, got, best)})

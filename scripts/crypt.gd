@@ -918,6 +918,7 @@ func forget_deep() -> void:
 
 
 func _save_deep() -> void:
+	deep["trip"] = main.omens.trip   # read from the file into omens.gd, which didn't always put it back here
 	var f := FileAccess.open(DEEP_SAVE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(deep))
@@ -1186,7 +1187,9 @@ func reset_dungeon() -> void:
 		main.omens._end()
 	fallen.refill(true)
 	if level > 0:
+		surprises.floor_n = 0
 		main.omens.enter(level)   # a new trip: it lets everyone in at once
+		surprises.enter(level)    # after the omen, which has a say in what there is, as when walking in
 		_park(level)
 		main.omens.settle()
 	main.hud.event("The dungeon is reset. Its dead walk again.")

@@ -21,6 +21,10 @@ What earlier work found out the slow way. The scripts named here have their opti
 - `waystone_check` ends by killing itself. That is a pass if its log says `[way] PASS`.
 - A new check: `tests/<topic>_check.gd`, exit code 1 on a fault. Name it after the script it covers, and
   `tools/check.sh` finds it.
+- After a big change, `tools/play_through.sh` plays the whole game as each class by really walking and fighting, and
+  prints what went wrong as `[ODD]` lines. A class takes about 2 hours and 2.5 GB, so run at most four. It saves a copy
+  after every quest: start again from one with `from=<folder>` instead of from the beginning.
+- `tests/trap_scan.gd` looks for places a player can get into and not out of (`-- floors=0,3`; 25 seconds a crypt floor).
 
 ## Pictures
 - The picture scripts are `tests/*_look.gd`, `*_film.gd`, `*_views.gd` and `*_lineup.gd`; `tools/pictures.sh` alone lists
