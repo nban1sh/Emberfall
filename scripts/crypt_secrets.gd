@@ -14,7 +14,6 @@ const GIVE_UP := 34.0     # leave a cursed chest this far behind and its guards 
 const BREATH := 4.0       # seconds between the waves of a cursed chest
 const GOLD := Color("#ffbf5a")
 const RED := Color("#ff3a24")
-const CURSED := Color("#ff6a5a")
 # What is felt through the wall of each kind of room, once, and the sound that comes with it.
 const WHISPER := {
 	"treasure": ["A draught slips through a crack in the wall.", "crypt_draught"],
