@@ -1,0 +1,7 @@
+{
+	"date": "2026-12-31",
+	"fixed": [
+		"Loading your game twice during one crypt trip no longer brings every monster you killed back to life or takes away your loot luck.",
+		"Hilde no longer sets out new wares early because you loaded your game: only monsters you slay in the crypt count."
+	]
+}

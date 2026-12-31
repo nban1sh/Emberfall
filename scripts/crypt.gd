@@ -918,6 +918,7 @@ func forget_deep() -> void:
 
 
 func _save_deep() -> void:
+	deep["trip"] = main.omens.trip   # read from the file into omens.gd, which didn't always put it back here
 	var f := FileAccess.open(DEEP_SAVE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(deep))
