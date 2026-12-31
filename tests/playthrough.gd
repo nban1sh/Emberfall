@@ -6,9 +6,10 @@ extends "res://tests/boss_sim.gd"
 ##   XDG_DATA_HOME=/tmp/p1 godot --headless --fixed-fps 20 -s tests/playthrough.gd -- spec=bulwark
 ## (tools/play_through.sh runs all four classes.) Options: god=1 (never hurt), sweep=0 (only what quests
 ## need), reload=5 (quit and load after every fifth step), minutes=600 (of game time), keep=<folder> (a copy
-## of the save after every quest), from=<folder> (start from such a copy), until=<quest>, mates=1
+## of the save after every quest), from=<folder> (start from such a copy), until=<quest>, mates=2
 ## Lines: [play] what it does, [ODD] something to look into, [END] how far it came.
 var spec := "bulwark"
+var lag := {}   # companion -> how many looks in a row it was far off or inside something
 var opt := {"god": "0", "sweep": "1", "reload": "6", "minutes": "900", "keep": "", "from": "", "until": "", "mates": "0", "bounty": "1"}
 var t := 0.0
 var started_ms := 0
@@ -84,6 +85,8 @@ func tick() -> void:
 	if busy_quit or main.P == null or not main.started:
 		return
 	var P = main.P
+	if int(opt["mates"]) > 0 and int(t / 5.0) != int((t - DT) / 5.0):
+		_watch_mates()
 	if not is_finite(P.x) or not is_finite(P.z) or not is_finite(P.hp):
 		strange("not a number: x %s z %s hp %s" % [P.x, P.z, P.hp])
 	if main.items.money < 0:
@@ -262,8 +265,9 @@ func goto(p, near := 1.0, moving = null, brave := false) -> bool:
 			return true
 		if i >= way.size() and moving == null and not main.P.dead and foes().is_empty() and far(way[-1]) < 1.0:
 			return far(at) <= near + 1.5
+		var looked := fresh   # the way was worked out from the floor as it is now: a shrine may have come since the last look
 		fresh = moving == null and i < way.size()
-		if fresh and attempt >= 1:
+		if fresh and looked:
 			strange("held up on the way to (%.0f, %.0f), next step (%.1f, %.1f), feet %.2f air %s, rooted %s stunned %s charging %s buffs %s speed %.2f autorun %s window %s" % [at.x, at.y, way[mini(i, way.size() - 1)].x, way[mini(i, way.size() - 1)].y, main.P.y, main.P.air, main.combat.rooted(main.P), main.combat.stunned(main.P), main.P.charging != null, str(main.P.buffs.map(func(b): return b["id"])), main.combat.speed_mult(main.P), ran, main.crypt.panel != null and main.crypt.panel.visible])
 			# a person would jump or step round it
 			main._try_jump() if main.has_method("_try_jump") else null
@@ -650,6 +654,16 @@ func go_floor(n: int) -> bool:
 				return false
 			continue
 		await walk_into(st[0]["pos"], 1.0)
+	var ld = main.crypt.last_door
+	if n == int(ld.arena["level"]) and not ld.is_open() and main.crypt.has_mark("shrine"):   # it parts for the blessed who walk up to it
+		if await goto(ld.front(), 1.0):
+			_steer(Vector2(ld._middle().x, ld._middle().z))
+			await wait(0.5)
+			main.autorun = false
+			await wait(1.0)
+			if not ld.is_open():
+				strange("the last door stays shut for the blessed, %.1f m away" % far(ld._middle()))
+			_grid(true)
 	return true
 
 
@@ -1411,6 +1425,34 @@ func _keep(id: String) -> void:
 			DirAccess.copy_absolute(ProjectSettings.globalize_path("user://" + fn), dir + "/" + fn)
 
 
+# ---------------- companions ----------------
+## Asks companions along until there are enough, and helps up whoever fell.
+func mates() -> void:
+	var pa = main.party
+	for e in pa.advs:
+		if pa.members().size() < int(opt["mates"]) and not e.in_party and not e.dead:
+			pa.invite(e)
+	for e in pa.members():
+		if e.dead and not main.P.dead and main.combat.dist(main.P, e) < 60.0 and await goto(Vector2(e.x, e.z), 1.5):
+			pa.pick_up.start()
+			await wait(6.0)
+			if e.dead and not main.P.dead and foes().is_empty():
+				strange("%s can't be helped up, %.1f m away" % [e.name, main.combat.dist(main.P, e)])
+
+
+## Every few seconds: whether the companions keep up and stand where one can stand.
+func _watch_mates() -> void:
+	for e in main.party.members():
+		if e.dead or main.P.dead:
+			lag.erase(e)
+			continue
+		var away: bool = main.combat.dist(main.P, e) > 45.0
+		var inside: bool = not e.up and not main.wd.walkable(e.x, e.z, 0.15)
+		lag[e] = int(lag.get(e, 0)) + 1 if away or inside else 0
+		if lag[e] == 6:
+			strange("%s %s for 30 s, %.0f m away, foe %s" % [e.name, "is left behind" if away else "stands inside something", main.combat.dist(main.P, e), e.foe != null])
+
+
 # ---------------- the whole game ----------------
 func _go() -> void:
 	for i in 5:
@@ -1436,6 +1478,8 @@ func _go() -> void:
 			await wake()
 		if steps % int(opt["reload"]) == 0:
 			await reload()
+		if int(opt["mates"]) > 0:
+			await mates()
 		if steps % 25 == 0:
 			say("%d quests done, %d ms of real time a game second" % [main.qs.done_count(), int((Time.get_ticks_msec() - started_ms) / maxf(t, 1.0))])
 		if await board():
