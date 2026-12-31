@@ -32,3 +32,6 @@ Changed by the owner only. The main account keeps this page up to date.
 ## On hold
 The Druid, and everything past floor 15 (endless floors, the mountain zone with the dwarves). Don't start or
 suggest them.
+
+The 17 weapon models in art-src/weapons-for-later/ (crystal greatsword, elven leaf blade, reaper's scythe and others) are saved
+for what comes after the crypt. Don't put them in the game before then.
