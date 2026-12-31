@@ -216,8 +216,13 @@ func goto(p, near := 1.0, moving = null, brave := false) -> bool:
 			at = Vector2(moving.x, moving.z)
 		var way := path_to(at, maxf(near, 1.0), fresh)
 		if way.is_empty():
+			if not brave and not foes().is_empty():   # a boss's doors are shut until the fight is over
+				if not await fight():
+					return false
+				fresh = false
+				continue
 			if fresh:
-				strange("no way to (%.0f, %.0f) in %s" % [at.x, at.y, place])
+				strange("no way to (%.0f, %.0f) in %s, bosses fighting: %s" % [at.x, at.y, place, str(main.fights.active.map(func(m): return [m.name, m.hp, m.dead, m.evading, m.threat.has(main.P), skip.has(m.get_instance_id()), snappedf(main.combat.dist(main.P, m), 0.1)]))])
 				return false
 			fresh = true
 			continue
